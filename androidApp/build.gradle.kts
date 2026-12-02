@@ -57,5 +57,6 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.play.services.wearable)
     implementation(libs.glance.appwidget)
+    implementation(libs.car.app)
     debugImplementation(libs.compose.ui.tooling)
 }

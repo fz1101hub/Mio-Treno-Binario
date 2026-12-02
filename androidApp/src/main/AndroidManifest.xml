@@ -38,6 +38,22 @@
                 android:value="Aggiornamenti in tempo reale del treno che l'utente sta seguendo (ritardo, binario, prossima fermata)" />
         </service>
 
+        <!-- Android Auto, categoria POI: stazioni preferite e prossime partenze. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="1" />
+        <service
+            android:name=".auto.ServizioAuto"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.POI" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".riepilogo.RicevitoreRiepilogo"
             android:exported="false">
