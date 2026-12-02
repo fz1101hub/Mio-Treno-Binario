@@ -12,7 +12,6 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-
 > Task :shared:downloadKotlinNativeDistribution
 Kotlin/Native bundle directory /Users/runner/.konan/kotlin-native-prebuilt-macos-aarch64-2.2.21 is not empty. Native bundle files will be overwritten.
 Downloading native dependencies (LLVM, sysroot etc). This is a one-time action performed only on the first run of the compiler.
@@ -44,7 +43,7 @@ Extracting dependency: /Users/runner/.konan/dependencies/cache/libffi-3.3-1-maco
 
 > Task :shared:assembleSharedDebugXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796193392622.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796193828553.json
 
-BUILD SUCCESSFUL in 2m 2s
+BUILD SUCCESSFUL in 6m 5s
 18 actionable tasks: 17 executed, 1 from cache
