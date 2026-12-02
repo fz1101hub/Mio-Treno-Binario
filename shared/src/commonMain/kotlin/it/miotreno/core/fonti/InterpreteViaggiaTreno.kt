@@ -1,5 +1,6 @@
 package it.miotreno.core.fonti
 
+import it.miotreno.core.stima.Posizione
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.CorsaTrovata
 import it.miotreno.core.modello.Fermata
@@ -117,6 +118,15 @@ object InterpreteViaggiaTreno {
             codiceOrigine = o.testo("idOrigine") ?: "",
             dataPartenzaMs = o.lungo("dataPartenzaTreno") ?: 0L,
         )
+    }
+
+    /** Coordinate di una stazione da "dettaglioStazione": campi "lat" e "lon". */
+    fun posizione(testo: String): Posizione? {
+        val o = analizza(testo) as? JsonObject ?: return null
+        val lat = o.primitivo("lat")?.doubleOrNull ?: return null
+        val lon = o.primitivo("lon")?.doubleOrNull ?: return null
+        if (lat == 0.0 && lon == 0.0) return null
+        return Posizione(lat, lon)
     }
 
     private fun analizza(testo: String): JsonElement? =

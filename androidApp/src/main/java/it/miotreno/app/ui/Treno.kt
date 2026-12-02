@@ -55,6 +55,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
+import androidx.compose.material3.OutlinedButton
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.stima.Stima
+import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.modello.Andamento
@@ -125,7 +131,13 @@ fun SchermataTreno(app: MioTrenoApp, onIndietro: () -> Unit) {
             is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
             is Caricamento.Pronto -> {
                 val andamento = c.dati
-                if (andamento == null) Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO)) else VistaAndamento(andamento, c.quandoMs)
+                if (andamento == null) {
+                    Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO))
+                } else {
+                    // Funzione «Stima»: solo se il treno è tra due fermate.
+                    if (stimaAttiva && Stima.tratto(andamento) != null) RigaStima(app, andamento)
+                    VistaAndamento(andamento, c.quandoMs)
+                }
             }
         }
     }
@@ -153,6 +165,7 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
     val stato by app.stato.collectAsStateWithLifecycle()
     val contesto = LocalContext.current
     val seguito = remember(stato) { app.dati.trenoSeguito(adessoMs()) }
+    val stimaAttiva = remember(stato) { app.dati.attiva(Funzione.STIMA) }
     var daSeguire by remember { mutableStateOf<Andamento?>(null) }
     val avviaSegui: (Andamento) -> Unit = { a ->
         app.dati.segui(Seguito.daAndamento(a))
@@ -327,5 +340,52 @@ private fun RigaFermata(f: Fermata) {
         if (f.binario != null) {
             Text(Testi.t(Chiave.BINARIO, f.binario ?: ""), color = coloreTesto, style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+/** Funzione «Stima»: alla richiesta, confronta la posizione del telefono con l'orario del tratto. */
+@Composable
+private fun RigaStima(app: MioTrenoApp, a: Andamento) {
+    val contesto = LocalContext.current
+    val ambito = rememberCoroutineScope()
+    var testo by remember(a.numero) { mutableStateOf<String?>(null) }
+    var inCorso by remember { mutableStateOf(false) }
+    val calcola: () -> Unit = {
+        inCorso = true
+        ambito.launch {
+            val posizione = PosizioneTelefono.attuale(contesto)
+            testo = if (posizione == null) {
+                Testi.t(Chiave.STIMA_NO_POSIZIONE)
+            } else {
+                val minuti = runCatching { Stima.stima(app.viaggiaTreno, a, posizione, adessoMs()) }.getOrNull()
+                if (minuti == null) Testi.t(Chiave.STIMA_LONTANO) else Stima.testo(minuti)
+            }
+            inCorso = false
+        }
+    }
+    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { esiti ->
+        if (esiti.values.any { it }) calcola()
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        val risultato = testo
+        if (risultato != null) {
+            Text(risultato, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                Testi.t(Chiave.STIMA_NOTA),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        OutlinedButton(
+            enabled = !inCorso,
+            onClick = {
+                if (PosizioneTelefono.permesso(contesto)) {
+                    calcola()
+                } else {
+                    permesso.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(Testi.t(Chiave.STIMA_CALCOLA)) }
     }
 }

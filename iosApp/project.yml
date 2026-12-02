@@ -44,6 +44,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSSupportsLiveActivities: true
+        NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione solo quando tocchi «Stima il ritardo dalla mia posizione», e la tiene sul telefono (funzione Stima)."
         NSCalendarsFullAccessUsageDescription: "Mio Treno legge il calendario solo sul telefono per proporre il treno per gli appuntamenti in altre città (funzione Calendario)."
         BGTaskSchedulerPermittedIdentifiers:
           - it.miotreno.app.segui

@@ -107,6 +107,10 @@ private struct VistaAndamento: View {
                 .frame(maxWidth: .infinity)
             case .pronto(let andamento, let quando):
                 if let a = andamento {
+                    // Funzione «Stima»: solo se il treno è tra due fermate.
+                    if ambiente.dati.attiva(funzione: .stima) && Stima.shared.tratto(a: a) != nil {
+                        RigaStima(andamento: a)
+                    }
                     ContenutoAndamento(andamento: a, quando: quando)
                 } else {
                     Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
@@ -222,5 +226,47 @@ private struct RigaFermata: View {
         }
         .foregroundStyle(attenuata ? .secondary : .primary)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Funzione «Stima»: alla richiesta, confronta la posizione del telefono con l'orario del tratto.
+private struct RigaStima: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let andamento: Andamento
+    @State private var testo: String?
+    @State private var inCorso = false
+
+    var body: some View {
+        Section {
+            if let testo {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(testo).font(.headline)
+                    Text(t(.stimaNota)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Button {
+                Task { await calcola() }
+            } label: {
+                Label(t(.stimaCalcola), systemImage: "location")
+            }
+            .disabled(inCorso)
+        }
+    }
+
+    private func calcola() async {
+        inCorso = true
+        defer { inCorso = false }
+        guard let posizione = await PosizioneTelefono.shared.attuale() else {
+            testo = t(.stimaNoPosizione)
+            return
+        }
+        let minuti = try? await Stima.shared.stima(
+            viaggiaTreno: ambiente.viaggiaTreno, a: andamento, tu: posizione, adessoMs: adesso()
+        )
+        if let m = minuti {
+            testo = Stima.shared.testo(minuti: m.int32Value)
+        } else {
+            testo = t(.stimaLontano)
+        }
     }
 }

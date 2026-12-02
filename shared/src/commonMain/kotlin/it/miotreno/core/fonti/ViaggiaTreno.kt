@@ -1,5 +1,6 @@
 package it.miotreno.core.fonti
 
+import it.miotreno.core.stima.Posizione
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
@@ -113,6 +114,18 @@ class ViaggiaTreno(
         val adesso = adessoMs()
         val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()
         return andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
+    }
+
+    private val posizioni = mutableMapOf<String, Posizione>()
+
+    /** Le coordinate di una stazione (servono per la stima dalla posizione); restano in memoria. */
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun posizioneStazione(codice: String): Posizione? {
+        posizioni[codice]?.let { return it }
+        val regione = scarica("regione/" + codificaPercorso(codice)).trim().toIntOrNull() ?: return null
+        val p = InterpreteViaggiaTreno.posizione(scarica("dettaglioStazione/" + codificaPercorso(codice) + "/" + regione))
+        if (p != null) posizioni[codice] = p
+        return p
     }
 
     private suspend fun scarica(percorso: String): String {
