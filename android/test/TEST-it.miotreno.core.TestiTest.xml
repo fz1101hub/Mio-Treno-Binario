@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.TestiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T09:42:49.142Z" hostname="runnervm3lb7s" time="0.025">
-  <properties/>
-  <testcase name="ogniTestoInOgniLingua[jvm]" classname="it.miotreno.core.TestiTest" time="0.021"/>
-  <testcase name="segnaposto[jvm]" classname="it.miotreno.core.TestiTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
