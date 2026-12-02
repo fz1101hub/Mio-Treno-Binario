@@ -1,0 +1,76 @@
+name: Ricognizione ambiente
+# Raccoglie versioni di librerie e strumenti disponibili sui runner,
+# e le scrive sul ramo ci-risultati (cartella ricognizione/).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ricognizione.yml']
+permissions:
+  contents: write
+jobs:
+  librerie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versioni da Maven
+        run: |
+          mkdir -p out
+          ultime() {
+            # $1 = URL di maven-metadata.xml; stampa le ultime 12 versioni
+            curl -fsSL "$1" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | tail -12 | tr '\n' ' '
+          }
+          C=https://repo1.maven.org/maven2
+          G=https://dl.google.com/dl/android/maven2
+          {
+            echo "kotlin-gradle-plugin: $(ultime $C/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml)"
+            echo "agp: $(ultime $G/com/android/tools/build/gradle/maven-metadata.xml)"
+            echo "compose-bom: $(ultime $G/androidx/compose/compose-bom/maven-metadata.xml)"
+            echo "activity-compose: $(ultime $G/androidx/activity/activity-compose/maven-metadata.xml)"
+            echo "lifecycle-viewmodel-compose: $(ultime $G/androidx/lifecycle/lifecycle-viewmodel-compose/maven-metadata.xml)"
+            echo "navigation-compose: $(ultime $G/androidx/navigation/navigation-compose/maven-metadata.xml)"
+            echo "wear-compose-material3: $(ultime $G/androidx/wear/compose/compose-material3/maven-metadata.xml)"
+            echo "wear-compose-material: $(ultime $G/androidx/wear/compose/compose-material/maven-metadata.xml)"
+            echo "wear-tiles: $(ultime $G/androidx/wear/tiles/tiles/maven-metadata.xml)"
+            echo "wear-protolayout: $(ultime $G/androidx/wear/protolayout/protolayout/maven-metadata.xml)"
+            echo "datastore-preferences: $(ultime $G/androidx/datastore/datastore-preferences/maven-metadata.xml)"
+            echo "work-runtime-ktx: $(ultime $G/androidx/work/work-runtime-ktx/maven-metadata.xml)"
+            echo "glance-appwidget: $(ultime $G/androidx/glance/glance-appwidget/maven-metadata.xml)"
+            echo "car-app: $(ultime $G/androidx/car/app/app/maven-metadata.xml)"
+            echo "core-ktx: $(ultime $G/androidx/core/core-ktx/maven-metadata.xml)"
+            echo "ktor-client-core: $(ultime $C/io/ktor/ktor-client-core/maven-metadata.xml)"
+            echo "kotlinx-serialization-json: $(ultime $C/org/jetbrains/kotlinx/kotlinx-serialization-json/maven-metadata.xml)"
+            echo "kotlinx-coroutines-core: $(ultime $C/org/jetbrains/kotlinx/kotlinx-coroutines-core/maven-metadata.xml)"
+            echo "kotlinx-datetime: $(ultime $C/org/jetbrains/kotlinx/kotlinx-datetime/maven-metadata.xml)"
+            echo "gradle current: $(curl -fsSL https://services.gradle.org/versions/current | grep '"version"')"
+            echo "java: $(java -version 2>&1 | head -1)"
+            echo "android sdk: ${ANDROID_HOME:-?}"
+            ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms" 2>/dev/null | tr '\n' ' '
+            echo
+            ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" 2>/dev/null | tr '\n' ' '
+            echo
+          } > out/librerie.txt 2>&1 || true
+          cat out/librerie.txt
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/librerie
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti Apple
+        run: |
+          mkdir -p out
+          {
+            sw_vers
+            uname -m
+            echo "--- xcode attivo"; xcodebuild -version
+            echo "--- xcode installati"; ls -d /Applications/Xcode*.app
+            echo "--- sdk"; xcodebuild -showsdks
+            echo "--- runtime simulatori"; xcrun simctl list runtimes
+            echo "--- dispositivi"; xcrun simctl list devices available | head -80
+            echo "--- xcodegen"; (brew info --json=v2 xcodegen | python3 -c "import json,sys; print(json.load(sys.stdin)['formulae'][0]['versions'])") || true
+            echo "--- java"; java -version 2>&1 | head -1
+          } > out/mac.txt 2>&1 || true
+          cat out/mac.txt
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/mac
