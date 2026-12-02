@@ -69,6 +69,7 @@ targets:
       - path: Widget
       - path: Comune/Testo.swift
       - path: Comune/Stile.swift
+      - path: Comune/WidgetComune.swift
     dependencies:
       - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
         embed: false
@@ -96,6 +97,42 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.widget
         TARGETED_DEVICE_FAMILY: "1,2"
+  MioTrenoWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: WatchWidget
+      - path: Comune/Testo.swift
+      - path: Comune/Stile.swift
+      - path: Comune/WidgetComune.swift
+    dependencies:
+      - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
+        embed: false
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: WatchWidget/MioTrenoWatchWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.it.miotreno.app
+    info:
+      path: WatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Mio Treno
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            viaggiatreno.it:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.watchkitapp.widget
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
   MioTrenoWatch:
     type: application
     platform: watchOS
@@ -105,6 +142,12 @@ targets:
     dependencies:
       - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
         embed: false
+      - target: MioTrenoWatchWidget
+    entitlements:
+      path: watchOS/MioTrenoWatch.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.it.miotreno.app
     info:
       path: watchOS/Info.plist
       properties:

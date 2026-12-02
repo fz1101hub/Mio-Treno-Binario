@@ -1,8 +1,6 @@
 import Foundation
 import Shared
-#if os(iOS)
 import WidgetKit
-#endif
 
 /// Gli oggetti condivisi dall'app (iPhone e Apple Watch): dati dell'utente e accesso alle fonti.
 @MainActor
@@ -30,14 +28,12 @@ final class Ambiente: ObservableObject {
         }
     }
 
-    /// Il widget mostra la stazione aperta per ultima, o la prima preferita.
+    /// Widget e complicazioni mostrano la stazione aperta per ultima, o la prima preferita.
     private func aggiornaWidget() {
-        #if os(iOS)
         let stazione = dati.ultimaStazione ?? dati.stazioniPreferite().first
         if DatiWidget.salva(stazione) {
             WidgetCenter.shared.reloadAllTimelines()
         }
-        #endif
     }
 
     /// Un identificativo casuale di questo dispositivo, solo per la sincronizzazione.
