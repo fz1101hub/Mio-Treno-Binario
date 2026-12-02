@@ -101,12 +101,21 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 
 ## Prossimi passi (in ordine)
 
-1. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): arrivo in stazione,
-   ultimo treno, sveglia, biglietto, convalida, porta.
-   Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
-2. Schermate per gli store (si possono fare in CI con i simulatori); icona in formato Icon Composer per Liquid Glass.
-3. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
-4. Aggiornamento a Kotlin 2.4 / AGP 9.
+1. Le ultime 6 funzioni facoltative hanno bisogno di una decisione di Francesca prima di essere scritte:
+   - **Arrivo in stazione** e **Ultimo treno**: servono la posizione in background (geofence). Su Android vuol dire
+     `ACCESS_BACKGROUND_LOCATION`, che Google Play concede solo con una dichiarazione e un video; su iPhone il
+     permesso «Sempre». Alternativa senza background: all'apertura dell'app, se sei vicino a una tua stazione,
+     Partenze si apre su quella.
+   - **Sveglia**: su iPhone si può fare con AlarmKit (iOS 26); su Android l'app deve avere la sua sveglia
+     (`setAlarmClock`), non può spostare quella dell'orologio di sistema.
+   - **Biglietto** e **Convalida**: servono alcuni biglietti veri (PDF o email Trenitalia/Italo) per scrivere
+     e provare la lettura.
+   - **Porta** (Transitous): le regole d'uso chiedono di contattare il progetto sopra 720 ricerche al giorno in
+     tutto, e un User-Agent con un contatto: va deciso prima di pubblicare.
+2. Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
+3. Schermate per gli store (si possono fare in CI con i simulatori); icona in formato Icon Composer per Liquid Glass.
+4. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
+5. Aggiornamento a Kotlin 2.4 / AGP 9.
 
 ## Note tecniche
 
