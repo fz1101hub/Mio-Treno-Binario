@@ -150,6 +150,13 @@ struct VistaRisultati: View {
                 }
                 .frame(maxWidth: .infinity)
             case .pronto:
+                // Funzione «Accessibilità e Sala Blu»: il promemoria per prenotare l'assistenza.
+                if ambiente.dati.attiva(funzione: .salaBlu) {
+                    Text(t(.salaBluPromemoria))
+                        .font(.subheadline)
+                        .foregroundStyle(Binario.avviso)
+                        .listRowBackground(Binario.avvisoSfondo)
+                }
                 if soluzioni.isEmpty {
                     Text(t(.nessunaSoluzione)).foregroundStyle(.secondary)
                 }

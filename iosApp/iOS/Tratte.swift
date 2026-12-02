@@ -246,3 +246,21 @@ struct SchedaCalendario: View {
         proposte = trovate
     }
 }
+
+/// Funzione «Accessibilità e Sala Blu»: tempi di prenotazione, numeri e collegamenti di RFI.
+struct SchedaSalaBlu: View {
+    var body: some View {
+        Text(t(.salaBluTesto)).font(.subheadline)
+        collegamento(t(.salaBluChiama, SalaBlu.shared.TELEFONO), SalaBlu.shared.uriTelefono, icona: "phone")
+        collegamento(t(.salaBluVerde, SalaBlu.shared.NUMERO_VERDE), SalaBlu.shared.uriNumeroVerde, icona: "phone")
+        collegamento(t(.salaBluOnline), SalaBlu.shared.ONLINE, icona: "globe")
+        collegamento(t(.salaBluAscensori), SalaBlu.shared.ASCENSORI, icona: "arrow.up.arrow.down")
+    }
+
+    @ViewBuilder
+    private func collegamento(_ testo: String, _ indirizzo: String, icona: String) -> some View {
+        if let url = URL(string: indirizzo) {
+            Link(destination: url) { Label(testo, systemImage: icona) }
+        }
+    }
+}

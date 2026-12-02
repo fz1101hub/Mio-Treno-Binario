@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.calendario.Calendario
 import it.miotreno.core.calendario.Proposta
+import it.miotreno.core.accessibilita.SalaBlu
 import it.miotreno.core.cambio.CambioOrario
 import it.miotreno.core.modello.Stazione
 import it.miotreno.app.calendario.LettoreCalendario
@@ -326,6 +327,31 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/** Funzione «Accessibilità e Sala Blu»: tempi di prenotazione, numeri e collegamenti di RFI. */
+@Composable
+fun SchedaSalaBlu() {
+    val apri = LocalUriHandler.current
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            Text(
+                Testi.t(Chiave.SALA_BLU_TESTO),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            for ((testo, indirizzo) in listOf(
+                Testi.t(Chiave.SALA_BLU_CHIAMA, SalaBlu.TELEFONO) to SalaBlu.uriTelefono,
+                Testi.t(Chiave.SALA_BLU_VERDE, SalaBlu.NUMERO_VERDE) to SalaBlu.uriNumeroVerde,
+                Testi.t(Chiave.SALA_BLU_ONLINE) to SalaBlu.ONLINE,
+                Testi.t(Chiave.SALA_BLU_ASCENSORI) to SalaBlu.ASCENSORI,
+            )) {
+                TextButton(onClick = { runCatching { apri.openUri(indirizzo) } }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Text(testo)
+                }
+            }
         }
     }
 }

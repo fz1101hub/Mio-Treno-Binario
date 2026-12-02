@@ -90,6 +90,7 @@ fun SchermataPerTe(
     val lavoro = remember(stato) { app.dati.attiva(Funzione.NOTA_SPESE) }
     val lavori = remember(stato) { app.dati.attiva(Funzione.LAVORI) }
     val calendario = remember(stato) { app.dati.attiva(Funzione.CALENDARIO) }
+    val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) }
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
@@ -120,6 +121,11 @@ fun SchermataPerTe(
             if (lavori && tratte.isNotEmpty()) {
                 item { TitoloSezione(Testi.t(Chiave.LAVORI_TITOLO)) }
                 item { SchedaLavori(app, tratte) }
+            }
+            // Funzione «Accessibilità e Sala Blu».
+            if (salaBlu) {
+                item { TitoloSezione(Testi.t(Chiave.SALA_BLU_TITOLO)) }
+                item { SchedaSalaBlu() }
             }
             // Funzione «Calendario»: treni per gli appuntamenti in altre città.
             if (calendario) {

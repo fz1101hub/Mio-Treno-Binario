@@ -37,6 +37,11 @@ struct VistaPerTe: View {
                         Text(t(.lavoriNota))
                     }
                 }
+                if ambiente.dati.attiva(funzione: .salaBlu) {
+                    Section(t(.salaBluTitolo)) {
+                        SchedaSalaBlu()
+                    }
+                }
                 if ambiente.dati.attiva(funzione: .calendario) {
                     Section {
                         SchedaCalendario(casa: tratte.first?.da)

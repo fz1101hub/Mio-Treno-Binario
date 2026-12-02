@@ -52,6 +52,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.funzioni.Funzione
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
@@ -244,6 +247,7 @@ fun SchermataRisultati(app: MioTrenoApp, piano: PianoViaggio, onTreno: (Int) -> 
 
     val statoDati by app.stato.collectAsStateWithLifecycle()
     val salvata = remember(statoDati) { da != null && a != null && app.dati.haTratta(da, a) }
+    val salaBlu = remember(statoDati) { app.dati.attiva(Funzione.SALA_BLU) }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -283,6 +287,21 @@ fun SchermataRisultati(app: MioTrenoApp, piano: PianoViaggio, onTreno: (Int) -> 
                     Messaggio(Testi.t(Chiave.NESSUNA_SOLUZIONE))
                 } else {
                     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+                        // Funzione «Accessibilità e Sala Blu»: il promemoria per prenotare l'assistenza.
+                        if (salaBlu) {
+                            item {
+                                Text(
+                                    Testi.t(Chiave.SALA_BLU_PROMEMORIA),
+                                    color = LocalColoriStato.current.avviso,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(LocalColoriStato.current.avvisoSfondo, RoundedCornerShape(12.dp))
+                                        .padding(12.dp),
+                                )
+                                Spacer(Modifier.height(10.dp))
+                            }
+                        }
                         items(soluzioni) { s ->
                             SchedaSoluzione(
                                 s = s,
