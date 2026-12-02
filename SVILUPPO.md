@@ -25,9 +25,9 @@ Gli APK di prova sono negli artifact del workflow Android («mio-treno-apk-debug
 
 ## Versioni
 
-Kotlin 2.2.21, AGP 8.13.2, Gradle 8.14.3, Compose BOM 2025.10.01, Ktor 3.3.1, Xcode 26.0.1 in CI.
-Sono di fine 2025, scelte perché note e stabili. Esistono Kotlin 2.4 e AGP 9.5 (dicembre 2026):
-l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e integra Kotlin).
+Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.3, Compose BOM 2025.10.01, Ktor 3.3.1, kotlinx-serialization 1.13.0,
+Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin integrato (niente plugin
+`kotlin-android`) e `shared/` usa il plugin `com.android.kotlin.multiplatform.library` (blocco `kotlin { android {} }`).
 
 ## Decisioni prese
 
@@ -107,6 +107,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       (sciopero). Mai più tardi. Android: `setAlarmClock` + notifica a schermo intero che ripete il suono
       (permessi «Sveglie e promemoria» e schermo intero). iPhone: AlarmKit (iOS 26) con sveglia settimanale;
       quella anticipata si aggiunge se iOS lascia girare il controllo in background
+- [x] Aggiornamento a Kotlin 2.4.21, AGP 9.5.3 e Gradle 9.9.3 (provato su un ramo a parte, tutto verde)
 - [x] Indennizzo per i biglietti singoli (come nel canvas): nella schermata di un treno arrivato in ritardo, quanto
       spetta (bonus Frecce 30–59′, 25% da 60′, 50% da 120′), dove chiederlo (Trenitalia; Italo lo riconosce da sola)
       e «Ricordamelo stasera» (notifica alle 20)
@@ -125,7 +126,6 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 2. Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
 3. Schermate per gli store (si possono fare in CI con i simulatori); icona in formato Icon Composer per Liquid Glass.
 4. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
-5. Aggiornamento a Kotlin 2.4 / AGP 9.
 
 ## Note tecniche
 
