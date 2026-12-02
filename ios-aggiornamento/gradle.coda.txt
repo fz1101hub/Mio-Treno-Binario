@@ -1,0 +1,90 @@
+Downloading https://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :buildSrc:checkKotlinCompilerVersion
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+
+> Task :buildSrc:jar
+:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build.gradle.kts:16:26: 'fun RegisteringDomainObjectDelegateProviderWithAction<out TaskContainer, Task>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<Task>>' is deprecated. Use 'val task = tasks.register(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build.gradle.kts:16:26: 'fun <T : Any, C : NamedDomainObjectContainer<T>> C.registering(action: T.() -> Unit): RegisteringDomainObjectDelegateProviderWithAction<out C, T>' is deprecated. Use 'val element = register(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build.gradle.kts:16:26: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build.gradle.kts:29:5: 'fun KotlinMultiplatformExtension.androidLibrary(configure: Action<DeprecatedKotlinMultiplatformAndroidLibraryTarget>): Unit' is deprecated. The 'androidLibrary' block is deprecated. Please use 'android' instead.
+
+> Configure project :shared
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :shared:downloadKotlinNativeDistribution
+Kotlin/Native bundle directory /Users/runner/.konan/kotlin-native-prebuilt-macos-aarch64-2.4.21 is not empty. Native bundle files will be overwritten.
+Downloading native dependencies (LLVM, sysroot etc). This is a one-time action performed only on the first run of the compiler.
+Downloading dependency https://download.jetbrains.com/kotlin/native/resources/llvm/21-aarch64-macos/llvm-21-aarch64-macos-essentials-97.tar.gz to /Users/runner/.konan/dependencies/cache/llvm-21-aarch64-macos-essentials-97.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/llvm-21-aarch64-macos-essentials-97.tar.gz into /Users/runner/.konan/dependencies
+Downloading dependency https://download.jetbrains.com/kotlin/native/libffi-3.3-1-macos-arm64.tar.gz to /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz into /Users/runner/.konan/dependencies
+
+> Task :shared:generaTesti
+
+> Task :shared:compileKotlinIosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/abbonamento/Abbonamento.kt:157:81 Unnecessary safe call on a non-null receiver of type 'Abbonamento'.
+
+> Task :shared:linkDebugFrameworkIosArm64
+w: The number of threads 4 is more than the number of processors 3
+
+> Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
+
+> Task :shared:compileKotlinIosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/abbonamento/Abbonamento.kt:157:81 Unnecessary safe call on a non-null receiver of type 'Abbonamento'.
+
+> Task :shared:linkDebugFrameworkIosSimulatorArm64
+w: The number of threads 4 is more than the number of processors 3
+
+> Task :shared:assembleDebugIosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugMacosFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugTvosFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugTvosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+
+> Task :shared:compileKotlinWatchosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/abbonamento/Abbonamento.kt:157:81 Unnecessary safe call on a non-null receiver of type 'Abbonamento'.
+
+> Task :shared:linkDebugFrameworkWatchosArm64
+
+> Task :shared:compileKotlinWatchosDeviceArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/abbonamento/Abbonamento.kt:157:81 Unnecessary safe call on a non-null receiver of type 'Abbonamento'.
+
+> Task :shared:linkDebugFrameworkWatchosDeviceArm64
+> Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
+
+> Task :shared:compileKotlinWatchosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/abbonamento/Abbonamento.kt:157:81 Unnecessary safe call on a non-null receiver of type 'Abbonamento'.
+
+> Task :shared:linkDebugFrameworkWatchosSimulatorArm64
+> Task :shared:assembleDebugWatchosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:generateSyntheticLinkageSwiftPMImportProjectForXCFrameworkSharedDebug SKIPPED
+
+> Task :shared:assembleSharedDebugXCFramework
+xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796232002913.json
+
+[Incubating] Problems report is available at: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 6m 19s
+19 actionable tasks: 19 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
