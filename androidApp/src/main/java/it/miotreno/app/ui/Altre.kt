@@ -73,6 +73,7 @@ fun SchermataPerTe(
     onAbbonamento: () -> Unit,
     onOrariSalvati: () -> Unit,
     onRiepilogo: (annuale: Boolean) -> Unit,
+    onViaggiLavoro: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
     val orari by app.orariSalvati.collectAsStateWithLifecycle()
@@ -85,6 +86,7 @@ fun SchermataPerTe(
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
     val mese = remember(stato) { app.dati.attiva(Funzione.MESE) }
     val anno = remember(stato) { app.dati.attiva(Funzione.ANNO) }
+    val lavoro = remember(stato) { app.dati.attiva(Funzione.NOTA_SPESE) }
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
@@ -172,6 +174,16 @@ fun SchermataPerTe(
                         headlineContent = { Text(Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString())) },
                         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                         modifier = Modifier.clickable { onRiepilogo(true) },
+                    )
+                    HorizontalDivider()
+                }
+            }
+            if (lavoro) {
+                item {
+                    ListItem(
+                        headlineContent = { Text(Testi.t(Chiave.FUNZIONE_NOTA_SPESE)) },
+                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = onViaggiLavoro),
                     )
                     HorizontalDivider()
                 }

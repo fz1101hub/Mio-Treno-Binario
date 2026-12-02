@@ -2,6 +2,21 @@
 
 package it.miotreno.app.ui
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import it.miotreno.core.viaggi.NotaSpese
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -253,4 +268,128 @@ private fun RigaViaggio(v: Viaggio, onTogli: () -> Unit) {
         },
     )
     HorizontalDivider()
+}
+
+/** Funzione «Viaggi di lavoro»: si segnano i viaggi del mese e si esportano in un file CSV. */
+@Composable
+fun SchermataViaggiLavoro(app: MioTrenoApp, onIndietro: () -> Unit) {
+    val viaggi by app.viaggi.collectAsStateWithLifecycle()
+    val oggi = remember { OraRoma.daEpoch(adessoMs()) }
+    var periodo by rememberSaveable { mutableIntStateOf(oggi.anno * 12 + oggi.mese - 1) }
+    val anno = periodo / 12
+    val mese = periodo % 12 + 1
+    val delMese = remember(viaggi, periodo) {
+        viaggi.filter { val d = OraRoma.daEpoch(it.partenzaMs); d.anno == anno && d.mese == mese }
+    }
+    val lavoro = remember(viaggi, periodo) { NotaSpese.delMese(viaggi, anno, mese) }
+    var daPrezzare by remember { mutableStateOf<Viaggio?>(null) }
+    val contesto = LocalContext.current
+    val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) {
+            runCatching {
+                contesto.contentResolver.openOutputStream(uri)?.use { it.write(NotaSpese.csv(lavoro).toByteArray()) }
+            }.onSuccess { Toast.makeText(contesto, Testi.t(Chiave.FILE_SALVATO), Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(
+            title = { Text(Testi.t(Chiave.FUNZIONE_NOTA_SPESE)) },
+            navigationIcon = {
+                IconButton(onClick = onIndietro) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
+                }
+            },
+            actions = {
+                IconButton(onClick = { periodo-- }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = Testi.t(Chiave.PERIODO_PRECEDENTE))
+                }
+                IconButton(onClick = { periodo++ }, enabled = periodo < oggi.anno * 12 + oggi.mese - 1) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = Testi.t(Chiave.PERIODO_SUCCESSIVO))
+                }
+            },
+        )
+        LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        Formati.nomeMese(mese).replaceFirstChar { it.uppercase() } + " $anno",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        Testi.t(Chiave.NOTA_SPESE_RIASSUNTO, lavoro.size.toString(), Formati.euro(NotaSpese.totale(lavoro))),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Button(
+                        onClick = { esporta.launch(NotaSpese.nomeFile(anno, mese)) },
+                        enabled = lavoro.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(Testi.t(Chiave.NOTA_SPESE_ESPORTA)) }
+                    Text(
+                        Testi.t(Chiave.NOTA_SPESE_NOTA),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (delMese.isEmpty()) {
+                item { Messaggio(Testi.t(Chiave.STAT_NESSUN_VIAGGIO)) }
+            }
+            items(delMese, key = { it.id }) { v ->
+                ListItem(
+                    headlineContent = { Text("${OraRoma.data(v.partenzaMs)} · ${v.nomeConOrario}") },
+                    supportingContent = {
+                        Text("${v.da} → ${v.a}" + (v.prezzoCentesimi?.let { " · " + Formati.euro(it) } ?: ""))
+                    },
+                    trailingContent = {
+                        Checkbox(
+                            checked = v.lavoro,
+                            onCheckedChange = { segnato ->
+                                if (segnato) daPrezzare = v else app.diario.segnaLavoro(v.id, false, v.prezzoCentesimi)
+                            },
+                        )
+                    },
+                    modifier = Modifier.toggleable(
+                        value = v.lavoro,
+                        role = Role.Checkbox,
+                        onValueChange = { segnato ->
+                            if (segnato) daPrezzare = v else app.diario.segnaLavoro(v.id, false, v.prezzoCentesimi)
+                        },
+                    ),
+                )
+                HorizontalDivider()
+            }
+        }
+    }
+
+    daPrezzare?.let { v ->
+        var prezzo by remember(v.id) { mutableStateOf(v.prezzoCentesimi?.let { Formati.euro(it).filter { c -> c.isDigit() || c == ',' || c == '.' } } ?: "") }
+        AlertDialog(
+            onDismissRequest = { daPrezzare = null },
+            title = { Text(Testi.t(Chiave.NOTA_SPESE_LAVORO)) },
+            text = {
+                OutlinedTextField(
+                    value = prezzo,
+                    onValueChange = { nuovo -> prezzo = nuovo.filter { it.isDigit() || it == ',' || it == '.' }.take(8) },
+                    label = { Text(Testi.t(Chiave.PREZZO_BIGLIETTO)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    app.diario.segnaLavoro(v.id, true, centesimiDa(prezzo))
+                    daPrezzare = null
+                }) { Text(Testi.t(Chiave.SALVA)) }
+            },
+            dismissButton = { TextButton(onClick = { daPrezzare = null }) { Text(Testi.t(Chiave.ANNULLA)) } },
+        )
+    }
+}
+
+/** "35", "35,50", "35.5" → centesimi; vuoto o non valido → null. */
+internal fun centesimiDa(testo: String): Int? {
+    val valore = testo.trim().replace(',', '.').toDoubleOrNull() ?: return null
+    return (valore * 100 + 0.5).toInt().takeIf { it > 0 }
 }

@@ -215,3 +215,122 @@ private struct VoceTreno: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Funzione «Viaggi di lavoro»: si segnano i viaggi del mese e si esportano in un file CSV.
+struct VistaViaggiLavoro: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    @State private var periodo: Int
+    @State private var daPrezzare: Viaggio?
+    @State private var prezzo = ""
+
+    init() {
+        let oggi = OraRoma.shared.daEpoch(epochMs: adesso())
+        _periodo = State(initialValue: Int(oggi.anno) * 12 + Int(oggi.mese) - 1)
+    }
+
+    private var anno: Int { periodo / 12 }
+    private var mese: Int { periodo % 12 + 1 }
+    private var ultimo: Int {
+        let oggi = OraRoma.shared.daEpoch(epochMs: adesso())
+        return Int(oggi.anno) * 12 + Int(oggi.mese) - 1
+    }
+
+    var body: some View {
+        let lavoro = NotaSpese.shared.delMese(viaggi: ambiente.viaggi, anno: Int32(anno), mese: Int32(mese))
+        List {
+            Section {
+                Text(t(.notaSpeseRiassunto, String(lavoro.count), Formati.shared.euro(centesimi: NotaSpese.shared.totale(viaggi: lavoro))))
+                    .font(.headline)
+                if !lavoro.isEmpty, let file = fileCsv(lavoro) {
+                    ShareLink(item: file) {
+                        Label(t(.notaSpeseEsporta), systemImage: "square.and.arrow.up")
+                    }
+                }
+            } header: {
+                Text(Formati.shared.nomeMese(mese: Int32(mese)).capitalized + " \(anno)")
+            } footer: {
+                Text(t(.notaSpeseNota))
+            }
+            Section {
+                if delMese.isEmpty {
+                    Text(t(.statNessunViaggio)).foregroundStyle(.secondary)
+                }
+                ForEach(delMese, id: \.id) { v in
+                    Button {
+                        if v.lavoro {
+                            ambiente.diario.segnaLavoro(id: v.id, lavoro: false, prezzoCentesimi: v.prezzoCentesimi)
+                        } else {
+                            prezzo = ""
+                            daPrezzare = v
+                        }
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(OraRoma.shared.data(epochMs: v.partenzaMs)) · \(v.nomeConOrario)")
+                                    .foregroundStyle(.primary)
+                                Text("\(v.da) → \(v.a)" + (v.prezzoCentesimi.map { " · " + Formati.shared.euro(centesimi: $0.int32Value) } ?? ""))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: v.lavoro ? "briefcase.fill" : "briefcase")
+                                .foregroundStyle(v.lavoro ? Binario.verde : Color.secondary)
+                        }
+                    }
+                    .accessibilityAddTraits(v.lavoro ? .isSelected : [])
+                    .accessibilityHint(t(.notaSpeseLavoro))
+                }
+            }
+        }
+        .navigationTitle(t(.funzioneNotaSpese))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { periodo -= 1 } label: { Image(systemName: "chevron.left") }
+                    .accessibilityLabel(t(.periodoPrecedente))
+                Button { periodo += 1 } label: { Image(systemName: "chevron.right") }
+                    .accessibilityLabel(t(.periodoSuccessivo))
+                    .disabled(periodo >= ultimo)
+            }
+        }
+        .alert(t(.notaSpeseLavoro), isPresented: prezzoAperto) {
+            TextField(t(.prezzoBiglietto), text: $prezzo)
+                .keyboardType(.decimalPad)
+            Button(t(.annulla), role: .cancel) { daPrezzare = nil }
+            Button(t(.salva)) {
+                if let v = daPrezzare {
+                    ambiente.diario.segnaLavoro(id: v.id, lavoro: true, prezzoCentesimi: centesimi(prezzo))
+                }
+                daPrezzare = nil
+            }
+        }
+    }
+
+    private var delMese: [Viaggio] {
+        ambiente.viaggi.filter { v in
+            let d = OraRoma.shared.daEpoch(epochMs: v.partenzaMs)
+            return Int(d.anno) == anno && Int(d.mese) == mese
+        }
+    }
+
+    private var prezzoAperto: Binding<Bool> {
+        Binding(get: { daPrezzare != nil }, set: { if !$0 { daPrezzare = nil } })
+    }
+
+    /// Scrive il CSV in un file temporaneo da condividere (Mail, File, Excel…).
+    private func fileCsv(_ viaggi: [Viaggio]) -> URL? {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(NotaSpese.shared.nomeFile(anno: Int32(anno), mese: Int32(mese)))
+        do {
+            try NotaSpese.shared.csv(viaggi: viaggi).write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    private func centesimi(_ testo: String) -> KotlinInt? {
+        let pulito = testo.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let valore = Double(pulito), valore > 0 else { return nil }
+        return KotlinInt(int: Int32((valore * 100).rounded()))
+    }
+}

@@ -4,6 +4,8 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.regole.Puntualita
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -26,6 +28,9 @@ data class Viaggio(
     /** Minuti di ritardo all'arrivo (o l'ultimo noto). */
     val ritardo: Int,
     val soppresso: Boolean,
+    /** Funzione «Viaggi di lavoro»: segnato come viaggio di lavoro, con il prezzo del biglietto. */
+    val lavoro: Boolean = false,
+    val prezzoCentesimi: Int? = null,
 ) {
     val inOrario: Boolean get() = !soppresso && Puntualita.inOrario(ritardo, categoria)
 
@@ -61,8 +66,12 @@ class DiarioViaggi(private val archivio: Archivio) {
         osservatori += funzione
     }
 
-    /** Registra (o aggiorna) il viaggio di un treno seguito, alla fine. */
-    fun registra(andamento: Andamento, sigla: String) = aggiungi(Viaggio.daAndamento(andamento, sigla))
+    /** Registra (o aggiorna) il viaggio di un treno seguito, alla fine. Lavoro e prezzo già segnati restano. */
+    fun registra(andamento: Andamento, sigla: String) {
+        val nuovo = Viaggio.daAndamento(andamento, sigla)
+        val prima = elenco.firstOrNull { it.id == nuovo.id }
+        aggiungi(if (prima == null) nuovo else nuovo.copy(lavoro = prima.lavoro, prezzoCentesimi = prima.prezzoCentesimi))
+    }
 
     fun aggiungi(viaggio: Viaggio) {
         val limite = viaggio.partenzaMs - 2 * 366 * 86_400_000L
@@ -70,6 +79,10 @@ class DiarioViaggi(private val archivio: Archivio) {
     }
 
     fun togli(id: String) = cambia(elenco.filterNot { it.id == id })
+
+    /** Segna (o toglie) un viaggio come viaggio di lavoro, con il prezzo del biglietto se si conosce. */
+    fun segnaLavoro(id: String, lavoro: Boolean, prezzoCentesimi: Int?) =
+        cambia(elenco.map { if (it.id == id) it.copy(lavoro = lavoro, prezzoCentesimi = prezzoCentesimi) else it })
 
     private fun cambia(nuovo: List<Viaggio>) {
         elenco = nuovo
@@ -186,4 +199,39 @@ object Statistiche {
             ritardoPiuLungo = viaggi.filter { it.ritardo > 0 }.maxByOrNull { it.ritardo },
         )
     }
+}
+
+/** Funzione «Viaggi di lavoro»: i viaggi del mese segnati come lavoro, da esportare per la nota spese. */
+object NotaSpese {
+    fun delMese(viaggi: List<Viaggio>, anno: Int, mese: Int): List<Viaggio> =
+        viaggi.filter { val d = OraRoma.daEpoch(it.partenzaMs); it.lavoro && d.anno == anno && d.mese == mese }
+            .sortedBy { it.partenzaMs }
+
+    fun totale(viaggi: List<Viaggio>): Int = viaggi.sumOf { it.prezzoCentesimi ?: 0 }
+
+    /** Il file CSV (separatore «;», come lo apre Excel in Italia), con il totale in fondo. */
+    fun csv(viaggi: List<Viaggio>): String = buildString {
+        append(Testi.t(Chiave.NOTA_SPESE_COLONNE)).append("\r\n")
+        for (v in viaggi) {
+            val campi = listOf(
+                OraRoma.data(v.partenzaMs), OraRoma.oraMinuti(v.partenzaMs), v.sigla, v.da, v.a,
+                v.prezzoCentesimi?.let { importo(it) } ?: "",
+            )
+            append(campi.joinToString(";") { cella(it) }).append("\r\n")
+        }
+        append(listOf("", "", "", "", Testi.t(Chiave.NOTA_SPESE_TOTALE), importo(totale(viaggi))).joinToString(";") { cella(it) })
+        append("\r\n")
+    }
+
+    /** "12,50" (senza simbolo, per i fogli di calcolo). */
+    private fun importo(centesimi: Int): String {
+        val resto = centesimi % 100
+        return "${centesimi / 100}," + if (resto < 10) "0$resto" else resto.toString()
+    }
+
+    private fun cella(testo: String): String =
+        if (testo.any { it == ';' || it == '"' || it == '\n' }) "\"" + testo.replace("\"", "\"\"") + "\"" else testo
+
+    /** Nome del file: "mio-treno-lavoro-2026-11.csv". */
+    fun nomeFile(anno: Int, mese: Int): String = "mio-treno-lavoro-$anno-${if (mese < 10) "0$mese" else mese.toString()}.csv"
 }

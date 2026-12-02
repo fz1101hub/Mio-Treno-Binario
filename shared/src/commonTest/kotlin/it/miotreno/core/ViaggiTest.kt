@@ -2,7 +2,10 @@ package it.miotreno.core
 
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Lingua
+import it.miotreno.core.testi.Testi
 import it.miotreno.core.viaggi.DiarioViaggi
+import it.miotreno.core.viaggi.NotaSpese
 import it.miotreno.core.viaggi.Statistiche
 import it.miotreno.core.viaggi.Viaggio
 import kotlin.test.Test
@@ -73,5 +76,27 @@ class ViaggiTest {
         assertEquals(4, riaperto.tutti().last().ritardo)
         riaperto.togli(riaperto.tutti().first().id)
         assertEquals(1, DiarioViaggi(archivio).tutti().size)
+    }
+
+    @Test
+    fun notaSpese() {
+        Testi.lingua = Lingua.IT
+        val diario = DiarioViaggi(ArchivioInMemoria())
+        diario.aggiungi(viaggio(3216, 2, 8, 27, 0))
+        diario.aggiungi(viaggio(9518, 3, 17, 50, 4))
+        diario.aggiungi(viaggio(3218, 4, 7, 57, 0))
+        diario.segnaLavoro("9518-3-11", true, 8990)
+        diario.segnaLavoro("3218-4-11", true, null)
+        val lavoro = NotaSpese.delMese(diario.tutti(), 2026, 11)
+        assertEquals(listOf("REG 9518", "REG 3218"), lavoro.map { it.sigla })
+        assertEquals(8990, NotaSpese.totale(lavoro))
+        assertEquals(
+            "Data;Ora;Treno;Da;A;Prezzo (€)\r\n" +
+                "03/11/2026;17:50;REG 9518;Roma Ostiense;Roma Tiburtina;89,90\r\n" +
+                "04/11/2026;7:57;REG 3218;Roma Ostiense;Roma Tiburtina;\r\n" +
+                ";;;;Totale;89,90\r\n",
+            NotaSpese.csv(lavoro),
+        )
+        assertEquals("mio-treno-lavoro-2026-11.csv", NotaSpese.nomeFile(2026, 11))
     }
 }

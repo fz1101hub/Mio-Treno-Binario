@@ -65,7 +65,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       aggiornamento in background su iPhone (BGAppRefreshTask)
 - [x] Italo in Viaggio: treni Italo nei tabelloni delle stazioni servite e corse Italo apribili
 - [x] Funzioni disponibili: Vista semplice, Piano B, Riepilogo del mattino, Spese per il 730, Cambio orario,
-      Il tuo mese, Il tuo anno, Indennizzo dell'abbonamento
+      Il tuo mese, Il tuo anno, Indennizzo dell'abbonamento, Viaggi di lavoro
 - [x] Riepilogo del mattino: Android con sveglia inesatta alle 7:30 (feriali); iPhone con notifiche
       programmate e aggiornamento in background verso le 7:15
 - [x] Android Auto (categoria POI): stazioni preferite e prossime partenze con ritardo e binario
@@ -81,11 +81,13 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       treno più e meno affidabile, ritardo più lungo; elenco dei viaggi del mese con eliminazione
 - [x] Funzione Indennizzo dell'abbonamento (misure ART, delibera 106/2018): stima dal diario dei viaggi del mese
       (almeno 5 viaggi; spetta se ≥ 10% oltre 15 minuti o soppressi), importo 10% (annuale: 1/12 del 10%)
+- [x] Funzione Viaggi di lavoro: i viaggi del diario si segnano come lavoro con il prezzo; esportazione CSV
+      (separatore «;», totale in fondo) con «Salva file» su Android e condivisione su iPhone
 
 ## Prossimi passi (in ordine)
 
 1. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): lavori e bus sostitutivi,
-   arrivo in stazione, viaggi di lavoro (dal diario),
+   arrivo in stazione,
    ultimo treno, sveglia, accessibilità e Sala Blu, calendario, biglietto, convalida, stima, porta.
    Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
 2. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
