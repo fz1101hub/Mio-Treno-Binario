@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="it.miotreno.core.ItaloTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-02T09:58:14.653Z" hostname="runnervm3lb7s" time="0.097">
+  <properties/>
+  <testcase name="ritardoVecchioNonVale[jvm]" classname="it.miotreno.core.ItaloTest" time="0.067"/>
+  <testcase name="tabelloneFresco[jvm]" classname="it.miotreno.core.ItaloTest" time="0.007"/>
+  <testcase name="treno[jvm]" classname="it.miotreno.core.ItaloTest" time="0.011"/>
+  <testcase name="codiciEOrari[jvm]" classname="it.miotreno.core.ItaloTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
