@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.LeFrecceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T16:11:45.487Z" hostname="runnervm3lb7s" time="0.46">
+<testsuite name="it.miotreno.core.LeFrecceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T16:56:32.180Z" hostname="ip-10-0-128-64" time="0.506">
   <properties/>
-  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.012"/>
+  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.013"/>
   <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
-  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.44"/>
+  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.481"/>
   <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
-  <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.007"/>
+  <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
