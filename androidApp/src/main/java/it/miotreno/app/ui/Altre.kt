@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.selection.toggleable
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.calendario.LettoreCalendario
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
@@ -88,6 +89,7 @@ fun SchermataPerTe(
     val anno = remember(stato) { app.dati.attiva(Funzione.ANNO) }
     val lavoro = remember(stato) { app.dati.attiva(Funzione.NOTA_SPESE) }
     val lavori = remember(stato) { app.dati.attiva(Funzione.LAVORI) }
+    val calendario = remember(stato) { app.dati.attiva(Funzione.CALENDARIO) }
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
@@ -118,6 +120,11 @@ fun SchermataPerTe(
             if (lavori && tratte.isNotEmpty()) {
                 item { TitoloSezione(Testi.t(Chiave.LAVORI_TITOLO)) }
                 item { SchedaLavori(app, tratte) }
+            }
+            // Funzione «Calendario»: treni per gli appuntamenti in altre città.
+            if (calendario) {
+                item { TitoloSezione(Testi.t(Chiave.CALENDARIO_TITOLO)) }
+                item { SchedaCalendario(app, tratte.firstOrNull()?.da) }
             }
             // Funzione «Cambio orario»: dal mese prima a una settimana dopo il cambio.
             if (cambio != null && tratte.isNotEmpty()) {
@@ -328,7 +335,11 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: (
     val contesto = LocalContext.current
     // Le funzioni che mandano notifiche chiedono il permesso quando si accendono (Android 13 e successivi).
     val permessoNotifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val permessoCalendario = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val accendi: (Funzione, Boolean) -> Unit = { funzione, accesa ->
+        if (accesa && funzione == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)) {
+            permessoCalendario.launch(android.Manifest.permission.READ_CALENDAR)
+        }
         if (accesa && funzione in FUNZIONI_CON_NOTIFICHE && android.os.Build.VERSION.SDK_INT >= 33 &&
             androidx.core.content.ContextCompat.checkSelfPermission(contesto, android.Manifest.permission.POST_NOTIFICATIONS) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED

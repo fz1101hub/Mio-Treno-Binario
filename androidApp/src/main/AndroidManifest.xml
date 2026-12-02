@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Solo per la funzione «Calendario», chiesto quando la si accende. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Solo per "Segui un treno": notifica fissa aggiornata ogni minuto. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

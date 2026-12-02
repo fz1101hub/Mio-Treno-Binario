@@ -37,6 +37,15 @@ struct VistaPerTe: View {
                         Text(t(.lavoriNota))
                     }
                 }
+                if ambiente.dati.attiva(funzione: .calendario) {
+                    Section {
+                        SchedaCalendario(casa: tratte.first?.da)
+                    } header: {
+                        Text(t(.calendarioTitolo))
+                    } footer: {
+                        Text(t(.calendarioNota))
+                    }
+                }
                 if let cambio = cambioInEvidenza, !tratte.isEmpty {
                     Section {
                         ForEach(tratte, id: \.id) { tratta in
@@ -183,7 +192,13 @@ struct VistaFunzioni: View {
                     ForEach(Funzione.companion.perGruppo(gruppo: gruppo), id: \.chiave) { funzione in
                         Toggle(isOn: Binding(
                             get: { funzione.disponibile && ambiente.dati.attiva(funzione: funzione) },
-                            set: { ambiente.dati.impostaFunzione(funzione: funzione, accesa: $0) }
+                            set: { accesa in
+                                ambiente.dati.impostaFunzione(funzione: funzione, accesa: accesa)
+                                // Il calendario chiede il permesso solo quando si accende la funzione.
+                                if accesa && funzione == .calendario && !LettoreCalendario.permesso {
+                                    Task { _ = await LettoreCalendario.chiedi() }
+                                }
+                            }
                         )) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t(funzione.nome))

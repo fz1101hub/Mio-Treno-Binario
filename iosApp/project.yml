@@ -44,6 +44,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSSupportsLiveActivities: true
+        NSCalendarsFullAccessUsageDescription: "Mio Treno legge il calendario solo sul telefono per proporre il treno per gli appuntamenti in altre città (funzione Calendario)."
         BGTaskSchedulerPermittedIdentifiers:
           - it.miotreno.app.segui
           - it.miotreno.app.riepilogo

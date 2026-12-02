@@ -18,6 +18,8 @@ final class Ambiente: ObservableObject {
     let avvisiRfi = AvvisiRfi()
     /// Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora).
     var ultimiAvvisi: (Int64, [AvvisoRfi])?
+    /// Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora).
+    var ultimeProposte: (Int64, [Proposta])?
     /// Confronti del cambio orario già scaricati in questa esecuzione, per tratta.
     var confrontiCambio: [String: Confronto] = [:]
 

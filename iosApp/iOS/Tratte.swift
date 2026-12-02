@@ -186,3 +186,63 @@ struct SchedaLavori: View {
         avvisi = Lavori.shared.perTratte(avvisi: tutti, tratte: tratte, adessoMs: ora)
     }
 }
+
+/// Funzione «Calendario»: per gli appuntamenti in altre città, il treno da prendere dalla stazione di casa.
+struct SchedaCalendario: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let casa: Stazione?
+    @State private var permesso = LettoreCalendario.permesso
+    @State private var proposte: [Proposta]?
+    @State private var errore = false
+
+    var body: some View {
+        Group {
+            if !permesso {
+                Text(t(.calendarioPermesso))
+                Button(t(.calendarioConsenti)) {
+                    Task { permesso = await LettoreCalendario.chiedi() }
+                }
+            } else if casa == nil {
+                Text(t(.nessunaTratta)).foregroundStyle(.secondary)
+            } else if let proposte {
+                if proposte.isEmpty {
+                    Text(t(errore ? .erroreRete : .calendarioNessuno)).foregroundStyle(.secondary)
+                }
+                ForEach(Array(proposte.enumerated()), id: \.offset) { _, p in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(p.appuntamento.titolo).font(.headline)
+                        Text(p.quando).font(.caption).foregroundStyle(.secondary)
+                        Text(p.treno)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .task(id: "\(permesso)-\(casa?.codice ?? "")") { await carica() }
+    }
+
+    private func carica() async {
+        guard permesso, let casa else { return }
+        let ora = adesso()
+        if let memoria = ambiente.ultimeProposte, ora - memoria.0 < 30 * 60_000 {
+            proposte = memoria.1
+            return
+        }
+        let tutti = LettoreCalendario.appuntamenti(da: ora, a: ora + Int64(Calendario.shared.GIORNI) * 86_400_000)
+        var trovate: [Proposta] = []
+        for a in Calendario.shared.daGuardare(appuntamenti: tutti, adessoMs: ora) {
+            do {
+                if let p = try await Calendario.shared.proponi(leFrecce: ambiente.leFrecce, casa: casa, appuntamento: a) {
+                    trovate.append(p)
+                }
+            } catch {
+                if Task.isCancelled { return }
+                errore = true
+            }
+        }
+        ambiente.ultimeProposte = (ora, trovate)
+        proposte = trovate
+    }
+}
