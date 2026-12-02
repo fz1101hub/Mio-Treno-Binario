@@ -2,4 +2,6 @@
 <resources>
     <!-- Gli altri testi stanno in shared/testi/testi.tsv, comuni a tutte le piattaforme. -->
     <string name="app_name" translatable="false">Mio Treno</string>
+    <!-- Testo mostrato dal sistema nell'elenco dei widget. -->
+    <string name="widget_descrizione">Prossime partenze dalla tua stazione</string>
 </resources>

@@ -1,5 +1,8 @@
 import Foundation
 import Shared
+#if os(iOS)
+import WidgetKit
+#endif
 
 /// Gli oggetti condivisi dall'app (iPhone e Apple Watch): dati dell'utente e accesso alle fonti.
 @MainActor
@@ -13,16 +16,28 @@ final class Ambiente: ObservableObject {
     @Published private(set) var stato: StatoSincronizzato
 
     init() {
-        Testi.shared.lingua = Lingua.companion.daCodice(codice: Locale.preferredLanguages.first ?? "it")
+        impostaLingua()
         let archivio = ArchivioFile(nome: "dati.json")
         registro = Registro(archivio: archivio, dispositivo: Ambiente.idDispositivo())
         dati = DatiUtente(registro: registro)
         stato = registro.stato
         Collegamento.shared.avvia(registro: registro)
         registro.osserva { [weak self] nuovo in
-            self?.stato = nuovo
+            guard let self else { return }
+            self.stato = nuovo
             Collegamento.shared.invia()
+            self.aggiornaWidget()
         }
+    }
+
+    /// Il widget mostra la stazione aperta per ultima, o la prima preferita.
+    private func aggiornaWidget() {
+        #if os(iOS)
+        let stazione = dati.ultimaStazione ?? dati.stazioniPreferite().first
+        if DatiWidget.salva(stazione) {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        #endif
     }
 
     /// Un identificativo casuale di questo dispositivo, solo per la sincronizzazione.
@@ -58,13 +73,3 @@ final class ArchivioFile: NSObject, Archivio {
         try? testo.write(to: url, atomically: true, encoding: .utf8)
     }
 }
-
-/// Testo tradotto (le traduzioni sono in shared/testi/testi.tsv).
-func t(_ chiave: Chiave) -> String { Testi.shared.t(chiave: chiave) }
-func t(_ chiave: Chiave, _ a: String) -> String { Testi.shared.t(chiave: chiave, a: a) }
-func t(_ chiave: Chiave, _ a: String, _ b: String) -> String { Testi.shared.t(chiave: chiave, a: a, b: b) }
-
-/// "17:05" in ora italiana.
-func oraMinuti(_ epochMs: Int64) -> String { OraRoma.shared.oraMinuti(epochMs: epochMs) }
-
-func adesso() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }

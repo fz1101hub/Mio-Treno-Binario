@@ -10,6 +10,9 @@ import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.app.widget.WidgetPartenze
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
@@ -34,8 +37,17 @@ class MioTrenoApp : Application() {
         registro.osserva {
             _stato.value = it
             inviaAllOrologio(registro.esporta())
+            // Il widget mostra la stazione aperta per ultima: si aggiorna quando cambia.
+            val perWidget = it.valore(DatiUtente.ULTIMA_STAZIONE) + "|" + it.chiavi(DatiUtente.STAZIONE).firstOrNull()
+            if (perWidget != ultimaPerWidget) {
+                ultimaPerWidget = perWidget
+                ambito.launch { WidgetPartenze.aggiorna(this@MioTrenoApp) }
+            }
         }
     }
+
+    private val ambito = MainScope()
+    private var ultimaPerWidget: String? = null
 
     /** Manda i dati all'orologio Wear OS, se c'è. Senza Google Play Services non fa niente. */
     private fun inviaAllOrologio(json: String) {

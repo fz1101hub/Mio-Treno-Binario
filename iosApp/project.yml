@@ -30,6 +30,12 @@ targets:
       - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
         embed: false
       - target: MioTrenoWatch
+      - target: MioTrenoWidget
+    entitlements:
+      path: iOS/MioTreno.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.it.miotreno.app
     info:
       path: iOS/Info.plist
       properties:
@@ -55,6 +61,40 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+  MioTrenoWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Comune/Testo.swift
+      - path: Comune/Stile.swift
+    dependencies:
+      - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
+        embed: false
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Widget/MioTrenoWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.it.miotreno.app
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Mio Treno
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            viaggiatreno.it:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.widget
         TARGETED_DEVICE_FAMILY: "1,2"
   MioTrenoWatch:
     type: application

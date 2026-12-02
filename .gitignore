@@ -40,3 +40,7 @@ google-services.json
 GoogleService-Info.plist
 .env
 secrets.properties
+
+# File generati da XcodeGen
+iosApp/*/Info.plist
+iosApp/*/*.entitlements

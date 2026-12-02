@@ -128,3 +128,5 @@ cercaTrenoNumero	Cerca un treno per numero	Find a train by number	Rechercher un 
 stazioniPreferite	Stazioni preferite	Favourite stations	Gares favorites	Estaciones favoritas	Lieblingsbahnhöfe	Estações favoritas
 cambioA	Cambio a {0}	Change at {0}	Correspondance à {0}	Transbordo en {0}	Umstieg in {0}	Transbordo em {0}
 statoTreno	Stato del treno	Train status	État du train	Estado del tren	Zugstatus	Estado do comboio
+widgetTitolo	Prossime partenze	Next departures	Prochains départs	Próximas salidas	Nächste Abfahrten	Próximas partidas
+widgetDescrizione	I treni in partenza dalla stazione aperta per ultima, con ritardo e binario.	Trains leaving the station you opened last, with delay and platform.	Les trains au départ de la dernière gare ouverte, avec retard et voie.	Los trenes que salen de la última estación abierta, con retraso y vía.	Züge ab dem zuletzt geöffneten Bahnhof, mit Verspätung und Gleis.	Os comboios que partem da última estação aberta, com atraso e linha.
