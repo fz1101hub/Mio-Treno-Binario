@@ -52,8 +52,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.abbonamento.Abbonamento
+import it.miotreno.core.abbonamento.BonusAbbonamento
 import it.miotreno.core.abbonamento.Spese730
 import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.core.funzioni.Funzione
@@ -112,6 +114,26 @@ fun SchermataAbbonamento(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro
                         )
                     }
                 }
+            }
+            if (dati.attiva(Funzione.BONUS)) {
+                TitoloPiccolo(Testi.t(Chiave.FUNZIONE_BONUS))
+                val viaggi by app.viaggi.collectAsStateWithLifecycle()
+                val oggi = OraRoma.daEpoch(adesso)
+                val mesi = listOf(oggi.anno to oggi.mese, if (oggi.mese == 1) (oggi.anno - 1) to 12 else oggi.anno to (oggi.mese - 1))
+                for ((anno, mese) in mesi) {
+                    val esito = BonusAbbonamento.mese(viaggi, attuale, anno, mese)
+                    Text(BonusAbbonamento.descrizione(esito), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        BonusAbbonamento.verdetto(esito),
+                        fontWeight = FontWeight.Bold,
+                        color = if (esito.spetta) LocalColoriStato.current.ok else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    Testi.t(Chiave.BONUS_NOTA),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (dati.attiva(Funzione.SPESE) && abbonamenti.isNotEmpty()) {
                 TitoloPiccolo(Testi.t(Chiave.FUNZIONE_SPESE))

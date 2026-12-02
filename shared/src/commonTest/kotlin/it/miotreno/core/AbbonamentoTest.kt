@@ -1,6 +1,7 @@
 package it.miotreno.core
 
 import it.miotreno.core.abbonamento.Abbonamento
+import it.miotreno.core.abbonamento.BonusAbbonamento
 import it.miotreno.core.abbonamento.Spese730
 import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.core.dati.DatiUtente
@@ -65,5 +66,29 @@ class AbbonamentoTest {
         assertEquals(1827388800000, quando)
         assertEquals(null, dati.abbonamentoDaRinnovare(adesso))
         assertEquals(30000, dati.abbonamentoDaRinnovare(quando!!)?.prezzoCentesimi)
+    }
+
+    @Test
+    fun bonus() {
+        Testi.lingua = Lingua.IT
+        fun v(giorno: Int, ritardo: Int, soppresso: Boolean = false) = it.miotreno.core.viaggi.Viaggio(
+            "v$giorno-$ritardo", "REG 3216", "REG", "Roma Ostiense", "Roma Tiburtina",
+            it.miotreno.core.tempo.OraRoma.aEpoch(2026, 11, giorno, 8, 27), ritardo, soppresso,
+        )
+        val mensile = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, 1793487600000, 3500) // 1 novembre
+        val annuale = Abbonamento.nuovo(TipoAbbonamento.ANNUALE, da, a, 1793487600000, 30000)
+        val pochi = listOf(v(2, 20), v(3, 0))
+        assertFalse(BonusAbbonamento.mese(pochi, mensile, 2026, 11).stimabile)
+        val viaggi = (2..19).map { v(it, 3) } + v(20, 16) + v(23, 0, soppresso = true)
+        val e = BonusAbbonamento.mese(viaggi, mensile, 2026, 11)
+        assertEquals(20, e.viaggi)
+        assertEquals(2, e.disservizi)
+        assertTrue(e.spetta)
+        assertEquals(350, e.importoCentesimi)
+        assertEquals(250, BonusAbbonamento.mese(viaggi, annuale, 2026, 11).importoCentesimi)
+        assertEquals("Probabilmente ti spetta il 10%: circa 3,50 €", BonusAbbonamento.verdetto(e))
+        assertEquals("novembre: 2 viaggi su 20 con più di 15 minuti di ritardo o soppressi (10%)", BonusAbbonamento.descrizione(e))
+        val sotto = BonusAbbonamento.mese(viaggi.drop(1).dropLast(1) + v(24, 2) + v(25, 2), mensile, 2026, 11)
+        assertFalse(sotto.spetta)
     }
 }

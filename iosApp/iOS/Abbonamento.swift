@@ -34,6 +34,25 @@ struct VistaAbbonamento: View {
                     Text(t(.abbonamentoNessuno)).foregroundStyle(.secondary)
                 }
             }
+            if ambiente.dati.attiva(funzione: .bonus) {
+                Section {
+                    ForEach(mesiBonus(ora), id: \.self) { coppia in
+                        let esito = BonusAbbonamento.shared.mese(
+                            viaggi: ambiente.viaggi, abbonamento: attuale, anno: Int32(coppia[0]), mese: Int32(coppia[1])
+                        )
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(BonusAbbonamento.shared.descrizione(e: esito))
+                            Text(BonusAbbonamento.shared.verdetto(e: esito))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(esito.spetta ? Binario.ok : Color.secondary)
+                        }
+                    }
+                } header: {
+                    Text(t(.funzioneBonus))
+                } footer: {
+                    Text(t(.bonusNota))
+                }
+            }
             if ambiente.dati.attiva(funzione: .spese) && !abbonamenti.isEmpty {
                 Section {
                     let anni = Array(Set(abbonamenti.map { $0.annoAcquisto })).sorted(by: >).prefix(2)
@@ -62,6 +81,14 @@ struct VistaAbbonamento: View {
         .sheet(isPresented: $aggiungi) {
             VistaNuovoAbbonamento().environmentObject(ambiente)
         }
+    }
+
+    /// Questo mese e quello prima, come [anno, mese].
+    private func mesiBonus(_ ora: Int64) -> [[Int]] {
+        let oggi = OraRoma.shared.daEpoch(epochMs: ora)
+        let anno = Int(oggi.anno)
+        let mese = Int(oggi.mese)
+        return [[anno, mese], mese == 1 ? [anno - 1, 12] : [anno, mese - 1]]
     }
 
     private var anticipo: Binding<Int> {
