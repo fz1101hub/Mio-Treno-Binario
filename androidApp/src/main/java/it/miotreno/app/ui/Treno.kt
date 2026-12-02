@@ -87,26 +87,26 @@ fun SchermataTreno(app: MioTrenoApp) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(Testi.t(Chiave.schedaTreno)) })
+        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_TRENO)) })
         OutlinedTextField(
             value = testo,
             onValueChange = { nuovo -> testo = nuovo.filter { it.isDigit() }.take(6) },
-            label = { Text(Testi.t(Chiave.cercaTreno)) },
+            label = { Text(Testi.t(Chiave.CERCA_TRENO)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { cerca() }),
             trailingIcon = {
-                IconButton(onClick = cerca) { Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.cerca)) }
+                IconButton(onClick = cerca) { Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.CERCA)) }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
         when (val c = caricamento) {
             null -> {}
             is Caricamento.InCorso -> Attesa()
-            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.erroreRete), Testi.t(Chiave.riprova)) { giro++ }
+            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
             is Caricamento.Pronto -> {
                 val andamento = c.dati
-                if (andamento == null) Messaggio(Testi.t(Chiave.trenoNonTrovato)) else VistaAndamento(andamento, c.quandoMs)
+                if (andamento == null) Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO)) else VistaAndamento(andamento, c.quandoMs)
             }
         }
     }
@@ -145,16 +145,16 @@ fun SchermataCorsa(
             },
             navigationIcon = {
                 IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.indietro))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
                 }
             },
             actions = {
-                IconButton(onClick = { giro++ }) { Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.riprova)) }
+                IconButton(onClick = { giro++ }) { Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.RIPROVA)) }
             },
         )
         when (val c = caricamento) {
             is Caricamento.InCorso -> Attesa()
-            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.erroreRete), Testi.t(Chiave.riprova)) { giro++ }
+            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
             is Caricamento.Pronto -> VistaAndamento(c.dati, c.quandoMs)
         }
     }
@@ -183,8 +183,8 @@ fun VistaAndamento(a: Andamento, quandoMs: Long) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         EtichettaRitardo(a.ritardo, a.soppresso)
                         val stato = when {
-                            a.arrivato -> Testi.t(Chiave.arrivato)
-                            a.nonPartito -> Testi.t(Chiave.nonPartito)
+                            a.arrivato -> Testi.t(Chiave.ARRIVATO)
+                            a.nonPartito -> Testi.t(Chiave.NON_PARTITO)
                             else -> null
                         }
                         if (stato != null) Text(stato, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -193,19 +193,19 @@ fun VistaAndamento(a: Andamento, quandoMs: Long) {
                     val ora = a.ultimoRilevamentoMs
                     if (luogo != null && ora != null && ora > 0) {
                         Text(
-                            Testi.t(Chiave.ultimoRilevamento, NomiStazioni.bello(luogo), OraRoma.oraMinuti(ora)),
+                            Testi.t(Chiave.ULTIMO_RILEVAMENTO, NomiStazioni.bello(luogo), OraRoma.oraMinuti(ora)),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     Text(
-                        Testi.t(Chiave.aggiornatoAlle, OraRoma.oraMinuti(quandoMs)),
+                        Testi.t(Chiave.AGGIORNATO_ALLE, OraRoma.oraMinuti(quandoMs)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
-            TitoloSezione(Testi.t(Chiave.fermate))
+            TitoloSezione(Testi.t(Chiave.FERMATE))
         }
         itemsIndexed(a.fermate) { _, fermata ->
             RigaFermata(fermata)
@@ -221,9 +221,9 @@ private fun RigaFermata(f: Fermata) {
     val coloreTesto = if (attenuato) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
     val descrizione = buildString {
         append(orario).append(", ").append(f.nomeBello)
-        f.binario?.let { append(", ").append(Testi.t(Chiave.binario, it)) }
-        if (f.soppressa) append(", ").append(Testi.t(Chiave.fermataSoppressa))
-        else if (f.ritardo > 0) append(", ").append(Testi.t(Chiave.ritardoLungo, f.ritardo.toString()))
+        f.binario?.let { append(", ").append(Testi.t(Chiave.BINARIO, it)) }
+        if (f.soppressa) append(", ").append(Testi.t(Chiave.FERMATA_SOPPRESSA))
+        else if (f.ritardo > 0) append(", ").append(Testi.t(Chiave.RITARDO_LUNGO, f.ritardo.toString()))
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -247,10 +247,10 @@ private fun RigaFermata(f: Fermata) {
                 textDecoration = if (f.soppressa) TextDecoration.LineThrough else null,
             )
             if (f.soppressa) {
-                Text(Testi.t(Chiave.fermataSoppressa), color = LocalColoriStato.current.errore, style = MaterialTheme.typography.bodySmall)
+                Text(Testi.t(Chiave.FERMATA_SOPPRESSA), color = LocalColoriStato.current.errore, style = MaterialTheme.typography.bodySmall)
             } else if (f.ritardo > 0) {
                 Text(
-                    Testi.t(Chiave.ritardoMinuti, f.ritardo.toString()),
+                    Testi.t(Chiave.RITARDO_MINUTI, f.ritardo.toString()),
                     color = LocalColoriStato.current.avviso,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -258,7 +258,7 @@ private fun RigaFermata(f: Fermata) {
         }
         Spacer(Modifier.width(8.dp))
         if (f.binario != null) {
-            Text(Testi.t(Chiave.binario, f.binario ?: ""), color = coloreTesto, style = MaterialTheme.typography.bodyMedium)
+            Text(Testi.t(Chiave.BINARIO, f.binario ?: ""), color = coloreTesto, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

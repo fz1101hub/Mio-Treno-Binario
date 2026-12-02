@@ -34,10 +34,10 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
 private enum class Scheda(val rotta: String, val titolo: Chiave, val icona: ImageVector) {
-    PARTENZE("partenze", Chiave.schedaPartenze, Icons.AutoMirrored.Filled.List),
-    TRENO("treno", Chiave.schedaTreno, Icons.Filled.Search),
-    PREFERITI("preferiti", Chiave.schedaPreferiti, Icons.Filled.Favorite),
-    IMPOSTAZIONI("impostazioni", Chiave.schedaImpostazioni, Icons.Filled.Settings),
+    PARTENZE("partenze", Chiave.SCHEDA_PARTENZE, Icons.AutoMirrored.Filled.List),
+    TRENO("treno", Chiave.SCHEDA_TRENO, Icons.Filled.Search),
+    PREFERITI("preferiti", Chiave.SCHEDA_PREFERITI, Icons.Filled.Favorite),
+    IMPOSTAZIONI("impostazioni", Chiave.SCHEDA_IMPOSTAZIONI, Icons.Filled.Settings),
 }
 
 @Composable

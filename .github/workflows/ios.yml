@@ -44,6 +44,11 @@ jobs:
           fi
           tail -5 esito/gradle.log
           ls shared/build/XCFrameworks/debug/Shared.xcframework
+      - name: Xcode più recente per le app
+        # Xcode 26.0.1 sul runner non ha la piattaforma iOS installata: le app si compilano con quello predefinito.
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version | tee -a esito/xcode.txt
       - name: Progetto Xcode (XcodeGen)
         id: gen
         run: |

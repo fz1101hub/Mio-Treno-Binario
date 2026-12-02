@@ -3,7 +3,7 @@ package it.miotreno.core.testi
 /**
  * I testi dell'app nella lingua scelta. Le traduzioni stanno in shared/testi/testi.tsv.
  *
- * Uso: `Testi.t(Chiave.partenze)`, oppure con segnaposto `Testi.t(Chiave.ritardoMinuti, "5")`.
+ * Uso: `Testi.t(Chiave.PARTENZE)`, oppure con segnaposto `Testi.t(Chiave.RITARDO_MINUTI, "5")`.
  */
 object Testi {
     var lingua: Lingua = Lingua.IT

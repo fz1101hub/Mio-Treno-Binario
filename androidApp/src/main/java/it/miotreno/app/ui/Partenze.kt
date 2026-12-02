@@ -97,17 +97,17 @@ private fun RicercaStazione(app: MioTrenoApp, stato: StatoSincronizzato, onScelt
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(Testi.t(Chiave.schedaPartenze)) })
+        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_PARTENZE)) })
         OutlinedTextField(
             value = testo,
             onValueChange = { testo = it },
-            label = { Text(Testi.t(Chiave.cercaStazione)) },
+            label = { Text(Testi.t(Chiave.CERCA_STAZIONE)) },
             singleLine = true,
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
                 if (testo.isNotEmpty()) {
                     IconButton(onClick = { testo = "" }) {
-                        Icon(Icons.Filled.Clear, contentDescription = Testi.t(Chiave.chiudi))
+                        Icon(Icons.Filled.Clear, contentDescription = Testi.t(Chiave.CHIUDI))
                     }
                 }
             },
@@ -116,15 +116,15 @@ private fun RicercaStazione(app: MioTrenoApp, stato: StatoSincronizzato, onScelt
         )
         val elenco = if (testo.trim().length < 2) preferite else risultati
         if (errore) {
-            Messaggio(Testi.t(Chiave.erroreRete))
+            Messaggio(Testi.t(Chiave.ERRORE_RETE))
         } else if (testo.trim().length >= 2 && risultati.isEmpty()) {
             Text(
-                Testi.t(Chiave.nessunRisultato),
+                Testi.t(Chiave.NESSUN_RISULTATO),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(24.dp),
             )
         } else {
-            if (testo.isBlank() && preferite.isNotEmpty()) TitoloSezione(Testi.t(Chiave.schedaPreferiti))
+            if (testo.isBlank() && preferite.isNotEmpty()) TitoloSezione(Testi.t(Chiave.SCHEDA_PREFERITI))
             LazyColumn(Modifier.fillMaxSize()) {
                 items(elenco, key = { it.codice }) { s ->
                     ListItem(
@@ -174,15 +174,15 @@ private fun Tabellone(
                 }) {
                     Icon(
                         if (preferita) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = Testi.t(if (preferita) Chiave.togliPreferiti else Chiave.aggiungiPreferiti),
+                        contentDescription = Testi.t(if (preferita) Chiave.TOGLI_PREFERITI else Chiave.AGGIUNGI_PREFERITI),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
                 IconButton(onClick = { giro++ }) {
-                    Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.riprova))
+                    Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.RIPROVA))
                 }
                 IconButton(onClick = onCambia) {
-                    Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.cercaStazione))
+                    Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.CERCA_STAZIONE))
                 }
             },
         )
@@ -190,23 +190,23 @@ private fun Tabellone(
             FilterChip(
                 selected = tipo == TipoTabellone.PARTENZE,
                 onClick = { tipo = TipoTabellone.PARTENZE },
-                label = { Text(Testi.t(Chiave.schedaPartenze)) },
+                label = { Text(Testi.t(Chiave.SCHEDA_PARTENZE)) },
             )
             FilterChip(
                 selected = tipo == TipoTabellone.ARRIVI,
                 onClick = { tipo = TipoTabellone.ARRIVI },
-                label = { Text(Testi.t(Chiave.schedaArrivi)) },
+                label = { Text(Testi.t(Chiave.SCHEDA_ARRIVI)) },
             )
         }
         when (val c = caricamento) {
             is Caricamento.InCorso -> Attesa()
-            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.erroreRete), Testi.t(Chiave.riprova)) { giro++ }
+            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
             is Caricamento.Pronto -> {
                 if (c.dati.isEmpty()) {
-                    Messaggio(Testi.t(Chiave.nessunTreno))
+                    Messaggio(Testi.t(Chiave.NESSUN_TRENO))
                 } else {
                     Text(
-                        Testi.t(Chiave.aggiornatoAlle, OraRoma.oraMinuti(c.quandoMs)),
+                        Testi.t(Chiave.AGGIORNATO_ALLE, OraRoma.oraMinuti(c.quandoMs)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -225,16 +225,16 @@ private fun Tabellone(
 
 @Composable
 private fun RigaTreno(riga: RigaTabellone, tipo: TipoTabellone, onClick: () -> Unit) {
-    val luogo = Testi.t(if (tipo == TipoTabellone.PARTENZE) Chiave.perLuogo else Chiave.daLuogo, riga.luogoBello)
+    val luogo = Testi.t(if (tipo == TipoTabellone.PARTENZE) Chiave.PER_LUOGO else Chiave.DA_LUOGO, riga.luogoBello)
     val descrizione = buildString {
         append(riga.orario).append(", ").append(riga.sigla).append(", ").append(luogo)
-        riga.binario?.let { append(", ").append(Testi.t(Chiave.binario, it)) }
+        riga.binario?.let { append(", ").append(Testi.t(Chiave.BINARIO, it)) }
         append(", ")
         append(
             when {
-                riga.soppresso -> Testi.t(Chiave.soppresso)
-                riga.ritardo > 0 -> Testi.t(Chiave.ritardoLungo, riga.ritardo.toString())
-                else -> Testi.t(Chiave.inOrario)
+                riga.soppresso -> Testi.t(Chiave.SOPPRESSO)
+                riga.ritardo > 0 -> Testi.t(Chiave.RITARDO_LUNGO, riga.ritardo.toString())
+                else -> Testi.t(Chiave.IN_ORARIO)
             },
         )
     }

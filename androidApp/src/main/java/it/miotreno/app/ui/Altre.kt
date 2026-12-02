@@ -50,9 +50,9 @@ import it.miotreno.core.testi.Testi
 fun SchermataPreferiti(app: MioTrenoApp, stato: StatoSincronizzato, onApri: (Stazione) -> Unit) {
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(Testi.t(Chiave.schedaPreferiti)) })
+        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_PREFERITI)) })
         if (preferite.isEmpty()) {
-            Messaggio(Testi.t(Chiave.nessunaPreferita))
+            Messaggio(Testi.t(Chiave.NESSUNA_PREFERITA))
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 items(preferite, key = { it.codice }) { s ->
@@ -60,7 +60,7 @@ fun SchermataPreferiti(app: MioTrenoApp, stato: StatoSincronizzato, onApri: (Sta
                         headlineContent = { Text(s.nomeBello) },
                         trailingContent = {
                             IconButton(onClick = { app.dati.togliPreferita(s.codice) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = Testi.t(Chiave.togliPreferiti) + " " + s.nomeBello)
+                                Icon(Icons.Filled.Delete, contentDescription = Testi.t(Chiave.TOGLI_PREFERITI) + " " + s.nomeBello)
                             }
                         },
                         modifier = Modifier.clickable { onApri(s) },
@@ -81,24 +81,24 @@ fun SchermataImpostazioni(
 ) {
     val attive = remember(stato) { app.dati.numeroFunzioniAttive() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopAppBar(title = { Text(Testi.t(Chiave.schedaImpostazioni)) })
+        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_IMPOSTAZIONI)) })
         VoceImpostazioni(
-            Testi.t(Chiave.funzioniTitolo),
-            Testi.t(Chiave.funzioniAttive, attive.toString(), Funzione.entries.size.toString()),
+            Testi.t(Chiave.FUNZIONI_TITOLO),
+            Testi.t(Chiave.FUNZIONI_ATTIVE, attive.toString(), Funzione.entries.size.toString()),
             onFunzioni,
         )
         HorizontalDivider()
         ListItem(
-            headlineContent = { Text(Testi.t(Chiave.tema)) },
-            supportingContent = { Text(Testi.t(Chiave.temaBinario) + " · " + Testi.t(Chiave.temiInArrivo)) },
+            headlineContent = { Text(Testi.t(Chiave.TEMA)) },
+            supportingContent = { Text(Testi.t(Chiave.TEMA_BINARIO) + " · " + Testi.t(Chiave.TEMI_IN_ARRIVO)) },
         )
         HorizontalDivider()
         ListItem(
-            headlineContent = { Text(Testi.t(Chiave.lingua)) },
-            supportingContent = { Text(Testi.t(Chiave.linguaSistema)) },
+            headlineContent = { Text(Testi.t(Chiave.LINGUA)) },
+            supportingContent = { Text(Testi.t(Chiave.LINGUA_SISTEMA)) },
         )
         HorizontalDivider()
-        VoceImpostazioni(Testi.t(Chiave.informazioni), Testi.t(Chiave.versione, BuildConfig.VERSION_NAME), onInformazioni)
+        VoceImpostazioni(Testi.t(Chiave.INFORMAZIONI), Testi.t(Chiave.VERSIONE, BuildConfig.VERSION_NAME), onInformazioni)
     }
 }
 
@@ -116,17 +116,17 @@ private fun VoceImpostazioni(titolo: String, nota: String, onClick: () -> Unit) 
 fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(Testi.t(Chiave.funzioniTitolo)) },
+            title = { Text(Testi.t(Chiave.FUNZIONI_TITOLO)) },
             navigationIcon = {
                 IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.indietro))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
                 }
             },
         )
         LazyColumn(Modifier.fillMaxSize()) {
             item {
                 Text(
-                    Testi.t(Chiave.funzioniSpiegazione),
+                    Testi.t(Chiave.FUNZIONI_SPIEGAZIONE),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -158,10 +158,10 @@ fun SchermataInformazioni(onIndietro: () -> Unit) {
     val link = LocalUriHandler.current
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(Testi.t(Chiave.informazioni)) },
+            title = { Text(Testi.t(Chiave.INFORMAZIONI)) },
             navigationIcon = {
                 IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.indietro))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
                 }
             },
         )
@@ -169,12 +169,12 @@ fun SchermataInformazioni(onIndietro: () -> Unit) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(Testi.t(Chiave.appNome), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(Testi.t(Chiave.versione, BuildConfig.VERSION_NAME), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(Testi.t(Chiave.licenza), style = MaterialTheme.typography.bodyLarge)
-            Text(Testi.t(Chiave.fonteDati), style = MaterialTheme.typography.bodyLarge)
+            Text(Testi.t(Chiave.APP_NOME), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(Testi.t(Chiave.VERSIONE, BuildConfig.VERSION_NAME), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Testi.t(Chiave.LICENZA), style = MaterialTheme.typography.bodyLarge)
+            Text(Testi.t(Chiave.FONTE_DATI), style = MaterialTheme.typography.bodyLarge)
             OutlinedButton(onClick = { link.openUri(INDIRIZZO_CODICE) }) {
-                Text(Testi.t(Chiave.codiceSorgente))
+                Text(Testi.t(Chiave.CODICE_SORGENTE))
             }
         }
     }
@@ -188,16 +188,16 @@ fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
     ) {
         Spacer(Modifier.height(48.dp))
         Text(
-            Testi.t(Chiave.primoAvvioTitolo),
+            Testi.t(Chiave.PRIMO_AVVIO_TITOLO),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
-        Text(Testi.t(Chiave.primoAvvioTesto), style = MaterialTheme.typography.bodyLarge)
-        Text(Testi.t(Chiave.primoAvvioFunzioni), style = MaterialTheme.typography.bodyLarge)
+        Text(Testi.t(Chiave.PRIMO_AVVIO_TESTO), style = MaterialTheme.typography.bodyLarge)
+        Text(Testi.t(Chiave.PRIMO_AVVIO_FUNZIONI), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onInizia, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.primoAvvioInizia)) }
-        OutlinedButton(onClick = onScegli, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.primoAvvioScegli)) }
+        Button(onClick = onInizia, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.PRIMO_AVVIO_INIZIA)) }
+        OutlinedButton(onClick = onScegli, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.PRIMO_AVVIO_SCEGLI)) }
     }
 }
 

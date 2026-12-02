@@ -13,6 +13,18 @@ object GeneratoreTesti {
     val LINGUE = listOf("it", "en", "fr", "es", "de", "pt")
     private val SEGNAPOSTO = Regex("""\{(\d+)\}""")
     private val CHIAVE = Regex("""^[a-z][a-zA-Z0-9]*$""")
+    private val DUE_MAIUSCOLE = Regex("""[A-Z]{2}""")
+
+    /**
+     * "inOrario" → "IN_ORARIO". In Kotlin le costanti sono in maiuscolo; Kotlin/Native le esporta
+     * a Swift in camelCase, quindi da Swift si scrive di nuovo `.inOrario`.
+     */
+    fun nomeCostante(chiave: String): String = buildString {
+        chiave.forEachIndexed { i, c ->
+            if (c.isUpperCase() && i > 0 && (chiave[i - 1].isLowerCase() || chiave[i - 1].isDigit())) append('_')
+            append(c.uppercaseChar())
+        }
+    }
 
     fun genera(sorgente: File, destinazione: File) {
         val voci = leggi(sorgente)
@@ -40,7 +52,11 @@ object GeneratoreTesti {
                 errori += "riga $n: chiave non valida «$chiave» (solo lettere e cifre, inizia con una minuscola)"
                 continue
             }
-            if (chiave in voci) {
+            if (DUE_MAIUSCOLE.containsMatchIn(chiave)) {
+                errori += "riga $n: «$chiave» ha due maiuscole di fila: Swift la vedrebbe con un altro nome"
+                continue
+            }
+            if (chiave in voci || voci.keys.any { nomeCostante(it) == nomeCostante(chiave) }) {
                 errori += "riga $n: chiave doppia «$chiave»"
                 continue
             }
@@ -102,9 +118,9 @@ object GeneratoreTesti {
         appendLine("    }")
         appendLine("}")
         appendLine()
-        appendLine("/** Una chiave per ogni testo dell'app. */")
+        appendLine("/** Una chiave per ogni testo dell'app. Da Swift: `Chiave.inOrario`, ecc. */")
         appendLine("enum class Chiave {")
-        appendLine(voci.keys.joinToString(",\n") { "    $it" } + ";")
+        appendLine(voci.keys.joinToString(",\n") { "    ${nomeCostante(it)}" } + ";")
         appendLine("}")
         appendLine()
         appendLine("internal val NUMERO_TESTI: Int = ${voci.size}")

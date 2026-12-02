@@ -34,10 +34,10 @@ sealed interface Caricamento<out T> {
 fun EtichettaRitardo(ritardo: Int, soppresso: Boolean, modifier: Modifier = Modifier) {
     val c = LocalColoriStato.current
     val (testo, colore, sfondo) = when {
-        soppresso -> Triple(Testi.t(Chiave.soppresso), c.errore, c.erroreSfondo)
-        ritardo <= 0 -> Triple(Testi.t(Chiave.inOrario), c.ok, c.okSfondo)
-        ritardo < 10 -> Triple(Testi.t(Chiave.ritardoMinuti, ritardo.toString()), c.avviso, c.avvisoSfondo)
-        else -> Triple(Testi.t(Chiave.ritardoMinuti, ritardo.toString()), c.errore, c.erroreSfondo)
+        soppresso -> Triple(Testi.t(Chiave.SOPPRESSO), c.errore, c.erroreSfondo)
+        ritardo <= 0 -> Triple(Testi.t(Chiave.IN_ORARIO), c.ok, c.okSfondo)
+        ritardo < 10 -> Triple(Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString()), c.avviso, c.avvisoSfondo)
+        else -> Triple(Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString()), c.errore, c.erroreSfondo)
     }
     Text(
         text = testo,
@@ -62,7 +62,7 @@ fun RiquadroBinario(binario: String?, cambiato: Boolean, modifier: Modifier = Mo
             .background(sfondo, RoundedCornerShape(10.dp))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
-        Text(Testi.t(Chiave.binarioBreve), style = MaterialTheme.typography.labelSmall, color = colore)
+        Text(Testi.t(Chiave.BINARIO_BREVE), style = MaterialTheme.typography.labelSmall, color = colore)
         Text(binario ?: "–", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colore)
     }
 }

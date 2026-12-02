@@ -91,11 +91,11 @@ private fun Stazioni(preferite: List<Stazione>, onScelta: (Stazione) -> Unit) {
     Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = lista) }) {
         if (preferite.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-                Text(Testi.t(Chiave.apriPreferiti), textAlign = TextAlign.Center)
+                Text(Testi.t(Chiave.APRI_PREFERITI), textAlign = TextAlign.Center)
             }
         } else {
             ScalingLazyColumn(state = lista, modifier = Modifier.fillMaxSize()) {
-                item { ListHeader { Text(Testi.t(Chiave.schedaPreferiti)) } }
+                item { ListHeader { Text(Testi.t(Chiave.SCHEDA_PREFERITI)) } }
                 items(preferite) { s ->
                     Chip(
                         onClick = { onScelta(s) },
@@ -131,12 +131,12 @@ private fun Partenze(app: MioTrenoWear, stazione: Stazione) {
         val elenco = righe
         when {
             errore -> Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-                Text(Testi.t(Chiave.erroreRete), textAlign = TextAlign.Center)
+                Text(Testi.t(Chiave.ERRORE_RETE), textAlign = TextAlign.Center)
             }
             elenco == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> ScalingLazyColumn(state = lista, modifier = Modifier.fillMaxSize()) {
                 item { ListHeader { Text(stazione.nomeBello, maxLines = 2, textAlign = TextAlign.Center) } }
-                if (elenco.isEmpty()) item { Text(Testi.t(Chiave.nessunTreno), textAlign = TextAlign.Center) }
+                if (elenco.isEmpty()) item { Text(Testi.t(Chiave.NESSUN_TRENO), textAlign = TextAlign.Center) }
                 items(elenco) { riga -> RigaOrologio(riga) }
             }
         }
@@ -146,10 +146,10 @@ private fun Partenze(app: MioTrenoWear, stazione: Stazione) {
 @Composable
 private fun RigaOrologio(riga: RigaTabellone) {
     val (testoRitardo, colore) = when {
-        riga.soppresso -> Testi.t(Chiave.soppresso) to Rosso
+        riga.soppresso -> Testi.t(Chiave.SOPPRESSO) to Rosso
         riga.ritardo <= 0 -> "0′" to Verde
-        riga.ritardo < 10 -> Testi.t(Chiave.ritardoMinuti, riga.ritardo.toString()) to Arancione
-        else -> Testi.t(Chiave.ritardoMinuti, riga.ritardo.toString()) to Rosso
+        riga.ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, riga.ritardo.toString()) to Arancione
+        else -> Testi.t(Chiave.RITARDO_MINUTI, riga.ritardo.toString()) to Rosso
     }
     Chip(
         onClick = {},
@@ -165,7 +165,7 @@ private fun RigaOrologio(riga: RigaTabellone) {
             Column {
                 Text(riga.luogoBello, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val binario = riga.binario
-                if (binario != null) Text(Testi.t(Chiave.binario, binario), color = if (riga.binarioCambiato) Arancione else Color.Unspecified)
+                if (binario != null) Text(Testi.t(Chiave.BINARIO, binario), color = if (riga.binarioCambiato) Arancione else Color.Unspecified)
             }
         },
     )
