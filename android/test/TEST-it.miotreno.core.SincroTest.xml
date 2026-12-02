@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.SincroTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T06:37:44.724Z" hostname="runnervm3lb7s" time="0.451">
+<testsuite name="it.miotreno.core.SincroTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T06:42:12.126Z" hostname="runnervm3lb7s" time="0.236">
   <properties/>
-  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.005"/>
-  <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
-  <testcase name="salvaERicarica[jvm]" classname="it.miotreno.core.SincroTest" time="0.006"/>
-  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.412"/>
-  <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.019"/>
-  <testcase name="avvisaGliAscoltatori[jvm]" classname="it.miotreno.core.SincroTest" time="0.006"/>
-  <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="salvaERicarica[jvm]" classname="it.miotreno.core.SincroTest" time="0.004"/>
+  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.214"/>
+  <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.009"/>
+  <testcase name="avvisaGliAscoltatori[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
