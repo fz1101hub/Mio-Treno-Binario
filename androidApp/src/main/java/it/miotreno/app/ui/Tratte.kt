@@ -27,12 +27,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.cambio.CambioOrario
+import it.miotreno.core.fonti.AvvisoRfi
+import it.miotreno.core.fonti.Lavori
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimiTreni
@@ -180,6 +184,74 @@ fun SchedaCambio(app: MioTrenoApp, tratta: Tratta, cambioMs: Long) {
                 errore -> Text(Testi.t(Chiave.ERRORE_RETE), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> Text(Testi.t(Chiave.CAMBIO_IN_CORSO), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/** Funzione «Lavori e bus sostitutivi»: gli avvisi RFI recenti che nominano le stazioni delle tratte. */
+@Composable
+fun SchedaLavori(app: MioTrenoApp, tratte: List<Tratta>) {
+    var avvisi by remember { mutableStateOf<List<AvvisoRfi>?>(null) }
+    var errore by remember { mutableStateOf(false) }
+    val apri = LocalUriHandler.current
+    LaunchedEffect(tratte) {
+        val adesso = adessoMs()
+        val memoria = app.ultimiAvvisi
+        val tutti = if (memoria != null && adesso - memoria.first < 30 * 60_000L) {
+            memoria.second
+        } else {
+            try {
+                app.avvisiRfi.avvisi().also { app.ultimiAvvisi = adesso to it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errore = true
+                return@LaunchedEffect
+            }
+        }
+        avvisi = Lavori.perTratte(tutti, tratte, adesso)
+    }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            val elenco = avvisi
+            when {
+                elenco == null && errore -> Text(
+                    Testi.t(Chiave.ERRORE_RETE),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                elenco == null -> Text(
+                    "…",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                elenco.isEmpty() -> Text(
+                    Testi.t(Chiave.LAVORI_NESSUNO),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                else -> elenco.forEach { a ->
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { runCatching { apri.openUri(a.link) } }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(a.titoloBello, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            Testi.t(Chiave.LAVORI_DAL, a.data) + if (a.regione.isNotEmpty()) " · ${a.regione}" else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Text(
+                Testi.t(Chiave.LAVORI_NOTA),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         }
     }
 }

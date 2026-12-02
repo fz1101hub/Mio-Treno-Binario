@@ -28,6 +28,15 @@ struct VistaPerTe: View {
                         for i in posizioni { ambiente.dati.togliTratta(id: tratte[i].id) }
                     }
                 }
+                if ambiente.dati.attiva(funzione: .lavori) && !tratte.isEmpty {
+                    Section {
+                        SchedaLavori(tratte: tratte)
+                    } header: {
+                        Text(t(.lavoriTitolo))
+                    } footer: {
+                        Text(t(.lavoriNota))
+                    }
+                }
                 if let cambio = cambioInEvidenza, !tratte.isEmpty {
                     Section {
                         ForEach(tratte, id: \.id) { tratta in

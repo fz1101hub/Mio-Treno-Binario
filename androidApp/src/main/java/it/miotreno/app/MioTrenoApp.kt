@@ -6,6 +6,8 @@ import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.cambio.Confronto
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.AvvisiRfi
+import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.orari.OrarioSalvato
@@ -46,6 +48,11 @@ class MioTrenoApp : Application() {
         private set
     private val _viaggi = MutableStateFlow<List<Viaggio>>(emptyList())
     val viaggi: StateFlow<List<Viaggio>> get() = _viaggi
+
+    val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
+
+    /** Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora). */
+    var ultimiAvvisi: Pair<Long, List<AvvisoRfi>>? = null
 
     /** Confronti del cambio orario già scaricati in questa esecuzione, per tratta. */
     val confrontiCambio = mutableMapOf<String, Confronto>()

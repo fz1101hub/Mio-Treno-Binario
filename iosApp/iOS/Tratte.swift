@@ -135,3 +135,54 @@ struct SchedaCambio: View {
         }
     }
 }
+
+/// Funzione «Lavori e bus sostitutivi»: gli avvisi RFI recenti che nominano le stazioni delle tratte.
+struct SchedaLavori: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let tratte: [Tratta]
+    @State private var avvisi: [AvvisoRfi]?
+    @State private var errore = false
+
+    var body: some View {
+        Group {
+            if let avvisi {
+                if avvisi.isEmpty {
+                    Text(t(.lavoriNessuno)).foregroundStyle(.secondary)
+                }
+                ForEach(avvisi, id: \.link) { a in
+                    if let url = URL(string: a.link) {
+                        Link(destination: url) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(a.titoloBello).font(.headline).foregroundStyle(.primary)
+                                Text(t(.lavoriDal, a.data) + (a.regione.isEmpty ? "" : " · \(a.regione)"))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } else if errore {
+                Text(t(.erroreRete)).foregroundStyle(.secondary)
+            } else {
+                ProgressView()
+            }
+        }
+        .task(id: tratte.map(\.id).joined(separator: ",")) { await carica() }
+    }
+
+    private func carica() async {
+        let ora = adesso()
+        var tutti: [AvvisoRfi]
+        if let memoria = ambiente.ultimiAvvisi, ora - memoria.0 < 30 * 60_000 {
+            tutti = memoria.1
+        } else {
+            do {
+                tutti = try await ambiente.avvisiRfi.avvisi()
+                ambiente.ultimiAvvisi = (ora, tutti)
+            } catch {
+                if !Task.isCancelled { errore = true }
+                return
+            }
+        }
+        avvisi = Lavori.shared.perTratte(avvisi: tutti, tratte: tratte, adessoMs: ora)
+    }
+}

@@ -1,0 +1,124 @@
+package it.miotreno.core.fonti
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tratte.Tratta
+import kotlinx.coroutines.CancellationException
+
+/** Un avviso ai viaggiatori di RFI: lavori, bus sostitutivi, modifiche alla circolazione. */
+data class AvvisoRfi(
+    /** "LINEA ROMA – AVEZZANO", già ripulito. */
+    val titolo: String,
+    val link: String,
+    /** Data dell'avviso (di solito l'entrata in vigore). */
+    val dataMs: Long,
+    val regione: String,
+) {
+    /** "Linea Roma – Avezzano". */
+    val titoloBello: String get() = NomiStazioni.bello(titolo)
+
+    /** "23/11/2026". */
+    val data: String get() = OraRoma.data(dataMs)
+}
+
+/**
+ * Avvisi ai viaggiatori di RFI dal feed RSS nazionale (rfi.it › Infomobilità). La richiesta parte dal
+ * dispositivo, come da un lettore di feed.
+ */
+class AvvisiRfi(private val client: HttpClient) {
+    constructor() : this(creaClientHttp())
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun avvisi(): List<AvvisoRfi> {
+        val testo = try {
+            val risposta = client.get(FEED)
+            if (risposta.status.value !in 200..299) throw ErroreFonte("RFI risponde ${risposta.status.value}")
+            risposta.bodyAsText()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ErroreFonte) {
+            throw e
+        } catch (e: Throwable) {
+            throw ErroreFonte("RFI non raggiungibile: ${e.message}", e)
+        }
+        return InterpreteRfi.avvisi(testo)
+    }
+
+    companion object {
+        const val FEED = "https://www.rfi.it/content/rfi/it/news-e-media/infomobilita.rss.notices.xml"
+    }
+}
+
+object InterpreteRfi {
+    private val ITEM = Regex("<item>([\\s\\S]*?)</item>")
+    private val MESI = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+    fun avvisi(xml: String): List<AvvisoRfi> = ITEM.findAll(xml).mapNotNull { m ->
+        val item = m.groupValues[1]
+        val titolo = pulisci(campo(item, "title") ?: return@mapNotNull null)
+        val link = campo(item, "link")?.trim().orEmpty()
+        if (titolo.isEmpty() || !link.startsWith("https://")) return@mapNotNull null
+        AvvisoRfi(
+            titolo = titolo,
+            link = link,
+            dataMs = campo(item, "pubDate")?.let { data(it) } ?: 0L,
+            regione = campo(item, "rfi:region")?.trim().orEmpty(),
+        )
+    }.toList()
+
+    private fun campo(item: String, nome: String): String? {
+        val r = Regex("<$nome>([\\s\\S]*?)</$nome>")
+        val valore = r.find(item)?.groupValues?.get(1) ?: return null
+        return valore.removePrefix("<![CDATA[").removeSuffix("]]>")
+    }
+
+    /** Spazi doppi, entità XML. */
+    private fun pulisci(testo: String): String = testo
+        .replace("&amp;", "&").replace("&apos;", "'").replace("&#39;", "'").replace("&quot;", "\"")
+        .replace("&lt;", "<").replace("&gt;", ">")
+        .replace(Regex("\\s+"), " ").trim()
+
+    /** "Mon, 23 Nov 2026 00:01:00 +0100" → istante UTC. */
+    fun data(testo: String): Long? {
+        val p = Regex("(\\d{1,2}) (\\w{3}) (\\d{4}) (\\d{2}):(\\d{2}):\\d{2} ([+-])(\\d{2})(\\d{2})").find(testo) ?: return null
+        val (g, mese, anno, ora, minuto, segno, oh, om) = p.destructured
+        val m = MESI.indexOf(mese) + 1
+        if (m == 0) return null
+        val locale = OraRoma.giorniDaData(anno.toInt(), m, g.toInt()) * 86_400_000L +
+            ora.toInt() * 3_600_000L + minuto.toInt() * 60_000L
+        val scarto = (oh.toInt() * 60 + om.toInt()) * 60_000L * (if (segno == "+") 1 else -1)
+        return locale - scarto
+    }
+}
+
+/**
+ * Funzione «Lavori e bus sostitutivi»: gli avvisi RFI che nominano le stazioni delle tratte salvate
+ * (o le loro città), dagli ultimi 30 giorni in poi.
+ */
+object Lavori {
+    const val GIORNI = 30
+    private val GENERICHE = setOf(
+        "STAZIONE", "CENTRALE", "C.LE", "PORTA", "NUOVA", "SAN", "SANTA", "SANTO", "MARIA", "NOVELLA",
+        "SMISTAMENTO", "AEROPORTO", "SCALO", "BORGO", "MARINA", "BIVIO", "PIAZZA", "VIA", "DEL", "DELLA", "DI",
+    )
+
+    /** Le parole che identificano le stazioni delle tratte: "ROMA", "OSTIENSE", "TIBURTINA"… */
+    fun parole(tratte: List<Tratta>): Set<String> = tratte.flatMap { listOf(it.da.nome, it.a.nome) }
+        .flatMap { nome -> nome.uppercase().split(Regex("[^A-ZÀ-Ü']+")) }
+        .filter { it.length >= 4 && it !in GENERICHE }
+        .toSet()
+
+    fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): List<AvvisoRfi> {
+        val parole = parole(tratte)
+        if (parole.isEmpty()) return emptyList()
+        val limite = adessoMs - GIORNI * 86_400_000L
+        return avvisi
+            .filter { it.dataMs >= limite }
+            .filter { a -> a.titolo.uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole } }
+            .sortedByDescending { it.dataMs }
+            .take(10)
+    }
+}

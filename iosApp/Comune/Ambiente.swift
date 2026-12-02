@@ -15,6 +15,9 @@ final class Ambiente: ObservableObject {
     /// Diario dei viaggi (treni seguiti fino all'arrivo): solo su questo dispositivo.
     let diario: DiarioViaggi
     @Published private(set) var viaggi: [Viaggio]
+    let avvisiRfi = AvvisiRfi()
+    /// Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora).
+    var ultimiAvvisi: (Int64, [AvvisoRfi])?
     /// Confronti del cambio orario già scaricati in questa esecuzione, per tratta.
     var confrontiCambio: [String: Confronto] = [:]
 

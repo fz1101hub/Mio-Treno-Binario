@@ -87,6 +87,7 @@ fun SchermataPerTe(
     val mese = remember(stato) { app.dati.attiva(Funzione.MESE) }
     val anno = remember(stato) { app.dati.attiva(Funzione.ANNO) }
     val lavoro = remember(stato) { app.dati.attiva(Funzione.NOTA_SPESE) }
+    val lavori = remember(stato) { app.dati.attiva(Funzione.LAVORI) }
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
@@ -113,6 +114,11 @@ fun SchermataPerTe(
                 }
             }
             items(tratte, key = { "tratta-" + it.id }) { t -> SchedaTratta(app, t, onApriTratta) }
+            // Funzione «Lavori e bus sostitutivi»: avvisi RFI che nominano le stazioni delle tratte.
+            if (lavori && tratte.isNotEmpty()) {
+                item { TitoloSezione(Testi.t(Chiave.LAVORI_TITOLO)) }
+                item { SchedaLavori(app, tratte) }
+            }
             // Funzione «Cambio orario»: dal mese prima a una settimana dopo il cambio.
             if (cambio != null && tratte.isNotEmpty()) {
                 item { TitoloSezione(Testi.t(Chiave.CAMBIO_TITOLO, CambioOrario.dataScritta(cambio))) }
@@ -428,4 +434,4 @@ fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
 const val INDIRIZZO_CODICE = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
 /** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
-private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.LAVORI, Funzione.SVEGLIA)
+private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA)
