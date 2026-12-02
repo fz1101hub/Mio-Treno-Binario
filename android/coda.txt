@@ -12,16 +12,16 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 
 > Task :wearApp:preBuild UP-TO-DATE
 > Task :wearApp:preDebugBuild UP-TO-DATE
-> Task :androidApp:preBuild UP-TO-DATE
-> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :wearApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :androidApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :wearApp:generateDebugResValues FROM-CACHE
 > Task :androidApp:generateDebugBuildConfig FROM-CACHE
-> Task :androidApp:generateDebugResValues FROM-CACHE
 > Task :wearApp:generateDebugResources FROM-CACHE
+> Task :androidApp:generateDebugResValues FROM-CACHE
 > Task :androidApp:generateDebugResources FROM-CACHE
 > Task :wearApp:packageDebugResources FROM-CACHE
 > Task :androidApp:packageDebugResources FROM-CACHE
@@ -42,13 +42,22 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :shared:generaTesti
 > Task :androidApp:desugarDebugFileDependencies FROM-CACHE
 > Task :wearApp:desugarDebugFileDependencies FROM-CACHE
+> Task :wearApp:mergeDebugJniLibFolders
 > Task :androidApp:mergeDebugJniLibFolders
+> Task :shared:compileKotlinJvm FROM-CACHE
 > Task :wearApp:checkDebugDuplicateClasses
 > Task :androidApp:checkDebugDuplicateClasses
+> Task :shared:compileJvmMainJava NO-SOURCE
 > Task :shared:jvmProcessResources NO-SOURCE
 > Task :shared:processJvmMainResources SKIPPED
+> Task :shared:jvmMainClasses UP-TO-DATE
+> Task :shared:jvmJar
+> Task :shared:compileTestKotlinJvm FROM-CACHE
+> Task :shared:compileJvmTestJava NO-SOURCE
 > Task :shared:jvmTestProcessResources NO-SOURCE
 > Task :shared:processJvmTestResources SKIPPED
+> Task :shared:jvmTestClasses UP-TO-DATE
+> Task :shared:jvmTest FROM-CACHE
 > Task :shared:preBuild UP-TO-DATE
 > Task :shared:preDebugBuild UP-TO-DATE
 > Task :shared:writeDebugAarMetadata
@@ -64,92 +73,83 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :shared:parseDebugLocalResources FROM-CACHE
 > Task :shared:generateDebugRFile FROM-CACHE
 > Task :wearApp:checkDebugAarMetadata
+> Task :shared:compileDebugKotlinAndroid FROM-CACHE
+> Task :shared:javaPreCompileDebug FROM-CACHE
+> Task :shared:compileDebugJavaWithJavac NO-SOURCE
 > Task :androidApp:checkDebugAarMetadata
 > Task :androidApp:processDebugNavigationResources FROM-CACHE
-> Task :shared:javaPreCompileDebug FROM-CACHE
-> Task :androidApp:compileDebugNavigationResources FROM-CACHE
+> Task :wearApp:processDebugNavigationResources FROM-CACHE
+> Task :wearApp:compileDebugNavigationResources FROM-CACHE
 > Task :shared:mergeDebugShaders
+> Task :androidApp:compileDebugNavigationResources FROM-CACHE
 > Task :shared:compileDebugShaders NO-SOURCE
 > Task :shared:debugAssetsCopyForAGP NO-SOURCE
 > Task :shared:generateDebugAssets UP-TO-DATE
 > Task :shared:mergeDebugAssets
+> Task :shared:bundleLibCompileToJarDebug
 > Task :androidApp:mapDebugSourceSetPaths
+> Task :wearApp:mapDebugSourceSetPaths
+> Task :shared:bundleLibRuntimeToJarDebug
+> Task :shared:processDebugJavaRes
 > Task :shared:mergeDebugJniLibFolders
 > Task :shared:mergeDebugNativeLibs NO-SOURCE
 > Task :shared:copyDebugJniLibsProjectOnly
-> Task :wearApp:processDebugNavigationResources FROM-CACHE
-> Task :wearApp:compileDebugNavigationResources FROM-CACHE
 > Task :androidApp:mergeDebugResources FROM-CACHE
-> Task :androidApp:parseDebugLocalResources FROM-CACHE
-> Task :wearApp:mapDebugSourceSetPaths
 > Task :wearApp:mergeDebugResources FROM-CACHE
+> Task :androidApp:parseDebugLocalResources FROM-CACHE
 > Task :wearApp:parseDebugLocalResources FROM-CACHE
-> Task :wearApp:processDebugMainManifest FROM-CACHE
-> Task :wearApp:processDebugManifest FROM-CACHE
-> Task :wearApp:processDebugManifestForPackage FROM-CACHE
-> Task :androidApp:processDebugMainManifest
-> Task :androidApp:processDebugManifest
-> Task :wearApp:processDebugResources FROM-CACHE
-> Task :androidApp:processDebugManifestForPackage
+> Task :shared:bundleLibRuntimeToDirDebug
+> Task :androidApp:processDebugMainManifest FROM-CACHE
+> Task :androidApp:processDebugManifest FROM-CACHE
+> Task :androidApp:processDebugManifestForPackage FROM-CACHE
+> Task :androidApp:processDebugResources FROM-CACHE
+> Task :wearApp:processDebugMainManifest
+> Task :wearApp:processDebugManifest
 > Task :wearApp:mergeDebugAssets
+> Task :wearApp:processDebugManifestForPackage
+> Task :androidApp:compileDebugKotlin FROM-CACHE
 > Task :wearApp:compressDebugAssets FROM-CACHE
-> Task :wearApp:mergeDebugJniLibFolders
-> Task :wearApp:mergeDebugNativeLibs
-> Task :androidApp:mergeDebugAssets
-> Task :androidApp:compressDebugAssets FROM-CACHE
-> Task :androidApp:mergeExtDexDebug FROM-CACHE
-> Task :androidApp:mergeDebugNativeLibs
-
-> Task :androidApp:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
-
-> Task :androidApp:writeDebugAppMetadata
-> Task :androidApp:writeDebugSigningConfigVersions
-> Task :androidApp:processDebugResources
+> Task :wearApp:mergeLibDexDebug FROM-CACHE
 > Task :wearApp:validateSigningDebug
+> Task :wearApp:writeDebugAppMetadata
+> Task :wearApp:mergeDebugNativeLibs
+> Task :wearApp:writeDebugSigningConfigVersions
 
 > Task :wearApp:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :wearApp:writeDebugAppMetadata
-> Task :wearApp:writeDebugSigningConfigVersions
-> Task :shared:compileKotlinJvm
-> Task :shared:compileDebugKotlinAndroid
-> Task :shared:compileJvmMainJava NO-SOURCE
-> Task :shared:jvmMainClasses
-> Task :shared:jvmJar
-> Task :shared:compileDebugJavaWithJavac NO-SOURCE
-> Task :shared:processDebugJavaRes
-> Task :shared:bundleLibRuntimeToJarDebug
-> Task :shared:bundleLibCompileToJarDebug
-> Task :shared:bundleLibRuntimeToDirDebug
-> Task :shared:compileTestKotlinJvm
-> Task :shared:compileJvmTestJava NO-SOURCE
-> Task :shared:jvmTestClasses
-> Task :shared:jvmTest
-> Task :androidApp:mergeLibDexDebug
-> Task :wearApp:compileDebugKotlin
+> Task :wearApp:processDebugResources
+> Task :androidApp:compileDebugJavaWithJavac FROM-CACHE
+> Task :androidApp:mergeDebugAssets
+> Task :androidApp:compressDebugAssets FROM-CACHE
+> Task :wearApp:compileDebugKotlin FROM-CACHE
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
 > Task :wearApp:dexBuilderDebug FROM-CACHE
+> Task :androidApp:dexBuilderDebug FROM-CACHE
+> Task :androidApp:mergeDebugGlobalSynthetics FROM-CACHE
 > Task :wearApp:mergeDebugGlobalSynthetics FROM-CACHE
 > Task :wearApp:processDebugJavaRes
+> Task :androidApp:processDebugJavaRes
 > Task :wearApp:mergeProjectDexDebug FROM-CACHE
-> Task :wearApp:mergeLibDexDebug
+> Task :androidApp:mergeExtDexDebug FROM-CACHE
+> Task :androidApp:mergeLibDexDebug FROM-CACHE
+> Task :androidApp:mergeProjectDexDebug FROM-CACHE
+> Task :androidApp:writeDebugAppMetadata
+> Task :androidApp:mergeDebugNativeLibs
+> Task :androidApp:writeDebugSigningConfigVersions
+
+> Task :androidApp:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
 > Task :wearApp:mergeDebugJavaResource
+> Task :androidApp:mergeDebugJavaResource
 > Task :wearApp:packageDebug
 > Task :wearApp:createDebugApkListingFileRedirect
 > Task :wearApp:assembleDebug
-> Task :androidApp:compileDebugKotlin
-> Task :androidApp:compileDebugJavaWithJavac
-> Task :androidApp:dexBuilderDebug
-> Task :androidApp:mergeDebugGlobalSynthetics FROM-CACHE
-> Task :androidApp:processDebugJavaRes
-> Task :androidApp:mergeProjectDexDebug
-> Task :androidApp:mergeDebugJavaResource
 > Task :androidApp:packageDebug
 > Task :androidApp:createDebugApkListingFileRedirect
 > Task :androidApp:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796227866888.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796230159377.json
 
-BUILD SUCCESSFUL in 1m 1s
-105 actionable tasks: 61 executed, 44 from cache
+BUILD SUCCESSFUL in 36s
+105 actionable tasks: 50 executed, 55 from cache
