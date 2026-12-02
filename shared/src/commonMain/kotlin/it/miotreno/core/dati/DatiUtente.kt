@@ -2,6 +2,7 @@ package it.miotreno.core.dati
 
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import kotlinx.serialization.encodeToString
@@ -50,6 +51,19 @@ class DatiUtente(val registro: Registro) {
         get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
         set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
 
+    // --- Treno seguito -----------------------------------------------------------------------
+
+    /** Il treno seguito, se c'è e non è scaduto. */
+    fun trenoSeguito(adessoMs: Long): TrenoSeguito? {
+        val testo = registro.valore(SEGUITO) ?: return null
+        val t = runCatching { json.decodeFromString<TrenoSeguito>(testo) }.getOrNull() ?: return null
+        return if (adessoMs > t.fineMs) null else t
+    }
+
+    fun segui(treno: TrenoSeguito) = registro.imposta(SEGUITO, json.encodeToString(treno))
+
+    fun smettiDiSeguire() = registro.cancella(SEGUITO)
+
     // --- Tema -------------------------------------------------------------------------------
 
     var tema: String
@@ -62,6 +76,7 @@ class DatiUtente(val registro: Registro) {
         const val STAZIONE = "preferiti/stazioni/"
         const val ULTIMA_STAZIONE = "app/ultimaStazione"
         const val TEMA = "app/tema"
+        const val SEGUITO = "seguito/treno"
         const val TEMA_PREDEFINITO = "binario"
     }
 }

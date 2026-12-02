@@ -55,6 +55,12 @@ struct Radice: View {
             .onAppear {
                 if stazione == nil { stazione = ambiente.dati.ultimaStazione }
             }
+            .onChange(of: fase) { _, nuova in
+                // Al ritorno in primo piano la Live Activity del treno seguito si aggiorna subito.
+                if nuova == .active { GestoreSegui.shared.riprendi(ambiente: ambiente) }
+            }
         }
     }
+
+    @Environment(\.scenePhase) private var fase
 }

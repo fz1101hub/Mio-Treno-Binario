@@ -114,6 +114,24 @@ private struct VistaAndamento: View {
         }
         .navigationTitle(titolo)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let a = caricato, !a.soppresso, !a.arrivato {
+                ToolbarItem(placement: .topBarTrailing) {
+                    let seguito = ambiente.dati.trenoSeguito(adessoMs: adesso())
+                    let questo = seguito != nil && seguito?.numero == a.numero && seguito?.dataPartenzaMs == a.dataPartenzaMs
+                    Button {
+                        if questo {
+                            GestoreSegui.shared.smetti(ambiente: ambiente)
+                        } else {
+                            GestoreSegui.shared.segui(a, ambiente: ambiente)
+                        }
+                    } label: {
+                        Image(systemName: questo ? "bell.fill" : "bell")
+                    }
+                    .accessibilityLabel(t(questo ? .smettiDiSeguire : .segui))
+                }
+            }
+        }
         .task(id: giro) {
             while !Task.isCancelled {
                 do {
@@ -128,8 +146,13 @@ private struct VistaAndamento: View {
     }
 
     private var titolo: String {
-        if case .pronto(let a, _) = caricamento, let a { return "\(a.categoria) \(numero)" }
+        if let a = caricato { return "\(a.categoria) \(numero)" }
         return String(numero)
+    }
+
+    private var caricato: Andamento? {
+        if case .pronto(let a, _) = caricamento { return a }
+        return nil
     }
 }
 

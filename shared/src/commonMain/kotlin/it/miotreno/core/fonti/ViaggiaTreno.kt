@@ -82,7 +82,12 @@ class ViaggiaTreno(
     @Throws(ErroreFonte::class, CancellationException::class)
     suspend fun andamento(codiceOrigine: String, numero: Int, dataPartenzaMs: Long): Andamento {
         val testo = scarica("andamentoTreno/$codiceOrigine/$numero/$dataPartenzaMs")
-        return InterpreteViaggiaTreno.andamento(testo) ?: throw ErroreFonte("andamento vuoto per $numero")
+        val a = InterpreteViaggiaTreno.andamento(testo) ?: throw ErroreFonte("andamento vuoto per $numero")
+        return if (a.codiceOrigine.isEmpty() || a.dataPartenzaMs == 0L) {
+            a.copy(codiceOrigine = codiceOrigine, dataPartenzaMs = dataPartenzaMs)
+        } else {
+            a
+        }
     }
 
     /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */

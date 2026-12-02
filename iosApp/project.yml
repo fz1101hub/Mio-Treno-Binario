@@ -43,6 +43,7 @@ targets:
         CFBundleDisplayName: Mio Treno
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSSupportsLiveActivities: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -71,11 +72,13 @@ targets:
       - path: Comune/Testo.swift
       - path: Comune/Stile.swift
       - path: Comune/WidgetComune.swift
+      - path: Comune/AttivitaTreno.swift
     dependencies:
       - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
         embed: false
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
     entitlements:
       path: Widget/MioTrenoWidget.entitlements
       properties:

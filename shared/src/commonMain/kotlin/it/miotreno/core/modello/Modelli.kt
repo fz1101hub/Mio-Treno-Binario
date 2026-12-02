@@ -92,6 +92,9 @@ data class Andamento(
     val ultimoRilevamentoLuogo: String?,
     val ultimoRilevamentoMs: Long?,
     val fermate: List<Fermata>,
+    /** Per richiedere di nuovo l'andamento (e per seguire il treno). */
+    val codiceOrigine: String = "",
+    val dataPartenzaMs: Long = 0L,
 ) {
     val origineBella: String get() = NomiStazioni.bello(origine)
     val destinazioneBella: String get() = NomiStazioni.bello(destinazione)

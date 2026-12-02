@@ -44,7 +44,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.segui.ServizioSegui
+import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
@@ -127,17 +139,30 @@ fun SchermataCorsa(
     numero: Int,
     dataPartenzaMs: Long,
     onIndietro: () -> Unit,
-) = SchermataAndamento(numero, onIndietro) { app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs) }
+) = SchermataAndamento(app, numero, onIndietro) { app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs) }
 
 /** Un treno aperto da una soluzione di viaggio: la corsa di oggi con quel numero. */
 @Composable
 fun SchermataTrenoNumero(app: MioTrenoApp, numero: Int, onIndietro: () -> Unit) =
-    SchermataAndamento(numero, onIndietro) { app.viaggiaTreno.andamentoDiOggi(numero) }
+    SchermataAndamento(app, numero, onIndietro) { app.viaggiaTreno.andamentoDiOggi(numero) }
 
 @Composable
-private fun SchermataAndamento(numero: Int, onIndietro: () -> Unit, carica: suspend () -> Andamento?) {
+private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, carica: suspend () -> Andamento?) {
     var giro by remember { mutableIntStateOf(0) }
     var caricamento by remember { mutableStateOf<Caricamento<Andamento?>>(Caricamento.InCorso) }
+    val stato by app.stato.collectAsStateWithLifecycle()
+    val contesto = LocalContext.current
+    val seguito = remember(stato) { app.dati.trenoSeguito(adessoMs()) }
+    var daSeguire by remember { mutableStateOf<Andamento?>(null) }
+    val avviaSegui: (Andamento) -> Unit = { a ->
+        app.dati.segui(Seguito.daAndamento(a))
+        ServizioSegui.avvia(contesto)
+    }
+    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concesso ->
+        val a = daSeguire
+        if (concesso && a != null) avviaSegui(a)
+        daSeguire = null
+    }
 
     LaunchedEffect(giro) {
         while (true) {
@@ -164,6 +189,29 @@ private fun SchermataAndamento(numero: Int, onIndietro: () -> Unit, carica: susp
                 }
             },
             actions = {
+                val a = (caricamento as? Caricamento.Pronto)?.dati
+                if (a != null && !a.soppresso && !a.arrivato) {
+                    val questo = seguito != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
+                    IconButton(onClick = {
+                        if (questo) {
+                            ServizioSegui.ferma(contesto)
+                        } else if (Build.VERSION.SDK_INT >= 33 &&
+                            ContextCompat.checkSelfPermission(contesto, Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                            daSeguire = a
+                            permesso.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            avviaSegui(a)
+                        }
+                    }) {
+                        Icon(
+                            if (questo) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+                            contentDescription = Testi.t(if (questo) Chiave.SMETTI_DI_SEGUIRE else Chiave.SEGUI),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 IconButton(onClick = { giro++ }) { Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.RIPROVA)) }
             },
         )

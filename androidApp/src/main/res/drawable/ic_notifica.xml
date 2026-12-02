@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona piccola delle notifiche: un treno visto di fronte, a tinta unita. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8,2h8a3,3 0,0 1,3 3v10a3,3 0,0 1,-3 3h-8a3,3 0,0 1,-3 -3v-10a3,3 0,0 1,3 -3zM7.5,5v5h9v-5zM8.5,13.5a1.2,1.2 0,1 0,0.01 0zM15.5,13.5a1.2,1.2 0,1 0,0.01 0zM8,19l-2,3h2l2,-3zM16,19l2,3h-2l-2,-3z" />
+</vector>

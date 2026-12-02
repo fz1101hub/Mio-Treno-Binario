@@ -140,5 +140,12 @@ datiUniti	Dati uniti	Data merged	Données fusionnées	Datos unidos	Daten zusamme
 datiGiaUguali	Niente di nuovo da unire	Nothing new to merge	Rien de nouveau à fusionner	Nada nuevo que unir	Nichts Neues zum Zusammenführen	Nada de novo para juntar
 fileNonValido	Questo file non è di Mio Treno	This is not a Mio Treno file	Ce fichier n'est pas un fichier Mio Treno	Este archivo no es de Mio Treno	Das ist keine Mio-Treno-Datei	Este ficheiro não é do Mio Treno
 fileSalvato	File salvato	File saved	Fichier enregistré	Archivo guardado	Datei gespeichert	Ficheiro guardado
+smettiDiSeguire	Smetti di seguire	Stop following	Ne plus suivre	Dejar de seguir	Nicht mehr folgen	Deixar de seguir
+trenoSeguito	Treno seguito	Followed train	Train suivi	Tren seguido	Verfolgter Zug	Comboio seguido
+prossimaFermata	Prossima: {0} {1}	Next: {0} {1}	Prochain arrêt : {0} {1}	Próxima: {0} {1}	Nächster Halt: {0} {1}	Próxima: {0} {1}
+arrivoPrevisto	Arrivo {0}	Arrival {0}	Arrivée {0}	Llegada {0}	Ankunft {0}	Chegada {0}
+arrivatoA	Arrivato a {0}	Arrived at {0}	Arrivé à {0}	Llegado a {0}	Angekommen in {0}	Chegou a {0}
+seguiSpiegazione	Ti avvisiamo di ritardi e cambi di binario finché il treno non arriva.	We'll tell you about delays and platform changes until the train arrives.	Nous vous prévenons des retards et changements de voie jusqu'à l'arrivée du train.	Te avisamos de retrasos y cambios de vía hasta que llegue el tren.	Wir melden Verspätungen und Gleiswechsel, bis der Zug ankommt.	Avisamos de atrasos e mudanças de linha até o comboio chegar.
+permessoNotifiche	Per seguire il treno, consenti le notifiche di Mio Treno.	To follow the train, allow Mio Treno notifications.	Pour suivre le train, autorisez les notifications de Mio Treno.	Para seguir el tren, permite las notificaciones de Mio Treno.	Um dem Zug zu folgen, erlaube die Mitteilungen von Mio Treno.	Para seguir o comboio, permita as notificações do Mio Treno.
 widgetTitolo	Prossime partenze	Next departures	Prochains départs	Próximas salidas	Nächste Abfahrten	Próximas partidas
 widgetDescrizione	I treni in partenza dalla stazione aperta per ultima, con ritardo e binario.	Trains leaving the station you opened last, with delay and platform.	Les trains au départ de la dernière gare ouverte, avec retard et voie.	Los trenes que salen de la última estación abierta, con retraso y vía.	Züge ab dem zuletzt geöffneten Bahnhof, mit Verspätung und Gleis.	Os comboios que partem da última estação aberta, com atraso e linha.

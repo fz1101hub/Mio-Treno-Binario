@@ -114,6 +114,8 @@ object InterpreteViaggiaTreno {
             ultimoRilevamentoLuogo = o.testo("stazioneUltimoRilevamento")?.takeIf { it != "--" },
             ultimoRilevamentoMs = o.lungo("oraUltimoRilevamento"),
             fermate = fermate,
+            codiceOrigine = o.testo("idOrigine") ?: "",
+            dataPartenzaMs = o.lungo("dataPartenzaTreno") ?: 0L,
         )
     }
 
