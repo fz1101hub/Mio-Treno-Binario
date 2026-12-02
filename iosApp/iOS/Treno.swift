@@ -91,6 +91,7 @@ private struct VistaAndamento: View {
     let carica: (ViaggiaTreno) async throws -> Andamento?
     @State private var caricamento: Caricamento<Andamento?> = .inCorso
     @State private var giro = 0
+    @State private var salvato = false
 
     var body: some View {
         List {
@@ -131,7 +132,15 @@ private struct VistaAndamento: View {
                     .accessibilityLabel(t(questo ? .smettiDiSeguire : .segui))
                 }
             }
+            if let a = caricato {
+                ToolbarItem(placement: .topBarTrailing) {
+                    PulsanteSalvaOrario(conferma: $salvato) {
+                        _ = ambiente.orari.salvaCorsa(andamento: a, adessoMs: adesso())
+                    }
+                }
+            }
         }
+        .confermaOrarioSalvato($salvato)
         .task(id: giro) {
             while !Task.isCancelled {
                 do {

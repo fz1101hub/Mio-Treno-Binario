@@ -213,6 +213,7 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
                     }
                 }
                 IconButton(onClick = { giro++ }) { Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.RIPROVA)) }
+                if (a != null) MenuSalvaOrario { app.orari.salvaCorsa(a, adessoMs()) }
             },
         )
         when (val c = caricamento) {

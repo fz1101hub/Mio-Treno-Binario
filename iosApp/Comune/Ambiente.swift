@@ -9,6 +9,9 @@ final class Ambiente: ObservableObject {
     let dati: DatiUtente
     let viaggiaTreno = ViaggiaTreno()
     let leFrecce = LeFrecce()
+    /// Orari salvati: fotografie che restano solo su questo dispositivo.
+    let orari: OrariSalvati
+    @Published private(set) var orariSalvati: [OrarioSalvato]
 
     /// L'unica istanza dell'app, usata anche dagli aggiornamenti in background.
     static let condiviso = Ambiente()
@@ -22,6 +25,8 @@ final class Ambiente: ObservableObject {
         registro = Registro(archivio: archivio, dispositivo: Ambiente.idDispositivo())
         dati = DatiUtente(registro: registro)
         stato = registro.stato
+        orari = OrariSalvati(archivio: ArchivioFile(nome: "orari.json"))
+        orariSalvati = orari.tutti()
         Collegamento.shared.avvia(registro: registro)
         #if os(iOS)
         SincroICloud.shared.avvia(registro: registro)
@@ -36,6 +41,9 @@ final class Ambiente: ObservableObject {
             GestoreRinnovo.shared.aggiorna(ambiente: self)
             #endif
             self.aggiornaWidget()
+        }
+        orari.osserva { [weak self] elenco in
+            self?.orariSalvati = elenco
         }
     }
 

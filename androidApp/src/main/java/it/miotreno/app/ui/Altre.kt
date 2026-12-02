@@ -44,6 +44,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -66,8 +68,10 @@ fun SchermataPerTe(
     onApriTratta: (Tratta) -> Unit,
     onCercaTreno: () -> Unit,
     onAbbonamento: () -> Unit,
+    onOrariSalvati: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
+    val orari by app.orariSalvati.collectAsStateWithLifecycle()
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
     val abbonamento = remember(stato) {
         val tutti = app.dati.abbonamentiDa(stato)
@@ -126,6 +130,20 @@ fun SchermataPerTe(
                     supportingContent = { Text(abbonamento ?: Testi.t(Chiave.ABBONAMENTO_NESSUNO)) },
                     trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                     modifier = Modifier.clickable(onClick = onAbbonamento),
+                )
+                HorizontalDivider()
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text(Testi.t(Chiave.ORARI_SALVATI)) },
+                    supportingContent = orari.firstOrNull()?.let { ultimo -> { Text(ultimo.nome) } },
+                    trailingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (orari.isNotEmpty()) Text(orari.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        }
+                    },
+                    modifier = Modifier.clickable(onClick = onOrariSalvati),
                 )
                 HorizontalDivider()
             }

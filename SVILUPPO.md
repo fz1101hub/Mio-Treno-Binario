@@ -70,10 +70,12 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Android Auto (categoria POI): stazioni preferite e prossime partenze con ritardo e binario
 - [x] Abbonamento (Per te › Abbonamento): tessera con scadenza, promemoria per il rinnovo (nessuno / 1 / 3 / 7
       giorni prima, alle 9; spento all'inizio), storico sincronizzato e spese per il 730 (19% fino a 250 €)
+- [x] Orari salvati: «Salva orario» (menu ⋯) in risultati, tabellone e corsa; fotografie che si aprono senza
+      rete, solo su questo dispositivo (file `orari.json`, massimo 30), da rinominare o eliminare in Per te
 
 ## Prossimi passi (in ordine)
 
-1. Orari salvati come nel canvas; widget della tratta (dopo le 13 mostra il ritorno).
+1. Widget della tratta (dopo le 13 mostra il ritorno).
 2. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): lavori e bus sostitutivi,
    arrivo in stazione, cambio orario, mese, anno, indennizzo abbonamento (bonus), accessibilità e Sala Blu…
 3. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.

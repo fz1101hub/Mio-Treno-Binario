@@ -7,6 +7,8 @@ import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.orari.OrarioSalvato
+import it.miotreno.core.orari.OrariSalvati
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
@@ -29,6 +31,12 @@ class MioTrenoApp : Application() {
     val viaggiaTreno: ViaggiaTreno by lazy { ViaggiaTreno() }
     val leFrecce: LeFrecce by lazy { LeFrecce() }
 
+    /** Orari salvati: fotografie che restano solo su questo telefono. */
+    lateinit var orari: OrariSalvati
+        private set
+    private val _orariSalvati = MutableStateFlow<List<OrarioSalvato>>(emptyList())
+    val orariSalvati: StateFlow<List<OrarioSalvato>> get() = _orariSalvati
+
     private val _stato = MutableStateFlow(StatoSincronizzato())
 
     /** Cambia a ogni modifica dei dati: le schermate lo osservano per aggiornarsi. */
@@ -38,6 +46,9 @@ class MioTrenoApp : Application() {
         super.onCreate()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
         dati = DatiUtente(registro)
+        orari = OrariSalvati(ArchivioFile(File(filesDir, "orari.json")))
+        _orariSalvati.value = orari.tutti()
+        orari.osserva { _orariSalvati.value = it }
         registro.osserva {
             _stato.value = it
             inviaAllOrologio(registro.esporta())

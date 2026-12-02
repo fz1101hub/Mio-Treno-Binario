@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,14 +9,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -102,3 +114,41 @@ fun TitoloSezione(testo: String) {
 }
 
 val Trasparente = Color.Transparent
+
+/** Menu ⋮ con «Salva orario»: salva la fotografia dell'orario e lo conferma con un messaggio breve. */
+@Composable
+fun MenuSalvaOrario(onSalva: () -> Unit) {
+    var aperto by remember { mutableStateOf(false) }
+    val contesto = LocalContext.current
+    Box {
+        IconButton(onClick = { aperto = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = Testi.t(Chiave.ALTRE_AZIONI))
+        }
+        DropdownMenu(expanded = aperto, onDismissRequest = { aperto = false }) {
+            DropdownMenuItem(
+                text = { Text(Testi.t(Chiave.SALVA_ORARIO)) },
+                onClick = {
+                    aperto = false
+                    onSalva()
+                    Toast.makeText(contesto, Testi.t(Chiave.ORARIO_SALVATO), Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
+    }
+}
+
+/** Fascia in cima a un orario salvato: «Non si aggiorna · Salvato oggi alle 17:28». */
+@Composable
+fun FasciaNonSiAggiorna(quando: String) {
+    val c = LocalColoriStato.current
+    Text(
+        Testi.t(Chiave.NON_SI_AGGIORNA).uppercase() + " · " + quando,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = c.avviso,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.avvisoSfondo)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}

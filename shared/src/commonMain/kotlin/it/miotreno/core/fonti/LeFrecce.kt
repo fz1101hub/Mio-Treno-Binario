@@ -11,6 +11,7 @@ import io.ktor.http.contentType
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -34,6 +35,7 @@ data class LocalitaLeFrecce(
 )
 
 /** Un treno dentro una soluzione di viaggio. */
+@Serializable
 data class Tappa(
     val origine: String,
     val destinazione: String,
@@ -54,6 +56,7 @@ data class Tappa(
 }
 
 /** Una soluzione di viaggio, anche con cambi. */
+@Serializable
 data class Soluzione(
     val origine: String,
     val destinazione: String,

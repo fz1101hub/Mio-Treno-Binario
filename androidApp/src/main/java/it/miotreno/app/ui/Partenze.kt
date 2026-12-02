@@ -200,6 +200,10 @@ private fun Tabellone(
                 IconButton(onClick = onCambia) {
                     Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.CERCA_STAZIONE))
                 }
+                val pronto = caricamento as? Caricamento.Pronto
+                if (pronto != null && pronto.dati.isNotEmpty()) {
+                    MenuSalvaOrario { app.orari.salvaTabellone(stazione, tipo, pronto.dati, adessoMs()) }
+                }
             },
         )
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -240,7 +244,7 @@ private fun Tabellone(
 }
 
 @Composable
-private fun RigaTreno(riga: RigaTabellone, tipo: TipoTabellone, onClick: () -> Unit) {
+internal fun RigaTreno(riga: RigaTabellone, tipo: TipoTabellone, onClick: () -> Unit) {
     val luogo = Testi.t(if (tipo == TipoTabellone.PARTENZE) Chiave.PER_LUOGO else Chiave.DA_LUOGO, riga.luogoBello)
     val descrizione = buildString {
         append(riga.orario).append(", ").append(riga.sigla).append(", ").append(luogo)

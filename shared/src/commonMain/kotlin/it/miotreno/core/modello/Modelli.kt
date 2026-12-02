@@ -12,9 +12,11 @@ data class Stazione(
     val nomeBello: String get() = NomiStazioni.bello(nome)
 }
 
+@Serializable
 enum class TipoTabellone { PARTENZE, ARRIVI }
 
 /** Una riga del tabellone partenze o arrivi. */
+@Serializable
 data class RigaTabellone(
     val numero: Int,
     /** Sigla della categoria, es. "REG", "FR", "IC". */
@@ -52,6 +54,7 @@ data class RigaTabellone(
 }
 
 /** Una fermata nell'andamento di un treno. */
+@Serializable
 data class Fermata(
     val codice: String,
     val nome: String,
@@ -78,6 +81,7 @@ data class Fermata(
 }
 
 /** Stato di un treno, da ViaggiaTreno. */
+@Serializable
 data class Andamento(
     val numero: Int,
     val categoria: String,

@@ -152,7 +152,20 @@ fun AppMioTreno(app: MioTrenoApp) {
                     },
                     onCercaTreno = { nav.navigate("treno") },
                     onAbbonamento = { nav.navigate("abbonamento") },
+                    onOrariSalvati = { nav.navigate("orari") },
                     onImpostazioni = { nav.navigate("impostazioni") },
+                )
+            }
+            composable("orari") {
+                SchermataOrariSalvati(app = app, onApri = { o -> nav.navigate("orario/${o.id}") }, onIndietro = { nav.popBackStack() })
+            }
+            composable("orario/{id}") { voceOrario ->
+                SchermataOrarioSalvato(
+                    app = app,
+                    id = voceOrario.arguments?.getString("id").orEmpty(),
+                    onTreno = apriTreno,
+                    onCorsa = { riga -> nav.navigate("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
+                    onIndietro = { nav.popBackStack() },
                 )
             }
             composable("abbonamento") {

@@ -85,6 +85,7 @@ private struct VistaTabellone: View {
     @State private var tipo: TipoTabellone = .partenze
     @State private var caricamento: Caricamento<[RigaTabellone]> = .inCorso
     @State private var giro = 0
+    @State private var salvato = false
 
     var body: some View {
         let preferita = ambiente.dati.preferita(codice: stazione.codice)
@@ -144,8 +145,14 @@ private struct VistaTabellone: View {
                     Image(systemName: "magnifyingglass")
                 }
                 .accessibilityLabel(t(.cercaStazione))
+                if let righe = righePronte, !righe.isEmpty {
+                    PulsanteSalvaOrario(conferma: $salvato) {
+                        _ = ambiente.orari.salvaTabellone(stazione: stazione, tipo: tipo, righe: righe, adessoMs: adesso())
+                    }
+                }
             }
         }
+        .confermaOrarioSalvato($salvato)
         .task(id: "\(tipo.name)-\(giro)") {
             caricamento = .inCorso
             while !Task.isCancelled {
@@ -153,6 +160,11 @@ private struct VistaTabellone: View {
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         }
+    }
+
+    private var righePronte: [RigaTabellone]? {
+        if case .pronto(let righe, _) = caricamento { return righe }
+        return nil
     }
 
     private func carica() async {
@@ -166,7 +178,7 @@ private struct VistaTabellone: View {
     }
 }
 
-private struct RigaTreno: View {
+struct RigaTreno: View {
     let riga: RigaTabellone
     let tipo: TipoTabellone
 

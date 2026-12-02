@@ -3,7 +3,7 @@ import Shared
 
 /// Dove si può andare dalla scheda Per te.
 enum DestinazionePerTe: Hashable {
-    case impostazioni, funzioni, informazioni, treno, abbonamento
+    case impostazioni, funzioni, informazioni, treno, abbonamento, orari
 }
 
 /// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
@@ -48,6 +48,20 @@ struct VistaPerTe: View {
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
+                    NavigationLink(value: DestinazionePerTe.orari) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(t(.orariSalvati))
+                                if let ultimo = ambiente.orariSalvati.first {
+                                    Text(ultimo.nome).font(.subheadline).foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            if !ambiente.orariSalvati.isEmpty {
+                                Text(String(ambiente.orariSalvati.count)).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     NavigationLink(t(.cercaTrenoNumero), value: DestinazionePerTe.treno)
                 }
             }
@@ -67,6 +81,7 @@ struct VistaPerTe: View {
                 case .informazioni: VistaInformazioni()
                 case .treno: VistaTreno()
                 case .abbonamento: VistaAbbonamento()
+                case .orari: VistaOrariSalvati()
                 }
             }
         }

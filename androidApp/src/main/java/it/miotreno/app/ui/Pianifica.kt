@@ -269,6 +269,9 @@ fun SchermataRisultati(app: MioTrenoApp, piano: PianoViaggio, onTreno: (Int) -> 
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
+                    if (stato is Caricamento.Pronto && soluzioni.isNotEmpty()) {
+                        MenuSalvaOrario { app.orari.salvaSoluzioni(da, a, soluzioni.toList(), adessoMs()) }
+                    }
                 }
             },
         )
@@ -311,7 +314,7 @@ fun SchermataRisultati(app: MioTrenoApp, piano: PianoViaggio, onTreno: (Int) -> 
 }
 
 @Composable
-private fun SchedaSoluzione(s: Soluzione, aperta: Boolean, onClick: () -> Unit, onTreno: (Int) -> Unit) {
+internal fun SchedaSoluzione(s: Soluzione, aperta: Boolean, onClick: () -> Unit, onTreno: (Int) -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

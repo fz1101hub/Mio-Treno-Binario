@@ -135,6 +135,7 @@ struct VistaRisultati: View {
     @State private var ids: (Int64, Int64)?
     @State private var carico = false
     @State private var giro = 0
+    @State private var salvato = false
 
     var body: some View {
         List {
@@ -188,9 +189,22 @@ struct VistaRisultati: View {
                     }
                     .accessibilityLabel(t(salvata ? .togliTratta : .salvaTratta))
                 }
+                if pronto && !soluzioni.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        PulsanteSalvaOrario(conferma: $salvato) {
+                            _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: soluzioni, adessoMs: adesso())
+                        }
+                    }
+                }
             }
         }
+        .confermaOrarioSalvato($salvato)
         .task(id: giro) { await cerca() }
+    }
+
+    private var pronto: Bool {
+        if case .pronto = stato { return true }
+        return false
     }
 
     private func cerca() async {
@@ -225,7 +239,7 @@ struct VistaRisultati: View {
     }
 }
 
-private struct RigaSoluzione: View {
+struct RigaSoluzione: View {
     let soluzione: Soluzione
 
     var body: some View {
@@ -247,7 +261,7 @@ private struct RigaSoluzione: View {
     }
 }
 
-private struct DettaglioSoluzione: View {
+struct DettaglioSoluzione: View {
     let soluzione: Soluzione
 
     var body: some View {
