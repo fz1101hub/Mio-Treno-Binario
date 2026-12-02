@@ -76,6 +76,7 @@ import kotlinx.coroutines.delay
 /** Cerca un treno per numero e ne mostra l'andamento. */
 @Composable
 fun SchermataTreno(app: MioTrenoApp, onIndietro: () -> Unit) {
+    val stimaAttiva = remember { app.dati.attiva(Funzione.STIMA) }
     var testo by remember { mutableStateOf("") }
     var cercato by remember { mutableStateOf<Int?>(null) }
     var giro by remember { mutableIntStateOf(0) }
@@ -234,7 +235,13 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
             is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
             is Caricamento.Pronto -> {
                 val andamento = c.dati
-                if (andamento == null) Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO)) else VistaAndamento(andamento, c.quandoMs)
+                if (andamento == null) {
+                    Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO))
+                } else {
+                    // Funzione «Stima»: solo se il treno è tra due fermate.
+                    if (stimaAttiva && Stima.tratto(andamento) != null) RigaStima(app, andamento)
+                    VistaAndamento(andamento, c.quandoMs)
+                }
             }
         }
     }
