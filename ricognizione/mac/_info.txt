@@ -1,0 +1,4 @@
+commit: 11a03263fc4108bc6d2e2d79a7a5640bf1e32857
+workflow: Ricognizione ambiente / job: mac
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46818381333
+data: 2026-12-02 05:37:10 UTC
