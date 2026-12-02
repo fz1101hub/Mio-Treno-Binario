@@ -1,0 +1,120 @@
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/os-78LV139FADGB8JKCS64LXMINW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/Dispatch-3WQL3XAIMDKUWH2J4SKSC3QYK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreFoundation-9X1DV3P81MCS35W7HXPMSB4ND.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreGraphics-724INE2Q1NX2458BCELE4ZNXQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/Security-DXYYJ6ELT92L4753DUSFJBP91.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/Foundation-4DU9EITFP1EA4RNBZ5VYIHKMR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreText-82HOYVBNMJBMCQBBJZ3NZECWI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreVideo-159X79EQKO1HLNSTYO2NFNOW8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/UniformTypeIdentifiers-86KAJTK1YVC7PHFPVDYRBVQ8H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/WatchConnectivity-B1BUFFPASQR374PGNQP0Z9Z8K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/UserNotifications-HQNLATBJ73J7O87NGL35FAYV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/SceneKit-D47QTD06SBQD6TJ7ZNMAGY48I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/DataDetection-3753NUNTMP6JNNM6BJ3Z42OQP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreData-5S66W02UA201PEBT0G32YRNZS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/UIUtilities-E7N5JYWV9E4GP9P9W5BI718RZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/QuartzCore-6AE8SJ30HEU9NQ5ZAWGZ5FEDN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/OSLog-DBSRHUCECVIB2LGB571D705VR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/Accessibility-CWXLZF0LQS1VG6GDZVSOLKLAB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/Symbols-4UR42PMDKV0RKEEW5K0YF11UP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/_LocationEssentials-16DSNHTUANLJGLGSO7OM5XNYL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreTransferable-16H5V4B2G6PAG7F0HV95Q8C4S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/Shared-3Z6GI8TG1DR2J1FPH54RLHDEE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/UIKit-5F4LVA68OUB8OLVRYDY92HIBV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/SwiftUICore-E351Y98YPCR0X5S7O77PIU9S0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/CoreLocation-CKWBW100IUP11M1THWKX1K7LG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/HomeKit-CXDWPESFFJ6UA59RJGJXA583K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/MapKit-9PMXDU2DVXW1DNZ3J4RJU3ELG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/WatchKit-8UZID7U1YE191T2MVMWT45CJV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules/SwiftUI-BEM34Z051ZJVBFKIGOP3RI6D5.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ MioTrenoWatch (in target 'MioTrenoWatch' from project 'MioTreno')
+
+EmitSwiftModule normal arm64 (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 Compiling\ Stile.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:52:24: error: type 'Chiave' has no member 'inOrario'
+            testo = t(.inOrario); colore = Binario.ok; sfondo = Binario.okSfondo
+                      ~^~~~~~~~
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:54:24: error: type 'Chiave' has no member 'ritardoMinuti'
+            testo = t(.ritardoMinuti, String(ritardo)); colore = Binario.avviso; sfondo = Binario.avvisoSfondo
+                      ~^~~~~~~~~~~~~
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:56:24: error: type 'Chiave' has no member 'ritardoMinuti'
+            testo = t(.ritardoMinuti, String(ritardo)); colore = Binario.errore; sfondo = Binario.erroreSfondo
+                      ~^~~~~~~~~~~~~
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:82:60: error: type 'Chiave' has no member 'perLuogo'
+        var parti = [orario, sigla, t(tipo == .partenze ? .perLuogo : .daLuogo, luogoBello)]
+                                                          ~^~~~~~~~
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:82:72: error: type 'Chiave' has no member 'daLuogo'
+        var parti = [orario, sigla, t(tipo == .partenze ? .perLuogo : .daLuogo, luogoBello)]
+                                                                      ~^~~~~~~
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:87:29: error: type 'Chiave' has no member 'ritardoLungo'
+            parti.append(t(.ritardoLungo, String(ritardo)))
+                           ~^~~~~~~~~~~~
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:89:29: error: type 'Chiave' has no member 'inOrario'
+            parti.append(t(.inOrario))
+                           ~^~~~~~~~
+
+Failed frontend command:
+/Applications/Xcode_26.0.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Collegamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/watchOS/MioTrenoWatchApp.swift -primary-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift -emit-dependencies-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/Stile.d -emit-const-values-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/Stile.swiftconstvalues -emit-reference-dependencies-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/Stile.swiftdeps -serialize-diagnostics-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/Stile.dia -target arm64-apple-watchos11.0-simulator -load-resolved-plugin /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -sdk /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator26.0.sdk -I /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator -F /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator -F /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=5 -module-cache-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules -swift-version 5 -enforce-exclusivity\=checked -Onone -D DEBUG -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp -enable-anonymous-context-mangled-names -file-compilation-dir /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/C/com.apple.DeveloperTools/26.0.1-17A400/Xcode/SDKStatCaches.noindex/watchsimulator26.0-23R351-3885c01c3e6b6a337905948deab2002e90f8fadb7c991a6ef314328c2024aaee.sdkstatcache -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-generated-files.hmap -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-own-target-headers.hmap -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-project-headers.hmap -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/include -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name MioTrenoWatch -frontend-parseable-output -disable-clang-spi -target-sdk-version 26.0 -target-sdk-name watchsimulator26.0 -clang-target arm64-apple-watchos26.0-simulator -in-process-plugin-server-path /Applications/Xcode_26.0.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/Stile.o -index-unit-output-path /MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/Stile.o
+SwiftCompile normal arm64 Compiling\ Ambiente.swift,\ Collegamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Collegamento.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Collegamento.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 Compiling\ MioTrenoWatchApp.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/watchOS/MioTrenoWatchApp.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/watchOS/MioTrenoWatchApp.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for MioTrenoWatch (in target 'MioTrenoWatch' from project 'MioTreno')
+
+SwiftDriver\ Compilation\ Requirements MioTrenoWatch normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.0.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MioTrenoWatch -Onone -enforce-exclusivity\=checked @/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.0.1.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator26.0.sdk -target arm64-apple-watchos11.0-simulator -g -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator -F /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator -F ../shared/build/XCFrameworks/debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/C/com.apple.DeveloperTools/26.0.1-17A400/Xcode/SDKStatCaches.noindex/watchsimulator26.0-23R351-3885c01c3e6b6a337905948deab2002e90f8fadb7c991a6ef314328c2024aaee.sdkstatcache -output-file-map /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/SwiftExplicitPrecompiledModules -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-generated-files.hmap -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-own-target-headers.hmap -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch-project-headers.hmap -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/include -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch-Swift.h -working-directory /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp -experimental-emit-module-separately -disable-cmo
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+	SwiftCompile normal arm64 Compiling\ Stile.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+(2 failures)

@@ -1,0 +1,2 @@
+9:xcodebuild: error: Unable to find a destination matching the provided destination specifier:
+13:		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 26.0 is not installed. Please download and install the platform from Xcode > Settings > Components. }

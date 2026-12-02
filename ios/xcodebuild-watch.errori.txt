@@ -1,0 +1,8 @@
+256:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:52:24: error: type 'Chiave' has no member 'inOrario'
+259:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:54:24: error: type 'Chiave' has no member 'ritardoMinuti'
+262:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:56:24: error: type 'Chiave' has no member 'ritardoMinuti'
+265:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:82:60: error: type 'Chiave' has no member 'perLuogo'
+268:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:82:72: error: type 'Chiave' has no member 'daLuogo'
+271:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:87:29: error: type 'Chiave' has no member 'ritardoLungo'
+274:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift:89:29: error: type 'Chiave' has no member 'inOrario'
+301:** BUILD FAILED **
