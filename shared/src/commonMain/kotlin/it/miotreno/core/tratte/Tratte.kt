@@ -89,10 +89,10 @@ data class PianoB(
         get() {
             val treno = alternativa.soluzione.tratte.firstOrNull()?.nomeTreno ?: ""
             return if (problema.soppresso) {
-                Testi.t(Chiave.PIANO_B_SOPPRESSO, problema.soluzione.partenza, alternativa.soluzione.partenza, treno)
+                Testi.t(Chiave.ALTERNATIVA_SOPPRESSO, problema.soluzione.partenza, alternativa.soluzione.partenza, treno)
             } else {
                 Testi.t(
-                    Chiave.PIANO_B_RITARDO,
+                    Chiave.ALTERNATIVA_RITARDO,
                     problema.soluzione.partenza,
                     (problema.ritardo ?: 0).toString(),
                     alternativa.soluzione.partenza,
