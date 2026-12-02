@@ -29,6 +29,28 @@ enum DatiWidget {
         return Stazione(codice: codice, nome: nome)
     }
 
+    private static let chiaveTratta = "widget.tratta"
+
+    /// La prima tratta salvata, per il widget della tratta.
+    static func tratta() -> Tratta? {
+        guard let archivio = UserDefaults(suiteName: gruppo),
+              let parti = archivio.stringArray(forKey: chiaveTratta), parti.count == 5 else { return nil }
+        return Tratta(
+            id: parti[0],
+            da: Stazione(codice: parti[1], nome: parti[2]),
+            a: Stazione(codice: parti[3], nome: parti[4])
+        )
+    }
+
+    /// Salva la tratta del widget; restituisce true se è cambiata.
+    static func salvaTratta(_ tratta: Tratta?) -> Bool {
+        guard let archivio = UserDefaults(suiteName: gruppo) else { return false }
+        let parti = tratta.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome] }
+        if archivio.stringArray(forKey: chiaveTratta) == parti { return false }
+        archivio.set(parti, forKey: chiaveTratta)
+        return true
+    }
+
     /// Salva la stazione del widget; restituisce true se è cambiata.
     static func salva(_ stazione: Stazione?) -> Bool {
         guard let archivio = UserDefaults(suiteName: gruppo) else { return false }

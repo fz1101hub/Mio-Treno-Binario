@@ -158,3 +158,15 @@ class PianoBTest {
         assertEquals(null, it.miotreno.core.tratte.PianoB.cerca(inutile))
     }
 }
+
+class VersoTrattaTest {
+    @Test
+    fun andataLaMattinaRitornoDalle13() {
+        val tratta = it.miotreno.core.tratte.Tratta("x", Stazione("A", "CASA"), Stazione("B", "LAVORO"))
+        val mattina = 1796202000000 // 2 dicembre 2026, 10:00
+        val pomeriggio = 1796212800000 // 2 dicembre 2026, 13:00
+        assertEquals("Casa → Lavoro", tratta.versoDelMomento(mattina).nome)
+        assertEquals("Lavoro → Casa", tratta.versoDelMomento(pomeriggio).nome)
+        assertEquals("Casa → Lavoro", tratta.versoDelMomento(pomeriggio - 60_000L).nome)
+    }
+}

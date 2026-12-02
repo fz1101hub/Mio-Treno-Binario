@@ -4,4 +4,5 @@
     <string name="app_name" translatable="false">Mio Treno</string>
     <!-- Testo mostrato dal sistema nell'elenco dei widget. -->
     <string name="widget_descrizione">Prossime partenze dalla tua stazione</string>
+    <string name="widget_tratta_descrizione">I prossimi treni della tua tratta (dalle 13 il ritorno)</string>
 </resources>

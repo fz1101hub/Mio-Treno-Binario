@@ -5,6 +5,7 @@ import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -26,6 +27,13 @@ data class Tratta(
 
     /** La stessa tratta al contrario (per il ritorno). */
     fun ritorno(): Tratta = Tratta("$id-ritorno", a, da)
+
+    /** Il verso giusto per l'ora: la mattina l'andata, dalle 13 il ritorno (casa → lavoro, lavoro → casa). */
+    fun versoDelMomento(adessoMs: Long): Tratta = if (OraRoma.daEpoch(adessoMs).ora >= ORA_RITORNO) ritorno() else this
+
+    companion object {
+        const val ORA_RITORNO = 13
+    }
 }
 
 /** Una soluzione della tratta con il ritardo attuale del primo treno, se si conosce. */

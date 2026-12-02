@@ -72,15 +72,15 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       giorni prima, alle 9; spento all'inizio), storico sincronizzato e spese per il 730 (19% fino a 250 €)
 - [x] Orari salvati: «Salva orario» (menu ⋯) in risultati, tabellone e corsa; fotografie che si aprono senza
       rete, solo su questo dispositivo (file `orari.json`, massimo 30), da rinominare o eliminare in Per te
+- [x] Widget «La tua tratta» (Glance e WidgetKit): prossimi tre treni della prima tratta, dalle 13 il ritorno
 
 ## Prossimi passi (in ordine)
 
-1. Widget della tratta (dopo le 13 mostra il ritorno).
-2. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): lavori e bus sostitutivi,
+1. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): lavori e bus sostitutivi,
    arrivo in stazione, cambio orario, mese, anno, indennizzo abbonamento (bonus), accessibilità e Sala Blu…
-3. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
-4. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
-5. Aggiornamento a Kotlin 2.4 / AGP 9.
+2. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
+3. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
+4. Aggiornamento a Kotlin 2.4 / AGP 9.
 
 ## Note tecniche
 

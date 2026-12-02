@@ -50,7 +50,9 @@ final class Ambiente: ObservableObject {
     /// Widget e complicazioni mostrano la stazione aperta per ultima, o la prima preferita.
     private func aggiornaWidget() {
         let stazione = dati.ultimaStazione ?? dati.stazioniPreferite().first
-        if DatiWidget.salva(stazione) {
+        let stazioneCambiata = DatiWidget.salva(stazione)
+        let trattaCambiata = DatiWidget.salvaTratta(dati.tratte().first)
+        if stazioneCambiata || trattaCambiata {
             WidgetCenter.shared.reloadAllTimelines()
         }
     }

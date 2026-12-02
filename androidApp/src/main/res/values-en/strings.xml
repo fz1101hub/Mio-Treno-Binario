@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descrizione">Next departures from your station</string>
+    <string name="widget_tratta_descrizione">Next trains on your route (return trip from 1 pm)</string>
+</resources>

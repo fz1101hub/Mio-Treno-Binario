@@ -16,6 +16,7 @@ import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.app.abbonamento.PromemoriaRinnovo
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
+import it.miotreno.app.widget.WidgetTratta
 import it.miotreno.core.funzioni.Funzione
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -58,6 +59,12 @@ class MioTrenoApp : Application() {
                 ultimaPerWidget = perWidget
                 ambito.launch { WidgetPartenze.aggiorna(this@MioTrenoApp) }
             }
+            // Il widget della tratta mostra la prima tratta salvata.
+            val perWidgetTratta = it.chiavi(DatiUtente.TRATTA).firstOrNull()
+            if (perWidgetTratta != ultimaTrattaWidget) {
+                ultimaTrattaWidget = perWidgetTratta
+                ambito.launch { WidgetTratta.aggiorna(this@MioTrenoApp) }
+            }
             // Riepilogo del mattino: sveglia programmata solo se la funzione è accesa.
             val riepilogo = dati.attiva(Funzione.RIEPILOGO)
             if (riepilogo != riepilogoAcceso) {
@@ -78,6 +85,7 @@ class MioTrenoApp : Application() {
 
     private val ambito = MainScope()
     private var ultimaPerWidget: String? = null
+    private var ultimaTrattaWidget: String? = "?"
 
     /** Manda i dati all'orologio Wear OS, se c'è. Senza Google Play Services non fa niente. */
     private fun inviaAllOrologio(json: String) {

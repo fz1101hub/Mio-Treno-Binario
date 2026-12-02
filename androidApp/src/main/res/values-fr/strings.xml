@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descrizione">Prochains départs de votre gare</string>
+    <string name="widget_tratta_descrizione">Prochains trains de votre trajet (retour à partir de 13 h)</string>
+</resources>

@@ -83,5 +83,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_partenze" />
         </receiver>
+
+        <receiver
+            android:name=".widget.RicevitoreWidgetTratta"
+            android:exported="true"
+            android:label="@string/widget_tratta_descrizione">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tratta" />
+        </receiver>
     </application>
 </manifest>

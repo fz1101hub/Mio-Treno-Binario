@@ -94,6 +94,7 @@ struct MioTrenoWidget: WidgetBundle {
 
     var body: some Widget {
         WidgetPartenze()
+        WidgetTratta()
         AttivitaTrenoWidget()
     }
 }
