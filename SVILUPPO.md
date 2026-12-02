@@ -52,16 +52,32 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       andamento, preferiti, funzioni, informazioni, primo avvio, tema chiaro e scuro
 - [x] Wear OS: partenze delle stazioni preferite ricevute dal telefono
 - [x] iPhone e Apple Watch: stesse schermate in SwiftUI
+- [x] Navigazione come nel canvas: schede Pianifica / Partenze / Per te (impostazioni dall'icona in Per te)
+- [x] Pianifica con lefrecce.it: soluzioni con cambi, prezzo, dettaglio tratte, stato di ogni treno
+- [x] Widget prossime partenze: Glance (Android), WidgetKit (iPhone: Home, blocco, CarPlay small)
+- [x] Wear OS: tile e complicazione; Apple Watch: complicazioni e Smart Stack (estensione WidgetKit)
+- [x] Sincronizzazione: iCloud chiave-valore su iPhone (spenta di default), file «Allinea» su entrambe
 
 ## Prossimi passi (in ordine)
 
-1. ~~CI iOS verde~~ fatto: iPhone e Watch compilano, l'app Watch è incorporata in quella iPhone.
-2. Pianifica (soluzioni con cambio da lefrecce.it) e Italo (Italo in Viaggio).
-3. Widget (Glance su Android, WidgetKit su iOS), tile Wear OS, complicazioni Apple Watch, Live Activity / Live Update.
-4. Sincronizzazione tra telefoni: iCloud key-value / CloudKit su iOS, Google Drive (cartella app) su Android.
-5. Funzioni facoltative, una alla volta, a partire da quelle già accese nel canvas: riepilogo, lavori, stazione, bonus…
-6. Icone dell'app vere (iOS AppIcon) e schermate per gli store.
-7. Aggiornamento a Kotlin 2.4 / AGP 9.
+1. Segui un treno: notifiche di ritardo/binario, Live Activity (iPhone) e Live Update (Android 16),
+   senza server (aggiornamenti dall'app e in background).
+2. Italo (Italo in Viaggio) per partenze e treni.
+3. Funzioni facoltative, una alla volta, a partire da quelle accese nel canvas: riepilogo del mattino,
+   lavori, arrivo in stazione, indennizzo abbonamento, spese 730, cambio orario, mese, anno…
+4. Abbonamento, tratte (casa ↔ lavoro) e orari salvati come nel canvas.
+5. Android Auto (categoria POI).
+6. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
+7. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
+8. Aggiornamento a Kotlin 2.4 / AGP 9.
+
+## Note tecniche
+
+- Testi: chiavi camelCase nel TSV (mai due maiuscole di fila), in Kotlin diventano `Chiave.IN_ORARIO`,
+  in Swift `.inOrario`.
+- iOS: le funzioni Kotlin `suspend` si chiamano da Swift con `try await` sul main actor.
+- iOS: gruppo condiviso `group.it.miotreno.app` tra app, widget e complicazioni (serve abilitarlo
+  nel proprio team Apple quando si firma l'app).
 
 ## Note per chi riprende
 
