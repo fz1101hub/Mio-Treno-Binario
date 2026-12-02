@@ -14,12 +14,12 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:downloadKotlinNativeDistribution FROM-CACHE
 > Task :shared:generaTesti
-> Task :shared:compileKotlinIosArm64
+> Task :shared:compileKotlinIosArm64 FROM-CACHE
 > Task :shared:linkDebugFrameworkIosArm64
 w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
-> Task :shared:compileKotlinIosSimulatorArm64
+> Task :shared:compileKotlinIosSimulatorArm64 FROM-CACHE
 > Task :shared:linkDebugFrameworkIosSimulatorArm64
 w: The number of threads 4 is more than the number of processors 3
 
@@ -27,18 +27,4 @@ w: The number of threads 4 is more than the number of processors 3
 > Task :shared:assembleDebugMacosFatFrameworkForSharedXCFramework SKIPPED
 > Task :shared:assembleDebugTvosFatFrameworkForSharedXCFramework SKIPPED
 > Task :shared:assembleDebugTvosSimulatorFatFrameworkForSharedXCFramework SKIPPED
-> Task :shared:compileKotlinWatchosArm64
-> Task :shared:linkDebugFrameworkWatchosArm64
-> Task :shared:compileKotlinWatchosDeviceArm64
-> Task :shared:linkDebugFrameworkWatchosDeviceArm64
-> Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
-> Task :shared:compileKotlinWatchosSimulatorArm64
-> Task :shared:linkDebugFrameworkWatchosSimulatorArm64
-> Task :shared:assembleDebugWatchosSimulatorFatFrameworkForSharedXCFramework SKIPPED
-
-> Task :shared:assembleSharedDebugXCFramework
-xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796228069644.json
-
-BUILD SUCCESSFUL in 5m 10s
-18 actionable tasks: 16 executed, 2 from cache
+> Task :shared:compileKotlinWatchosArm64 FROM-CACHE
