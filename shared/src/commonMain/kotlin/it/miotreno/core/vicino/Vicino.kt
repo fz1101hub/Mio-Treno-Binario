@@ -112,8 +112,8 @@ object UltimoTreno {
     }
 
     /** "Ultimo treno per Roma Ostiense: 23:42 da Roma Tiburtina, arrivo 0:03 (REG 3290)". */
-    fun descrizione(s: Soluzione, verso: Tratta): String = Testi.t(
-        Chiave.ULTIMO_DESCRIZIONE,
-        verso.a.nomeBello, s.partenza, verso.da.nomeBello, s.arrivo, s.tratte.firstOrNull()?.nomeTreno ?: "",
+    fun descrizione(s: Soluzione, verso: Tratta): String = Testi.riempi(
+        Testi.t(Chiave.ULTIMO_DESCRIZIONE),
+        listOf(verso.a.nomeBello, s.partenza, verso.da.nomeBello, s.arrivo, s.tratte.firstOrNull()?.nomeTreno ?: ""),
     )
 }
