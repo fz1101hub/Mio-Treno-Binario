@@ -3,6 +3,7 @@ package it.miotreno.core.dati
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import kotlinx.serialization.encodeToString
@@ -51,6 +52,27 @@ class DatiUtente(val registro: Registro) {
         get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
         set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
 
+    // --- Tratte -----------------------------------------------------------------------------
+
+    fun tratte(): List<Tratta> = tratteDa(registro.stato)
+
+    fun tratteDa(stato: StatoSincronizzato): List<Tratta> =
+        stato.chiavi(TRATTA).mapNotNull { chiave ->
+            stato.valore(chiave)?.let { runCatching { json.decodeFromString<Tratta>(it) }.getOrNull() }
+        }.sortedBy { it.nome }
+
+    /** Salva la tratta da → a (se non c'è già) e la restituisce. */
+    fun aggiungiTratta(da: Stazione, a: Stazione): Tratta {
+        tratte().firstOrNull { it.da.codice == da.codice && it.a.codice == a.codice }?.let { return it }
+        val tratta = Tratta("${da.codice}-${a.codice}", da, a)
+        registro.imposta(TRATTA + tratta.id, json.encodeToString(tratta))
+        return tratta
+    }
+
+    fun haTratta(da: Stazione, a: Stazione): Boolean = tratte().any { it.da.codice == da.codice && it.a.codice == a.codice }
+
+    fun togliTratta(id: String) = registro.cancella(TRATTA + id)
+
     // --- Treno seguito -----------------------------------------------------------------------
 
     /** Il treno seguito, se c'è e non è scaduto. */
@@ -77,6 +99,7 @@ class DatiUtente(val registro: Registro) {
         const val ULTIMA_STAZIONE = "app/ultimaStazione"
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"
+        const val TRATTA = "tratte/"
         const val TEMA_PREDEFINITO = "binario"
     }
 }

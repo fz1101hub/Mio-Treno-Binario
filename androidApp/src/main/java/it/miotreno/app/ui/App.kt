@@ -131,6 +131,13 @@ fun AppMioTreno(app: MioTrenoApp) {
                         apriStazione(s)
                         vaiAScheda(nav, Scheda.PARTENZE.rotta)
                     },
+                    onApriTratta = { t ->
+                        piano.da = t.da
+                        piano.a = t.a
+                        piano.giorno = 0
+                        piano.ora = null
+                        nav.navigate("risultati")
+                    },
                     onCercaTreno = { nav.navigate("treno") },
                     onImpostazioni = { nav.navigate("impostazioni") },
                 )

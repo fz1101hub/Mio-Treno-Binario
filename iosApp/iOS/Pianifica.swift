@@ -171,6 +171,25 @@ struct VistaRisultati: View {
         }
         .navigationTitle([da?.nomeBello, a?.nomeBello].compactMap { $0 }.joined(separator: " → "))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let da, let a {
+                ToolbarItem(placement: .topBarTrailing) {
+                    let salvata = ambiente.dati.haTratta(da: da, a: a)
+                    Button {
+                        if salvata {
+                            if let tratta = ambiente.dati.tratte().first(where: { $0.da.codice == da.codice && $0.a.codice == a.codice }) {
+                                ambiente.dati.togliTratta(id: tratta.id)
+                            }
+                        } else {
+                            _ = ambiente.dati.aggiungiTratta(da: da, a: a)
+                        }
+                    } label: {
+                        Image(systemName: salvata ? "star.fill" : "star")
+                    }
+                    .accessibilityLabel(t(salvata ? .togliTratta : .salvaTratta))
+                }
+            }
+        }
         .task(id: giro) { await cerca() }
     }
 

@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import it.miotreno.core.sincro.EsitoUnione
+import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.modello.Stazione
@@ -61,10 +62,12 @@ fun SchermataPerTe(
     app: MioTrenoApp,
     stato: StatoSincronizzato,
     onApri: (Stazione) -> Unit,
+    onApriTratta: (Tratta) -> Unit,
     onCercaTreno: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
+    val tratte = remember(stato) { app.dati.tratteDa(stato) }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(Testi.t(Chiave.SCHEDA_PER_TE)) },
@@ -75,6 +78,18 @@ fun SchermataPerTe(
             },
         )
         LazyColumn(Modifier.fillMaxSize()) {
+            item { TitoloSezione(Testi.t(Chiave.LE_TUE_TRATTE)) }
+            if (tratte.isEmpty()) {
+                item {
+                    Text(
+                        Testi.t(Chiave.NESSUNA_TRATTA),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            items(tratte, key = { "tratta-" + it.id }) { t -> SchedaTratta(app, t, onApriTratta) }
             item { TitoloSezione(Testi.t(Chiave.STAZIONI_PREFERITE)) }
             if (preferite.isEmpty()) {
                 item {

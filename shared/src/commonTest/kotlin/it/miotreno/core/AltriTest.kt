@@ -64,6 +64,21 @@ class FunzioniTest {
         dati.ultimaStazione = Stazione("S08409", "ROMA TERMINI")
         assertEquals("S08409", dati.ultimaStazione?.codice)
     }
+
+    @Test
+    fun tratte() {
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        val ostiense = Stazione("S08415", "ROMA OSTIENSE")
+        val tiburtina = Stazione("S08217", "ROMA TIBURTINA")
+        val t = dati.aggiungiTratta(ostiense, tiburtina)
+        assertEquals("Roma Ostiense → Roma Tiburtina", t.nome)
+        assertEquals(t, dati.aggiungiTratta(ostiense, tiburtina)) // niente doppioni
+        assertEquals(1, dati.tratte().size)
+        assertTrue(dati.haTratta(ostiense, tiburtina))
+        assertEquals("Roma Tiburtina → Roma Ostiense", t.ritorno().nome)
+        dati.togliTratta(t.id)
+        assertTrue(dati.tratte().isEmpty())
+    }
 }
 
 class RegoleTest {

@@ -14,8 +14,20 @@ struct VistaPerTe: View {
 
     var body: some View {
         let preferite = ambiente.dati.stazioniPreferiteDa(stato: ambiente.stato)
+        let tratte = ambiente.dati.tratteDa(stato: ambiente.stato)
         NavigationStack(path: $percorso) {
             List {
+                Section(t(.leTueTratte)) {
+                    if tratte.isEmpty {
+                        Text(t(.nessunaTratta)).foregroundStyle(.secondary)
+                    }
+                    ForEach(tratte, id: \.id) { tratta in
+                        SchedaTratta(tratta: tratta)
+                    }
+                    .onDelete { posizioni in
+                        for i in posizioni { ambiente.dati.togliTratta(id: tratte[i].id) }
+                    }
+                }
                 Section(t(.stazioniPreferite)) {
                     if preferite.isEmpty {
                         Text(t(.nessunaPreferita)).foregroundStyle(.secondary)

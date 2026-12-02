@@ -18,6 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Star
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -239,12 +242,33 @@ fun SchermataRisultati(app: MioTrenoApp, piano: PianoViaggio, onTreno: (Int) -> 
         ancora = false
     }
 
+    val statoDati by app.stato.collectAsStateWithLifecycle()
+    val salvata = remember(statoDati) { da != null && a != null && app.dati.haTratta(da, a) }
+
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(listOfNotNull(da?.nomeBello, a?.nomeBello).joinToString(" → ")) },
             navigationIcon = {
                 IconButton(onClick = onIndietro) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
+                }
+            },
+            actions = {
+                if (da != null && a != null) {
+                    IconButton(onClick = {
+                        if (salvata) {
+                            app.dati.tratte().firstOrNull { it.da.codice == da.codice && it.a.codice == a.codice }
+                                ?.let { app.dati.togliTratta(it.id) }
+                        } else {
+                            app.dati.aggiungiTratta(da, a)
+                        }
+                    }) {
+                        Icon(
+                            if (salvata) Icons.Filled.Star else Icons.Outlined.Star,
+                            contentDescription = Testi.t(if (salvata) Chiave.TOGLI_TRATTA else Chiave.SALVA_TRATTA),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             },
         )
