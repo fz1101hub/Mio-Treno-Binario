@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="it.miotreno.core.ViaggiTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T15:44:45.075Z" hostname="ip-10-0-133-224" time="0.033">
+  <properties/>
+  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.016"/>
+  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
+  <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
+  <testcase name="riepilogoDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.004"/>
+  <testcase name="notaSpese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
