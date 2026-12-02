@@ -445,4 +445,4 @@ fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
 const val INDIRIZZO_CODICE = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
 /** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
-private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA)
+private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA, Funzione.LAVORI)

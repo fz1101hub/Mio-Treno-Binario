@@ -43,4 +43,15 @@ class LavoriTest {
         assertEquals(listOf("LINEA ROMA – AVEZZANO"), Lavori.perTratte(avvisi, tratte, adesso).map { it.titolo })
         assertEquals(setOf("ROMA", "OSTIENSE", "ORTE"), Lavori.parole(tratte))
     }
+
+    @Test
+    fun notifica() {
+        it.miotreno.core.testi.Testi.lingua = it.miotreno.core.testi.Lingua.IT
+        val avvisi = InterpreteRfi.avvisi(xml)
+        val nuovi = Lavori.nuovi(avvisi, setOf(avvisi[0].link, avvisi[2].link))
+        assertEquals(1, nuovi.size)
+        val n = Lavori.notifica(nuovi)
+        assertEquals("Nuovo avviso RFI per le tue tratte", n.titolo)
+        assertEquals("Linea Roma – Avezzano · Dal 26/11/2026", n.testo)
+    }
 }

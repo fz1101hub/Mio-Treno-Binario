@@ -17,6 +17,11 @@ struct MioTrenoApp: App {
             let ambiente = await Ambiente.condiviso
             await GestoreRiepilogo.shared.aggiornaConTreni(ambiente: ambiente)
         }
+        // Lavori e bus sostitutivi: la sera controlla se ci sono avvisi RFI nuovi sulle tratte.
+        .backgroundTask(.appRefresh(GestoreLavori.idAggiornamento)) {
+            let ambiente = await Ambiente.condiviso
+            await GestoreLavori.shared.controlla(ambiente: ambiente)
+        }
         .backgroundTask(.appRefresh(GestoreSegui.idAggiornamento)) {
             let ambiente = await Ambiente.condiviso
             if await GestoreSegui.shared.aggiornaUnaVolta(ambiente: ambiente) {

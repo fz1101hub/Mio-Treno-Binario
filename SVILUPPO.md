@@ -85,7 +85,8 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Funzione Viaggi di lavoro: i viaggi del diario si segnano come lavoro con il prezzo; esportazione CSV
       (separatore «;», totale in fondo) con «Salva file» su Android e condivisione su iPhone
 - [x] Funzione Lavori e bus sostitutivi: in Per te gli avvisi RFI (feed RSS nazionale) degli ultimi 30 giorni che
-      nominano le stazioni delle tratte o le loro città. Da fare: notifica qualche giorno prima (serve il background)
+      nominano le stazioni delle tratte o le loro città; la sera (18:30, sveglia inesatta su Android, BGAppRefresh
+      su iPhone) una notifica per gli avvisi nuovi. La prima volta segna come visti quelli già presenti
 - [x] Funzione Calendario: legge sul telefono gli appuntamenti dei prossimi 14 giorni con un luogo; se la città
       è un'altra, propone il treno dalla stazione della prima tratta che arriva 30 minuti prima (a lefrecce
       va solo il nome della città). Permesso chiesto quando si accende (READ_CALENDAR; EventKit accesso completo)

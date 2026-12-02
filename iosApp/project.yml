@@ -48,6 +48,7 @@ targets:
         BGTaskSchedulerPermittedIdentifiers:
           - it.miotreno.app.segui
           - it.miotreno.app.riepilogo
+          - it.miotreno.app.lavori
         UIBackgroundModes:
           - fetch
         UILaunchScreen: {}

@@ -20,6 +20,7 @@ import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.app.abbonamento.PromemoriaRinnovo
+import it.miotreno.app.lavori.ControlloLavori
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
 import it.miotreno.app.widget.WidgetTratta
@@ -97,6 +98,12 @@ class MioTrenoApp : Application() {
                 riepilogoAcceso = riepilogo
                 if (riepilogo) RiepilogoMattino.programma(this) else RiepilogoMattino.cancella(this)
             }
+            // Lavori e bus sostitutivi: controllo serale solo se la funzione è accesa.
+            val lavori = dati.attiva(Funzione.LAVORI)
+            if (lavori != lavoriAcceso) {
+                if (lavori) ControlloLavori.programma(this) else if (lavoriAcceso == true) ControlloLavori.cancella(this)
+                lavoriAcceso = lavori
+            }
             // Promemoria per il rinnovo dell'abbonamento: si sposta quando cambia l'abbonamento o l'anticipo.
             val rinnovo = dati.prossimoPromemoriaRinnovo(adessoMs())
             if (rinnovo != promemoriaRinnovo) {
@@ -107,6 +114,7 @@ class MioTrenoApp : Application() {
     }
 
     private var riepilogoAcceso: Boolean? = null
+    private var lavoriAcceso: Boolean? = null
     private var promemoriaRinnovo: Long? = NON_ANCORA
 
     private val ambito = MainScope()

@@ -51,6 +51,7 @@ final class Ambiente: ObservableObject {
             SincroICloud.shared.invia()
             GestoreRiepilogo.shared.aggiorna(ambiente: self)
             GestoreRinnovo.shared.aggiorna(ambiente: self)
+            GestoreLavori.shared.aggiorna(ambiente: self)
             #endif
             self.aggiornaWidget()
         }

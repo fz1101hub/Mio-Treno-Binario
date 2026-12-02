@@ -4,6 +4,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.riepilogo.TestoNotifica
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
@@ -110,6 +113,15 @@ object Lavori {
         .flatMap { nome -> nome.uppercase().split(Regex("[^A-ZÀ-Ü']+")) }
         .filter { it.length >= 4 && it !in GENERICHE }
         .toSet()
+
+    /** Gli avvisi non ancora visti (per link). */
+    fun nuovi(avvisi: List<AvvisoRfi>, visti: Set<String>): List<AvvisoRfi> = avvisi.filter { it.link !in visti }
+
+    /** La notifica per gli avvisi nuovi: "Linea Roma – Avezzano, dal 26/11/2026" e così via. */
+    fun notifica(nuovi: List<AvvisoRfi>): TestoNotifica = TestoNotifica(
+        if (nuovi.size == 1) Testi.t(Chiave.LAVORI_NOTIFICA_UNO) else Testi.t(Chiave.LAVORI_NOTIFICA, nuovi.size.toString()),
+        nuovi.take(3).joinToString("\n") { "${it.titoloBello} · ${Testi.t(Chiave.LAVORI_DAL, it.data)}" },
+    )
 
     fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): List<AvvisoRfi> {
         val parole = parole(tratte)
