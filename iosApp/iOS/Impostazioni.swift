@@ -3,7 +3,7 @@ import Shared
 
 /// Dove si può andare dalla scheda Per te.
 enum DestinazionePerTe: Hashable {
-    case impostazioni, funzioni, informazioni, treno, abbonamento, orari, mese, anno, lavoro
+    case impostazioni, funzioni, informazioni, treno, abbonamento, orari, mese, anno, lavoro, sveglia
 }
 
 /// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
@@ -98,6 +98,16 @@ struct VistaPerTe: View {
                     if ambiente.dati.attiva(funzione: .anno) {
                         NavigationLink(t(.annoInTreno, String(oggi.anno)), value: DestinazionePerTe.anno)
                     }
+                    if ambiente.dati.attiva(funzione: .sveglia) {
+                        let imp = ambiente.dati.svegliaDa(stato: ambiente.stato)
+                        NavigationLink(value: DestinazionePerTe.sveglia) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(t(.svegliaTitolo))
+                                Text(imp.orario + (imp.treno.map { " · \($0)" } ?? ""))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     if ambiente.dati.attiva(funzione: .notaSpese) {
                         NavigationLink(t(.funzioneNotaSpese), value: DestinazionePerTe.lavoro)
                     }
@@ -138,6 +148,7 @@ struct VistaPerTe: View {
                 case .mese: VistaRiepilogoViaggi(annuale: false)
                 case .anno: VistaRiepilogoViaggi(annuale: true)
                 case .lavoro: VistaViaggiLavoro()
+                case .sveglia: VistaSveglia()
                 }
             }
         }

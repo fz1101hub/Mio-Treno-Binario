@@ -52,6 +52,7 @@ final class Ambiente: ObservableObject {
             GestoreRiepilogo.shared.aggiorna(ambiente: self)
             GestoreRinnovo.shared.aggiorna(ambiente: self)
             GestoreLavori.shared.aggiorna(ambiente: self)
+            GestoreSveglia.shared.aggiorna(ambiente: self)
             #endif
             self.aggiornaWidget()
         }

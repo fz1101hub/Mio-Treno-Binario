@@ -77,6 +77,7 @@ fun SchermataPerTe(
     onOrariSalvati: () -> Unit,
     onRiepilogo: (annuale: Boolean) -> Unit,
     onViaggiLavoro: () -> Unit,
+    onSveglia: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
     val orari by app.orariSalvati.collectAsStateWithLifecycle()
@@ -94,6 +95,7 @@ fun SchermataPerTe(
     val calendario = remember(stato) { app.dati.attiva(Funzione.CALENDARIO) }
     val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) }
     val ultimo = remember(stato) { app.dati.attiva(Funzione.ULTIMO) }
+    val sveglia = remember(stato) { app.dati.attiva(Funzione.SVEGLIA) }
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
@@ -201,6 +203,18 @@ fun SchermataPerTe(
                         headlineContent = { Text(Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString())) },
                         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                         modifier = Modifier.clickable { onRiepilogo(true) },
+                    )
+                    HorizontalDivider()
+                }
+            }
+            if (sveglia) {
+                item {
+                    val imp = remember(stato) { app.dati.svegliaDa(stato) }
+                    ListItem(
+                        headlineContent = { Text(Testi.t(Chiave.SVEGLIA_TITOLO)) },
+                        supportingContent = { Text(imp.orario + (imp.treno?.let { " · $it" } ?: "")) },
+                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = onSveglia),
                     )
                     HorizontalDivider()
                 }

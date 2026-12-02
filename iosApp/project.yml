@@ -44,12 +44,14 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSSupportsLiveActivities: true
+        NSAlarmKitUsageDescription: "Mio Treno usa una sveglia di sistema per la funzione Sveglia, e la anticipa se il treno della mattina salta o c'è sciopero."
         NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione solo quando tocchi «Stima il ritardo dalla mia posizione», e la tiene sul telefono (funzione Stima)."
         NSCalendarsFullAccessUsageDescription: "Mio Treno legge il calendario solo sul telefono per proporre il treno per gli appuntamenti in altre città (funzione Calendario)."
         BGTaskSchedulerPermittedIdentifiers:
           - it.miotreno.app.segui
           - it.miotreno.app.riepilogo
           - it.miotreno.app.lavori
+          - it.miotreno.app.sveglia
         UIBackgroundModes:
           - fetch
         UILaunchScreen: {}
@@ -73,6 +75,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "AlarmKit"]
   MioTrenoWidget:
     type: app-extension
     platform: iOS

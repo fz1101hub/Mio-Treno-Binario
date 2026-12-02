@@ -18,6 +18,11 @@ struct MioTrenoApp: App {
             let ambiente = await Ambiente.condiviso
             await GestoreRiepilogo.shared.aggiornaConTreni(ambiente: ambiente)
         }
+        // Sveglia: 75 minuti prima controlla treno e scioperi, e se serve aggiunge una sveglia più presto.
+        .backgroundTask(.appRefresh(GestoreSveglia.idAggiornamento)) {
+            let ambiente = await Ambiente.condiviso
+            await GestoreSveglia.shared.controlla(ambiente: ambiente)
+        }
         // Lavori e bus sostitutivi: la sera controlla se ci sono avvisi RFI nuovi sulle tratte.
         .backgroundTask(.appRefresh(GestoreLavori.idAggiornamento)) {
             let ambiente = await Ambiente.condiviso

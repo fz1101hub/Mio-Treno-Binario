@@ -4,6 +4,7 @@ import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.core.sveglia.ImpostazioniSveglia
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
@@ -118,6 +119,18 @@ class DatiUtente(val registro: Registro) {
         return ultimo.takeIf { pronto }
     }
 
+    // --- Sveglia ------------------------------------------------------------------------------
+
+    /** Funzione «Sveglia»: ora, giorni, treno della mattina. */
+    var sveglia: ImpostazioniSveglia
+        get() = registro.valore(SVEGLIA)?.let { runCatching { json.decodeFromString<ImpostazioniSveglia>(it) }.getOrNull() }
+            ?: ImpostazioniSveglia()
+        set(valore) = registro.imposta(SVEGLIA, json.encodeToString(valore))
+
+    fun svegliaDa(stato: StatoSincronizzato): ImpostazioniSveglia =
+        stato.valore(SVEGLIA)?.let { runCatching { json.decodeFromString<ImpostazioniSveglia>(it) }.getOrNull() }
+            ?: ImpostazioniSveglia()
+
     // --- Treno seguito -----------------------------------------------------------------------
 
     /** Il treno seguito, se c'è e non è scaduto. */
@@ -147,6 +160,7 @@ class DatiUtente(val registro: Registro) {
         const val TRATTA = "tratte/"
         const val ABBONAMENTO = "abbonamenti/"
         const val ANTICIPO_RINNOVO = "abbonamento/anticipoRinnovo"
+        const val SVEGLIA = "sveglia/impostazioni"
         const val TEMA_PREDEFINITO = "binario"
     }
 }

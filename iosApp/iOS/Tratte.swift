@@ -298,3 +298,151 @@ struct SchedaUltimo: View {
         }
     }
 }
+
+/// Funzione «Sveglia»: ora, giorni, treno della mattina e anticipo in caso di sciopero.
+struct VistaSveglia: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    @State private var treni: [Soluzione]?
+
+    var body: some View {
+        let imp = ambiente.dati.svegliaDa(stato: ambiente.stato)
+        let tratta = ambiente.dati.tratteDa(stato: ambiente.stato).first
+        let iniziali = t(.giorniBrevi).components(separatedBy: ",")
+        Form {
+            if !GestoreSveglia.disponibile {
+                Text(t(.svegliaIos26)).foregroundStyle(Binario.avviso)
+            }
+            if let prossima = Sveglia.shared.prossima(imp: imp, adessoMs: adesso()) {
+                Text(Sveglia.shared.descrizione(svegliaMs: prossima.int64Value)).font(.headline)
+            }
+            Section(t(.svegliaOra)) {
+                DatePicker(t(.svegliaOra), selection: orario(imp), displayedComponents: .hourAndMinute)
+            }
+            Section(t(.svegliaGiorni)) {
+                HStack {
+                    ForEach(1...7, id: \.self) { g in
+                        let scelto = imp.giorno(n: Int32(g))
+                        Button(g <= iniziali.count ? iniziali[g - 1] : String(g)) {
+                            let giorni = scelto
+                                ? imp.giorni.replacingOccurrences(of: String(g), with: "")
+                                : String((imp.giorni + String(g)).sorted())
+                            ambiente.dati.sveglia = imp.doCopy(
+                                ora: imp.ora, minuto: imp.minuto, giorni: giorni, numero: imp.numero, sigla: imp.sigla,
+                                partenzaMinuti: imp.partenzaMinuti, anticipoSciopero: imp.anticipoSciopero
+                            )
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(scelto ? Binario.verde : .secondary)
+                        .accessibilityAddTraits(scelto ? .isSelected : [])
+                    }
+                }
+            }
+            Section {
+                if let tratta {
+                    Text(tratta.nome).font(.subheadline).foregroundStyle(.secondary)
+                    if let treni {
+                        ForEach(Array(treni.enumerated()), id: \.offset) { _, s in
+                            let numero = s.tratte.first?.numero
+                            let selezionato = numero != nil && numero?.int32Value == imp.numero?.int32Value
+                            Button {
+                                scegli(s, imp: imp, selezionato: selezionato)
+                            } label: {
+                                HStack {
+                                    Text("\(s.partenza) → \(s.arrivo) · \(s.tratte.first?.nomeTreno ?? "")").foregroundStyle(.primary)
+                                    Spacer()
+                                    if selezionato { Image(systemName: "checkmark").foregroundStyle(Binario.verde) }
+                                }
+                            }
+                            .accessibilityAddTraits(selezionato ? .isSelected : [])
+                        }
+                    } else {
+                        ProgressView()
+                    }
+                    if imp.numero == nil {
+                        Text(t(.svegliaNessunTreno)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text(t(.nessunaTratta)).foregroundStyle(.secondary)
+                }
+            } header: {
+                Text(t(.svegliaScegliTreno))
+            }
+            Section {
+                Picker(t(.svegliaAnticipoSciopero), selection: anticipo(imp)) {
+                    ForEach([0, 15, 30, 45, 60], id: \.self) { m in
+                        Text(m == 0 ? t(.promemoriaNessuno) : t(.minutiBrevi, String(m))).tag(m)
+                    }
+                }
+            } footer: {
+                Text(t(.svegliaNota) + " " + t(.svegliaNotaIphone))
+            }
+        }
+        .navigationTitle(t(.svegliaTitolo))
+        .task(id: "\(tratta?.id ?? "")-\(imp.ora):\(imp.minuto)") { await caricaTreni(tratta: tratta, imp: imp) }
+    }
+
+    private func salva(_ nuovo: ImpostazioniSveglia) {
+        ambiente.dati.sveglia = nuovo
+    }
+
+    private func orario(_ imp: ImpostazioniSveglia) -> Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(bySettingHour: Int(imp.ora), minute: Int(imp.minuto), second: 0, of: Date()) ?? Date()
+            },
+            set: { data in
+                let parti = Calendar.current.dateComponents([.hour, .minute], from: data)
+                salva(imp.doCopy(
+                    ora: Int32(parti.hour ?? 6), minuto: Int32(parti.minute ?? 30), giorni: imp.giorni, numero: imp.numero,
+                    sigla: imp.sigla, partenzaMinuti: imp.partenzaMinuti, anticipoSciopero: imp.anticipoSciopero
+                ))
+            }
+        )
+    }
+
+    private func anticipo(_ imp: ImpostazioniSveglia) -> Binding<Int> {
+        Binding(
+            get: { Int(imp.anticipoSciopero) },
+            set: { m in
+                salva(imp.doCopy(
+                    ora: imp.ora, minuto: imp.minuto, giorni: imp.giorni, numero: imp.numero, sigla: imp.sigla,
+                    partenzaMinuti: imp.partenzaMinuti, anticipoSciopero: Int32(m)
+                ))
+            }
+        )
+    }
+
+    private func scegli(_ s: Soluzione, imp: ImpostazioniSveglia, selezionato: Bool) {
+        let primo = s.tratte.first
+        let d = OraRoma.shared.daEpoch(epochMs: s.partenzaMs)
+        if selezionato {
+            salva(imp.doCopy(
+                ora: imp.ora, minuto: imp.minuto, giorni: imp.giorni, numero: nil, sigla: "",
+                partenzaMinuti: nil, anticipoSciopero: imp.anticipoSciopero
+            ))
+        } else {
+            salva(imp.doCopy(
+                ora: imp.ora, minuto: imp.minuto, giorni: imp.giorni, numero: primo?.numero, sigla: primo?.nomeTreno ?? "",
+                partenzaMinuti: KotlinInt(int: d.ora * 60 + d.minuto), anticipoSciopero: imp.anticipoSciopero
+            ))
+        }
+    }
+
+    /// I treni della tratta dopo l'ora della sveglia, domani mattina.
+    private func caricaTreni(tratta: Tratta?, imp: ImpostazioniSveglia) async {
+        guard let tratta else { return }
+        let domani = OraRoma.shared.daEpoch(epochMs: OraRoma.shared.mezzanotte(epochMs: adesso()) + 30 * 3_600_000)
+        let da = OraRoma.shared.aEpoch(anno: domani.anno, mese: domani.mese, giorno: domani.giorno, ora: imp.ora, minuto: imp.minuto)
+            + 20 * 60_000
+        do {
+            guard let idDa = try await ambiente.leFrecce.idDi(stazione: tratta.da),
+                  let idA = try await ambiente.leFrecce.idDi(stazione: tratta.a) else {
+                treni = []
+                return
+            }
+            treni = Array(try await ambiente.leFrecce.soluzioni(idDa: idDa.int64Value, idA: idA.int64Value, quandoMs: da).prefix(6))
+        } catch {
+            treni = []
+        }
+    }
+}

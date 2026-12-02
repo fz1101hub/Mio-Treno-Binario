@@ -62,6 +62,6 @@ enum class Funzione(
         val quante: Int get() = entries.size
 
         /** Le funzioni già sviluppate: si aggiungono qui man mano. */
-        private val DISPONIBILI: Set<Funzione> = setOf(VISTA_SEMPLICE, PIANO_B, RIEPILOGO, SPESE, CAMBIO_ORARIO, MESE, ANNO, BONUS, NOTA_SPESE, LAVORI, CALENDARIO, SALA_BLU, STIMA, STAZIONE, ULTIMO)
+        private val DISPONIBILI: Set<Funzione> = setOf(VISTA_SEMPLICE, PIANO_B, RIEPILOGO, SPESE, CAMBIO_ORARIO, MESE, ANNO, BONUS, NOTA_SPESE, LAVORI, CALENDARIO, SALA_BLU, STIMA, STAZIONE, ULTIMO, SVEGLIA)
     }
 }

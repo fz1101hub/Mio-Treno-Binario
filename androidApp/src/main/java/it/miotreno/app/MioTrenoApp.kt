@@ -21,6 +21,7 @@ import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.app.abbonamento.PromemoriaRinnovo
 import it.miotreno.app.lavori.ControlloLavori
+import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
 import it.miotreno.app.widget.WidgetTratta
@@ -104,6 +105,12 @@ class MioTrenoApp : Application() {
                 if (lavori) ControlloLavori.programma(this) else if (lavoriAcceso == true) ControlloLavori.cancella(this)
                 lavoriAcceso = lavori
             }
+            // Sveglia: si riprogramma quando cambiano la funzione o le impostazioni.
+            val firmaSveglia = dati.attiva(Funzione.SVEGLIA).toString() + it.valore(DatiUtente.SVEGLIA)
+            if (firmaSveglia != ultimaFirmaSveglia) {
+                ultimaFirmaSveglia = firmaSveglia
+                SvegliaAndroid.aggiorna(this, firmaSveglia)
+            }
             // Promemoria per il rinnovo dell'abbonamento: si sposta quando cambia l'abbonamento o l'anticipo.
             val rinnovo = dati.prossimoPromemoriaRinnovo(adessoMs())
             if (rinnovo != promemoriaRinnovo) {
@@ -115,6 +122,7 @@ class MioTrenoApp : Application() {
 
     private var riepilogoAcceso: Boolean? = null
     private var lavoriAcceso: Boolean? = null
+    private var ultimaFirmaSveglia: String? = null
     private var promemoriaRinnovo: Long? = NON_ANCORA
 
     private val ambito = MainScope()
