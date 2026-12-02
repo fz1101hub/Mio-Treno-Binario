@@ -1,4 +1,4 @@
-commit: 19b276b1400d65037a3142d191c4fb03502626c0
+commit: 1cf0f44ee67aaf243a7ad7e34c4bcb27d4a06999
 workflow: iPhone e Apple Watch / job: compila
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46849626771
-data: 2026-12-02 09:28:28 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46851582825
+data: 2026-12-02 09:40:28 UTC
