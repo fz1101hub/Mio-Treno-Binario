@@ -22,17 +22,29 @@ struct VistaStazioniOrologio: View {
 
     var body: some View {
         let preferite = ambiente.dati.stazioniPreferiteDa(stato: ambiente.stato)
+        let tratte = ambiente.dati.tratteDa(stato: ambiente.stato)
         List {
-            if preferite.isEmpty {
-                Text(t(.apriPreferiti)).foregroundStyle(.secondary)
+            if !tratte.isEmpty {
+                Section(t(.leTueTratte)) {
+                    ForEach(tratte, id: \.id) { tratta in
+                        NavigationLink(tratta.nome) {
+                            VistaTrattaOrologio(tratta: tratta)
+                        }
+                    }
+                }
             }
-            ForEach(preferite, id: \.codice) { s in
-                NavigationLink(s.nomeBello) {
-                    VistaPartenzeOrologio(stazione: s)
+            Section(t(.schedaPreferiti)) {
+                if preferite.isEmpty && tratte.isEmpty {
+                    Text(t(.apriPreferiti)).foregroundStyle(.secondary)
+                }
+                ForEach(preferite, id: \.codice) { s in
+                    NavigationLink(s.nomeBello) {
+                        VistaPartenzeOrologio(stazione: s)
+                    }
                 }
             }
         }
-        .navigationTitle(t(.schedaPreferiti))
+        .navigationTitle(t(.appNome))
     }
 }
 
@@ -94,5 +106,59 @@ private struct RigaOrologio: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(riga.descrizione(tipo: .partenze))
+    }
+}
+
+/// I prossimi treni di una tratta, nel verso giusto per l'ora (dalle 13 il ritorno).
+struct VistaTrattaOrologio: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let tratta: Tratta
+    @State private var treni: [ProssimoTreno]?
+    @State private var errore = false
+
+    var body: some View {
+        let verso = tratta.versoDelMomento(adessoMs: adesso())
+        List {
+            if let treni {
+                if treni.isEmpty { Text(t(.nessunTreno)).foregroundStyle(.secondary) }
+                ForEach(Array(treni.enumerated()), id: \.offset) { _, p in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text("\(p.soluzione.partenza)–\(p.soluzione.arrivo)").font(.headline)
+                            if p.soppresso {
+                                Text(t(.soppresso)).font(.footnote.bold()).foregroundStyle(Binario.errore)
+                            } else if let r = p.ritardo {
+                                Text(r.int32Value > 0 ? t(.ritardoMinuti, String(r.int32Value)) : "0′")
+                                    .font(.headline)
+                                    .foregroundStyle(StatoRitardo(ritardo: r.int32Value, soppresso: false).colore)
+                            }
+                        }
+                        Text(p.soluzione.tratte.first?.nomeTreno ?? "").font(.footnote).lineLimit(1)
+                        if let b = p.binario {
+                            Text(t(.binario, b)).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } else if errore {
+                Text(t(.erroreRete)).foregroundStyle(.secondary)
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(verso.nome)
+        .task(id: verso.id) {
+            while !Task.isCancelled {
+                do {
+                    treni = try await ProssimiTreni.shared.cerca(
+                        leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: verso, quanti: 3
+                    )
+                    errore = false
+                } catch {
+                    if treni == nil && !Task.isCancelled { errore = true }
+                }
+                try? await Task.sleep(nanoseconds: 120_000_000_000)
+            }
+        }
     }
 }

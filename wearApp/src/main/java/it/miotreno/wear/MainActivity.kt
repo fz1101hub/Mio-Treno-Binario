@@ -41,7 +41,11 @@ import androidx.wear.compose.material.Colors
 import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
+import it.miotreno.core.tratte.ProssimiTreni
+import it.miotreno.core.tratte.ProssimoTreno
+import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
@@ -75,26 +79,45 @@ class MainActivity : ComponentActivity() {
 fun AppOrologio(app: MioTrenoWear) {
     val stato by app.stato.collectAsStateWithLifecycle()
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
+    val tratte = remember(stato) { app.dati.tratteDa(stato) }
     var scelta by remember { mutableStateOf<Stazione?>(null) }
+    var trattaScelta by remember { mutableStateOf<Tratta?>(null) }
     val stazione = scelta
-    if (stazione != null) {
-        BackHandler { scelta = null }
-        Partenze(app, stazione)
-    } else {
-        Stazioni(preferite) { scelta = it }
+    val tratta = trattaScelta
+    when {
+        stazione != null -> {
+            BackHandler { scelta = null }
+            Partenze(app, stazione)
+        }
+        tratta != null -> {
+            BackHandler { trattaScelta = null }
+            TrattaOrologio(app, tratta)
+        }
+        else -> Stazioni(tratte, preferite, onTratta = { trattaScelta = it }) { scelta = it }
     }
 }
 
 @Composable
-private fun Stazioni(preferite: List<Stazione>, onScelta: (Stazione) -> Unit) {
+private fun Stazioni(tratte: List<Tratta>, preferite: List<Stazione>, onTratta: (Tratta) -> Unit, onScelta: (Stazione) -> Unit) {
     val lista = rememberScalingLazyListState()
     Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = lista) }) {
-        if (preferite.isEmpty()) {
+        if (preferite.isEmpty() && tratte.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
                 Text(Testi.t(Chiave.APRI_PREFERITI), textAlign = TextAlign.Center)
             }
         } else {
             ScalingLazyColumn(state = lista, modifier = Modifier.fillMaxSize()) {
+                if (tratte.isNotEmpty()) {
+                    item { ListHeader { Text(Testi.t(Chiave.LE_TUE_TRATTE)) } }
+                    items(tratte) { t ->
+                        Chip(
+                            onClick = { onTratta(t) },
+                            label = { Text(t.nome, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                            colors = ChipDefaults.primaryChipColors(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
                 item { ListHeader { Text(Testi.t(Chiave.SCHEDA_PREFERITI)) } }
                 items(preferite) { s ->
                     Chip(
@@ -166,6 +189,72 @@ private fun RigaOrologio(riga: RigaTabellone) {
                 Text(riga.luogoBello, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val binario = riga.binario
                 if (binario != null) Text(Testi.t(Chiave.BINARIO, binario), color = if (riga.binarioCambiato) Arancione else Color.Unspecified)
+            }
+        },
+    )
+}
+
+/** I prossimi treni di una tratta, nel verso giusto per l'ora (dalle 13 il ritorno). */
+@Composable
+private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta) {
+    var treni by remember { mutableStateOf<List<ProssimoTreno>?>(null) }
+    var errore by remember { mutableStateOf(false) }
+    val tratta = remember(salvata.id) { salvata.versoDelMomento(adessoMs()) }
+    LaunchedEffect(tratta.id) {
+        while (true) {
+            try {
+                treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, 3)
+                errore = false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (treni == null) errore = true
+            }
+            delay(120_000)
+        }
+    }
+    val lista = rememberScalingLazyListState()
+    Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = lista) }) {
+        val elenco = treni
+        when {
+            errore -> Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+                Text(Testi.t(Chiave.ERRORE_RETE), textAlign = TextAlign.Center)
+            }
+            elenco == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            else -> ScalingLazyColumn(state = lista, modifier = Modifier.fillMaxSize()) {
+                item { ListHeader { Text(tratta.nome, maxLines = 2, textAlign = TextAlign.Center) } }
+                if (elenco.isEmpty()) item { Text(Testi.t(Chiave.NESSUN_TRENO), textAlign = TextAlign.Center) }
+                items(elenco) { p -> RigaTrattaOrologio(p) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RigaTrattaOrologio(p: ProssimoTreno) {
+    val ritardo = p.ritardo
+    val (testoRitardo, colore) = when {
+        p.soppresso -> Testi.t(Chiave.SOPPRESSO) to Rosso
+        ritardo == null -> "" to Verde
+        ritardo <= 0 -> "0′" to Verde
+        ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString()) to Arancione
+        else -> Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString()) to Rosso
+    }
+    Chip(
+        onClick = {},
+        colors = ChipDefaults.secondaryChipColors(),
+        modifier = Modifier.fillMaxWidth(),
+        label = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${p.soluzione.partenza}–${p.soluzione.arrivo}", fontWeight = FontWeight.Bold)
+                if (testoRitardo.isNotEmpty()) Text(testoRitardo, color = colore, fontWeight = FontWeight.Bold)
+            }
+        },
+        secondaryLabel = {
+            Column {
+                Text(p.soluzione.tratte.firstOrNull()?.nomeTreno ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val binario = p.binario
+                if (binario != null) Text(Testi.t(Chiave.BINARIO, binario))
             }
         },
     )

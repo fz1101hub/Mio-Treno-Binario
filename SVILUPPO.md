@@ -90,6 +90,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Funzione Calendario: legge sul telefono gli appuntamenti dei prossimi 14 giorni con un luogo; se la città
       è un'altra, propone il treno dalla stazione della prima tratta che arriva 30 minuti prima (a lefrecce
       va solo il nome della città). Permesso chiesto quando si accende (READ_CALENDAR; EventKit accesso completo)
+- [x] Orologi: «Le tue tratte» su Wear OS e Apple Watch, con i prossimi tre treni nel verso giusto per l'ora
 - [x] Icona dell'app su iPhone e Apple Watch (asset catalog, 1024 px, stesso treno bianco su verde dell'icona Android)
 
 ## Prossimi passi (in ordine)
