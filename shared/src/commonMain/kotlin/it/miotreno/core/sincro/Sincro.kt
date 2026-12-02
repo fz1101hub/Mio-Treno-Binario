@@ -1,0 +1,182 @@
+package it.miotreno.core.sincro
+
+import it.miotreno.core.tempo.adessoMs
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * Marca temporale ibrida (HLC): ora del dispositivo + contatore + dispositivo.
+ * L'ordine è totale, quindi due dispositivi scelgono sempre lo stesso vincitore.
+ */
+@Serializable
+data class Marca(
+    val ms: Long,
+    val contatore: Int,
+    val dispositivo: String,
+) : Comparable<Marca> {
+    override fun compareTo(other: Marca): Int = when {
+        ms != other.ms -> ms.compareTo(other.ms)
+        contatore != other.contatore -> contatore.compareTo(other.contatore)
+        else -> dispositivo.compareTo(other.dispositivo)
+    }
+}
+
+/** Un valore con la marca dell'ultima modifica. [valore] null = cancellato (resta come "lapide"). */
+@Serializable
+data class Voce(
+    val valore: String?,
+    val marca: Marca,
+)
+
+/**
+ * Lo stato dei dati dell'utente come mappa chiave → voce. Si unisce voce per voce:
+ * vince la modifica più recente (last-writer-wins). L'unione è commutativa, associativa
+ * e idempotente: i dispositivi convergono qualunque sia l'ordine degli scambi.
+ */
+@Serializable
+data class StatoSincronizzato(
+    val voci: Map<String, Voce> = emptyMap(),
+) {
+    fun valore(chiave: String): String? = voci[chiave]?.valore
+
+    /** Le chiavi vive (non cancellate) che iniziano con [prefisso]. */
+    fun chiavi(prefisso: String): List<String> =
+        voci.filter { (k, v) -> k.startsWith(prefisso) && v.valore != null }.keys.sorted()
+
+    fun unisci(altro: StatoSincronizzato): StatoSincronizzato {
+        if (altro.voci.isEmpty()) return this
+        if (voci.isEmpty()) return altro
+        val risultato = HashMap<String, Voce>(voci)
+        for ((chiave, sua) in altro.voci) {
+            val mia = risultato[chiave]
+            if (mia == null || vince(sua, mia)) risultato[chiave] = sua
+        }
+        return StatoSincronizzato(risultato)
+    }
+
+    /** La marca più recente: serve all'orologio per non restare indietro dopo un'unione. */
+    fun marcaMassima(): Marca? = voci.values.maxOfOrNull { it.marca }
+
+    companion object {
+        /** [a] batte [b]? A parità di marca (non dovrebbe succedere) decide il valore, per restare deterministici. */
+        fun vince(a: Voce, b: Voce): Boolean {
+            val confronto = a.marca.compareTo(b.marca)
+            if (confronto != 0) return confronto > 0
+            return (a.valore ?: "") > (b.valore ?: "")
+        }
+    }
+}
+
+/** Orologio logico ibrido: non torna mai indietro, anche se l'ora del telefono viene spostata. */
+class OrologioIbrido(
+    private val dispositivo: String,
+    private val muro: () -> Long = { adessoMs() },
+) {
+    private var ultimoMs = 0L
+    private var contatore = 0
+
+    fun prossima(): Marca {
+        val m = muro()
+        if (m > ultimoMs) {
+            ultimoMs = m
+            contatore = 0
+        } else {
+            contatore++
+        }
+        return Marca(ultimoMs, contatore, dispositivo)
+    }
+
+    fun osserva(marca: Marca) {
+        if (marca.ms > ultimoMs) {
+            ultimoMs = marca.ms
+            contatore = marca.contatore
+        } else if (marca.ms == ultimoMs && marca.contatore > contatore) {
+            contatore = marca.contatore
+        }
+    }
+}
+
+/** Dove il registro salva i suoi dati sul dispositivo (file, UserDefaults…). */
+interface Archivio {
+    fun leggi(): String?
+    fun scrivi(testo: String)
+}
+
+/** Archivio in memoria, per i test e le anteprime. */
+class ArchivioInMemoria(private var contenuto: String? = null) : Archivio {
+    override fun leggi(): String? = contenuto
+    override fun scrivi(testo: String) {
+        contenuto = testo
+    }
+}
+
+/**
+ * I dati dell'utente su questo dispositivo, pronti per essere sincronizzati.
+ * Ogni modifica riceve una marca; [unisciDa] accoglie i dati di un altro dispositivo.
+ */
+class Registro(
+    private val archivio: Archivio,
+    dispositivo: String,
+    muro: () -> Long = { adessoMs() },
+) {
+    private val orologio = OrologioIbrido(dispositivo, muro)
+    private val ascoltatori = mutableListOf<(StatoSincronizzato) -> Unit>()
+
+    var stato: StatoSincronizzato = carica()
+        private set
+
+    init {
+        stato.marcaMassima()?.let { orologio.osserva(it) }
+    }
+
+    fun valore(chiave: String): String? = stato.valore(chiave)
+
+    fun imposta(chiave: String, valore: String?) {
+        val attuale = stato.voci[chiave]
+        if (attuale == null && valore == null) return
+        if (attuale != null && attuale.valore == valore) return
+        val nuovo = stato.voci.toMutableMap()
+        nuovo[chiave] = Voce(valore, orologio.prossima())
+        aggiorna(StatoSincronizzato(nuovo))
+    }
+
+    fun cancella(chiave: String) = imposta(chiave, null)
+
+    /** Unisce i dati di un altro dispositivo (JSON di [esporta]). Restituisce true se è cambiato qualcosa. */
+    fun unisciDa(json: String): Boolean {
+        val altro = runCatching { formato.decodeFromString<StatoSincronizzato>(json) }.getOrNull() ?: return false
+        altro.marcaMassima()?.let { orologio.osserva(it) }
+        val unito = stato.unisci(altro)
+        if (unito == stato) return false
+        aggiorna(unito)
+        return true
+    }
+
+    fun esporta(): String = formato.encodeToString(stato)
+
+    /** Avvisa [ascoltatore] a ogni cambiamento (anche subito, con lo stato attuale). */
+    fun osserva(ascoltatore: (StatoSincronizzato) -> Unit) {
+        ascoltatori += ascoltatore
+        ascoltatore(stato)
+    }
+
+    fun smettiDiOsservare(ascoltatore: (StatoSincronizzato) -> Unit) {
+        ascoltatori -= ascoltatore
+    }
+
+    private fun aggiorna(nuovo: StatoSincronizzato) {
+        stato = nuovo
+        archivio.scrivi(formato.encodeToString(nuovo))
+        ascoltatori.toList().forEach { it(nuovo) }
+    }
+
+    private fun carica(): StatoSincronizzato {
+        val testo = archivio.leggi() ?: return StatoSincronizzato()
+        return runCatching { formato.decodeFromString<StatoSincronizzato>(testo) }.getOrDefault(StatoSincronizzato())
+    }
+
+    companion object {
+        internal val formato = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    }
+}

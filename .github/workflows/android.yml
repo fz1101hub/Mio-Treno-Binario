@@ -1,0 +1,56 @@
+name: Android e Wear OS
+# Test del core comune e compilazione delle app Android e Wear OS.
+# L'esito (errori e coda del log) va sul ramo ci-risultati, cartella android/.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['iosApp/**', '**.md', 'LICENSE', 'NOTICE']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test e compilazione
+        id: build
+        run: |
+          set -o pipefail
+          mkdir -p esito
+          TASKS=":shared:jvmTest"
+          if [ -d androidApp ]; then TASKS="$TASKS :androidApp:assembleDebug"; fi
+          if [ -d wearApp ]; then TASKS="$TASKS :wearApp:assembleDebug"; fi
+          ./gradlew $TASKS --stacktrace --console=plain --continue 2>&1 | tee esito/gradle.log
+      - name: Riassunto
+        if: always()
+        run: |
+          mkdir -p esito/test
+          echo "${{ steps.build.outcome }}" > esito/ESITO.txt
+          grep -nE "^e: |^w: .*(deprecat|unused)|error:|FAILED|What went wrong|Caused by|BUILD (SUCCESSFUL|FAILED)|Could not|> .*failed" esito/gradle.log | grep -v "^.*w: " | head -200 > esito/errori.txt || true
+          grep -nE "^w: " esito/gradle.log | head -80 > esito/avvisi.txt || true
+          tail -250 esito/gradle.log > esito/coda.txt || true
+          rm -f esito/gradle.log
+          find . -path "*/build/test-results/*" -name "*.xml" -exec cp {} esito/test/ \; 2>/dev/null || true
+          ls -la esito esito/test
+      - name: Pubblica esito
+        if: always()
+        run: bash .github/scripts/pubblica-esito.sh esito android
+      - name: APK di prova
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mio-treno-apk-debug
+          path: |
+            androidApp/build/outputs/apk/debug/*.apk
+            wearApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore

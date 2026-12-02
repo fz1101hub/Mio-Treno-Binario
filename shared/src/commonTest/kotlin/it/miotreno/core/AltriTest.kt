@@ -1,0 +1,117 @@
+package it.miotreno.core
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.funzioni.GruppoFunzioni
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.regole.Indennizzo
+import it.miotreno.core.regole.Puntualita
+import it.miotreno.core.sincro.ArchivioInMemoria
+import it.miotreno.core.sincro.Registro
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Lingua
+import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class TestiTest {
+    @Test
+    fun ogniTestoInOgniLingua() {
+        for (lingua in Lingua.entries) for (chiave in Chiave.entries) {
+            assertTrue(Testi.inLingua(chiave, lingua).isNotBlank(), "$chiave in $lingua")
+        }
+    }
+
+    @Test
+    fun segnaposto() {
+        assertEquals("tra 5 min", Testi.riempi("tra {0} min", listOf("5")))
+        assertEquals(Lingua.PT, Lingua.daCodice("pt_BR"))
+        assertEquals(Lingua.EN, Lingua.daCodice("ja-JP"))
+    }
+}
+
+class FunzioniTest {
+    @Test
+    fun diciannoveFunzioniTutteSpente() {
+        assertEquals(19, Funzione.entries.size)
+        assertEquals(Funzione.entries.size, Funzione.entries.map { it.chiave }.toSet().size)
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        assertEquals(0, dati.numeroFunzioniAttive())
+        assertFalse(dati.primoAvvioFatto)
+        dati.impostaFunzione(Funzione.SVEGLIA, true)
+        assertTrue(dati.attiva(Funzione.SVEGLIA))
+        assertEquals(1, dati.numeroFunzioniAttive())
+        assertEquals(8, Funzione.perGruppo(GruppoFunzioni.AVVISI).size)
+    }
+
+    @Test
+    fun stazioniPreferite() {
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        dati.aggiungiPreferita(Stazione("S08409", "ROMA TERMINI"))
+        dati.aggiungiPreferita(Stazione("S08415", "ROMA OSTIENSE"))
+        assertEquals(listOf("Roma Ostiense", "Roma Termini"), dati.stazioniPreferite().map { it.nomeBello })
+        dati.togliPreferita("S08415")
+        assertEquals(1, dati.stazioniPreferite().size)
+        assertTrue(dati.preferita("S08409"))
+        dati.ultimaStazione = Stazione("S08409", "ROMA TERMINI")
+        assertEquals("S08409", dati.ultimaStazione?.codice)
+    }
+}
+
+class RegoleTest {
+    @Test
+    fun indennizzo() {
+        assertEquals(0, Indennizzo.percentuale(59, "REG"))
+        assertEquals(25, Indennizzo.percentuale(45, "FR"))
+        assertEquals(25, Indennizzo.percentuale(68, "REG"))
+        assertEquals(50, Indennizzo.percentuale(120, "IC"))
+        assertEquals(0, Indennizzo.importoCentesimi(1200, 25)) // 3 euro: sotto il minimo
+        assertEquals(2225, Indennizzo.importoCentesimi(8900, 25))
+    }
+
+    @Test
+    fun puntualita() {
+        assertTrue(Puntualita.inOrario(15, "REG"))
+        assertFalse(Puntualita.inOrario(6, "FR"))
+        assertEquals(50, Puntualita.percentuale(listOf(0, 20), "REG"))
+    }
+}
+
+class ViaggiaTrenoTest {
+    @Test
+    fun codificaComePython() {
+        assertEquals("ROMA%20TERMINI", ViaggiaTreno.codificaPercorso("ROMA TERMINI"))
+        assertEquals(
+            "Wed%20Dec%2002%202026%2017%3A30%3A00%20GMT%2B0100",
+            ViaggiaTreno.codificaPercorso("Wed Dec 02 2026 17:30:00 GMT+0100"),
+        )
+        assertEquals("CANT%C3%99", ViaggiaTreno.codificaPercorso("CANTÙ"))
+    }
+
+    @Test
+    fun ripiegaSuHttp() = runTest {
+        val chiamate = mutableListOf<String>()
+        val motore = MockEngine { richiesta ->
+            chiamate += richiesta.url.toString()
+            if (richiesta.url.protocol.name == "https") {
+                respond("", HttpStatusCode.InternalServerError)
+            } else {
+                respond("ROMA TERMINI|S08409", HttpStatusCode.OK)
+            }
+        }
+        val vt = ViaggiaTreno(HttpClient(motore))
+        val stazioni = vt.cercaStazioni("roma t")
+        assertEquals(1, stazioni.size)
+        assertEquals(2, chiamate.size)
+        assertTrue(chiamate[0].startsWith("https://"))
+        assertTrue(chiamate[0].endsWith("/autocompletaStazione/roma%20t"), chiamate[0])
+    }
+}

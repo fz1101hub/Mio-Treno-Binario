@@ -1,0 +1,67 @@
+package it.miotreno.core.dati
+
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.sincro.Registro
+import it.miotreno.core.sincro.StatoSincronizzato
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * I dati dell'utente letti e scritti in modo comodo, sopra il [Registro] sincronizzabile.
+ * Tutto parte vuoto e spento: le funzioni si accendono solo se l'utente lo sceglie.
+ */
+class DatiUtente(val registro: Registro) {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    // --- Primo avvio ------------------------------------------------------------------------
+
+    val primoAvvioFatto: Boolean get() = registro.valore(PRIMO_AVVIO) == "1"
+
+    fun segnaPrimoAvvioFatto() = registro.imposta(PRIMO_AVVIO, "1")
+
+    // --- Funzioni ---------------------------------------------------------------------------
+
+    fun attiva(funzione: Funzione): Boolean = registro.valore(FUNZIONE + funzione.chiave) == "1"
+
+    fun impostaFunzione(funzione: Funzione, accesa: Boolean) =
+        registro.imposta(FUNZIONE + funzione.chiave, if (accesa) "1" else "0")
+
+    fun numeroFunzioniAttive(): Int = Funzione.entries.count { attiva(it) }
+
+    // --- Stazioni preferite -----------------------------------------------------------------
+
+    fun stazioniPreferite(): List<Stazione> = stazioniPreferiteDa(registro.stato)
+
+    fun stazioniPreferiteDa(stato: StatoSincronizzato): List<Stazione> =
+        stato.chiavi(STAZIONE).mapNotNull { chiave ->
+            stato.valore(chiave)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
+        }.sortedBy { it.nomeBello }
+
+    fun preferita(codice: String): Boolean = registro.valore(STAZIONE + codice) != null
+
+    fun aggiungiPreferita(stazione: Stazione) =
+        registro.imposta(STAZIONE + stazione.codice, json.encodeToString(stazione))
+
+    fun togliPreferita(codice: String) = registro.cancella(STAZIONE + codice)
+
+    /** Ultima stazione aperta nel tabellone, per riaprire l'app dove la si era lasciata. */
+    var ultimaStazione: Stazione?
+        get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
+        set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
+
+    // --- Tema -------------------------------------------------------------------------------
+
+    var tema: String
+        get() = registro.valore(TEMA) ?: TEMA_PREDEFINITO
+        set(valore) = registro.imposta(TEMA, valore)
+
+    companion object {
+        const val PRIMO_AVVIO = "app/primoAvvio"
+        const val FUNZIONE = "funzioni/"
+        const val STAZIONE = "preferiti/stazioni/"
+        const val ULTIMA_STAZIONE = "app/ultimaStazione"
+        const val TEMA = "app/tema"
+        const val TEMA_PREDEFINITO = "binario"
+    }
+}

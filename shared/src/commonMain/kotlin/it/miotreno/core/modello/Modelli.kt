@@ -1,0 +1,138 @@
+package it.miotreno.core.modello
+
+import kotlinx.serialization.Serializable
+
+/** Una stazione di ViaggiaTreno, es. codice "S08409", nome "ROMA TERMINI". */
+@Serializable
+data class Stazione(
+    val codice: String,
+    val nome: String,
+) {
+    /** "ROMA TERMINI" → "Roma Termini"; "S. MARIA" → "S. Maria". */
+    val nomeBello: String get() = NomiStazioni.bello(nome)
+}
+
+enum class TipoTabellone { PARTENZE, ARRIVI }
+
+/** Una riga del tabellone partenze o arrivi. */
+data class RigaTabellone(
+    val numero: Int,
+    /** Sigla della categoria, es. "REG", "FR", "IC". */
+    val categoria: String,
+    /** Come lo scrive ViaggiaTreno, es. "REG 3214". */
+    val sigla: String,
+    /** Destinazione per le partenze, origine per gli arrivi. */
+    val luogo: String,
+    /** Orario programmato, millisecondi UTC. */
+    val orarioMs: Long,
+    /** Orario programmato già scritto da ViaggiaTreno, es. "17:40". */
+    val orario: String,
+    /** Minuti di ritardo (0 se in orario o non ancora partito). */
+    val ritardo: Int,
+    val binarioProgrammato: String?,
+    val binarioEffettivo: String?,
+    val soppresso: Boolean,
+    /** Il treno è fermo in stazione adesso. */
+    val inStazione: Boolean,
+    /** Per chiedere l'andamento: codice della stazione di origine e mezzanotte del giorno di partenza. */
+    val codiceOrigine: String,
+    val dataPartenzaMs: Long,
+) {
+    val luogoBello: String get() = NomiStazioni.bello(luogo)
+
+    /** Il binario da mostrare: quello effettivo se c'è, altrimenti il programmato. */
+    val binario: String? get() = binarioEffettivo ?: binarioProgrammato
+
+    /** Il binario è cambiato rispetto all'orario. */
+    val binarioCambiato: Boolean
+        get() = binarioEffettivo != null && binarioProgrammato != null && binarioEffettivo != binarioProgrammato
+
+    /** Orario previsto tenendo conto del ritardo. */
+    val previstoMs: Long get() = orarioMs + ritardo * 60_000L
+}
+
+/** Una fermata nell'andamento di un treno. */
+data class Fermata(
+    val codice: String,
+    val nome: String,
+    /** "P" partenza, "F" fermata intermedia, "A" arrivo. */
+    val tipo: String,
+    val arrivoProgrammatoMs: Long?,
+    val partenzaProgrammataMs: Long?,
+    val arrivoRealeMs: Long?,
+    val partenzaRealeMs: Long?,
+    val ritardo: Int,
+    val binarioProgrammato: String?,
+    val binarioEffettivo: String?,
+    /** La fermata è stata soppressa (il treno non ferma qui). */
+    val soppressa: Boolean,
+) {
+    val nomeBello: String get() = NomiStazioni.bello(nome)
+    val binario: String? get() = binarioEffettivo ?: binarioProgrammato
+
+    /** Il treno è già passato di qui. */
+    val passata: Boolean get() = arrivoRealeMs != null || partenzaRealeMs != null
+
+    /** Orario da mostrare: partenza, o arrivo per il capolinea. */
+    val orarioProgrammatoMs: Long? get() = partenzaProgrammataMs ?: arrivoProgrammatoMs
+}
+
+/** Stato di un treno, da ViaggiaTreno. */
+data class Andamento(
+    val numero: Int,
+    val categoria: String,
+    val origine: String,
+    val destinazione: String,
+    val ritardo: Int,
+    val soppresso: Boolean,
+    /** Parzialmente soppresso, deviato o con fermate in più. */
+    val variato: Boolean,
+    val arrivato: Boolean,
+    val nonPartito: Boolean,
+    val ultimoRilevamentoLuogo: String?,
+    val ultimoRilevamentoMs: Long?,
+    val fermate: List<Fermata>,
+) {
+    val origineBella: String get() = NomiStazioni.bello(origine)
+    val destinazioneBella: String get() = NomiStazioni.bello(destinazione)
+
+    /** La prossima fermata non ancora raggiunta, se il treno è in viaggio. */
+    val prossimaFermata: Fermata? get() = fermate.firstOrNull { !it.passata && !it.soppressa }
+}
+
+/** Una corsa trovata cercando un numero di treno. */
+data class CorsaTrovata(
+    val numero: Int,
+    val descrizione: String,
+    val codiceOrigine: String,
+    val dataPartenzaMs: Long,
+)
+
+/** Nomi di stazione in maiuscolo da ViaggiaTreno → forma leggibile. */
+object NomiStazioni {
+    private val MINUSCOLE = setOf("di", "del", "della", "dei", "delle", "da", "in", "al", "alla", "e", "sul", "sulla")
+    private val SIGLE = setOf("FS", "FF", "SS", "AV", "FN", "RFI", "FL", "FM", "FR", "IC")
+
+    fun bello(nome: String): String {
+        val parole = nome.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return parole.mapIndexed { i, parola ->
+            val maiuscola = parola.uppercase()
+            when {
+                maiuscola in SIGLE -> maiuscola
+                i > 0 && parola in MINUSCOLE -> parola
+                else -> capitalizza(parola)
+            }
+        }.joinToString(" ")
+    }
+
+    // "porta-nuova" → "Porta-Nuova", "s.maria" → "S.Maria", "d'arco" → "D'Arco"
+    private fun capitalizza(parola: String): String {
+        val sb = StringBuilder()
+        var inizio = true
+        for (c in parola) {
+            sb.append(if (inizio) c.uppercaseChar() else c)
+            inizio = c == '-' || c == '.' || c == '\'' || c == '/' || c == '('
+        }
+        return sb.toString()
+    }
+}

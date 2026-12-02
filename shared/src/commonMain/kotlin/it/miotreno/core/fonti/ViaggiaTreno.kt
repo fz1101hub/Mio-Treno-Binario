@@ -1,0 +1,134 @@
+package it.miotreno.core.fonti
+
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.CorsaTrovata
+import it.miotreno.core.modello.RigaTabellone
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.modello.TipoTabellone
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+
+/** La fonte non ha risposto o ha risposto male. Il messaggio è per i log, non per l'utente. */
+class ErroreFonte(messaggio: String, causa: Throwable? = null) : Exception(messaggio, causa)
+
+fun creaClientHttp(): HttpClient = HttpClient {
+    expectSuccess = false
+    install(HttpTimeout) {
+        connectTimeoutMillis = 6_000
+        requestTimeoutMillis = 10_000
+        socketTimeoutMillis = 10_000
+    }
+}
+
+/**
+ * Accesso a ViaggiaTreno (RFI). Le richieste partono dal dispositivo: nessun server in mezzo.
+ * Prova in HTTPS e, se non va, in HTTP (alcuni percorsi storici rispondono solo così).
+ */
+class ViaggiaTreno(
+    private val client: HttpClient = creaClientHttp(),
+) {
+    private val basi = listOf(
+        "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
+        "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
+    )
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun cercaStazioni(testo: String): List<Stazione> {
+        val pulito = testo.trim()
+        if (pulito.length < 2) return emptyList()
+        return InterpreteViaggiaTreno.stazioni(scarica("autocompletaStazione/" + codificaPercorso(pulito)))
+    }
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun tabellone(tipo: TipoTabellone, codiceStazione: String, quandoMs: Long): List<RigaTabellone> {
+        val percorso = if (tipo == TipoTabellone.PARTENZE) "partenze" else "arrivi"
+        val alMinuto = quandoMs - quandoMs % 60_000L
+        val testo = scarica("$percorso/$codiceStazione/" + codificaPercorso(OraRoma.perViaggiaTreno(alMinuto)))
+        return InterpreteViaggiaTreno.tabellone(testo, tipo)
+    }
+
+    /**
+     * Il tabellone di adesso più i treni di due ore fa ancora da partire o arrivare: ViaggiaTreno parte
+     * dall'ora chiesta e non elencherebbe un treno delle 18 che alle 18:20 ha ancora 40 minuti di ritardo.
+     */
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun tabelloneConRitardatari(tipo: TipoTabellone, codiceStazione: String): List<RigaTabellone> =
+        coroutineScope {
+            val adesso = adessoMs()
+            val prima = async { runCatching { tabellone(tipo, codiceStazione, adesso - 2 * 3_600_000L) }.getOrNull() }
+            val ora = tabellone(tipo, codiceStazione, adesso)
+            val viste = ora.map { chiave(it) }.toMutableSet()
+            val ritardatari = prima.await().orEmpty().filter { riga ->
+                riga.previstoMs >= adesso - 60_000L && !riga.soppresso && viste.add(chiave(riga))
+            }
+            (ritardatari + ora).sortedBy { it.orarioMs }
+        }
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun cercaTreno(numero: Int): List<CorsaTrovata> =
+        InterpreteViaggiaTreno.corseTrovate(scarica("cercaNumeroTrenoTrenoAutocomplete/$numero"))
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun andamento(codiceOrigine: String, numero: Int, dataPartenzaMs: Long): Andamento {
+        val testo = scarica("andamentoTreno/$codiceOrigine/$numero/$dataPartenzaMs")
+        return InterpreteViaggiaTreno.andamento(testo) ?: throw ErroreFonte("andamento vuoto per $numero")
+    }
+
+    /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun andamentoDiOggi(numero: Int): Andamento? {
+        val corse = cercaTreno(numero)
+        if (corse.isEmpty()) return null
+        val adesso = adessoMs()
+        val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()
+        return andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
+    }
+
+    private suspend fun scarica(percorso: String): String {
+        var ultimo: Throwable? = null
+        for (base in basi) {
+            try {
+                val risposta = client.get("$base/$percorso") {
+                    header("Accept", "application/json, text/plain, */*")
+                }
+                val codice = risposta.status.value
+                if (codice in 200..299) return risposta.bodyAsText()
+                ultimo = ErroreFonte("ViaggiaTreno risponde $codice a $percorso")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                ultimo = e
+            }
+        }
+        throw ErroreFonte("ViaggiaTreno non raggiungibile: ${ultimo?.message}", ultimo)
+    }
+
+    private fun chiave(r: RigaTabellone) = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}"
+
+    companion object {
+        /** Codifica tutto tranne lettere, cifre e - _ . ~ (come quote(safe="") di Python). */
+        fun codificaPercorso(testo: String): String {
+            val esadecimali = "0123456789ABCDEF"
+            val sb = StringBuilder()
+            for (b in testo.encodeToByteArray()) {
+                val c = b.toInt() and 0xFF
+                val libero = (c in 'a'.code..'z'.code) || (c in 'A'.code..'Z'.code) || (c in '0'.code..'9'.code) ||
+                    c == '-'.code || c == '_'.code || c == '.'.code || c == '~'.code
+                if (libero) {
+                    sb.append(c.toChar())
+                } else {
+                    sb.append('%').append(esadecimali[c shr 4]).append(esadecimali[c and 0x0F])
+                }
+            }
+            return sb.toString()
+        }
+    }
+}
