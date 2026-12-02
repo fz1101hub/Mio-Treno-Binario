@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -54,6 +56,16 @@ fun AppMioTreno(app: MioTrenoApp) {
     val rottaAttuale = voce?.destination?.route
     val mostraBarra = Scheda.entries.any { it.rotta == rottaAttuale }
     val apriTreno: (Int) -> Unit = { numero -> nav.navigate("trenoNumero/$numero") }
+
+    // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
+    var completa by rememberSaveable { mutableStateOf(false) }
+    val trattaSemplice = remember(stato) {
+        if (dati.primoAvvioFatto && dati.attiva(Funzione.VISTA_SEMPLICE)) dati.tratteDa(stato).firstOrNull() else null
+    }
+    if (trattaSemplice != null && !completa) {
+        VistaSemplice(app, trattaSemplice, onEsci = { completa = true })
+        return
+    }
 
     Scaffold(
         bottomBar = {

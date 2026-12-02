@@ -34,7 +34,9 @@ struct Radice: View {
     @State private var percorsoPerTe: [DestinazionePerTe] = []
 
     var body: some View {
-        if !ambiente.dati.primoAvvioFatto {
+        if let tratta = trattaSemplice, !completa {
+            VistaSemplice(tratta: tratta, onEsci: { completa = true })
+        } else if !ambiente.dati.primoAvvioFatto {
             VistaPrimoAvvio(
                 onInizia: { ambiente.dati.segnaPrimoAvvioFatto() },
                 onScegli: {
@@ -70,4 +72,11 @@ struct Radice: View {
     }
 
     @Environment(\.scenePhase) private var fase
+    @State private var completa = false
+
+    /// Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
+    private var trattaSemplice: Tratta? {
+        guard ambiente.dati.primoAvvioFatto, ambiente.dati.attiva(funzione: .vistaSemplice) else { return nil }
+        return ambiente.dati.tratteDa(stato: ambiente.stato).first
+    }
 }
