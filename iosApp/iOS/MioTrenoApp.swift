@@ -12,6 +12,11 @@ struct MioTrenoApp: App {
                 .tint(Binario.verde)
         }
         // Treno seguito: quando iOS lo concede, aggiorna la Live Activity anche ad app chiusa.
+        // Riepilogo del mattino: verso le 7:15 mette i treni veri nella notifica delle 7:30.
+        .backgroundTask(.appRefresh(GestoreRiepilogo.idAggiornamento)) {
+            let ambiente = await Ambiente.condiviso
+            await GestoreRiepilogo.shared.aggiornaConTreni(ambiente: ambiente)
+        }
         .backgroundTask(.appRefresh(GestoreSegui.idAggiornamento)) {
             let ambiente = await Ambiente.condiviso
             if await GestoreSegui.shared.aggiornaUnaVolta(ambiente: ambiente) {

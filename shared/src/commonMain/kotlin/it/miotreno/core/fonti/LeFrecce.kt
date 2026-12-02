@@ -34,7 +34,7 @@ data class LocalitaLeFrecce(
 )
 
 /** Un treno dentro una soluzione di viaggio. */
-data class Tratta(
+data class Tappa(
     val origine: String,
     val destinazione: String,
     val partenzaMs: Long,
@@ -63,7 +63,7 @@ data class Soluzione(
     val arrivo: String,
     /** Come la scrive lefrecce, es. "3h 10min". */
     val durata: String,
-    val tratte: List<Tratta>,
+    val tratte: List<Tappa>,
     /** Prezzo base in centesimi, se in vendita. */
     val prezzoCentesimi: Int?,
     /** "SALEABLE", "NOT_AVAILABLE"… */
@@ -240,7 +240,7 @@ object InterpreteLeFrecce {
             val treno = (s["trains"] as? JsonArray)?.firstOrNull() as? JsonObject
             listOfNotNull(
                 treno?.let {
-                    Tratta(
+                    Tappa(
                         origine, destinazione, partenzaMs, arrivoMs, oraDa(partenzaTesto), oraDa(arrivoTesto),
                         sigla(it), it.testo("trainCategory") ?: "", it.testo("name")?.trim()?.toIntOrNull(),
                     )
@@ -264,10 +264,10 @@ object InterpreteLeFrecce {
         )
     }
 
-    private fun tratta(n: JsonObject, treno: JsonObject?): Tratta? {
+    private fun tratta(n: JsonObject, treno: JsonObject?): Tappa? {
         val p = n.testo("departureTime") ?: return null
         val a = n.testo("arrivalTime") ?: return null
-        return Tratta(
+        return Tappa(
             origine = n.testo("origin") ?: "",
             destinazione = n.testo("destination") ?: "",
             partenzaMs = istante(p) ?: return null,

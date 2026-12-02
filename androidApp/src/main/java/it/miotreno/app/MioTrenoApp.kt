@@ -10,7 +10,9 @@ import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
+import it.miotreno.core.funzioni.Funzione
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,8 +45,16 @@ class MioTrenoApp : Application() {
                 ultimaPerWidget = perWidget
                 ambito.launch { WidgetPartenze.aggiorna(this@MioTrenoApp) }
             }
+            // Riepilogo del mattino: sveglia programmata solo se la funzione è accesa.
+            val riepilogo = dati.attiva(Funzione.RIEPILOGO)
+            if (riepilogo != riepilogoAcceso) {
+                riepilogoAcceso = riepilogo
+                if (riepilogo) RiepilogoMattino.programma(this) else RiepilogoMattino.cancella(this)
+            }
         }
     }
+
+    private var riepilogoAcceso: Boolean? = null
 
     private val ambito = MainScope()
     private var ultimaPerWidget: String? = null

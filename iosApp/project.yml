@@ -46,6 +46,7 @@ targets:
         NSSupportsLiveActivities: true
         BGTaskSchedulerPermittedIdentifiers:
           - it.miotreno.app.segui
+          - it.miotreno.app.riepilogo
         UIBackgroundModes:
           - fetch
         UILaunchScreen: {}

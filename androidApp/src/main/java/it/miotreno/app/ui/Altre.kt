@@ -230,6 +230,18 @@ private fun VoceImpostazioni(titolo: String, nota: String, onClick: () -> Unit) 
 
 @Composable
 fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -> Unit) {
+    val contesto = LocalContext.current
+    // Le funzioni che mandano notifiche chiedono il permesso quando si accendono (Android 13 e successivi).
+    val permessoNotifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val accendi: (Funzione, Boolean) -> Unit = { funzione, accesa ->
+        if (accesa && funzione in FUNZIONI_CON_NOTIFICHE && android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(contesto, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            permessoNotifiche.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        app.dati.impostaFunzione(funzione, accesa)
+    }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(Testi.t(Chiave.FUNZIONI_TITOLO)) },
@@ -267,7 +279,7 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: (
                             value = accesa,
                             enabled = disponibile,
                             role = Role.Switch,
-                            onValueChange = { app.dati.impostaFunzione(funzione, it) },
+                            onValueChange = { accendi(funzione, it) },
                         ),
                     )
                 }
@@ -325,3 +337,6 @@ fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
 }
 
 const val INDIRIZZO_CODICE = "https://github.com/fz1101hub/Mio-Treno-Binario"
+
+/** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
+private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.LAVORI, Funzione.CAMBIO_ORARIO, Funzione.SVEGLIA)
