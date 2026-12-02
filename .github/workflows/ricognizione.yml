@@ -17,8 +17,11 @@ jobs:
         run: |
           mkdir -p out
           ultime() {
-            # $1 = URL di maven-metadata.xml; stampa le ultime 12 versioni
-            curl -fsSL "$1" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | tail -12 | tr '\n' ' '
+            # $1 = URL di maven-metadata.xml; stampa le ultime 12 versioni e le stabili 2025
+            curl -fsSL "$1" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' > /tmp/v.txt
+            tail -12 /tmp/v.txt | tr '\n' ' '
+            echo
+            echo "    stabili: $(grep -vE 'alpha|beta|rc|RC|Beta|dev|M[0-9]' /tmp/v.txt | tail -40 | tr '\n' ' ')"
           }
           C=https://repo1.maven.org/maven2
           G=https://dl.google.com/dl/android/maven2
