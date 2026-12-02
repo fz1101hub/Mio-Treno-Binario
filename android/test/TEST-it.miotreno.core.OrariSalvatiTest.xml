@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.OrariSalvatiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:40:52.553Z" hostname="runnervm3lb7s" time="0.087">
+<testsuite name="it.miotreno.core.OrariSalvatiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:48:05.518Z" hostname="runnervm5g69j" time="0.136">
   <properties/>
-  <testcase name="salvaRiapriERinomina[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.05"/>
-  <testcase name="massimo[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.031"/>
+  <testcase name="salvaRiapriERinomina[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.066"/>
+  <testcase name="massimo[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.063"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

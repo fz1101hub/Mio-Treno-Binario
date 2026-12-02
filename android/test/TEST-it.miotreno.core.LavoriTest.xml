@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.LavoriTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:40:51.977Z" hostname="runnervm3lb7s" time="0.023">
+<testsuite name="it.miotreno.core.LavoriTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:48:04.831Z" hostname="runnervm5g69j" time="0.045">
   <properties/>
-  <testcase name="soloQuelliDelleTueTratte[jvm]" classname="it.miotreno.core.LavoriTest" time="0.017"/>
-  <testcase name="leggeIlFeed[jvm]" classname="it.miotreno.core.LavoriTest" time="0.005"/>
+  <testcase name="soloQuelliDelleTueTratte[jvm]" classname="it.miotreno.core.LavoriTest" time="0.021"/>
+  <testcase name="leggeIlFeed[jvm]" classname="it.miotreno.core.LavoriTest" time="0.011"/>
+  <testcase name="notifica[jvm]" classname="it.miotreno.core.LavoriTest" time="0.01"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

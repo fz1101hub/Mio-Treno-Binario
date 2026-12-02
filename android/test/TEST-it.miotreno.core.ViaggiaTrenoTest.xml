@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.ViaggiaTrenoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:40:53.016Z" hostname="runnervm3lb7s" time="0.012">
+<testsuite name="it.miotreno.core.ViaggiaTrenoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:48:06.243Z" hostname="runnervm5g69j" time="0.017">
   <properties/>
-  <testcase name="ripiegaSuHttp[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.011"/>
+  <testcase name="ripiegaSuHttp[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.017"/>
   <testcase name="codificaComePython[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
