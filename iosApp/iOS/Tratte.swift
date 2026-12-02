@@ -87,3 +87,51 @@ private struct RigaProssimo: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Funzione «Cambio orario»: come cambiano i treni di punta della tratta con l'orario nuovo.
+struct SchedaCambio: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let tratta: Tratta
+    let cambioMs: Int64
+    @State private var confronto: Confronto?
+    @State private var errore = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(tratta.nome).font(.headline)
+            if let c = confronto {
+                if c.uguale {
+                    Text(t(.cambioUguale, tratta.nome)).foregroundStyle(Binario.ok)
+                } else {
+                    ForEach(c.righe, id: \.self) { riga in
+                        Text(riga).foregroundStyle(Binario.avviso)
+                    }
+                }
+            } else if errore {
+                Text(t(.erroreRete)).foregroundStyle(.secondary)
+            } else {
+                Text(t(.cambioInCorso)).foregroundStyle(.secondary)
+            }
+        }
+        .task(id: chiave) { await carica() }
+    }
+
+    private var chiave: String { "\(tratta.id)-\(cambioMs)" }
+
+    private func carica() async {
+        if let pronto = ambiente.confrontiCambio[chiave] {
+            confronto = pronto
+            return
+        }
+        do {
+            if let c = try await CambioOrario.shared.confronta(leFrecce: ambiente.leFrecce, tratta: tratta, cambioMs: cambioMs) {
+                ambiente.confrontiCambio[chiave] = c
+                confronto = c
+            } else {
+                errore = true
+            }
+        } catch {
+            if !Task.isCancelled { errore = true }
+        }
+    }
+}

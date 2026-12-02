@@ -28,6 +28,17 @@ struct VistaPerTe: View {
                         for i in posizioni { ambiente.dati.togliTratta(id: tratte[i].id) }
                     }
                 }
+                if let cambio = cambioInEvidenza, !tratte.isEmpty {
+                    Section {
+                        ForEach(tratte, id: \.id) { tratta in
+                            SchedaCambio(tratta: tratta, cambioMs: cambio)
+                        }
+                    } header: {
+                        Text(t(.cambioTitolo, CambioOrario.shared.dataScritta(cambioMs: cambio)))
+                    } footer: {
+                        Text(t(.cambioNota))
+                    }
+                }
                 Section(t(.stazioniPreferite)) {
                     if preferite.isEmpty {
                         Text(t(.nessunaPreferita)).foregroundStyle(.secondary)
@@ -85,6 +96,12 @@ struct VistaPerTe: View {
                 }
             }
         }
+    }
+
+    /// Funzione «Cambio orario»: la data del cambio, dal mese prima a una settimana dopo.
+    private var cambioInEvidenza: Int64? {
+        guard ambiente.dati.attiva(funzione: .cambioOrario) else { return nil }
+        return CambioOrario.shared.inEvidenza(adessoMs: adesso())?.int64Value
     }
 
     /// "Roma Ostiense ↔ Roma Tiburtina · Scade tra 6 giorni", o "Nessun abbonamento salvato."

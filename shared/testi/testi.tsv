@@ -214,6 +214,13 @@ salvatoIl	Salvato il {0} alle {1}	Saved on {0} at {1}	Enregistré le {0} à {1}	
 rinomina	Rinomina	Rename	Renommer	Cambiar nombre	Umbenennen	Mudar o nome
 nome	Nome	Name	Nom	Nombre	Name	Nome
 elimina	Elimina	Delete	Supprimer	Eliminar	Löschen	Eliminar
+cambioTitolo	Cambio orario del {0}	Timetable change on {0}	Changement d'horaire du {0}	Cambio de horario del {0}	Fahrplanwechsel am {0}	Mudança de horário de {0}
+cambioUguale	I treni di punta di {0} restano uguali.	Peak trains on {0} stay the same.	Les trains aux heures de pointe de {0} restent identiques.	Los trenes en hora punta de {0} siguen igual.	Die Züge zur Hauptverkehrszeit auf {0} bleiben gleich.	Os comboios de ponta de {0} mantêm-se iguais.
+cambioSpostato	{0} → {1} ({2})	{0} → {1} ({2})	{0} → {1} ({2})	{0} → {1} ({2})	{0} → {1} ({2})	{0} → {1} ({2})
+cambioSparito	Non c'è più: {0}	No longer runs: {0}	Supprimé : {0}	Ya no circula: {0}	Entfällt: {0}	Deixa de circular: {0}
+cambioNuovo	Nuovo: {0}	New: {0}	Nouveau : {0}	Nuevo: {0}	Neu: {0}	Novo: {0}
+cambioNota	Confronto tra due martedì, prima e dopo il cambio: andata 6–10, ritorno 16–20. Orari da lefrecce.it.	Comparing two Tuesdays, before and after the change: outbound 6–10 am, return 4–8 pm. Times from lefrecce.it.	Comparaison de deux mardis, avant et après le changement : aller 6 h–10 h, retour 16 h–20 h. Horaires de lefrecce.it.	Comparación de dos martes, antes y después del cambio: ida 6–10, vuelta 16–20. Horarios de lefrecce.it.	Vergleich zweier Dienstage vor und nach dem Wechsel: Hinfahrt 6–10 Uhr, Rückfahrt 16–20 Uhr. Zeiten von lefrecce.it.	Comparação entre duas terças-feiras, antes e depois da mudança: ida 6–10h, regresso 16–20h. Horários de lefrecce.it.
+cambioInCorso	Controllo dei nuovi orari…	Checking the new timetable…	Vérification des nouveaux horaires…	Comprobando los nuevos horarios…	Neuer Fahrplan wird geprüft …	A verificar os novos horários…
 inArrivo	In arrivo	Coming soon	Bientôt disponible	Próximamente	Demnächst	Em breve
 widgetTitolo	Prossime partenze	Next departures	Prochains départs	Próximas salidas	Nächste Abfahrten	Próximas partidas
 widgetDescrizione	I treni in partenza dalla stazione aperta per ultima, con ritardo e binario.	Trains leaving the station you opened last, with delay and platform.	Les trains au départ de la dernière gare ouverte, avec retard et voie.	Los trenes que salen de la última estación abierta, con retraso y vía.	Züge ab dem zuletzt geöffneten Bahnhof, mit Verspätung und Gleis.	Os comboios que partem da última estação aberta, com atraso e linha.

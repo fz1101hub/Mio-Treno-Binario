@@ -55,6 +55,7 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.core.cambio.CambioOrario
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -79,6 +80,9 @@ fun SchermataPerTe(
         (tutti.firstOrNull { it.valido(adesso) } ?: tutti.firstOrNull())?.let { "${it.nome} · ${it.stato(adesso)}" }
     }
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
+    val cambio = remember(stato) {
+        if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
+    }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(Testi.t(Chiave.SCHEDA_PER_TE)) },
@@ -101,6 +105,19 @@ fun SchermataPerTe(
                 }
             }
             items(tratte, key = { "tratta-" + it.id }) { t -> SchedaTratta(app, t, onApriTratta) }
+            // Funzione «Cambio orario»: dal mese prima a una settimana dopo il cambio.
+            if (cambio != null && tratte.isNotEmpty()) {
+                item { TitoloSezione(Testi.t(Chiave.CAMBIO_TITOLO, CambioOrario.dataScritta(cambio))) }
+                items(tratte, key = { "cambio-" + it.id }) { t -> SchedaCambio(app, t, cambio) }
+                item {
+                    Text(
+                        Testi.t(Chiave.CAMBIO_NOTA),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
             item { TitoloSezione(Testi.t(Chiave.STAZIONI_PREFERITE)) }
             if (preferite.isEmpty()) {
                 item {
@@ -373,4 +390,4 @@ fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
 const val INDIRIZZO_CODICE = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
 /** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
-private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.LAVORI, Funzione.CAMBIO_ORARIO, Funzione.SVEGLIA)
+private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.LAVORI, Funzione.SVEGLIA)

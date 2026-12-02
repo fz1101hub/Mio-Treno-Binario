@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
+import it.miotreno.core.cambio.Confronto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
@@ -37,6 +38,9 @@ class MioTrenoApp : Application() {
         private set
     private val _orariSalvati = MutableStateFlow<List<OrarioSalvato>>(emptyList())
     val orariSalvati: StateFlow<List<OrarioSalvato>> get() = _orariSalvati
+
+    /** Confronti del cambio orario già scaricati in questa esecuzione, per tratta. */
+    val confrontiCambio = mutableMapOf<String, Confronto>()
 
     private val _stato = MutableStateFlow(StatoSincronizzato())
 

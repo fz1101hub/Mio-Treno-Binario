@@ -12,6 +12,8 @@ final class Ambiente: ObservableObject {
     /// Orari salvati: fotografie che restano solo su questo dispositivo.
     let orari: OrariSalvati
     @Published private(set) var orariSalvati: [OrarioSalvato]
+    /// Confronti del cambio orario già scaricati in questa esecuzione, per tratta.
+    var confrontiCambio: [String: Confronto] = [:]
 
     /// L'unica istanza dell'app, usata anche dagli aggiornamenti in background.
     static let condiviso = Ambiente()
