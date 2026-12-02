@@ -38,7 +38,7 @@ w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleSharedDebugXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796223076135.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796223931358.json
 
-BUILD SUCCESSFUL in 6m 4s
+BUILD SUCCESSFUL in 3m 41s
 18 actionable tasks: 16 executed, 2 from cache
