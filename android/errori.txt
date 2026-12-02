@@ -1,1 +1,6 @@
-154:BUILD SUCCESSFUL in 1m 12s
+132:> Task :androidApp:compileDebugKotlin FAILED
+133:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Treno.kt:138:25 Unresolved reference 'stimaAttiva'.
+150:* What went wrong:
+194:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+324:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+357:BUILD FAILED in 1m 3s
