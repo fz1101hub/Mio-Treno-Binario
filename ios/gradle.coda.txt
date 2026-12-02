@@ -12,17 +12,23 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :shared:downloadKotlinNativeDistribution FROM-CACHE
+
+> Task :shared:downloadKotlinNativeDistribution
+Kotlin/Native bundle directory /Users/runner/.konan/kotlin-native-prebuilt-macos-aarch64-2.2.21 is not empty. Native bundle files will be overwritten.
+Downloading native dependencies (LLVM, sysroot etc). This is a one-time action performed only on the first run of the compiler.
+Downloading dependency https://download.jetbrains.com/kotlin/native/resources/llvm/19-aarch64-macos/llvm-19-aarch64-macos-essentials-79.tar.gz to /Users/runner/.konan/dependencies/cache/llvm-19-aarch64-macos-essentials-79.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/llvm-19-aarch64-macos-essentials-79.tar.gz into /Users/runner/.konan/dependencies
+Downloading dependency https://download.jetbrains.com/kotlin/native/libffi-3.3-1-macos-arm64.tar.gz to /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz into /Users/runner/.konan/dependencies
+
 > Task :shared:generaTesti
 > Task :shared:compileKotlinIosArm64
 > Task :shared:linkDebugFrameworkIosArm64
-w: The number of threads 4 is more than the number of processors 3
-
 > Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
 > Task :shared:compileKotlinIosSimulatorArm64
 > Task :shared:linkDebugFrameworkIosSimulatorArm64
-w: The number of threads 4 is more than the number of processors 3
-
 > Task :shared:assembleDebugIosSimulatorFatFrameworkForSharedXCFramework SKIPPED
 > Task :shared:assembleDebugMacosFatFrameworkForSharedXCFramework SKIPPED
 > Task :shared:assembleDebugTvosFatFrameworkForSharedXCFramework SKIPPED
@@ -38,7 +44,7 @@ w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleSharedDebugXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796192822654.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796193392622.json
 
-BUILD SUCCESSFUL in 4m 54s
-18 actionable tasks: 16 executed, 2 from cache
+BUILD SUCCESSFUL in 2m 2s
+18 actionable tasks: 17 executed, 1 from cache
