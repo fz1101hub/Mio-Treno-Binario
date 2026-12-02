@@ -1,0 +1,76 @@
+package it.miotreno.app
+
+import android.app.Application
+import android.content.Context
+import com.google.android.gms.wearable.PutDataMapRequest
+import com.google.android.gms.wearable.Wearable
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.sincro.Archivio
+import it.miotreno.core.sincro.Registro
+import it.miotreno.core.sincro.StatoSincronizzato
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import java.io.File
+import java.util.UUID
+
+/** Gli oggetti condivisi da tutta l'app: dati dell'utente e accesso alle fonti. */
+class MioTrenoApp : Application() {
+    lateinit var dati: DatiUtente
+        private set
+    val viaggiaTreno: ViaggiaTreno by lazy { ViaggiaTreno() }
+
+    private val _stato = MutableStateFlow(StatoSincronizzato())
+
+    /** Cambia a ogni modifica dei dati: le schermate lo osservano per aggiornarsi. */
+    val stato: StateFlow<StatoSincronizzato> get() = _stato
+
+    override fun onCreate() {
+        super.onCreate()
+        val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
+        dati = DatiUtente(registro)
+        registro.osserva {
+            _stato.value = it
+            inviaAllOrologio(registro.esporta())
+        }
+    }
+
+    /** Manda i dati all'orologio Wear OS, se c'è. Senza Google Play Services non fa niente. */
+    private fun inviaAllOrologio(json: String) {
+        runCatching {
+            val richiesta = PutDataMapRequest.create(PERCORSO_REGISTRO).apply {
+                dataMap.putString("json", json)
+            }.asPutDataRequest().setUrgent()
+            Wearable.getDataClient(this).putDataItem(richiesta).addOnFailureListener { }
+        }
+    }
+
+    companion object {
+        const val PERCORSO_REGISTRO = "/registro"
+
+        /** Un identificativo casuale di questo dispositivo, solo per la sincronizzazione. Non lascia il telefono se non nei dati sincronizzati. */
+        fun idDispositivo(context: Context): String {
+            val preferenze = context.getSharedPreferences("dispositivo", Context.MODE_PRIVATE)
+            preferenze.getString("id", null)?.let { return it }
+            val nuovo = "android-" + UUID.randomUUID().toString().take(8)
+            preferenze.edit().putString("id", nuovo).apply()
+            return nuovo
+        }
+    }
+}
+
+/** Salva i dati in un file, scrivendo prima una copia temporanea per non perderli a metà. */
+class ArchivioFile(private val file: File) : Archivio {
+    override fun leggi(): String? = if (file.exists()) runCatching { file.readText() }.getOrNull() else null
+
+    override fun scrivi(testo: String) {
+        val temporaneo = File(file.parentFile, file.name + ".tmp")
+        temporaneo.writeText(testo)
+        if (!temporaneo.renameTo(file)) {
+            file.writeText(testo)
+            temporaneo.delete()
+        }
+    }
+}
+
+val Context.app: MioTrenoApp get() = applicationContext as MioTrenoApp

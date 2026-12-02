@@ -118,8 +118,11 @@ class ArchivioInMemoria(private var contenuto: String? = null) : Archivio {
 class Registro(
     private val archivio: Archivio,
     dispositivo: String,
-    muro: () -> Long = { adessoMs() },
+    muro: () -> Long,
 ) {
+    /** Con l'orologio del dispositivo (e per Swift, che non vede i valori predefiniti). */
+    constructor(archivio: Archivio, dispositivo: String) : this(archivio, dispositivo, { adessoMs() })
+
     private val orologio = OrologioIbrido(dispositivo, muro)
     private val ascoltatori = mutableListOf<(StatoSincronizzato) -> Unit>()
 

@@ -33,8 +33,11 @@ fun creaClientHttp(): HttpClient = HttpClient {
  * Prova in HTTPS e, se non va, in HTTP (alcuni percorsi storici rispondono solo così).
  */
 class ViaggiaTreno(
-    private val client: HttpClient = creaClientHttp(),
+    private val client: HttpClient,
 ) {
+    /** Per Swift, che non vede i valori predefiniti dei parametri. */
+    constructor() : this(creaClientHttp())
+
     private val basi = listOf(
         "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
         "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",

@@ -8,6 +8,12 @@ enum class GruppoFunzioni(val titolo: Chiave) {
     SOLDI(Chiave.gruppoSoldi),
     DATI(Chiave.gruppoDati),
     ALTRO(Chiave.gruppoAltro),
+    ;
+
+    companion object {
+        /** Tutti i gruppi, in ordine (comodo da Swift). */
+        val tutti: List<GruppoFunzioni> get() = entries.toList()
+    }
 }
 
 /**
@@ -45,5 +51,8 @@ enum class Funzione(
 
     companion object {
         fun perGruppo(gruppo: GruppoFunzioni): List<Funzione> = entries.filter { it.gruppo == gruppo }
+
+        /** Quante sono in tutto (comodo da Swift). */
+        val quante: Int get() = entries.size
     }
 }

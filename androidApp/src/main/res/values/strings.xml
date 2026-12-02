@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gli altri testi stanno in shared/testi/testi.tsv, comuni a tutte le piattaforme. -->
+    <string name="app_name" translatable="false">Mio Treno</string>
+</resources>
