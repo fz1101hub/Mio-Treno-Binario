@@ -1,6 +1,8 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
@@ -84,7 +88,22 @@ fun SchedaTratta(app: MioTrenoApp, tratta: Tratta, onApri: (Tratta) -> Unit) {
                 elenco == null && errore -> Text(Testi.t(Chiave.ERRORE_RETE), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 elenco == null -> CircularProgressIndicator(Modifier.padding(4.dp))
                 elenco.isEmpty() -> Text(Testi.t(Chiave.NESSUN_TRENO), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> elenco.forEach { RigaProssimo(it) }
+                else -> {
+                    elenco.forEach { RigaProssimo(it) }
+                    // Funzione «Piano B»: se il primo treno salta o ha molto ritardo, quale prendere.
+                    val piano = if (app.dati.attiva(Funzione.PIANO_B)) PianoB.cerca(elenco) else null
+                    if (piano != null) {
+                        Text(
+                            piano.messaggio,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LocalColoriStato.current.avviso,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(LocalColoriStato.current.avvisoSfondo, RoundedCornerShape(12.dp))
+                                .padding(10.dp),
+                        )
+                    }
+                }
             }
         }
     }

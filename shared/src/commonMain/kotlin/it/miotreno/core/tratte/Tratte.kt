@@ -6,6 +6,8 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -72,5 +74,50 @@ object ProssimiTreni {
                 )
             }
         }.awaitAll()
+    }
+}
+
+/** Funzione «Piano B»: se il primo treno salta o ha molto ritardo, quale prendere invece. */
+data class PianoB(
+    /** Il treno che ha il problema. */
+    val problema: ProssimoTreno,
+    /** Il treno da prendere al suo posto. */
+    val alternativa: ProssimoTreno,
+) {
+    /** Il consiglio in una frase, nella lingua dell'app. */
+    val messaggio: String
+        get() {
+            val treno = alternativa.soluzione.tratte.firstOrNull()?.nomeTreno ?: ""
+            return if (problema.soppresso) {
+                Testi.t(Chiave.PIANO_B_SOPPRESSO, problema.soluzione.partenza, alternativa.soluzione.partenza, treno)
+            } else {
+                Testi.t(
+                    Chiave.PIANO_B_RITARDO,
+                    problema.soluzione.partenza,
+                    (problema.ritardo ?: 0).toString(),
+                    alternativa.soluzione.partenza,
+                    treno,
+                )
+            }
+        }
+
+    companion object {
+        /** Da quanti minuti di ritardo si propone un'alternativa. */
+        const val SOGLIA_MINUTI = 30
+
+        /**
+         * Guarda il primo treno della lista: se è soppresso, propone il primo successivo regolare; se ha
+         * almeno [SOGLIA_MINUTI] di ritardo, propone un successivo solo se arriva davvero prima.
+         */
+        fun cerca(treni: List<ProssimoTreno>): PianoB? {
+            val primo = treni.firstOrNull() ?: return null
+            val ritardoPrimo = primo.ritardo ?: 0
+            if (!primo.soppresso && ritardoPrimo < SOGLIA_MINUTI) return null
+            val arrivoPrimo = if (primo.soppresso) Long.MAX_VALUE else primo.soluzione.arrivoMs + ritardoPrimo * 60_000L
+            val alternativa = treni.drop(1).firstOrNull { t ->
+                !t.soppresso && t.soluzione.arrivoMs + (t.ritardo ?: 0) * 60_000L < arrivoPrimo
+            } ?: return null
+            return PianoB(primo, alternativa)
+        }
     }
 }

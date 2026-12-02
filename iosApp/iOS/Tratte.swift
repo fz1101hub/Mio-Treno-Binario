@@ -31,6 +31,15 @@ struct SchedaTratta: View {
                 ForEach(Array(treni.enumerated()), id: \.offset) { _, p in
                     RigaProssimo(prossimo: p)
                 }
+                // Funzione «Piano B»: se il primo treno salta o ha molto ritardo, quale prendere.
+                if ambiente.dati.attiva(funzione: .pianoB), let piano = PianoB.companion.cerca(treni: treni) {
+                    Text(piano.messaggio)
+                        .font(.subheadline)
+                        .foregroundStyle(Binario.avviso)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 12))
+                }
             } else if errore {
                 Text(t(.erroreRete)).font(.subheadline).foregroundStyle(.secondary)
             } else {

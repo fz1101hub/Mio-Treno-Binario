@@ -130,3 +130,31 @@ class ViaggiaTrenoTest {
         assertTrue(chiamate[0].endsWith("/autocompletaStazione/roma%20t"), chiamate[0])
     }
 }
+
+class PianoBTest {
+    private fun treno(partenza: Long, arrivo: Long, ritardo: Int?, soppresso: Boolean = false) =
+        it.miotreno.core.tratte.ProssimoTreno(
+            soluzione = it.miotreno.core.fonti.Soluzione(
+                origine = "A", destinazione = "B", partenzaMs = partenza, arrivoMs = arrivo,
+                partenza = "", arrivo = "", durata = "", tratte = emptyList(), prezzoCentesimi = null, stato = "",
+            ),
+            ritardo = ritardo,
+            soppresso = soppresso,
+            binario = null,
+        )
+
+    @Test
+    fun soloSeServe() {
+        val m = 60_000L
+        val regolari = listOf(treno(0, 30 * m, 2), treno(15 * m, 45 * m, 0))
+        assertEquals(null, it.miotreno.core.tratte.PianoB.cerca(regolari))
+        val soppresso = listOf(treno(0, 30 * m, null, soppresso = true), treno(15 * m, 45 * m, null, soppresso = true), treno(30 * m, 60 * m, 0))
+        assertEquals(30 * m, it.miotreno.core.tratte.PianoB.cerca(soppresso)?.alternativa?.soluzione?.partenzaMs)
+        // 40 minuti di ritardo: il successivo arriva alle 45 contro le 70 → conviene
+        val ritardo = listOf(treno(0, 30 * m, 40), treno(15 * m, 45 * m, 0))
+        assertEquals(15 * m, it.miotreno.core.tratte.PianoB.cerca(ritardo)?.alternativa?.soluzione?.partenzaMs)
+        // il successivo arriverebbe dopo: niente piano B
+        val inutile = listOf(treno(0, 30 * m, 31), treno(50 * m, 90 * m, 0))
+        assertEquals(null, it.miotreno.core.tratte.PianoB.cerca(inutile))
+    }
+}

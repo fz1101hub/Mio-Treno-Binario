@@ -16,6 +16,8 @@ object Testi {
 
     fun t(chiave: Chiave, a: String, b: String, c: String): String = riempi(t(chiave), listOf(a, b, c))
 
+    fun t(chiave: Chiave, a: String, b: String, c: String, d: String): String = riempi(t(chiave), listOf(a, b, c, d))
+
     fun inLingua(chiave: Chiave, lingua: Lingua): String = TABELLA_TESTI[chiave.ordinal][lingua.ordinal]
 
     /** Sostituisce {0}, {1}… con i valori dati. */
