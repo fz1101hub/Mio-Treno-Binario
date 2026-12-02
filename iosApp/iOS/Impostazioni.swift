@@ -109,14 +109,16 @@ struct VistaFunzioni: View {
                 Section(t(gruppo.titolo)) {
                     ForEach(Funzione.companion.perGruppo(gruppo: gruppo), id: \.chiave) { funzione in
                         Toggle(isOn: Binding(
-                            get: { ambiente.dati.attiva(funzione: funzione) },
+                            get: { funzione.disponibile && ambiente.dati.attiva(funzione: funzione) },
                             set: { ambiente.dati.impostaFunzione(funzione: funzione, accesa: $0) }
                         )) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t(funzione.nome))
-                                Text(t(funzione.nota)).font(.footnote).foregroundStyle(.secondary)
+                                Text(funzione.disponibile ? t(funzione.nota) : t(.inArrivo) + " · " + t(funzione.nota))
+                                    .font(.footnote).foregroundStyle(.secondary)
                             }
                         }
+                        .disabled(!funzione.disponibile)
                     }
                 }
             }

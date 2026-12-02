@@ -28,6 +28,12 @@ enum class Funzione(
     /** Usa la posizione o il calendario: l'app chiede il permesso solo quando la si accende. */
     val chiedePermessi: Boolean = false,
 ) {
+    /**
+     * La funzione è già sviluppata. Finché non lo è, in Impostazioni › Funzioni compare spenta con
+     * «In arrivo», così nessuno accende un interruttore che non fa niente.
+     */
+    val disponibile: Boolean get() = this in DISPONIBILI
+
     SVEGLIA("sveglia", GruppoFunzioni.AVVISI, Chiave.FUNZIONE_SVEGLIA, Chiave.FUNZIONE_SVEGLIA_NOTA),
     PIANO_B("pianoB", GruppoFunzioni.AVVISI, Chiave.FUNZIONE_ALTERNATIVE, Chiave.FUNZIONE_ALTERNATIVE_NOTA),
     LAVORI("lavori", GruppoFunzioni.AVVISI, Chiave.FUNZIONE_LAVORI, Chiave.FUNZIONE_LAVORI_NOTA),
@@ -54,5 +60,8 @@ enum class Funzione(
 
         /** Quante sono in tutto (comodo da Swift). */
         val quante: Int get() = entries.size
+
+        /** Le funzioni già sviluppate: si aggiungono qui man mano. */
+        private val DISPONIBILI: Set<Funzione> = emptySet()
     }
 }

@@ -48,7 +48,7 @@ class FunzioniTest {
         assertFalse(dati.primoAvvioFatto)
         dati.impostaFunzione(Funzione.SVEGLIA, true)
         assertTrue(dati.attiva(Funzione.SVEGLIA))
-        assertEquals(1, dati.numeroFunzioniAttive())
+        assertEquals(if (Funzione.SVEGLIA.disponibile) 1 else 0, dati.numeroFunzioniAttive())
         assertEquals(8, Funzione.perGruppo(GruppoFunzioni.AVVISI).size)
     }
 

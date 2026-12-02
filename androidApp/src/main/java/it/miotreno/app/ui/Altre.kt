@@ -252,13 +252,20 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: (
                 item(key = gruppo.name) { TitoloSezione(Testi.t(gruppo.titolo)) }
                 items(Funzione.perGruppo(gruppo), key = { it.chiave }) { funzione ->
                     // "stato" rende la riga ricalcolata a ogni modifica dei dati
-                    val accesa = remember(stato, funzione) { app.dati.attiva(funzione) }
+                    val disponibile = funzione.disponibile
+                    val accesa = remember(stato, funzione) { disponibile && app.dati.attiva(funzione) }
                     ListItem(
                         headlineContent = { Text(Testi.t(funzione.nome)) },
-                        supportingContent = { Text(Testi.t(funzione.nota)) },
-                        trailingContent = { Switch(checked = accesa, onCheckedChange = null) },
+                        supportingContent = {
+                            Text(
+                                if (disponibile) Testi.t(funzione.nota)
+                                else Testi.t(Chiave.IN_ARRIVO) + " · " + Testi.t(funzione.nota),
+                            )
+                        },
+                        trailingContent = { Switch(checked = accesa, onCheckedChange = null, enabled = disponibile) },
                         modifier = Modifier.toggleable(
                             value = accesa,
+                            enabled = disponibile,
                             role = Role.Switch,
                             onValueChange = { app.dati.impostaFunzione(funzione, it) },
                         ),

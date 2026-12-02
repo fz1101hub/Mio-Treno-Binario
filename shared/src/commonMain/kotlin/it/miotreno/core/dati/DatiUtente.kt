@@ -29,7 +29,8 @@ class DatiUtente(val registro: Registro) {
     fun impostaFunzione(funzione: Funzione, accesa: Boolean) =
         registro.imposta(FUNZIONE + funzione.chiave, if (accesa) "1" else "0")
 
-    fun numeroFunzioniAttive(): Int = Funzione.entries.count { attiva(it) }
+    /** Quante funzioni sono accese tra quelle già disponibili. */
+    fun numeroFunzioniAttive(): Int = Funzione.entries.count { it.disponibile && attiva(it) }
 
     // --- Stazioni preferite -----------------------------------------------------------------
 
