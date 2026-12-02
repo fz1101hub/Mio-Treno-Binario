@@ -28,12 +28,6 @@ enum class Funzione(
     /** Usa la posizione o il calendario: l'app chiede il permesso solo quando la si accende. */
     val chiedePermessi: Boolean = false,
 ) {
-    /**
-     * La funzione è già sviluppata. Finché non lo è, in Impostazioni › Funzioni compare spenta con
-     * «In arrivo», così nessuno accende un interruttore che non fa niente.
-     */
-    val disponibile: Boolean get() = this in DISPONIBILI
-
     SVEGLIA("sveglia", GruppoFunzioni.AVVISI, Chiave.FUNZIONE_SVEGLIA, Chiave.FUNZIONE_SVEGLIA_NOTA),
     PIANO_B("pianoB", GruppoFunzioni.AVVISI, Chiave.FUNZIONE_ALTERNATIVE, Chiave.FUNZIONE_ALTERNATIVE_NOTA),
     LAVORI("lavori", GruppoFunzioni.AVVISI, Chiave.FUNZIONE_LAVORI, Chiave.FUNZIONE_LAVORI_NOTA),
@@ -54,6 +48,12 @@ enum class Funzione(
     ANNO("anno", GruppoFunzioni.ALTRO, Chiave.FUNZIONE_ANNO, Chiave.FUNZIONE_ANNO_NOTA),
     VISTA_SEMPLICE("vistaSemplice", GruppoFunzioni.ALTRO, Chiave.FUNZIONE_VISTA_SEMPLICE, Chiave.FUNZIONE_VISTA_SEMPLICE_NOTA),
     ;
+
+    /**
+     * La funzione è già sviluppata. Finché non lo è, in Impostazioni › Funzioni compare spenta con
+     * «In arrivo», così nessuno accende un interruttore che non fa niente.
+     */
+    val disponibile: Boolean get() = this in DISPONIBILI
 
     companion object {
         fun perGruppo(gruppo: GruppoFunzioni): List<Funzione> = entries.filter { it.gruppo == gruppo }

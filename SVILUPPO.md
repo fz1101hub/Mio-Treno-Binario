@@ -59,15 +59,18 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Sincronizzazione: iCloud chiave-valore su iPhone (spenta di default), file «Allinea» su entrambe
 - [x] Segui un treno: Android con notifica fissa (servizio in primo piano «specialUse», aggiornata ogni minuto);
       iPhone con Live Activity (blocco e Dynamic Island) aggiornata dall'app e al ritorno in primo piano
+- [x] Tratte salvate (stella nei risultati), in Per te con i prossimi tre treni e il Ritorno
+- [x] Funzioni non ancora sviluppate mostrate spente con «In arrivo» (`Funzione.DISPONIBILI` nel core)
 
 ## Prossimi passi (in ordine)
 
 1. Segui, da migliorare: Live Update di Android 16 (notifica promossa), aggiornamenti in background su iPhone
    (BGAppRefreshTask), avvisi di cambio binario e di ritardo con suono una sola volta.
 2. Italo (Italo in Viaggio) per partenze e treni.
-3. Funzioni facoltative, una alla volta, a partire da quelle accese nel canvas: riepilogo del mattino,
-   lavori, arrivo in stazione, indennizzo abbonamento, spese 730, cambio orario, mese, anno…
-4. Abbonamento, tratte (casa ↔ lavoro) e orari salvati come nel canvas.
+3. Funzioni facoltative, una alla volta (poi aggiungerle a `Funzione.DISPONIBILI`): vista semplice,
+   piano B, riepilogo del mattino, lavori, arrivo in stazione, indennizzo abbonamento, spese 730,
+   cambio orario, mese, anno…
+4. Abbonamento e orari salvati come nel canvas; widget della tratta (dopo le 13 mostra il ritorno).
 5. Android Auto (categoria POI).
 6. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
 7. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
