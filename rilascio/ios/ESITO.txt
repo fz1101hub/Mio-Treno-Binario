@@ -1,0 +1,6 @@
+kmp: success
+xcodegen: success
+archivio senza firma: success
+testflight: skipped
+versione: 0.1.1 (1)
+firmato: no (mancano i secret ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID)
