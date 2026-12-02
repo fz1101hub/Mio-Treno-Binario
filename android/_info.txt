@@ -1,4 +1,4 @@
-commit: a92c9cb3713c4eebccf3245294b30dfc3db5a93f
+commit: 63fe41b8c6e394b6131bfed6261db922bceed2dd
 workflow: Android e Wear OS / job: compila
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46822140469
-data: 2026-12-02 06:10:15 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46824190972
+data: 2026-12-02 06:24:08 UTC
