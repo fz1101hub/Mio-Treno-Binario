@@ -34,9 +34,13 @@ fun creaClientHttp(): HttpClient = HttpClient {
  */
 class ViaggiaTreno(
     private val client: HttpClient,
+    /** Se c'è, i tabelloni includono anche i treni Italo e le corse Italo si possono aprire. */
+    private val italo: Italo?,
 ) {
-    /** Per Swift, che non vede i valori predefiniti dei parametri. */
-    constructor() : this(creaClientHttp())
+    constructor(client: HttpClient) : this(client, null)
+
+    /** Con Italo; per Swift, che non vede i valori predefiniti dei parametri. */
+    constructor() : this(creaClientHttp(), Italo())
 
     private val basi = listOf(
         "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
@@ -67,12 +71,20 @@ class ViaggiaTreno(
         coroutineScope {
             val adesso = adessoMs()
             val prima = async { runCatching { tabellone(tipo, codiceStazione, adesso - 2 * 3_600_000L) }.getOrNull() }
+            val diItalo = async {
+                if (italo == null) emptyList() else runCatching { italo.tabellone(tipo, codiceStazione) }.getOrDefault(emptyList())
+            }
             val ora = tabellone(tipo, codiceStazione, adesso)
             val viste = ora.map { chiave(it) }.toMutableSet()
             val ritardatari = prima.await().orEmpty().filter { riga ->
                 riga.previstoMs >= adesso - 60_000L && !riga.soppresso && viste.add(chiave(riga))
             }
-            (ritardatari + ora).sortedBy { it.orarioMs }
+            val numeri = (ora + ritardatari).map { it.numero }.toSet()
+            val italoUtili = diItalo.await().filter { riga ->
+                riga.numero !in numeri && (riga.previstoMs >= adesso - 60_000L || riga.soppresso) &&
+                    riga.orarioMs <= adesso + 4 * 3_600_000L
+            }
+            (ritardatari + ora + italoUtili).sortedBy { it.orarioMs }
         }
 
     @Throws(ErroreFonte::class, CancellationException::class)
@@ -81,6 +93,9 @@ class ViaggiaTreno(
 
     @Throws(ErroreFonte::class, CancellationException::class)
     suspend fun andamento(codiceOrigine: String, numero: Int, dataPartenzaMs: Long): Andamento {
+        if (codiceOrigine == Italo.ORIGINE) {
+            return italo?.andamento(numero) ?: throw ErroreFonte("Italo non conosce il treno $numero")
+        }
         val testo = scarica("andamentoTreno/$codiceOrigine/$numero/$dataPartenzaMs")
         val a = InterpreteViaggiaTreno.andamento(testo) ?: throw ErroreFonte("andamento vuoto per $numero")
         return if (a.codiceOrigine.isEmpty() || a.dataPartenzaMs == 0L) {
@@ -94,7 +109,7 @@ class ViaggiaTreno(
     @Throws(ErroreFonte::class, CancellationException::class)
     suspend fun andamentoDiOggi(numero: Int): Andamento? {
         val corse = cercaTreno(numero)
-        if (corse.isEmpty()) return null
+        if (corse.isEmpty()) return italo?.let { runCatching { it.andamento(numero) }.getOrNull() }
         val adesso = adessoMs()
         val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()
         return andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
