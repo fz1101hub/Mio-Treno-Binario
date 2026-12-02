@@ -83,6 +83,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       (almeno 5 viaggi; spetta se ≥ 10% oltre 15 minuti o soppressi), importo 10% (annuale: 1/12 del 10%)
 - [x] Funzione Viaggi di lavoro: i viaggi del diario si segnano come lavoro con il prezzo; esportazione CSV
       (separatore «;», totale in fondo) con «Salva file» su Android e condivisione su iPhone
+- [x] Icona dell'app su iPhone e Apple Watch (asset catalog, 1024 px, stesso treno bianco su verde dell'icona Android)
 
 ## Prossimi passi (in ordine)
 
@@ -90,7 +91,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
    arrivo in stazione,
    ultimo treno, sveglia, accessibilità e Sala Blu, calendario, biglietto, convalida, stima, porta.
    Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
-2. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
+2. Schermate per gli store (si possono fare in CI con i simulatori); icona in formato Icon Composer per Liquid Glass.
 3. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
 4. Aggiornamento a Kotlin 2.4 / AGP 9.
 
