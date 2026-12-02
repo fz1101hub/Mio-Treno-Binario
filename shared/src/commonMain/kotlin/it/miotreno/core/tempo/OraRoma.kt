@@ -78,6 +78,12 @@ object OraRoma {
             "${due(d.ora)}:${due(d.minuto)}:${due(d.secondo)} GMT+0${d.scartoOre}00"
     }
 
+    /** "31/12/2026" */
+    fun data(epochMs: Long): String {
+        val d = daEpoch(epochMs)
+        return "${due(d.giorno)}/${due(d.mese)}/${d.anno}"
+    }
+
     fun stessoGiorno(a: Long, b: Long): Boolean {
         val x = daEpoch(a)
         val y = daEpoch(b)

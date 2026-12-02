@@ -33,6 +33,7 @@ final class Ambiente: ObservableObject {
             #if os(iOS)
             SincroICloud.shared.invia()
             GestoreRiepilogo.shared.aggiorna(ambiente: self)
+            GestoreRinnovo.shared.aggiorna(ambiente: self)
             #endif
             self.aggiornaWidget()
         }

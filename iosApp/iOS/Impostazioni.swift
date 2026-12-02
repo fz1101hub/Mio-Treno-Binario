@@ -3,7 +3,7 @@ import Shared
 
 /// Dove si può andare dalla scheda Per te.
 enum DestinazionePerTe: Hashable {
-    case impostazioni, funzioni, informazioni, treno
+    case impostazioni, funzioni, informazioni, treno, abbonamento
 }
 
 /// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
@@ -41,6 +41,13 @@ struct VistaPerTe: View {
                     }
                 }
                 Section {
+                    NavigationLink(value: DestinazionePerTe.abbonamento) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(t(.abbonamentoTitolo))
+                            Text(riassuntoAbbonamento)
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
                     NavigationLink(t(.cercaTrenoNumero), value: DestinazionePerTe.treno)
                 }
             }
@@ -59,9 +66,20 @@ struct VistaPerTe: View {
                 case .funzioni: VistaFunzioni()
                 case .informazioni: VistaInformazioni()
                 case .treno: VistaTreno()
+                case .abbonamento: VistaAbbonamento()
                 }
             }
         }
+    }
+
+    /// "Roma Ostiense ↔ Roma Tiburtina · Scade tra 6 giorni", o "Nessun abbonamento salvato."
+    private var riassuntoAbbonamento: String {
+        let tutti = ambiente.dati.abbonamentiDa(stato: ambiente.stato)
+        let ora = adesso()
+        guard let a = tutti.first(where: { $0.valido(adessoMs: ora) }) ?? tutti.first else {
+            return t(.abbonamentoNessuno)
+        }
+        return "\(a.nome) · \(a.stato(adessoMs: ora))"
     }
 }
 

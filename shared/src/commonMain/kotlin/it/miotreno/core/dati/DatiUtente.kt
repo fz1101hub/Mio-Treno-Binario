@@ -1,5 +1,6 @@
 package it.miotreno.core.dati
 
+import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.seguito.TrenoSeguito
@@ -74,6 +75,49 @@ class DatiUtente(val registro: Registro) {
 
     fun togliTratta(id: String) = registro.cancella(TRATTA + id)
 
+    // --- Abbonamenti -------------------------------------------------------------------------
+
+    /** Tutti gli abbonamenti salvati, dal più recente. */
+    fun abbonamenti(): List<Abbonamento> = abbonamentiDa(registro.stato)
+
+    fun abbonamentiDa(stato: StatoSincronizzato): List<Abbonamento> =
+        stato.chiavi(ABBONAMENTO).mapNotNull { chiave ->
+            stato.valore(chiave)?.let { runCatching { json.decodeFromString<Abbonamento>(it) }.getOrNull() }
+        }.sortedByDescending { it.inizioMs }
+
+    /** L'abbonamento valido adesso (il più recente), se c'è. */
+    fun abbonamentoAttuale(adessoMs: Long): Abbonamento? = abbonamenti().firstOrNull { it.valido(adessoMs) }
+
+    /** L'ultimo abbonamento salvato, anche se scaduto (per ricordare il rinnovo). */
+    fun ultimoAbbonamento(): Abbonamento? = abbonamenti().firstOrNull()
+
+    fun salvaAbbonamento(abbonamento: Abbonamento) =
+        registro.imposta(ABBONAMENTO + abbonamento.id, json.encodeToString(abbonamento))
+
+    fun togliAbbonamento(id: String) = registro.cancella(ABBONAMENTO + id)
+
+    /** Quanti giorni prima della scadenza ricordare il rinnovo (1, 3 o 7; 0 = nessun promemoria, all'inizio). */
+    var anticipoRinnovo: Int
+        get() = registro.valore(ANTICIPO_RINNOVO)?.toIntOrNull() ?: 0
+        set(valore) = registro.imposta(ANTICIPO_RINNOVO, valore.toString())
+
+    /** Quando arriva il promemoria per l'ultimo abbonamento; null se è spento o se il momento è passato. */
+    fun prossimoPromemoriaRinnovo(adessoMs: Long): Long? {
+        val anticipo = anticipoRinnovo
+        if (anticipo <= 0) return null
+        val ultimo = ultimoAbbonamento() ?: return null
+        return ultimo.istantePromemoria(anticipo).takeIf { it > adessoMs }
+    }
+
+    /** L'abbonamento da ricordare adesso (la sveglia è appena suonata), se non è stato già rinnovato. */
+    fun abbonamentoDaRinnovare(adessoMs: Long): Abbonamento? {
+        val anticipo = anticipoRinnovo
+        if (anticipo <= 0) return null
+        val ultimo = ultimoAbbonamento() ?: return null
+        val pronto = adessoMs >= ultimo.istantePromemoria(anticipo) - 3_600_000L && ultimo.giorniAllaScadenza(adessoMs) >= 0
+        return ultimo.takeIf { pronto }
+    }
+
     // --- Treno seguito -----------------------------------------------------------------------
 
     /** Il treno seguito, se c'è e non è scaduto. */
@@ -101,6 +145,8 @@ class DatiUtente(val registro: Registro) {
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"
         const val TRATTA = "tratte/"
+        const val ABBONAMENTO = "abbonamenti/"
+        const val ANTICIPO_RINNOVO = "abbonamento/anticipoRinnovo"
         const val TEMA_PREDEFINITO = "binario"
     }
 }

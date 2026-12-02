@@ -64,18 +64,21 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Segui: avvisi una volta sola (binario, ritardo +5′, soppressione), Live Update Android 16,
       aggiornamento in background su iPhone (BGAppRefreshTask)
 - [x] Italo in Viaggio: treni Italo nei tabelloni delle stazioni servite e corse Italo apribili
-- [x] Funzioni disponibili: Vista semplice, Piano B
+- [x] Funzioni disponibili: Vista semplice, Piano B, Riepilogo del mattino, Spese per il 730
+- [x] Riepilogo del mattino: Android con sveglia inesatta alle 7:30 (feriali); iPhone con notifiche
+      programmate e aggiornamento in background verso le 7:15
+- [x] Android Auto (categoria POI): stazioni preferite e prossime partenze con ritardo e binario
+- [x] Abbonamento (Per te › Abbonamento): tessera con scadenza, promemoria per il rinnovo (nessuno / 1 / 3 / 7
+      giorni prima, alle 9; spento all'inizio), storico sincronizzato e spese per il 730 (19% fino a 250 €)
 
 ## Prossimi passi (in ordine)
 
-1. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): riepilogo del mattino,
-   lavori e bus sostitutivi, arrivo in stazione, cambio orario, mese, anno, indennizzo abbonamento,
-   spese 730, accessibilità e Sala Blu…
-2. Abbonamento e orari salvati come nel canvas; widget della tratta (dopo le 13 mostra il ritorno).
-3. Android Auto (categoria POI).
-4. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
-5. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
-6. Aggiornamento a Kotlin 2.4 / AGP 9.
+1. Orari salvati come nel canvas; widget della tratta (dopo le 13 mostra il ritorno).
+2. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): lavori e bus sostitutivi,
+   arrivo in stazione, cambio orario, mese, anno, indennizzo abbonamento (bonus), accessibilità e Sala Blu…
+3. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
+4. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
+5. Aggiornamento a Kotlin 2.4 / AGP 9.
 
 ## Note tecniche
 

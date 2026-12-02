@@ -7,9 +7,11 @@ import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.app.abbonamento.PromemoriaRinnovo
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
 import it.miotreno.core.funzioni.Funzione
@@ -51,10 +53,17 @@ class MioTrenoApp : Application() {
                 riepilogoAcceso = riepilogo
                 if (riepilogo) RiepilogoMattino.programma(this) else RiepilogoMattino.cancella(this)
             }
+            // Promemoria per il rinnovo dell'abbonamento: si sposta quando cambia l'abbonamento o l'anticipo.
+            val rinnovo = dati.prossimoPromemoriaRinnovo(adessoMs())
+            if (rinnovo != promemoriaRinnovo) {
+                promemoriaRinnovo = rinnovo
+                PromemoriaRinnovo.aggiorna(this, rinnovo)
+            }
         }
     }
 
     private var riepilogoAcceso: Boolean? = null
+    private var promemoriaRinnovo: Long? = NON_ANCORA
 
     private val ambito = MainScope()
     private var ultimaPerWidget: String? = null
@@ -71,6 +80,9 @@ class MioTrenoApp : Application() {
 
     companion object {
         const val PERCORSO_REGISTRO = "/registro"
+
+        /** Segnaposto: il promemoria non è ancora stato programmato in questa esecuzione. */
+        private const val NON_ANCORA = -1L
 
         /** Un identificativo casuale di questo dispositivo, solo per la sincronizzazione. Non lascia il telefono se non nei dati sincronizzati. */
         fun idDispositivo(context: Context): String {

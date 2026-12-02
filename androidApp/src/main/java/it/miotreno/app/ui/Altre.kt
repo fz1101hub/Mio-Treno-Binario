@@ -53,6 +53,7 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -64,9 +65,15 @@ fun SchermataPerTe(
     onApri: (Stazione) -> Unit,
     onApriTratta: (Tratta) -> Unit,
     onCercaTreno: () -> Unit,
+    onAbbonamento: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
+    val abbonamento = remember(stato) {
+        val tutti = app.dati.abbonamentiDa(stato)
+        val adesso = adessoMs()
+        (tutti.firstOrNull { it.valido(adesso) } ?: tutti.firstOrNull())?.let { "${it.nome} · ${it.stato(adesso)}" }
+    }
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -110,6 +117,15 @@ fun SchermataPerTe(
                         }
                     },
                     modifier = Modifier.clickable { onApri(s) },
+                )
+                HorizontalDivider()
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text(Testi.t(Chiave.ABBONAMENTO_TITOLO)) },
+                    supportingContent = { Text(abbonamento ?: Testi.t(Chiave.ABBONAMENTO_NESSUNO)) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                    modifier = Modifier.clickable(onClick = onAbbonamento),
                 )
                 HorizontalDivider()
             }

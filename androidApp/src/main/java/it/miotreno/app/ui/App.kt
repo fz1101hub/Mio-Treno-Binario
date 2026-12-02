@@ -151,8 +151,12 @@ fun AppMioTreno(app: MioTrenoApp) {
                         nav.navigate("risultati")
                     },
                     onCercaTreno = { nav.navigate("treno") },
+                    onAbbonamento = { nav.navigate("abbonamento") },
                     onImpostazioni = { nav.navigate("impostazioni") },
                 )
+            }
+            composable("abbonamento") {
+                SchermataAbbonamento(app = app, stato = stato, onIndietro = { nav.popBackStack() })
             }
             composable("treno") {
                 SchermataTreno(app, onIndietro = { nav.popBackStack() })
