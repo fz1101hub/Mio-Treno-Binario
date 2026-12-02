@@ -10,14 +10,14 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :buildSrc:jar
 :jar: No valid plugin descriptors were found in META-INF/gradle-plugins
 
-> Task :androidApp:preBuild UP-TO-DATE
 > Task :wearApp:preBuild UP-TO-DATE
+> Task :androidApp:preBuild UP-TO-DATE
 > Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:preDebugBuild UP-TO-DATE
-> Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :wearApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :androidApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :wearApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :wearApp:generateDebugResValues FROM-CACHE
 > Task :androidApp:generateDebugBuildConfig FROM-CACHE
 > Task :androidApp:generateDebugResValues FROM-CACHE
@@ -25,18 +25,18 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :androidApp:generateDebugResources FROM-CACHE
 > Task :wearApp:packageDebugResources FROM-CACHE
 > Task :androidApp:packageDebugResources FROM-CACHE
-> Task :androidApp:createDebugCompatibleScreenManifests
 > Task :wearApp:createDebugCompatibleScreenManifests
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :wearApp:extractDeepLinksDebug FROM-CACHE
 > Task :androidApp:extractDeepLinksDebug FROM-CACHE
 > Task :androidApp:javaPreCompileDebug FROM-CACHE
-> Task :wearApp:extractDeepLinksDebug FROM-CACHE
 > Task :wearApp:javaPreCompileDebug FROM-CACHE
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :wearApp:mergeDebugShaders
-> Task :androidApp:mergeDebugShaders
 > Task :wearApp:compileDebugShaders NO-SOURCE
 > Task :wearApp:generateDebugAssets UP-TO-DATE
+> Task :androidApp:mergeDebugShaders
 > Task :androidApp:compileDebugShaders NO-SOURCE
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :shared:generaTesti
@@ -61,24 +61,24 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :shared:processDebugManifest FROM-CACHE
 > Task :shared:compileDebugLibraryResources FROM-CACHE
 > Task :wearApp:mergeExtDexDebug FROM-CACHE
+> Task :androidApp:validateSigningDebug
 > Task :shared:parseDebugLocalResources FROM-CACHE
 > Task :shared:generateDebugRFile FROM-CACHE
-> Task :wearApp:checkDebugAarMetadata
-> Task :androidApp:validateSigningDebug
-> Task :wearApp:processDebugNavigationResources FROM-CACHE
 > Task :androidApp:checkDebugAarMetadata
-> Task :androidApp:processDebugNavigationResources FROM-CACHE
+> Task :wearApp:checkDebugAarMetadata
 > Task :shared:javaPreCompileDebug FROM-CACHE
-> Task :androidApp:compileDebugNavigationResources FROM-CACHE
 > Task :shared:mergeDebugShaders
 > Task :shared:compileDebugShaders NO-SOURCE
+> Task :androidApp:processDebugNavigationResources FROM-CACHE
 > Task :shared:debugAssetsCopyForAGP NO-SOURCE
 > Task :shared:generateDebugAssets UP-TO-DATE
+> Task :androidApp:compileDebugNavigationResources FROM-CACHE
 > Task :shared:mergeDebugAssets
-> Task :androidApp:mapDebugSourceSetPaths
 > Task :shared:mergeDebugJniLibFolders
 > Task :shared:mergeDebugNativeLibs NO-SOURCE
+> Task :androidApp:mapDebugSourceSetPaths
 > Task :shared:copyDebugJniLibsProjectOnly
+> Task :wearApp:processDebugNavigationResources FROM-CACHE
 > Task :wearApp:compileDebugNavigationResources FROM-CACHE
 > Task :wearApp:mapDebugSourceSetPaths
 > Task :androidApp:mergeDebugResources FROM-CACHE
@@ -95,8 +95,8 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :androidApp:processDebugResources FROM-CACHE
 > Task :androidApp:mergeDebugAssets
 > Task :wearApp:mergeDebugAssets
-> Task :androidApp:compressDebugAssets FROM-CACHE
 > Task :wearApp:compressDebugAssets FROM-CACHE
+> Task :androidApp:compressDebugAssets FROM-CACHE
 > Task :wearApp:mergeDebugNativeLibs
 
 > Task :wearApp:stripDebugDebugSymbols
@@ -113,29 +113,29 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
 > Task :androidApp:writeDebugSigningConfigVersions
-> Task :shared:compileDebugKotlinAndroid
-> Task :shared:compileDebugJavaWithJavac NO-SOURCE
 > Task :shared:compileKotlinJvm
-> Task :shared:processDebugJavaRes
 > Task :shared:compileJvmMainJava NO-SOURCE
 > Task :shared:jvmMainClasses
+> Task :shared:compileDebugKotlinAndroid
+> Task :shared:jvmJar
+> Task :shared:compileDebugJavaWithJavac NO-SOURCE
+> Task :shared:processDebugJavaRes
 > Task :shared:bundleLibRuntimeToJarDebug
 > Task :shared:bundleLibCompileToJarDebug
-> Task :shared:jvmJar
+> Task :shared:bundleLibRuntimeToDirDebug
 > Task :shared:compileTestKotlinJvm
 > Task :shared:compileJvmTestJava NO-SOURCE
 > Task :shared:jvmTestClasses
+> Task :shared:jvmTest
+> Task :androidApp:mergeLibDexDebug
+> Task :wearApp:mergeLibDexDebug
 > Task :wearApp:compileDebugKotlin
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
 > Task :wearApp:dexBuilderDebug FROM-CACHE
-> Task :wearApp:processDebugJavaRes
-> Task :shared:jvmTest
-> Task :shared:bundleLibRuntimeToDirDebug
-> Task :wearApp:mergeDebugJavaResource
 > Task :wearApp:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :wearApp:processDebugJavaRes
 > Task :wearApp:mergeProjectDexDebug FROM-CACHE
-> Task :androidApp:mergeLibDexDebug
-> Task :wearApp:mergeLibDexDebug
+> Task :wearApp:mergeDebugJavaResource
 > Task :wearApp:packageDebug
 > Task :wearApp:createDebugApkListingFileRedirect
 > Task :wearApp:assembleDebug
@@ -149,7 +149,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :androidApp:packageDebug
 > Task :androidApp:createDebugApkListingFileRedirect
 > Task :androidApp:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796221597415.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796222417972.json
 
-BUILD SUCCESSFUL in 1m 15s
+BUILD SUCCESSFUL in 55s
 105 actionable tasks: 57 executed, 48 from cache
