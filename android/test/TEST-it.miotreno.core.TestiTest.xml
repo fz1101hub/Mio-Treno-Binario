@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.TestiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T13:54:01.632Z" hostname="runnervm3lb7s" time="0.024">
+<testsuite name="it.miotreno.core.TestiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:03:37.981Z" hostname="runnervm3lb7s" time="0.035">
   <properties/>
-  <testcase name="ogniTestoInOgniLingua[jvm]" classname="it.miotreno.core.TestiTest" time="0.023"/>
-  <testcase name="segnaposto[jvm]" classname="it.miotreno.core.TestiTest" time="0.001"/>
+  <testcase name="ogniTestoInOgniLingua[jvm]" classname="it.miotreno.core.TestiTest" time="0.017"/>
+  <testcase name="segnaposto[jvm]" classname="it.miotreno.core.TestiTest" time="0.012"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

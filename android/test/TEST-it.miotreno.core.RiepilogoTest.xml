@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.RiepilogoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T13:54:01.097Z" hostname="runnervm3lb7s" time="0.011">
+<testsuite name="it.miotreno.core.RiepilogoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:03:37.512Z" hostname="runnervm3lb7s" time="0.024">
   <properties/>
-  <testcase name="prossimoGiornoFeriale[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.005"/>
-  <testcase name="testoConTreni[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.005"/>
+  <testcase name="prossimoGiornoFeriale[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.011"/>
+  <testcase name="testoConTreni[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.013"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
