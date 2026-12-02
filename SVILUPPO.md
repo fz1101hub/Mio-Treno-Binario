@@ -55,7 +55,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 
 ## Prossimi passi (in ordine)
 
-1. Far diventare verde la CI iOS al primo giro (controllare `ios/` su `ci-risultati`).
+1. ~~CI iOS verde~~ fatto: iPhone e Watch compilano, l'app Watch è incorporata in quella iPhone.
 2. Pianifica (soluzioni con cambio da lefrecce.it) e Italo (Italo in Viaggio).
 3. Widget (Glance su Android, WidgetKit su iOS), tile Wear OS, complicazioni Apple Watch, Live Activity / Live Update.
 4. Sincronizzazione tra telefoni: iCloud key-value / CloudKit su iOS, Google Drive (cartella app) su Android.

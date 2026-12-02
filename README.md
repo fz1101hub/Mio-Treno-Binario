@@ -20,6 +20,14 @@ Lingue: italiano, inglese, francese, spagnolo, tedesco, portoghese.
 - **Tutto spento al primo avvio.** Scegli tu le funzioni che ti servono.
 - **Fonti dichiarate.** Ogni dato dice da dove viene e quando è stato letto. Mio Treno non è un'app ufficiale di Trenitalia, RFI, Italo o Cotral.
 
+## Provare l'app
+
+- **Android e Wear OS**: apri l'ultimo run riuscito del workflow «Android e Wear OS» nella scheda Actions e scarica
+  l'artifact `mio-treno-apk-debug`. Contiene l'APK per il telefono e quello per l'orologio (versioni di prova, non firmate per il Play Store).
+- **iPhone e Apple Watch**: serve un Mac con Xcode 26. Dopo `./gradlew :shared:assembleSharedDebugXCFramework`
+  e `cd iosApp && xcodegen generate`, apri `MioTreno.xcodeproj`, scegli il tuo Apple ID in «Signing» e avvia sul telefono.
+  Per TestFlight serve l'account sviluppatore Apple.
+
 ## Compilare
 
 La compilazione gira su GitHub Actions (`.github/workflows/`).
