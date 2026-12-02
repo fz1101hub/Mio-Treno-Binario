@@ -11,12 +11,12 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 :jar: No valid plugin descriptors were found in META-INF/gradle-plugins
 
 > Task :androidApp:preBuild UP-TO-DATE
-> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :wearApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :androidApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :wearApp:generateDebugResValues FROM-CACHE
 > Task :androidApp:generateDebugBuildConfig FROM-CACHE
@@ -28,13 +28,13 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :androidApp:createDebugCompatibleScreenManifests
 > Task :wearApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug FROM-CACHE
-> Task :wearApp:extractDeepLinksDebug FROM-CACHE
 > Task :androidApp:javaPreCompileDebug FROM-CACHE
+> Task :wearApp:extractDeepLinksDebug FROM-CACHE
 > Task :wearApp:javaPreCompileDebug FROM-CACHE
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :androidApp:mergeDebugShaders
 > Task :wearApp:mergeDebugShaders
+> Task :androidApp:mergeDebugShaders
 > Task :wearApp:compileDebugShaders NO-SOURCE
 > Task :wearApp:generateDebugAssets UP-TO-DATE
 > Task :androidApp:compileDebugShaders NO-SOURCE
@@ -42,6 +42,7 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :shared:generaTesti
 > Task :wearApp:desugarDebugFileDependencies FROM-CACHE
 > Task :androidApp:desugarDebugFileDependencies FROM-CACHE
+> Task :wearApp:mergeDebugJniLibFolders
 > Task :androidApp:mergeDebugJniLibFolders
 > Task :wearApp:checkDebugDuplicateClasses
 > Task :androidApp:checkDebugDuplicateClasses
@@ -59,44 +60,43 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :shared:extractDeepLinksDebug FROM-CACHE
 > Task :shared:processDebugManifest FROM-CACHE
 > Task :shared:compileDebugLibraryResources FROM-CACHE
+> Task :wearApp:mergeExtDexDebug FROM-CACHE
 > Task :shared:parseDebugLocalResources FROM-CACHE
 > Task :shared:generateDebugRFile FROM-CACHE
-> Task :wearApp:mergeExtDexDebug FROM-CACHE
 > Task :wearApp:checkDebugAarMetadata
-> Task :wearApp:processDebugNavigationResources FROM-CACHE
-> Task :wearApp:compileDebugNavigationResources FROM-CACHE
-> Task :wearApp:mapDebugSourceSetPaths
 > Task :androidApp:validateSigningDebug
-> Task :wearApp:mergeDebugResources FROM-CACHE
+> Task :wearApp:processDebugNavigationResources FROM-CACHE
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:processDebugNavigationResources FROM-CACHE
 > Task :shared:javaPreCompileDebug FROM-CACHE
+> Task :androidApp:compileDebugNavigationResources FROM-CACHE
 > Task :shared:mergeDebugShaders
 > Task :shared:compileDebugShaders NO-SOURCE
 > Task :shared:debugAssetsCopyForAGP NO-SOURCE
 > Task :shared:generateDebugAssets UP-TO-DATE
 > Task :shared:mergeDebugAssets
-> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
 > Task :shared:mergeDebugJniLibFolders
 > Task :shared:mergeDebugNativeLibs NO-SOURCE
-> Task :androidApp:processDebugNavigationResources FROM-CACHE
 > Task :shared:copyDebugJniLibsProjectOnly
-> Task :androidApp:compileDebugNavigationResources FROM-CACHE
-> Task :wearApp:parseDebugLocalResources FROM-CACHE
-> Task :androidApp:mapDebugSourceSetPaths
-> Task :wearApp:processDebugMainManifest FROM-CACHE
-> Task :wearApp:processDebugManifest FROM-CACHE
-> Task :wearApp:processDebugManifestForPackage FROM-CACHE
+> Task :wearApp:compileDebugNavigationResources FROM-CACHE
+> Task :wearApp:mapDebugSourceSetPaths
 > Task :androidApp:mergeDebugResources FROM-CACHE
 > Task :androidApp:parseDebugLocalResources FROM-CACHE
+> Task :wearApp:mergeDebugResources FROM-CACHE
+> Task :wearApp:parseDebugLocalResources FROM-CACHE
 > Task :androidApp:processDebugMainManifest FROM-CACHE
 > Task :androidApp:processDebugManifest FROM-CACHE
 > Task :androidApp:processDebugManifestForPackage FROM-CACHE
+> Task :wearApp:processDebugMainManifest FROM-CACHE
+> Task :wearApp:processDebugManifest FROM-CACHE
+> Task :wearApp:processDebugManifestForPackage FROM-CACHE
 > Task :wearApp:processDebugResources FROM-CACHE
-> Task :wearApp:mergeDebugAssets
-> Task :wearApp:compressDebugAssets FROM-CACHE
-> Task :wearApp:mergeDebugJniLibFolders
 > Task :androidApp:processDebugResources FROM-CACHE
 > Task :androidApp:mergeDebugAssets
+> Task :wearApp:mergeDebugAssets
 > Task :androidApp:compressDebugAssets FROM-CACHE
+> Task :wearApp:compressDebugAssets FROM-CACHE
 > Task :wearApp:mergeDebugNativeLibs
 
 > Task :wearApp:stripDebugDebugSymbols
@@ -106,36 +106,36 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :wearApp:writeDebugAppMetadata
 > Task :wearApp:writeDebugSigningConfigVersions
 > Task :androidApp:mergeExtDexDebug FROM-CACHE
-> Task :androidApp:writeDebugAppMetadata
 > Task :androidApp:mergeDebugNativeLibs
-> Task :androidApp:writeDebugSigningConfigVersions
+> Task :androidApp:writeDebugAppMetadata
 
 > Task :androidApp:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
+> Task :androidApp:writeDebugSigningConfigVersions
 > Task :shared:compileDebugKotlinAndroid
-> Task :shared:compileKotlinJvm
 > Task :shared:compileDebugJavaWithJavac NO-SOURCE
+> Task :shared:compileKotlinJvm
+> Task :shared:processDebugJavaRes
 > Task :shared:compileJvmMainJava NO-SOURCE
 > Task :shared:jvmMainClasses
-> Task :shared:jvmJar
-> Task :shared:processDebugJavaRes
 > Task :shared:bundleLibRuntimeToJarDebug
 > Task :shared:bundleLibCompileToJarDebug
-> Task :shared:bundleLibRuntimeToDirDebug
+> Task :shared:jvmJar
 > Task :shared:compileTestKotlinJvm
 > Task :shared:compileJvmTestJava NO-SOURCE
 > Task :shared:jvmTestClasses
-> Task :shared:jvmTest
-> Task :androidApp:mergeLibDexDebug
-> Task :wearApp:mergeLibDexDebug
 > Task :wearApp:compileDebugKotlin
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
 > Task :wearApp:dexBuilderDebug FROM-CACHE
-> Task :wearApp:mergeDebugGlobalSynthetics FROM-CACHE
 > Task :wearApp:processDebugJavaRes
-> Task :wearApp:mergeProjectDexDebug FROM-CACHE
+> Task :shared:jvmTest
+> Task :shared:bundleLibRuntimeToDirDebug
 > Task :wearApp:mergeDebugJavaResource
+> Task :wearApp:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :wearApp:mergeProjectDexDebug FROM-CACHE
+> Task :androidApp:mergeLibDexDebug
+> Task :wearApp:mergeLibDexDebug
 > Task :wearApp:packageDebug
 > Task :wearApp:createDebugApkListingFileRedirect
 > Task :wearApp:assembleDebug
@@ -149,7 +149,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :androidApp:packageDebug
 > Task :androidApp:createDebugApkListingFileRedirect
 > Task :androidApp:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796220872385.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796221597415.json
 
-BUILD SUCCESSFUL in 1m 11s
+BUILD SUCCESSFUL in 1m 15s
 105 actionable tasks: 57 executed, 48 from cache

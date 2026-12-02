@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.InterpreteTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:15:16.769Z" hostname="runnervm3lb7s" time="0.058">
+<testsuite name="it.miotreno.core.InterpreteTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T14:27:22.944Z" hostname="runnervm5g69j" time="0.073">
   <properties/>
-  <testcase name="tabellonePartenze[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.023"/>
-  <testcase name="tabelloneVuotoOStorto[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.002"/>
-  <testcase name="nomiBelli[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.001"/>
-  <testcase name="corseTrovate[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.013"/>
-  <testcase name="andamento[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.01"/>
+  <testcase name="tabellonePartenze[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.039"/>
+  <testcase name="tabelloneVuotoOStorto[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.001"/>
+  <testcase name="nomiBelli[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
+  <testcase name="corseTrovate[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.017"/>
+  <testcase name="andamento[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.007"/>
   <testcase name="andamentoSoppresso[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
-  <testcase name="stazioni[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.005"/>
+  <testcase name="stazioni[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.006"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
