@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.OraRomaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T05:59:45.325Z" hostname="ip-10-0-128-178" time="0.036">
+<testsuite name="it.miotreno.core.OraRomaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T06:09:51.445Z" hostname="runnervm3lb7s" time="0.036">
   <properties/>
-  <testcase name="invernoEdEstate[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.001"/>
-  <testcase name="dataOraLocale[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.003"/>
-  <testcase name="mezzanotte[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
-  <testcase name="formatoViaggiaTreno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.025"/>
+  <testcase name="invernoEdEstate[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.004"/>
+  <testcase name="dataOraLocale[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.002"/>
+  <testcase name="mezzanotte[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.003"/>
+  <testcase name="formatoViaggiaTreno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.016"/>
   <testcase name="andataERitorno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
-  <testcase name="calendario[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.003"/>
+  <testcase name="calendario[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.007"/>
   <testcase name="cambioOraLegaleAlleUnoUtc[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
