@@ -3,7 +3,7 @@ name: Android e Wear OS
 # L'esito (errori e coda del log) va sul ramo ci-risultati, cartella android/.
 on:
   push:
-    branches: [main]
+    branches: [main, aggiornamento-strumenti]
     paths-ignore: ['iosApp/**', '**.md', 'LICENSE', 'NOTICE']
   workflow_dispatch:
 permissions:
@@ -44,7 +44,7 @@ jobs:
           ls -la esito esito/test
       - name: Pubblica esito
         if: always()
-        run: bash .github/scripts/pubblica-esito.sh esito android
+        run: bash .github/scripts/pubblica-esito.sh esito android-aggiornamento
       - name: APK di prova
         if: success()
         uses: actions/upload-artifact@v4

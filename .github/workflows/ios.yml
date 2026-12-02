@@ -3,7 +3,7 @@ name: iPhone e Apple Watch
 # e compila le app per i simulatori (senza firma). Esito sul ramo ci-risultati, cartella ios/.
 on:
   push:
-    branches: [main]
+    branches: [main, aggiornamento-strumenti]
     paths-ignore: ['androidApp/**', 'wearApp/**', '**.md', 'LICENSE', 'NOTICE']
   workflow_dispatch:
 permissions:
@@ -97,4 +97,4 @@ jobs:
           ls -la esito
       - name: Pubblica esito
         if: always()
-        run: bash .github/scripts/pubblica-esito.sh esito ios
+        run: bash .github/scripts/pubblica-esito.sh esito ios-aggiornamento
