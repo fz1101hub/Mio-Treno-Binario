@@ -154,7 +154,7 @@ object BonusAbbonamento {
         val stimabile = delMese.size >= MINIMO_VIAGGI
         val spetta = stimabile && disservizi * 100 >= SOGLIA_PERCENTUALE * delMese.size
         val prezzo = abbonamento?.prezzoCentesimi
-        val importo = if (!spetta || prezzo == null) null else when (abbonamento?.tipoAbbonamento) {
+        val importo = if (!spetta || prezzo == null) null else when (abbonamento.tipoAbbonamento) {
             TipoAbbonamento.ANNUALE -> prezzo * SOGLIA_PERCENTUALE / 100 / 12
             else -> prezzo * SOGLIA_PERCENTUALE / 100
         }

@@ -13,7 +13,7 @@ plugins {
 val fileTesti = layout.projectDirectory.file("testi/testi.tsv")
 val cartellaTestiGenerati = layout.buildDirectory.dir("generated/testi/kotlin")
 
-val generaTesti by tasks.registering {
+val generaTesti = tasks.register("generaTesti") {
     description = "Genera Testi.kt da testi/testi.tsv e controlla che non manchino traduzioni"
     inputs.file(fileTesti)
     outputs.dir(cartellaTestiGenerati)
@@ -26,7 +26,7 @@ val generaTesti by tasks.registering {
 
 kotlin {
     // AGP 9: il target Android si configura qui (plugin com.android.kotlin.multiplatform.library).
-    androidLibrary {
+    android {
         namespace = "it.miotreno.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
