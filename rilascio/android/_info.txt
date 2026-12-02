@@ -1,0 +1,4 @@
+commit: 387d830938febb482b62682bc51533d1a42ced11
+workflow: Rilascio / job: android
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46928882387
+data: 2026-12-02 16:52:04 UTC

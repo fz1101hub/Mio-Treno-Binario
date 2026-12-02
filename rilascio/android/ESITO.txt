@@ -1,0 +1,3 @@
+android: success
+versione: 0.1.1 (1)
+firmato: no (manca il secret ANDROID_KEYSTORE_BASE64)

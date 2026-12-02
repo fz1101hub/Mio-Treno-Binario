@@ -1,0 +1,120 @@
+> Task :androidApp:generateReleaseBuildConfig
+> Task :androidApp:javaPreCompileRelease FROM-CACHE
+> Task :androidApp:desugarReleaseFileDependencies
+> Task :androidApp:mergeReleaseStartupProfile
+> Task :wearApp:processReleaseResources
+> Task :androidApp:processReleaseResources
+> Task :wearApp:buildKotlinToolingMetadata
+> Task :wearApp:javaPreCompileRelease FROM-CACHE
+> Task :wearApp:desugarReleaseFileDependencies
+> Task :wearApp:mergeReleaseStartupProfile
+> Task :shared:compileReleaseKotlinAndroid
+> Task :androidApp:mergeExtDexRelease
+> Task :wearApp:bundleReleaseResources
+> Task :wearApp:mergeExtDexRelease
+> Task :shared:compileReleaseJavaWithJavac NO-SOURCE
+> Task :shared:bundleLibRuntimeToDirRelease
+> Task :shared:bundleLibCompileToJarRelease
+> Task :shared:bundleLibRuntimeToJarRelease
+> Task :androidApp:bundleReleaseResources
+> Task :androidApp:mergeReleaseShaders
+> Task :androidApp:compileReleaseShaders NO-SOURCE
+> Task :androidApp:generateReleaseAssets UP-TO-DATE
+> Task :androidApp:mergeReleaseAssets
+> Task :shared:processReleaseJavaRes
+> Task :androidApp:mergeReleaseJniLibFolders
+> Task :androidApp:mergeReleaseNativeLibs
+
+> Task :androidApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:writeReleaseAppMetadata
+> Task :androidApp:mergeReleaseArtProfile
+> Task :androidApp:collectReleaseDependencies
+> Task :androidApp:configureReleaseDependencies
+> Task :androidApp:extractReleaseNativeSymbolTables
+> Task :androidApp:extractProguardFiles
+> Task :shared:createFullJarRelease
+> Task :shared:generateReleaseLintModel
+> Task :androidApp:parseReleaseIntegrityConfig
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :androidApp:compressReleaseAssets
+> Task :androidApp:optimizeReleaseResources
+> Task :androidApp:sdkReleaseDependencyData
+> Task :androidApp:writeReleaseSigningConfigVersions
+> Task :wearApp:mergeReleaseShaders
+> Task :wearApp:compileReleaseShaders NO-SOURCE
+> Task :wearApp:generateReleaseAssets UP-TO-DATE
+> Task :wearApp:mergeReleaseAssets
+> Task :wearApp:mergeReleaseJniLibFolders
+> Task :wearApp:mergeReleaseNativeLibs
+
+> Task :wearApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :wearApp:writeReleaseAppMetadata
+> Task :wearApp:mergeReleaseArtProfile
+> Task :wearApp:collectReleaseDependencies
+> Task :wearApp:configureReleaseDependencies
+> Task :wearApp:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :wearApp:extractProguardFiles
+> Task :wearApp:parseReleaseIntegrityConfig FROM-CACHE
+> Task :wearApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :wearApp:compressReleaseAssets FROM-CACHE
+> Task :wearApp:optimizeReleaseResources
+> Task :wearApp:sdkReleaseDependencyData
+> Task :wearApp:writeReleaseSigningConfigVersions
+> Task :wearApp:compileReleaseKotlin
+> Task :wearApp:compileReleaseJavaWithJavac NO-SOURCE
+> Task :wearApp:dexBuilderRelease
+> Task :wearApp:mergeReleaseGlobalSynthetics
+> Task :wearApp:processReleaseJavaRes
+> Task :wearApp:mergeReleaseJavaResource
+> Task :shared:extractReleaseAnnotations
+> Task :shared:mergeReleaseGeneratedProguardFiles
+> Task :shared:mergeReleaseConsumerProguardFiles
+> Task :shared:mergeReleaseJavaResource
+> Task :shared:syncReleaseLibJars
+> Task :shared:bundleReleaseLocalLintAar
+> Task :androidApp:compileReleaseKotlin
+> Task :wearApp:generateReleaseLintVitalReportModel
+> Task :shared:generateReleaseLintVitalModel
+> Task :androidApp:compileReleaseJavaWithJavac
+> Task :wearApp:mergeDexRelease
+> Task :wearApp:buildReleasePreBundle
+> Task :androidApp:dexBuilderRelease
+> Task :wearApp:compileReleaseArtProfile
+> Task :androidApp:mergeReleaseGlobalSynthetics
+> Task :androidApp:processReleaseJavaRes
+> Task :androidApp:generateReleaseLintVitalReportModel
+> Task :androidApp:mergeReleaseJavaResource
+> Task :androidApp:mergeDexRelease
+> Task :androidApp:buildReleasePreBundle
+> Task :androidApp:compileReleaseArtProfile
+> Task :shared:lintVitalAnalyzeRelease
+> Task :wearApp:lintVitalAnalyzeRelease
+> Task :wearApp:lintVitalReportRelease
+> Task :wearApp:lintVitalRelease
+> Task :wearApp:packageRelease
+> Task :wearApp:createReleaseApkListingFileRedirect
+> Task :wearApp:assembleRelease
+> Task :wearApp:packageReleaseBundle
+> Task :wearApp:signReleaseBundle
+> Task :wearApp:produceReleaseBundleIdeListingFile
+> Task :wearApp:createReleaseBundleListingFileRedirect
+> Task :wearApp:bundleRelease
+> Task :androidApp:lintVitalAnalyzeRelease
+> Task :androidApp:lintVitalReportRelease
+> Task :androidApp:lintVitalRelease
+> Task :androidApp:packageReleaseBundle
+> Task :androidApp:packageRelease
+> Task :androidApp:createReleaseApkListingFileRedirect
+> Task :androidApp:assembleRelease
+> Task :androidApp:signReleaseBundle
+> Task :androidApp:produceReleaseBundleIdeListingFile
+> Task :androidApp:createReleaseBundleListingFileRedirect
+> Task :androidApp:bundleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796230162771.json
+
+BUILD SUCCESSFUL in 2m 43s
+160 actionable tasks: 134 executed, 26 from cache
