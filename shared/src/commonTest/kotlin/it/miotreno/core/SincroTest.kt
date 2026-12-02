@@ -108,6 +108,21 @@ class SincroTest {
     }
 
     @Test
+    fun fileTraTelefoni() {
+        val android = Registro(ArchivioInMemoria(), "android-1") { 10L }
+        val iphone = Registro(ArchivioInMemoria(), "ios-1") { 20L }
+        android.imposta("preferiti/stazioni/S08409", "Roma Termini")
+        iphone.imposta("funzioni/sveglia", "1")
+        val file = android.esportaFile()
+        assertEquals(it.miotreno.core.sincro.EsitoUnione.UNITI, iphone.unisciDaFile(file))
+        assertEquals(it.miotreno.core.sincro.EsitoUnione.UGUALI, iphone.unisciDaFile(file))
+        assertEquals("Roma Termini", iphone.valore("preferiti/stazioni/S08409"))
+        assertEquals("1", iphone.valore("funzioni/sveglia"))
+        assertEquals(it.miotreno.core.sincro.EsitoUnione.NON_VALIDO, iphone.unisciDaFile("""{"voci":{}}"""))
+        assertEquals(it.miotreno.core.sincro.EsitoUnione.NON_VALIDO, iphone.unisciDaFile("ciao"))
+    }
+
+    @Test
     fun avvisaGliAscoltatori() {
         val r = Registro(ArchivioInMemoria(), "a") { 1L }
         var volte = 0

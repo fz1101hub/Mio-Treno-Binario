@@ -20,10 +20,16 @@ final class Ambiente: ObservableObject {
         dati = DatiUtente(registro: registro)
         stato = registro.stato
         Collegamento.shared.avvia(registro: registro)
+        #if os(iOS)
+        SincroICloud.shared.avvia(registro: registro)
+        #endif
         registro.osserva { [weak self] nuovo in
             guard let self else { return }
             self.stato = nuovo
             Collegamento.shared.invia()
+            #if os(iOS)
+            SincroICloud.shared.invia()
+            #endif
             self.aggiornaWidget()
         }
     }

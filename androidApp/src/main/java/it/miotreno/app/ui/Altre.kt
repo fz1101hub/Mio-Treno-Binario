@@ -40,6 +40,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.selection.toggleable
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import it.miotreno.core.sincro.EsitoUnione
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.modello.Stazione
@@ -135,8 +143,64 @@ fun SchermataImpostazioni(
             supportingContent = { Text(Testi.t(Chiave.LINGUA_SISTEMA)) },
         )
         HorizontalDivider()
+        SezioneAllinea(app)
+        HorizontalDivider()
         VoceImpostazioni(Testi.t(Chiave.INFORMAZIONI), Testi.t(Chiave.VERSIONE, BuildConfig.VERSION_NAME), onInformazioni)
     }
+}
+
+/** Allinea con un altro telefono (anche iPhone) passando un file: i dati si uniscono voce per voce. */
+@Composable
+private fun SezioneAllinea(app: MioTrenoApp) {
+    val contesto = LocalContext.current
+    var messaggio by remember { mutableStateOf<String?>(null) }
+    val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            messaggio = runCatching {
+                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(app.dati.registro.esportaFile().toByteArray()) }
+                Testi.t(Chiave.FILE_SALVATO)
+            }.getOrElse { Testi.t(Chiave.ERRORE_RETE) }
+        }
+    }
+    val importa = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val testo = runCatching {
+                contesto.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+            }.getOrNull()
+            messaggio = when (if (testo == null) EsitoUnione.NON_VALIDO else app.dati.registro.unisciDaFile(testo)) {
+                EsitoUnione.UNITI -> Testi.t(Chiave.DATI_UNITI)
+                EsitoUnione.UGUALI -> Testi.t(Chiave.DATI_GIA_UGUALI)
+                EsitoUnione.NON_VALIDO -> Testi.t(Chiave.FILE_NON_VALIDO)
+            }
+        }
+    }
+    TitoloSezione(Testi.t(Chiave.ALLINEA_TITOLO))
+    Text(
+        Testi.t(Chiave.ALLINEA_NOTA),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { esporta.launch("mio-treno.json") }) { Text(Testi.t(Chiave.ESPORTA_FILE)) }
+        OutlinedButton(onClick = { importa.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
+            Text(Testi.t(Chiave.IMPORTA_FILE))
+        }
+    }
+    messaggio?.let {
+        Text(
+            it,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
+    Text(
+        Testi.t(Chiave.FILE_AVVISO),
+        style = MaterialTheme.typography.bodySmall,
+        color = LocalColoriStato.current.avviso,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+    )
 }
 
 @Composable

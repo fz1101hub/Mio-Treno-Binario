@@ -76,6 +76,7 @@ struct VistaImpostazioni: View {
                     Text(t(.linguaSistema)).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
+            SezioneSincronizzazione()
             Section {
                 NavigationLink(t(.informazioni), value: DestinazionePerTe.informazioni)
             }

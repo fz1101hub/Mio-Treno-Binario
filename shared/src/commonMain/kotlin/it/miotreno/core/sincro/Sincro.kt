@@ -149,14 +149,28 @@ class Registro(
     /** Unisce i dati di un altro dispositivo (JSON di [esporta]). Restituisce true se è cambiato qualcosa. */
     fun unisciDa(json: String): Boolean {
         val altro = runCatching { formato.decodeFromString<StatoSincronizzato>(json) }.getOrNull() ?: return false
-        altro.marcaMassima()?.let { orologio.osserva(it) }
-        val unito = stato.unisci(altro)
-        if (unito == stato) return false
-        aggiorna(unito)
-        return true
+        return unisci(altro) == EsitoUnione.UNITI
     }
 
     fun esporta(): String = formato.encodeToString(stato)
+
+    /** Il file da passare a mano a un altro telefono (Allinea), riconoscibile come file di Mio Treno. */
+    fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato))
+
+    /** Unisce un file creato da [esportaFile], anche da un'altra piattaforma. */
+    fun unisciDaFile(testo: String): EsitoUnione {
+        val file = runCatching { formato.decodeFromString<FileMioTreno>(testo) }.getOrNull()
+        if (file == null || file.app != APP) return EsitoUnione.NON_VALIDO
+        return unisci(file.stato)
+    }
+
+    private fun unisci(altro: StatoSincronizzato): EsitoUnione {
+        altro.marcaMassima()?.let { orologio.osserva(it) }
+        val unito = stato.unisci(altro)
+        if (unito == stato) return EsitoUnione.UGUALI
+        aggiorna(unito)
+        return EsitoUnione.UNITI
+    }
 
     /** Avvisa [ascoltatore] a ogni cambiamento (anche subito, con lo stato attuale). */
     fun osserva(ascoltatore: (StatoSincronizzato) -> Unit) {
@@ -181,5 +195,16 @@ class Registro(
 
     companion object {
         internal val formato = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        private const val APP = "miotreno"
+        private const val VERSIONE_FILE = 1
     }
 }
+
+enum class EsitoUnione { UNITI, UGUALI, NON_VALIDO }
+
+@Serializable
+internal data class FileMioTreno(
+    val app: String,
+    val versione: Int,
+    val stato: StatoSincronizzato,
+)
