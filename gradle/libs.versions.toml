@@ -1,9 +1,9 @@
-# Versioni scelte per stabilità (fine 2025). Aggiornamento a Kotlin 2.4 / AGP 9: vedi SVILUPPO.md.
+# Kotlin 2.4 e AGP 9.5 (dicembre 2026). AGP 9: Kotlin integrato nelle app, plugin Android-KMP per shared/.
 [versions]
-kotlin = "2.2.21"
-agp = "8.13.2"
+kotlin = "2.4.21"
+agp = "9.5.3"
 coroutines = "1.10.2"
-serialization = "1.9.0"
+serialization = "1.13.0"
 ktor = "3.3.1"
 compose-bom = "2025.10.01"
 activity-compose = "1.10.1"
@@ -58,8 +58,7 @@ car-app = { module = "androidx.car.app:app", version.ref = "car-app" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
-android-library = { id = "com.android.library", version.ref = "agp" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
