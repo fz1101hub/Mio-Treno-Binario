@@ -3,6 +3,8 @@ package it.miotreno.core.seguito
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
 import kotlinx.serialization.Serializable
 
 /** Il treno che l'utente sta seguendo (uno alla volta). Si sincronizza con gli altri dispositivi. */
@@ -33,6 +35,8 @@ data class Riassunto(
     val binarioArrivo: String?,
     /** Fermate che mancano al capolinea, compresa questa. */
     val fermateMancanti: Int,
+    /** Binario della prossima fermata (prima della partenza: quello da cui parte). */
+    val binarioProssima: String? = null,
 ) {
     /** Il seguito è finito: arrivato o soppresso. */
     val concluso: Boolean get() = arrivato || soppresso
@@ -61,6 +65,7 @@ object Seguito {
             arrivo = arrivo,
             binarioArrivo = ultima?.binario,
             fermateMancanti = mancanti,
+            binarioProssima = prossima?.binario,
         )
     }
 
@@ -76,5 +81,64 @@ object Seguito {
             destinazione = NomiStazioni.bello(a.destinazione),
             fineMs = arrivoMs + a.ritardo * 60_000L + MARGINE_MS,
         )
+    }
+}
+
+/** Un avviso da far suonare una volta sola (cambio di binario, ritardo che cresce, soppressione). */
+data class AvvisoSeguito(
+    val titolo: String,
+    val testo: String,
+)
+
+/**
+ * Confronta un riassunto con i precedenti e decide quando avvisare, una volta sola:
+ * - binario della prossima fermata cambiato (per la stessa fermata);
+ * - ritardo cresciuto di almeno 5 minuti rispetto all'ultimo avviso;
+ * - treno soppresso.
+ * Il primo riassunto fa da base: chi inizia a seguire un treno vede già com'è.
+ */
+class ControlloAvvisi {
+    private var primo = true
+    private var fermata: String? = null
+    private var binario: String? = null
+    private var ritardoAvvisato = 0
+    private var soppressoAvvisato = false
+
+    fun controlla(r: Riassunto): List<AvvisoSeguito> {
+        if (primo) {
+            primo = false
+            fermata = r.prossima
+            binario = r.binarioProssima
+            ritardoAvvisato = r.ritardo
+            soppressoAvvisato = r.soppresso
+            return emptyList()
+        }
+        val avvisi = mutableListOf<AvvisoSeguito>()
+        if (r.soppresso && !soppressoAvvisato) {
+            soppressoAvvisato = true
+            avvisi += AvvisoSeguito(
+                "${r.sigla} · ${Testi.t(Chiave.SOPPRESSO)}",
+                Testi.t(Chiave.AVVISO_SOPPRESSO, r.sigla),
+            )
+        }
+        val nuovoBinario = r.binarioProssima
+        if (r.prossima == fermata && nuovoBinario != null && binario != null && nuovoBinario != binario) {
+            avvisi += AvvisoSeguito(
+                "${r.sigla} · ${Testi.t(Chiave.BINARIO_CAMBIATO)}",
+                Testi.t(Chiave.AVVISO_BINARIO, r.prossima ?: "", nuovoBinario),
+            )
+        }
+        if (r.prossima != fermata) fermata = r.prossima
+        if (nuovoBinario != null) binario = nuovoBinario
+        if (r.ritardo >= ritardoAvvisato + 5) {
+            ritardoAvvisato = r.ritardo
+            avvisi += AvvisoSeguito(
+                "${r.sigla} · ${Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString())}",
+                Testi.t(Chiave.RITARDO_LUNGO, r.ritardo.toString()) + " · " + Testi.t(Chiave.ARRIVO_PREVISTO, r.arrivo),
+            )
+        } else if (r.ritardo < ritardoAvvisato) {
+            ritardoAvvisato = r.ritardo
+        }
+        return avvisi
     }
 }

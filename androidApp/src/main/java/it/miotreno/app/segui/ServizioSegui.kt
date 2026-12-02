@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -16,6 +17,8 @@ import androidx.core.content.ContextCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
+import it.miotreno.core.seguito.AvvisoSeguito
+import it.miotreno.core.seguito.ControlloAvvisi
 import it.miotreno.core.seguito.Riassunto
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TrenoSeguito
@@ -64,11 +67,13 @@ class ServizioSegui : Service() {
         )
         lavoro?.cancel()
         lavoro = ambito.launch {
+            val controllo = ControlloAvvisi()
             while (isActive) {
                 val attuale = app.dati.trenoSeguito(adessoMs()) ?: break
                 try {
                     val a = app.viaggiaTreno.andamento(attuale.codiceOrigine, attuale.numero, attuale.dataPartenzaMs)
                     val r = Seguito.riassunto(a, attuale.sigla)
+                    controllo.controlla(r).forEachIndexed { i, avviso -> avvisa(avviso, i) }
                     if (r.concluso) {
                         // L'ultima notifica resta (arrivato o soppresso), ma non è più fissa.
                         app.dati.smettiDiSeguire()
@@ -98,6 +103,26 @@ class ServizioSegui : Service() {
     private fun fermati() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+
+    /** Un avviso che suona una volta: cambio di binario, ritardo che cresce, soppressione. */
+    private fun avvisa(avviso: AvvisoSeguito, indice: Int) {
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
+        val apri = PendingIntent.getActivity(
+            this, 2, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(this, CANALE_AVVISI)
+            .setSmallIcon(R.drawable.ic_notifica)
+            .setContentTitle(avviso.titolo)
+            .setContentText(avviso.testo)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(avviso.testo))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setAutoCancel(true)
+            .setContentIntent(apri)
+            .build()
+        runCatching { NotificationManagerCompat.from(this).notify(ID_AVVISO + indice, n) }
     }
 
     private fun mostra(n: android.app.Notification) {
@@ -139,6 +164,9 @@ class ServizioSegui : Service() {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(apri)
             .addAction(0, Testi.t(Chiave.SMETTI_DI_SEGUIRE), ferma)
+            // Android 16: chiede di mostrarla come «Live Update» (in alto, sempre visibile). Le versioni
+            // precedenti ignorano l'indicazione.
+            .addExtras(Bundle().apply { putBoolean(EXTRA_RICHIEDI_PROMOZIONE, r?.concluso != true) })
             .build()
     }
 
@@ -147,10 +175,19 @@ class ServizioSegui : Service() {
         private const val ID_NOTIFICA = 9518
         private const val AZIONE_FERMA = "it.miotreno.app.SMETTI_DI_SEGUIRE"
 
+        private const val CANALE_AVVISI = "avvisi_treno"
+        private const val ID_AVVISO = 9600
+        private const val EXTRA_RICHIEDI_PROMOZIONE = "android.requestPromotedOngoing"
+
         fun creaCanale(context: Context) {
-            val canale = NotificationChannel(CANALE, Testi.t(Chiave.TRENO_SEGUITO), NotificationManager.IMPORTANCE_DEFAULT)
+            val gestore = context.getSystemService(NotificationManager::class.java) ?: return
+            // Notifica fissa: senza suono (si aggiorna ogni minuto).
+            val canale = NotificationChannel(CANALE, Testi.t(Chiave.TRENO_SEGUITO), NotificationManager.IMPORTANCE_LOW)
             canale.setShowBadge(false)
-            context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canale)
+            gestore.createNotificationChannel(canale)
+            // Avvisi: suonano, una volta per ogni cambiamento.
+            val avvisi = NotificationChannel(CANALE_AVVISI, Testi.t(Chiave.AVVISI_TRENO), NotificationManager.IMPORTANCE_HIGH)
+            gestore.createNotificationChannel(avvisi)
         }
 
         fun avvia(context: Context) {

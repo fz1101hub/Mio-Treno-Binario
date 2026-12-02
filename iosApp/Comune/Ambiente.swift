@@ -10,6 +10,9 @@ final class Ambiente: ObservableObject {
     let viaggiaTreno = ViaggiaTreno()
     let leFrecce = LeFrecce()
 
+    /// L'unica istanza dell'app, usata anche dagli aggiornamenti in background.
+    static let condiviso = Ambiente()
+
     /// Cambia a ogni modifica dei dati: le viste lo osservano per aggiornarsi.
     @Published private(set) var stato: StatoSincronizzato
 

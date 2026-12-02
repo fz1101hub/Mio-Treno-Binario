@@ -55,6 +55,28 @@ class SeguitoTest {
     }
 
     @Test
+    fun avvisiUnaVoltaSola() {
+        val base = it.miotreno.core.seguito.Riassunto(
+            sigla = "REG 3214", destinazione = "Orte", ritardo = 2, soppresso = false, arrivato = false,
+            prossima = "Roma Ostiense", orarioProssima = "17:30", arrivo = "18:42", binarioArrivo = "2",
+            fermateMancanti = 5, binarioProssima = "5",
+        )
+        val controllo = it.miotreno.core.seguito.ControlloAvvisi()
+        assertTrue(controllo.controlla(base).isEmpty()) // il primo fa da base
+        assertTrue(controllo.controlla(base.copy(ritardo = 6)).isEmpty()) // +4: non basta
+        assertEquals(1, controllo.controlla(base.copy(ritardo = 7)).size) // +5 rispetto alla base
+        assertTrue(controllo.controlla(base.copy(ritardo = 8)).isEmpty())
+        val binario = controllo.controlla(base.copy(ritardo = 8, binarioProssima = "7"))
+        assertEquals(1, binario.size)
+        assertTrue(binario[0].testo.contains("7"))
+        assertTrue(controllo.controlla(base.copy(ritardo = 8, binarioProssima = "7")).isEmpty())
+        // fermata nuova con un altro binario: non è un cambio
+        assertTrue(controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11")).isEmpty())
+        assertEquals(1, controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11", soppresso = true)).size)
+        assertTrue(controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11", soppresso = true)).isEmpty())
+    }
+
+    @Test
     fun soppressoEConcluso() {
         val a = InterpreteViaggiaTreno.andamento("""{"numeroTreno":3218,"tipoTreno":"ST","fermate":[]}""")!!
         assertTrue(Seguito.riassunto(a, "REG 3218").concluso)

@@ -3,13 +3,20 @@ import Shared
 
 @main
 struct MioTrenoApp: App {
-    @StateObject private var ambiente = Ambiente()
+    @StateObject private var ambiente = Ambiente.condiviso
 
     var body: some Scene {
         WindowGroup {
             Radice()
                 .environmentObject(ambiente)
                 .tint(Binario.verde)
+        }
+        // Treno seguito: quando iOS lo concede, aggiorna la Live Activity anche ad app chiusa.
+        .backgroundTask(.appRefresh(GestoreSegui.idAggiornamento)) {
+            let ambiente = await Ambiente.condiviso
+            if await GestoreSegui.shared.aggiornaUnaVolta(ambiente: ambiente) {
+                await GestoreSegui.shared.programmaInBackground()
+            }
         }
     }
 }
