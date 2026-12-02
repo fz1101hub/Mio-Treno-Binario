@@ -1,0 +1,42 @@
+# Gradle / Kotlin
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+local.properties
+*.hprof
+
+# Android
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# Xcode / iOS
+iosApp/*.xcodeproj/
+iosApp/build/
+DerivedData/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcframework/
+Pods/
+
+# macOS
+.DS_Store
+
+# Segreti: non vanno mai nel repository
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+.env
+secrets.properties
