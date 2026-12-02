@@ -13,7 +13,17 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.vicino.ArrivoInStazione
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +75,27 @@ fun AppMioTreno(app: MioTrenoApp) {
     if (trattaSemplice != null && !completa) {
         VistaSemplice(app, trattaSemplice, onEsci = { completa = true })
         return
+    }
+
+    // Funzione «Arrivo in stazione»: tornando nell'app vicino a una tua stazione, Partenze si apre su quella.
+    val contesto = LocalContext.current
+    var ripresa by remember { mutableIntStateOf(0) }
+    var ultimoControllo by remember { mutableLongStateOf(0L) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { ripresa++ }
+    LaunchedEffect(ripresa) {
+        if (ripresa == 0 || !dati.primoAvvioFatto || !dati.attiva(Funzione.STAZIONE)) return@LaunchedEffect
+        val adesso = adessoMs()
+        if (adesso - ultimoControllo < ArrivoInStazione.INTERVALLO_MS) return@LaunchedEffect
+        ultimoControllo = adesso
+        if (!PosizioneTelefono.permesso(contesto)) return@LaunchedEffect
+        val tu = PosizioneTelefono.attuale(contesto) ?: return@LaunchedEffect
+        val stazioni = ArrivoInStazione.stazioni(dati.stazioniPreferite(), dati.tratte())
+        val vicina = runCatching { ArrivoInStazione.cerca(app.viaggiaTreno, stazioni, tu) }.getOrNull() ?: return@LaunchedEffect
+        // Solo se sei su una scheda: non si interrompe una ricerca o una corsa aperta.
+        if (Scheda.entries.none { it.rotta == nav.currentDestination?.route }) return@LaunchedEffect
+        apriStazione(vicina)
+        vaiAScheda(nav, Scheda.PARTENZE.rotta)
+        Toast.makeText(contesto, ArrivoInStazione.messaggio(vicina), Toast.LENGTH_SHORT).show()
     }
 
     Scaffold(

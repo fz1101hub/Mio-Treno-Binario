@@ -37,6 +37,7 @@ import it.miotreno.core.calendario.Calendario
 import it.miotreno.core.calendario.Proposta
 import it.miotreno.core.accessibilita.SalaBlu
 import it.miotreno.core.cambio.CambioOrario
+import it.miotreno.core.vicino.UltimoTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.app.calendario.LettoreCalendario
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -352,6 +353,45 @@ fun SchedaSalaBlu() {
                     Text(testo)
                 }
             }
+        }
+    }
+}
+
+/** Funzione «Non perdere l'ultimo treno»: gli ultimi due treni della sera per tornare a casa. */
+@Composable
+fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta) {
+    val verso = remember(tratta.id) { tratta.ritorno() }
+    var treni by remember(tratta.id) { mutableStateOf<List<it.miotreno.core.fonti.Soluzione>?>(null) }
+    var errore by remember { mutableStateOf(false) }
+    LaunchedEffect(tratta.id) {
+        try {
+            treni = UltimoTreno.cerca(app.leFrecce, verso, adessoMs(), 2)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            errore = true
+        }
+    }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val elenco = treni
+            when {
+                elenco == null && errore -> Text(Testi.t(Chiave.ERRORE_RETE), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                elenco == null -> Text("…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                elenco.isEmpty() -> Text(Testi.t(Chiave.ULTIMO_NESSUNO), color = LocalColoriStato.current.avviso)
+                else -> elenco.forEachIndexed { i, s ->
+                    Text(
+                        UltimoTreno.descrizione(s, verso),
+                        style = if (i == elenco.lastIndex) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (i == elenco.lastIndex) FontWeight.Bold else null,
+                    )
+                }
+            }
+            Text(
+                Testi.t(Chiave.ULTIMO_NOTA),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

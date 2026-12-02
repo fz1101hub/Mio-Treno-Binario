@@ -37,6 +37,16 @@ struct VistaPerTe: View {
                         Text(t(.lavoriNota))
                     }
                 }
+                if ambiente.dati.attiva(funzione: .ultimo), let prima = tratte.first,
+                   UltimoTreno.shared.daMostrare(adessoMs: adesso()) {
+                    Section {
+                        SchedaUltimo(tratta: prima)
+                    } header: {
+                        Text(t(.ultimoTitolo))
+                    } footer: {
+                        Text(t(.ultimoNota))
+                    }
+                }
                 if ambiente.dati.attiva(funzione: .salaBlu) {
                     Section(t(.salaBluTitolo)) {
                         SchedaSalaBlu()
@@ -202,6 +212,10 @@ struct VistaFunzioni: View {
                                 // Il calendario chiede il permesso solo quando si accende la funzione.
                                 if accesa && funzione == .calendario && !LettoreCalendario.permesso {
                                     Task { _ = await LettoreCalendario.chiedi() }
+                                }
+                                // «Arrivo in stazione» chiede la posizione «mentre usi l'app» quando si accende.
+                                if accesa && funzione == .stazione {
+                                    Task { _ = await PosizioneTelefono.shared.attuale() }
                                 }
                             }
                         )) {

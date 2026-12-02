@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import Shared
 
@@ -76,13 +77,41 @@ struct Radice: View {
             }
             .onChange(of: fase) { _, nuova in
                 // Al ritorno in primo piano la Live Activity del treno seguito si aggiorna subito.
-                if nuova == .active { GestoreSegui.shared.riprendi(ambiente: ambiente) }
+                if nuova == .active {
+                    GestoreSegui.shared.riprendi(ambiente: ambiente)
+                    Task { await controllaStazioneVicina() }
+                }
             }
+            .task { await controllaStazioneVicina() }
         }
     }
 
     @Environment(\.scenePhase) private var fase
     @State private var completa = false
+    @State private var ultimoControllo: Int64 = 0
+
+    /// Funzione «Arrivo in stazione»: tornando nell'app vicino a una tua stazione, Partenze si apre su quella.
+    private func controllaStazioneVicina() async {
+        guard ambiente.dati.primoAvvioFatto, ambiente.dati.attiva(funzione: .stazione) else { return }
+        let ora = adesso()
+        guard ora - ultimoControllo >= ArrivoInStazione.shared.INTERVALLO_MS else { return }
+        ultimoControllo = ora
+        guard CLLocationManager().authorizationStatus == .authorizedWhenInUse
+            || CLLocationManager().authorizationStatus == .authorizedAlways else { return }
+        guard let tu = await PosizioneTelefono.shared.attuale() else { return }
+        let stazioni = ArrivoInStazione.shared.stazioni(
+            preferite: ambiente.dati.stazioniPreferite(), tratte: ambiente.dati.tratte()
+        )
+        guard let vicina = try? await ArrivoInStazione.shared.cerca(
+            viaggiaTreno: ambiente.viaggiaTreno, stazioni: stazioni, tu: tu
+        ) else { return }
+        // Solo dalle schede principali: non si interrompe una ricerca o una corsa aperta.
+        guard percorsoPerTe.isEmpty else { return }
+        stazione = vicina
+        ambiente.dati.ultimaStazione = vicina
+        scheda = .partenze
+        AccessibilityNotification.Announcement(ArrivoInStazione.shared.messaggio(stazione: vicina)).post()
+    }
 
     /// Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
     private var trattaSemplice: Tratta? {

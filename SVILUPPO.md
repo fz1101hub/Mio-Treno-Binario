@@ -66,7 +66,7 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Italo in Viaggio: treni Italo nei tabelloni delle stazioni servite e corse Italo apribili
 - [x] Funzioni disponibili: Vista semplice, Piano B, Riepilogo del mattino, Spese per il 730, Cambio orario,
       Il tuo mese, Il tuo anno, Indennizzo dell'abbonamento, Viaggi di lavoro, Lavori e bus sostitutivi,
-      Calendario, Accessibilità e Sala Blu, Stima
+      Calendario, Accessibilità e Sala Blu, Stima, Arrivo in stazione, Non perdere l'ultimo treno
 - [x] Riepilogo del mattino: Android con sveglia inesatta alle 7:30 (feriali); iPhone con notifiche
       programmate e aggiornamento in background verso le 7:15
 - [x] Android Auto (categoria POI): stazioni preferite e prossime partenze con ritardo e binario
@@ -96,22 +96,25 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Funzione Stima: nella schermata del treno, a richiesta, la posizione del telefono (una volta, permesso
       «mentre usi l'app») confrontata con l'orario del tratto tra l'ultima fermata passata e la prossima;
       coordinate delle due stazioni da ViaggiaTreno (`regione` + `dettaglioStazione`), oltre 3 km non vale
+- [x] Funzione Arrivo in stazione, versione senza background: tornando nell'app (al massimo ogni 15 minuti) legge
+      la posizione una volta; se sei entro 600 m da una tua stazione, Partenze si apre su quella
+- [x] Funzione Non perdere l'ultimo treno, versione senza posizione: dalle 18 in Per te gli ultimi due treni del
+      ritorno della prima tratta, fino alle 3 di notte
 - [x] Orologi: «Le tue tratte» su Wear OS e Apple Watch, con i prossimi tre treni nel verso giusto per l'ora
 - [x] Icona dell'app su iPhone e Apple Watch (asset catalog, 1024 px, stesso treno bianco su verde dell'icona Android)
 
 ## Prossimi passi (in ordine)
 
-1. Le ultime 6 funzioni facoltative hanno bisogno di una decisione di Francesca prima di essere scritte:
-   - **Arrivo in stazione** e **Ultimo treno**: servono la posizione in background (geofence). Su Android vuol dire
-     `ACCESS_BACKGROUND_LOCATION`, che Google Play concede solo con una dichiarazione e un video; su iPhone il
-     permesso «Sempre». Alternativa senza background: all'apertura dell'app, se sei vicino a una tua stazione,
-     Partenze si apre su quella.
+1. Restano 4 funzioni, che hanno bisogno di una decisione di Francesca:
    - **Sveglia**: su iPhone si può fare con AlarmKit (iOS 26); su Android l'app deve avere la sua sveglia
      (`setAlarmClock`), non può spostare quella dell'orologio di sistema.
    - **Biglietto** e **Convalida**: servono alcuni biglietti veri (PDF o email Trenitalia/Italo) per scrivere
      e provare la lettura.
    - **Porta** (Transitous): le regole d'uso chiedono di contattare il progetto sopra 720 ricerche al giorno in
      tutto, e un User-Agent con un contatto: va deciso prima di pubblicare.
+   - Arrivo in stazione e Ultimo treno sono fatti senza posizione in background; la versione con le notifiche
+     «quando entri in stazione» / «sei lontano da casa» richiede `ACCESS_BACKGROUND_LOCATION` (Google Play vuole
+     una dichiarazione e un video) e il permesso «Sempre» su iPhone.
 2. Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
 3. Schermate per gli store (si possono fare in CI con i simulatori); icona in formato Icon Composer per Liquid Glass.
 4. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.

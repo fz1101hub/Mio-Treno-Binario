@@ -264,3 +264,37 @@ struct SchedaSalaBlu: View {
         }
     }
 }
+
+/// Funzione «Non perdere l'ultimo treno»: gli ultimi due treni della sera per tornare a casa.
+struct SchedaUltimo: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let tratta: Tratta
+    @State private var treni: [Soluzione]?
+    @State private var errore = false
+
+    var body: some View {
+        let verso = tratta.ritorno()
+        Group {
+            if let treni {
+                if treni.isEmpty {
+                    Text(t(.ultimoNessuno)).foregroundStyle(Binario.avviso)
+                }
+                ForEach(Array(treni.enumerated()), id: \.offset) { i, s in
+                    Text(UltimoTreno.shared.descrizione(s: s, verso: verso))
+                        .font(i == treni.count - 1 ? .headline : .body)
+                }
+            } else if errore {
+                Text(t(.erroreRete)).foregroundStyle(.secondary)
+            } else {
+                ProgressView()
+            }
+        }
+        .task(id: tratta.id) {
+            do {
+                treni = try await UltimoTreno.shared.cerca(leFrecce: ambiente.leFrecce, tratta: verso, adessoMs: adesso(), quanti: 2)
+            } catch {
+                if !Task.isCancelled { errore = true }
+            }
+        }
+    }
+}

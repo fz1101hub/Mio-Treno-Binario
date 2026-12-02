@@ -41,6 +41,8 @@ import androidx.compose.foundation.selection.toggleable
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.calendario.LettoreCalendario
+import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.vicino.UltimoTreno
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
@@ -91,6 +93,7 @@ fun SchermataPerTe(
     val lavori = remember(stato) { app.dati.attiva(Funzione.LAVORI) }
     val calendario = remember(stato) { app.dati.attiva(Funzione.CALENDARIO) }
     val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) }
+    val ultimo = remember(stato) { app.dati.attiva(Funzione.ULTIMO) }
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
@@ -121,6 +124,11 @@ fun SchermataPerTe(
             if (lavori && tratte.isNotEmpty()) {
                 item { TitoloSezione(Testi.t(Chiave.LAVORI_TITOLO)) }
                 item { SchedaLavori(app, tratte) }
+            }
+            // Funzione «Non perdere l'ultimo treno»: la sera, gli ultimi treni per casa.
+            if (ultimo && tratte.isNotEmpty() && UltimoTreno.daMostrare(adessoMs())) {
+                item { TitoloSezione(Testi.t(Chiave.ULTIMO_TITOLO)) }
+                item { SchedaUltimo(app, tratte.first()) }
             }
             // Funzione «Accessibilità e Sala Blu».
             if (salaBlu) {
@@ -342,7 +350,13 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: (
     // Le funzioni che mandano notifiche chiedono il permesso quando si accendono (Android 13 e successivi).
     val permessoNotifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val permessoCalendario = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val permessoPosizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
     val accendi: (Funzione, Boolean) -> Unit = { funzione, accesa ->
+        if (accesa && funzione == Funzione.STAZIONE && !PosizioneTelefono.permesso(contesto)) {
+            permessoPosizione.launch(
+                arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION),
+            )
+        }
         if (accesa && funzione == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)) {
             permessoCalendario.launch(android.Manifest.permission.READ_CALENDAR)
         }
