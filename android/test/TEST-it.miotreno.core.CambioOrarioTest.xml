@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.CambioOrarioTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T15:02:55.384Z" hostname="runnervm3lb7s" time="0.008">
-  <properties/>
-  <testcase name="date[jvm]" classname="it.miotreno.core.CambioOrarioTest" time="0.002"/>
-  <testcase name="differenze[jvm]" classname="it.miotreno.core.CambioOrarioTest" time="0.006"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
