@@ -3,7 +3,7 @@ import Shared
 
 /// Dove si può andare dalla scheda Per te.
 enum DestinazionePerTe: Hashable {
-    case impostazioni, funzioni, informazioni, treno, abbonamento, orari
+    case impostazioni, funzioni, informazioni, treno, abbonamento, orari, mese, anno
 }
 
 /// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
@@ -59,6 +59,12 @@ struct VistaPerTe: View {
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
+                    if ambiente.dati.attiva(funzione: .mese) {
+                        NavigationLink(t(.meseInTreno, Formati.shared.nomeMese(mese: oggi.mese)), value: DestinazionePerTe.mese)
+                    }
+                    if ambiente.dati.attiva(funzione: .anno) {
+                        NavigationLink(t(.annoInTreno, String(oggi.anno)), value: DestinazionePerTe.anno)
+                    }
                     NavigationLink(value: DestinazionePerTe.orari) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -93,10 +99,14 @@ struct VistaPerTe: View {
                 case .treno: VistaTreno()
                 case .abbonamento: VistaAbbonamento()
                 case .orari: VistaOrariSalvati()
+                case .mese: VistaRiepilogoViaggi(annuale: false)
+                case .anno: VistaRiepilogoViaggi(annuale: true)
                 }
             }
         }
     }
+
+    private var oggi: DataOra { OraRoma.shared.daEpoch(epochMs: adesso()) }
 
     /// Funzione «Cambio orario»: la data del cambio, dal mese prima a una settimana dopo.
     private var cambioInEvidenza: Int64? {

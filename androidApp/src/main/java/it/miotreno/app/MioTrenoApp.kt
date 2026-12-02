@@ -10,6 +10,8 @@ import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.orari.OrarioSalvato
 import it.miotreno.core.orari.OrariSalvati
+import it.miotreno.core.viaggi.DiarioViaggi
+import it.miotreno.core.viaggi.Viaggio
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
@@ -39,6 +41,12 @@ class MioTrenoApp : Application() {
     private val _orariSalvati = MutableStateFlow<List<OrarioSalvato>>(emptyList())
     val orariSalvati: StateFlow<List<OrarioSalvato>> get() = _orariSalvati
 
+    /** Diario dei viaggi (treni seguiti fino all'arrivo): solo su questo telefono. */
+    lateinit var diario: DiarioViaggi
+        private set
+    private val _viaggi = MutableStateFlow<List<Viaggio>>(emptyList())
+    val viaggi: StateFlow<List<Viaggio>> get() = _viaggi
+
     /** Confronti del cambio orario già scaricati in questa esecuzione, per tratta. */
     val confrontiCambio = mutableMapOf<String, Confronto>()
 
@@ -54,6 +62,9 @@ class MioTrenoApp : Application() {
         orari = OrariSalvati(ArchivioFile(File(filesDir, "orari.json")))
         _orariSalvati.value = orari.tutti()
         orari.osserva { _orariSalvati.value = it }
+        diario = DiarioViaggi(ArchivioFile(File(filesDir, "viaggi.json")))
+        _viaggi.value = diario.tutti()
+        diario.osserva { _viaggi.value = it }
         registro.osserva {
             _stato.value = it
             inviaAllOrologio(registro.esporta())

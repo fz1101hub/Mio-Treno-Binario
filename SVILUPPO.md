@@ -64,7 +64,8 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Segui: avvisi una volta sola (binario, ritardo +5′, soppressione), Live Update Android 16,
       aggiornamento in background su iPhone (BGAppRefreshTask)
 - [x] Italo in Viaggio: treni Italo nei tabelloni delle stazioni servite e corse Italo apribili
-- [x] Funzioni disponibili: Vista semplice, Piano B, Riepilogo del mattino, Spese per il 730
+- [x] Funzioni disponibili: Vista semplice, Piano B, Riepilogo del mattino, Spese per il 730, Cambio orario,
+      Il tuo mese, Il tuo anno
 - [x] Riepilogo del mattino: Android con sveglia inesatta alle 7:30 (feriali); iPhone con notifiche
       programmate e aggiornamento in background verso le 7:15
 - [x] Android Auto (categoria POI): stazioni preferite e prossime partenze con ritardo e binario
@@ -73,11 +74,18 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
 - [x] Orari salvati: «Salva orario» (menu ⋯) in risultati, tabellone e corsa; fotografie che si aprono senza
       rete, solo su questo dispositivo (file `orari.json`, massimo 30), da rinominare o eliminare in Per te
 - [x] Widget «La tua tratta» (Glance e WidgetKit): prossimi tre treni della prima tratta, dalle 13 il ritorno
+- [x] Funzione Cambio orario: in Per te, dal mese prima a una settimana dopo il cambio (seconda domenica di
+      dicembre e giugno), confronto dei treni di punta di ogni tratta tra il martedì prima e quello dopo
+- [x] Diario dei viaggi (`viaggi.json`, solo sul dispositivo): ogni treno seguito fino all'arrivo diventa un viaggio
+- [x] Funzioni Il tuo mese / Il tuo anno in treno: viaggi, in orario, minuti persi, barre per settimana o mese,
+      treno più e meno affidabile, ritardo più lungo; elenco dei viaggi del mese con eliminazione
 
 ## Prossimi passi (in ordine)
 
 1. Altre funzioni facoltative, una alla volta (aggiungerle a `Funzione.DISPONIBILI`): lavori e bus sostitutivi,
-   arrivo in stazione, cambio orario, mese, anno, indennizzo abbonamento (bonus), accessibilità e Sala Blu…
+   arrivo in stazione, indennizzo abbonamento (bonus, dal diario dei viaggi), viaggi di lavoro (dal diario),
+   ultimo treno, sveglia, accessibilità e Sala Blu, calendario, biglietto, convalida, stima, porta.
+   Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
 2. Icone vere (iOS AppIcon con asset catalog) e schermate per gli store.
 3. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
 4. Aggiornamento a Kotlin 2.4 / AGP 9.

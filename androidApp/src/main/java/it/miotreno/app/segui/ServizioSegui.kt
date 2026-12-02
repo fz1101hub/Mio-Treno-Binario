@@ -76,6 +76,7 @@ class ServizioSegui : Service() {
                     controllo.controlla(r).forEachIndexed { i, avviso -> avvisa(avviso, i) }
                     if (r.concluso) {
                         // L'ultima notifica resta (arrivato o soppresso), ma non è più fissa.
+                        app.diario.registra(a, attuale.sigla)
                         app.dati.smettiDiSeguire()
                         ServiceCompat.stopForeground(this@ServizioSegui, ServiceCompat.STOP_FOREGROUND_DETACH)
                         mostra(notifica(attuale, r))

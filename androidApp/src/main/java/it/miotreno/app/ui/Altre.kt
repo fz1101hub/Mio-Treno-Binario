@@ -56,7 +56,9 @@ import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.cambio.CambioOrario
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -70,6 +72,7 @@ fun SchermataPerTe(
     onCercaTreno: () -> Unit,
     onAbbonamento: () -> Unit,
     onOrariSalvati: () -> Unit,
+    onRiepilogo: (annuale: Boolean) -> Unit,
     onImpostazioni: () -> Unit,
 ) {
     val orari by app.orariSalvati.collectAsStateWithLifecycle()
@@ -80,6 +83,9 @@ fun SchermataPerTe(
         (tutti.firstOrNull { it.valido(adesso) } ?: tutti.firstOrNull())?.let { "${it.nome} · ${it.stato(adesso)}" }
     }
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
+    val mese = remember(stato) { app.dati.attiva(Funzione.MESE) }
+    val anno = remember(stato) { app.dati.attiva(Funzione.ANNO) }
+    val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val cambio = remember(stato) {
         if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
     }
@@ -149,6 +155,26 @@ fun SchermataPerTe(
                     modifier = Modifier.clickable(onClick = onAbbonamento),
                 )
                 HorizontalDivider()
+            }
+            if (mese) {
+                item {
+                    ListItem(
+                        headlineContent = { Text(Testi.t(Chiave.MESE_IN_TRENO, Formati.nomeMese(oggi.mese))) },
+                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                        modifier = Modifier.clickable { onRiepilogo(false) },
+                    )
+                    HorizontalDivider()
+                }
+            }
+            if (anno) {
+                item {
+                    ListItem(
+                        headlineContent = { Text(Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString())) },
+                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                        modifier = Modifier.clickable { onRiepilogo(true) },
+                    )
+                    HorizontalDivider()
+                }
             }
             item {
                 ListItem(

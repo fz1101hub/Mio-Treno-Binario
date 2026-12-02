@@ -19,6 +19,15 @@ object Formati {
         else -> Testi.t(Chiave.PIU_CAMBI, numero.toString())
     }
 
+    /** 11 → "novembre" ("November" in inglese e tedesco). */
+    fun nomeMese(mese: Int): String = Testi.t(Chiave.NOMI_MESI).split(',').getOrElse(mese - 1) { mese.toString() }
+
+    /** 77 (decimi) → "7,7" ("7.7" in inglese). */
+    fun decimi(valore: Int): String {
+        val testo = "${valore / 10}" + if (valore % 10 != 0) ",${valore % 10}" else ""
+        return if (Testi.lingua == Lingua.EN) testo.replace(',', '.') else testo
+    }
+
     /** 1990 → "19,90 €" (in inglese "€19.90"). */
     fun euro(centesimi: Int): String {
         val intero = centesimi / 100

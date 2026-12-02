@@ -12,6 +12,9 @@ final class Ambiente: ObservableObject {
     /// Orari salvati: fotografie che restano solo su questo dispositivo.
     let orari: OrariSalvati
     @Published private(set) var orariSalvati: [OrarioSalvato]
+    /// Diario dei viaggi (treni seguiti fino all'arrivo): solo su questo dispositivo.
+    let diario: DiarioViaggi
+    @Published private(set) var viaggi: [Viaggio]
     /// Confronti del cambio orario già scaricati in questa esecuzione, per tratta.
     var confrontiCambio: [String: Confronto] = [:]
 
@@ -29,6 +32,8 @@ final class Ambiente: ObservableObject {
         stato = registro.stato
         orari = OrariSalvati(archivio: ArchivioFile(nome: "orari.json"))
         orariSalvati = orari.tutti()
+        diario = DiarioViaggi(archivio: ArchivioFile(nome: "viaggi.json"))
+        viaggi = diario.tutti()
         Collegamento.shared.avvia(registro: registro)
         #if os(iOS)
         SincroICloud.shared.avvia(registro: registro)
@@ -46,6 +51,9 @@ final class Ambiente: ObservableObject {
         }
         orari.osserva { [weak self] elenco in
             self?.orariSalvati = elenco
+        }
+        diario.osserva { [weak self] elenco in
+            self?.viaggi = elenco
         }
     }
 

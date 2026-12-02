@@ -55,6 +55,7 @@ final class GestoreSegui {
             let avviso = controllo.controlla(r: r).first
             await aggiorna(treno: treno, riassunto: r, avviso: avviso)
             if r.concluso {
+                ambiente.diario.registra(andamento: a, sigla: treno.sigla)
                 ambiente.dati.smettiDiSeguire()
                 return false
             }
