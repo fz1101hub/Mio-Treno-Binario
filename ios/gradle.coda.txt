@@ -20,7 +20,6 @@ w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
 > Task :shared:compileKotlinIosSimulatorArm64
-
 > Task :shared:linkDebugFrameworkIosSimulatorArm64
 w: The number of threads 4 is more than the number of processors 3
 
@@ -39,7 +38,7 @@ w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleSharedDebugXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796195630321.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796196417964.json
 
-BUILD SUCCESSFUL in 3m 45s
+BUILD SUCCESSFUL in 4m 36s
 18 actionable tasks: 16 executed, 2 from cache
