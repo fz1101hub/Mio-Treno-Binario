@@ -5,9 +5,8 @@ package it.miotreno.app.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -33,11 +32,11 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
+/** Le tre schede del progetto grafico: Pianifica, Partenze, Per te. */
 private enum class Scheda(val rotta: String, val titolo: Chiave, val icona: ImageVector) {
+    PIANIFICA("pianifica", Chiave.SCHEDA_PIANIFICA, Icons.Filled.Search),
     PARTENZE("partenze", Chiave.SCHEDA_PARTENZE, Icons.AutoMirrored.Filled.List),
-    TRENO("treno", Chiave.SCHEDA_TRENO, Icons.Filled.Search),
-    PREFERITI("preferiti", Chiave.SCHEDA_PREFERITI, Icons.Filled.Favorite),
-    IMPOSTAZIONI("impostazioni", Chiave.SCHEDA_IMPOSTAZIONI, Icons.Filled.Settings),
+    PER_TE("perTe", Chiave.SCHEDA_PER_TE, Icons.Filled.Person),
 }
 
 @Composable
@@ -45,6 +44,7 @@ fun AppMioTreno(app: MioTrenoApp) {
     val stato by app.stato.collectAsStateWithLifecycle()
     val dati = app.dati
     val nav = rememberNavController()
+    val piano = remember { PianoViaggio() }
     var stazione by remember { mutableStateOf(dati.ultimaStazione) }
     val apriStazione: (Stazione?) -> Unit = { nuova ->
         stazione = nuova
@@ -53,6 +53,7 @@ fun AppMioTreno(app: MioTrenoApp) {
     val voce by nav.currentBackStackEntryAsState()
     val rottaAttuale = voce?.destination?.route
     val mostraBarra = Scheda.entries.any { it.rotta == rottaAttuale }
+    val apriTreno: (Int) -> Unit = { numero -> nav.navigate("trenoNumero/$numero") }
 
     Scaffold(
         bottomBar = {
@@ -72,21 +73,46 @@ fun AppMioTreno(app: MioTrenoApp) {
     ) { margini ->
         NavHost(
             navController = nav,
-            startDestination = if (dati.primoAvvioFatto) Scheda.PARTENZE.rotta else "primoAvvio",
+            startDestination = if (dati.primoAvvioFatto) Scheda.PIANIFICA.rotta else "primoAvvio",
             modifier = Modifier.padding(margini),
         ) {
             composable("primoAvvio") {
                 SchermataPrimoAvvio(
                     onScegli = {
                         dati.segnaPrimoAvvioFatto()
-                        nav.navigate(Scheda.PARTENZE.rotta) { popUpTo("primoAvvio") { inclusive = true } }
+                        nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo("primoAvvio") { inclusive = true } }
                         nav.navigate("funzioni")
                     },
                     onInizia = {
                         dati.segnaPrimoAvvioFatto()
-                        nav.navigate(Scheda.PARTENZE.rotta) { popUpTo("primoAvvio") { inclusive = true } }
+                        nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo("primoAvvio") { inclusive = true } }
                     },
                 )
+            }
+            composable(Scheda.PIANIFICA.rotta) {
+                SchermataPianifica(
+                    piano = piano,
+                    onScegliDa = { nav.navigate("scegli/da") },
+                    onScegliA = { nav.navigate("scegli/a") },
+                    onCerca = { nav.navigate("risultati") },
+                    onCercaTreno = { nav.navigate("treno") },
+                )
+            }
+            composable("scegli/{campo}") { voceScelta ->
+                val campo = voceScelta.arguments?.getString("campo")
+                RicercaStazione(
+                    app = app,
+                    stato = stato,
+                    titolo = Testi.t(if (campo == "a") Chiave.ARRIVO_A else Chiave.PARTENZA_DA),
+                    onIndietro = { nav.popBackStack() },
+                    onScelta = { s ->
+                        if (campo == "a") piano.a = s else piano.da = s
+                        nav.popBackStack()
+                    },
+                )
+            }
+            composable("risultati") {
+                SchermataRisultati(app = app, piano = piano, onTreno = apriTreno, onIndietro = { nav.popBackStack() })
             }
             composable(Scheda.PARTENZE.rotta) {
                 SchermataPartenze(
@@ -97,25 +123,32 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onTreno = { riga -> nav.navigate("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
                 )
             }
-            composable(Scheda.TRENO.rotta) {
-                SchermataTreno(app)
-            }
-            composable(Scheda.PREFERITI.rotta) {
-                SchermataPreferiti(
+            composable(Scheda.PER_TE.rotta) {
+                SchermataPerTe(
                     app = app,
                     stato = stato,
                     onApri = { s ->
                         apriStazione(s)
                         vaiAScheda(nav, Scheda.PARTENZE.rotta)
                     },
+                    onCercaTreno = { nav.navigate("treno") },
+                    onImpostazioni = { nav.navigate("impostazioni") },
                 )
             }
-            composable(Scheda.IMPOSTAZIONI.rotta) {
+            composable("treno") {
+                SchermataTreno(app, onIndietro = { nav.popBackStack() })
+            }
+            composable("trenoNumero/{numero}") { voceTreno ->
+                val numero = voceTreno.arguments?.getString("numero")?.toIntOrNull() ?: 0
+                SchermataTrenoNumero(app = app, numero = numero, onIndietro = { nav.popBackStack() })
+            }
+            composable("impostazioni") {
                 SchermataImpostazioni(
                     app = app,
                     stato = stato,
                     onFunzioni = { nav.navigate("funzioni") },
                     onInformazioni = { nav.navigate("informazioni") },
+                    onIndietro = { nav.popBackStack() },
                 )
             }
             composable("funzioni") {

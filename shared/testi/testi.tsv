@@ -99,3 +99,32 @@ linguaSistema	Quella del telefono	Same as the phone	Celle du téléphone	La del 
 chiudi	Chiudi	Close	Fermer	Cerrar	Schließen	Fechar
 indietro	Indietro	Back	Retour	Atrás	Zurück	Voltar
 segui	Segui	Follow	Suivre	Seguir	Folgen	Seguir
+schedaPianifica	Pianifica	Plan	Planifier	Planificar	Planen	Planear
+schedaPerTe	Per te	For you	Pour vous	Para ti	Für dich	Para si
+partenzaDa	Da	From	De	Desde	Von	De
+arrivoA	A	To	À	A	Nach	Para
+scegliStazione	Scegli una stazione	Choose a station	Choisir une gare	Elige una estación	Bahnhof wählen	Escolha uma estação
+scambia	Scambia partenza e arrivo	Swap departure and arrival	Inverser départ et arrivée	Intercambiar salida y llegada	Abfahrt und Ankunft tauschen	Trocar partida e chegada
+adesso	Adesso	Now	Maintenant	Ahora	Jetzt	Agora
+oggi	Oggi	Today	Aujourd'hui	Hoy	Heute	Hoje
+domani	Domani	Tomorrow	Demain	Mañana	Morgen	Amanhã
+alleOre	alle {0}	at {0}	à {0}	a las {0}	um {0}	às {0}
+scegliOra	Scegli l'ora	Choose the time	Choisir l'heure	Elige la hora	Uhrzeit wählen	Escolha a hora
+ok	OK	OK	OK	Aceptar	OK	OK
+annulla	Annulla	Cancel	Annuler	Cancelar	Abbrechen	Cancelar
+cercaSoluzioni	Cerca treni	Find trains	Rechercher des trains	Buscar trenes	Züge suchen	Procurar comboios
+soluzioniTitolo	Soluzioni	Journeys	Solutions	Soluciones	Verbindungen	Soluções
+diretto	Diretto	Direct	Direct	Directo	Direkt	Direto
+unCambio	1 cambio	1 change	1 correspondance	1 transbordo	1 Umstieg	1 transbordo
+piuCambi	{0} cambi	{0} changes	{0} correspondances	{0} transbordos	{0} Umstiege	{0} transbordos
+durataOre	{0} h {1} min	{0} h {1} min	{0} h {1} min	{0} h {1} min	{0} Std. {1} Min.	{0} h {1} min
+durataMinuti	{0} min	{0} min	{0} min	{0} min	{0} Min.	{0} min
+prezzoDa	da {0}	from {0}	dès {0}	desde {0}	ab {0}	desde {0}
+altreSoluzioni	Soluzioni successive	Later journeys	Solutions suivantes	Soluciones posteriores	Spätere Verbindungen	Soluções seguintes
+nessunaSoluzione	Nessuna soluzione trovata	No journeys found	Aucune solution trouvée	No se han encontrado soluciones	Keine Verbindungen gefunden	Nenhuma solução encontrada
+fonteLeFrecce	Orari e prezzi da lefrecce.it (Trenitalia). Il biglietto si compra da Trenitalia.	Times and fares from lefrecce.it (Trenitalia). Tickets are bought from Trenitalia.	Horaires et tarifs de lefrecce.it (Trenitalia). Le billet s'achète chez Trenitalia.	Horarios y precios de lefrecce.it (Trenitalia). El billete se compra en Trenitalia.	Fahrzeiten und Preise von lefrecce.it (Trenitalia). Tickets gibt es bei Trenitalia.	Horários e preços de lefrecce.it (Trenitalia). O bilhete compra-se na Trenitalia.
+scegliPartenzaArrivo	Scegli partenza e arrivo	Choose departure and arrival	Choisissez le départ et l'arrivée	Elige salida y llegada	Abfahrt und Ankunft wählen	Escolha partida e chegada
+cercaTrenoNumero	Cerca un treno per numero	Find a train by number	Rechercher un train par numéro	Buscar un tren por número	Zug nach Nummer suchen	Procurar um comboio pelo número
+stazioniPreferite	Stazioni preferite	Favourite stations	Gares favorites	Estaciones favoritas	Lieblingsbahnhöfe	Estações favoritas
+cambioA	Cambio a {0}	Change at {0}	Correspondance à {0}	Transbordo en {0}	Umstieg in {0}	Transbordo em {0}
+statoTreno	Stato del treno	Train status	État du train	Estado del tren	Zugstatus	Estado do comboio

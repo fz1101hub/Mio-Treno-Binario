@@ -1,0 +1,335 @@
+package it.miotreno.core.fonti
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.tempo.OraRoma
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+
+/** Una stazione nel motore orari di lefrecce.it (id numerico, es. 830008409 = Roma Termini). */
+data class LocalitaLeFrecce(
+    val id: Long,
+    val nome: String,
+    /** "Roma (tutte le stazioni)" e simili. */
+    val multistazione: Boolean,
+)
+
+/** Un treno dentro una soluzione di viaggio. */
+data class Tratta(
+    val origine: String,
+    val destinazione: String,
+    val partenzaMs: Long,
+    val arrivoMs: Long,
+    /** Ora già scritta in ora italiana, es. "17:40". */
+    val partenza: String,
+    val arrivo: String,
+    /** Sigla della categoria, es. "FR", "REG". */
+    val sigla: String,
+    /** Categoria per esteso, es. "Frecciarossa". */
+    val categoria: String,
+    /** Numero del treno, se c'è (i bus a volte non l'hanno). */
+    val numero: Int?,
+) {
+    /** "FR 9524", "REG 3214" o solo la sigla. */
+    val nomeTreno: String get() = if (numero != null) "$sigla $numero" else sigla
+}
+
+/** Una soluzione di viaggio, anche con cambi. */
+data class Soluzione(
+    val origine: String,
+    val destinazione: String,
+    val partenzaMs: Long,
+    val arrivoMs: Long,
+    val partenza: String,
+    val arrivo: String,
+    /** Come la scrive lefrecce, es. "3h 10min". */
+    val durata: String,
+    val tratte: List<Tratta>,
+    /** Prezzo base in centesimi, se in vendita. */
+    val prezzoCentesimi: Int?,
+    /** "SALEABLE", "NOT_AVAILABLE"… */
+    val stato: String,
+) {
+    val cambi: Int get() = (tratte.size - 1).coerceAtLeast(0)
+    val durataMinuti: Int get() = ((arrivoMs - partenzaMs) / 60_000L).toInt()
+}
+
+/**
+ * Il motore orari del sito Trenitalia (lefrecce.it), per i viaggi con cambio.
+ * Le richieste partono dal dispositivo, come dal sito.
+ */
+class LeFrecce(
+    private val client: HttpClient,
+) {
+    /** Per Swift, che non vede i valori predefiniti dei parametri. */
+    constructor() : this(creaClientHttp())
+
+    private val base = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website"
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun cercaLocalita(nome: String): List<LocalitaLeFrecce> {
+        if (nome.trim().length < 2) return emptyList()
+        val testo = richiesta("/locations/search?name=" + ViaggiaTreno.codificaPercorso(nome.trim()) + "&limit=10", null)
+        return InterpreteLeFrecce.localita(testo)
+    }
+
+    /**
+     * L'id lefrecce di una stazione ViaggiaTreno: "S08409" → 830008409, verificato con la ricerca per nome;
+     * se il codice non torna, la stazione con il nome più simile.
+     */
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun idDi(stazione: Stazione): Long? {
+        val daCodice = idDaCodice(stazione.codice)
+        val trovate = runCatching { cercaLocalita(stazione.nomeBello) }.getOrDefault(emptyList())
+        if (daCodice != null && trovate.any { it.id == daCodice }) return daCodice
+        val singole = trovate.filter { !it.multistazione }.ifEmpty { trovate }
+        val migliore = singole.maxByOrNull { somiglianza(stazione.nome, it.nome) }
+        if (migliore != null && (somiglianza(stazione.nome, migliore.nome) > 0.75 || daCodice == null)) return migliore.id
+        return daCodice
+    }
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun soluzioni(idDa: Long, idA: Long, quandoMs: Long): List<Soluzione> {
+        val d = OraRoma.daEpoch(quandoMs)
+        val due = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val corpo = buildJsonObject {
+            put("departureLocationId", idDa)
+            put("arrivalLocationId", idA)
+            put("departureTime", "${d.anno}-${due(d.mese)}-${due(d.giorno)}T${due(d.ora)}:${due(d.minuto)}:00.000")
+            put("adults", 1)
+            put("children", 0)
+            putJsonObject("criteria") {
+                put("frecceOnly", false)
+                put("regionalOnly", false)
+                put("intercityOnly", false)
+                put("tourismOnly", false)
+                put("noChanges", false)
+                put("order", "DEPARTURE_DATE")
+                put("offset", 0)
+                put("limit", 10)
+            }
+            putJsonObject("advancedSearchRequest") {
+                put("bestFare", false)
+                put("bikeFilter", false)
+            }
+        }
+        return InterpreteLeFrecce.soluzioni(richiesta("/ticket/solutions", corpo.toString()))
+    }
+
+    private suspend fun richiesta(percorso: String, corpo: String?): String {
+        try {
+            val risposta = if (corpo == null) {
+                client.get(base + percorso) { intestazioni() }
+            } else {
+                client.post(base + percorso) {
+                    intestazioni()
+                    contentType(ContentType.Application.Json)
+                    setBody(corpo)
+                }
+            }
+            val codice = risposta.status.value
+            if (codice !in 200..299) throw ErroreFonte("lefrecce risponde $codice a $percorso")
+            return risposta.bodyAsText()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ErroreFonte) {
+            throw e
+        } catch (e: Throwable) {
+            throw ErroreFonte("lefrecce non raggiungibile: ${e.message}", e)
+        }
+    }
+
+    private fun io.ktor.client.request.HttpRequestBuilder.intestazioni() {
+        header("Accept", "application/json")
+        header("Accept-Language", "it-IT,it;q=0.9")
+        header("Origin", "https://www.lefrecce.it")
+        header("Referer", "https://www.lefrecce.it/")
+    }
+
+    companion object {
+        fun idDaCodice(codice: String): Long? {
+            if (codice.length != 6 || codice[0] != 'S') return null
+            val numero = codice.substring(1).toLongOrNull() ?: return null
+            return 830_000_000L + numero
+        }
+
+        /** Somiglianza tra due nomi di stazione (0–1), ignorando maiuscole, spazi e punteggiatura. */
+        fun somiglianza(a: String, b: String): Double {
+            val x = compatta(a)
+            val y = compatta(b)
+            if (x.isEmpty() || y.isEmpty()) return 0.0
+            if (x == y) return 1.0
+            val distanza = levenshtein(x, y)
+            return 1.0 - distanza.toDouble() / maxOf(x.length, y.length)
+        }
+
+        private fun compatta(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+
+        private fun levenshtein(a: String, b: String): Int {
+            var prima = IntArray(b.length + 1) { it }
+            var ora = IntArray(b.length + 1)
+            for (i in 1..a.length) {
+                ora[0] = i
+                for (j in 1..b.length) {
+                    val costo = if (a[i - 1] == b[j - 1]) 0 else 1
+                    ora[j] = minOf(ora[j - 1] + 1, prima[j] + 1, prima[j - 1] + costo)
+                }
+                val t = prima
+                prima = ora
+                ora = t
+            }
+            return prima[b.length]
+        }
+    }
+}
+
+/** Legge le risposte di lefrecce.it, saltando ciò che non capisce. */
+object InterpreteLeFrecce {
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    fun localita(testo: String): List<LocalitaLeFrecce> {
+        val radice = analizza(testo) as? JsonArray ?: return emptyList()
+        return radice.mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            val id = o.lungo("id") ?: return@mapNotNull null
+            LocalitaLeFrecce(id, o.testo("name") ?: o.testo("displayName") ?: "", o.vero("multistation"))
+        }
+    }
+
+    fun soluzioni(testo: String): List<Soluzione> {
+        val radice = analizza(testo) as? JsonObject ?: return emptyList()
+        val elenco = radice["solutions"] as? JsonArray ?: return emptyList()
+        return elenco.mapNotNull { e ->
+            val s = (e as? JsonObject)?.get("solution") as? JsonObject ?: return@mapNotNull null
+            soluzione(s)
+        }.sortedBy { it.partenzaMs }
+    }
+
+    private fun soluzione(s: JsonObject): Soluzione? {
+        val partenzaTesto = s.testo("departureTime") ?: return null
+        val arrivoTesto = s.testo("arrivalTime") ?: return null
+        val partenzaMs = istante(partenzaTesto) ?: return null
+        val arrivoMs = istante(arrivoTesto) ?: return null
+        val origine = s.testo("origin") ?: ""
+        val destinazione = s.testo("destination") ?: ""
+        val nodi = (s["nodes"] as? JsonArray).orEmpty().mapNotNull { n ->
+            val o = n as? JsonObject ?: return@mapNotNull null
+            tratta(o, o["train"] as? JsonObject)
+        }
+        val tratte = nodi.ifEmpty {
+            // Senza "nodes" c'è solo l'elenco dei treni: una tratta per il primo, con gli orari della soluzione.
+            val treno = (s["trains"] as? JsonArray)?.firstOrNull() as? JsonObject
+            listOfNotNull(
+                treno?.let {
+                    Tratta(
+                        origine, destinazione, partenzaMs, arrivoMs, oraDa(partenzaTesto), oraDa(arrivoTesto),
+                        sigla(it), it.testo("trainCategory") ?: "", it.testo("name")?.trim()?.toIntOrNull(),
+                    )
+                },
+            )
+        }
+        val prezzo = (s["price"] as? JsonObject)?.let { p ->
+            p.primitivo("amount")?.doubleOrNull?.let { (it * 100 + 0.5).toInt() }
+        }
+        return Soluzione(
+            origine = origine,
+            destinazione = destinazione,
+            partenzaMs = partenzaMs,
+            arrivoMs = arrivoMs,
+            partenza = oraDa(partenzaTesto),
+            arrivo = oraDa(arrivoTesto),
+            durata = s.testo("duration") ?: "",
+            tratte = tratte,
+            prezzoCentesimi = prezzo,
+            stato = s.testo("status") ?: "",
+        )
+    }
+
+    private fun tratta(n: JsonObject, treno: JsonObject?): Tratta? {
+        val p = n.testo("departureTime") ?: return null
+        val a = n.testo("arrivalTime") ?: return null
+        return Tratta(
+            origine = n.testo("origin") ?: "",
+            destinazione = n.testo("destination") ?: "",
+            partenzaMs = istante(p) ?: return null,
+            arrivoMs = istante(a) ?: return null,
+            partenza = oraDa(p),
+            arrivo = oraDa(a),
+            sigla = treno?.let { sigla(it) } ?: "",
+            categoria = treno?.testo("trainCategory") ?: "",
+            numero = treno?.testo("name")?.trim()?.toIntOrNull(),
+        )
+    }
+
+    private fun sigla(treno: JsonObject): String =
+        (treno.testo("acronym") ?: treno.testo("denomination") ?: treno.testo("trainCategory") ?: "").trim().uppercase()
+
+    /** "2026-12-02T17:40:00.000+01:00" → "17:40" (l'ora è già quella italiana). */
+    fun oraDa(testo: String): String {
+        val t = testo.indexOf('T')
+        if (t < 0 || testo.length < t + 6) return ""
+        val ore = testo.substring(t + 1, t + 3).toIntOrNull() ?: return ""
+        return "$ore:${testo.substring(t + 4, t + 6)}"
+    }
+
+    /** ISO 8601 con o senza fuso ("Z", "+01:00"); senza fuso si intende ora italiana. */
+    fun istante(testo: String): Long? {
+        val r = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?""")
+        val m = r.find(testo.trim()) ?: return null
+        val g = m.groupValues
+        val anno = g[1].toInt()
+        val mese = g[2].toInt()
+        val giorno = g[3].toInt()
+        val ora = g[4].toInt()
+        val minuto = g[5].toInt()
+        val secondo = g[6].ifEmpty { "0" }.toInt()
+        val fuso = g[7]
+        if (fuso.isEmpty()) return OraRoma.aEpoch(anno, mese, giorno, ora, minuto) + secondo * 1000L
+        val locale = OraRoma.giorniDaData(anno, mese, giorno) * 86_400_000L +
+            ora * 3_600_000L + minuto * 60_000L + secondo * 1000L
+        if (fuso == "Z") return locale
+        val segno = if (fuso[0] == '-') -1 else 1
+        val cifre = fuso.substring(1).replace(":", "")
+        val scarto = cifre.substring(0, 2).toInt() * 60 + cifre.substring(2, 4).toInt()
+        return locale - segno * scarto * 60_000L
+    }
+
+    private fun analizza(testo: String): JsonElement? =
+        if (testo.isBlank()) null else runCatching { json.parseToJsonElement(testo) }.getOrNull()
+
+    private fun JsonObject.primitivo(nome: String): JsonPrimitive? {
+        val v = this[nome]
+        return if (v == null || v is JsonNull) null else v as? JsonPrimitive
+    }
+
+    private fun JsonObject.testo(nome: String): String? = primitivo(nome)?.contentOrNull?.takeIf { it.isNotBlank() }
+
+    private fun JsonObject.lungo(nome: String): Long? {
+        val p = primitivo(nome) ?: return null
+        return p.longOrNull ?: p.doubleOrNull?.toLong() ?: p.contentOrNull?.trim()?.toLongOrNull()
+    }
+
+    private fun JsonObject.vero(nome: String): Boolean {
+        val p = primitivo(nome) ?: return false
+        return p.booleanOrNull ?: false
+    }
+}

@@ -1,0 +1,29 @@
+package it.miotreno.core.testi
+
+/** Durate, cambi e prezzi scritti nella lingua dell'app. */
+object Formati {
+    /** 190 → "3 h 10 min"; 45 → "45 min". */
+    fun durata(minuti: Int): String {
+        val m = minuti.coerceAtLeast(0)
+        return if (m >= 60) {
+            Testi.t(Chiave.DURATA_ORE, (m / 60).toString(), (m % 60).toString())
+        } else {
+            Testi.t(Chiave.DURATA_MINUTI, m.toString())
+        }
+    }
+
+    /** 0 → "Diretto", 1 → "1 cambio", 2 → "2 cambi". */
+    fun cambi(numero: Int): String = when {
+        numero <= 0 -> Testi.t(Chiave.DIRETTO)
+        numero == 1 -> Testi.t(Chiave.UN_CAMBIO)
+        else -> Testi.t(Chiave.PIU_CAMBI, numero.toString())
+    }
+
+    /** 1990 → "19,90 €" (in inglese "€19.90"). */
+    fun euro(centesimi: Int): String {
+        val intero = centesimi / 100
+        val resto = centesimi % 100
+        val decimali = if (resto < 10) "0$resto" else resto.toString()
+        return if (Testi.lingua == Lingua.EN) "€$intero.$decimali" else "$intero,$decimali €"
+    }
+}

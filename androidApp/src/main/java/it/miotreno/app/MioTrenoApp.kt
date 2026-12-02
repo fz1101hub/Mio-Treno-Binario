@@ -5,6 +5,7 @@ import android.content.Context
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
@@ -19,6 +20,7 @@ class MioTrenoApp : Application() {
     lateinit var dati: DatiUtente
         private set
     val viaggiaTreno: ViaggiaTreno by lazy { ViaggiaTreno() }
+    val leFrecce: LeFrecce by lazy { LeFrecce() }
 
     private val _stato = MutableStateFlow(StatoSincronizzato())
 

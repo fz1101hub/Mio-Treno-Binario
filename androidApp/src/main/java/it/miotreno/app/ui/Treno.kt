@@ -55,9 +55,9 @@ import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
-/** Scheda "Treno": cerca un treno per numero e ne mostra l'andamento. */
+/** Cerca un treno per numero e ne mostra l'andamento. */
 @Composable
-fun SchermataTreno(app: MioTrenoApp) {
+fun SchermataTreno(app: MioTrenoApp, onIndietro: () -> Unit) {
     var testo by remember { mutableStateOf("") }
     var cercato by remember { mutableStateOf<Int?>(null) }
     var giro by remember { mutableIntStateOf(0) }
@@ -87,7 +87,14 @@ fun SchermataTreno(app: MioTrenoApp) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_TRENO)) })
+        TopAppBar(
+            title = { Text(Testi.t(Chiave.CERCA_TRENO_NUMERO)) },
+            navigationIcon = {
+                IconButton(onClick = onIndietro) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
+                }
+            },
+        )
         OutlinedTextField(
             value = testo,
             onValueChange = { nuovo -> testo = nuovo.filter { it.isDigit() }.take(6) },
@@ -120,14 +127,22 @@ fun SchermataCorsa(
     numero: Int,
     dataPartenzaMs: Long,
     onIndietro: () -> Unit,
-) {
+) = SchermataAndamento(numero, onIndietro) { app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs) }
+
+/** Un treno aperto da una soluzione di viaggio: la corsa di oggi con quel numero. */
+@Composable
+fun SchermataTrenoNumero(app: MioTrenoApp, numero: Int, onIndietro: () -> Unit) =
+    SchermataAndamento(numero, onIndietro) { app.viaggiaTreno.andamentoDiOggi(numero) }
+
+@Composable
+private fun SchermataAndamento(numero: Int, onIndietro: () -> Unit, carica: suspend () -> Andamento?) {
     var giro by remember { mutableIntStateOf(0) }
-    var caricamento by remember { mutableStateOf<Caricamento<Andamento>>(Caricamento.InCorso) }
+    var caricamento by remember { mutableStateOf<Caricamento<Andamento?>>(Caricamento.InCorso) }
 
     LaunchedEffect(giro) {
         while (true) {
             try {
-                caricamento = Caricamento.Pronto(app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs), adessoMs())
+                caricamento = Caricamento.Pronto(carica(), adessoMs())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -155,7 +170,10 @@ fun SchermataCorsa(
         when (val c = caricamento) {
             is Caricamento.InCorso -> Attesa()
             is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
-            is Caricamento.Pronto -> VistaAndamento(c.dati, c.quandoMs)
+            is Caricamento.Pronto -> {
+                val andamento = c.dati
+                if (andamento == null) Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO)) else VistaAndamento(andamento, c.quandoMs)
+            }
         }
     }
 }

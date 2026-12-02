@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -67,14 +68,20 @@ fun SchermataPartenze(
     onTreno: (RigaTabellone) -> Unit,
 ) {
     if (stazione == null) {
-        RicercaStazione(app, stato, onScelta = onStazione)
+        RicercaStazione(app, stato, Testi.t(Chiave.SCHEDA_PARTENZE), onIndietro = null, onScelta = onStazione)
     } else {
         Tabellone(app, stato, stazione, onCambia = { onStazione(null) }, onTreno = onTreno)
     }
 }
 
 @Composable
-private fun RicercaStazione(app: MioTrenoApp, stato: StatoSincronizzato, onScelta: (Stazione) -> Unit) {
+fun RicercaStazione(
+    app: MioTrenoApp,
+    stato: StatoSincronizzato,
+    titolo: String,
+    onIndietro: (() -> Unit)?,
+    onScelta: (Stazione) -> Unit,
+) {
     var testo by remember { mutableStateOf("") }
     var risultati by remember { mutableStateOf<List<Stazione>>(emptyList()) }
     var errore by remember { mutableStateOf(false) }
@@ -97,7 +104,16 @@ private fun RicercaStazione(app: MioTrenoApp, stato: StatoSincronizzato, onScelt
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_PARTENZE)) })
+        TopAppBar(
+            title = { Text(titolo) },
+            navigationIcon = {
+                if (onIndietro != null) {
+                    IconButton(onClick = onIndietro) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
+                    }
+                }
+            },
+        )
         OutlinedTextField(
             value = testo,
             onValueChange = { testo = it },

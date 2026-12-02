@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -46,27 +47,55 @@ import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
+/** Scheda "Per te": stazioni preferite e, in alto, le impostazioni. */
 @Composable
-fun SchermataPreferiti(app: MioTrenoApp, stato: StatoSincronizzato, onApri: (Stazione) -> Unit) {
+fun SchermataPerTe(
+    app: MioTrenoApp,
+    stato: StatoSincronizzato,
+    onApri: (Stazione) -> Unit,
+    onCercaTreno: () -> Unit,
+    onImpostazioni: () -> Unit,
+) {
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_PREFERITI)) })
-        if (preferite.isEmpty()) {
-            Messaggio(Testi.t(Chiave.NESSUNA_PREFERITA))
-        } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(preferite, key = { it.codice }) { s ->
-                    ListItem(
-                        headlineContent = { Text(s.nomeBello) },
-                        trailingContent = {
-                            IconButton(onClick = { app.dati.togliPreferita(s.codice) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = Testi.t(Chiave.TOGLI_PREFERITI) + " " + s.nomeBello)
-                            }
-                        },
-                        modifier = Modifier.clickable { onApri(s) },
-                    )
-                    HorizontalDivider()
+        TopAppBar(
+            title = { Text(Testi.t(Chiave.SCHEDA_PER_TE)) },
+            actions = {
+                IconButton(onClick = onImpostazioni) {
+                    Icon(Icons.Filled.Settings, contentDescription = Testi.t(Chiave.SCHEDA_IMPOSTAZIONI))
                 }
+            },
+        )
+        LazyColumn(Modifier.fillMaxSize()) {
+            item { TitoloSezione(Testi.t(Chiave.STAZIONI_PREFERITE)) }
+            if (preferite.isEmpty()) {
+                item {
+                    Text(
+                        Testi.t(Chiave.NESSUNA_PREFERITA),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            items(preferite, key = { it.codice }) { s ->
+                ListItem(
+                    headlineContent = { Text(s.nomeBello) },
+                    trailingContent = {
+                        IconButton(onClick = { app.dati.togliPreferita(s.codice) }) {
+                            Icon(Icons.Filled.Delete, contentDescription = Testi.t(Chiave.TOGLI_PREFERITI) + " " + s.nomeBello)
+                        }
+                    },
+                    modifier = Modifier.clickable { onApri(s) },
+                )
+                HorizontalDivider()
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text(Testi.t(Chiave.CERCA_TRENO_NUMERO)) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                    modifier = Modifier.clickable(onClick = onCercaTreno),
+                )
             }
         }
     }
@@ -78,10 +107,18 @@ fun SchermataImpostazioni(
     stato: StatoSincronizzato,
     onFunzioni: () -> Unit,
     onInformazioni: () -> Unit,
+    onIndietro: () -> Unit,
 ) {
     val attive = remember(stato) { app.dati.numeroFunzioniAttive() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopAppBar(title = { Text(Testi.t(Chiave.SCHEDA_IMPOSTAZIONI)) })
+        TopAppBar(
+            title = { Text(Testi.t(Chiave.SCHEDA_IMPOSTAZIONI)) },
+            navigationIcon = {
+                IconButton(onClick = onIndietro) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
+                }
+            },
+        )
         VoceImpostazioni(
             Testi.t(Chiave.FUNZIONI_TITOLO),
             Testi.t(Chiave.FUNZIONI_ATTIVE, attive.toString(), Funzione.entries.size.toString()),
