@@ -18,7 +18,7 @@ struct VistaPartenze: View {
                 VistaTabellone(stazione: s, onCambia: { stazione = nil })
                     .id(s.codice)
             } else {
-                RicercaStazione(onScelta: { s in
+                RicercaStazione(titolo: t(.schedaPartenze), onScelta: { s in
                     stazione = s
                     ambiente.dati.ultimaStazione = s
                 })
@@ -27,8 +27,10 @@ struct VistaPartenze: View {
     }
 }
 
-private struct RicercaStazione: View {
+/// Cerca una stazione per nome; senza testo propone le preferite.
+struct RicercaStazione: View {
     @EnvironmentObject private var ambiente: Ambiente
+    let titolo: String
     let onScelta: (Stazione) -> Void
     @State private var testo = ""
     @State private var risultati: [Stazione] = []
@@ -57,7 +59,7 @@ private struct RicercaStazione: View {
             }
         }
         .foregroundStyle(.primary)
-        .navigationTitle(t(.schedaPartenze))
+        .navigationTitle(titolo)
         .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(.cercaStazione))
         .task(id: testo) {
             errore = false

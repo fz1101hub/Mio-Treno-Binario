@@ -7,6 +7,7 @@ final class Ambiente: ObservableObject {
     let registro: Registro
     let dati: DatiUtente
     let viaggiaTreno = ViaggiaTreno()
+    let leFrecce = LeFrecce()
 
     /// Cambia a ogni modifica dei dati: le viste lo osservano per aggiornarsi.
     @Published private(set) var stato: StatoSincronizzato

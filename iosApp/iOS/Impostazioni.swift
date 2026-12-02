@@ -1,64 +1,86 @@
 import SwiftUI
 import Shared
 
-struct VistaPreferiti: View {
+/// Dove si può andare dalla scheda Per te.
+enum DestinazionePerTe: Hashable {
+    case impostazioni, funzioni, informazioni, treno
+}
+
+/// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
+struct VistaPerTe: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @Binding var percorso: [DestinazionePerTe]
     let onApri: (Stazione) -> Void
 
     var body: some View {
         let preferite = ambiente.dati.stazioniPreferiteDa(stato: ambiente.stato)
-        NavigationStack {
+        NavigationStack(path: $percorso) {
             List {
-                if preferite.isEmpty {
-                    Text(t(.nessunaPreferita)).foregroundStyle(.secondary)
+                Section(t(.stazioniPreferite)) {
+                    if preferite.isEmpty {
+                        Text(t(.nessunaPreferita)).foregroundStyle(.secondary)
+                    }
+                    ForEach(preferite, id: \.codice) { s in
+                        Button(s.nomeBello) { onApri(s) }
+                            .foregroundStyle(.primary)
+                    }
+                    .onDelete { posizioni in
+                        for i in posizioni { ambiente.dati.togliPreferita(codice: preferite[i].codice) }
+                    }
                 }
-                ForEach(preferite, id: \.codice) { s in
-                    Button(s.nomeBello) { onApri(s) }
-                        .foregroundStyle(.primary)
-                }
-                .onDelete { posizioni in
-                    for i in posizioni { ambiente.dati.togliPreferita(codice: preferite[i].codice) }
+                Section {
+                    NavigationLink(t(.cercaTrenoNumero), value: DestinazionePerTe.treno)
                 }
             }
-            .navigationTitle(t(.schedaPreferiti))
+            .navigationTitle(t(.schedaPerTe))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: DestinazionePerTe.impostazioni) {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(t(.schedaImpostazioni))
+                }
+            }
+            .navigationDestination(for: DestinazionePerTe.self) { destinazione in
+                switch destinazione {
+                case .impostazioni: VistaImpostazioni()
+                case .funzioni: VistaFunzioni()
+                case .informazioni: VistaInformazioni()
+                case .treno: VistaTreno()
+                }
+            }
         }
     }
 }
 
 struct VistaImpostazioni: View {
     @EnvironmentObject private var ambiente: Ambiente
-    @Binding var mostraFunzioni: Bool
 
     var body: some View {
         let attive = ambiente.dati.numeroFunzioniAttive()
-        NavigationStack {
-            List {
-                Section {
-                    NavigationLink {
-                        VistaFunzioni()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t(.funzioniTitolo))
-                            Text(t(.funzioniAttive, String(attive), String(Funzione.companion.quante)))
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
-                    }
+        List {
+            Section {
+                NavigationLink(value: DestinazionePerTe.funzioni) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(t(.tema))
-                        Text(t(.temaBinario) + " · " + t(.temiInArrivo)).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(t(.lingua))
-                        Text(t(.linguaSistema)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(t(.funzioniTitolo))
+                        Text(t(.funzioniAttive, String(attive), String(Funzione.companion.quante)))
+                            .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
-                Section {
-                    NavigationLink(t(.informazioni)) { VistaInformazioni() }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t(.tema))
+                    Text(t(.temaBinario) + " · " + t(.temiInArrivo)).font(.subheadline).foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t(.lingua))
+                    Text(t(.linguaSistema)).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(t(.schedaImpostazioni))
-            .navigationDestination(isPresented: $mostraFunzioni) { VistaFunzioni() }
+            Section {
+                NavigationLink(t(.informazioni), value: DestinazionePerTe.informazioni)
+            }
         }
+        .navigationTitle(t(.schedaImpostazioni))
     }
 }
 

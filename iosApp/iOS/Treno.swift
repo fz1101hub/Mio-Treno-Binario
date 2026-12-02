@@ -1,7 +1,7 @@
 import SwiftUI
 import Shared
 
-/// Scheda "Treno": cerca un treno per numero e ne mostra l'andamento.
+/// Cerca un treno per numero e ne mostra l'andamento. Si apre da Pianifica e da Per te.
 struct VistaTreno: View {
     @EnvironmentObject private var ambiente: Ambiente
     @State private var testo = ""
@@ -10,46 +10,45 @@ struct VistaTreno: View {
     @State private var caricamento: Caricamento<Andamento?>?
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HStack {
-                        TextField(t(.cercaTreno), text: $testo)
-                            .keyboardType(.numberPad)
-                            .onSubmit(cerca)
-                        Button(t(.cerca), action: cerca)
-                            .buttonStyle(.borderedProminent)
-                    }
-                }
-                switch caricamento {
-                case .none:
-                    EmptyView()
-                case .some(.inCorso):
-                    HStack { Spacer(); ProgressView(); Spacer() }
-                        .listRowBackground(Color.clear)
-                case .some(.errore):
-                    Text(t(.erroreRete)).foregroundStyle(.secondary)
-                case .some(.pronto(let andamento, let quando)):
-                    if let a = andamento {
-                        ContenutoAndamento(andamento: a, quando: quando)
-                    } else {
-                        Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
-                    }
+        List {
+            Section {
+                HStack {
+                    TextField(t(.cercaTreno), text: $testo)
+                        .keyboardType(.numberPad)
+                        .onSubmit(cerca)
+                    Button(t(.cerca), action: cerca)
+                        .buttonStyle(.borderedProminent)
                 }
             }
-            .navigationTitle(t(.schedaTreno))
-            .task(id: "\(cercato ?? 0)-\(giro)") {
-                guard let numero = cercato else { return }
-                caricamento = .inCorso
-                while !Task.isCancelled {
-                    do {
-                        let a = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
-                        caricamento = .pronto(a, adesso())
-                    } catch {
-                        if case .some(.pronto) = caricamento {} else if !Task.isCancelled { caricamento = .errore }
-                    }
-                    try? await Task.sleep(nanoseconds: 60_000_000_000)
+            switch caricamento {
+            case .none:
+                EmptyView()
+            case .some(.inCorso):
+                HStack { Spacer(); ProgressView(); Spacer() }
+                    .listRowBackground(Color.clear)
+            case .some(.errore):
+                Text(t(.erroreRete)).foregroundStyle(.secondary)
+            case .some(.pronto(let andamento, let quando)):
+                if let a = andamento {
+                    ContenutoAndamento(andamento: a, quando: quando)
+                } else {
+                    Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
                 }
+            }
+        }
+        .navigationTitle(t(.cercaTrenoNumero))
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: "\(cercato ?? 0)-\(giro)") {
+            guard let numero = cercato else { return }
+            caricamento = .inCorso
+            while !Task.isCancelled {
+                do {
+                    let a = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
+                    caricamento = .pronto(a, adesso())
+                } catch {
+                    if case .some(.pronto) = caricamento {} else if !Task.isCancelled { caricamento = .errore }
+                }
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         }
     }
@@ -64,11 +63,33 @@ struct VistaTreno: View {
 
 /// Una corsa aperta dal tabellone.
 struct VistaCorsa: View {
-    @EnvironmentObject private var ambiente: Ambiente
     let codiceOrigine: String
     let numero: Int32
     let dataPartenzaMs: Int64
-    @State private var caricamento: Caricamento<Andamento> = .inCorso
+
+    var body: some View {
+        VistaAndamento(numero: numero) { vt in
+            try await vt.andamento(codiceOrigine: codiceOrigine, numero: numero, dataPartenzaMs: dataPartenzaMs)
+        }
+    }
+}
+
+/// Un treno aperto da una soluzione di viaggio: la corsa di oggi con quel numero.
+struct VistaTrenoNumero: View {
+    let numero: Int32
+
+    var body: some View {
+        VistaAndamento(numero: numero) { vt in
+            try await vt.andamentoDiOggi(numero: numero)
+        }
+    }
+}
+
+private struct VistaAndamento: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let numero: Int32
+    let carica: (ViaggiaTreno) async throws -> Andamento?
+    @State private var caricamento: Caricamento<Andamento?> = .inCorso
     @State private var giro = 0
 
     var body: some View {
@@ -83,8 +104,12 @@ struct VistaCorsa: View {
                     Button(t(.riprova)) { giro += 1 }.buttonStyle(.borderedProminent)
                 }
                 .frame(maxWidth: .infinity)
-            case .pronto(let a, let quando):
-                ContenutoAndamento(andamento: a, quando: quando)
+            case .pronto(let andamento, let quando):
+                if let a = andamento {
+                    ContenutoAndamento(andamento: a, quando: quando)
+                } else {
+                    Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
+                }
             }
         }
         .navigationTitle(titolo)
@@ -92,9 +117,7 @@ struct VistaCorsa: View {
         .task(id: giro) {
             while !Task.isCancelled {
                 do {
-                    let a = try await ambiente.viaggiaTreno.andamento(
-                        codiceOrigine: codiceOrigine, numero: numero, dataPartenzaMs: dataPartenzaMs
-                    )
+                    let a = try await carica(ambiente.viaggiaTreno)
                     caricamento = .pronto(a, adesso())
                 } catch {
                     if case .pronto = caricamento {} else if !Task.isCancelled { caricamento = .errore }
@@ -105,7 +128,7 @@ struct VistaCorsa: View {
     }
 
     private var titolo: String {
-        if case .pronto(let a, _) = caricamento { return "\(a.categoria) \(numero)" }
+        if case .pronto(let a, _) = caricamento, let a { return "\(a.categoria) \(numero)" }
         return String(numero)
     }
 }
