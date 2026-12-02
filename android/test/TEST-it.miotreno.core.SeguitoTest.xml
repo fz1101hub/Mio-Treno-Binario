@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.core.SeguitoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T07:24:04.447Z" hostname="runnervm5g69j" time="0.027">
-  <properties/>
-  <testcase name="riassuntoInViaggio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.01"/>
-  <testcase name="soppressoEConcluso[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.0"/>
-  <testcase name="seguireEScadere[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.012"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
