@@ -170,3 +170,28 @@ class VersoTrattaTest {
         assertEquals("Casa → Lavoro", tratta.versoDelMomento(pomeriggio - 60_000L).nome)
     }
 }
+
+class IndennizzoTrenoTest {
+    private fun andamento(categoria: String, ritardo: Int, arrivato: Boolean = true) = it.miotreno.core.modello.Andamento(
+        9518, categoria, "ROMA TERMINI", "TORINO PORTA NUOVA", ritardo, false, false, arrivato, false, null, null, emptyList(),
+    )
+
+    @Test
+    fun quantoSpetta() {
+        Testi.lingua = Lingua.IT
+        val e = it.miotreno.core.regole.IndennizzoTreno.esito(andamento("FR", 68))!!
+        assertEquals("Ti spetta il 25% del biglietto", e.titolo)
+        assertEquals("se il tuo viaggio finiva a Torino Porta Nuova.", e.condizione)
+        assertEquals(1, e.fascia)
+        assertFalse(e.bonusFrecce)
+        val bonus = it.miotreno.core.regole.IndennizzoTreno.esito(andamento("FR", 35))!!
+        assertTrue(bonus.bonusFrecce)
+        assertEquals(0, bonus.fascia)
+        assertEquals(null, it.miotreno.core.regole.IndennizzoTreno.esito(andamento("REG", 35)))
+        assertEquals(null, it.miotreno.core.regole.IndennizzoTreno.esito(andamento("FR", 90, arrivato = false)))
+        val italo = it.miotreno.core.regole.IndennizzoTreno.esito(andamento("ITALO", 130))!!
+        assertTrue(italo.italo)
+        assertEquals(2, italo.fascia)
+        assertEquals(it.miotreno.core.regole.IndennizzoTreno.ITALO, italo.link)
+    }
+}

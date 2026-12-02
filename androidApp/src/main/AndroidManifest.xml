@@ -72,6 +72,10 @@
         </receiver>
 
         <receiver
+            android:name=".promemoria.RicevitorePromemoria"
+            android:exported="false" />
+
+        <receiver
             android:name=".sveglia.RicevitoreSveglia"
             android:exported="false">
             <intent-filter>

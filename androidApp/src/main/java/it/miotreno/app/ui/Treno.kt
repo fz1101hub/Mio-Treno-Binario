@@ -55,6 +55,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
+import androidx.compose.material3.Button
+import androidx.compose.ui.platform.LocalUriHandler
+import it.miotreno.core.regole.IndennizzoTreno
+import it.miotreno.core.regole.EsitoIndennizzo
+import it.miotreno.app.promemoria.Promemoria
 import androidx.compose.material3.OutlinedButton
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -292,6 +297,8 @@ fun VistaAndamento(a: Andamento, quandoMs: Long) {
                     )
                 }
             }
+            // Treno arrivato in ritardo: che cosa spetta con un biglietto singolo.
+            IndennizzoTreno.esito(a)?.let { SchedaIndennizzo(it, a) }
             TitoloSezione(Testi.t(Chiave.FERMATE))
         }
         itemsIndexed(a.fermate) { _, fermata ->
@@ -394,5 +401,52 @@ private fun RigaStima(app: MioTrenoApp, a: Andamento) {
             },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(Testi.t(Chiave.STIMA_CALCOLA)) }
+    }
+}
+
+@Composable
+private fun SchedaIndennizzo(e: EsitoIndennizzo, a: Andamento) {
+    val c = LocalColoriStato.current
+    val apri = LocalUriHandler.current
+    val contesto = LocalContext.current
+    var ricordato by remember(a.numero) { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(Testi.t(Chiave.INDENNIZZO_TITOLO).uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(e.titolo, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.ok)
+            Text(e.condizione, style = MaterialTheme.typography.bodyMedium)
+            IndennizzoTreno.fasce().forEachIndexed { i, (minuti, testo) ->
+                val tuo = i == e.fascia
+                Row(Modifier.fillMaxWidth()) {
+                    Text(minuti, modifier = Modifier.width(96.dp), fontWeight = if (tuo) FontWeight.Bold else null)
+                    Text(
+                        testo + if (tuo) " · " + Testi.t(Chiave.INDENNIZZO_TUO_CASO) else "",
+                        fontWeight = if (tuo) FontWeight.Bold else null,
+                        color = if (tuo) c.ok else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Text(Testi.t(Chiave.INDENNIZZO_REGOLA), style = MaterialTheme.typography.bodySmall)
+            Text(Testi.t(Chiave.INDENNIZZO_NOTA), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = { runCatching { apri.openUri(e.link) } }, modifier = Modifier.fillMaxWidth()) {
+                Text(Testi.t(if (e.italo) Chiave.INDENNIZZO_VERIFICA_ITALO else Chiave.INDENNIZZO_CHIEDI_TRENITALIA))
+            }
+            if (ricordato) {
+                Text(Testi.t(Chiave.INDENNIZZO_RICORDATO), color = c.ok)
+            } else {
+                OutlinedButton(onClick = {
+                    val d = OraRoma.daEpoch(adessoMs())
+                    val stasera = OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0)
+                    val quando = if (stasera > adessoMs()) stasera else adessoMs() + 3_600_000L
+                    Promemoria.programma(
+                        contesto, quando, a.numero,
+                        Testi.t(Chiave.INDENNIZZO_PROMEMORIA, "${a.categoria} ${a.numero}".trim()),
+                        e.titolo + " " + e.condizione,
+                    )
+                    ricordato = true
+                }, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.INDENNIZZO_RICORDA)) }
+            }
+        }
     }
 }

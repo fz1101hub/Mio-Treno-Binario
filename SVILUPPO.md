@@ -107,6 +107,9 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       (sciopero). Mai più tardi. Android: `setAlarmClock` + notifica a schermo intero che ripete il suono
       (permessi «Sveglie e promemoria» e schermo intero). iPhone: AlarmKit (iOS 26) con sveglia settimanale;
       quella anticipata si aggiunge se iOS lascia girare il controllo in background
+- [x] Indennizzo per i biglietti singoli (come nel canvas): nella schermata di un treno arrivato in ritardo, quanto
+      spetta (bonus Frecce 30–59′, 25% da 60′, 50% da 120′), dove chiederlo (Trenitalia; Italo lo riconosce da sola)
+      e «Ricordamelo stasera» (notifica alle 20)
 - [x] Workflow **Rilascio**: AAB/APK di rilascio per telefono e orologio (firmati con i secret ANDROID_*),
       archivio iPhone per dispositivo (firmato e caricato su TestFlight con i secret APPLE_*/ASC_*). Senza secret
       compila soltanto. Istruzioni per Francesca in PUBBLICARE.md

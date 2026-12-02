@@ -1,5 +1,9 @@
 package it.miotreno.core.regole
 
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
+
 /** Rimborsi per ritardo: Regolamento UE 2021/782 e bonus Trenitalia sulle Frecce. */
 object Indennizzo {
     /** Sotto questo importo l'indennizzo non è dovuto (centesimi). */
@@ -41,4 +45,55 @@ object Puntualita {
         if (ritardi.isEmpty()) return null
         return ritardi.count { inOrario(it, categoria) } * 100 / ritardi.size
     }
+}
+
+/** Che cosa spetta per un treno arrivato in ritardo (biglietto singolo). */
+data class EsitoIndennizzo(
+    val percentuale: Int,
+    val ritardo: Int,
+    /** Il 25% da 30 a 59 minuti è un bonus Trenitalia sulle Frecce, non il regolamento europeo. */
+    val bonusFrecce: Boolean,
+    val italo: Boolean,
+    val destinazione: String,
+) {
+    /** "Ti spetta il 25% del biglietto". */
+    val titolo: String get() = Testi.t(Chiave.INDENNIZZO_SPETTA, percentuale.toString())
+
+    /** "se il tuo viaggio finiva a Torino Porta Nuova." */
+    val condizione: String get() = Testi.t(Chiave.INDENNIZZO_SE, destinazione)
+
+    /** Indice della fascia (0 = 30–59, 1 = 60–119, 2 = da 120). */
+    val fascia: Int get() = when {
+        ritardo >= 120 -> 2
+        ritardo >= 60 -> 1
+        else -> 0
+    }
+
+    /** Dove chiederlo: Trenitalia ha un modulo; Italo lo riconosce da solo, si verifica nel «Fai da te». */
+    val link: String get() = if (italo) IndennizzoTreno.ITALO else IndennizzoTreno.TRENITALIA
+}
+
+object IndennizzoTreno {
+    const val TRENITALIA = "https://www.trenitalia.com/content/trenitalia/it/informazioni/la-guida-del-viaggiatore/indennita-per-ritardo.html"
+    const val ITALO = "https://www.italotreno.com/it/contatti-supporto"
+
+    /** Solo per i treni arrivati: il ritardo che conta è quello all'arrivo. */
+    fun esito(a: Andamento): EsitoIndennizzo? {
+        if (!a.arrivato || a.soppresso) return null
+        val italo = a.categoria.uppercase() == "ITALO"
+        val percentuale = Indennizzo.percentuale(a.ritardo, a.categoria)
+        if (percentuale == 0) return null
+        return EsitoIndennizzo(percentuale, a.ritardo, a.ritardo < 60, italo, a.destinazioneBella)
+    }
+
+    /** Le tre fasce, da mostrare in tabella: (minuti, che cosa spetta). */
+    fun fasce(): List<Pair<String, String>> = listOf(
+        Testi.t(Chiave.INDENNIZZO_FASCIA1) to Testi.t(Chiave.INDENNIZZO_BONUS),
+        Testi.t(Chiave.INDENNIZZO_FASCIA2) to Testi.t(Chiave.INDENNIZZO_PERCENTO, "25"),
+        Testi.t(Chiave.INDENNIZZO_FASCIA3) to Testi.t(Chiave.INDENNIZZO_PERCENTO, "50"),
+    )
+
+    /** Per Swift: le fasce come due elenchi. */
+    fun fasceMinuti(): List<String> = fasce().map { it.first }
+    fun fasceTesti(): List<String> = fasce().map { it.second }
 }
