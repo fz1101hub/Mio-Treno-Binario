@@ -18,6 +18,7 @@ Tutto gira su GitHub Actions (nell'ambiente di sviluppo mancano Android SDK e Xc
 | `android.yml` | test del core (JVM), APK Android e Wear OS | `android/` (ESITO.txt, errori.txt, coda.txt, test/) |
 | `ios.yml` | XCFramework del core, XcodeGen, build simulatori iPhone e Watch | `ios/` (ESITO.txt, *.errori.txt, *.coda.txt) |
 | `ricognizione.yml` | versioni disponibili di librerie, Xcode e simulatori | `ricognizione/` |
+| `rilascio.yml` | build di rilascio firmate (se ci sono i secret), TestFlight | `rilascio/android`, `rilascio/ios` |
 
 Leggere un esito: `git fetch origin ci-risultati && git show origin/ci-risultati:android/ESITO.txt`.
 Gli APK di prova sono negli artifact del workflow Android («mio-treno-apk-debug»).
@@ -106,6 +107,9 @@ l'aggiornamento è un passo a sé (AGP 9 cambia il plugin KMP per Android e inte
       (sciopero). Mai più tardi. Android: `setAlarmClock` + notifica a schermo intero che ripete il suono
       (permessi «Sveglie e promemoria» e schermo intero). iPhone: AlarmKit (iOS 26) con sveglia settimanale;
       quella anticipata si aggiunge se iOS lascia girare il controllo in background
+- [x] Workflow **Rilascio**: AAB/APK di rilascio per telefono e orologio (firmati con i secret ANDROID_*),
+      archivio iPhone per dispositivo (firmato e caricato su TestFlight con i secret APPLE_*/ASC_*). Senza secret
+      compila soltanto. Istruzioni per Francesca in PUBBLICARE.md
 - [x] Orologi: «Le tue tratte» su Wear OS e Apple Watch, con i prossimi tre treni nel verso giusto per l'ora
 - [x] Icona dell'app su iPhone e Apple Watch (asset catalog, 1024 px, stesso treno bianco su verde dell'icona Android)
 

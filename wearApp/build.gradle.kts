@@ -6,6 +6,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Rilascio: la CI passa versione e chiave di firma con variabili d'ambiente (vedi PUBBLICARE.md).
+// Senza chiave la build di rilascio esce non firmata.
+val chiaveFirma: String? = System.getenv("MIOTRENO_KEYSTORE")?.takeIf { it.isNotBlank() }
+val numeroVersione: Int = System.getenv("MIOTRENO_VERSION_CODE")?.toIntOrNull() ?: 1
+val nomeVersione: String = System.getenv("MIOTRENO_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
+
 android {
     namespace = "it.miotreno.wear"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -15,13 +21,26 @@ android {
         applicationId = "it.miotreno.app"
         minSdk = libs.versions.wear.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1001
-        versionName = "0.1.0"
+        // Stesso applicationId del telefono: il numero di versione deve essere diverso (Play Console).
+        versionCode = 100_000 + numeroVersione
+        versionName = nomeVersione
+    }
+
+    signingConfigs {
+        if (chiaveFirma != null) {
+            create("rilascio") {
+                storeFile = file(chiaveFirma)
+                storePassword = System.getenv("MIOTRENO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MIOTRENO_KEY_ALIAS")
+                keyPassword = System.getenv("MIOTRENO_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (chiaveFirma != null) signingConfig = signingConfigs.getByName("rilascio")
         }
     }
     compileOptions {

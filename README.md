@@ -27,6 +27,7 @@ Lingue: italiano, inglese, francese, spagnolo, tedesco, portoghese.
 - **iPhone e Apple Watch**: serve un Mac con Xcode 26. Dopo `./gradlew :shared:assembleSharedDebugXCFramework`
   e `cd iosApp && xcodegen generate`, apri `MioTreno.xcodeproj`, scegli il tuo Apple ID in «Signing» e avvia sul telefono.
   Per TestFlight serve l'account sviluppatore Apple.
+- **Store**: come preparare le versioni firmate per Google Play e TestFlight è in [PUBBLICARE.md](PUBBLICARE.md).
 
 ## Compilare
 
