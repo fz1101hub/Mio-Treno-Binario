@@ -1,0 +1,171 @@
+import SwiftUI
+import Shared
+
+/// Scheda "Treno": cerca un treno per numero e ne mostra l'andamento.
+struct VistaTreno: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    @State private var testo = ""
+    @State private var cercato: Int32?
+    @State private var giro = 0
+    @State private var caricamento: Caricamento<Andamento?>?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack {
+                        TextField(t(.cercaTreno), text: $testo)
+                            .keyboardType(.numberPad)
+                            .onSubmit(cerca)
+                        Button(t(.cerca), action: cerca)
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+                switch caricamento {
+                case .none:
+                    EmptyView()
+                case .some(.inCorso):
+                    HStack { Spacer(); ProgressView(); Spacer() }
+                        .listRowBackground(Color.clear)
+                case .some(.errore):
+                    Text(t(.erroreRete)).foregroundStyle(.secondary)
+                case .some(.pronto(let andamento, let quando)):
+                    if let a = andamento {
+                        ContenutoAndamento(andamento: a, quando: quando)
+                    } else {
+                        Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle(t(.schedaTreno))
+            .task(id: "\(cercato ?? 0)-\(giro)") {
+                guard let numero = cercato else { return }
+                caricamento = .inCorso
+                while !Task.isCancelled {
+                    do {
+                        let a = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
+                        caricamento = .pronto(a, adesso())
+                    } catch {
+                        if case .some(.pronto) = caricamento {} else if !Task.isCancelled { caricamento = .errore }
+                    }
+                    try? await Task.sleep(nanoseconds: 60_000_000_000)
+                }
+            }
+        }
+    }
+
+    private func cerca() {
+        let cifre = testo.filter(\.isNumber)
+        guard let numero = Int32(cifre) else { return }
+        cercato = numero
+        giro += 1
+    }
+}
+
+/// Una corsa aperta dal tabellone.
+struct VistaCorsa: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let codiceOrigine: String
+    let numero: Int32
+    let dataPartenzaMs: Int64
+    @State private var caricamento: Caricamento<Andamento> = .inCorso
+    @State private var giro = 0
+
+    var body: some View {
+        List {
+            switch caricamento {
+            case .inCorso:
+                HStack { Spacer(); ProgressView(); Spacer() }
+                    .listRowBackground(Color.clear)
+            case .errore:
+                VStack(spacing: 12) {
+                    Text(t(.erroreRete)).foregroundStyle(.secondary)
+                    Button(t(.riprova)) { giro += 1 }.buttonStyle(.borderedProminent)
+                }
+                .frame(maxWidth: .infinity)
+            case .pronto(let a, let quando):
+                ContenutoAndamento(andamento: a, quando: quando)
+            }
+        }
+        .navigationTitle(titolo)
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: giro) {
+            while !Task.isCancelled {
+                do {
+                    let a = try await ambiente.viaggiaTreno.andamento(
+                        codiceOrigine: codiceOrigine, numero: numero, dataPartenzaMs: dataPartenzaMs
+                    )
+                    caricamento = .pronto(a, adesso())
+                } catch {
+                    if case .pronto = caricamento {} else if !Task.isCancelled { caricamento = .errore }
+                }
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
+            }
+        }
+    }
+
+    private var titolo: String {
+        if case .pronto(let a, _) = caricamento { return "\(a.categoria) \(numero)" }
+        return String(numero)
+    }
+}
+
+/// Riepilogo e fermate di un treno, da mettere dentro una List.
+struct ContenutoAndamento: View {
+    let andamento: Andamento
+    let quando: Int64
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("\(andamento.categoria) \(andamento.numero)").font(.subheadline).foregroundStyle(.secondary)
+                Text("\(andamento.origineBella) → \(andamento.destinazioneBella)").font(.title3.weight(.bold))
+                HStack {
+                    EtichettaRitardo(ritardo: andamento.ritardo, soppresso: andamento.soppresso)
+                    if andamento.arrivato {
+                        Text(t(.arrivato)).foregroundStyle(.secondary)
+                    } else if andamento.nonPartito {
+                        Text(t(.nonPartito)).foregroundStyle(.secondary)
+                    }
+                }
+                if let luogo = andamento.ultimoRilevamentoLuogo, let ora = andamento.ultimoRilevamentoMs, ora.int64Value > 0 {
+                    Text(t(.ultimoRilevamento, NomiStazioni.shared.bello(nome: luogo), oraMinuti(ora.int64Value)))
+                        .font(.subheadline)
+                }
+                Text(t(.aggiornatoAlle, oraMinuti(quando))).font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 4)
+        }
+        Section(t(.fermate)) {
+            ForEach(Array(andamento.fermate.enumerated()), id: \.offset) { _, fermata in
+                RigaFermata(fermata: fermata)
+            }
+        }
+    }
+}
+
+private struct RigaFermata: View {
+    let fermata: Fermata
+
+    var body: some View {
+        let orario = fermata.orarioProgrammatoMs.map { oraMinuti($0.int64Value) } ?? "–"
+        let attenuata = fermata.passata || fermata.soppressa
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(orario).font(.headline).frame(width: 52, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(fermata.nomeBello).strikethrough(fermata.soppressa)
+                if fermata.soppressa {
+                    Text(t(.fermataSoppressa)).font(.caption).foregroundStyle(Binario.errore)
+                } else if fermata.ritardo > 0 {
+                    Text(t(.ritardoMinuti, String(fermata.ritardo))).font(.caption).foregroundStyle(Binario.avviso)
+                }
+            }
+            Spacer()
+            if let b = fermata.binario {
+                Text(t(.binario, b)).font(.subheadline)
+            }
+        }
+        .foregroundStyle(attenuata ? .secondary : .primary)
+        .accessibilityElement(children: .combine)
+    }
+}
