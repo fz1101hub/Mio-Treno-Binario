@@ -54,5 +54,9 @@ dependencies {
     implementation(libs.wear.compose.material)
     implementation(libs.wear.compose.foundation)
     implementation(libs.play.services.wearable)
+    implementation(libs.wear.tiles)
+    implementation(libs.wear.protolayout)
+    implementation(libs.wear.complications.data.source.ktx)
+    implementation(libs.concurrent.futures.ktx)
     debugImplementation(libs.compose.ui.tooling)
 }
