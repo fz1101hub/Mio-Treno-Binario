@@ -6,6 +6,8 @@ import it.miotreno.core.seguito.ControlloAvvisi
 import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TipoAvvisoSeguito
+import it.miotreno.core.seguito.TipoFermataViaggio
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.Registro
@@ -128,6 +130,26 @@ class SeguitoTest {
         // Finché non scendi resta il primo treno; sceso a Roma Ostiense (già passata) si passa al seguente.
         assertNull(Seguito.trenoDopo(conCambio, a))
         assertEquals(2027, Seguito.trenoDopo(conCambio.copy(scendi = "S08415"), a)?.numero)
+    }
+
+    @Test
+    fun inViaggio() {
+        val a = InterpreteViaggiaTreno.andamento(testo)!!
+        val v = Seguito.statoViaggio(Seguito.daAndamento(a), a)
+        assertEquals("Scendi tra 2 fermate", v.titolo)
+        assertEquals(
+            listOf(TipoFermataViaggio.PASSATA, TipoFermataViaggio.PROSSIMA, TipoFermataViaggio.TUA),
+            v.fermate.map { it.tipo },
+        )
+        assertEquals("Roma Tuscolana", v.prossima)
+        assertTrue(v.arrivo!!.endsWith("binario 2"))
+        assertEquals("REG 3214 · +4 min · scendi tra 2 fermate", v.notificaTitolo)
+        assertTrue(v.notificaTesto.startsWith("Prossima: Roma Tuscolana"))
+        assertTrue(v.notificaTesto.endsWith("bin. 2"))
+        // Scendi a Roma Tuscolana: è la prossima.
+        assertEquals("Scendi alla prossima", Seguito.statoViaggio(Seguito.daAndamento(a).copy(scendi = "S08409"), a).titolo)
+        assertEquals("Bologna C.", NomiStazioni.corto("Bologna Centrale"))
+        assertEquals("Torino P. Nuova", NomiStazioni.corto("Torino Porta Nuova"))
     }
 
     @Test

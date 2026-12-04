@@ -64,6 +64,7 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.stima.Stima
+import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -402,7 +403,7 @@ fun datiDettaglio(
 
 /** Il dettaglio di una corsa collegato ai dati: andamento, statistiche, CO₂, Segui, calendario e condivisione. */
 @Composable
-fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Andamento) -> Unit, onIndietro: () -> Unit) {
+fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (TrenoSeguito) -> Unit, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val tappa = soluzione.tratte.firstOrNull() ?: return
     var andamento by remember { mutableStateOf<Andamento?>(null) }
@@ -448,9 +449,9 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (And
     val questo = seguito != null && a != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
     richiesta?.let { r ->
-        FoglioAvvisami(app, r, onChiudi = { richiesta = null }) {
+        FoglioAvvisami(app, r, onChiudi = { richiesta = null }) { t ->
             richiesta = null
-            onAnteprima(r.andamento)
+            onAnteprima(t)
         }
     }
 

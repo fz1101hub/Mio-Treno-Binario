@@ -139,6 +139,14 @@ object NomiStazioni {
         "rocca", "colle", "pieve", "sesto", "civita", "ciampino", "nuova",
     )
 
+    /** Il nome corto per notifiche e sottotitoli: "Bologna Centrale" → "Bologna C.", "Torino Porta Nuova" → "Torino P. Nuova". */
+    fun corto(nomeBello: String): String {
+        var n = nomeBello
+        if (n.endsWith(" Centrale")) n = n.removeSuffix(" Centrale") + " C."
+        n = n.replace(" Porta ", " P. ").replace(" Santa Maria ", " S. M. ")
+        return n
+    }
+
     /** La città di una stazione, dal nome: "Roma Termini" → "Roma", "Reggio Emilia AV" → "Reggio Emilia". */
     fun citta(nomeBello: String): String {
         val parole = nomeBello.split(' ').filter { it.isNotEmpty() }

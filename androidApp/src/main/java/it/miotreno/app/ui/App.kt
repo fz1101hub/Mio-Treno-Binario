@@ -84,9 +84,20 @@ fun AppMioTreno(app: MioTrenoApp) {
         nav.navigate(if (s.cambi > 0) "viaggio" else "dettaglio")
     }
 
-    // «Anteprima» di Segui il treno: la corsa dal vivo.
-    val anteprima: (it.miotreno.core.modello.Andamento) -> Unit = { a ->
-        nav.navigate("corsa/${a.codiceOrigine}/${a.numero}/${a.dataPartenzaMs}")
+    // «Anteprima» di Segui il treno: la schermata In viaggio del treno che si sta per seguire.
+    var trenoAnteprima by remember { mutableStateOf<it.miotreno.core.seguito.TrenoSeguito?>(null) }
+    val anteprima: (it.miotreno.core.seguito.TrenoSeguito) -> Unit = { t ->
+        trenoAnteprima = t
+        nav.navigate("inViaggio")
+    }
+    // Tocco sulla notifica del treno seguito: In viaggio.
+    val daAprire by app.daAprire.collectAsStateWithLifecycle()
+    LaunchedEffect(daAprire) {
+        if (daAprire == it.miotreno.app.MainActivity.APRI_IN_VIAGGIO) {
+            trenoAnteprima = null
+            nav.navigate("inViaggio") { launchSingleTop = true }
+        }
+        if (daAprire != null) app.daAprire.value = null
     }
 
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
@@ -221,6 +232,12 @@ fun AppMioTreno(app: MioTrenoApp) {
             composable("dettaglio") {
                 val s = soluzioneAperta
                 if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.popBackStack() })
+            }
+            composable("inViaggio") {
+                SchermataInViaggio(app, trenoAnteprima, onIndietro = {
+                    trenoAnteprima = null
+                    nav.popBackStack()
+                })
             }
             composable("viaggio") {
                 val s = soluzioneAperta

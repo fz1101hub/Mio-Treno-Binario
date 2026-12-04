@@ -3,6 +3,7 @@ package it.miotreno.core.seguito
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -21,6 +22,8 @@ data class OpzioniSegui(
     val coincidenza: Boolean = false,
     val sveglia: Boolean = true,
     val inEvidenza: Boolean = true,
+    /** «Stima dalla tua posizione» nella schermata In viaggio. */
+    val stima: Boolean = false,
 )
 
 /** Un treno dopo quello seguito, nei viaggi con cambio. */
@@ -54,6 +57,8 @@ data class TrenoSeguito(
     val attesoA: String? = null,
     /** Minuti a piedi fino a dove sali, per «Quando devo uscire». */
     val minutiAPiedi: Int? = null,
+    /** Partenza programmata da dove sali: la notifica compare da 30 minuti prima. */
+    val partenzaMs: Long? = null,
     /** I treni dopo questo, nei viaggi con cambio: si passa al seguente quando scendi. */
     val seguenti: List<TrattoSeguente> = emptyList(),
     val opzioni: OpzioniSegui = OpzioniSegui(),
@@ -143,6 +148,76 @@ object Seguito {
             opzioni = treno.opzioni,
         )
 
+    /** Lo stato del viaggio per la schermata In viaggio e la notifica. */
+    fun statoViaggio(treno: TrenoSeguito, a: Andamento): StatoViaggio {
+        val fermate = a.fermate.filter { !it.soppressa }
+        val scendi = fermata(a, treno.scendi)?.takeIf { !it.soppressa } ?: fermate.lastOrNull()
+        val iScendi = scendi?.let { fermate.indexOf(it) } ?: fermate.lastIndex
+        val prossima = a.prossimaFermata
+        val iProssima = prossima?.let { fermate.indexOf(it) } ?: -1
+        val arrivato = a.arrivato || (scendi?.passata == true)
+        val concluso = a.soppresso || arrivato
+        val mancanti = if (iProssima in 0..iScendi) iScendi - iProssima + 1 else 0
+        val sali = fermata(a, treno.sali) ?: fermate.firstOrNull()
+        val partito = sali?.passata ?: !a.nonPartito
+        val nomeTreno = "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()
+        val nomeScendi = scendi?.nomeBello ?: NomiStazioni.bello(a.destinazione)
+        val arrivoMs = arrivoStimato(a, treno.scendi)
+        val ora = arrivoMs?.let { OraRoma.oraMinuti(it) }
+        val titolo = when {
+            a.soppresso -> Testi.t(Chiave.SOPPRESSO)
+            arrivato -> Testi.t(Chiave.ARRIVATO_A, nomeScendi)
+            !partito -> partenzaStimata(a, treno.sali)?.let { Testi.t(Chiave.PARTE_ALLE_ORA, OraRoma.oraMinuti(it)) } ?: nomeTreno
+            mancanti <= 1 -> Testi.t(Chiave.SCENDI_ALLA_PROSSIMA)
+            else -> Testi.t(Chiave.SCENDI_TRA_FERMATE, mancanti.toString())
+        }
+        val arrivo = ora?.let { o ->
+            Testi.t(Chiave.ARRIVO_PREVISTO_ORA, o) + (scendi?.binario?.let { " · " + Testi.t(Chiave.BINARIO_NUMERO, it) } ?: "")
+        }
+        val programmataProssima = prossima?.let { it.arrivoProgrammatoMs ?: it.orarioProgrammatoMs }
+        val prevista = programmataProssima?.let { OraRoma.oraMinuti(it + a.ritardo * 60_000L) }
+        val elenco = mutableListOf<FermataViaggio>()
+        val inizio = if (iProssima > 0) iProssima - 1 else maxOf(0, fermate.indexOf(sali))
+        if (!concluso) {
+            for (i in inizio..iScendi) {
+                val f = fermate.getOrNull(i) ?: continue
+                val tipo = when {
+                    i == iScendi -> TipoFermataViaggio.TUA
+                    f.passata -> TipoFermataViaggio.PASSATA
+                    i == iProssima -> TipoFermataViaggio.PROSSIMA
+                    else -> TipoFermataViaggio.DOPO
+                }
+                elenco += FermataViaggio(f.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) } ?: "", f.nomeBello, tipo)
+            }
+        }
+        val ritardo = when {
+            a.soppresso -> Testi.t(Chiave.SOPPRESSO)
+            a.ritardo > 0 -> Testi.t(Chiave.RITARDO_MIN, a.ritardo.toString())
+            else -> Testi.t(Chiave.IN_ORARIO)
+        }
+        val notificaTitolo = listOf(treno.sigla, ritardo, titolo.replaceFirstChar { it.lowercaseChar() })
+            .distinct().joinToString(" · ")
+        val notificaTesto = listOfNotNull(
+            if (prossima != null && !concluso) Testi.t(Chiave.PROSSIMA_FERMATA, NomiStazioni.corto(prossima.nomeBello), prevista ?: "") else null,
+            ora?.let { Testi.t(Chiave.ARRIVO_MINUSCOLO, it) + (scendi?.binario?.let { b -> ", " + Testi.t(Chiave.BINARIO, b) } ?: "") },
+        ).joinToString(" · ")
+        return StatoViaggio(
+            treno = Testi.t(Chiave.PER_DESTINAZIONE, nomeTreno, NomiStazioni.corto(nomeScendi)),
+            titolo = titolo,
+            arrivo = arrivo,
+            prossima = if (concluso) null else prossima?.nomeBello,
+            prossimaPrevista = prevista,
+            prossimaProgrammata = programmataProssima?.let { OraRoma.oraMinuti(it) },
+            ritardo = a.ritardo,
+            soppresso = a.soppresso,
+            concluso = concluso,
+            scendi = nomeScendi,
+            fermate = elenco,
+            notificaTitolo = notificaTitolo,
+            notificaTesto = notificaTesto,
+        )
+    }
+
     /** Il treno da seguire a partire da un andamento: fino a due ore dopo l'arrivo previsto. */
     fun daAndamento(a: Andamento): TrenoSeguito {
         val ultima = a.fermate.lastOrNull { !it.soppressa }
@@ -157,6 +232,34 @@ object Seguito {
         )
     }
 }
+
+enum class TipoFermataViaggio { PASSATA, PROSSIMA, DOPO, TUA }
+
+data class FermataViaggio(val ora: String, val nome: String, val tipo: TipoFermataViaggio)
+
+/** Quello che mostrano la schermata In viaggio e la notifica (tavola M3-InViaggio). */
+data class StatoViaggio(
+    /** "Frecciarossa 9518 · per Torino P. Nuova". */
+    val treno: String,
+    /** "Scendi tra 4 fermate", "Parte alle 17:45", "Arrivato a Torino Porta Nuova". */
+    val titolo: String,
+    /** "Arrivo previsto 22:11 · binario 17". */
+    val arrivo: String?,
+    val prossima: String?,
+    /** Orari della prossima fermata: previsto (con il ritardo) e programmato. */
+    val prossimaPrevista: String?,
+    val prossimaProgrammata: String?,
+    val ritardo: Int,
+    val soppresso: Boolean,
+    val concluso: Boolean,
+    /** Dove scendi, per «Sveglia prima di». */
+    val scendi: String,
+    val fermate: List<FermataViaggio>,
+    /** "FR 9518 · +6 min · scendi tra 4 fermate". */
+    val notificaTitolo: String,
+    /** "Prossima: Bologna C. 19:55 · arrivo 22:11, bin. 17". */
+    val notificaTesto: String,
+)
 
 enum class TipoAvvisoSeguito { SOPPRESSO, BINARIO, RITARDO, PARTENZA, USCIRE, ARRIVO, COINCIDENZA, SVEGLIA }
 
@@ -288,8 +391,11 @@ class ControlloAvvisi {
                 )
             }
         }
+        // «5 minuti prima o alla fermata precedente» (se la precedente non è quella dove sei salito).
+        val validi = a.fermate.filter { !it.soppressa }
+        val precedente = scendi?.let { validi.getOrNull(validi.indexOf(it) - 1) }?.takeIf { it != sali }
         if (o.sveglia && salito && scendi != null && !scendi.passata && arrivo != null &&
-            adessoMs >= arrivo - ANTICIPO_SVEGLIA * minuto && fatti.add("sveglia")
+            (adessoMs >= arrivo - ANTICIPO_SVEGLIA * minuto || precedente?.passata == true) && fatti.add("sveglia")
         ) {
             avvisi += AvvisoSeguito(
                 Testi.t(Chiave.AVVISO_SCENDI, scendi.nomeBello),

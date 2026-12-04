@@ -561,3 +561,23 @@ avvisoArrivaA	{0} sta arrivando a {1}	{0} is approaching {1}	{0} arrive à {1}	{
 avvisoCoincidenza	Arrivi alle {0}: restano {1} min per il {2}	You arrive at {0}: {1} min left for the {2}	Vous arrivez à {0} : il reste {1} min pour le {2}	Llegas a las {0}: quedan {1} min para el {2}	Du kommst um {0} an: {1} Min. bleiben für den {2}	Chega às {0}: restam {1} min para o {2}
 avvisoScendi	Tra 5 minuti scendi a {0}	Getting off at {0} in 5 minutes	Vous descendez à {0} dans 5 minutes	En 5 minutos bajas en {0}	In 5 Minuten steigst du in {0} aus	Daqui a 5 minutos sai em {0}
 avvisoBinarioPrima	{0}: ora binario {1} (prima {2})	{0}: now platform {1} (was {2})	{0} : maintenant voie {1} (avant {2})	{0}: ahora andén {1} (antes {2})	{0}: jetzt Gleis {1} (vorher {2})	{0}: agora linha {1} (antes {2})
+inViaggio	In viaggio	On board	En route	De viaje	Unterwegs	Em viagem
+interrompi	Interrompi	Stop	Arrêter	Detener	Beenden	Parar
+perDestinazione	{0} · per {1}	{0} · to {1}	{0} · pour {1}	{0} · a {1}	{0} · nach {1}	{0} · para {1}
+scendiTraFermate	Scendi tra {0} fermate	Get off in {0} stops	Descendez dans {0} arrêts	Bajas en {0} paradas	Aussteigen in {0} Halten	Sai daqui a {0} paragens
+scendiAllaProssima	Scendi alla prossima	Get off at the next stop	Descendez au prochain arrêt	Bajas en la próxima	Nächster Halt: aussteigen	Sai na próxima
+parteAlleOra	Parte alle {0}	Leaves at {0}	Départ à {0}	Sale a las {0}	Abfahrt um {0}	Parte às {0}
+arrivoPrevistoOra	Arrivo previsto {0}	Expected arrival {0}	Arrivée prévue {0}	Llegada prevista {0}	Voraussichtliche Ankunft {0}	Chegada prevista {0}
+binarioNumero	binario {0}	platform {0}	voie {0}	andén {0}	Gleis {0}	linha {0}
+ufficiale	ufficiale	official	officiel	oficial	offiziell	oficial
+arrivoCirca	Arrivo ~{0}.	Arrival ~{0}.	Arrivée ~{0}.	Llegada ~{0}.	Ankunft ~{0}.	Chegada ~{0}.
+stimaTitolo	Stima dalla tua posizione	Estimate from your location	Estimation depuis votre position	Estimación desde tu ubicación	Schätzung von deinem Standort	Estimativa a partir da sua localização
+stimaSpentaSotto	Stima il ritardo da dove sei. La posizione resta sul telefono.	Estimates the delay from where you are. Your location stays on the phone.	Estime le retard depuis l'endroit où vous êtes. La position reste sur le téléphone.	Estima el retraso desde donde estás. La ubicación se queda en el teléfono.	Schätzt die Verspätung von deinem Standort. Der Standort bleibt auf dem Telefon.	Estima o atraso a partir de onde está. A localização fica no telemóvel.
+svegliaPrimaDi	Sveglia prima di {0}	Alarm before {0}	Réveil avant {0}	Alarma antes de {0}	Wecker vor {0}	Alarme antes de {0}
+svegliaPrimaSotto	5 minuti prima o alla fermata precedente, anche se dormi	5 minutes before or at the previous stop, even if you're asleep	5 minutes avant ou à l'arrêt précédent, même si vous dormez	5 minutos antes o en la parada anterior, aunque duermas	5 Minuten vorher oder am vorherigen Halt, auch wenn du schläfst	5 minutos antes ou na paragem anterior, mesmo que esteja a dormir
+etichettaProssima	prossima	next	prochain	próxima	nächster	próxima
+scendiQui	scendi qui	get off here	descendez ici	bajas aquí	hier aussteigen	sai aqui
+schermataBlocco	Sulla schermata di blocco, da 30 minuti prima della partenza a 30 dopo l'arrivo	On the lock screen, from 30 minutes before departure to 30 after arrival	Sur l'écran de verrouillage, de 30 minutes avant le départ à 30 après l'arrivée	En la pantalla de bloqueo, desde 30 minutos antes de la salida hasta 30 después de la llegada	Auf dem Sperrbildschirm, von 30 Minuten vor der Abfahrt bis 30 nach der Ankunft	No ecrã de bloqueio, de 30 minutos antes da partida a 30 depois da chegada
+ritardoMin	+{0} min	+{0} min	+{0} min	+{0} min	+{0} Min.	+{0} min
+arrivoMinuscolo	arrivo {0}	arrival {0}	arrivée {0}	llegada {0}	Ankunft {0}	chegada {0}
+nessunTrenoSeguito	Non stai seguendo nessun treno	You're not following any train	Vous ne suivez aucun train	No estás siguiendo ningún tren	Du verfolgst keinen Zug	Não está a seguir nenhum comboio

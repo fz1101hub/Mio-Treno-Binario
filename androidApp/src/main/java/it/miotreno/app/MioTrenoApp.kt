@@ -62,6 +62,9 @@ class MioTrenoApp : Application() {
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
+    /** Una schermata da aprire perché l'utente ha toccato una notifica (es. «inViaggio»). */
+    val daAprire = MutableStateFlow<String?>(null)
+
     private val _scioperi = MutableStateFlow<List<Sciopero>>(emptyList())
 
     /** Gli scioperi dei treni del calendario del Ministero, aggiornati al massimo ogni mezz'ora. */

@@ -32,7 +32,7 @@ class StimaTest {
     @Test
     fun testoEDistanza() {
         Testi.lingua = Lingua.IT
-        assertEquals("Stima dalla tua posizione: circa +8′", Stima.testo(8))
+        assertEquals("Stima dalla tua posizione: circa +8 min", Stima.testo(8))
         assertEquals("Stima dalla tua posizione: in orario", Stima.testo(0))
         val d = Stima.distanzaKm(da, a)
         assertTrue(d > 15.0 && d < 16.5, "$d")

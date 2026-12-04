@@ -1,5 +1,6 @@
 package it.miotreno.app.segui
 
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -20,6 +21,7 @@ import it.miotreno.app.R
 import it.miotreno.core.seguito.AvvisoSeguito
 import it.miotreno.core.seguito.ControlloAvvisi
 import it.miotreno.core.seguito.Riassunto
+import it.miotreno.core.seguito.StatoViaggio
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TipoAvvisoSeguito
 import it.miotreno.core.seguito.TrenoSeguito
@@ -64,7 +66,7 @@ class ServizioSegui : Service() {
         ServiceCompat.startForeground(
             this,
             ID_NOTIFICA,
-            notifica(treno, null),
+            notifica(treno, null, null),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
         )
         lavoro?.cancel()
@@ -92,16 +94,17 @@ class ServizioSegui : Service() {
                     // Lontano dalla partenza basta un controllo ogni 5 minuti.
                     val partenza = Seguito.partenzaStimata(a, attuale.sali)
                     attesa = if (partenza != null && partenza - adesso > 70 * 60_000L) 5 * 60_000L else 60_000L
+                    val stato = Seguito.statoViaggio(attuale, a)
                     if (r.concluso) {
-                        // L'ultima notifica resta (arrivato o soppresso), ma non è più fissa.
+                        // L'ultima notifica resta (arrivato o soppresso) per 30 minuti, ma non è più fissa.
                         app.diario.registra(a, attuale.sigla)
                         app.dati.smettiDiSeguire()
                         ServiceCompat.stopForeground(this@ServizioSegui, ServiceCompat.STOP_FOREGROUND_DETACH)
-                        mostra(notifica(attuale, r))
+                        mostra(notifica(attuale, r, stato))
                         stopSelf()
                         return@launch
                     }
-                    mostra(notifica(attuale, r))
+                    mostra(notifica(attuale, r, stato))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -155,56 +158,56 @@ class ServizioSegui : Service() {
         }
     }
 
-    private fun notifica(treno: TrenoSeguito, r: Riassunto?): android.app.Notification {
+    /** Come nella tavola: «FR 9518 · +6 min · scendi tra 4 fermate», «Prossima: Bologna C. 19:55 · arrivo 22:11, bin. 17». */
+    private fun notifica(treno: TrenoSeguito, r: Riassunto?, stato: StatoViaggio?): android.app.Notification {
         val apri = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
+            this, 0, Intent(this, MainActivity::class.java).putExtra(MainActivity.APRI, MainActivity.APRI_IN_VIAGGIO)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val aggiorna = PendingIntent.getService(
+            this, 3, Intent(this, ServizioSegui::class.java).setAction(AZIONE_AGGIORNA),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val ferma = PendingIntent.getService(
             this, 1, Intent(this, ServizioSegui::class.java).setAction(AZIONE_FERMA),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val ritardo = when {
-            r == null -> ""
-            r.soppresso -> " · " + Testi.t(Chiave.SOPPRESSO)
-            r.ritardo > 0 -> " · " + Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString())
-            else -> " · " + Testi.t(Chiave.IN_ORARIO)
-        }
-        val testo = when {
-            r == null -> Testi.t(Chiave.SEGUI_SPIEGAZIONE)
-            r.arrivato -> Testi.t(Chiave.ARRIVATO_A, r.destinazione)
-            else -> listOfNotNull(
-                if (r.prossima != null) Testi.t(Chiave.PROSSIMA_FERMATA, r.prossima ?: "", r.orarioProssima ?: "") else null,
-                Testi.t(Chiave.ARRIVO_PREVISTO, r.arrivo) + (r.binarioArrivo?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""),
-            ).joinToString("\n")
-        }
-        return NotificationCompat.Builder(this, CANALE)
+        val concluso = r?.concluso == true
+        val titolo = stato?.notificaTitolo ?: "${treno.sigla} → ${treno.destinazione}"
+        val testo = stato?.notificaTesto?.ifEmpty { null } ?: Testi.t(Chiave.SEGUI_SPIEGAZIONE)
+        val evidenza = treno.opzioni.inEvidenza && !concluso
+        val costruttore = NotificationCompat.Builder(this, CANALE)
             .setSmallIcon(R.drawable.ic_notifica)
-            .setContentTitle("${treno.sigla} → ${treno.destinazione}$ritardo")
-            .setContentText(testo.substringBefore('\n'))
+            .setContentTitle(titolo)
+            .setContentText(testo)
             .setStyle(NotificationCompat.BigTextStyle().bigText(testo))
-            .setOngoing(r?.concluso != true)
+            .setOngoing(!concluso)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(apri)
-            .addAction(0, Testi.t(Chiave.SMETTI_DI_SEGUIRE), ferma)
-            // Android 16: chiede di mostrarla come «Live Update» (in alto, sempre visibile). Le versioni
-            // precedenti ignorano l'indicazione.
+            // Android 16: chiede di mostrarla come «Live Update» (in alto, sempre visibile), con il ritardo nella
+            // barra di stato. Le versioni precedenti ignorano l'indicazione.
             .addExtras(
                 Bundle().apply {
-                    val evidenza = treno.opzioni.inEvidenza && r?.concluso != true
                     putBoolean(EXTRA_RICHIEDI_PROMOZIONE, evidenza)
-                    // Il ritardo nella barra di stato, accanto all'ora.
                     if (evidenza && r != null) putString(EXTRA_TESTO_BREVE, if (r.ritardo > 0) "+${r.ritardo}′" else treno.sigla)
                 },
             )
-            .build()
+        if (concluso) {
+            costruttore.setTimeoutAfter(30 * 60_000L)
+        } else {
+            costruttore.addAction(0, Testi.t(Chiave.AGGIORNA), aggiorna).addAction(0, Testi.t(Chiave.INTERROMPI), ferma)
+        }
+        return costruttore.build()
     }
 
     companion object {
         private const val CANALE = "treno_seguito"
         private const val ID_NOTIFICA = 9518
         private const val AZIONE_FERMA = "it.miotreno.app.SMETTI_DI_SEGUIRE"
+        private const val AZIONE_AGGIORNA = "it.miotreno.app.AGGIORNA_SEGUITO"
 
         private const val CANALE_AVVISI = "avvisi_treno"
         private const val ID_AVVISO = 9600
@@ -226,8 +229,47 @@ class ServizioSegui : Service() {
             ContextCompat.startForegroundService(context, Intent(context, ServizioSegui::class.java))
         }
 
-        fun ferma(context: Context) {
-            context.startService(Intent(context, ServizioSegui::class.java).setAction(AZIONE_FERMA))
+        /** Quanto prima della partenza compare la notifica. */
+        private const val PRIMA_MS = 30 * 60_000L
+
+        /**
+         * Inizia a seguire: subito se manca poco alla partenza, altrimenti una sveglia esatta fa partire il servizio
+         * 30 minuti prima (più il tempo a piedi se c'è «Quando devo uscire»). Senza sveglie esatte parte subito.
+         */
+        fun programma(context: Context, treno: TrenoSeguito) {
+            val am = context.getSystemService(AlarmManager::class.java)
+            val intento = PendingIntent.getBroadcast(
+                context, 20, Intent(context, RicevitoreSegui::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            am?.cancel(intento)
+            val partenza = treno.partenzaMs
+            val piedi = if (treno.opzioni.uscire) (treno.minutiAPiedi ?: 0) + ControlloAvvisi.MARGINE_USCITA else 0
+            val inizio = partenza?.let { it - PRIMA_MS - piedi * 60_000L }
+            val esatte = am != null && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
+            if (inizio == null || inizio <= adessoMs() + 60_000L || !esatte) {
+                avvia(context)
+                return
+            }
+            runCatching { am?.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, inizio, intento) }.onFailure { avvia(context) }
         }
+
+        fun ferma(context: Context) {
+            context.getSystemService(AlarmManager::class.java)?.cancel(
+                PendingIntent.getBroadcast(
+                    context, 20, Intent(context, RicevitoreSegui::class.java),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+            runCatching { context.startService(Intent(context, ServizioSegui::class.java).setAction(AZIONE_FERMA)) }
+        }
+    }
+}
+
+/** La sveglia esatta di [ServizioSegui.programma]: fa partire il servizio 30 minuti prima della partenza. */
+class RicevitoreSegui : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext as MioTrenoApp
+        if (app.dati.trenoSeguito(adessoMs()) != null) ServizioSegui.avvia(context)
     }
 }

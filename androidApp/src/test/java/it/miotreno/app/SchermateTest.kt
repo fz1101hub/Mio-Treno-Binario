@@ -52,6 +52,11 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.AzioniInViaggio
+import it.miotreno.app.ui.ContenutoInViaggio
+import it.miotreno.core.seguito.FermataViaggio
+import it.miotreno.core.seguito.StatoViaggio
+import it.miotreno.core.seguito.TipoFermataViaggio
 import it.miotreno.app.ui.OpzioneVista
 import it.miotreno.app.ui.CambioViaggio
 import it.miotreno.app.ui.ContenutoViaggio
@@ -250,6 +255,38 @@ class SchermateTest {
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+    }
+
+    @Test
+    fun inViaggio() = foto("M3-InViaggio", null) {
+        ContenutoInViaggio(
+            v = StatoViaggio(
+                treno = "Frecciarossa 9518 · per Torino P. Nuova",
+                titolo = "Scendi tra 4 fermate",
+                arrivo = "Arrivo previsto 22:11 · binario 17",
+                prossima = "Bologna Centrale",
+                prossimaPrevista = "19:55",
+                prossimaProgrammata = "19:49",
+                ritardo = 6,
+                soppresso = false,
+                concluso = false,
+                scendi = "Torino Porta Nuova",
+                fermate = listOf(
+                    FermataViaggio("19:10", "Firenze S. M. Novella", TipoFermataViaggio.PASSATA),
+                    FermataViaggio("19:49", "Bologna Centrale", TipoFermataViaggio.PROSSIMA),
+                    FermataViaggio("20:55", "Milano Centrale", TipoFermataViaggio.DOPO),
+                    FermataViaggio("21:52", "Torino Porta Susa", TipoFermataViaggio.DOPO),
+                    FermataViaggio("22:05", "Torino Porta Nuova", TipoFermataViaggio.TUA),
+                ),
+                notificaTitolo = "FR 9518 · +6 min · scendi tra 4 fermate",
+                notificaTesto = "Prossima: Bologna C. 19:55 · arrivo 22:11, bin. 17",
+            ),
+            stimaAccesa = true,
+            stimaTitolo = "Stima dalla tua posizione: circa +8 min",
+            stimaSotto = "Arrivo ~22:13. È una stima: vale il dato ufficiale. La posizione resta sul telefono.",
+            sveglia = true,
+            azioni = AzioniInViaggio(),
+        )
     }
 
     @Test

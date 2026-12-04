@@ -280,7 +280,7 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
     val p = colori
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Column(
-            Modifier.weight(1f).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
+            Modifier.weight(1f).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = if (conLinea) 8.dp else 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

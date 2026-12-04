@@ -80,5 +80,5 @@ object Stima {
 
     /** "Stima dalla tua posizione: circa +8 min" / "…: in orario". */
     fun testo(minuti: Int): String =
-        if (minuti > 0) Testi.t(Chiave.STIMA_POSIZIONE, Testi.t(Chiave.RITARDO_MINUTI, minuti.toString())) else Testi.t(Chiave.STIMA_IN_ORARIO)
+        if (minuti > 0) Testi.t(Chiave.STIMA_POSIZIONE, Testi.t(Chiave.RITARDO_MIN, minuti.toString())) else Testi.t(Chiave.STIMA_IN_ORARIO)
 }

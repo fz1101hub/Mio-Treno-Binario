@@ -43,6 +43,7 @@ import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.stima.Stima
+import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -160,7 +161,7 @@ fun SchermataViaggio(
     da: Stazione?,
     a: Stazione?,
     onAlternativa: (Soluzione) -> Unit,
-    onAnteprima: (Andamento) -> Unit,
+    onAnteprima: (TrenoSeguito) -> Unit,
     onIndietro: () -> Unit,
 ) {
     val contesto = LocalContext.current
@@ -218,9 +219,9 @@ fun SchermataViaggio(
     val primo = andamenti.firstOrNull()
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
     richiesta?.let { r ->
-        FoglioAvvisami(app, r, onChiudi = { richiesta = null }) {
+        FoglioAvvisami(app, r, onChiudi = { richiesta = null }) { t ->
             richiesta = null
-            onAnteprima(r.andamento)
+            onAnteprima(t)
         }
     }
 

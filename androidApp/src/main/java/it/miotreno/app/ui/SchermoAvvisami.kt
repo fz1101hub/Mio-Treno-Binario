@@ -49,6 +49,7 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TrattoSeguente
+import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
@@ -184,7 +185,7 @@ fun OpzioniSegui.con(quale: Opzione, acceso: Boolean): OpzioniSegui = when (qual
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> Unit, onAnteprima: () -> Unit) {
+fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> Unit, onAnteprima: (TrenoSeguito) -> Unit) {
     val contesto = LocalContext.current
     val ambito = rememberCoroutineScope()
     val stato = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -206,17 +207,22 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
         }
     }
     val posizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { conta++ }
-    val avvia: () -> Unit = {
-        val treno = Seguito.daAndamento(richiesta.andamento).copy(
+    val treno: () -> TrenoSeguito = {
+        val a = richiesta.andamento
+        Seguito.daAndamento(a).copy(
             sali = richiesta.sali,
             scendi = richiesta.scendi,
             attesoA = richiesta.attesoA,
             minutiAPiedi = piedi,
+            partenzaMs = (Seguito.fermata(a, richiesta.sali) ?: a.fermate.firstOrNull())?.partenzaProgrammataMs,
             seguenti = richiesta.seguenti,
             opzioni = opzioni.copy(anticipoArrivo = anticipo, uscire = opzioni.uscire && piedi != null),
         )
-        app.dati.segui(treno)
-        ServizioSegui.avvia(contesto)
+    }
+    val avvia: () -> Unit = {
+        val t = treno()
+        app.dati.segui(t)
+        ServizioSegui.programma(contesto, t)
         ambito.launch { stato.hide() }.invokeOnCompletion { onChiudi() }
     }
     val notifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { avvia() }
@@ -245,7 +251,7 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
                 }
             },
             onAnticipo = { anticipo = it },
-            onAnteprima = onAnteprima,
+            onAnteprima = { onAnteprima(treno()) },
             onFatto = {
                 if (Build.VERSION.SDK_INT >= 33) notifiche.launch(Manifest.permission.POST_NOTIFICATIONS) else avvia()
             },
