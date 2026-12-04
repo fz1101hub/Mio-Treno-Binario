@@ -52,6 +52,13 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.AvvisoMattino
+import it.miotreno.app.ui.AzioniMattino
+import it.miotreno.app.ui.ContenutoMattino
+import it.miotreno.app.ui.IndennizzoVista
+import it.miotreno.app.ui.MeteoVista
+import it.miotreno.app.ui.SeLoPerdiVista
+import it.miotreno.app.ui.UscitaVista
 import it.miotreno.app.ui.ColonnaEstremo
 import it.miotreno.app.ui.ContenutoPrimoUltimo
 import it.miotreno.app.ui.SchedaEstremo
@@ -308,6 +315,31 @@ class SchermateTest {
             onVerso = {},
             onGiorno = {},
             onIndietro = {},
+        )
+    }
+
+    @Test
+    fun mattino() = foto("M3-Riepilogo", null) {
+        ContenutoMattino(
+            ora = "07:52",
+            saluto = "Buongiorno, Marco",
+            sottotitolo = "Martedì 1 dicembre · andata: Casa → Lavoro",
+            meteo = MeteoVista("Roma Ostiense 9°, pioggia dalle 8:30", "Porta l'ombrello.", pioggia = true),
+            uscita = UscitaVista(
+                "Esci tra", "15 min", "alle 8:07 · 8 min a piedi, ritardo incluso", "Regionale 3214 delle 8:12",
+                "7", "5", StatoBinario.CAMBIATO, 3, false, "parte 8:15",
+            ),
+            seLoPerdi = SeLoPerdiVista("8:27", "Regionale 3216 · esci alle 8:19", "5", StatoBinario.CONFERMATO, 0, false),
+            avvisi = listOf(
+                AvvisoMattino("FL1: rallentamenti tra Ostiense e Trastevere", "Guasto agli impianti, ritardi fino a 15 minuti", sciopero = false),
+                AvvisoMattino(
+                    "Sciopero nazionale giovedì 3 e venerdì 4 dicembre",
+                    "Dalle 21 di giovedì alle 21 di venerdì · regionali garantiti 6–9 e 18–21", sciopero = true,
+                ),
+            ),
+            indennizzo = IndennizzoVista("25%", "Il Frecciarossa 9518 di ieri è arrivato con 68 minuti di ritardo", ""),
+            caricamento = false,
+            azioni = AzioniMattino(),
         )
     }
 

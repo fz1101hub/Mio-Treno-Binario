@@ -62,6 +62,7 @@ class MioTrenoApp : Application() {
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
+    val meteo: it.miotreno.core.fonti.Meteo by lazy { it.miotreno.core.fonti.Meteo() }
     /** Una schermata da aprire perché l'utente ha toccato una notifica (es. «inViaggio»). */
     val daAprire = MutableStateFlow<String?>(null)
 

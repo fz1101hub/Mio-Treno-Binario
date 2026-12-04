@@ -596,3 +596,28 @@ ultimoMese	ultimo mese	last month	dernier mois	último mes	letzter Monat	último
 infoPrimoUltimo	Se l'ultimo treno parte entro tre ore vedi anche il ritardo di adesso, o se è già partito.	If the last train leaves within three hours you also see the current delay, or whether it has already left.	Si le dernier train part dans les trois heures, vous voyez aussi le retard actuel, ou s'il est déjà parti.	Si el último tren sale en menos de tres horas ves también el retraso actual, o si ya ha salido.	Fährt der letzte Zug innerhalb von drei Stunden, siehst du auch die aktuelle Verspätung oder ob er schon weg ist.	Se o último comboio partir dentro de três horas vê também o atraso atual, ou se já partiu.
 nessunTrenoGiorno	Nessun treno trovato per questo giorno	No trains found for this day	Aucun train trouvé pour ce jour	No se han encontrado trenes para este día	Keine Züge für diesen Tag gefunden	Nenhum comboio encontrado para este dia
 trattaParola	Tratta	Route	Trajet	Trayecto	Strecke	Trajeto
+ilTuoMattino	Il tuo mattino	Your morning	Votre matinée	Tu mañana	Dein Morgen	A sua manhã
+buongiorno	Buongiorno	Good morning	Bonjour	Buenos días	Guten Morgen	Bom dia
+buonPomeriggio	Buon pomeriggio	Good afternoon	Bon après-midi	Buenas tardes	Guten Tag	Boa tarde
+buonasera	Buonasera	Good evening	Bonsoir	Buenas noches	Guten Abend	Boa noite
+dataVerso	{0} · {1}: {2}	{0} · {1}: {2}	{0} · {1} : {2}	{0} · {1}: {2}	{0} · {1}: {2}	{0} · {1}: {2}
+meteoPioggia	{0} {1}°, pioggia dalle {2}	{0} {1}°, rain from {2}	{0} {1}°, pluie dès {2}	{0} {1}°, lluvia desde las {2}	{0} {1}°, Regen ab {2}	{0} {1}°, chuva a partir das {2}
+portaOmbrello	Porta l'ombrello.	Take an umbrella.	Prenez un parapluie.	Lleva paraguas.	Nimm einen Schirm mit.	Leve o guarda-chuva.
+meteoAsciutto	{0} {1}°, niente pioggia	{0} {1}°, no rain	{0} {1}°, pas de pluie	{0} {1}°, sin lluvia	{0} {1}°, kein Regen	{0} {1}°, sem chuva
+meteoFinoAlle	Fino alle {0}, dati Open-Meteo.	Until {0}, Open-Meteo data.	Jusqu'à {0}, données Open-Meteo.	Hasta las {0}, datos de Open-Meteo.	Bis {0}, Daten von Open-Meteo.	Até às {0}, dados Open-Meteo.
+quandoUscire	Quando uscire	When to leave	Quand partir	Cuándo salir	Wann losgehen	Quando sair
+esciTra	Esci tra	Leave in	Partez dans	Sal en	Los in	Saia daqui a
+esciAdesso	Esci adesso	Leave now	Partez maintenant	Sal ahora	Jetzt los	Saia agora
+minutiBreve	{0} min	{0} min	{0} min	{0} min	{0} Min.	{0} min
+esciAllePiedi	alle {0} · {1} min a piedi, ritardo incluso	at {0} · {1}-min walk, delay included	à {0} · {1} min à pied, retard compris	a las {0} · {1} min a pie, retraso incluido	um {0} · {1} Min. zu Fuß, Verspätung inklusive	às {0} · {1} min a pé, atraso incluído
+parteTraMinuti	Parte tra	Leaves in	Part dans	Sale en	Fährt in	Parte daqui a
+senzaPosizioneUscire	alle {0} · con la posizione conto anche il tempo a piedi	at {0} · with your location I also count the walk	à {0} · avec votre position je compte aussi la marche	a las {0} · con tu ubicación cuento también el camino a pie	um {0} · mit deinem Standort rechne ich auch den Fußweg	às {0} · com a sua localização conto também o caminho a pé
+trenoDelle	{0} delle {1}	{0} at {1}	{0} de {1}	{0} de las {1}	{0} um {1}	{0} das {1}
+avvisamiUscire	Avvisami quando uscire	Remind me when to leave	Me prévenir quand partir	Avísame cuándo salir	Erinnere mich ans Losgehen	Avise-me quando sair
+seLoPerdi	Se lo perdi	If you miss it	Si vous le ratez	Si lo pierdes	Falls verpasst	Se o perder
+esciAlle	{0} · esci alle {1}	{0} · leave at {1}	{0} · partez à {1}	{0} · sal a las {1}	{0} · los um {1}	{0} · saia às {1}
+indennizzoDaChiedere	Un indennizzo da chiedere	Compensation to claim	Une indemnité à demander	Una indemnización que pedir	Eine Entschädigung beantragen	Uma indemnização a pedir
+indennizzoArrivato	Il {0} {1} è arrivato con {2} minuti di ritardo	The {0} {1} arrived {2} minutes late	Le {0} {1} est arrivé avec {2} minutes de retard	El {0} {1} llegó con {2} minutos de retraso	Der {0} {1} kam mit {2} Minuten Verspätung an	O {0} {1} chegou com {2} minutos de atraso
+diIeri	di ieri	yesterday	d'hier	de ayer	von gestern	de ontem
+diOggi	di oggi	today	d'aujourd'hui	de hoy	von heute	de hoje
+delGiorno	del {0}	on {0}	du {0}	del {0}	vom {0}	de {0}
