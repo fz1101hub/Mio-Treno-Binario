@@ -55,6 +55,15 @@ class DatiUtente(val registro: Registro) {
         get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
         set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
 
+    // --- Avvisi e scioperi -------------------------------------------------------------------
+
+    /** «Ricordami gli scioperi»: alle 18 del giorno prima, se tocca i tuoi treni. */
+    var promemoriaScioperi: Boolean
+        get() = registro.valore(PROMEMORIA_SCIOPERI) == "1"
+        set(valore) = registro.imposta(PROMEMORIA_SCIOPERI, if (valore) "1" else null)
+
+    fun promemoriaScioperiDa(stato: StatoSincronizzato): Boolean = stato.valore(PROMEMORIA_SCIOPERI) == "1"
+
     // --- Treni preferiti ---------------------------------------------------------------------
 
     fun treniPreferiti(): List<TrenoPreferito> = treniPreferitiDa(registro.stato)
@@ -179,6 +188,7 @@ class DatiUtente(val registro: Registro) {
         const val SEGUITO = "seguito/treno"
         const val TRATTA = "tratte/"
         const val TRENO_PREFERITO = "preferiti/treni/"
+        const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
         const val MASSIMO_TRENI_PREFERITI = 6
         const val ABBONAMENTO = "abbonamenti/"
         const val ANTICIPO_RINNOVO = "abbonamento/anticipoRinnovo"

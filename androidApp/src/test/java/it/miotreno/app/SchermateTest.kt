@@ -13,6 +13,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
+import it.miotreno.app.ui.AvvisoVista
+import it.miotreno.app.ui.ContenutoAvvisi
+import it.miotreno.app.ui.GruppoAvvisi
+import it.miotreno.app.ui.TipoAvviso
 import it.miotreno.app.ui.AzioniTreno
 import it.miotreno.app.ui.ContenutoTreno
 import it.miotreno.app.ui.DatiTreno
@@ -276,6 +280,40 @@ class SchermateTest {
                 seguito = false,
             ),
             azioni = AzioniTreno(),
+        )
+    }
+
+    @Test
+    fun avvisi() = foto("M3-Avvisi", null) {
+        ContenutoAvvisi(
+            filtri = listOf("Le mie linee", "Tutto il Lazio", "Stazioni"),
+            filtro = 0,
+            gruppi = listOf(
+                GruppoAvvisi(
+                    "Sulla tua linea",
+                    listOf(
+                        AvvisoVista(TipoAvviso.GUASTO, "FL1: rallentamenti tra Ostiense e Trastevere", "Guasto agli impianti di circolazione. Ritardi fino a 15 minuti.", "Trenitalia · aggiornato alle 7:40", null),
+                        AvvisoVista(TipoAvviso.INFO, "FL1: lavori dal 6 all'8 dicembre", "Bus al posto dei treni tra Roma Trastevere e Fiumicino Aeroporto, dalle 22 a fine servizio.", "Trenitalia", null),
+                    ),
+                ),
+                GruppoAvvisi(
+                    "Nelle tue stazioni",
+                    listOf(AvvisoVista(TipoAvviso.INFO, "Roma Tiburtina: ascensore del binario 13 fermo", "Usa l'ascensore del binario 11.", "RFI", null)),
+                ),
+                GruppoAvvisi(
+                    "Scioperi",
+                    listOf(
+                        AvvisoVista(TipoAvviso.SCIOPERO, "Sciopero nazionale dei treni", "Dalle 21 di giovedì 3 alle 21 di venerdì 4 dicembre. Regionali garantiti 6–9 e 18–21; Frecce e Intercity solo quelli in elenco.", "Ministero dei Trasporti", null),
+                        AvvisoVista(TipoAvviso.SCIOPERO, "Lazio · Cotral", "Lunedì 14 dicembre 8:30–12:30: possibili cancellazioni su Roma–Lido e Roma–Viterbo.", "Ministero dei Trasporti", null),
+                    ),
+                ),
+            ),
+            promemoria = true,
+            onFiltro = {},
+            onPromemoria = {},
+            onGarantiti = {},
+            onAvviso = {},
+            onIndietro = {},
         )
     }
 }

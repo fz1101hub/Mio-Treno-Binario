@@ -96,10 +96,11 @@ fun ContenutoPartenze(
     errore: Boolean,
     avvisiNuovi: Boolean,
     azioni: AzioniPartenze,
+    scioperi: Int = 0,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
-        TestataMarchio(avvisiNuovi, azioni.onAvvisi)
+        TestataMarchio(avvisiNuovi, azioni.onAvvisi, scioperi)
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp),
@@ -329,6 +330,7 @@ fun SchermataLeTuePartenze(
         )
     }
 
+    val scioperi = scioperiInArrivo(app)
     val mostrati = treni.take(quanti)
     val prossima = mostrati.firstOrNull()?.let { corsa(it, treni.getOrNull(1)) }
     val altre = mostrati.drop(1).mapIndexed { i, t -> corsa(t, treni.getOrNull(i + 2)) }
@@ -341,7 +343,8 @@ fun SchermataLeTuePartenze(
         altre = altre,
         caricamento = caricamento,
         errore = errore,
-        avvisiNuovi = false,
+        avvisiNuovi = scioperi > 0,
+        scioperi = scioperi,
         azioni = AzioniPartenze(
             onAvvisi = onAvvisi,
             onCambiaDirezione = { girata = !girata },

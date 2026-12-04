@@ -482,3 +482,22 @@ avvisami	Avvisami	Alert me	M'avertir	Avísame	Benachrichtigen	Avisar-me
 neiPreferiti	Tra i preferiti	In favourites	Dans les favoris	En favoritos	In Favoriten	Nos favoritos
 salvaTraPreferiti	Salva tra i preferiti	Save to favourites	Enregistrer dans les favoris	Guardar en favoritos	In Favoriten speichern	Guardar nos favoritos
 fermataSoppressaBreve	Fermata soppressa	Stop cancelled	Arrêt supprimé	Parada suprimida	Halt entfällt	Paragem suprimida
+unoScioperoInArrivo	1 sciopero in arrivo	1 upcoming strike	1 grève à venir	1 huelga próxima	1 Streik steht an	1 greve a caminho
+scioperiInArrivo	{0} scioperi in arrivo	{0} upcoming strikes	{0} grèves à venir	{0} huelgas próximas	{0} Streiks stehen an	{0} greves a caminho
+mostra	Mostra	Show	Afficher	Mostrar	Anzeigen	Mostrar
+filtroMieLinee	Le mie linee	My lines	Mes lignes	Mis líneas	Meine Linien	As minhas linhas
+filtroRegione	Tutta la regione	Whole region	Toute la région	Toda la región	Ganze Region	Toda a região
+filtroStazioni	Stazioni	Stations	Gares	Estaciones	Bahnhöfe	Estações
+gruppoLinea	Sulla tua linea	On your line	Sur votre ligne	En tu línea	Auf deiner Linie	Na sua linha
+gruppoStazioni	Nelle tue stazioni	At your stations	Dans vos gares	En tus estaciones	An deinen Bahnhöfen	Nas suas estações
+gruppoRegione	Nella regione	In the region	Dans la région	En la región	In der Region	Na região
+gruppoScioperi	Scioperi	Strikes	Grèves	Huelgas	Streiks	Greves
+ricordamiScioperi	Ricordami gli scioperi	Remind me of strikes	Me rappeler les grèves	Recuérdame las huelgas	An Streiks erinnern	Lembrar-me das greves
+ricordamiScioperiSotto	Alle 18 del giorno prima, solo se tocca i tuoi treni	At 6 pm the day before, only if it affects your trains	À 18 h la veille, seulement si vos trains sont concernés	A las 18 del día antes, solo si afecta a tus trenes	Um 18 Uhr am Vortag, nur wenn deine Züge betroffen sind	Às 18h da véspera, só se afetar os seus comboios
+ricordamiScioperiDescrizione	Ricordami gli scioperi il giorno prima	Remind me of strikes the day before	Me rappeler les grèves la veille	Recuérdame las huelgas el día antes	Am Vortag an Streiks erinnern	Lembrar-me das greves na véspera
+treniGarantiti	Treni garantiti nei tuoi viaggi	Guaranteed trains on your trips	Trains garantis pour vos voyages	Trenes garantizados en tus viajes	Garantierte Züge auf deinen Reisen	Comboios garantidos nas suas viagens
+fonteMinistero	Ministero dei Trasporti	Ministry of Transport	Ministère des Transports	Ministerio de Transportes	Verkehrsministerium	Ministério dos Transportes
+nessunAvviso	Nessun avviso per le tue linee e stazioni.	No alerts for your lines and stations.	Aucune alerte pour vos lignes et gares.	Ningún aviso para tus líneas y estaciones.	Keine Meldungen für deine Linien und Bahnhöfe.	Nenhum aviso para as suas linhas e estações.
+nessunSciopero	Nessuno sciopero dei treni in programma.	No train strikes scheduled.	Aucune grève des trains prévue.	No hay huelgas de trenes previstas.	Keine Bahnstreiks geplant.	Nenhuma greve de comboios prevista.
+scioperoDomani	Domani sciopero dei treni	Train strike tomorrow	Grève des trains demain	Mañana huelga de trenes	Morgen Bahnstreik	Amanhã greve de comboios
+canaleScioperi	Scioperi	Strikes	Grèves	Huelgas	Streiks	Greves

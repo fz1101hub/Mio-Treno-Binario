@@ -150,10 +150,11 @@ fun ContenutoPianifica(
     tratte: List<RigaTrattaBreve>,
     avvisiNuovi: Boolean,
     azioni: AzioniPianifica,
+    scioperi: Int = 0,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
-        TestataMarchio(avvisiNuovi, azioni.onAvvisi)
+        TestataMarchio(avvisiNuovi, azioni.onAvvisi, scioperi)
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp),
@@ -340,6 +341,7 @@ fun SchermataPianifica(
         )
     }
 
+    val scioperi = scioperiInArrivo(app)
     var mostraData by remember { mutableStateOf(false) }
     var mostraOra by remember { mutableStateOf(false) }
 
@@ -384,7 +386,8 @@ fun SchermataPianifica(
         data = piano.testoGiorno(),
         ora = piano.testoOra(),
         tratte = righe,
-        avvisiNuovi = false,
+        avvisiNuovi = scioperi > 0,
+        scioperi = scioperi,
         azioni = AzioniPianifica(
             onAvvisi = onAvvisi,
             onDetta = {

@@ -1,0 +1,142 @@
+package it.miotreno.core.fonti
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Formati
+import kotlinx.coroutines.CancellationException
+
+/** Uno sciopero del settore ferroviario dal calendario del Ministero dei Trasporti. */
+data class Sciopero(
+    val titolo: String,
+    val testo: String,
+    val link: String?,
+    /** Inizio e fine scritti nell'avviso; null se l'avviso non li dice. */
+    val inizioMs: Long?,
+    val fineMs: Long?,
+    val pubblicatoMs: Long?,
+) {
+    /** Sciopero nazionale: tocca tutti i treni. */
+    val nazionale: Boolean get() = (titolo + " " + testo).lowercase().contains("nazional")
+}
+
+/**
+ * Il calendario degli scioperi del Ministero dei Trasporti (feed RSS pubblico), filtrato sui treni come fa
+ * Binario. La richiesta parte dal telefono.
+ */
+class Scioperi(private val client: HttpClient) {
+    constructor() : this(creaClientHttp())
+
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun ferroviari(): List<Sciopero> {
+        val testo = try {
+            val risposta = client.get(FEED) { header("Accept", "application/rss+xml, application/xml, text/xml") }
+            if (risposta.status.value !in 200..299) throw ErroreFonte("MIT risponde ${risposta.status.value}")
+            risposta.bodyAsText()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ErroreFonte) {
+            throw e
+        } catch (e: Throwable) {
+            throw ErroreFonte("Calendario scioperi non raggiungibile: ${e.message}", e)
+        }
+        return InterpreteScioperi.ferroviari(testo)
+    }
+
+    companion object {
+        const val FEED = "https://scioperi.mit.gov.it/mit2/public/scioperi/rss"
+        const val PAGINA = "https://scioperi.mit.gov.it/mit2/public/scioperi"
+
+        /** Gli scioperi non ancora finiti (o senza date, se pubblicati da poco), dal più vicino. */
+        fun prossimi(scioperi: List<Sciopero>, adessoMs: Long): List<Sciopero> = scioperi
+            .filter { s ->
+                val fine = s.fineMs ?: s.inizioMs
+                if (fine != null) fine + 86_400_000L > adessoMs
+                else (s.pubblicatoMs ?: 0L) > adessoMs - 14 * 86_400_000L
+            }
+            .sortedBy { it.inizioMs ?: Long.MAX_VALUE }
+
+        /** Gli scioperi che cominciano domani (per il promemoria delle 18). */
+        fun domani(scioperi: List<Sciopero>, adessoMs: Long): List<Sciopero> {
+            val domani = OraRoma.mezzanotte(adessoMs) + 86_400_000L + 3_600_000L
+            return scioperi.filter { s -> s.inizioMs?.let { OraRoma.stessoGiorno(it, domani) } == true }
+        }
+
+        /** Il periodo in parole: «dalle 21 di giovedì 3 dicembre alle 21 di venerdì 4 dicembre». */
+        fun periodo(s: Sciopero): String? {
+            val inizio = s.inizioMs ?: return null
+            val fine = s.fineMs
+            fun quando(ms: Long): String {
+                val d = OraRoma.daEpoch(ms)
+                val ora = if (d.minuto == 0) d.ora.toString() else OraRoma.oraMinuti(ms)
+                return "$ora · ${d.giorno} ${Formati.nomeMese(d.mese)}"
+            }
+            return if (fine == null || fine == inizio) quando(inizio) else quando(inizio) + " – " + quando(fine)
+        }
+    }
+}
+
+object InterpreteScioperi {
+    private val ITEM = Regex("<item>([\\s\\S]*?)</item>")
+    private val FERROVIARIO = Regex("\\b(ferroviari[oae]?|ferrovi[ae]|treni|treno|fs|trenitalia|italo|trenord|rfi)\\b")
+    private val DATA = Regex("(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})(?:\\s*(?:ore|h|,)?\\s*(\\d{1,2})[:.](\\d{2}))?")
+    private val MESI = listOf(
+        "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
+        "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
+    )
+    private val DATA_PAROLE = Regex("(\\d{1,2})\\s+(${MESI.joinToString("|")})\\s+(\\d{4})")
+
+    fun ferroviari(xml: String): List<Sciopero> = ITEM.findAll(xml).mapNotNull { m ->
+        val item = m.groupValues[1]
+        val titolo = testo(campo(item, "title") ?: return@mapNotNull null)
+        val descrizione = testo(campo(item, "description").orEmpty())
+        if (!FERROVIARIO.containsMatchIn(senzaAccenti((titolo + " " + descrizione).lowercase()))) return@mapNotNull null
+        val (inizio, fine) = date(titolo + " " + descrizione)
+        Sciopero(
+            titolo = titolo,
+            testo = descrizione,
+            link = campo(item, "link")?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
+            inizioMs = inizio,
+            fineMs = fine,
+            pubblicatoMs = campo(item, "pubDate")?.let { InterpreteRfi.data(it) },
+        )
+    }.toList()
+
+    /** La prima data è l'inizio, la seconda (se c'è) la fine; «ore 21:00» accanto alla data è l'ora. */
+    fun date(testo: String): Pair<Long?, Long?> {
+        val trovate = mutableListOf<Pair<Int, Long>>()
+        for (m in DATA.findAll(testo)) {
+            val (g, mese, anno) = m.destructured
+            val ora = m.groupValues[4].toIntOrNull() ?: 0
+            val minuto = m.groupValues[5].toIntOrNull() ?: 0
+            if (mese.toInt() in 1..12 && g.toInt() in 1..31 && ora in 0..23) {
+                trovate += m.range.first to OraRoma.aEpoch(anno.toInt(), mese.toInt(), g.toInt(), ora, minuto)
+            }
+        }
+        for (m in DATA_PAROLE.findAll(testo.lowercase())) {
+            val (g, mese, anno) = m.destructured
+            trovate += m.range.first to OraRoma.aEpoch(anno.toInt(), MESI.indexOf(mese) + 1, g.toInt(), 0, 0)
+        }
+        val ordinate = trovate.sortedBy { it.first }.map { it.second }
+        return ordinate.getOrNull(0) to ordinate.getOrNull(1)
+    }
+
+    private fun campo(item: String, nome: String): String? {
+        val r = Regex("<$nome(?:\\s[^>]*)?>([\\s\\S]*?)</$nome>")
+        val valore = r.find(item)?.groupValues?.get(1) ?: return null
+        return valore.trim().removePrefix("<![CDATA[").removeSuffix("]]>")
+    }
+
+    /** Toglie i tag HTML e le entità, e accorcia gli spazi. */
+    fun testo(html: String): String = html
+        .replace("&lt;", "<").replace("&gt;", ">")
+        .replace(Regex("<br\\s*/?>|</p>", RegexOption.IGNORE_CASE), " ")
+        .replace(Regex("<[^>]+>"), " ")
+        .replace("&amp;", "&").replace("&apos;", "'").replace("&#39;", "'").replace("&quot;", "\"").replace("&nbsp;", " ")
+        .replace(Regex("\\s+"), " ").trim()
+
+    private fun senzaAccenti(s: String): String = s
+        .replace('à', 'a').replace('è', 'e').replace('é', 'e').replace('ì', 'i').replace('ò', 'o').replace('ù', 'u')
+}

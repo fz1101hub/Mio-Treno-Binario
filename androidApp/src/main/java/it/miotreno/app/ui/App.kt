@@ -153,7 +153,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onCerca = { nav.navigate("risultati") },
                     onCercaTreno = { nav.navigate("treno") },
                     onStazione = { nav.navigate("scegli/stazione") },
-                    onAvvisi = {},
+                    onAvvisi = { nav.navigate("avvisi") },
                     onPreferenze = {},
                     onVediTutte = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
                     onTratta = { id ->
@@ -205,7 +205,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataLeTuePartenze(
                     app = app,
                     attiva = trattaAttiva,
-                    onAvvisi = {},
+                    onAvvisi = { nav.navigate("avvisi") },
                     onCorsa = { t -> apriDettaglio(t.soluzione) },
                     onPrimoUltimo = {},
                     onMioMattino = {},
@@ -250,6 +250,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onSveglia = { nav.navigate("sveglia") },
                     onImpostazioni = { nav.navigate("impostazioni") },
                 )
+            }
+            composable("avvisi") {
+                SchermataAvvisi(app, onIndietro = { nav.popBackStack() })
             }
             composable("preferiti") {
                 SchermataPreferiti(

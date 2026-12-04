@@ -10,6 +10,8 @@ import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.AvvisiRfi
 import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Sciopero
+import it.miotreno.core.fonti.Scioperi
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.orari.OrarioSalvato
 import it.miotreno.core.orari.OrariSalvati
@@ -21,6 +23,7 @@ import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.app.abbonamento.PromemoriaRinnovo
 import it.miotreno.app.lavori.ControlloLavori
+import it.miotreno.app.avvisi.PromemoriaScioperi
 import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
@@ -57,6 +60,25 @@ class MioTrenoApp : Application() {
     val viaggi: StateFlow<List<Viaggio>> get() = _viaggi
 
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
+
+    val calendarioScioperi: Scioperi by lazy { Scioperi() }
+    private val _scioperi = MutableStateFlow<List<Sciopero>>(emptyList())
+
+    /** Gli scioperi dei treni del calendario del Ministero, aggiornati al massimo ogni mezz'ora. */
+    val scioperi: StateFlow<List<Sciopero>> get() = _scioperi
+    private var scioperiMs = 0L
+
+    suspend fun aggiornaScioperi(forza: Boolean = false) {
+        if (!forza && adessoMs() - scioperiMs < 30 * 60_000L) return
+        try {
+            _scioperi.value = calendarioScioperi.ferroviari()
+            scioperiMs = adessoMs()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // resta l'ultimo elenco scaricato
+        }
+    }
 
     private var statistiche: StatistichePuntualita? = null
     private var statisticheLette = false
@@ -135,6 +157,12 @@ class MioTrenoApp : Application() {
                 ultimaFirmaSveglia = firmaSveglia
                 SvegliaAndroid.aggiorna(this, firmaSveglia)
             }
+            // «Ricordami gli scioperi»: controllo delle 18 solo se acceso.
+            val scioperi = dati.promemoriaScioperiDa(it)
+            if (scioperi != promemoriaScioperi) {
+                if (scioperi) PromemoriaScioperi.programma(this) else if (promemoriaScioperi == true) PromemoriaScioperi.cancella(this)
+                promemoriaScioperi = scioperi
+            }
             // Promemoria per il rinnovo dell'abbonamento: si sposta quando cambia l'abbonamento o l'anticipo.
             val rinnovo = dati.prossimoPromemoriaRinnovo(adessoMs())
             if (rinnovo != promemoriaRinnovo) {
@@ -146,6 +174,7 @@ class MioTrenoApp : Application() {
 
     private var riepilogoAcceso: Boolean? = null
     private var lavoriAcceso: Boolean? = null
+    private var promemoriaScioperi: Boolean? = null
     private var ultimaFirmaSveglia: String? = null
     private var promemoriaRinnovo: Long? = NON_ANCORA
 

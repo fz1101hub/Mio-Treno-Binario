@@ -193,7 +193,7 @@ fun numeroRitardo(minuti: Int): String = (if (minuti > 0) "+$minuti" else "0") +
 
 /** Testata con il marchio, sulle tre sezioni: logo, MIO TRENO e la campanella di avvisi e scioperi. */
 @Composable
-fun TestataMarchio(avvisiNuovi: Boolean, onAvvisi: () -> Unit) {
+fun TestataMarchio(avvisiNuovi: Boolean, onAvvisi: () -> Unit, scioperi: Int = 0) {
     val p = colori
     Row(
         Modifier.fillMaxWidth().height(56.dp).padding(start = 16.dp, end = 6.dp),
@@ -211,7 +211,12 @@ fun TestataMarchio(avvisiNuovi: Boolean, onAvvisi: () -> Unit) {
             style = stile(14, FontWeight.Bold, p.testoMarchio, spaziatura = 1.5f),
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        PulsanteIcona(Icone.Campanella, Testi.t(Chiave.AVVISI_SCIOPERI), onAvvisi, tinta = p.testo2) {
+        val descrizione = Testi.t(Chiave.AVVISI_SCIOPERI) + when {
+            scioperi == 1 -> ": " + Testi.t(Chiave.UNO_SCIOPERO_IN_ARRIVO)
+            scioperi > 1 -> ": " + Testi.t(Chiave.SCIOPERI_IN_ARRIVO, scioperi.toString())
+            else -> ""
+        }
+        PulsanteIcona(Icone.Campanella, descrizione, onAvvisi, tinta = p.testo2) {
             if (avvisiNuovi) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp)

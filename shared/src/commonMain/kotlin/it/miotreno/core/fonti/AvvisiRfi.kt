@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.riepilogo.TestoNotifica
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -19,6 +20,8 @@ data class AvvisoRfi(
     /** Data dell'avviso (di solito l'entrata in vigore). */
     val dataMs: Long,
     val regione: String,
+    /** Il testo dell'avviso, se il feed lo dà (gli aggiornamenti sì, gli avvisi programmati di solito no). */
+    val testo: String = "",
 ) {
     /** "Linea Roma – Avezzano". */
     val titoloBello: String get() = NomiStazioni.bello(titolo)
@@ -35,9 +38,15 @@ class AvvisiRfi(private val client: HttpClient) {
     constructor() : this(creaClientHttp())
 
     @Throws(ErroreFonte::class, CancellationException::class)
-    suspend fun avvisi(): List<AvvisoRfi> {
+    suspend fun avvisi(): List<AvvisoRfi> = scarica(FEED)
+
+    /** Gli aggiornamenti in tempo reale (guasti, rallentamenti, circolazione ripresa). */
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun aggiornamenti(): List<AvvisoRfi> = scarica(FEED_AGGIORNAMENTI)
+
+    private suspend fun scarica(feed: String): List<AvvisoRfi> {
         val testo = try {
-            val risposta = client.get(FEED)
+            val risposta = client.get(feed)
             if (risposta.status.value !in 200..299) throw ErroreFonte("RFI risponde ${risposta.status.value}")
             risposta.bodyAsText()
         } catch (e: CancellationException) {
@@ -52,6 +61,7 @@ class AvvisiRfi(private val client: HttpClient) {
 
     companion object {
         const val FEED = "https://www.rfi.it/content/rfi/it/news-e-media/infomobilita.rss.notices.xml"
+        const val FEED_AGGIORNAMENTI = "https://www.rfi.it/content/rfi/it/news-e-media/infomobilita.rss.updates.xml"
     }
 }
 
@@ -69,6 +79,7 @@ object InterpreteRfi {
             link = link,
             dataMs = campo(item, "pubDate")?.let { data(it) } ?: 0L,
             regione = campo(item, "rfi:region")?.trim().orEmpty(),
+            testo = campo(item, "description")?.let { InterpreteScioperi.testo(it) }.orEmpty(),
         )
     }.toList()
 
@@ -123,13 +134,17 @@ object Lavori {
         nuovi.take(3).joinToString("\n") { "${it.titoloBello} · ${Testi.t(Chiave.LAVORI_DAL, it.data)}" },
     )
 
+    /** Gli avvisi che nominano le stazioni salvate (per «Nelle tue stazioni»). */
+    fun perStazioni(avvisi: List<AvvisoRfi>, stazioni: List<Stazione>, adessoMs: Long): List<AvvisoRfi> =
+        perTratte(avvisi, stazioni.map { Tratta(it.codice, it, it) }, adessoMs)
+
     fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): List<AvvisoRfi> {
         val parole = parole(tratte)
         if (parole.isEmpty()) return emptyList()
         val limite = adessoMs - GIORNI * 86_400_000L
         return avvisi
             .filter { it.dataMs >= limite }
-            .filter { a -> a.titolo.uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole } }
+            .filter { a -> (a.titolo + " " + a.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole } }
             .sortedByDescending { it.dataMs }
             .take(10)
     }
