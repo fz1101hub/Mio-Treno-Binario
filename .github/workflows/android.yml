@@ -54,3 +54,30 @@ jobs:
             androidApp/build/outputs/apk/debug/*.apk
             wearApp/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+      - name: APK di prova sul ramo apk-prova
+        # Un solo commit, sostituito a ogni build verde di main: si scarica senza login da
+        # https://github.com/fz1101hub/Mio-Treno-Binario/raw/apk-prova/mio-treno-telefono.apk
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          dir="$RUNNER_TEMP/apk-prova"
+          mkdir -p "$dir"
+          cp androidApp/build/outputs/apk/debug/*.apk "$dir/mio-treno-telefono.apk"
+          cp wearApp/build/outputs/apk/debug/*.apk "$dir/mio-treno-orologio.apk"
+          {
+            echo "APK di prova (debug) di Mio Treno"
+            echo "commit: $GITHUB_SHA"
+            echo "data: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "mio-treno-telefono.apk: app per il telefono Android (8.0 o successivo)"
+            echo "mio-treno-orologio.apk: app per l'orologio Wear OS (si installa con adb)"
+          } > "$dir/LEGGIMI.txt"
+          cd "$dir"
+          git init -q -b apk-prova
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "APK di prova per ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-prova
