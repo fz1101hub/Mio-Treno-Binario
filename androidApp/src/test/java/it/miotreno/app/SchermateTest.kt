@@ -13,6 +13,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
+import it.miotreno.app.ui.ContenutoPreferenze
+import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.app.ui.AvvisoVista
 import it.miotreno.app.ui.ContenutoAvvisi
 import it.miotreno.app.ui.GruppoAvvisi
@@ -315,5 +317,10 @@ class SchermateTest {
             onAvviso = {},
             onIndietro = {},
         )
+    }
+
+    @Test
+    fun preferenze() = foto("M3-Preferenze", null) {
+        ContenutoPreferenze(PreferenzeViaggio(), onCambia = {}, onSalaBlu = {}, onApplica = {}, onIndietro = {})
     }
 }

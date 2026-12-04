@@ -1,0 +1,63 @@
+package it.miotreno.core.preferenze
+
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.fonti.Tappa
+import kotlinx.serialization.Serializable
+
+/** Come mettere prima le soluzioni. */
+enum class Ordine { VELOCI, CAMBI, PIEDI }
+
+/** Il passo a piedi, in metri al minuto (come nella tavola: lenta 50, normale 60, veloce 75). */
+enum class Passo(val metriAlMinuto: Int) { LENTO(50), NORMALE(60), VELOCE(75) }
+
+/** I tipi di treno che si possono preferire o evitare. */
+enum class TipoPreferenza { FRECCE, INTERCITY, REGIONALI, ITALO, BUS, NOTTE }
+
+/** 0 indifferente, 1 preferito, 2 evitato (un tocco li fa girare). */
+@Serializable
+data class PreferenzeViaggio(
+    val ordine: Ordine = Ordine.VELOCI,
+    val passo: Passo = Passo.NORMALE,
+    /** Minuti a piedi al massimo per ogni tratto (5, 10, 15, 20). */
+    val piedi: Int = 10,
+    val tipi: Map<TipoPreferenza, Int> = mapOf(TipoPreferenza.FRECCE to PREFERITO, TipoPreferenza.BUS to EVITATO),
+    val sedia: Boolean = false,
+    val bici: Boolean = false,
+) {
+    fun stato(tipo: TipoPreferenza): Int = tipi[tipo] ?: INDIFFERENTE
+
+    /** Il tipo dopo un tocco: indifferente → preferito → evitato → indifferente. */
+    fun tocca(tipo: TipoPreferenza): PreferenzeViaggio = copy(tipi = tipi + (tipo to (stato(tipo) + 1) % 3))
+
+    /** «10 minuti al tuo passo sono circa 600 m». */
+    val metriAPiedi: Int get() = piedi * passo.metriAlMinuto
+
+    companion object {
+        const val INDIFFERENTE = 0
+        const val PREFERITO = 1
+        const val EVITATO = 2
+
+        fun tipoDi(t: Tappa): TipoPreferenza {
+            val s = t.sigla.trim().uppercase()
+            val c = t.categoria.lowercase()
+            return when {
+                s == "BUS" || c.contains("bus") -> TipoPreferenza.BUS
+                s in setOf("ICN", "EN") || c.contains("notte") -> TipoPreferenza.NOTTE
+                s.startsWith("IT") || c.contains("italo") -> TipoPreferenza.ITALO
+                s in setOf("FR", "FA", "FB", "ES") || c.startsWith("freccia") -> TipoPreferenza.FRECCE
+                s in setOf("IC", "EC") || c.startsWith("intercity") || c.startsWith("eurocity") -> TipoPreferenza.INTERCITY
+                else -> TipoPreferenza.REGIONALI
+            }
+        }
+
+        /**
+         * Applica i tipi alle soluzioni: toglie quelle con un tipo evitato (se ne resta almeno una) e mette prima
+         * quelle con un tipo preferito, senza cambiare l'ordine per il resto.
+         */
+        fun applica(soluzioni: List<Soluzione>, p: PreferenzeViaggio): List<Soluzione> {
+            val senzaEvitati = soluzioni.filter { s -> s.tratte.none { p.stato(tipoDi(it)) == EVITATO } }
+            val base = senzaEvitati.ifEmpty { soluzioni }
+            return base.sortedBy { s -> if (s.tratte.any { p.stato(tipoDi(it)) == PREFERITO }) 0 else 1 }
+        }
+    }
+}

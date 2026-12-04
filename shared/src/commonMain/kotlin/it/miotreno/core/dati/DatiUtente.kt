@@ -3,6 +3,7 @@ package it.miotreno.core.dati
 import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.sveglia.ImpostazioniSveglia
 import it.miotreno.core.tratte.Tratta
@@ -54,6 +55,16 @@ class DatiUtente(val registro: Registro) {
     var ultimaStazione: Stazione?
         get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
         set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
+
+    // --- Preferenze di viaggio ----------------------------------------------------------------
+
+    var preferenzeViaggio: PreferenzeViaggio
+        get() = preferenzeViaggioDa(registro.stato)
+        set(valore) = registro.imposta(PREFERENZE_VIAGGIO, json.encodeToString(valore))
+
+    fun preferenzeViaggioDa(stato: StatoSincronizzato): PreferenzeViaggio =
+        stato.valore(PREFERENZE_VIAGGIO)?.let { runCatching { json.decodeFromString<PreferenzeViaggio>(it) }.getOrNull() }
+            ?: PreferenzeViaggio()
 
     // --- Avvisi e scioperi -------------------------------------------------------------------
 
@@ -189,6 +200,7 @@ class DatiUtente(val registro: Registro) {
         const val TRATTA = "tratte/"
         const val TRENO_PREFERITO = "preferiti/treni/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
+        const val PREFERENZE_VIAGGIO = "preferenze/viaggio"
         const val MASSIMO_TRENI_PREFERITI = 6
         const val ABBONAMENTO = "abbonamenti/"
         const val ANTICIPO_RINNOVO = "abbonamento/anticipoRinnovo"

@@ -501,3 +501,26 @@ nessunAvviso	Nessun avviso per le tue linee e stazioni.	No alerts for your lines
 nessunSciopero	Nessuno sciopero dei treni in programma.	No train strikes scheduled.	Aucune grève des trains prévue.	No hay huelgas de trenes previstas.	Keine Bahnstreiks geplant.	Nenhuma greve de comboios prevista.
 scioperoDomani	Domani sciopero dei treni	Train strike tomorrow	Grève des trains demain	Mañana huelga de trenes	Morgen Bahnstreik	Amanhã greve de comboios
 canaleScioperi	Scioperi	Strikes	Grèves	Huelgas	Streiks	Greves
+preferenzeViaggio	Preferenze di viaggio	Travel preferences	Préférences de voyage	Preferencias de viaje	Reiseeinstellungen	Preferências de viagem
+ripristina	Ripristina	Reset	Réinitialiser	Restablecer	Zurücksetzen	Repor
+mettiPrima	Metti prima le soluzioni	Show first	Afficher d'abord	Mostrar primero	Zuerst zeigen	Mostrar primeiro
+ordinePiedi	Meno a piedi	Least walking	Moins de marche	Menos a pie	Wenigster Fußweg	Menos a pé
+passoPiedi	Il tuo passo a piedi	Your walking pace	Votre allure à pied	Tu ritmo a pie	Dein Gehtempo	O seu ritmo a pé
+passoLento	Lenta	Slow	Lente	Lento	Langsam	Lento
+passoNormale	Normale	Normal	Normale	Normal	Normal	Normal
+passoVeloce	Veloce	Fast	Rapide	Rápido	Schnell	Rápido
+massimoPiedi	Al massimo a piedi, per ogni tratto	Maximum walking, per leg	Marche maximale, par tronçon	Máximo a pie, por tramo	Höchstens zu Fuß, pro Abschnitt	Máximo a pé, por troço
+piediNota	{0} minuti al tuo passo sono circa {1} m	{0} minutes at your pace are about {1} m	{0} minutes à votre allure font environ {1} m	{0} minutos a tu ritmo son unos {1} m	{0} Minuten in deinem Tempo sind etwa {1} m	{0} minutos ao seu ritmo são cerca de {1} m
+tipiTrenoNota	Tocca una volta per preferirlo, ancora per evitarlo, ancora per tornare indifferente	Tap once to prefer, again to avoid, again to reset	Touchez une fois pour préférer, encore pour éviter, encore pour revenir à indifférent	Toca una vez para preferirlo, otra para evitarlo, otra para volver a indiferente	Einmal tippen zum Bevorzugen, nochmal zum Meiden, nochmal für egal	Toque uma vez para preferir, outra para evitar, outra para voltar a indiferente
+tipoBus	Bus sostitutivi	Replacement buses	Bus de remplacement	Autobuses sustitutivos	Ersatzbusse	Autocarros de substituição
+tipoNotte	Notte	Night	Nuit	Noche	Nacht	Noite
+tipoPreferito	{0}: preferito. Tocca per cambiare	{0}: preferred. Tap to change	{0} : préféré. Touchez pour changer	{0}: preferido. Toca para cambiar	{0}: bevorzugt. Tippen zum Ändern	{0}: preferido. Toque para mudar
+tipoEvitato	{0}: evitato. Tocca per cambiare	{0}: avoided. Tap to change	{0} : évité. Touchez pour changer	{0}: evitado. Toca para cambiar	{0}: gemieden. Tippen zum Ändern	{0}: evitado. Toque para mudar
+tipoIndifferente	{0}: indifferente. Tocca per cambiare	{0}: no preference. Tap to change	{0} : indifférent. Touchez pour changer	{0}: indiferente. Toca para cambiar	{0}: egal. Tippen zum Ändern	{0}: indiferente. Toque para mudar
+sediaTitolo	Viaggio in sedia a rotelle	Travelling in a wheelchair	Voyage en fauteuil roulant	Viaje en silla de ruedas	Reise im Rollstuhl	Viagem em cadeira de rodas
+sediaNota	Ti ricordo di prenotare la Sala Blu e ti porto alle informazioni di RFI sulle stazioni.	I remind you to book the Sala Blu and take you to RFI's station information.	Je vous rappelle de réserver la Sala Blu et vous mène aux informations de RFI sur les gares.	Te recuerdo reservar la Sala Blu y te llevo a la información de RFI sobre las estaciones.	Ich erinnere dich an die Sala-Blu-Buchung und zeige dir die Bahnhofsinfos von RFI.	Lembro-o de reservar a Sala Blu e levo-o às informações da RFI sobre as estações.
+sediaInfo	Un ascensore guasto può cambiare le cose il giorno stesso. Per i treni non c'è un dato pubblico: posto e aiuto a bordo si chiedono alla Sala Blu.	A broken lift can change things on the day. There is no public data for trains: seats and help on board are requested from Sala Blu.	Un ascenseur en panne peut tout changer le jour même. Il n'y a pas de données publiques pour les trains : place et aide à bord se demandent à la Sala Blu.	Un ascensor averiado puede cambiar las cosas el mismo día. Para los trenes no hay datos públicos: plaza y ayuda a bordo se piden a la Sala Blu.	Ein defekter Aufzug kann am selben Tag alles ändern. Für Züge gibt es keine öffentlichen Daten: Platz und Hilfe an Bord über die Sala Blu.	Um elevador avariado pode mudar tudo no próprio dia. Para os comboios não há dados públicos: lugar e ajuda a bordo pedem-se à Sala Blu.
+salaBluLink	Assistenza Sala Blu di RFI	RFI Sala Blu assistance	Assistance Sala Blu de RFI	Asistencia Sala Blu de RFI	Sala-Blu-Hilfe von RFI	Assistência Sala Blu da RFI
+biciTitolo	Viaggio con la bici	Travelling with a bike	Voyage avec un vélo	Viaje con bici	Reise mit Fahrrad	Viagem com bicicleta
+biciNota	Ti mostro la regola per la bici di ciascun treno	I show you each train's bike rule	Je vous montre la règle vélo de chaque train	Te muestro la norma de la bici de cada tren	Ich zeige dir die Fahrradregel jedes Zugs	Mostro-lhe a regra da bicicleta de cada comboio
+applicaRicerca	Applica alla ricerca	Apply to search	Appliquer à la recherche	Aplicar a la búsqueda	Auf die Suche anwenden	Aplicar à pesquisa

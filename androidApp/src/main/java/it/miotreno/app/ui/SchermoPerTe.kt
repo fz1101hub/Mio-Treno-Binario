@@ -136,9 +136,9 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
     }
 }
 
-/** Minuti a piedi dalla posizione alla stazione: linea d'aria allungata del 30% al passo normale (60 m al minuto). */
-fun minutiAPiedi(tu: Posizione, stazione: Posizione): Int =
-    (Stima.distanzaKm(tu, stazione) * 1000 * 1.3 / 60).roundToInt().coerceAtLeast(1)
+/** Minuti a piedi dalla posizione alla stazione: linea d'aria allungata del 30%, al passo delle preferenze. */
+fun minutiAPiedi(tu: Posizione, stazione: Posizione, metriAlMinuto: Int = 60): Int =
+    (Stima.distanzaKm(tu, stazione) * 1000 * 1.3 / metriAlMinuto).roundToInt().coerceAtLeast(1)
 
 /** Per te collegata ai dati. Le voci compaiono quando la loro schermata c'è e la funzione è accesa. */
 @Composable
@@ -168,7 +168,8 @@ fun SchermataPerTe(
         if (!PosizioneTelefono.permesso(contesto)) return@LaunchedEffect
         val tu = PosizioneTelefono.attuale(contesto) ?: return@LaunchedEffect
         aPiedi = preferite.mapNotNull { s ->
-            runCatching { app.viaggiaTreno.posizioneStazione(s.codice) }.getOrNull()?.let { s.codice to minutiAPiedi(tu, it) }
+            runCatching { app.viaggiaTreno.posizioneStazione(s.codice) }.getOrNull()
+                ?.let { s.codice to minutiAPiedi(tu, it, app.dati.preferenzeViaggio.passo.metriAlMinuto) }
         }.filter { it.second <= MASSIMO_A_PIEDI }.toMap()
     }
 

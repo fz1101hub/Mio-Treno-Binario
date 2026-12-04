@@ -59,6 +59,9 @@ import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.preferenze.Ordine
+import it.miotreno.core.preferenze.PreferenzeViaggio
+import it.miotreno.core.preferenze.TipoPreferenza
 import it.miotreno.core.risultati.Coincidenza
 import it.miotreno.core.risultati.FiltroSoluzioni
 import it.miotreno.core.risultati.Risultati
@@ -91,6 +94,8 @@ data class TrattoScheda(
     val soppresso: Boolean,
     val nota: String?,
     val cambio: FasciaCambio? = null,
+    /** Preferenza «Viaggio con la bici»: sui regionali la bici sale (con la regola del treno). */
+    val bici: Boolean = false,
 )
 
 /** Una scheda dei risultati: i treni, durata e cambi, prezzo. */
@@ -234,7 +239,10 @@ private fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, on
                         Modifier.weight(1f).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text(t.treno, style = stile(14, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(t.treno, style = stile(14, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (t.bici) Icon(Icone.Bici, contentDescription = null, tint = p.linea, modifier = Modifier.size(18.dp))
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             LineaFermate(Modifier.width(10.dp).height(44.dp).padding(vertical = 6.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -386,7 +394,7 @@ private fun fascia(c: Coincidenza): FasciaCambio {
 }
 
 /** Da una soluzione con i dati di adesso alla scheda della tavola. */
-fun schedaDa(v: SoluzioneViva, preferita: Boolean): SchedaRisultato {
+fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): SchedaRisultato {
     val s = v.soluzione
     val tratti = v.tratti.mapIndexed { i, t ->
         val vivo = t.ritardoPartenza
@@ -415,6 +423,7 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean): SchedaRisultato {
                 else -> null
             },
             cambio = if (i > 0) v.coincidenze.getOrNull(i - 1)?.let { fascia(it) } else null,
+            bici = bici && PreferenzeViaggio.tipoDi(t.tappa) == TipoPreferenza.REGIONALI,
         )
     }
     val peggiore = v.coincidenzaPeggiore
@@ -500,8 +509,17 @@ fun SchermataRisultati(
 
     val stato by app.stato.collectAsStateWithLifecycle()
     val preferiti = remember(stato) { app.dati.treniPreferitiDa(stato).map { it.numero }.toSet() }
-    val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) }
-    val mostrate = Risultati.filtra(soluzioni, filtro)
+    val preferenze = remember(stato) { app.dati.preferenzeViaggioDa(stato) }
+    val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) } || preferenze.sedia
+    // Preferenze di viaggio: tipi evitati via, preferiti prima; in «Tutti» l'ordine scelto («Metti prima»).
+    val conPreferenze = PreferenzeViaggio.applica(soluzioni.map { it.soluzione }, preferenze)
+        .mapNotNull { s -> soluzioni.firstOrNull { it.soluzione === s } }
+    val ordinate = if (filtro != FiltroSoluzioni.TUTTI) conPreferenze else when (preferenze.ordine) {
+        Ordine.VELOCI -> conPreferenze.sortedBy { it.soluzione.durataMinuti }
+        Ordine.CAMBI -> conPreferenze.sortedBy { it.soluzione.cambi }
+        Ordine.PIEDI -> conPreferenze
+    }
+    val mostrate = Risultati.filtra(ordinate, filtro)
 
     ContenutoRisultati(
         titolo = if (da != null && a != null) NomiStazioni.tratta(da.nomeBello, a.nomeBello) else "",
@@ -510,7 +528,7 @@ fun SchermataRisultati(
         filtro = filtro,
         schede = mostrate.map { v ->
             val numeri = v.soluzione.tratte.mapNotNull { it.numero }
-            schedaDa(v, numeri.isNotEmpty() && numeri.all { it in preferiti })
+            schedaDa(v, numeri.isNotEmpty() && numeri.all { it in preferiti }, preferenze.bici)
         },
         caricamento = caricamento,
         errore = errore,
