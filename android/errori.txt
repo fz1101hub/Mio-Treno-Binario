@@ -1,1 +1,6 @@
-171:BUILD SUCCESSFUL in 1m 8s
+134:SeguitoTest[jvm] > avvisiDellOra[jvm] FAILED
+137:SeguitoTest[jvm] > inViaggio[jvm] FAILED
+142:> Task :shared:jvmTest FAILED
+180:* What went wrong:
+217:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/reports/tests/jvmTest/index.html
+334:BUILD FAILED in 1m 18s
