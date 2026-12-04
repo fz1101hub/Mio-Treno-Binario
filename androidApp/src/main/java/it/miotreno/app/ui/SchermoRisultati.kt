@@ -371,7 +371,7 @@ private fun fascia(c: Coincidenza): FasciaCambio {
         )
         StatoCoincidenza.PERSA -> FasciaCambio(
             c.stato, Testi.t(Chiave.COINCIDENZA_PERSA, stazione),
-            if (c.arriviAlle != null) Testi.t(Chiave.COINCIDENZA_PERSA_SOTTO, c.arriviAlle, c.parteAlle) else Testi.t(Chiave.COINCIDENZA_SOPPRESSA),
+            c.arriviAlle?.let { Testi.t(Chiave.COINCIDENZA_PERSA_SOTTO, it, c.parteAlle) } ?: Testi.t(Chiave.COINCIDENZA_SOPPRESSA),
             null,
         )
         StatoCoincidenza.ORARIO -> FasciaCambio(
