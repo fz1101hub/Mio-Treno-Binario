@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -213,7 +214,7 @@ private fun RigaFermataTreno(f: FermataTreno, ultima: Boolean) {
         Modifier.fillMaxWidth().heightIn(min = 42.dp).height(IntrinsicSize.Min).clearAndSetSemantics { contentDescription = descrizione },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(f.ora, style = stile(14, FontWeight.Bold, coloreTesto, cifreUguali = true), modifier = Modifier.width(40.dp), maxLines = 1)
+        Text(f.ora, style = stile(14, FontWeight.Bold, coloreTesto, cifreUguali = true), modifier = Modifier.widthIn(min = 40.dp), maxLines = 1, softWrap = false)
         Canvas(Modifier.width(14.dp).fillMaxHeight()) {
             val r = 6.dp.toPx()
             val bordo = 3.dp.toPx()

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -305,7 +306,7 @@ private fun RigaTappa(t: TappaDettaglio, ultima: Boolean) {
     val linea = p.linea
     val pieno = if (t.estremo) p.linea else p.superficie
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(t.ora, style = stile(15, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.width(44.dp), maxLines = 1)
+        Text(t.ora, style = stile(15, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.widthIn(min = 44.dp), maxLines = 1, softWrap = false)
         Canvas(Modifier.width(16.dp).fillMaxHeight()) {
             val r = 8.dp.toPx()
             val bordo = 3.dp.toPx()

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -202,7 +203,7 @@ private fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
             },
     ) {
         Row(Modifier.weight(1f).padding(top = 8.dp, bottom = 8.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(r.ora, style = stile(18, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.width(46.dp).padding(top = 1.dp), maxLines = 1)
+            Text(r.ora, style = stile(18, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.widthIn(min = 46.dp).padding(top = 1.dp), maxLines = 1, softWrap = false)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(r.luogo, style = stile(15, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

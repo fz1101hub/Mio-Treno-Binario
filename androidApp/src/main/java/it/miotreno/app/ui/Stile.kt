@@ -250,7 +250,7 @@ fun TestataIndietro(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
-            if (sottotitolo != null) Text(sottotitolo, style = stile(13, colore = p.testo2), maxLines = 1)
+            if (sottotitolo != null) TestoTratta(sottotitolo, stile(13, colore = p.testo2))
         }
         azioni()
     }
