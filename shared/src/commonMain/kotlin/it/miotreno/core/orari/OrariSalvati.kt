@@ -12,6 +12,9 @@ import it.miotreno.core.testi.Testi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.testi.Formati
 
 @Serializable
 enum class TipoOrario { SOLUZIONI, TABELLONE, CORSA }
@@ -38,6 +41,53 @@ data class OrarioSalvato(
     val righe: List<RigaTabellone> = emptyList(),
     val andamento: Andamento? = null,
 ) {
+    /** Il giorno dell'orario (non del salvataggio): la prima partenza. */
+    val giornoMs: Long?
+        get() = when (tipo) {
+            TipoOrario.SOLUZIONI -> soluzioni.firstOrNull()?.partenzaMs
+            TipoOrario.TABELLONE -> righe.firstOrNull()?.orarioMs
+            TipoOrario.CORSA -> andamento?.fermate?.firstOrNull()?.orarioProgrammatoMs ?: andamento?.dataPartenzaMs?.takeIf { it > 0 }
+        }
+
+    /** Come nella tavola: "Oggi, salvato alle 17:28", "Lunedì 7 dicembre, salvato ieri alle 21:10". */
+    fun quandoCompleto(adessoMs: Long): String {
+        val ora = OraRoma.oraMinuti(salvatoMs)
+        val oggi = OraRoma.mezzanotte(adessoMs)
+        val salvato = when {
+            salvatoMs >= oggi -> Testi.t(Chiave.SALVATO_ALLE, ora)
+            salvatoMs >= OraRoma.mezzanotte(oggi - 3_600_000L) -> Testi.t(Chiave.SALVATO_IERI_ALLE, ora)
+            else -> Testi.t(Chiave.SALVATO_IL_ALLE, OraRoma.data(salvatoMs), ora)
+        }
+        val g = giornoMs ?: return salvato.replaceFirstChar { it.uppercase() }
+        val inizio = OraRoma.mezzanotte(g)
+        val giorno = when (inizio) {
+            oggi -> Testi.t(Chiave.OGGI)
+            OraRoma.mezzanotte(oggi + 36 * 3_600_000L) -> Testi.t(Chiave.DOMANI)
+            OraRoma.mezzanotte(oggi - 3_600_000L) -> Testi.t(Chiave.IERI)
+            else -> OraRoma.daEpoch(g).let { d ->
+                "${Formati.nomeGiorno(d.giornoSettimana).replaceFirstChar { it.uppercase() }} ${d.giorno} ${Formati.nomeMese(d.mese)}"
+            }
+        }
+        return Testi.t(Chiave.GIORNO_SALVATO, giorno, salvato)
+    }
+
+    /** Il testo da condividere (solo testo, come deciso): l'orario fotografato, riga per riga. */
+    fun testo(): String {
+        val righeTesto = when (tipo) {
+            TipoOrario.SOLUZIONI -> soluzioni.map { s ->
+                "${s.partenza} → ${s.arrivo} · " + s.tratte.joinToString(" + ") { t -> "${NomiTreni.lungo(t.sigla)} ${t.numero ?: ""}".trim() }
+            }
+            TipoOrario.TABELLONE -> righe.map { r ->
+                listOfNotNull(r.orario, "${r.sigla} ${r.numero}", NomiStazioni.bello(r.luogo), (r.binarioEffettivo ?: r.binarioProgrammato)?.let { Testi.t(Chiave.BINARIO, it) })
+                    .joinToString(" · ")
+            }
+            TipoOrario.CORSA -> andamento?.fermate.orEmpty().filter { !it.soppressa }.mapNotNull { f ->
+                f.orarioProgrammatoMs?.let { "${OraRoma.oraMinuti(it)} ${f.nomeBello}" }
+            }
+        }
+        return (listOf(nome, cosa) + righeTesto).joinToString("\n")
+    }
+
     /** "Salvato oggi alle 17:28", "Salvato ieri alle 21:10", "Salvato il 30/11/2026 alle 9:05". */
     fun quando(adessoMs: Long): String {
         val ora = OraRoma.oraMinuti(salvatoMs)
@@ -69,9 +119,9 @@ class OrariSalvati(private val archivio: Archivio) {
         val prima = soluzioni.firstOrNull()
         val ora = prima?.let { orario(it.partenzaMs, adessoMs) } ?: ""
         val cosa = if (soluzioni.size == 1) {
-            Testi.t(Chiave.ORARIO_UNA_SOLUZIONE, da.nomeBello, a.nomeBello, ora)
+            Testi.t(Chiave.ORARIO_UNA_SOLUZIONE, NomiStazioni.corto(da.nomeBello), NomiStazioni.corto(a.nomeBello), ora)
         } else {
-            Testi.t(Chiave.ORARIO_SOLUZIONI, da.nomeBello, a.nomeBello, soluzioni.size.toString(), ora)
+            Testi.t(Chiave.ORARIO_SOLUZIONI, NomiStazioni.corto(da.nomeBello), NomiStazioni.corto(a.nomeBello), soluzioni.size.toString(), ora)
         }
         return aggiungi(
             OrarioSalvato(
@@ -95,7 +145,7 @@ class OrariSalvati(private val archivio: Archivio) {
 
     fun salvaCorsa(andamento: Andamento, adessoMs: Long): OrarioSalvato {
         val treno = "${andamento.categoria} ${andamento.numero}".trim()
-        val descrizione = "$treno · ${andamento.origineBella} → ${andamento.destinazioneBella}"
+        val descrizione = "${NomiTreni.lungo(andamento.categoria)} ${andamento.numero}".trim()
         return aggiungi(
             OrarioSalvato(
                 id = "c$adessoMs", tipo = TipoOrario.CORSA, nome = treno,

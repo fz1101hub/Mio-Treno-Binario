@@ -470,9 +470,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
                 runCatching { contesto.startActivity(intent) }
             },
             onComeArrivo = {
-                val destinazione = Uri.encode(NomiStazioni.bello(tappa.origine) + " stazione")
-                val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$destinazione&travelmode=transit")
-                runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                apriMappe(contesto, NomiStazioni.bello(tappa.origine) + " stazione", Percorso.ARRIVA_A)
             },
             onSegui = {
                 when {

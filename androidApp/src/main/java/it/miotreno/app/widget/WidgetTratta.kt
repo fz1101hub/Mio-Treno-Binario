@@ -53,7 +53,7 @@ class WidgetTratta : GlanceAppWidget() {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         val app = context.applicationContext as MioTrenoApp
         val quando = adessoMs()
-        val tratta = app.dati.tratte().firstOrNull()?.versoDelMomento(quando)
+        val tratta = app.dati.tratte().firstOrNull()?.versoDelMomento(quando, app.dati.ritornoDalle13)
         var errore = false
         val treni: List<ProssimoTreno> = if (tratta == null) {
             emptyList()

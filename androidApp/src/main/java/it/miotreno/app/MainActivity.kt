@@ -2,6 +2,8 @@ package it.miotreno.app
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,7 +20,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         apri(intent)
         setContent {
-            TemaMioTreno {
+            val chiaroScuro by app.locali.chiaroScuro.collectAsState()
+            TemaMioTreno(chiaroScuro) {
                 AppMioTreno(app)
             }
         }

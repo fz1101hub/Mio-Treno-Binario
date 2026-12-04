@@ -1,5 +1,12 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -233,11 +240,12 @@ fun TestataIndietro(
     titolo: String,
     onIndietro: () -> Unit,
     sottotitolo: String? = null,
+    altezza: Dp = 64.dp,
     azioni: @Composable RowScope.() -> Unit = {},
 ) {
     val p = colori
     Row(
-        Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
+        Modifier.fillMaxWidth().height(altezza).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -625,19 +633,31 @@ fun Modifier.scheda(p: Palette, raggio: Dp = 20.dp): Modifier =
  * caratteri di sistema è più piccolo di quello delle tavole.
  */
 @Composable
-fun TestoTratta(nome: String, stile: TextStyle, modifier: Modifier = Modifier) {
-    val parti = nome.split(" → ")
-    if (parti.size != 2) {
-        Text(nome, style = stile, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+fun TestoTratta(nome: String, stile: TextStyle, modifier: Modifier = Modifier, righe: Int = 1) {
+    if (" → " !in nome) {
+        Text(nome, style = stile, maxLines = righe, overflow = TextOverflow.Ellipsis, modifier = modifier)
         return
     }
-    Row(
-        modifier.semantics(mergeDescendants = true) { contentDescription = nome },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(parti[0], style = stile, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Icon(Icone.Freccia, contentDescription = null, tint = stile.color, modifier = Modifier.size((stile.fontSize.value * 0.95f).dp))
-        Text(parti[1], style = stile, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+    // La freccia è un'icona dentro il testo: il testo va a capo o si accorcia tutto insieme, come nelle tavole.
+    val testo = buildAnnotatedString {
+        nome.split(" → ").forEachIndexed { i, parte ->
+            if (i > 0) {
+                append(" ")
+                appendInlineContent(FRECCIA, "→")
+                append(" ")
+            }
+            append(parte)
+        }
     }
+    val freccia = mapOf(
+        FRECCIA to InlineTextContent(Placeholder(0.95.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+            Icon(Icone.Freccia, contentDescription = null, tint = stile.color, modifier = Modifier.fillMaxSize())
+        },
+    )
+    Text(
+        testo, style = stile, maxLines = righe, overflow = TextOverflow.Ellipsis, inlineContent = freccia,
+        modifier = modifier.semantics { contentDescription = nome },
+    )
 }
+
+private const val FRECCIA = "freccia"

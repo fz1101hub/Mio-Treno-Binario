@@ -2,6 +2,7 @@
 
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,44 +66,12 @@ import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
-/** Scheda "Per te": stazioni preferite e, in alto, le impostazioni. */
+/** Impostazioni › Sincronizzazione: per ora solo l'allineamento con un file (Google Drive arriverà dopo). */
 @Composable
-fun SchermataImpostazioni(
-    app: MioTrenoApp,
-    stato: StatoSincronizzato,
-    onFunzioni: () -> Unit,
-    onInformazioni: () -> Unit,
-    onIndietro: () -> Unit,
-) {
-    val attive = remember(stato) { app.dati.numeroFunzioniAttive() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopAppBar(
-            title = { Text(Testi.t(Chiave.SCHEDA_IMPOSTAZIONI)) },
-            navigationIcon = {
-                IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
-                }
-            },
-        )
-        VoceImpostazioni(
-            Testi.t(Chiave.FUNZIONI_TITOLO),
-            Testi.t(Chiave.FUNZIONI_ATTIVE, attive.toString(), Funzione.entries.size.toString()),
-            onFunzioni,
-        )
-        HorizontalDivider()
-        ListItem(
-            headlineContent = { Text(Testi.t(Chiave.TEMA)) },
-            supportingContent = { Text(Testi.t(Chiave.TEMA_BINARIO) + " · " + Testi.t(Chiave.TEMI_IN_ARRIVO)) },
-        )
-        HorizontalDivider()
-        ListItem(
-            headlineContent = { Text(Testi.t(Chiave.LINGUA)) },
-            supportingContent = { Text(Testi.t(Chiave.LINGUA_SISTEMA)) },
-        )
-        HorizontalDivider()
+fun SchermataAllinea(app: MioTrenoApp, onIndietro: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(colori.sfondo).verticalScroll(rememberScrollState())) {
+        TestataIndietro(Testi.t(Chiave.SEZ_SINCRO), onIndietro, altezza = 60.dp)
         SezioneAllinea(app)
-        HorizontalDivider()
-        VoceImpostazioni(Testi.t(Chiave.INFORMAZIONI), Testi.t(Chiave.VERSIONE, BuildConfig.VERSION_NAME), onInformazioni)
     }
 }
 
@@ -171,76 +140,6 @@ private fun VoceImpostazioni(titolo: String, nota: String, onClick: () -> Unit) 
 }
 
 @Composable
-fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -> Unit) {
-    val contesto = LocalContext.current
-    // Le funzioni che mandano notifiche chiedono il permesso quando si accendono (Android 13 e successivi).
-    val permessoNotifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val permessoCalendario = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val permessoPosizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
-    val accendi: (Funzione, Boolean) -> Unit = { funzione, accesa ->
-        if (accesa && funzione == Funzione.STAZIONE && !PosizioneTelefono.permesso(contesto)) {
-            permessoPosizione.launch(
-                arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION),
-            )
-        }
-        if (accesa && funzione == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)) {
-            permessoCalendario.launch(android.Manifest.permission.READ_CALENDAR)
-        }
-        if (accesa && funzione in FUNZIONI_CON_NOTIFICHE && android.os.Build.VERSION.SDK_INT >= 33 &&
-            androidx.core.content.ContextCompat.checkSelfPermission(contesto, android.Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            permessoNotifiche.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        }
-        app.dati.impostaFunzione(funzione, accesa)
-    }
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(Testi.t(Chiave.FUNZIONI_TITOLO)) },
-            navigationIcon = {
-                IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
-                }
-            },
-        )
-        LazyColumn(Modifier.fillMaxSize()) {
-            item {
-                Text(
-                    Testi.t(Chiave.FUNZIONI_SPIEGAZIONE),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-            for (gruppo in GruppoFunzioni.entries) {
-                item(key = gruppo.name) { TitoloSezione(Testi.t(gruppo.titolo)) }
-                items(Funzione.perGruppo(gruppo), key = { it.chiave }) { funzione ->
-                    // "stato" rende la riga ricalcolata a ogni modifica dei dati
-                    val disponibile = funzione.disponibile
-                    val accesa = remember(stato, funzione) { disponibile && app.dati.attiva(funzione) }
-                    ListItem(
-                        headlineContent = { Text(Testi.t(funzione.nome)) },
-                        supportingContent = {
-                            Text(
-                                if (disponibile) Testi.t(funzione.nota)
-                                else Testi.t(Chiave.IN_ARRIVO) + " · " + Testi.t(funzione.nota),
-                            )
-                        },
-                        trailingContent = { Switch(checked = accesa, onCheckedChange = null, enabled = disponibile) },
-                        modifier = Modifier.toggleable(
-                            value = accesa,
-                            enabled = disponibile,
-                            role = Role.Switch,
-                            onValueChange = { accendi(funzione, it) },
-                        ),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun SchermataInformazioni(onIndietro: () -> Unit) {
     val link = LocalUriHandler.current
     Column(Modifier.fillMaxSize()) {
@@ -290,5 +189,3 @@ fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
 
 const val INDIRIZZO_CODICE = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
-/** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
-private val FUNZIONI_CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA, Funzione.LAVORI)

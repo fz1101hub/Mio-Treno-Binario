@@ -313,9 +313,7 @@ fun SchermataStazione(
             onFiltro = { filtro = it },
             onRiga = { chiave -> righe.firstOrNull { "${it.codiceOrigine}/${it.numero}/${it.dataPartenzaMs}" == chiave }?.let(onTreno) },
             onDintorni = {
-                val dove = Uri.encode(stazione.nomeBello + " stazione")
-                val uri = Uri.parse("https://www.google.com/maps/search/?api=1&query=$dove")
-                runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                apriMappe(contesto, stazione.nomeBello + " stazione", Percorso.CERCA)
             },
             onRiprova = { giro++ },
         ),

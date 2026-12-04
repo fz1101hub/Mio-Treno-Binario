@@ -1,0 +1,57 @@
+package it.miotreno.app
+
+import android.content.Context
+import it.miotreno.core.tempo.OraRoma
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+enum class ChiaroScuro { SISTEMA, CHIARO, SCURO }
+
+/**
+ * Le impostazioni «Solo su questo dispositivo» della tavola M3-Impostazioni: non si sincronizzano, restano nelle
+ * preferenze del telefono.
+ */
+class ImpostazioniLocali(context: Context) {
+    private val preferenze = context.getSharedPreferences("impostazioni_locali", Context.MODE_PRIVATE)
+
+    private val _chiaroScuro = MutableStateFlow(
+        ChiaroScuro.entries.firstOrNull { it.name == preferenze.getString(CHIARO_SCURO, null) } ?: ChiaroScuro.SISTEMA,
+    )
+    val chiaroScuro: StateFlow<ChiaroScuro> get() = _chiaroScuro
+
+    fun impostaChiaroScuro(valore: ChiaroScuro) {
+        preferenze.edit().putString(CHIARO_SCURO, valore.name).apply()
+        _chiaroScuro.value = valore
+    }
+
+    /** «Come arrivo in stazione»: Google Maps, o la app di mappe che sceglie Android. */
+    var googleMaps: Boolean
+        get() = preferenze.getBoolean(GOOGLE_MAPS, true)
+        set(valore) = preferenze.edit().putBoolean(GOOGLE_MAPS, valore).apply()
+
+    /** «Avvisi su questo dispositivo». */
+    var avvisi: Boolean
+        get() = preferenze.getBoolean(AVVISI, true)
+        set(valore) = preferenze.edit().putBoolean(AVVISI, valore).apply()
+
+    /** «Ore di silenzio»: dalle 22 alle 7 niente suoni, tranne la sveglia di fermata. */
+    var silenzio: Boolean
+        get() = preferenze.getBoolean(SILENZIO, true)
+        set(valore) = preferenze.edit().putBoolean(SILENZIO, valore).apply()
+
+    /** Adesso è nelle ore di silenzio (e sono accese). */
+    fun inSilenzio(adessoMs: Long): Boolean {
+        if (!silenzio) return false
+        val ora = OraRoma.daEpoch(adessoMs).ora
+        return ora >= INIZIO_SILENZIO || ora < FINE_SILENZIO
+    }
+
+    companion object {
+        private const val CHIARO_SCURO = "chiaroScuro"
+        private const val GOOGLE_MAPS = "googleMaps"
+        private const val AVVISI = "avvisi"
+        private const val SILENZIO = "silenzio"
+        const val INIZIO_SILENZIO = 22
+        const val FINE_SILENZIO = 7
+    }
+}

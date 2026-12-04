@@ -130,6 +130,9 @@ class ServizioSegui : Service() {
     /** Un avviso che suona una volta: cambio di binario, ritardo che cresce, soppressione. */
     private fun avvisa(avviso: AvvisoSeguito, indice: Int) {
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
+        val locali = (application as MioTrenoApp).locali
+        // «Avvisi su questo dispositivo» spento: nessun avviso qui (la notifica fissa resta).
+        if (!locali.avvisi) return
         if (avviso.tipo == TipoAvvisoSeguito.SVEGLIA) {
             // «Sveglia prima di scendere»: suona come una sveglia, anche se dormi.
             SvegliaAndroid.allarme(this, avviso.titolo, avviso.testo)
@@ -146,6 +149,8 @@ class ServizioSegui : Service() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(avviso.testo))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
+            // Ore di silenzio: l'avviso arriva ma senza suono (la sveglia di fermata suona sempre).
+            .setSilent(locali.inSilenzio(adessoMs()))
             .setAutoCancel(true)
             .setContentIntent(apri)
             .build()

@@ -314,7 +314,7 @@ fun SchermataPianifica(
     val prossimi = remember { mutableStateMapOf<String, ProssimoTreno?>() }
     LaunchedEffect(tratte.map { it.id }) {
         for (t in tratte.take(MASSIMO_TRATTE)) {
-            val verso = t.versoDelMomento(adessoMs())
+            val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
             prossimi[t.id] = try {
                 ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, verso, 1).firstOrNull()
             } catch (e: CancellationException) {
@@ -325,7 +325,7 @@ fun SchermataPianifica(
         }
     }
     val righe = tratte.take(MASSIMO_TRATTE).mapIndexed { i, t ->
-        val verso = t.versoDelMomento(adessoMs())
+        val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
         val prossimo = prossimi[t.id]
         RigaTrattaBreve(
             id = t.id,

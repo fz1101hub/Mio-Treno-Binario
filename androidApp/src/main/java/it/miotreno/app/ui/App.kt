@@ -361,13 +361,34 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataImpostazioni(
                     app = app,
                     stato = stato,
+                    onSincro = { nav.navigate("allinea") },
                     onFunzioni = { nav.navigate("funzioni") },
+                    onAbbonamento = { nav.navigate("abbonamento") },
+                    onMese = { nav.navigate("riepilogo/mese") },
                     onInformazioni = { nav.navigate("informazioni") },
                     onIndietro = { nav.popBackStack() },
                 )
             }
+            composable("allinea") {
+                SchermataAllinea(app = app, onIndietro = { nav.popBackStack() })
+            }
             composable("funzioni") {
-                SchermataFunzioni(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataFunzioni(
+                    app = app,
+                    stato = stato,
+                    onVedi = { f ->
+                        when (f) {
+                            Funzione.RIEPILOGO -> nav.navigate("mattino")
+                            Funzione.BONUS, Funzione.SPESE -> nav.navigate("abbonamento")
+                            Funzione.NOTA_SPESE -> nav.navigate("lavoro")
+                            Funzione.MESE -> nav.navigate("riepilogo/mese")
+                            Funzione.ANNO -> nav.navigate("riepilogo/anno")
+                            else -> {}
+                        }
+                    },
+                    onSveglia = { nav.navigate("sveglia") },
+                    onIndietro = { nav.popBackStack() },
+                )
             }
             composable("informazioni") {
                 SchermataInformazioni(onIndietro = { nav.popBackStack() })

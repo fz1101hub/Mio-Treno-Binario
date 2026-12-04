@@ -129,7 +129,7 @@ fun ContenutoMattino(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(saluto, style = stile(26, FontWeight.Bold, p.testo))
-                TestoTratta(sottotitolo, stile(14, colore = p.testo2))
+                TestoTratta(sottotitolo, stile(14, colore = p.testo2), righe = 2)
             }
             if (meteo != null) {
                 Row(
@@ -279,7 +279,7 @@ fun SchermataMattino(
     val tratte = remember { app.dati.tratte() }
     val adesso = remember { adessoMs() }
     val base = tratte.firstOrNull { it.id == trattaId } ?: tratte.firstOrNull()
-    val tratta = base?.versoDelMomento(adesso)
+    val tratta = base?.versoDelMomento(adesso, app.dati.ritornoDalle13)
     var treni by remember { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
     var diSolito by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var piedi by remember { mutableStateOf<Int?>(null) }
@@ -327,7 +327,7 @@ fun SchermataMattino(
             val st = stazione.await()
             val tu = posizione.await()
             if (st != null && tu != null) piedi = minutiAPiedi(tu, st, app.dati.preferenzeViaggio.passo.metriAlMinuto)
-            if (st != null) {
+            if (st != null && app.dati.meteoRiepilogo) {
                 try {
                     val m = app.meteo.previsione(st, adessoMs())
                     val nome = tratta.da.nomeBello

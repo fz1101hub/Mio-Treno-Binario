@@ -83,7 +83,7 @@ fun ContenutoViaggio(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                TestoTratta(titolo, stile(20, FontWeight.Bold, p.testo))
+                TestoTratta(titolo, stile(20, FontWeight.Bold, p.testo), righe = 2)
                 Text(sottotitolo, style = stile(13, colore = p.testo2))
             }
             tratti.forEachIndexed { i, t ->
@@ -248,9 +248,7 @@ fun SchermataViaggio(
             },
             onSeLaPerdi = { i -> alternative[i]?.let(onAlternativa) },
             onPoi = {
-                val dove = Uri.encode(NomiStazioni.bello(soluzione.destinazione) + " stazione")
-                val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&origin=$dove&travelmode=transit")
-                runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
             },
             onSegui = {
                 val tratti = v.tratti

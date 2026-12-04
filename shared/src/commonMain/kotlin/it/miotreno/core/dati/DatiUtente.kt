@@ -75,6 +75,20 @@ class DatiUtente(val registro: Registro) {
 
     fun promemoriaScioperiDa(stato: StatoSincronizzato): Boolean = stato.valore(PROMEMORIA_SCIOPERI) == "1"
 
+    /** «Dalle 13 mostra il ritorno» (Impostazioni): tratte, widget e scorciatoie si girano da soli. Acceso di base. */
+    var ritornoDalle13: Boolean
+        get() = registro.valore(RITORNO) != "0"
+        set(valore) = registro.imposta(RITORNO, if (valore) null else "0")
+
+    fun ritornoDalle13Da(stato: StatoSincronizzato): Boolean = stato.valore(RITORNO) != "0"
+
+    /** «Meteo nel riepilogo» (Impostazioni). Acceso di base. */
+    var meteoRiepilogo: Boolean
+        get() = registro.valore(METEO) != "0"
+        set(valore) = registro.imposta(METEO, if (valore) null else "0")
+
+    fun meteoRiepilogoDa(stato: StatoSincronizzato): Boolean = stato.valore(METEO) != "0"
+
     // --- Treni preferiti ---------------------------------------------------------------------
 
     fun treniPreferiti(): List<TrenoPreferito> = treniPreferitiDa(registro.stato)
@@ -201,6 +215,8 @@ class DatiUtente(val registro: Registro) {
         const val TRENO_PREFERITO = "preferiti/treni/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
         const val PREFERENZE_VIAGGIO = "preferenze/viaggio"
+        const val RITORNO = "impostazioni/ritornoDalle13"
+        const val METEO = "impostazioni/meteoRiepilogo"
         const val MASSIMO_TRENI_PREFERITI = 6
         const val ABBONAMENTO = "abbonamenti/"
         const val ANTICIPO_RINNOVO = "abbonamento/anticipoRinnovo"

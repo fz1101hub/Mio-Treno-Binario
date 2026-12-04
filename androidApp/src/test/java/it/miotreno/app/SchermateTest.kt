@@ -52,6 +52,17 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.AzioniImpostazioni
+import it.miotreno.app.ui.ContenutoFunzioni
+import it.miotreno.app.ui.ContenutoImpostazioni
+import it.miotreno.app.ui.StatoImpostazioni
+import it.miotreno.app.ui.VoceFunzione
+import it.miotreno.app.ui.VoceImpostazione
+import it.miotreno.app.ChiaroScuro
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.app.ui.AzioniOrariSalvati
+import it.miotreno.app.ui.ContenutoOrariSalvati
+import it.miotreno.app.ui.VoceOrarioSalvato
 import it.miotreno.app.ui.AvvisoMattino
 import it.miotreno.app.ui.AzioniMattino
 import it.miotreno.app.ui.ContenutoMattino
@@ -340,6 +351,61 @@ class SchermateTest {
             indennizzo = IndennizzoVista("25%", "Il Frecciarossa 9518 di ieri è arrivato con 68 minuti di ritardo", ""),
             caricamento = false,
             azioni = AzioniMattino(),
+        )
+    }
+
+    @Test
+    fun orariSalvati() = foto("M3-OrariSalvati", null) {
+        ContenutoOrariSalvati(
+            voci = listOf(
+                VoceOrarioSalvato("1", "Torino da mamma", "Roma Termini → Torino P. Nuova · 4 soluzioni dalle 17:40", "Oggi, salvato alle 17:28"),
+                VoceOrarioSalvato("2", "Bologna lunedì", "Milano Centrale → Bologna C. · 6 soluzioni dalle 7:05", "Lunedì 7 dicembre, salvato ieri alle 21:10"),
+                VoceOrarioSalvato("3", "Tabellone Termini", "Roma Termini · partenze dalle 17:30", "Oggi, salvato alle 17:31"),
+                VoceOrarioSalvato("4", "FR 9518", "Frecciarossa 9518 · tutte le fermate", "Oggi, salvato alle 17:33"),
+            ),
+            azioni = AzioniOrariSalvati(),
+        )
+    }
+
+    @Test
+    fun impostazioni() = foto("M3-Impostazioni", null) {
+        ContenutoImpostazioni(
+            StatoImpostazioni(
+                funzioniAttive = 10, funzioniTotali = 19, ritorno = true, meteo = true,
+                viaggi = listOf(
+                    VoceImpostazione("Abbonamento", "Roma Ostiense ↔ Roma Tiburtina · scade tra 6 giorni", coloreAvviso = true) {},
+                    VoceImpostazione("Indennizzo dell'abbonamento", "Probabilmente ti spetta il 10% · dall'8 dicembre") {},
+                    VoceImpostazione("Spese per il 730", "2026: 47,50 € di detrazione") {},
+                    VoceImpostazione("Il tuo mese in treno", "Novembre: 38 viaggi, 142 minuti persi in ritardi") {},
+                ),
+                chiaroScuro = ChiaroScuro.SISTEMA, googleMaps = true, avvisi = true, silenzio = true,
+                collegamenti = listOf(VoceImpostazione("Orologio", "Wear OS", onClick = null), VoceImpostazione("Widget", "2 sulla Home", onClick = null)),
+                altro = listOf(
+                    VoceImpostazione("Indennizzi e assistenza", "Ritardi da rimborsare, poi il sito di Trenitalia o Italo") {},
+                    VoceImpostazione("Informazioni e contribuisci", "Codice aperto, segnalazioni, traduzioni, licenze") {},
+                ),
+            ),
+            AzioniImpostazioni(),
+        )
+    }
+
+    @Test
+    fun funzioni() = foto("M3-Funzioni", null) {
+        val qui = "SOLO SU QUESTO TELEFONO"
+        val tutti = "SU TUTTI I TUOI DISPOSITIVI"
+        fun v(f: Funzione, nome: String, nota: String, dove: String, accesa: Boolean, link: Boolean = false) =
+            VoceFunzione(f, nome, nota, dove, dove == qui, accesa, true, link)
+        ContenutoFunzioni(
+            gruppi = listOf(
+                "Ti avvisano da sole" to listOf(
+                    v(Funzione.SVEGLIA, "Sveglia che segue il treno", "Anticipa la sveglia se il treno salta o c'è sciopero; non la posticipa mai. Usa le sveglie del telefono", qui, true),
+                    v(Funzione.PIANO_B, "Piano B quando il treno salta", "Se il treno è soppresso o ha più di 30 minuti di ritardo, mostra subito le alternative", tutti, false, true),
+                    v(Funzione.LAVORI, "Lavori e bus sostitutivi", "Avvisa giorni prima se i lavori di RFI toccano le tue tratte", tutti, true, true),
+                ),
+            ),
+            conteggio = "10 attive su 19",
+            sveglia = "6:45 nei giorni feriali · per il Regionale 3214",
+            onCambia = { _, _ -> }, onVedi = {}, onSveglia = {}, onIndietro = {},
         )
     }
 

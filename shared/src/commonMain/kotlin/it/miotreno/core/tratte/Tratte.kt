@@ -35,6 +35,9 @@ data class Tratta(
     /** Il verso giusto per l'ora: la mattina l'andata, dalle 13 il ritorno (casa → lavoro, lavoro → casa). */
     fun versoDelMomento(adessoMs: Long): Tratta = if (OraRoma.daEpoch(adessoMs).ora >= ORA_RITORNO) ritorno() else this
 
+    /** Come [versoDelMomento], ma solo se l'impostazione «Dalle 13 mostra il ritorno» è accesa. */
+    fun versoDelMomento(adessoMs: Long, girare: Boolean): Tratta = if (girare) versoDelMomento(adessoMs) else this
+
     companion object {
         const val ORA_RITORNO = 13
     }

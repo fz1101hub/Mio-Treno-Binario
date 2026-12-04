@@ -199,13 +199,6 @@ fun SchermataPerTe(
             )
         }
         add(VocePerTe("orari", Icone.Segnalibro, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orari.size.toString())))
-        // Finché Impostazioni non è rifatta come la tavola, abbonamento, sveglia e viaggi di lavoro si aprono da qui.
-        add(VocePerTe("abbonamento", Icone.Biglietto, Testi.t(Chiave.ABBONAMENTO_TITOLO)))
-        if (app.dati.attiva(Funzione.SVEGLIA)) {
-            val imp = app.dati.svegliaDa(stato)
-            add(VocePerTe("sveglia", Icone.Sveglia, Testi.t(Chiave.SVEGLIA_TITOLO), imp.orario + (imp.treno?.let { " · $it" } ?: "")))
-        }
-        if (app.dati.attiva(Funzione.NOTA_SPESE)) add(VocePerTe("lavoro", Icone.Valigia, Testi.t(Chiave.FUNZIONE_NOTA_SPESE)))
         add(VocePerTe("impostazioni", Icone.Sole, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
     }
 

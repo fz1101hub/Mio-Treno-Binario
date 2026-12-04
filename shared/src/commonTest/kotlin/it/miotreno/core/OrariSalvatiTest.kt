@@ -15,6 +15,7 @@ import it.miotreno.core.testi.Testi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class OrariSalvatiTest {
     private val adesso = 1796229000000 // 2 dicembre 2026, 17:30
@@ -33,7 +34,10 @@ class OrariSalvatiTest {
         val archivio = ArchivioInMemoria()
         val orari = OrariSalvati(archivio)
         val s = orari.salvaSoluzioni(termini, torino, listOf(soluzione(adesso + 600_000L), soluzione(adesso + 3_600_000L)), adesso)
-        assertEquals("Roma Termini → Torino Porta Nuova · 2 soluzioni dalle 17:40", s.cosa)
+        assertEquals("Roma Termini → Torino P. Nuova · 2 soluzioni dalle 17:40", s.cosa)
+        assertEquals("Oggi, salvato alle 17:30", s.quandoCompleto(adesso + 60_000L))
+        assertEquals("Ieri, salvato ieri alle 17:30", s.quandoCompleto(adesso + 86_400_000L))
+        assertTrue(s.testo().lines().size == 4)
         assertEquals("Salvato oggi alle 17:30", s.quando(adesso + 60_000L))
         assertEquals("Salvato ieri alle 17:30", s.quando(adesso + 86_400_000L))
         assertEquals("Salvato il 02/12/2026 alle 17:30", s.quando(adesso + 3 * 86_400_000L))
@@ -46,7 +50,7 @@ class OrariSalvatiTest {
         )
         val c = orari.salvaCorsa(andamento, adesso + 2_000L)
         assertEquals("FR 9518", c.nome)
-        assertEquals("FR 9518 · Roma Termini → Torino Porta Nuova · tutte le fermate", c.cosa)
+        assertEquals("Frecciarossa 9518 · tutte le fermate", c.cosa)
 
         // Riaperto dall'archivio, senza rete: tutto com'era, dal più recente.
         val riaperti = OrariSalvati(archivio)

@@ -83,7 +83,7 @@ fun ContenutoAvvisami(
     ) {
         Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp).size(width = 32.dp, height = 4.dp).background(p.bordo, RoundedCornerShape(2.dp)))
         Text(titolo, style = stile(22, FontWeight.Medium, p.testo))
-        TestoTratta(sottotitolo, stile(14, colore = p.testo2))
+        TestoTratta(sottotitolo, stile(14, colore = p.testo2), righe = 2)
         Column(Modifier.padding(top = 6.dp)) {
             opzioni.forEachIndexed { i, o ->
                 val quale = Opzione.entries[i]
