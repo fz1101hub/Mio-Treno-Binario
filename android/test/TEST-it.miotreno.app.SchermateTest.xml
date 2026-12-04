@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.app.SchermateTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:19:24.272Z" hostname="runnervm5g69j" time="12.202">
+<testsuite name="it.miotreno.app.SchermateTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:28:50.858Z" hostname="runnervm5g69j" time="12.213">
   <properties/>
-  <testcase name="preferenze" classname="it.miotreno.app.SchermateTest" time="6.844"/>
-  <testcase name="dettaglio" classname="it.miotreno.app.SchermateTest" time="0.365"/>
-  <testcase name="avvisi" classname="it.miotreno.app.SchermateTest" time="0.263"/>
-  <testcase name="perTe" classname="it.miotreno.app.SchermateTest" time="0.305"/>
-  <testcase name="treno" classname="it.miotreno.app.SchermateTest" time="0.284"/>
-  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="0.378"/>
-  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.309"/>
-  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.245"/>
-  <testcase name="stazione" classname="it.miotreno.app.SchermateTest" time="0.26"/>
+  <testcase name="preferenze" classname="it.miotreno.app.SchermateTest" time="6.908"/>
+  <testcase name="dettaglio" classname="it.miotreno.app.SchermateTest" time="0.309"/>
+  <testcase name="avvisi" classname="it.miotreno.app.SchermateTest" time="0.218"/>
+  <testcase name="perTe" classname="it.miotreno.app.SchermateTest" time="0.295"/>
+  <testcase name="treno" classname="it.miotreno.app.SchermateTest" time="0.251"/>
+  <testcase name="viaggio" classname="it.miotreno.app.SchermateTest" time="0.225"/>
+  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="0.365"/>
+  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.214"/>
+  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.208"/>
+  <testcase name="stazione" classname="it.miotreno.app.SchermateTest" time="0.248"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
