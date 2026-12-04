@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="VicinoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:12:59.714Z" hostname="runnervm5g69j" time="0.008">
-  <properties/>
-  <testcase name="stazioneVicina[jvm]" classname="it.miotreno.core.VicinoTest" time="0.002"/>
-  <testcase name="ultimoTreno[jvm]" classname="it.miotreno.core.VicinoTest" time="0.005"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

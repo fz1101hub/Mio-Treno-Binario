@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RiepilogoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:12:58.990Z" hostname="runnervm5g69j" time="0.013">
-  <properties/>
-  <testcase name="prossimoGiornoFeriale[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.001"/>
-  <testcase name="testoConTreni[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.012"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -1,7 +1,0 @@
-110:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-111:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-114:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-115:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-140:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:342:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-141:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:387:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-142:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:538:21 Expression is unused.

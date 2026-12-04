@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RegoleTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:12:58.981Z" hostname="runnervm5g69j" time="0.001">
-  <properties/>
-  <testcase name="puntualita[jvm]" classname="it.miotreno.core.RegoleTest" time="0.001"/>
-  <testcase name="indennizzo[jvm]" classname="it.miotreno.core.RegoleTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
