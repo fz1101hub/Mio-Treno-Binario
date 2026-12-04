@@ -116,7 +116,8 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
     ElencoUnito {
         for (v in voci) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 50.dp).background(p.superficie)
+                // Nella tavola min-height 50 più 4 + 4 di margine: 58.
+                Modifier.fillMaxWidth().heightIn(min = 58.dp).background(p.superficie)
                     .clickable(role = Role.Button) { onVoce(v.chiave) }
                     .padding(start = 12.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -126,7 +127,7 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
                     Icon(v.icona, contentDescription = null, tint = p.suTonale, modifier = Modifier.size(18.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(v.titolo, style = stile(15, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    TestoTratta(v.titolo, stile(15, FontWeight.Medium, p.testo))
                     if (!v.sotto.isNullOrEmpty()) Text(v.sotto, style = stile(12, colore = p.testo2), maxLines = 2)
                 }
                 Icon(Icone.Avanti, contentDescription = null, tint = p.testo, modifier = Modifier.size(20.dp))
