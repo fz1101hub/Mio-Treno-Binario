@@ -1,1 +1,4 @@
-146:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:66:43 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+110:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+111:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+117:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+118:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
