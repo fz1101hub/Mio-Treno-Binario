@@ -1,28 +1,29 @@
-> Task :androidApp:processReleaseResources
-> Task :androidApp:generateReleaseRFile
-> Task :androidApp:javaPreCompileRelease
-> Task :androidApp:desugarReleaseFileDependencies
-> Task :androidApp:mergeReleaseStartupProfile
-> Task :androidApp:bundleReleaseResources
-> Task :shared:extractAndroidMainAnnotations
-> Task :wearApp:extractReleaseVersionControlInfo
 > Task :wearApp:checkReleaseDuplicateClasses
-> Task :wearApp:bundleReleaseResources
-> Task :wearApp:javaPreCompileRelease FROM-CACHE
+> Task :androidApp:bundleReleaseResources
+> Task :wearApp:generateReleaseRFile
+> Task :androidApp:checkReleaseDuplicateClasses
+> Task :wearApp:javaPreCompileRelease
+> Task :androidApp:generateReleaseBuildConfig
 > Task :wearApp:desugarReleaseFileDependencies
 > Task :wearApp:mergeReleaseStartupProfile
+> Task :androidApp:generateReleaseRFile
+> Task :androidApp:javaPreCompileRelease FROM-CACHE
+> Task :androidApp:desugarReleaseFileDependencies
+> Task :androidApp:mergeReleaseStartupProfile
+> Task :wearApp:processReleaseResources
 > Task :shared:compileAndroidMain
-> Task :androidApp:mergeExtDexRelease
-> Task :wearApp:generateReleaseRFile
-> Task :wearApp:mergeExtDexRelease
 > Task :shared:bundleLibRuntimeToDirAndroidMain
-> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :wearApp:mergeExtDexRelease
+> Task :androidApp:mergeExtDexRelease
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
 > Task :shared:compressAndroidMainJavaRes
 > Task :shared:createFullJarAndroidMain
 > Task :shared:mergeAndroidMainJavaResource
 > Task :shared:syncAndroidMainLibJars
 > Task :shared:bundleAndroidMainLocalLintAar
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :wearApp:bundleReleaseResources
+> Task :wearApp:compileReleaseKotlin
 > Task :androidApp:generateReleaseAssets UP-TO-DATE
 > Task :androidApp:mergeReleaseAssets
 > Task :androidApp:mergeReleaseJniLibFolders
@@ -41,24 +42,23 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :androidApp:compressReleaseAssets
 > Task :androidApp:optimizeReleaseResources
+> Task :wearApp:compileReleaseJavaWithJavac NO-SOURCE
 > Task :androidApp:sdkReleaseDependencyData
 > Task :androidApp:writeReleaseSigningConfigVersions
-> Task :wearApp:compileReleaseKotlin
-> Task :wearApp:compileReleaseJavaWithJavac NO-SOURCE
 > Task :wearApp:dexBuilderRelease
 > Task :wearApp:generateReleaseAssets UP-TO-DATE
 > Task :wearApp:mergeReleaseAssets
+> Task :wearApp:mergeReleaseGlobalSynthetics
 > Task :wearApp:compressReleaseJavaRes
 > Task :wearApp:mergeReleaseJavaResource
-> Task :wearApp:mergeReleaseGlobalSynthetics
 > Task :wearApp:mergeReleaseJniLibFolders
-> Task :wearApp:writeReleaseAppMetadata
 > Task :wearApp:mergeReleaseNativeLibs
-> Task :wearApp:mergeReleaseArtProfile
 
 > Task :wearApp:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
+> Task :wearApp:writeReleaseAppMetadata
+> Task :wearApp:mergeReleaseArtProfile
 > Task :wearApp:collectReleaseDependencies
 > Task :wearApp:configureReleaseDependencies
 > Task :wearApp:extractReleaseNativeSymbolTables FROM-CACHE
@@ -67,11 +67,11 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :wearApp:parseReleaseIntegrityConfig FROM-CACHE
 > Task :wearApp:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :wearApp:compressReleaseAssets FROM-CACHE
-> Task :androidApp:compileReleaseKotlin
 > Task :wearApp:optimizeReleaseResources
 > Task :wearApp:sdkReleaseDependencyData
 > Task :wearApp:writeReleaseSigningConfigVersions
 > Task :wearApp:mergeDexRelease
+> Task :androidApp:compileReleaseKotlin
 > Task :wearApp:buildReleasePreBundle
 > Task :wearApp:compileReleaseArtProfile
 > Task :androidApp:compileReleaseJavaWithJavac
@@ -105,7 +105,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :androidApp:produceReleaseBundleIdeListingFile
 > Task :androidApp:createReleaseBundleListingFileRedirect
 > Task :androidApp:bundleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796233462709.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796401569172.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -115,6 +115,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 53s
-138 actionable tasks: 133 executed, 5 from cache
+BUILD SUCCESSFUL in 2m 8s
+138 actionable tasks: 132 executed, 6 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
