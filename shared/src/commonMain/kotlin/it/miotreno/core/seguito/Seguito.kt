@@ -1,11 +1,40 @@
 package it.miotreno.core.seguito
 
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.serialization.Serializable
+
+/** Le scelte di «Segui il treno» (tavola M3-Avvisami). */
+@Serializable
+data class OpzioniSegui(
+    val primaDellaPartenza: Boolean = true,
+    val arrivoA: Boolean = false,
+    /** Minuti prima di «Quando sta arrivando a»: 5, 10 o 15. */
+    val anticipoArrivo: Int = 10,
+    val uscire: Boolean = true,
+    val binario: Boolean = true,
+    val ritardo: Boolean = true,
+    val coincidenza: Boolean = false,
+    val sveglia: Boolean = true,
+    val inEvidenza: Boolean = true,
+)
+
+/** Un treno dopo quello seguito, nei viaggi con cambio. */
+@Serializable
+data class TrattoSeguente(
+    val numero: Int,
+    /** Es. "REG 2027". */
+    val sigla: String,
+    /** Partenza programmata dalla stazione del cambio. */
+    val partenzaMs: Long,
+    /** Codici ViaggiaTreno di dove sali e scendi, se noti. */
+    val sali: String?,
+    val scendi: String?,
+)
 
 /** Il treno che l'utente sta seguendo (uno alla volta). Si sincronizza con gli altri dispositivi. */
 @Serializable
@@ -18,6 +47,16 @@ data class TrenoSeguito(
     val destinazione: String,
     /** Dopo questo istante si smette di seguirlo anche se ViaggiaTreno non dice che è arrivato. */
     val fineMs: Long,
+    /** Codici ViaggiaTreno di dove sali e scendi (null: capolinea). */
+    val sali: String? = null,
+    val scendi: String? = null,
+    /** «Quando sta arrivando a»: codice della stazione. */
+    val attesoA: String? = null,
+    /** Minuti a piedi fino a dove sali, per «Quando devo uscire». */
+    val minutiAPiedi: Int? = null,
+    /** I treni dopo questo, nei viaggi con cambio: si passa al seguente quando scendi. */
+    val seguenti: List<TrattoSeguente> = emptyList(),
+    val opzioni: OpzioniSegui = OpzioniSegui(),
 )
 
 /** Quello che mostrano notifica, Live Activity e Live Update. */
@@ -69,6 +108,41 @@ object Seguito {
         )
     }
 
+    fun fermata(a: Andamento, codice: String?): Fermata? = codice?.let { c -> a.fermate.firstOrNull { it.codice == c } }
+
+    /** Il ritardo da contare a una fermata: quello registrato se è passata, quello di adesso se deve ancora arrivare. */
+    private fun ritardoA(a: Andamento, f: Fermata): Int = if (f.passata) f.ritardo else a.ritardo
+
+    /** Partenza stimata (programmata più ritardo) da [codice], o dalla prima fermata. */
+    fun partenzaStimata(a: Andamento, codice: String?): Long? {
+        val f = fermata(a, codice) ?: a.fermate.firstOrNull() ?: return null
+        val programmata = f.partenzaProgrammataMs ?: return null
+        return programmata + ritardoA(a, f) * 60_000L
+    }
+
+    /** Arrivo stimato a [codice], o al capolinea. */
+    fun arrivoStimato(a: Andamento, codice: String?): Long? {
+        val f = fermata(a, codice) ?: a.fermate.lastOrNull { !it.soppressa } ?: return null
+        val programmato = f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs ?: return null
+        return programmato + ritardoA(a, f) * 60_000L
+    }
+
+    /** Sei sceso (o il treno è finito): nei viaggi con cambio si passa al treno seguente. */
+    fun trenoDopo(treno: TrenoSeguito, a: Andamento): TrattoSeguente? {
+        val prossimo = treno.seguenti.firstOrNull() ?: return null
+        val sceso = fermata(a, treno.scendi)?.passata ?: (a.arrivato || a.soppresso)
+        return if (sceso || a.arrivato || a.soppresso) prossimo else null
+    }
+
+    /** Il treno seguente, da seguire con le stesse scelte. */
+    fun seguente(treno: TrenoSeguito, prossimo: TrattoSeguente, a: Andamento): TrenoSeguito =
+        daAndamento(a).copy(
+            sali = prossimo.sali,
+            scendi = prossimo.scendi,
+            seguenti = treno.seguenti.drop(1),
+            opzioni = treno.opzioni,
+        )
+
     /** Il treno da seguire a partire da un andamento: fino a due ore dopo l'arrivo previsto. */
     fun daAndamento(a: Andamento): TrenoSeguito {
         val ultima = a.fermate.lastOrNull { !it.soppressa }
@@ -84,10 +158,13 @@ object Seguito {
     }
 }
 
+enum class TipoAvvisoSeguito { SOPPRESSO, BINARIO, RITARDO, PARTENZA, USCIRE, ARRIVO, COINCIDENZA, SVEGLIA }
+
 /** Un avviso da far suonare una volta sola (cambio di binario, ritardo che cresce, soppressione). */
 data class AvvisoSeguito(
     val titolo: String,
     val testo: String,
+    val tipo: TipoAvvisoSeguito = TipoAvvisoSeguito.RITARDO,
 )
 
 /**
@@ -119,13 +196,15 @@ class ControlloAvvisi {
             avvisi += AvvisoSeguito(
                 "${r.sigla} · ${Testi.t(Chiave.SOPPRESSO)}",
                 Testi.t(Chiave.AVVISO_SOPPRESSO, r.sigla),
+                TipoAvvisoSeguito.SOPPRESSO,
             )
         }
         val nuovoBinario = r.binarioProssima
         if (r.prossima == fermata && nuovoBinario != null && binario != null && nuovoBinario != binario) {
             avvisi += AvvisoSeguito(
                 "${r.sigla} · ${Testi.t(Chiave.BINARIO_CAMBIATO)}",
-                Testi.t(Chiave.AVVISO_BINARIO, r.prossima ?: "", nuovoBinario),
+                Testi.t(Chiave.AVVISO_BINARIO_PRIMA, r.prossima ?: "", nuovoBinario, binario ?: ""),
+                TipoAvvisoSeguito.BINARIO,
             )
         }
         if (r.prossima != fermata) fermata = r.prossima
@@ -140,5 +219,95 @@ class ControlloAvvisi {
             ritardoAvvisato = r.ritardo
         }
         return avvisi
+    }
+
+    private val fatti = mutableSetOf<String>()
+
+    /**
+     * Tutti gli avvisi di «Segui il treno», secondo le scelte: quelli di [controlla] più quelli che dipendono
+     * dall'ora (partenza, uscita, arrivo, coincidenza, sveglia prima di scendere). Ognuno suona una volta.
+     */
+    fun controllaTutto(r: Riassunto, a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoSeguito> {
+        val o = treno.opzioni
+        val avvisi = controlla(r).filter {
+            when (it.tipo) {
+                TipoAvvisoSeguito.BINARIO -> o.binario
+                TipoAvvisoSeguito.RITARDO -> o.ritardo
+                else -> true
+            }
+        }.toMutableList()
+        if (r.concluso) return avvisi
+        val minuto = 60_000L
+        val sali = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull()
+        val salito = sali?.passata ?: !a.nonPartito
+        val partenza = Seguito.partenzaStimata(a, treno.sali)
+        val daDove = sali?.nomeBello ?: ""
+        if (o.primaDellaPartenza && !salito && partenza != null &&
+            adessoMs in (partenza - ANTICIPO_PARTENZA * minuto)..partenza && fatti.add("partenza")
+        ) {
+            val binario = sali?.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""
+            avvisi += AvvisoSeguito(
+                Testi.t(Chiave.AVVISO_PARTE_TRA, r.sigla, ((partenza - adessoMs + minuto - 1) / minuto).coerceAtLeast(1).toString()),
+                Testi.t(Chiave.AVVISO_PARTE_TESTO, OraRoma.oraMinuti(partenza), daDove) + binario,
+                TipoAvvisoSeguito.PARTENZA,
+            )
+        }
+        val piedi = treno.minutiAPiedi
+        if (o.uscire && piedi != null && !salito && partenza != null &&
+            adessoMs in (partenza - (piedi + MARGINE_USCITA) * minuto)..partenza && fatti.add("uscire")
+        ) {
+            avvisi += AvvisoSeguito(
+                Testi.t(Chiave.AVVISO_USCIRE),
+                Testi.t(Chiave.AVVISO_USCIRE_TESTO, r.sigla, OraRoma.oraMinuti(partenza), daDove, piedi.toString()),
+                TipoAvvisoSeguito.USCIRE,
+            )
+        }
+        val atteso = Seguito.fermata(a, treno.attesoA)
+        val arrivoAtteso = Seguito.arrivoStimato(a, treno.attesoA)
+        if (o.arrivoA && atteso != null && !atteso.passata && arrivoAtteso != null &&
+            adessoMs >= arrivoAtteso - o.anticipoArrivo * minuto && fatti.add("arrivo")
+        ) {
+            avvisi += AvvisoSeguito(
+                Testi.t(Chiave.AVVISO_ARRIVA_A, r.sigla, atteso.nomeBello),
+                Testi.t(Chiave.ARRIVO_PREVISTO, OraRoma.oraMinuti(arrivoAtteso)) + (atteso.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""),
+                TipoAvvisoSeguito.ARRIVO,
+            )
+        }
+        val scendi = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull { !it.soppressa }
+        val arrivo = Seguito.arrivoStimato(a, treno.scendi)
+        val prossimo = treno.seguenti.firstOrNull()
+        if (o.coincidenza && prossimo != null && scendi != null && !scendi.passata && arrivo != null) {
+            val programmato = scendi.arrivoProgrammatoMs ?: scendi.orarioProgrammatoMs ?: arrivo
+            val previsti = ((prossimo.partenzaMs - programmato) / minuto).toInt()
+            val restano = ((prossimo.partenzaMs - arrivo) / minuto).toInt()
+            if (restano < minOf(TEMPO_CAMBIO, previsti) && fatti.add("coincidenza")) {
+                avvisi += AvvisoSeguito(
+                    Testi.t(Chiave.COINCIDENZA_RISCHIO, scendi.nomeBello),
+                    Testi.t(Chiave.AVVISO_COINCIDENZA, OraRoma.oraMinuti(arrivo), restano.coerceAtLeast(0).toString(), prossimo.sigla),
+                    TipoAvvisoSeguito.COINCIDENZA,
+                )
+            }
+        }
+        if (o.sveglia && salito && scendi != null && !scendi.passata && arrivo != null &&
+            adessoMs >= arrivo - ANTICIPO_SVEGLIA * minuto && fatti.add("sveglia")
+        ) {
+            avvisi += AvvisoSeguito(
+                Testi.t(Chiave.AVVISO_SCENDI, scendi.nomeBello),
+                Testi.t(Chiave.ARRIVO_PREVISTO, OraRoma.oraMinuti(arrivo)) + (scendi.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""),
+                TipoAvvisoSeguito.SVEGLIA,
+            )
+        }
+        return avvisi
+    }
+
+    companion object {
+        const val ANTICIPO_PARTENZA = 10
+        const val ANTICIPO_SVEGLIA = 5
+
+        /** Minuti in più per uscire di casa (porta, scale, biglietto). */
+        const val MARGINE_USCITA = 2
+
+        /** Minuti che servono per cambiare treno (come nei risultati). */
+        const val TEMPO_CAMBIO = 10
     }
 }

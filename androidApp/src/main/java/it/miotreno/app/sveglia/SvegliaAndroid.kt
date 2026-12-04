@@ -133,6 +133,15 @@ object SvegliaAndroid {
         val motivo = p.getString(MOTIVO, null).orEmpty()
         val titolo = if (anticipo > 0) Testi.t(Chiave.SVEGLIA_ANTICIPATA, anticipo.toString()) else Testi.t(Chiave.SVEGLIA_TITOLO)
         p.edit().remove(MOTIVO).remove(ANTICIPO).apply()
+        allarme(context, titolo, motivo)
+        programma(context)
+    }
+
+    /**
+     * Una notifica a schermo intero che suona come una sveglia finché non si spegne: la sveglia del mattino e
+     * «Sveglia prima di scendere» di Segui il treno.
+     */
+    fun allarme(context: Context, titolo: String, motivo: String) {
         val gestore = context.getSystemService(NotificationManager::class.java)
         if (gestore != null) {
             val canale = NotificationChannel(CANALE, Testi.t(Chiave.SVEGLIA_TITOLO), NotificationManager.IMPORTANCE_HIGH).apply {
@@ -168,7 +177,6 @@ object SvegliaAndroid {
             .build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
         runCatching { NotificationManagerCompat.from(context).notify(ID_NOTIFICA, n) }
-        programma(context)
     }
 
     fun spegni(context: Context) {

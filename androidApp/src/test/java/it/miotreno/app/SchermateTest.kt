@@ -6,6 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -40,6 +51,8 @@ import it.miotreno.app.ui.SchedaRisultato
 import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
+import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.OpzioneVista
 import it.miotreno.app.ui.CambioViaggio
 import it.miotreno.app.ui.ContenutoViaggio
 import it.miotreno.core.risultati.FiltroSoluzioni
@@ -201,6 +214,42 @@ class SchermateTest {
             ),
             azioni = AzioniViaggio(),
         )
+    }
+
+    @Test
+    fun avvisami() = foto("M3-Avvisami", null) {
+        Box(Modifier.fillMaxSize().background(Color(0xFFF4F7F6))) {
+            // Sotto il foglio: il dettaglio corsa, velato (come nella tavola).
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.height(64.dp), contentAlignment = Alignment.CenterStart) {
+                    Text("Dettaglio corsa", fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Color(0xFF17241F))
+                }
+                Box(Modifier.height(28.dp).background(Color(0xFFFFF1E2), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    Text("+5 min", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8F4F14))
+                }
+            }
+            Box(Modifier.fillMaxSize().background(Color(0x7A10231B)))
+            ContenutoAvvisami(
+                titolo = "Segui il Frecciarossa 9518",
+                sottotitolo = "Roma Termini 17:40 → Torino Porta Nuova 22:05",
+                opzioni = listOf(
+                    OpzioneVista("10 minuti prima della partenza", "Con il ritardo di quel momento", true),
+                    OpzioneVista("Quando sta arrivando a Firenze", "Per chi aspetta qualcuno: scegli quanto prima", false),
+                    OpzioneVista("Quando devo uscire", "Conto 15 min fino a Roma Termini, ritardo incluso", true),
+                    OpzioneVista("Se cambia il binario", "Ti diciamo il nuovo e quello di prima", true),
+                    OpzioneVista("Se il ritardo arriva a 5 minuti", "Con il nuovo orario di arrivo", true),
+                    OpzioneVista("Se la coincidenza è a rischio", "Solo nei viaggi con cambio", false),
+                    OpzioneVista("Sveglia prima di scendere", "5 minuti prima di Torino P. Nuova, anche se dormi", true),
+                    OpzioneVista("In evidenza durante il viaggio", "Live Update con ritardo e prossima fermata, anche nella barra di stato", true),
+                ),
+                anticipo = 10,
+                onCambia = { _, _ -> },
+                onAnticipo = {},
+                onAnteprima = {},
+                onFatto = {},
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 
     @Test

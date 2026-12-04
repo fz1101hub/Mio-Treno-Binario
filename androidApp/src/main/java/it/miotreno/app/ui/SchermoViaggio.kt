@@ -1,12 +1,8 @@
 package it.miotreno.app.ui
 
-import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.NomiStazioni
@@ -46,7 +41,7 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
-import it.miotreno.core.seguito.Seguito
+import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -165,6 +160,7 @@ fun SchermataViaggio(
     da: Stazione?,
     a: Stazione?,
     onAlternativa: (Soluzione) -> Unit,
+    onAnteprima: (Andamento) -> Unit,
     onIndietro: () -> Unit,
 ) {
     val contesto = LocalContext.current
@@ -220,15 +216,13 @@ fun SchermataViaggio(
     val scheda = schedaDa(v, false, app.dati.preferenzeViaggio.bici)
     val giorno = if (OraRoma.stessoGiorno(soluzione.partenzaMs, adessoMs())) Testi.t(Chiave.OGGI) else OraRoma.data(soluzione.partenzaMs)
     val primo = andamenti.firstOrNull()
-    val avvia: () -> Unit = {
-        if (primo != null) {
-            app.dati.segui(Seguito.daAndamento(primo))
-            ServizioSegui.avvia(contesto)
-        } else {
-            Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+    var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
+    richiesta?.let { r ->
+        FoglioAvvisami(app, r, onChiudi = { richiesta = null }) {
+            richiesta = null
+            onAnteprima(r.andamento)
         }
     }
-    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { avvia() }
 
     ContenutoViaggio(
         titolo = "${NomiStazioni.bello(soluzione.origine)} → ${NomiStazioni.bello(soluzione.destinazione)}",
@@ -258,7 +252,25 @@ fun SchermataViaggio(
                 runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
             },
             onSegui = {
-                if (Build.VERSION.SDK_INT >= 33) permesso.launch(Manifest.permission.POST_NOTIFICATIONS) else avvia()
+                val tratti = v.tratti
+                if (primo == null) {
+                    Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                } else {
+                    // Si segue il primo treno; sceso al cambio, il servizio passa da solo a quello dopo.
+                    richiesta = RichiestaSegui(
+                        titolo = Testi.t(Chiave.SEGUI_IL_VIAGGIO),
+                        sottotitolo = "${NomiStazioni.bello(soluzione.origine)} ${soluzione.partenza} → " +
+                            "${NomiStazioni.bello(soluzione.destinazione)} ${soluzione.arrivo}",
+                        andamento = primo,
+                        sali = tratti.first().codicePartenza,
+                        scendi = tratti.first().codiceArrivo,
+                        attesoA = tratti.first().codiceArrivo,
+                        seguenti = tratti.drop(1).mapNotNull { t ->
+                            val n = t.tappa.numero ?: return@mapNotNull null
+                            TrattoSeguente(n, t.tappa.nomeTreno, t.tappa.partenzaMs, t.codicePartenza, t.codiceArrivo)
+                        },
+                    )
+                }
             },
             onSalva = {
                 if (da != null && a != null) {

@@ -84,6 +84,11 @@ fun AppMioTreno(app: MioTrenoApp) {
         nav.navigate(if (s.cambi > 0) "viaggio" else "dettaglio")
     }
 
+    // «Anteprima» di Segui il treno: la corsa dal vivo.
+    val anteprima: (it.miotreno.core.modello.Andamento) -> Unit = { a ->
+        nav.navigate("corsa/${a.codiceOrigine}/${a.numero}/${a.dataPartenzaMs}")
+    }
+
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
     var completa by rememberSaveable { mutableStateOf(false) }
     val trattaSemplice = remember(stato) {
@@ -215,7 +220,7 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable("dettaglio") {
                 val s = soluzioneAperta
-                if (s != null) SchermataDettaglio(app, s, onIndietro = { nav.popBackStack() })
+                if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.popBackStack() })
             }
             composable("viaggio") {
                 val s = soluzioneAperta
@@ -226,6 +231,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                         da = piano.da,
                         a = piano.a,
                         onAlternativa = { alt -> apriDettaglio(alt) },
+                        onAnteprima = anteprima,
                         onIndietro = { nav.popBackStack() },
                     )
                 }

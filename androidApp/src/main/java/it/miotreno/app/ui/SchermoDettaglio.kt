@@ -1,13 +1,9 @@
 package it.miotreno.app.ui
 
-import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.CalendarContract
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,7 +63,6 @@ import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
-import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -407,7 +402,7 @@ fun datiDettaglio(
 
 /** Il dettaglio di una corsa collegato ai dati: andamento, statistiche, CO₂, Segui, calendario e condivisione. */
 @Composable
-fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onIndietro: () -> Unit) {
+fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Andamento) -> Unit, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val tappa = soluzione.tratte.firstOrNull() ?: return
     var andamento by remember { mutableStateOf<Andamento?>(null) }
@@ -451,13 +446,13 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onIndietro: () ->
 
     val a = andamento
     val questo = seguito != null && a != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
-    val avvia: () -> Unit = {
-        if (a != null) {
-            app.dati.segui(Seguito.daAndamento(a))
-            ServizioSegui.avvia(contesto)
+    var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
+    richiesta?.let { r ->
+        FoglioAvvisami(app, r, onChiudi = { richiesta = null }) {
+            richiesta = null
+            onAnteprima(r.andamento)
         }
     }
-    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { avvia() }
 
     ContenutoDettaglio(
         d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo),
@@ -485,8 +480,19 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onIndietro: () ->
                         ServizioSegui.ferma(contesto)
                     }
                     a == null -> Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
-                    Build.VERSION.SDK_INT >= 33 -> permesso.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    else -> avvia()
+                    else -> {
+                        val fermate = a.fermate
+                        val nome = "${tappa.categoria.ifBlank { tappa.sigla }} ${tappa.numero ?: ""}".trim()
+                        val arrivo = fermate.getOrNull(trova(fermate, tappa.destinazione))?.codice
+                        richiesta = RichiestaSegui(
+                            titolo = Testi.t(Chiave.SEGUI_IL_TRENO, nome),
+                            sottotitolo = "${NomiStazioni.bello(tappa.origine)} ${tappa.partenza} → ${NomiStazioni.bello(tappa.destinazione)} ${tappa.arrivo}",
+                            andamento = a,
+                            sali = fermate.getOrNull(trova(fermate, tappa.origine))?.codice,
+                            scendi = arrivo,
+                            attesoA = arrivo,
+                        )
+                    }
                 }
             },
             onSalva = {

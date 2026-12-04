@@ -531,3 +531,33 @@ statisticheNonUfficiali	(statistiche non ufficiali)	(unofficial statistics)	(sta
 poiFinoDestinazione	Poi, fino a destinazione	Then, to your destination	Ensuite, jusqu'à destination	Después, hasta el destino	Dann bis zum Ziel	Depois, até ao destino
 poiGoogleMaps	Bus e metro dalla stazione d'arrivo con Google Maps	Bus and metro from the arrival station with Google Maps	Bus et métro depuis la gare d'arrivée avec Google Maps	Autobús y metro desde la estación de llegada con Google Maps	Bus und U-Bahn ab dem Zielbahnhof mit Google Maps	Autocarro e metro a partir da estação de chegada com o Google Maps
 seguiIlViaggio	Segui il viaggio	Follow the trip	Suivre le voyage	Seguir el viaje	Reise verfolgen	Seguir a viagem
+seguiIlTreno	Segui il {0}	Follow the {0}	Suivre le {0}	Seguir el {0}	{0} verfolgen	Seguir o {0}
+opzPartenza	10 minuti prima della partenza	10 minutes before departure	10 minutes avant le départ	10 minutos antes de la salida	10 Minuten vor der Abfahrt	10 minutos antes da partida
+opzPartenzaSotto	Con il ritardo di quel momento	With the delay at that moment	Avec le retard à ce moment-là	Con el retraso de ese momento	Mit der Verspätung zu diesem Zeitpunkt	Com o atraso desse momento
+opzArrivoA	Quando sta arrivando a {0}	When it's approaching {0}	Quand il arrive à {0}	Cuando esté llegando a {0}	Wenn er sich {0} nähert	Quando estiver a chegar a {0}
+opzArrivoSotto	Per chi aspetta qualcuno: scegli quanto prima	If you're meeting someone: choose how early	Si vous attendez quelqu'un : choisissez combien de temps avant	Si esperas a alguien: elige con cuánta antelación	Wenn du jemanden abholst: wähle, wie früh	Para quem espera alguém: escolha com que antecedência
+opzUscire	Quando devo uscire	When I need to leave	Quand je dois partir	Cuándo tengo que salir	Wann ich losgehen muss	Quando tenho de sair
+opzUscireSotto	Conto {0} min fino a {1}, ritardo incluso	I count {0} min to {1}, delay included	Je compte {0} min jusqu'à {1}, retard compris	Cuento {0} min hasta {1}, retraso incluido	Ich rechne {0} Min. bis {1}, Verspätung inklusive	Conto {0} min até {1}, atraso incluído
+opzUscireSenza	Serve la tua posizione per contare il tempo a piedi fino a {0}	Needs your location to count the walk to {0}	Votre position est nécessaire pour calculer la marche jusqu'à {0}	Hace falta tu ubicación para calcular el camino a pie hasta {0}	Braucht deinen Standort, um den Fußweg bis {0} zu berechnen	É precisa a sua localização para calcular o caminho a pé até {0}
+opzBinario	Se cambia il binario	If the platform changes	Si le quai change	Si cambia el andén	Wenn sich das Gleis ändert	Se a linha mudar
+opzBinarioSotto	Ti diciamo il nuovo e quello di prima	We tell you the new one and the old one	Nous vous indiquons le nouveau et l'ancien	Te decimos el nuevo y el anterior	Wir nennen dir das neue und das alte	Dizemos-lhe a nova e a anterior
+opzRitardo	Se il ritardo arriva a 5 minuti	If the delay reaches 5 minutes	Si le retard atteint 5 minutes	Si el retraso llega a 5 minutos	Wenn die Verspätung 5 Minuten erreicht	Se o atraso chegar a 5 minutos
+opzRitardoSotto	Con il nuovo orario di arrivo	With the new arrival time	Avec la nouvelle heure d'arrivée	Con la nueva hora de llegada	Mit der neuen Ankunftszeit	Com a nova hora de chegada
+opzCoincidenza	Se la coincidenza è a rischio	If the connection is at risk	Si la correspondance est compromise	Si el transbordo está en riesgo	Wenn der Anschluss gefährdet ist	Se a ligação estiver em risco
+opzCoincidenzaSotto	Solo nei viaggi con cambio	Only on trips with a change	Seulement pour les voyages avec correspondance	Solo en viajes con transbordo	Nur bei Reisen mit Umstieg	Só em viagens com transbordo
+opzSveglia	Sveglia prima di scendere	Alarm before getting off	Réveil avant de descendre	Alarma antes de bajar	Wecker vor dem Aussteigen	Alarme antes de sair
+opzSvegliaSotto	5 minuti prima di {0}, anche se dormi	5 minutes before {0}, even if you're asleep	5 minutes avant {0}, même si vous dormez	5 minutos antes de {0}, aunque duermas	5 Minuten vor {0}, auch wenn du schläfst	5 minutos antes de {0}, mesmo que esteja a dormir
+opzEvidenza	In evidenza durante il viaggio	Highlighted during the trip	En évidence pendant le voyage	Destacado durante el viaje	Hervorgehoben während der Fahrt	Em destaque durante a viagem
+opzEvidenzaSotto	Live Update con ritardo e prossima fermata, anche nella barra di stato	Live Update with delay and next stop, also in the status bar	Live Update avec retard et prochain arrêt, aussi dans la barre d'état	Live Update con retraso y próxima parada, también en la barra de estado	Live Update mit Verspätung und nächstem Halt, auch in der Statusleiste	Live Update com atraso e próxima paragem, também na barra de estado
+minutiPrima	{0} min prima	{0} min before	{0} min avant	{0} min antes	{0} Min. vorher	{0} min antes
+quantoPrima	Quanto prima	How early	Combien de temps avant	Con cuánta antelación	Wie früh	Com que antecedência
+anteprima	Anteprima	Preview	Aperçu	Vista previa	Vorschau	Pré-visualização
+fatto	Fatto	Done	OK	Listo	Fertig	Concluído
+avvisoParteTra	{0} parte tra {1} minuti	{0} leaves in {1} minutes	{0} part dans {1} minutes	{0} sale en {1} minutos	{0} fährt in {1} Minuten ab	{0} parte dentro de {1} minutos
+avvisoParteTesto	Alle {0} da {1}	At {0} from {1}	À {0} de {1}	A las {0} desde {1}	Um {0} ab {1}	Às {0} de {1}
+avvisoUscire	È ora di uscire	Time to leave	Il est temps de partir	Es hora de salir	Zeit loszugehen	Está na hora de sair
+avvisoUscireTesto	Il {0} parte alle {1} da {2}: ti servono {3} min a piedi	The {0} leaves at {1} from {2}: it's a {3}-min walk	Le {0} part à {1} de {2} : il vous faut {3} min à pied	El {0} sale a las {1} desde {2}: necesitas {3} min a pie	Der {0} fährt um {1} ab {2}: du brauchst {3} Min. zu Fuß	O {0} parte às {1} de {2}: precisa de {3} min a pé
+avvisoArrivaA	{0} sta arrivando a {1}	{0} is approaching {1}	{0} arrive à {1}	{0} está llegando a {1}	{0} erreicht gleich {1}	{0} está a chegar a {1}
+avvisoCoincidenza	Arrivi alle {0}: restano {1} min per il {2}	You arrive at {0}: {1} min left for the {2}	Vous arrivez à {0} : il reste {1} min pour le {2}	Llegas a las {0}: quedan {1} min para el {2}	Du kommst um {0} an: {1} Min. bleiben für den {2}	Chega às {0}: restam {1} min para o {2}
+avvisoScendi	Tra 5 minuti scendi a {0}	Getting off at {0} in 5 minutes	Vous descendez à {0} dans 5 minutes	En 5 minutos bajas en {0}	In 5 Minuten steigst du in {0} aus	Daqui a 5 minutos sai em {0}
+avvisoBinarioPrima	{0}: ora binario {1} (prima {2})	{0}: now platform {1} (was {2})	{0} : maintenant voie {1} (avant {2})	{0}: ahora andén {1} (antes {2})	{0}: jetzt Gleis {1} (vorher {2})	{0}: agora linha {1} (antes {2})

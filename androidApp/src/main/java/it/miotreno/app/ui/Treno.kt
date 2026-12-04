@@ -45,19 +45,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import android.Manifest
-import android.content.pm.PackageManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import it.miotreno.core.modello.Stazione
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import androidx.compose.material3.Button
@@ -72,11 +69,11 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.stima.Stima
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
-import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -137,16 +134,9 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
     val contesto = LocalContext.current
     val seguito = remember(stato) { app.dati.trenoSeguito(adessoMs()) }
     val stimaAttiva = remember(stato) { app.dati.attiva(Funzione.STIMA) }
-    var daSeguire by remember { mutableStateOf<Andamento?>(null) }
-    val avviaSegui: (Andamento) -> Unit = { a ->
-        app.dati.segui(Seguito.daAndamento(a))
-        ServizioSegui.avvia(contesto)
-    }
-    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concesso ->
-        val a = daSeguire
-        if (concesso && a != null) avviaSegui(a)
-        daSeguire = null
-    }
+    var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
+    // «Anteprima»: si è già sulla corsa dal vivo, basta chiudere il foglio.
+    richiesta?.let { r -> FoglioAvvisami(app, r, onChiudi = { richiesta = null }, onAnteprima = { richiesta = null }) }
 
     LaunchedEffect(giro) {
         while (true) {
@@ -167,13 +157,21 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
         if (questo) {
             app.dati.smettiDiSeguire()
             ServizioSegui.ferma(contesto)
-        } else if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(contesto, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            daSeguire = a
-            permesso.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            avviaSegui(a)
+            val primo = a.fermate.firstOrNull()
+            val ultimo = a.fermate.lastOrNull { !it.soppressa }
+            val ore = listOfNotNull(
+                primo?.let { f -> f.orarioProgrammatoMs?.let { "${f.nomeBello} ${OraRoma.oraMinuti(it)}" } },
+                ultimo?.let { f -> (f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs)?.let { "${f.nomeBello} ${OraRoma.oraMinuti(it)}" } },
+            )
+            richiesta = RichiestaSegui(
+                titolo = Testi.t(Chiave.SEGUI_IL_TRENO, "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()),
+                sottotitolo = ore.joinToString(" → "),
+                andamento = a,
+                sali = null,
+                scendi = null,
+                attesoA = ultimo?.codice,
+            )
         }
     }
     when (val c = caricamento) {

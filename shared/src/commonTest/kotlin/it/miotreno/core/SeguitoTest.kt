@@ -2,7 +2,11 @@ package it.miotreno.core
 
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.InterpreteViaggiaTreno
+import it.miotreno.core.seguito.ControlloAvvisi
+import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.Seguito
+import it.miotreno.core.seguito.TipoAvvisoSeguito
+import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.Registro
 import kotlin.test.Test
@@ -74,6 +78,56 @@ class SeguitoTest {
         assertTrue(controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11")).isEmpty())
         assertEquals(1, controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11", soppresso = true)).size)
         assertTrue(controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11", soppresso = true)).isEmpty())
+    }
+
+    @Test
+    fun avvisiDellOra() {
+        val a = InterpreteViaggiaTreno.andamento(testo)!!
+        val r = Seguito.riassunto(a, "REG 3214")
+        val treno = Seguito.daAndamento(a).copy(
+            sali = "S08410", scendi = "S08400", attesoA = "S08409",
+            opzioni = OpzioniSegui(arrivoA = true, anticipoArrivo = 10),
+        )
+        val controllo = ControlloAvvisi()
+        // Tuscolana alle 1796229500000 + 4 min di ritardo: 10 minuti prima non è ancora ora…
+        assertTrue(controllo.controllaTutto(r, a, treno, 1796229000000).isEmpty())
+        // …un po' dopo sì, una volta sola.
+        val arrivo = controllo.controllaTutto(r, a, treno, 1796229200000)
+        assertEquals(listOf(TipoAvvisoSeguito.ARRIVO), arrivo.map { it.tipo })
+        assertTrue(arrivo[0].titolo.contains("Roma Tuscolana"))
+        assertTrue(controllo.controllaTutto(r, a, treno, 1796229300000).isEmpty())
+        // Sveglia 5 minuti prima di Orte (ritardo incluso).
+        assertTrue(controllo.controllaTutto(r, a, treno, 1796233000000).isEmpty())
+        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), controllo.controllaTutto(r, a, treno, 1796233200000).map { it.tipo })
+    }
+
+    @Test
+    fun partenzaUscitaECoincidenza() {
+        val a = InterpreteViaggiaTreno.andamento(testo)!!
+        val r = Seguito.riassunto(a, "REG 3214")
+        // Sali a Roma Tuscolana (non ancora passata): parte alle 1796229500000 + 4 min.
+        val partenza = 1796229500000 + 4 * 60_000
+        val treno = Seguito.daAndamento(a).copy(sali = "S08409", minutiAPiedi = 15, opzioni = OpzioniSegui(sveglia = false))
+        val controllo = ControlloAvvisi()
+        val uscire = controllo.controllaTutto(r, a, treno, partenza - 16 * 60_000)
+        assertEquals(listOf(TipoAvvisoSeguito.USCIRE), uscire.map { it.tipo })
+        assertTrue(uscire[0].testo.contains("15"))
+        val parte = controllo.controllaTutto(r, a, treno, partenza - 9 * 60_000)
+        assertEquals(listOf(TipoAvvisoSeguito.PARTENZA), parte.map { it.tipo })
+        assertTrue(parte[0].testo.contains("Roma Tuscolana"))
+
+        // Cambio a Orte: 8 minuti previsti, il ritardo di 4 ne lascia 4.
+        val conCambio = Seguito.daAndamento(a).copy(
+            scendi = "S08400",
+            seguenti = listOf(TrattoSeguente(2027, "REG 2027", 1796233200000 + 8 * 60_000, "S08400", null)),
+            opzioni = OpzioniSegui(coincidenza = true, sveglia = false),
+        )
+        val c = ControlloAvvisi().controllaTutto(r, a, conCambio, 1796230000000)
+        assertEquals(listOf(TipoAvvisoSeguito.COINCIDENZA), c.map { it.tipo })
+        assertTrue(c[0].testo.contains("REG 2027"))
+        // Finché non scendi resta il primo treno; sceso a Roma Ostiense (già passata) si passa al seguente.
+        assertNull(Seguito.trenoDopo(conCambio, a))
+        assertEquals(2027, Seguito.trenoDopo(conCambio.copy(scendi = "S08415"), a)?.numero)
     }
 
     @Test

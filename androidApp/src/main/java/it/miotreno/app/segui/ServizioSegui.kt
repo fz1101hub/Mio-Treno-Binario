@@ -21,7 +21,9 @@ import it.miotreno.core.seguito.AvvisoSeguito
 import it.miotreno.core.seguito.ControlloAvvisi
 import it.miotreno.core.seguito.Riassunto
 import it.miotreno.core.seguito.Seguito
+import it.miotreno.core.seguito.TipoAvvisoSeguito
 import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Lingua
@@ -67,13 +69,29 @@ class ServizioSegui : Service() {
         )
         lavoro?.cancel()
         lavoro = ambito.launch {
-            val controllo = ControlloAvvisi()
+            var controllo = ControlloAvvisi()
+            var attesa = 60_000L
             while (isActive) {
                 val attuale = app.dati.trenoSeguito(adessoMs()) ?: break
                 try {
                     val a = app.viaggiaTreno.andamento(attuale.codiceOrigine, attuale.numero, attuale.dataPartenzaMs)
                     val r = Seguito.riassunto(a, attuale.sigla)
-                    controllo.controlla(r).forEachIndexed { i, avviso -> avvisa(avviso, i) }
+                    val adesso = adessoMs()
+                    controllo.controllaTutto(r, a, attuale, adesso).forEachIndexed { i, avviso -> avvisa(avviso, i) }
+                    // Viaggio con cambio: sceso dal primo treno, si segue il seguente con le stesse scelte.
+                    val dopo = Seguito.trenoDopo(attuale, a)
+                    if (dopo != null) {
+                        val b = app.viaggiaTreno.andamentoDiOggi(dopo.numero)
+                        if (b != null) {
+                            app.diario.registra(a, attuale.sigla)
+                            app.dati.segui(Seguito.seguente(attuale, dopo, b))
+                            controllo = ControlloAvvisi()
+                            continue
+                        }
+                    }
+                    // Lontano dalla partenza basta un controllo ogni 5 minuti.
+                    val partenza = Seguito.partenzaStimata(a, attuale.sali)
+                    attesa = if (partenza != null && partenza - adesso > 70 * 60_000L) 5 * 60_000L else 60_000L
                     if (r.concluso) {
                         // L'ultima notifica resta (arrivato o soppresso), ma non è più fissa.
                         app.diario.registra(a, attuale.sigla)
@@ -89,7 +107,7 @@ class ServizioSegui : Service() {
                 } catch (e: Exception) {
                     // rete assente: si riprova al giro dopo, la notifica resta com'era
                 }
-                delay(60_000)
+                delay(attesa)
             }
             fermati()
         }
@@ -109,6 +127,11 @@ class ServizioSegui : Service() {
     /** Un avviso che suona una volta: cambio di binario, ritardo che cresce, soppressione. */
     private fun avvisa(avviso: AvvisoSeguito, indice: Int) {
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
+        if (avviso.tipo == TipoAvvisoSeguito.SVEGLIA) {
+            // «Sveglia prima di scendere»: suona come una sveglia, anche se dormi.
+            SvegliaAndroid.allarme(this, avviso.titolo, avviso.testo)
+            return
+        }
         val apri = PendingIntent.getActivity(
             this, 2, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -167,7 +190,14 @@ class ServizioSegui : Service() {
             .addAction(0, Testi.t(Chiave.SMETTI_DI_SEGUIRE), ferma)
             // Android 16: chiede di mostrarla come «Live Update» (in alto, sempre visibile). Le versioni
             // precedenti ignorano l'indicazione.
-            .addExtras(Bundle().apply { putBoolean(EXTRA_RICHIEDI_PROMOZIONE, r?.concluso != true) })
+            .addExtras(
+                Bundle().apply {
+                    val evidenza = treno.opzioni.inEvidenza && r?.concluso != true
+                    putBoolean(EXTRA_RICHIEDI_PROMOZIONE, evidenza)
+                    // Il ritardo nella barra di stato, accanto all'ora.
+                    if (evidenza && r != null) putString(EXTRA_TESTO_BREVE, if (r.ritardo > 0) "+${r.ritardo}′" else treno.sigla)
+                },
+            )
             .build()
     }
 
@@ -179,6 +209,7 @@ class ServizioSegui : Service() {
         private const val CANALE_AVVISI = "avvisi_treno"
         private const val ID_AVVISO = 9600
         private const val EXTRA_RICHIEDI_PROMOZIONE = "android.requestPromotedOngoing"
+        private const val EXTRA_TESTO_BREVE = "android.shortCriticalText"
 
         fun creaCanale(context: Context) {
             val gestore = context.getSystemService(NotificationManager::class.java) ?: return
