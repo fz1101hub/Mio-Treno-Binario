@@ -26,6 +26,14 @@ object Formati {
     fun nomeGiorno(giorno: Int): String = Testi.t(Chiave.NOMI_GIORNI).split(',').getOrElse(giorno - 1) { giorno.toString() }
 
     /** 77 (decimi) → "7,7" ("7.7" in inglese). */
+    /** 7400 → "7.400" (in inglese "7,400"). */
+    fun migliaia(valore: Int): String {
+        val cifre = kotlin.math.abs(valore).toString()
+        val separatore = if (Testi.lingua == Lingua.EN) ',' else '.'
+        val gruppi = cifre.reversed().chunked(3).joinToString(separatore.toString()).reversed()
+        return if (valore < 0) "-$gruppi" else gruppi
+    }
+
     fun decimi(valore: Int): String {
         val testo = "${valore / 10}" + if (valore % 10 != 0) ",${valore % 10}" else ""
         return if (Testi.lingua == Lingua.EN) testo.replace(',', '.') else testo

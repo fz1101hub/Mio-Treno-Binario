@@ -143,9 +143,9 @@ fun ContenutoPrimoAvvio(
                             }
                         }
                     }
-                    Text(
+                    TestoTratta(
                         Testi.t(Chiave.PRIMO_ALTRE, (Funzione.entries.size - FUNZIONI_PRIMO_AVVIO.size).toString()),
-                        style = stile(14, colore = p.testo2).copy(lineHeight = 20.3.sp),
+                        stile(14, colore = p.testo2).copy(lineHeight = 20.3.sp), righe = 3,
                     )
                 }
                 else -> {
@@ -155,7 +155,7 @@ fun ContenutoPrimoAvvio(
                         SceltaSincro(Testi.t(Chiave.GOOGLE_DRIVE), Testi.t(Chiave.IN_ARRIVO) + " · " + Testi.t(Chiave.GOOGLE_DRIVE_NOTA), scelta = false, attiva = false)
                         SceltaSincro(Testi.t(Chiave.SOLO_BACKUP), Testi.t(Chiave.SOLO_BACKUP_NOTA), scelta = true, attiva = true)
                     }
-                    Text(Testi.t(Chiave.PRIMO_CAMBIA_SINCRO), style = stile(14, colore = p.testo2).copy(lineHeight = 20.3.sp))
+                    TestoTratta(Testi.t(Chiave.PRIMO_CAMBIA_SINCRO), stile(14, colore = p.testo2).copy(lineHeight = 20.3.sp), righe = 3)
                 }
             }
         }

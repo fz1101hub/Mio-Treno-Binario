@@ -194,4 +194,12 @@ class IndennizzoTrenoTest {
         assertEquals(2, italo.fascia)
         assertEquals(it.miotreno.core.regole.IndennizzoTreno.ITALO, italo.link)
     }
+
+    @Test
+    fun migliaia() {
+        it.miotreno.core.testi.Testi.lingua = it.miotreno.core.testi.Lingua.IT
+        kotlin.test.assertEquals("7.400", it.miotreno.core.testi.Formati.migliaia(7400))
+        kotlin.test.assertEquals("409", it.miotreno.core.testi.Formati.migliaia(409))
+        kotlin.test.assertEquals("1.284.000", it.miotreno.core.testi.Formati.migliaia(1284000))
+    }
 }

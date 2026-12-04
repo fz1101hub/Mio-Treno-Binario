@@ -330,11 +330,11 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("riepilogo/{periodo}") { voceRiepilogo ->
-                SchermataRiepilogoViaggi(
-                    app = app,
-                    annuale = voceRiepilogo.arguments?.getString("periodo") == "anno",
-                    onIndietro = { nav.popBackStack() },
-                )
+                if (voceRiepilogo.arguments?.getString("periodo") == "anno") {
+                    SchermataAnno(app = app, onIndietro = { nav.popBackStack() })
+                } else {
+                    SchermataMese(app = app, onIndietro = { nav.popBackStack() })
+                }
             }
             composable("sveglia") {
                 SchermataSveglia(app = app, stato = stato, onIndietro = { nav.popBackStack() })

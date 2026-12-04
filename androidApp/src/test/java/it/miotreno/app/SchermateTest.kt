@@ -52,6 +52,11 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.Casella
+import it.miotreno.app.ui.Colore
+import it.miotreno.app.ui.ContenutoAnno
+import it.miotreno.app.ui.ContenutoMese
+import it.miotreno.app.ui.RigaRecord
 import it.miotreno.app.ui.ContenutoPrimoAvvio
 import it.miotreno.app.ui.AzioniImpostazioni
 import it.miotreno.app.ui.ContenutoFunzioni
@@ -428,6 +433,52 @@ class SchermateTest {
     @Test
     fun primoAvvioDati() = foto("M3-PrimoAvvio3", null) {
         ContenutoPrimoAvvio(3, null, null, emptySet(), {}, {}, {}, {}, { _, _ -> }, {})
+    }
+
+    @Test
+    fun mese() = foto("M3-Mese", null) {
+        ContenutoMese(
+            titolo = "Il tuo novembre in treno",
+            sottotitolo = "Novembre 2026 · Casa ↔ Lavoro",
+            caselle = listOf(
+                Casella("38", "viaggi", "21 giorni feriali", Colore.TESTO),
+                Casella("31", "in orario", "82% · entro 15 minuti", Colore.BUONO),
+                Casella("142′", "persi in ritardi", "3,7 minuti a viaggio", Colore.AVVISO),
+                Casella("~50 kg", "di CO₂ in meno", "rispetto all'auto, stima", Colore.TESTO),
+            ),
+            settimane = listOf(34, 21, 48, 31, 8),
+            etichette = listOf("2–6", "9–13", "16–20", "23–27", "30"),
+            treni = listOf(
+                RigaRecord("Il più affidabile", "Regionale 3216 delle 8:27", "29 volte su 30 in orario", Colore.BUONO),
+                RigaRecord("Il meno affidabile", "Regionale 3218 delle 7:57", "+11 min di media", Colore.ERRORE),
+            ),
+            ritardo = "Venerdì 27 novembre · Regionale 3218" to "+23 min",
+            vuoto = false,
+            onIndietro = {},
+        )
+    }
+
+    @Test
+    fun anno() = foto("M3-Anno", null) {
+        ContenutoAnno(
+            titolo = "Il tuo 2026 in treno",
+            sottotitolo = "Dal 1° gennaio al 30 novembre · il riepilogo completo arriva il 31 dicembre",
+            viaggi = "409 viaggi", km = "≈ 7.400 km", paragone = "Più della distanza in volo tra Roma e New York",
+            caselle = listOf(
+                Casella("81%", "in orario", "entro 15 minuti", Colore.BUONO),
+                Casella("21 ore", "perse in ritardi", "1.284 minuti, 3,1 a viaggio", Colore.AVVISO),
+                Casella("~950 kg", "di CO₂ in meno", "rispetto all'auto, stima", Colore.TESTO),
+                Casella("6", "scioperi", "4 senza effetti sui tuoi treni", Colore.TESTO),
+            ),
+            mesi = listOf(98, 156, 121, 87, 104, 133, 142, 61, 128, 112, 142),
+            notaMesi = "Il mese peggiore è stato febbraio: 156 minuti",
+            record = listOf(
+                RigaRecord("Il treno che hai preso di più", "Regionale 3214 delle 8:12", "163 volte", Colore.TESTO),
+                RigaRecord("Il più affidabile", "Regionale 3216 delle 8:27", "94% in orario", Colore.BUONO),
+                RigaRecord("Il ritardo più lungo", "Frecciarossa 9545 · venerdì 13 marzo", "+58 min", Colore.ERRORE),
+            ),
+            vuoto = false, condivisa = false, onCondividi = {}, onIndietro = {},
+        )
     }
 
     @Test
