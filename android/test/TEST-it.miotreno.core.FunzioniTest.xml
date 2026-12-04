@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="FunzioniTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:02:44.196Z" hostname="runnervm5g69j" time="0.023">
+<testsuite name="FunzioniTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:20:25.931Z" hostname="runnervm5g69j" time="0.011">
   <properties/>
-  <testcase name="stazioniPreferite[jvm]" classname="it.miotreno.core.FunzioniTest" time="0.006"/>
-  <testcase name="tratte[jvm]" classname="it.miotreno.core.FunzioniTest" time="0.005"/>
-  <testcase name="diciannoveFunzioniTutteSpente[jvm]" classname="it.miotreno.core.FunzioniTest" time="0.003"/>
+  <testcase name="stazioniPreferite[jvm]" classname="it.miotreno.core.FunzioniTest" time="0.005"/>
+  <testcase name="tratte[jvm]" classname="it.miotreno.core.FunzioniTest" time="0.003"/>
+  <testcase name="diciannoveFunzioniTutteSpente[jvm]" classname="it.miotreno.core.FunzioniTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

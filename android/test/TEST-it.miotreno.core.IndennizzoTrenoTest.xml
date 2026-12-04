@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="IndennizzoTrenoTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:02:44.234Z" hostname="runnervm5g69j" time="0.011">
+<testsuite name="IndennizzoTrenoTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:20:25.953Z" hostname="runnervm5g69j" time="0.018">
   <properties/>
-  <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.011"/>
+  <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.018"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
