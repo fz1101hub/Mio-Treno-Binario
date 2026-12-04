@@ -112,7 +112,7 @@ alleOre	alle {0}	at {0}	à {0}	a las {0}	um {0}	às {0}
 scegliOra	Scegli l'ora	Choose the time	Choisir l'heure	Elige la hora	Uhrzeit wählen	Escolha a hora
 ok	OK	OK	OK	Aceptar	OK	OK
 annulla	Annulla	Cancel	Annuler	Cancelar	Abbrechen	Cancelar
-cercaSoluzioni	Cerca treni	Find trains	Rechercher des trains	Buscar trenes	Züge suchen	Procurar comboios
+cercaSoluzioni	Cerca soluzioni	Search journeys	Rechercher des trajets	Buscar viajes	Verbindungen suchen	Procurar viagens
 soluzioniTitolo	Soluzioni	Journeys	Solutions	Soluciones	Verbindungen	Soluções
 diretto	Diretto	Direct	Direct	Directo	Direkt	Direto
 unCambio	1 cambio	1 change	1 correspondance	1 transbordo	1 Umstieg	1 transbordo
@@ -333,3 +333,24 @@ widgetTitolo	Prossime partenze	Next departures	Prochains départs	Próximas sali
 widgetDescrizione	I treni in partenza dalla stazione aperta per ultima, con ritardo e binario.	Trains leaving the station you opened last, with delay and platform.	Les trains au départ de la dernière gare ouverte, avec retard et voie.	Los trenes que salen de la última estación abierta, con retraso y vía.	Züge ab dem zuletzt geöffneten Bahnhof, mit Verspätung und Gleis.	Os comboios que partem da última estação aberta, com atraso e linha.
 widgetTrattaTitolo	La tua tratta	Your route	Votre trajet	Tu trayecto	Deine Strecke	O seu trajeto
 widgetTrattaDescrizione	I prossimi treni della prima tratta salvata: la mattina l'andata, dalle 13 il ritorno.	The next trains on your first saved route: outbound in the morning, return from 1 pm.	Les prochains trains de votre premier trajet enregistré : l'aller le matin, le retour à partir de 13 h.	Los próximos trenes de tu primer trayecto guardado: la ida por la mañana, la vuelta desde las 13.	Die nächsten Züge deiner ersten gespeicherten Strecke: morgens die Hinfahrt, ab 13 Uhr die Rückfahrt.	Os próximos comboios do seu primeiro trajeto guardado: de manhã a ida, a partir das 13h o regresso.
+doveAndiamo	Dove andiamo?	Where are we going?	On va où ?	¿Adónde vamos?	Wohin geht's?	Para onde vamos?
+doveAndiamoSotto	Il tuo prossimo viaggio parte da qui.	Your next trip starts here.	Votre prochain voyage commence ici.	Tu próximo viaje empieza aquí.	Deine nächste Reise beginnt hier.	A sua próxima viagem começa aqui.
+detta	Detta	Speak	Dicter	Dictar	Sprechen	Ditar
+dettaDescrizione	Detta la ricerca: partenza, arrivo, giorno e ora in una frase	Say your search: from, to, day and time in one sentence	Dictez la recherche : départ, arrivée, jour et heure en une phrase	Dicta la búsqueda: salida, llegada, día y hora en una frase	Sprich die Suche: Abfahrt, Ziel, Tag und Uhrzeit in einem Satz	Dite a pesquisa: partida, chegada, dia e hora numa frase
+cercaPer	Cerca per	Search by	Rechercher par	Buscar por	Suchen nach	Pesquisar por
+segViaggio	Viaggio	Trip	Voyage	Viaje	Reise	Viagem
+segTreno	Treno	Train	Train	Tren	Zug	Comboio
+segStazione	Stazione	Station	Gare	Estación	Bahnhof	Estação
+usaStazioneVicina	Usa la stazione più vicina a te	Use the station nearest to you	Utiliser la gare la plus proche	Usar la estación más cercana	Nächstgelegenen Bahnhof verwenden	Usar a estação mais próxima
+campoData	Data	Date	Date	Fecha	Datum	Data
+campoOra	Ora	Time	Heure	Hora	Uhrzeit	Hora
+soloAndata	Solo andata	One way	Aller simple	Solo ida	Nur Hinfahrt	Só ida
+preferenze	Preferenze	Preferences	Préférences	Preferencias	Präferenzen	Preferências
+vediTutte	Vedi tutte	See all	Tout voir	Ver todas	Alle anzeigen	Ver todas
+voceRitardo	RITARDO	DELAY	RETARD	RETRASO	VERSPÄTUNG	ATRASO
+voceDiSolito	DI SOLITO	USUALLY	D'HABITUDE	NORMALMENTE	MEISTENS	NORMALMENTE
+prossimoBinario	Prossimo {0} · bin. {1}	Next {0} · pl. {1}	Prochain {0} · voie {1}	Próximo {0} · vía {1}	Nächster {0} · Gl. {1}	Próximo {0} · linha {1}
+prossimoSenzaBinario	Prossimo {0}	Next {0}	Prochain {0}	Próximo {0}	Nächster {0}	Próximo {0}
+avvisiScioperi	Avvisi e scioperi	Alerts and strikes	Alertes et grèves	Avisos y huelgas	Meldungen und Streiks	Avisos e greves
+sezioni	Sezioni	Sections	Sections	Secciones	Bereiche	Secções
+ritardoSconosciuto	ritardo non ancora disponibile	delay not available yet	retard pas encore disponible	retraso aún no disponible	Verspätung noch nicht verfügbar	atraso ainda não disponível

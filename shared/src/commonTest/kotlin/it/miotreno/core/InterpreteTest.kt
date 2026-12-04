@@ -120,4 +120,15 @@ class InterpreteTest {
         val a = InterpreteViaggiaTreno.andamento("""{"numeroTreno":3218,"tipoTreno":"ST","fermate":[]}""")!!
         assertTrue(a.soppresso)
     }
+
+    @Test
+    fun elencoStazioniConCoordinate() {
+        val json = """[{"codReg":5,"codStazione":"S08409","lat":41.900636,"lon":12.501139,"localita":{"nomeLungo":"ROMA TERMINI","nomeBreve":"Roma Termini","id":"S08409"},"nomeCitta":"Roma"},
+            {"codReg":5,"codStazione":"S08415","lat":0,"lon":0,"localita":{"nomeLungo":"SENZA POSIZIONE"}},
+            {"codReg":5,"codStazione":"S08217","lat":41.872,"lon":12.484,"localita":{"nomeLungo":"ROMA OSTIENSE"}}]"""
+        val elenco = InterpreteViaggiaTreno.elencoStazioni(json)
+        assertEquals(listOf("S08409", "S08217"), elenco.map { it.first.codice })
+        assertEquals("ROMA TERMINI", elenco.first().first.nome)
+        assertEquals(41.900636, elenco.first().second.lat)
+    }
 }

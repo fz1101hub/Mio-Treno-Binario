@@ -87,7 +87,20 @@ private val scuro = darkColorScheme(
 @Composable
 fun TemaMioTreno(contenuto: @Composable () -> Unit) {
     val buio = isSystemInDarkTheme()
-    androidx.compose.runtime.CompositionLocalProvider(LocalColoriStato provides if (buio) statoScuro else statoChiaro) {
-        MaterialTheme(colorScheme = if (buio) scuro else chiaro, content = contenuto)
+    val palette = if (buio) PaletteScura else PaletteChiara
+    val schema = (if (buio) scuro else chiaro).copy(
+        background = palette.sfondo,
+        surface = palette.superficie,
+        onBackground = palette.testo,
+        onSurface = palette.testo,
+        onSurfaceVariant = palette.testo2,
+        outline = palette.bordo,
+        outlineVariant = palette.divisore,
+    )
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalColoriStato provides if (buio) statoScuro else statoChiaro,
+        LocalPalette provides palette,
+    ) {
+        MaterialTheme(colorScheme = schema, content = contenuto)
     }
 }

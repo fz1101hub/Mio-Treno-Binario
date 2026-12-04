@@ -46,9 +46,9 @@ import it.miotreno.core.testi.Testi
 
 /** Le tre schede del progetto grafico: Pianifica, Partenze, Per te. */
 private enum class Scheda(val rotta: String, val titolo: Chiave, val icona: ImageVector) {
-    PIANIFICA("pianifica", Chiave.SCHEDA_PIANIFICA, Icons.Filled.Search),
-    PARTENZE("partenze", Chiave.SCHEDA_PARTENZE, Icons.AutoMirrored.Filled.List),
-    PER_TE("perTe", Chiave.SCHEDA_PER_TE, Icons.Filled.Person),
+    PIANIFICA("pianifica", Chiave.SCHEDA_PIANIFICA, Icone.Cerca),
+    PARTENZE("partenze", Chiave.SCHEDA_PARTENZE, Icone.Treno),
+    PER_TE("perTe", Chiave.SCHEDA_PER_TE, Icone.Persona),
 }
 
 @Composable
@@ -64,7 +64,13 @@ fun AppMioTreno(app: MioTrenoApp) {
     }
     val voce by nav.currentBackStackEntryAsState()
     val rottaAttuale = voce?.destination?.route
-    val mostraBarra = Scheda.entries.any { it.rotta == rottaAttuale }
+    // La barra in basso c'è nelle tre sezioni e, come nella tavola, anche nei risultati.
+    val mostraBarra = Scheda.entries.any { it.rotta == rottaAttuale } || rottaAttuale == "risultati"
+    val sezioneAttuale = when (rottaAttuale) {
+        Scheda.PARTENZE.rotta -> 1
+        Scheda.PER_TE.rotta -> 2
+        else -> 0
+    }
     val apriTreno: (Int) -> Unit = { numero -> nav.navigate("trenoNumero/$numero") }
 
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
@@ -99,18 +105,14 @@ fun AppMioTreno(app: MioTrenoApp) {
     }
 
     Scaffold(
+        containerColor = colori.sfondo,
         bottomBar = {
             if (mostraBarra) {
-                NavigationBar {
-                    for (scheda in Scheda.entries) {
-                        NavigationBarItem(
-                            selected = rottaAttuale == scheda.rotta,
-                            onClick = { vaiAScheda(nav, scheda.rotta) },
-                            icon = { Icon(scheda.icona, contentDescription = null) },
-                            label = { Text(Testi.t(scheda.titolo)) },
-                        )
-                    }
-                }
+                BarraSezioni(
+                    voci = Scheda.entries.map { VoceSezione(Testi.t(it.titolo), it.icona) },
+                    scelta = sezioneAttuale,
+                    onScegli = { vaiAScheda(nav, Scheda.entries[it].rotta) },
+                )
             }
         },
     ) { margini ->
@@ -134,11 +136,21 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable(Scheda.PIANIFICA.rotta) {
                 SchermataPianifica(
+                    app = app,
                     piano = piano,
                     onScegliDa = { nav.navigate("scegli/da") },
                     onScegliA = { nav.navigate("scegli/a") },
                     onCerca = { nav.navigate("risultati") },
                     onCercaTreno = { nav.navigate("treno") },
+                    onStazione = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
+                    onAvvisi = {},
+                    onPreferenze = {},
+                    onVediTutte = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
+                    onTratta = { t ->
+                        piano.da = t.da
+                        piano.a = t.a
+                        nav.navigate("risultati")
+                    },
                 )
             }
             composable("scegli/{campo}") { voceScelta ->

@@ -121,6 +121,21 @@ object InterpreteViaggiaTreno {
     }
 
     /** Coordinate di una stazione da "dettaglioStazione": campi "lat" e "lon". */
+    /** L'elenco delle stazioni di una regione (elencoStazioni) con le coordinate. */
+    fun elencoStazioni(testo: String): List<Pair<Stazione, Posizione>> {
+        val radice = analizza(testo) as? JsonArray ?: return emptyList()
+        return radice.mapNotNull { elemento ->
+            val o = elemento as? JsonObject ?: return@mapNotNull null
+            val codice = o.testo("codStazione") ?: o.testo("codiceStazione") ?: return@mapNotNull null
+            val lat = o.primitivo("lat")?.doubleOrNull ?: return@mapNotNull null
+            val lon = o.primitivo("lon")?.doubleOrNull ?: return@mapNotNull null
+            if (lat == 0.0 && lon == 0.0) return@mapNotNull null
+            val localita = o["localita"] as? JsonObject
+            val nome = localita?.testo("nomeLungo") ?: localita?.testo("nomeBreve") ?: return@mapNotNull null
+            Stazione(codice, nome) to Posizione(lat, lon)
+        }.distinctBy { it.first.codice }
+    }
+
     fun posizione(testo: String): Posizione? {
         val o = analizza(testo) as? JsonObject ?: return null
         val lat = o.primitivo("lat")?.doubleOrNull ?: return null

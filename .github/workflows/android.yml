@@ -28,7 +28,7 @@ jobs:
           set -o pipefail
           mkdir -p esito
           TASKS=":shared:jvmTest"
-          if [ -d androidApp ]; then TASKS="$TASKS :androidApp:assembleDebug"; fi
+          if [ -d androidApp ]; then TASKS="$TASKS :androidApp:assembleDebug :androidApp:testDebugUnitTest"; fi
           if [ -d wearApp ]; then TASKS="$TASKS :wearApp:assembleDebug"; fi
           ./gradlew $TASKS --stacktrace --console=plain --continue 2>&1 | tee esito/gradle.log
       - name: Riassunto
@@ -45,6 +45,10 @@ jobs:
       - name: Pubblica esito
         if: always()
         run: bash .github/scripts/pubblica-esito.sh esito android
+      - name: Pubblica le schermate disegnate
+        # Le schermate dei test SchermateTest, da confrontare con le tavole M3 del progetto grafico.
+        if: always() && hashFiles('androidApp/build/schermate/*.png') != ''
+        run: bash .github/scripts/pubblica-esito.sh androidApp/build/schermate schermate-android
       - name: APK di prova
         if: success()
         uses: actions/upload-artifact@v4

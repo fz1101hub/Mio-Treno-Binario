@@ -132,6 +132,33 @@ object NomiStazioni {
         }.joinToString(" ")
     }
 
+    /** Prime parole che da sole non fanno una città: "Reggio Emilia", "La Spezia", "San Remo". */
+    private val CITTA_DI_DUE_PAROLE = setOf(
+        "la", "le", "lo", "il", "san", "santa", "santo", "sant'", "s.", "reggio", "porto", "castel", "castello",
+        "villa", "borgo", "monte", "torre", "ponte", "marina", "lido", "capo", "bagni", "lamezia", "gioia",
+        "rocca", "colle", "pieve", "sesto", "civita", "ciampino", "nuova",
+    )
+
+    /** La città di una stazione, dal nome: "Roma Termini" → "Roma", "Reggio Emilia AV" → "Reggio Emilia". */
+    fun citta(nomeBello: String): String {
+        val parole = nomeBello.split(' ').filter { it.isNotEmpty() }
+        if (parole.size >= 2 && parole[0].lowercase() in CITTA_DI_DUE_PAROLE) return parole[0] + " " + parole[1]
+        return parole.firstOrNull() ?: nomeBello
+    }
+
+    /**
+     * Il nome corto di una tratta, come nelle tavole: fra città diverse le città ("Roma → Torino"),
+     * nella stessa città le stazioni senza la città ("Ostiense → Trastevere").
+     */
+    fun tratta(da: String, a: String): String {
+        val cittaDa = citta(da)
+        val cittaA = citta(a)
+        if (!cittaDa.equals(cittaA, ignoreCase = true)) return "$cittaDa → $cittaA"
+        val restoDa = da.removePrefix(cittaDa).trim().ifEmpty { da }
+        val restoA = a.removePrefix(cittaA).trim().ifEmpty { a }
+        return "$restoDa → $restoA"
+    }
+
     // "porta-nuova" → "Porta-Nuova", "s.maria" → "S.Maria", "d'arco" → "D'Arco"
     private fun capitalizza(parola: String): String {
         val sb = StringBuilder()

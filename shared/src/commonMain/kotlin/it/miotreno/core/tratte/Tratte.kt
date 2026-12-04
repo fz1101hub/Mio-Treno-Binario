@@ -4,6 +4,7 @@ import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -24,6 +25,9 @@ data class Tratta(
 ) {
     /** "Roma Ostiense → Roma Tiburtina". */
     val nome: String get() = "${da.nomeBello} → ${a.nomeBello}"
+
+    /** Il nome corto delle tavole: "Roma → Torino", "Ostiense → Trastevere". */
+    val nomeBreve: String get() = NomiStazioni.tratta(da.nomeBello, a.nomeBello)
 
     /** La stessa tratta al contrario (per il ritorno). */
     fun ritorno(): Tratta = Tratta("$id-ritorno", a, da)

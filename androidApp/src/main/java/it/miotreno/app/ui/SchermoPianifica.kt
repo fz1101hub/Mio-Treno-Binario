@@ -1,0 +1,456 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package it.miotreno.app.ui
+
+import android.Manifest
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.fonti.ErroreFonte
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.ricerca.Dettato
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.ProssimiTreni
+import it.miotreno.core.tratte.ProssimoTreno
+import it.miotreno.core.tratte.Tratta
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+/** La ricerca in corso nella sezione Pianifica: resta mentre si va avanti e indietro tra le schermate. */
+class PianoViaggio {
+    var da by mutableStateOf<Stazione?>(null)
+    var a by mutableStateOf<Stazione?>(null)
+
+    /** Giorni da oggi: 0 = oggi, 1 = domani… */
+    var giorno by mutableIntStateOf(0)
+
+    /** Ora e minuti scelti; null = adesso. */
+    var ora by mutableStateOf<Pair<Int, Int>?>(null)
+
+    fun scambia() {
+        val x = da
+        da = a
+        a = x
+    }
+
+    /** L'istante da cercare. */
+    fun quandoMs(): Long {
+        val adesso = adessoMs()
+        val scelta = ora ?: return adesso + giorno * 86_400_000L
+        val d = OraRoma.daEpoch(adesso + giorno * 86_400_000L)
+        return OraRoma.aEpoch(d.anno, d.mese, d.giorno, scelta.first, scelta.second)
+    }
+
+    /** «Oggi», «Domani» o «7 dicembre». */
+    fun testoGiorno(): String = when (giorno) {
+        0 -> Testi.t(Chiave.OGGI)
+        1 -> Testi.t(Chiave.DOMANI)
+        else -> OraRoma.daEpoch(adessoMs() + giorno * 86_400_000L).let { "${it.giorno} ${Formati.nomeMese(it.mese)}" }
+    }
+
+    /** «Adesso» o «8:30». */
+    fun testoOra(): String = ora?.let { "${it.first}:${it.second.toString().padStart(2, '0')}" } ?: Testi.t(Chiave.ADESSO)
+}
+
+/** Una riga di «Le tue tratte» in Pianifica: nome corto, prossimo treno e colonna del ritardo. */
+data class RigaTrattaBreve(
+    val id: String,
+    val nome: String,
+    val sotto: String,
+    /** null = il ritardo non c'è ancora (treno non partito o dato non arrivato). */
+    val ritardo: Int?,
+    val storico: Boolean = false,
+    val preferita: Boolean = false,
+    val soppresso: Boolean = false,
+)
+
+/** Le azioni di Pianifica, tutte facoltative così le anteprime e i test non devono passarle. */
+class AzioniPianifica(
+    val onAvvisi: () -> Unit = {},
+    val onDetta: () -> Unit = {},
+    val onTreno: () -> Unit = {},
+    val onStazione: () -> Unit = {},
+    val onDa: () -> Unit = {},
+    val onA: () -> Unit = {},
+    val onVicina: () -> Unit = {},
+    val onData: () -> Unit = {},
+    val onOra: () -> Unit = {},
+    val onSoloAndata: () -> Unit = {},
+    val onPreferenze: () -> Unit = {},
+    val onCerca: () -> Unit = {},
+    val onVediTutte: () -> Unit = {},
+    val onTratta: (String) -> Unit = {},
+)
+
+/** La schermata Pianifica come nella tavola M3-Pianifica, senza dati né rete: solo quello che si vede. */
+@Composable
+fun ContenutoPianifica(
+    da: String?,
+    a: String?,
+    data: String,
+    ora: String,
+    tratte: List<RigaTrattaBreve>,
+    avvisiNuovi: Boolean,
+    azioni: AzioniPianifica,
+) {
+    val p = colori
+    Column(Modifier.fillMaxSize().background(p.sfondo)) {
+        TestataMarchio(avvisiNuovi, azioni.onAvvisi)
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TitoloGrande(Testi.t(Chiave.DOVE_ANDIAMO))
+                    Text(Testi.t(Chiave.DOVE_ANDIAMO_SOTTO), style = stile(14, colore = p.testo2))
+                }
+                Column(
+                    Modifier.width(64.dp).clip(RoundedCornerShape(18.dp)).background(p.tonale)
+                        .clickable(role = Role.Button, onClick = azioni.onDetta)
+                        .clearAndSetSemantics {
+                            contentDescription = Testi.t(Chiave.DETTA_DESCRIZIONE)
+                            role = Role.Button
+                        }
+                        .padding(top = 8.dp, bottom = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Icon(Icone.Microfono, contentDescription = null, tint = p.suTonale, modifier = Modifier.size(24.dp))
+                    Text(Testi.t(Chiave.DETTA), style = stile(12, FontWeight.Medium, p.suTonale))
+                }
+            }
+            Segmentato(
+                voci = listOf(Testi.t(Chiave.SEG_VIAGGIO), Testi.t(Chiave.SEG_TRENO), Testi.t(Chiave.SEG_STAZIONE)),
+                scelta = 0,
+                descrizione = Testi.t(Chiave.CERCA_PER),
+                onScegli = {
+                    when (it) {
+                        1 -> azioni.onTreno()
+                        2 -> azioni.onStazione()
+                    }
+                },
+            )
+            CampoStazione(
+                etichetta = Testi.t(Chiave.PARTENZA_DA),
+                valore = da,
+                segnaposto = Testi.t(Chiave.SCEGLI_STAZIONE),
+                onClick = azioni.onDa,
+                azione = { PulsanteIcona(Icone.Mirino, Testi.t(Chiave.USA_STAZIONE_VICINA), azioni.onVicina, tinta = p.primario) },
+            )
+            CampoStazione(
+                etichetta = Testi.t(Chiave.ARRIVO_A),
+                valore = a,
+                segnaposto = Testi.t(Chiave.SCEGLI_STAZIONE),
+                onClick = azioni.onA,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CampoTendina(Testi.t(Chiave.CAMPO_DATA), data, azioni.onData, Modifier.weight(1f))
+                CampoTendina(Testi.t(Chiave.CAMPO_ORA), ora, azioni.onOra, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillolaContorno(Modifier.weight(1f), onClick = azioni.onSoloAndata, role = Role.RadioButton) {
+                    Pallino(scelto = true)
+                    Text(Testi.t(Chiave.SOLO_ANDATA), style = stile(14, colore = p.testo), maxLines = 1)
+                }
+                PillolaContorno(Modifier.weight(1f), onClick = azioni.onPreferenze) {
+                    Icon(Icone.Filtri, contentDescription = null, tint = p.testo, modifier = Modifier.size(18.dp))
+                    Text(Testi.t(Chiave.PREFERENZE), style = stile(14, colore = p.testo), maxLines = 1)
+                }
+            }
+            PulsantePieno(Testi.t(Chiave.CERCA_SOLUZIONI), azioni.onCerca, abilitato = da != null && a != null)
+            if (tratte.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TitoloSezioneLink(Testi.t(Chiave.LE_TUE_TRATTE), Testi.t(Chiave.VEDI_TUTTE), azioni.onVediTutte)
+                    ElencoUnito {
+                        for (t in tratte) RigaTratta(t) { azioni.onTratta(t.id) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Il ritardo a parole, per TalkBack. */
+fun ritardoAParole(minuti: Int?, storico: Boolean, soppresso: Boolean): String = when {
+    soppresso -> Testi.t(Chiave.SOPPRESSO)
+    minuti == null -> Testi.t(Chiave.RITARDO_SCONOSCIUTO)
+    minuti <= 0 -> Testi.t(Chiave.IN_ORARIO)
+    else -> Testi.t(Chiave.RITARDO_LUNGO, minuti.toString())
+}.let { if (storico) Testi.t(Chiave.VOCE_DI_SOLITO).lowercase() + " " + it else it }
+
+@Composable
+private fun RigaTratta(t: RigaTrattaBreve, onClick: () -> Unit) {
+    val p = colori
+    val descrizione = listOf(t.nome, t.sotto, ritardoAParole(t.ritardo, t.storico, t.soppresso))
+        .filter { it.isNotEmpty() }.joinToString(", ")
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).height(IntrinsicSize.Min).background(p.superficie)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = descrizione
+                role = Role.Button
+            },
+    ) {
+        Row(
+            Modifier.weight(1f).align(Alignment.CenterVertically).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(36.dp).background(p.tonale, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(
+                    if (t.preferita) Icone.Stella else Icone.Percorso,
+                    contentDescription = null,
+                    tint = p.suTonale,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(t.nome, style = stile(15, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (t.sotto.isNotEmpty()) {
+                    Text(t.sotto, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        DivisoreTratteggiato()
+        ColonnaRitardoTratta(t.ritardo, t.storico, t.soppresso)
+    }
+}
+
+/** La colonna del ritardo di una riga: RITARDO +5′, DI SOLITO +3′, SOPPRESSO o un trattino se non si sa. */
+@Composable
+fun ColonnaRitardoTratta(ritardo: Int?, storico: Boolean, soppresso: Boolean) {
+    val p = colori
+    when {
+        soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
+        ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2)
+        else -> ColonnaRitardo(
+            Testi.t(if (storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
+            numeroRitardo(ritardo),
+            coloreRitardo(p, ritardo, storico),
+        )
+    }
+}
+
+/** Pianifica collegata ai dati: tratte salvate con il prossimo treno, Detta, stazione vicina, data e ora. */
+@Composable
+fun SchermataPianifica(
+    app: MioTrenoApp,
+    piano: PianoViaggio,
+    onScegliDa: () -> Unit,
+    onScegliA: () -> Unit,
+    onCerca: () -> Unit,
+    onCercaTreno: () -> Unit,
+    onStazione: () -> Unit,
+    onAvvisi: () -> Unit,
+    onPreferenze: () -> Unit,
+    onVediTutte: () -> Unit,
+    onTratta: (Tratta) -> Unit,
+) {
+    val contesto = LocalContext.current
+    val ambito = rememberCoroutineScope()
+    val stato by app.stato.collectAsStateWithLifecycle()
+    val tratte = remember(stato) { app.dati.tratteDa(stato) }
+    val prossimi = remember { mutableStateMapOf<String, ProssimoTreno?>() }
+    LaunchedEffect(tratte.map { it.id }) {
+        for (t in tratte.take(MASSIMO_TRATTE)) {
+            val verso = t.versoDelMomento(adessoMs())
+            prossimi[t.id] = try {
+                ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, verso, 1).firstOrNull()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+    val righe = tratte.take(MASSIMO_TRATTE).mapIndexed { i, t ->
+        val verso = t.versoDelMomento(adessoMs())
+        val prossimo = prossimi[t.id]
+        RigaTrattaBreve(
+            id = t.id,
+            nome = verso.nomeBreve,
+            sotto = prossimo?.let { pr ->
+                val bin = pr.binario
+                if (bin.isNullOrBlank()) Testi.t(Chiave.PROSSIMO_SENZA_BINARIO, pr.soluzione.partenza)
+                else Testi.t(Chiave.PROSSIMO_BINARIO, pr.soluzione.partenza, bin)
+            } ?: "",
+            ritardo = prossimo?.ritardo,
+            preferita = i == 0,
+            soppresso = prossimo?.soppresso == true,
+        )
+    }
+
+    var mostraData by remember { mutableStateOf(false) }
+    var mostraOra by remember { mutableStateOf(false) }
+
+    // «Detta»: il riconoscimento vocale di Android, poi la frase diventa partenza, arrivo, giorno e ora.
+    val dettatura = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { esito ->
+        val frase = esito.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return@rememberLauncherForActivityResult
+        val r = Dettato.interpreta(frase)
+        r.giorno?.let { piano.giorno = it }
+        r.ora?.let { piano.ora = it }
+        ambito.launch {
+            try {
+                r.da?.let { nome -> app.viaggiaTreno.cercaStazioni(nome).firstOrNull()?.let { piano.da = it } }
+                r.a?.let { nome -> app.viaggiaTreno.cercaStazioni(nome).firstOrNull()?.let { piano.a = it } }
+            } catch (e: ErroreFonte) {
+                Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // «Usa la stazione più vicina a te»: la posizione resta sul telefono.
+    val cercaVicina: () -> Unit = {
+        ambito.launch {
+            val tu = PosizioneTelefono.attuale(contesto)
+            if (tu == null) {
+                Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+            } else {
+                try {
+                    app.viaggiaTreno.stazionePiuVicina(tu)?.let { piano.da = it }
+                } catch (e: ErroreFonte) {
+                    Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    val permessoPosizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { esiti ->
+        if (esiti.values.any { it }) cercaVicina()
+    }
+
+    ContenutoPianifica(
+        da = piano.da?.nomeBello,
+        a = piano.a?.nomeBello,
+        data = piano.testoGiorno(),
+        ora = piano.testoOra(),
+        tratte = righe,
+        avvisiNuovi = false,
+        azioni = AzioniPianifica(
+            onAvvisi = onAvvisi,
+            onDetta = {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_PROMPT, Testi.t(Chiave.DETTA_DESCRIZIONE))
+                runCatching { dettatura.launch(intent) }
+            },
+            onTreno = onCercaTreno,
+            onStazione = onStazione,
+            onDa = onScegliDa,
+            onA = onScegliA,
+            onVicina = {
+                if (PosizioneTelefono.permesso(contesto)) cercaVicina()
+                else permessoPosizione.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+            },
+            onData = { mostraData = true },
+            onOra = { mostraOra = true },
+            onPreferenze = onPreferenze,
+            onCerca = onCerca,
+            onVediTutte = onVediTutte,
+            onTratta = { id -> tratte.firstOrNull { it.id == id }?.let { onTratta(it.versoDelMomento(adessoMs())) } },
+        ),
+    )
+
+    if (mostraData) {
+        // Il DatePicker lavora in UTC: si passa la mezzanotte UTC dello stesso giorno di calendario.
+        val oggiUtc = OraRoma.daEpoch(adessoMs()).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) * 86_400_000L }
+        val statoData = rememberDatePickerState(initialSelectedDateMillis = oggiUtc + piano.giorno * 86_400_000L)
+        DatePickerDialog(
+            onDismissRequest = { mostraData = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    statoData.selectedDateMillis?.let { scelta ->
+                        piano.giorno = ((scelta - oggiUtc) / 86_400_000L).toInt().coerceAtLeast(0)
+                    }
+                    mostraData = false
+                }) { Text(Testi.t(Chiave.OK)) }
+            },
+            dismissButton = { TextButton(onClick = { mostraData = false }) { Text(Testi.t(Chiave.ANNULLA)) } },
+        ) {
+            DatePicker(state = statoData)
+        }
+    }
+
+    if (mostraOra) {
+        val iniziale = piano.ora ?: OraRoma.daEpoch(adessoMs()).let { it.ora to it.minuto }
+        val statoOra = rememberTimePickerState(initialHour = iniziale.first, initialMinute = iniziale.second, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { mostraOra = false },
+            title = { Text(Testi.t(Chiave.SCEGLI_ORA)) },
+            text = { TimePicker(state = statoOra) },
+            confirmButton = {
+                TextButton(onClick = {
+                    piano.ora = statoOra.hour to statoOra.minute
+                    mostraOra = false
+                }) { Text(Testi.t(Chiave.OK)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    piano.ora = null
+                    mostraOra = false
+                }) { Text(Testi.t(Chiave.ADESSO)) }
+            },
+        )
+    }
+}
+
+private const val MASSIMO_TRATTE = 5
