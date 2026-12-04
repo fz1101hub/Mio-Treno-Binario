@@ -13,6 +13,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
+import it.miotreno.app.ui.AzioniTreno
+import it.miotreno.app.ui.ContenutoTreno
+import it.miotreno.app.ui.DatiTreno
+import it.miotreno.app.ui.FermataTreno
 import it.miotreno.app.ui.AzioniStazione
 import it.miotreno.app.ui.ContenutoStazione
 import it.miotreno.app.ui.RigaStazione
@@ -244,6 +248,34 @@ class SchermateTest {
             caricamento = false,
             errore = false,
             azioni = AzioniStazione(),
+        )
+    }
+
+    @Test
+    fun treno() = foto("M3-Treno", null) {
+        ContenutoTreno(
+            d = DatiTreno(
+                titolo = "Regionale 2179",
+                sotto = "FL1 · Orte → Fiumicino Aeroporto",
+                ultimo = "Roma Tiburtina alle 8:05",
+                prossimaNome = "Roma Ostiense",
+                prossimaPrevista = "8:22",
+                prossimaOrario = "8:14",
+                ritardo = 8,
+                soppresso = false,
+                dati = "dati 8:06",
+                fermate = listOf(
+                    FermataTreno("6:58", null, "Orte", "Partito alle 7:00", true, false, null, false),
+                    FermataTreno("7:44", null, "Monterotondo", "Passato alle 7:50", true, false, null, false),
+                    FermataTreno("7:57", null, "Roma Tiburtina", "Passato alle 8:05", true, false, null, false),
+                    FermataTreno("8:14", "8:22", "Roma Ostiense", "Stimato alle 8:22", false, false, "7", true),
+                    FermataTreno("8:19", "8:27", "Roma Trastevere", "Stimato alle 8:27", false, false, "3", false),
+                    FermataTreno("8:47", "8:55", "Fiumicino Aeroporto", "Stimato alle 8:55", false, false, "2", false),
+                ),
+                preferito = false,
+                seguito = false,
+            ),
+            azioni = AzioniTreno(),
         )
     }
 }

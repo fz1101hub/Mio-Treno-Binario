@@ -288,7 +288,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataAbbonamento(app = app, stato = stato, onIndietro = { nav.popBackStack() })
             }
             composable("treno") {
-                SchermataTreno(app, onIndietro = { nav.popBackStack() })
+                SchermataTreno(onIndietro = { nav.popBackStack() }, onCerca = { n -> nav.navigate("trenoNumero/$n") })
             }
             composable("trenoNumero/{numero}") { voceTreno ->
                 val numero = voceTreno.arguments?.getString("numero")?.toIntOrNull() ?: 0

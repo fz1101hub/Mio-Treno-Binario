@@ -468,3 +468,17 @@ dintorniStazione	Fuori dalla stazione: bici, monopattini e metro su Google Maps	
 salvaStazione	Salva la stazione	Save the station	Enregistrer la gare	Guardar la estación	Bahnhof speichern	Guardar a estação
 togliStazione	Togli la stazione dalle tue	Remove the station from yours	Retirer la gare des vôtres	Quitar la estación de las tuyas	Bahnhof aus deinen entfernen	Retirar a estação das suas
 salvaTabellone	Salva questo tabellone per vederlo anche senza rete	Save this board to see it offline	Enregistrer ce tableau pour le voir hors ligne	Guardar este panel para verlo sin conexión	Diese Tafel offline speichern	Guardar este painel para o ver sem rede
+ultimoRilevamentoTitolo	Ultimo rilevamento	Last reported	Dernier relevé	Último registro	Zuletzt gemeldet	Último registo
+prossimaFermataTitolo	Prossima fermata	Next stop	Prochain arrêt	Próxima parada	Nächster Halt	Próxima paragem
+luogoAlle	{0} alle {1}	{0} at {1}	{0} à {1}	{0} a las {1}	{0} um {1}	{0} às {1}
+datiOra	dati {0}	data {0}	données {0}	datos {0}	Daten {0}	dados {0}
+aCheOraArriva	A che ora arriva a	When does it reach	À quelle heure arrive-t-il à	A qué hora llega a	Wann erreicht er	A que horas chega a
+previstaAlle	prevista {0}	scheduled {0}	prévue {0}	prevista {0}	planmäßig {0}	prevista {0}
+partitoAlle	Partito alle {0}	Left at {0}	Parti à {0}	Salió a las {0}	Abgefahren um {0}	Partiu às {0}
+passatoAlle	Passato alle {0}	Passed at {0}	Passé à {0}	Pasó a las {0}	Durchgefahren um {0}	Passou às {0}
+stimatoAlle	Stimato alle {0}	Expected at {0}	Estimé à {0}	Estimado a las {0}	Erwartet um {0}	Estimado às {0}
+arrivatoAlle	Arrivato alle {0}	Arrived at {0}	Arrivé à {0}	Llegó a las {0}	Angekommen um {0}	Chegou às {0}
+avvisami	Avvisami	Alert me	M'avertir	Avísame	Benachrichtigen	Avisar-me
+neiPreferiti	Tra i preferiti	In favourites	Dans les favoris	En favoritos	In Favoriten	Nos favoritos
+salvaTraPreferiti	Salva tra i preferiti	Save to favourites	Enregistrer dans les favoris	Guardar en favoritos	In Favoriten speichern	Guardar nos favoritos
+fermataSoppressaBreve	Fermata soppressa	Stop cancelled	Arrêt supprimé	Parada suprimida	Halt entfällt	Paragem suprimida

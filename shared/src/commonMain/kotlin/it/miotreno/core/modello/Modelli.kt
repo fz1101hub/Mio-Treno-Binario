@@ -170,3 +170,15 @@ object NomiStazioni {
         return sb.toString()
     }
 }
+
+/** I nomi per esteso delle categorie di ViaggiaTreno: «REG» → «Regionale», «FR» → «Frecciarossa». */
+object NomiTreni {
+    private val NOMI = mapOf(
+        "REG" to "Regionale", "R" to "Regionale", "RV" to "Regionale veloce", "IREG" to "Interregionale",
+        "FR" to "Frecciarossa", "FA" to "Frecciargento", "FB" to "Frecciabianca", "IC" to "Intercity",
+        "ICN" to "Intercity Notte", "EC" to "Eurocity", "EN" to "Euronight", "ES" to "Eurostar", "ITA" to "Italo",
+        "IT" to "Italo", "S" to "Suburbano", "SFM" to "Metropolitano", "MET" to "Metropolitano", "BUS" to "Bus",
+    )
+
+    fun lungo(categoria: String): String = NOMI[categoria.trim().uppercase()] ?: categoria.trim()
+}

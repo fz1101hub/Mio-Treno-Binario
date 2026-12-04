@@ -46,6 +46,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import it.miotreno.core.modello.Stazione
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -80,71 +85,31 @@ import kotlinx.coroutines.delay
 
 /** Cerca un treno per numero e ne mostra l'andamento. */
 @Composable
-fun SchermataTreno(app: MioTrenoApp, onIndietro: () -> Unit) {
-    val stimaAttiva = remember { app.dati.attiva(Funzione.STIMA) }
+fun SchermataTreno(onIndietro: () -> Unit, onCerca: (Int) -> Unit) {
+    val p = colori
     var testo by remember { mutableStateOf("") }
-    var cercato by remember { mutableStateOf<Int?>(null) }
-    var giro by remember { mutableIntStateOf(0) }
-    var caricamento by remember { mutableStateOf<Caricamento<Andamento?>?>(null) }
-
-    LaunchedEffect(cercato, giro) {
-        val numero = cercato ?: return@LaunchedEffect
-        caricamento = Caricamento.InCorso
-        while (true) {
-            try {
-                caricamento = Caricamento.Pronto(app.viaggiaTreno.andamentoDiOggi(numero), adessoMs())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (caricamento !is Caricamento.Pronto) caricamento = Caricamento.Errore(e.message ?: "")
-            }
-            delay(60_000)
-        }
-    }
-
-    val cerca = {
-        val numero = testo.trim().toIntOrNull()
-        if (numero != null) {
-            cercato = numero
-            giro++
-        }
-    }
-
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(Testi.t(Chiave.CERCA_TRENO_NUMERO)) },
-            navigationIcon = {
-                IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
-                }
-            },
-        )
-        OutlinedTextField(
-            value = testo,
-            onValueChange = { nuovo -> testo = nuovo.filter { it.isDigit() }.take(6) },
-            label = { Text(Testi.t(Chiave.CERCA_TRENO)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { cerca() }),
-            trailingIcon = {
-                IconButton(onClick = cerca) { Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.CERCA)) }
-            },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-        when (val c = caricamento) {
-            null -> {}
-            is Caricamento.InCorso -> Attesa()
-            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
-            is Caricamento.Pronto -> {
-                val andamento = c.dati
-                if (andamento == null) {
-                    Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO))
-                } else {
-                    // Funzione «Stima»: solo se il treno è tra due fermate.
-                    if (stimaAttiva && Stima.tratto(andamento) != null) RigaStima(app, andamento)
-                    VistaAndamento(andamento, c.quandoMs)
-                }
-            }
+    val cerca = { testo.trim().toIntOrNull()?.let(onCerca) }
+    Column(Modifier.fillMaxSize().background(p.sfondo)) {
+        TestataIndietro(Testi.t(Chiave.CERCA_TRENO_NUMERO), onIndietro)
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            OutlinedTextField(
+                value = testo,
+                onValueChange = { nuovo -> testo = nuovo.filter { it.isDigit() }.take(6) },
+                label = { Text(Testi.t(Chiave.CERCA_TRENO)) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = p.bordo,
+                    focusedBorderColor = p.primario,
+                    unfocusedContainerColor = p.superficie,
+                    focusedContainerColor = p.superficie,
+                ),
+                leadingIcon = { Icon(Icone.Treno, contentDescription = null, tint = p.testo2, modifier = Modifier.size(22.dp)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { cerca() }),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PulsantePieno(Testi.t(Chiave.CERCA), { cerca() }, abilitato = testo.isNotBlank())
         }
     }
 }
@@ -196,58 +161,72 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                val a = (caricamento as? Caricamento.Pronto)?.dati
-                Text(if (a != null) "${a.categoria} $numero" else numero.toString())
-            },
-            navigationIcon = {
-                IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
-                }
-            },
-            actions = {
-                val a = (caricamento as? Caricamento.Pronto)?.dati
-                if (a != null && !a.soppresso && !a.arrivato) {
-                    val questo = seguito != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
-                    IconButton(onClick = {
-                        if (questo) {
-                            ServizioSegui.ferma(contesto)
-                        } else if (Build.VERSION.SDK_INT >= 33 &&
-                            ContextCompat.checkSelfPermission(contesto, Manifest.permission.POST_NOTIFICATIONS) !=
-                            PackageManager.PERMISSION_GRANTED
-                        ) {
-                            daSeguire = a
-                            permesso.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            avviaSegui(a)
-                        }
-                    }) {
-                        Icon(
-                            if (questo) Icons.Filled.Notifications else Icons.Outlined.Notifications,
-                            contentDescription = Testi.t(if (questo) Chiave.SMETTI_DI_SEGUIRE else Chiave.SEGUI),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-                IconButton(onClick = { giro++ }) { Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.RIPROVA)) }
-                if (a != null) MenuSalvaOrario { app.orari.salvaCorsa(a, adessoMs()) }
-            },
-        )
-        when (val c = caricamento) {
-            is Caricamento.InCorso -> Attesa()
-            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
-            is Caricamento.Pronto -> {
-                val andamento = c.dati
-                if (andamento == null) {
+    val p = colori
+    val seguiOSmetti: (Andamento) -> Unit = { a ->
+        val questo = seguito != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
+        if (questo) {
+            app.dati.smettiDiSeguire()
+            ServizioSegui.ferma(contesto)
+        } else if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(contesto, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            daSeguire = a
+            permesso.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            avviaSegui(a)
+        }
+    }
+    when (val c = caricamento) {
+        is Caricamento.Pronto -> {
+            val a = c.dati
+            if (a == null) {
+                Column(Modifier.fillMaxSize().background(p.sfondo)) {
+                    TestataIndietro(numero.toString(), onIndietro)
                     Messaggio(Testi.t(Chiave.TRENO_NON_TROVATO))
-                } else {
-                    // Funzione «Stima»: solo se il treno è tra due fermate.
-                    if (stimaAttiva && Stima.tratto(andamento) != null) RigaStima(app, andamento)
-                    VistaAndamento(andamento, c.quandoMs)
                 }
+            } else {
+                val questo = seguito != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
+                val preferito = remember(stato, a.numero) { app.dati.trenoPreferito(a.numero) }
+                ContenutoTreno(
+                    d = datiTreno(a, c.quandoMs, preferito, questo),
+                    azioni = AzioniTreno(
+                        onIndietro = onIndietro,
+                        onPreferito = {
+                            if (preferito) {
+                                app.dati.togliTrenoPreferito(a.numero)
+                            } else {
+                                val primo = a.fermate.firstOrNull()
+                                val ultimo = a.fermate.lastOrNull()
+                                val ok = app.dati.aggiungiTrenoPreferito(
+                                    it.miotreno.core.dati.TrenoPreferito(
+                                        numero = a.numero,
+                                        nome = "${a.categoria} ${a.numero}".trim(),
+                                        partenza = primo?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) } ?: "",
+                                        da = primo?.let { Stazione(it.codice, it.nome) },
+                                        a = ultimo?.let { Stazione(it.codice, it.nome) },
+                                    ),
+                                )
+                                if (!ok) android.widget.Toast.makeText(contesto, Testi.t(Chiave.PREFERITI_PIENI), android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onAvvisami = { if (!a.soppresso && !a.arrivato) seguiOSmetti(a) },
+                    ),
+                    extra = {
+                        // Funzione «Stima»: solo se il treno è tra due fermate.
+                        if (stimaAttiva && Stima.tratto(a) != null) RigaStima(app, a)
+                        // Treno arrivato in ritardo: che cosa spetta con un biglietto singolo.
+                        IndennizzoTreno.esito(a)?.let { SchedaIndennizzo(it, a) }
+                    },
+                )
             }
+        }
+        is Caricamento.InCorso -> Column(Modifier.fillMaxSize().background(p.sfondo)) {
+            TestataIndietro(numero.toString(), onIndietro)
+            Attesa()
+        }
+        is Caricamento.Errore -> Column(Modifier.fillMaxSize().background(p.sfondo)) {
+            TestataIndietro(numero.toString(), onIndietro)
+            Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
         }
     }
 }
