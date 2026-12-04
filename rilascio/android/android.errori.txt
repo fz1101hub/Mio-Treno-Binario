@@ -1,1 +1,4 @@
-185:BUILD SUCCESSFUL in 2m 8s
+146:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:374:79 Smart cast to 'String' is impossible, because 'arriviAlle' is a public API property declared in different module.
+148:> Task :androidApp:compileReleaseKotlin FAILED
+157:* What went wrong:
+392:BUILD FAILED in 1m 9s
