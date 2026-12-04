@@ -148,7 +148,8 @@ fun ContenutoPreferenze(
                                 PreferenzeViaggio.EVITATO -> "✕"
                                 else -> ""
                             }
-                            if (segno.isNotEmpty()) Text(segno, style = stile(14, FontWeight.Bold, testo))
+                            // Come nella tavola: lo spazio del segno c'è anche quando è vuoto.
+                            Text(segno, style = stile(12, FontWeight.Bold, testo))
                             Text(
                                 nome,
                                 style = stile(14, FontWeight.Medium, testo).copy(
@@ -230,7 +231,7 @@ private fun RigaInterruttore(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(icona, contentDescription = null, tint = c.testo, modifier = Modifier.size(22.dp))
+        Icon(icona, contentDescription = null, tint = c.suTonale, modifier = Modifier.size(22.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(titolo, style = stile(15, FontWeight.Medium, c.testo))
             Text(nota, style = stile(12, colore = c.testo2))

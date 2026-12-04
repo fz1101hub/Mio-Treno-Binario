@@ -80,7 +80,8 @@ fun AppMioTreno(app: MioTrenoApp) {
     var soluzioneAperta by remember { mutableStateOf<it.miotreno.core.fonti.Soluzione?>(null) }
     val apriDettaglio: (it.miotreno.core.fonti.Soluzione) -> Unit = { s ->
         soluzioneAperta = s
-        nav.navigate("dettaglio")
+        // Con un cambio o più: la tavola «Viaggio con cambio»; diretto: il Dettaglio corsa.
+        nav.navigate(if (s.cambi > 0) "viaggio" else "dettaglio")
     }
 
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
@@ -215,6 +216,19 @@ fun AppMioTreno(app: MioTrenoApp) {
             composable("dettaglio") {
                 val s = soluzioneAperta
                 if (s != null) SchermataDettaglio(app, s, onIndietro = { nav.popBackStack() })
+            }
+            composable("viaggio") {
+                val s = soluzioneAperta
+                if (s != null) {
+                    SchermataViaggio(
+                        app = app,
+                        soluzione = s,
+                        da = piano.da,
+                        a = piano.a,
+                        onAlternativa = { alt -> apriDettaglio(alt) },
+                        onIndietro = { nav.popBackStack() },
+                    )
+                }
             }
             composable("stazione") {
                 val scelta = stazione

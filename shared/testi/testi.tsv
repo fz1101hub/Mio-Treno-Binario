@@ -524,3 +524,10 @@ salaBluLink	Assistenza Sala Blu di RFI	RFI Sala Blu assistance	Assistance Sala B
 biciTitolo	Viaggio con la bici	Travelling with a bike	Voyage avec un vélo	Viaje con bici	Reise mit Fahrrad	Viagem com bicicleta
 biciNota	Ti mostro la regola per la bici di ciascun treno	I show you each train's bike rule	Je vous montre la règle vélo de chaque train	Te muestro la norma de la bici de cada tren	Ich zeige dir die Fahrradregel jedes Zugs	Mostro-lhe a regra da bicicleta de cada comboio
 applicaRicerca	Applica alla ricerca	Apply to search	Appliquer à la recherche	Aplicar a la búsqueda	Auf die Suche anwenden	Aplicar à pesquisa
+viaggioConCambio	Viaggio con cambio	Trip with a change	Voyage avec correspondance	Viaje con transbordo	Reise mit Umstieg	Viagem com transbordo
+co2Breve	CO₂ stimata ~{0} kg a persona (auto ~{1} kg)	Estimated CO₂ ~{0} kg per person (car ~{1} kg)	CO₂ estimé ~{0} kg par personne (voiture ~{1} kg)	CO₂ estimado ~{0} kg por persona (coche ~{1} kg)	CO₂ geschätzt ~{0} kg pro Person (Auto ~{1} kg)	CO₂ estimado ~{0} kg por pessoa (carro ~{1} kg)
+seLaPerdi	Se la perdi: {0} alle {1}	If you miss it: {0} at {1}	Si vous la ratez : {0} à {1}	Si lo pierdes: {0} a las {1}	Falls verpasst: {0} um {1}	Se a perder: {0} às {1}
+statisticheNonUfficiali	(statistiche non ufficiali)	(unofficial statistics)	(statistiques non officielles)	(estadísticas no oficiales)	(inoffizielle Statistik)	(estatísticas não oficiais)
+poiFinoDestinazione	Poi, fino a destinazione	Then, to your destination	Ensuite, jusqu'à destination	Después, hasta el destino	Dann bis zum Ziel	Depois, até ao destino
+poiGoogleMaps	Bus e metro dalla stazione d'arrivo con Google Maps	Bus and metro from the arrival station with Google Maps	Bus et métro depuis la gare d'arrivée avec Google Maps	Autobús y metro desde la estación de llegada con Google Maps	Bus und U-Bahn ab dem Zielbahnhof mit Google Maps	Autocarro e metro a partir da estação de chegada com o Google Maps
+seguiIlViaggio	Segui il viaggio	Follow the trip	Suivre le voyage	Seguir el viaje	Reise verfolgen	Seguir a viagem

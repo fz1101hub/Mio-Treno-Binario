@@ -234,39 +234,7 @@ private fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, on
         ) {
             for (t in s.tratti) {
                 t.cambio?.let { FasciaCambioVista(it) }
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    Column(
-                        Modifier.weight(1f).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(t.treno, style = stile(14, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (t.bici) Icon(Icone.Bici, contentDescription = null, tint = p.linea, modifier = Modifier.size(18.dp))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            LineaFermate(Modifier.width(10.dp).height(44.dp).padding(vertical = 6.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                RigaOrario(t.parte, t.da) {
-                                    if (t.binarioDa != null) RiquadroBinarioPiccolo(t.binarioDa, t.statoBinarioDa, t.binarioDaPrima)
-                                }
-                                RigaOrario(t.arriva, t.a) {
-                                    if (t.binarioA != null) RiquadroBinarioPiccolo(t.binarioA, StatoBinario.PREVISTO)
-                                }
-                            }
-                        }
-                    }
-                    DivisoreTratteggiato()
-                    when {
-                        t.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
-                        t.ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = t.nota)
-                        else -> ColonnaRitardo(
-                            Testi.t(if (t.storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
-                            numeroRitardo(t.ritardo),
-                            coloreRitardo(p, t.ritardo, t.storico),
-                            nota = t.nota,
-                        )
-                    }
-                }
+                RigaTrattoScheda(t)
             }
         }
         Row(
@@ -302,6 +270,45 @@ private fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, on
                 dimensioneIcona = 20.dp,
             )
             LinkFreccia(Testi.t(Chiave.DETTAGLI), onDettagli, descrizione = Testi.t(Chiave.DETTAGLI_SOLUZIONE, parte))
+        }
+    }
+}
+
+/** Un treno di una soluzione: nome, partenza e arrivo con i binari, colonna del ritardo. */
+@Composable
+internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
+    val p = colori
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Column(
+            Modifier.weight(1f).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(t.treno, style = stile(14, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (t.bici) Icon(Icone.Bici, contentDescription = null, tint = p.linea, modifier = Modifier.size(18.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (conLinea) LineaFermate(Modifier.width(10.dp).height(44.dp).padding(vertical = 6.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (conLinea) 2.dp else 4.dp)) {
+                    RigaOrario(t.parte, t.da) {
+                        if (t.binarioDa != null) RiquadroBinarioPiccolo(t.binarioDa, t.statoBinarioDa, t.binarioDaPrima)
+                    }
+                    RigaOrario(t.arriva, t.a) {
+                        if (t.binarioA != null) RiquadroBinarioPiccolo(t.binarioA, StatoBinario.PREVISTO)
+                    }
+                }
+            }
+        }
+        DivisoreTratteggiato()
+        when {
+            t.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
+            t.ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = t.nota)
+            else -> ColonnaRitardo(
+                Testi.t(if (t.storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
+                numeroRitardo(t.ritardo),
+                coloreRitardo(p, t.ritardo, t.storico),
+                nota = t.nota,
+            )
         }
     }
 }

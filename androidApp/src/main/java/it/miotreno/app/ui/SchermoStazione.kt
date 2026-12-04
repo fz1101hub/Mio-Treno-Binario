@@ -120,7 +120,6 @@ fun ContenutoStazione(
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(nome, azioni.onIndietro) {
-            PulsanteIcona(Icone.Segnalibro, Testi.t(Chiave.SALVA_TABELLONE), azioni.onSalva)
             PulsanteIcona(
                 if (preferita) Icone.StellaPieno else Icone.Stella,
                 Testi.t(if (preferita) Chiave.TOGLI_STAZIONE else Chiave.SALVA_STAZIONE),

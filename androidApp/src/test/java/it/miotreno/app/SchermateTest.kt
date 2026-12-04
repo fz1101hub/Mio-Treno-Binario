@@ -39,6 +39,9 @@ import it.miotreno.app.ui.FasciaCambio
 import it.miotreno.app.ui.SchedaRisultato
 import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
+import it.miotreno.app.ui.AzioniViaggio
+import it.miotreno.app.ui.CambioViaggio
+import it.miotreno.app.ui.ContenutoViaggio
 import it.miotreno.core.risultati.FiltroSoluzioni
 import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.app.ui.AzioniPianifica
@@ -175,6 +178,28 @@ class SchermateTest {
             avviso = null,
             nota = null,
             azioni = AzioniRisultati(),
+        )
+    }
+
+    @Test
+    fun viaggio() = foto("M3-Viaggio", null) {
+        ContenutoViaggio(
+            titolo = "Roma Termini → Torino P. Nuova",
+            sottotitolo = "Oggi · 5h 08m · 1 cambio · CO₂ stimata ~21 kg a persona (auto ~107 kg)",
+            tratti = listOf(
+                TrattoScheda("Frecciarossa 9542", "17:50", "Roma Termini", "11", StatoBinario.CONFERMATO, null,
+                    "20:45", "Milano Centrale", "14", 12, false, false, "parte 18:02"),
+                TrattoScheda("Regionale veloce 2027", "21:05", "Milano Centrale", "6", StatoBinario.PREVISTO, null,
+                    "22:58", "Torino Porta Nuova", "8", 3, true, false, "26/30 in orario", bici = true),
+            ),
+            cambi = listOf(
+                CambioViaggio(
+                    FasciaCambio(StatoCoincidenza.RISCHIO, "Coincidenza a rischio a Milano Centrale",
+                        "Arrivi alle 20:57: restano 8 min, ne servono 10", "Di solito riesce 25 volte su 30"),
+                    "Se la perdi: Regionale veloce 2029 alle 21:35",
+                ),
+            ),
+            azioni = AzioniViaggio(),
         )
     }
 
