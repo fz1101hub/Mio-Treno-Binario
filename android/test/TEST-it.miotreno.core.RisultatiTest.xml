@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RisultatiTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:48:22.795Z" hostname="runnervm5g69j" time="0.012">
+<testsuite name="RisultatiTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:02:45.298Z" hostname="runnervm5g69j" time="0.004">
   <properties/>
   <testcase name="senzaRitardiResterebbeInOrario[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.002"/>
-  <testcase name="coincidenzaPersaERegge[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.0"/>
-  <testcase name="coincidenzaARischioComeNellaTavola[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.001"/>
+  <testcase name="coincidenzaPersaERegge[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.001"/>
+  <testcase name="coincidenzaARischioComeNellaTavola[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

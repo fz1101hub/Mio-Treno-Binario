@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SvegliaTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:48:23.410Z" hostname="runnervm5g69j" time="0.016">
+<testsuite name="SvegliaTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:02:45.733Z" hostname="runnervm5g69j" time="0.012">
   <properties/>
-  <testcase name="impostazioni[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.007"/>
+  <testcase name="impostazioni[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.01"/>
   <testcase name="anticipoESciopero[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
-  <testcase name="prossimaSveglia[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.0"/>
+  <testcase name="prossimaSveglia[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

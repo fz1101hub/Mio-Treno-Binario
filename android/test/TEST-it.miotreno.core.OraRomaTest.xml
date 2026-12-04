@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OraRomaTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:48:22.488Z" hostname="runnervm5g69j" time="0.027">
+<testsuite name="OraRomaTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:02:45.072Z" hostname="runnervm5g69j" time="0.029">
   <properties/>
-  <testcase name="invernoEdEstate[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.004"/>
-  <testcase name="dataOraLocale[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
+  <testcase name="invernoEdEstate[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
+  <testcase name="dataOraLocale[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.001"/>
   <testcase name="mezzanotte[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
   <testcase name="formatoViaggiaTreno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.018"/>
   <testcase name="andataERitorno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.001"/>
