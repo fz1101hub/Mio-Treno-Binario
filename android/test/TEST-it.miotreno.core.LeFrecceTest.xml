@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LeFrecceTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:56:49.300Z" hostname="runnervm5g69j" time="0.651">
+<testsuite name="LeFrecceTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:58:56.555Z" hostname="runnervm5g69j" time="0.75">
   <properties/>
-  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.012"/>
-  <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
-  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.623"/>
-  <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.012"/>
-  <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
+  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.011"/>
+  <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
+  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.728"/>
+  <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
+  <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation

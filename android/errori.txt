@@ -1,6 +1,6 @@
-142:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Partenze.kt:104:41 Unresolved reference 'height' on receiver of type 'Modifier'.
-144:> Task :androidApp:compileDebugKotlin FAILED
-151:* What went wrong:
-194:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-313:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'height' on receiver of type 'Modifier'.
-356:BUILD FAILED in 1m 11s
+140:> Task :androidApp:compileDebugKotlin FAILED
+141:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Partenze.kt:104:41 Unresolved reference 'height' on receiver of type 'Modifier'.
+148:* What went wrong:
+191:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+310:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'height' on receiver of type 'Modifier'.
+353:BUILD FAILED in 53s

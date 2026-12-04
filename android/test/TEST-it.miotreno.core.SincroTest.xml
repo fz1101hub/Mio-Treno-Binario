@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SincroTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:56:50.230Z" hostname="runnervm5g69j" time="0.411">
+<testsuite name="SincroTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:58:57.501Z" hostname="runnervm5g69j" time="0.197">
   <properties/>
-  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
-  <testcase name="fileTraTelefoni[jvm]" classname="it.miotreno.core.SincroTest" time="0.012"/>
-  <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
-  <testcase name="salvaERicarica[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
-  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.358"/>
-  <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.027"/>
-  <testcase name="avvisaGliAscoltatori[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
-  <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.003"/>
+  <testcase name="fileTraTelefoni[jvm]" classname="it.miotreno.core.SincroTest" time="0.005"/>
+  <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="salvaERicarica[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.171"/>
+  <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.015"/>
+  <testcase name="avvisaGliAscoltatori[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
