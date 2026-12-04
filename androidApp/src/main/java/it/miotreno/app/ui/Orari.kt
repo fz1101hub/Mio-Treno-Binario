@@ -107,7 +107,7 @@ fun ContenutoOrariSalvati(voci: List<VoceOrarioSalvato>, azioni: AzioniOrariSalv
                             Text(Testi.t(Chiave.NON_SI_AGGIORNA).uppercase(), style = stile(11, FontWeight.Bold, p.testo2))
                         }
                     }
-                    Text(v.cosa, style = stile(14, colore = p.testo))
+                    TestoTratta(v.cosa, stile(14, colore = p.testo), righe = 3)
                     Text(v.quando, style = stile(12, colore = p.testo2))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         PulsanteIcona(Icone.Matita, Testi.t(Chiave.RINOMINA) + " " + v.nome, { azioni.onRinomina(v.id) }, tinta = p.testo2, dimensioneIcona = 20.dp)

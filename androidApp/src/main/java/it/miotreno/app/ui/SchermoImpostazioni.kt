@@ -169,6 +169,8 @@ class AzioniImpostazioni(
     val onRitorno: (Boolean) -> Unit = {},
     val onMeteo: (Boolean) -> Unit = {},
     val onChiaroScuro: (ChiaroScuro) -> Unit = {},
+    /** Android 13 e successivi: la lingua dell'app si sceglie nelle impostazioni di sistema. */
+    val onLingua: (() -> Unit)? = null,
     val onMappe: () -> Unit = {},
     val onAvvisi: (Boolean) -> Unit = {},
     val onSilenzio: (Boolean) -> Unit = {},
@@ -234,7 +236,9 @@ fun ContenutoImpostazioni(s: StatoImpostazioni, azioni: AzioniImpostazioni) {
                 }
                 Separatore(false)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .then(if (azioni.onLingua != null) Modifier.clickable(role = Role.Button, onClick = azioni.onLingua) else Modifier)
+                        .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -344,6 +348,17 @@ fun SchermataImpostazioni(
             onRitorno = { app.dati.ritornoDalle13 = it },
             onMeteo = { app.dati.meteoRiepilogo = it },
             onChiaroScuro = { app.locali.impostaChiaroScuro(it) },
+            onLingua = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                {
+                    runCatching {
+                        contesto.startActivity(
+                            Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:" + contesto.packageName)),
+                        )
+                    }
+                }
+            } else {
+                null
+            },
             onMappe = {
                 app.locali.googleMaps = !app.locali.googleMaps
                 locali = locali.copy(first = app.locali.googleMaps)

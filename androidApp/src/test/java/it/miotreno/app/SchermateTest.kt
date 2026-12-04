@@ -52,6 +52,7 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.ContenutoPrimoAvvio
 import it.miotreno.app.ui.AzioniImpostazioni
 import it.miotreno.app.ui.ContenutoFunzioni
 import it.miotreno.app.ui.ContenutoImpostazioni
@@ -407,6 +408,26 @@ class SchermateTest {
             sveglia = "6:45 nei giorni feriali · per il Regionale 3214",
             onCambia = { _, _ -> }, onVedi = {}, onSveglia = {}, onIndietro = {},
         )
+    }
+
+    @Test
+    fun primoAvvio() = foto("M3-PrimoAvvio", null) {
+        ContenutoPrimoAvvio(0, null, null, emptySet(), {}, {}, {}, {}, { _, _ -> }, {})
+    }
+
+    @Test
+    fun primoAvvioCasa() = foto("M3-PrimoAvvio1", null) {
+        ContenutoPrimoAvvio(1, "Roma Ostiense", "Roma Tiburtina", emptySet(), {}, {}, {}, {}, { _, _ -> }, {})
+    }
+
+    @Test
+    fun primoAvvioFunzioni() = foto("M3-PrimoAvvio2", null) {
+        ContenutoPrimoAvvio(2, null, null, emptySet(), {}, {}, {}, {}, { _, _ -> }, {})
+    }
+
+    @Test
+    fun primoAvvioDati() = foto("M3-PrimoAvvio3", null) {
+        ContenutoPrimoAvvio(3, null, null, emptySet(), {}, {}, {}, {}, { _, _ -> }, {})
     }
 
     @Test

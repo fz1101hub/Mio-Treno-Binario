@@ -74,6 +74,9 @@ fun AppMioTreno(app: MioTrenoApp) {
     val apriTreno: (Int) -> Unit = { numero -> nav.navigate("trenoNumero/$numero") }
     // La tratta aperta in «Le tue partenze» (da Pianifica, Per te o i widget); null = la prima.
     var trattaAttiva by rememberSaveable { mutableStateOf<String?>(null) }
+    // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
+    var casaPrimoAvvio by remember { mutableStateOf<Stazione?>(null) }
+    var lavoroPrimoAvvio by remember { mutableStateOf<Stazione?>(null) }
     // «+ Aggiungi» in Per te: la partenza scelta, in attesa dell'arrivo.
     var nuovaDa by remember { mutableStateOf<Stazione?>(null) }
     // La soluzione aperta nel Dettaglio corsa (dai risultati o dalle partenze).
@@ -150,12 +153,12 @@ fun AppMioTreno(app: MioTrenoApp) {
         ) {
             composable("primoAvvio") {
                 SchermataPrimoAvvio(
-                    onScegli = {
-                        dati.segnaPrimoAvvioFatto()
-                        nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo("primoAvvio") { inclusive = true } }
-                        nav.navigate("funzioni")
-                    },
-                    onInizia = {
+                    app = app,
+                    casa = casaPrimoAvvio,
+                    lavoro = lavoroPrimoAvvio,
+                    onCasa = { nav.navigate("scegli/casa") },
+                    onLavoro = { nav.navigate("scegli/lavoro") },
+                    onFatto = {
                         dati.segnaPrimoAvvioFatto()
                         nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo("primoAvvio") { inclusive = true } }
                     },
@@ -187,6 +190,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     titolo = Testi.t(
                         when (campo) {
                             "a", "nuovaA" -> Chiave.ARRIVO_A
+                            "casa" -> Chiave.CASA
+                            "lavoro" -> Chiave.LAVORO
                             "stazione" -> Chiave.SEG_STAZIONE
                             else -> Chiave.PARTENZA_DA
                         },
@@ -195,6 +200,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onScelta = { s ->
                         when (campo) {
                             "a" -> piano.a = s
+                            "casa" -> casaPrimoAvvio = s
+                            "lavoro" -> lavoroPrimoAvvio = s
                             "nuovaDa" -> nuovaDa = s
                             "nuovaA" -> nuovaDa?.let { da -> dati.aggiungiTratta(da, s) }
                             "stazione" -> apriStazione(s)

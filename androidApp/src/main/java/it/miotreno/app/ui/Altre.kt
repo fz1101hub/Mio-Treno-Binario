@@ -166,26 +166,6 @@ fun SchermataInformazioni(onIndietro: () -> Unit) {
     }
 }
 
-@Composable
-fun SchermataPrimoAvvio(onScegli: () -> Unit, onInizia: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Spacer(Modifier.height(48.dp))
-        Text(
-            Testi.t(Chiave.PRIMO_AVVIO_TITOLO),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(Testi.t(Chiave.PRIMO_AVVIO_TESTO), style = MaterialTheme.typography.bodyLarge)
-        Text(Testi.t(Chiave.PRIMO_AVVIO_FUNZIONI), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onInizia, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.PRIMO_AVVIO_INIZIA)) }
-        OutlinedButton(onClick = onScegli, modifier = Modifier.fillMaxWidth()) { Text(Testi.t(Chiave.PRIMO_AVVIO_SCEGLI)) }
-    }
-}
 
 const val INDIRIZZO_CODICE = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
