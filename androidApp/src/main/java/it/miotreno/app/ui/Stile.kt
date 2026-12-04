@@ -439,10 +439,17 @@ fun PulsantePieno(
 
 /** Collegamento di testo verde con freccia («Dettagli →»). */
 @Composable
-fun LinkFreccia(testo: String, onClick: () -> Unit, dimensione: Int = 14, dimensioneIcona: Dp = 14.dp, descrizione: String? = null) {
+fun LinkFreccia(
+    testo: String,
+    onClick: () -> Unit,
+    dimensione: Int = 14,
+    dimensioneIcona: Dp = 14.dp,
+    descrizione: String? = null,
+    altezza: Dp = 48.dp,
+) {
     val p = colori
     Row(
-        Modifier.height(48.dp).clip(RoundedCornerShape(24.dp))
+        Modifier.height(altezza).clip(RoundedCornerShape(altezza / 2))
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (descrizione != null) Modifier.clearAndSetSemantics { contentDescription = descrizione; role = Role.Button } else Modifier)
             .padding(horizontal = 12.dp),
@@ -491,7 +498,8 @@ fun ColonnaRitardo(
         verticalArrangement = Arrangement.spacedBy(spazio, Alignment.CenterVertically),
     ) {
         if (voce.isNotEmpty()) Text(voce, style = stile(dimensioneVoce, FontWeight.Bold, p.testo2, spaziatura = 1f), maxLines = 1)
-        Text(numero, style = stile(dimensione, FontWeight.Bold, colore, cifreUguali = true), maxLines = 1)
+        val numeroStile = stile(dimensione, FontWeight.Bold, colore, cifreUguali = true)
+        Text(numero, style = if (dimensione >= 30) numeroStile.copy(lineHeight = (dimensione * 1.1f).sp) else numeroStile, maxLines = 1)
         if (nota != null) Text(nota, style = stile(dimensioneNota, colore = p.testo2), maxLines = 1)
     }
 }

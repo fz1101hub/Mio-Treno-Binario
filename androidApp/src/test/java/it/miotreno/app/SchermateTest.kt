@@ -11,7 +11,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
+import it.miotreno.app.ui.ContenutoPerTe
+import it.miotreno.app.ui.VocePerTe
+import it.miotreno.app.ui.ContenutoDettaglio
+import it.miotreno.app.ui.DatiDettaglio
+import it.miotreno.app.ui.Servizio
+import it.miotreno.app.ui.TappaDettaglio
 import it.miotreno.app.ui.AzioniRisultati
 import it.miotreno.app.ui.ContenutoRisultati
 import it.miotreno.app.ui.FasciaCambio
@@ -154,6 +161,60 @@ class SchermateTest {
             avviso = null,
             nota = null,
             azioni = AzioniRisultati(),
+        )
+    }
+
+    @Test
+    fun dettaglio() = foto("M3-Dettaglio", null) {
+        ContenutoDettaglio(
+            d = DatiDettaglio(
+                ritardo = 5,
+                soppresso = false,
+                sottoRitardo = "parte alle 17:45 · dati delle 17:28",
+                treno = "Frecciarossa 9518",
+                tratta = "Roma → Torino",
+                panoramica = listOf(
+                    TappaDettaglio("17:40", "Roma Termini", "Partenza · parte alle 17:45", avviso = true, estremo = true),
+                    TappaDettaglio("19:10", "Firenze S. M. Novella", "Fermata intermedia", avviso = false, estremo = false),
+                    TappaDettaglio("22:05", "Torino Porta Nuova", "Arrivo · previsto alle 22:10", avviso = true, estremo = true),
+                ),
+                fermate = emptyList(),
+                durata = "4h 25m",
+                binario = "12",
+                servizi = Servizio.per("FR"),
+                affidabilita = "in orario 24 volte su 30 nell'ultimo mese, ritardo medio 4 min (statistiche non ufficiali)",
+                co2 = "~20 kg a persona, contro ~107 kg in auto",
+                stazionePartenza = "Roma Termini",
+                seguito = false,
+            ),
+            scheda = 0,
+            onScheda = {},
+            azioni = AzioniDettaglio(),
+        )
+    }
+
+    @Test
+    fun perTe() = foto("M3-PerTe", 2) {
+        ContenutoPerTe(
+            stazioni = listOf(
+                VocePerTe("1", Icone.Casa, "Casa · Roma Ostiense", "A piedi 8 min fino alla stazione"),
+                VocePerTe("2", Icone.Valigia, "Lavoro · Roma Tiburtina", "A piedi 12 min fino alla stazione"),
+            ),
+            tratte = listOf(
+                VocePerTe("3", Icone.Percorso, "andata · Casa → Lavoro", "Si apre da sola prima delle 13"),
+                VocePerTe("4", Icone.Percorso, "ritorno · Lavoro → Casa", "Si apre da sola dopo le 13"),
+                VocePerTe("5", Icone.Percorso, "palestra · Ostiense → Trastevere", "Tratta con un nome scelto da te"),
+            ),
+            viaggio = listOf(
+                VocePerTe("6", Icone.Stella, "Treni preferiti", "4 di 6 · si aggiornano da soli"),
+                VocePerTe("7", Icone.Campanella, "Promemoria e avvisi", "2 treni seguiti · prima del treno, quando uscire"),
+                VocePerTe("8", Icone.Mattino, "Riepilogo del mattino", "Ogni giorno feriale alle 7:30"),
+                VocePerTe("9", Icone.Grafico, "Puntualità delle tratte", "Ultimi 30 giorni"),
+                VocePerTe("10", Icone.CalendarioNota, "Il tuo mese in treno", "Novembre: 38 viaggi, 142 minuti persi in ritardi"),
+                VocePerTe("11", Icone.Stella, "Il tuo 2026 in treno", "409 viaggi finora · completo il 31 dicembre"),
+            ),
+            onVoce = {},
+            onAggiungiTratta = {},
         )
     }
 }

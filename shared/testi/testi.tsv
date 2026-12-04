@@ -397,3 +397,62 @@ coincidenzaPersaBreve	coincidenza persa	connection missed	correspondance manqué
 inOrarioVolte	{0}/{1} in orario	{0}/{1} on time	{0}/{1} à l'heure	{0}/{1} puntuales	{0}/{1} pünktlich	{0}/{1} a horas
 aggiungiSoluzionePreferiti	Aggiungi ai preferiti la soluzione delle {0}	Add the {0} journey to favourites	Ajouter le trajet de {0} aux favoris	Añadir a favoritos el viaje de las {0}	Die Verbindung um {0} zu den Favoriten hinzufügen	Adicionar aos favoritos a viagem das {0}
 dettagliSoluzione	Dettagli della soluzione delle {0}	Details of the {0} journey	Détails du trajet de {0}	Detalles del viaje de las {0}	Details der Verbindung um {0}	Detalhes da viagem das {0}
+dettaglioCorsa	Dettaglio corsa	Train details	Détail du train	Detalle del tren	Zugdetails	Detalhe do comboio
+aggiungiCalendario	Aggiungi al calendario	Add to calendar	Ajouter au calendrier	Añadir al calendario	Zum Kalender hinzufügen	Adicionar ao calendário
+ritardoMinPill	+{0} min	+{0} min	+{0} min	+{0} min	+{0} Min.	+{0} min
+parteAlleDati	parte alle {0} · dati delle {1}	leaves at {0} · data from {1}	part à {0} · données de {1}	sale a las {0} · datos de las {1}	fährt um {0} · Daten von {1}	parte às {0} · dados das {1}
+datiDelle	dati delle {0}	data from {0}	données de {0}	datos de las {0}	Daten von {0}	dados das {0}
+infoCorsa	Informazioni sulla corsa	About this train	Informations sur le train	Información del tren	Infos zum Zug	Informações do comboio
+tabPanoramica	Panoramica	Overview	Aperçu	Resumen	Überblick	Resumo
+tabFermate	Fermate	Stops	Arrêts	Paradas	Halte	Paragens
+tabServizi	Servizi	Services	Services	Servicios	Service	Serviços
+durataParola	Durata	Duration	Durée	Duración	Dauer	Duração
+notaPartenza	Partenza	Departure	Départ	Salida	Abfahrt	Partida
+notaPartenzaRitardo	Partenza · parte alle {0}	Departure · leaves at {0}	Départ · part à {0}	Salida · sale a las {0}	Abfahrt · fährt um {0}	Partida · parte às {0}
+notaIntermedia	Fermata intermedia	Intermediate stop	Arrêt intermédiaire	Parada intermedia	Zwischenhalt	Paragem intermédia
+notaArrivo	Arrivo	Arrival	Arrivée	Llegada	Ankunft	Chegada
+notaArrivoPrevisto	Arrivo · previsto alle {0}	Arrival · expected at {0}	Arrivée · prévue à {0}	Llegada · prevista a las {0}	Ankunft · erwartet um {0}	Chegada · prevista às {0}
+notaSali	Sali qui · binario {0}	Board here · platform {0}	Montez ici · voie {0}	Sube aquí · vía {0}	Hier einsteigen · Gleis {0}	Entre aqui · linha {0}
+notaSaliSenzaBinario	Sali qui	Board here	Montez ici	Sube aquí	Hier einsteigen	Entre aqui
+notaScendi	Scendi qui	Get off here	Descendez ici	Bájate aquí	Hier aussteigen	Saia aqui
+notaScendiPrevisto	Scendi qui · previsto alle {0}	Get off here · expected at {0}	Descendez ici · prévu à {0}	Bájate aquí · previsto a las {0}	Hier aussteigen · erwartet um {0}	Saia aqui · previsto às {0}
+affidabilitaEtichetta	Affidabilità:	Reliability:	Fiabilité :	Fiabilidad:	Zuverlässigkeit:	Fiabilidade:
+affidabilitaTesto	in orario {0} volte su {1} nell'ultimo mese, ritardo medio {2} min (statistiche non ufficiali)	on time {0} times out of {1} in the last month, average delay {2} min (unofficial statistics)	à l'heure {0} fois sur {1} le mois dernier, retard moyen {2} min (statistiques non officielles)	puntual {0} veces de {1} en el último mes, retraso medio {2} min (estadísticas no oficiales)	{0} von {1} Mal pünktlich im letzten Monat, im Schnitt {2} Min. Verspätung (inoffizielle Statistik)	a horas {0} vezes em {1} no último mês, atraso médio {2} min (estatísticas não oficiais)
+co2Etichetta	CO₂ stimata:	Estimated CO₂:	CO₂ estimé :	CO₂ estimado:	Geschätztes CO₂:	CO₂ estimado:
+co2Testo	~{0} kg a persona, contro ~{1} kg in auto	~{0} kg per person, against ~{1} kg by car	~{0} kg par personne, contre ~{1} kg en voiture	~{0} kg por persona, frente a ~{1} kg en coche	~{0} kg pro Person, gegenüber ~{1} kg mit dem Auto	~{0} kg por pessoa, contra ~{1} kg de carro
+comeArrivo	Come arrivo a {0}	How to get to {0}	Comment aller à {0}	Cómo llegar a {0}	Wie komme ich nach {0}	Como chegar a {0}
+comeArrivoSotto	Bus e metro con Google Maps	Bus and metro with Google Maps	Bus et métro avec Google Maps	Autobús y metro con Google Maps	Bus und U-Bahn mit Google Maps	Autocarro e metro com Google Maps
+seguiViaggio	Segui questo viaggio	Follow this trip	Suivre ce voyage	Seguir este viaje	Diese Reise verfolgen	Seguir esta viagem
+condividi	Condividi	Share	Partager	Compartir	Teilen	Partilhar
+condividiDescrizione	Condividi il viaggio: chi lo riceve può seguire il treno	Share the trip: whoever gets it can follow the train	Partager le voyage : le destinataire peut suivre le train	Compartir el viaje: quien lo reciba puede seguir el tren	Reise teilen: Wer sie bekommt, kann dem Zug folgen	Partilhar a viagem: quem a receber pode seguir o comboio
+testoCondivisione	Sono sul {0}, arrivo previsto alle {1} a {2}. Seguilo con Mio Treno: cerca il treno {3}.	I'm on the {0}, expected at {2} at {1}. Follow it with Mio Treno: search for train {3}.	Je suis dans le {0}, arrivée prévue à {1} à {2}. Suivez-le avec Mio Treno : cherchez le train {3}.	Voy en el {0}, llegada prevista a las {1} a {2}. Síguelo con Mio Treno: busca el tren {3}.	Ich bin im {0}, Ankunft in {2} um {1}. Folge ihm mit Mio Treno: suche Zug {3}.	Estou no {0}, chegada prevista às {1} a {2}. Siga-o com o Mio Treno: procure o comboio {3}.
+servizioWifi	Wi-Fi gratuito	Free Wi-Fi	Wi-Fi gratuit	Wi-Fi gratuito	Kostenloses WLAN	Wi-Fi gratuito
+servizioBar	Bar a bordo	On-board bar	Bar à bord	Bar a bordo	Bordbistro	Bar a bordo
+servizioSedia	Posti per sedia a rotelle, da prenotare con Sala Blu	Wheelchair spaces, to book with Sala Blu	Places pour fauteuil roulant, à réserver auprès de Sala Blu	Plazas para silla de ruedas, a reservar con Sala Blu	Rollstuhlplätze, über Sala Blu zu buchen	Lugares para cadeira de rodas, a reservar com a Sala Blu
+servizioPrese	Prese elettriche al posto	Power sockets at the seat	Prises électriques au siège	Enchufes en el asiento	Steckdosen am Platz	Tomadas elétricas no lugar
+servizioBiciPieghevole	Bici: solo pieghevole e chiusa nella sacca, come bagaglio	Bikes: folding only, packed in a bag as luggage	Vélos : uniquement pliants et rangés dans une housse, comme bagage	Bicis: solo plegables y en su funda, como equipaje	Fahrräder: nur Falträder in der Tasche, als Gepäck	Bicicletas: só dobráveis e na bolsa, como bagagem
+serviziSconosciuti	Per questo treno i servizi a bordo non sono pubblicati.	On-board services are not published for this train.	Les services à bord ne sont pas publiés pour ce train.	Los servicios a bordo de este tren no están publicados.	Für diesen Zug sind keine Bordservices veröffentlicht.	Os serviços a bordo deste comboio não são publicados.
+serviziVoce	Wi-Fi, bar, accessibile in sedia a rotelle	Wi-Fi, bar, wheelchair accessible	Wi-Fi, bar, accessible en fauteuil roulant	Wi-Fi, bar, accesible en silla de ruedas	WLAN, Bistro, rollstuhlgerecht	Wi-Fi, bar, acessível em cadeira de rodas
+mieStazioni	Le mie stazioni	My stations	Mes gares	Mis estaciones	Meine Bahnhöfe	As minhas estações
+tratteSalvate	Tratte salvate	Saved routes	Trajets enregistrés	Trayectos guardados	Gespeicherte Strecken	Trajetos guardados
+aggiungiPiu	+ Aggiungi	+ Add	+ Ajouter	+ Añadir	+ Hinzufügen	+ Adicionar
+ilMioViaggio	Il mio viaggio	My travel	Mes voyages	Mis viajes	Meine Reisen	As minhas viagens
+aPiediMin	A piedi {0} min fino alla stazione	{0} min walk to the station	{0} min à pied jusqu'à la gare	{0} min a pie hasta la estación	{0} Min. zu Fuß zum Bahnhof	{0} min a pé até à estação
+trattaGiraSola	Dalle 13 si apre il ritorno	From 1 pm it opens the way back	À partir de 13 h, le retour s'ouvre	Desde las 13 se abre la vuelta	Ab 13 Uhr öffnet sich die Rückfahrt	A partir das 13h abre o regresso
+treniPreferiti	Treni preferiti	Favourite trains	Trains favoris	Trenes favoritos	Lieblingszüge	Comboios favoritos
+treniPreferitiSotto	{0} di 6 · si aggiornano da soli	{0} of 6 · update by themselves	{0} sur 6 · se mettent à jour seuls	{0} de 6 · se actualizan solos	{0} von 6 · aktualisieren sich selbst	{0} de 6 · atualizam-se sozinhos
+orariSalvatiSotto	{0} · si aprono anche senza rete	{0} · open even offline	{0} · s'ouvrent même hors ligne	{0} · se abren sin conexión	{0} · auch offline	{0} · abrem mesmo sem rede
+impostazioniSotto	Funzioni, tema, lingua, informazioni	Features, theme, language, about	Fonctions, thème, langue, informations	Funciones, tema, idioma, información	Funktionen, Design, Sprache, Infos	Funções, tema, idioma, informações
+meseSotto	{0}: {1} viaggi, {2} minuti persi in ritardi	{0}: {1} trips, {2} minutes lost to delays	{0} : {1} trajets, {2} minutes perdues en retards	{0}: {1} viajes, {2} minutos perdidos en retrasos	{0}: {1} Fahrten, {2} Minuten Verspätung	{0}: {1} viagens, {2} minutos perdidos em atrasos
+annoSotto	{0} viaggi finora · completo il 31 dicembre	{0} trips so far · complete on 31 December	{0} trajets jusqu'ici · complet le 31 décembre	{0} viajes hasta ahora · completo el 31 de diciembre	{0} Fahrten bisher · komplett am 31. Dezember	{0} viagens até agora · completo a 31 de dezembro
+nuovaTratta	Nuova tratta	New route	Nouveau trajet	Nuevo trayecto	Neue Strecke	Novo trajeto
+salvaQuestaTratta	Salva la tratta	Save the route	Enregistrer le trajet	Guardar el trayecto	Strecke speichern	Guardar o trajeto
+treniPreferitiAggiornati	{0} di 6 · si aggiornano da soli · {1}	{0} of 6 · update by themselves · {1}	{0} sur 6 · se mettent à jour seuls · {1}	{0} de 6 · se actualizan solos · {1}	{0} von 6 · aktualisieren sich selbst · {1}	{0} de 6 · atualizam-se sozinhos · {1}
+aggiungiTreno	Aggiungi un treno	Add a train	Ajouter un train	Añadir un tren	Zug hinzufügen	Adicionar um comboio
+vocePartito	PARTITO	LEFT	PARTI	SALIÓ	ABGEFAHREN	PARTIU
+voceNonCircola	NON CIRCOLA	NOT RUNNING	NE CIRCULE PAS	NO CIRCULA	FÄHRT NICHT	NÃO CIRCULA
+oggiParola	oggi	today	aujourd'hui	hoy	heute	hoje
+puoiSalvarne	Puoi salvarne fino a 6: si aggiungono col cuore nelle partenze e nei risultati.	You can save up to 6: add them with the heart in departures and results.	Vous pouvez en enregistrer jusqu'à 6 : ajoutez-les avec le cœur dans les départs et les résultats.	Puedes guardar hasta 6: se añaden con el corazón en salidas y resultados.	Bis zu 6 möglich: mit dem Herz in Abfahrten und Ergebnissen hinzufügen.	Pode guardar até 6: adicionam-se com o coração nas partidas e nos resultados.
+nessunTrenoPreferito	Nessun treno preferito per ora.	No favourite trains yet.	Aucun train favori pour l'instant.	Aún no hay trenes favoritos.	Noch keine Lieblingszüge.	Ainda não há comboios favoritos.
+trenoPartitoAlle	è partito alle {0}	left at {0}	est parti à {0}	salió a las {0}	ist um {0} abgefahren	partiu às {0}
+oggiNonCircola	oggi non circola	not running today	ne circule pas aujourd'hui	hoy no circula	fährt heute nicht	hoje não circula

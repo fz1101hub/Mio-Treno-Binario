@@ -66,6 +66,7 @@ object Icone {
     val Fumetto: ImageVector by lazy { icona("Fumetto", "M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.4A8 8 0 1 1 21 12z") }
     val Interruttore: ImageVector by lazy { icona("Interruttore", "M9 6h6a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-6a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6z", "M12 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z") }
     val Campanello: ImageVector by lazy { icona("Campanello", "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4") }
+    val Mattino: ImageVector by lazy { icona("Mattino", "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z", "M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4") }
     val Orario: ImageVector by lazy { icona("Orario", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z", "M12 7v5l3 2") }
     val CuorePieno: ImageVector by lazy { icona("CuorePieno", "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", pieni = listOf("M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z")) }
     val StellaPieno: ImageVector by lazy { icona("StellaPieno", "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z", pieni = listOf("M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z")) }

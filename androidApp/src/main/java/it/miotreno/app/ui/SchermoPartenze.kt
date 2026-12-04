@@ -164,7 +164,7 @@ private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
                     style = stile(15, colore = p.testo2),
                     modifier = Modifier.weight(1f),
                 )
-                LinkFreccia(Testi.t(Chiave.DETTAGLI), onDettagli, dimensione = 15, dimensioneIcona = 18.dp)
+                LinkFreccia(Testi.t(Chiave.DETTAGLI), onDettagli, dimensione = 15, dimensioneIcona = 18.dp, altezza = 40.dp)
             }
         }
         DivisoreTratteggiato(14.dp)

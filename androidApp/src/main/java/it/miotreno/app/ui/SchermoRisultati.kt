@@ -153,8 +153,12 @@ fun ContenutoRisultati(
             PulsanteIcona(Icone.Segnalibro, Testi.t(Chiave.SALVA_ORARI_SENZA_RETE), azioni.onSalvaOrari)
             PulsanteIcona(Icone.Inverti, Testi.t(Chiave.INVERTI_DIREZIONE), azioni.onInverti)
         }
-        Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 if (aggiornato != null) PillolaTempoReale(aggiornato, Modifier.weight(1f)) else Box(Modifier.weight(1f))
                 Row(
                     Modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = azioni.onAggiorna)
@@ -167,7 +171,8 @@ fun ContenutoRisultati(
                 }
             }
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                // Come nella tavola i filtri scorrono fino al bordo dello schermo.
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)
                     .semantics { contentDescription = Testi.t(Chiave.FILTRA_SOLUZIONI) },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -176,7 +181,7 @@ fun ContenutoRisultati(
             when {
                 schede.isNotEmpty() -> LazyColumn(
                     Modifier.fillMaxWidth().weight(1f),
-                    contentPadding = PaddingValues(bottom = 12.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     if (avviso != null) {
@@ -316,7 +321,7 @@ private fun LineaFermate(modifier: Modifier) {
         drawLine(
             puntini, Offset(x, 2 * r + 2.dp.toPx()), Offset(x, size.height - 2 * r - 2.dp.toPx()),
             strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 4.dp.toPx())),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 3.dp.toPx())),
         )
         drawCircle(linea, r - 1.dp.toPx(), Offset(x, size.height - r), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
     }
