@@ -1,6 +1,1 @@
-141:> Task :androidApp:compileDebugKotlin FAILED
-142:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:374:79 Smart cast to 'String' is impossible, because 'arriviAlle' is a public API property declared in different module.
-149:* What went wrong:
-192:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-311:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Smart cast to 'String' is impossible, because 'arriviAlle' is a public API property declared in different module.
-354:BUILD FAILED in 45s
+162:BUILD SUCCESSFUL in 1m 12s
