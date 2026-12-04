@@ -1,0 +1,206 @@
+package it.miotreno.core.risultati
+
+import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Fermata
+import it.miotreno.core.puntualita.PuntualitaFermata
+import it.miotreno.core.puntualita.StatistichePuntualita
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+
+/** Come sta una coincidenza con i ritardi di adesso (come nella tavola Risultati e nella skill). */
+enum class StatoCoincidenza { REGGE, RISCHIO, PERSA, ORARIO }
+
+/** Un treno di una soluzione, con quello che dicono ViaggiaTreno adesso e le statistiche di Binario. */
+data class TrattoVivo(
+    val tappa: Tappa,
+    /** Ritardo alla partenza di questo tratto: null se il treno non è ancora partito o non si sa. */
+    val ritardoPartenza: Int?,
+    /** Ritardo previsto all'arrivo di questo tratto. */
+    val ritardoArrivo: Int?,
+    val soppresso: Boolean,
+    val binarioPartenza: String?,
+    /** Il binario di prima, se quello effettivo è cambiato. */
+    val binarioPartenzaPrima: String?,
+    val binarioPartenzaConfermato: Boolean,
+    val binarioArrivo: String?,
+    val codicePartenza: String?,
+    val codiceArrivo: String?,
+    /** Statistiche alla stazione di partenza e di arrivo del tratto (almeno 5 rilevazioni). */
+    val statistichePartenza: PuntualitaFermata?,
+    val statisticheArrivo: PuntualitaFermata?,
+) {
+    /** Le statistiche dicono «in orario» secondo la categoria del treno. */
+    fun volteInOrarioArrivo(): Pair<Int, Int>? =
+        statisticheArrivo?.let { it.volteInOrario(tappa.sigla.ifEmpty { tappa.categoria }) to it.campioni }
+}
+
+/** Una coincidenza tra due tratti. */
+data class Coincidenza(
+    val stato: StatoCoincidenza,
+    /** Dove si cambia. */
+    val stazione: String,
+    /** Quando arrivi davvero, col ritardo ("20:57"); null se non si sa. */
+    val arriviAlle: String?,
+    /** Minuti che restano per cambiare, col ritardo di adesso (o quelli previsti dall'orario). */
+    val restano: Int,
+    /** Minuti che servono per cambiare treno. */
+    val servono: Int,
+    /** Quante volte, di solito, il treno in arrivo lascia il tempo di cambiare: (volte, rilevazioni). */
+    val riesce: Pair<Int, Int>?,
+    /** Orario di partenza del treno dopo, per la coincidenza persa. */
+    val parteAlle: String,
+)
+
+data class SoluzioneViva(
+    val soluzione: Soluzione,
+    val tratti: List<TrattoVivo>,
+    /** Una per ogni cambio (tratti.size - 1). */
+    val coincidenze: List<Coincidenza>,
+) {
+    /** Probabilità (0–1) di arrivare in orario, dalle statistiche: null se mancano. */
+    val affidabilita: Double?
+        get() {
+            var p = 1.0
+            for (t in tratti) {
+                val (volte, campioni) = t.volteInOrarioArrivo() ?: return null
+                p *= volte.toDouble() / campioni
+            }
+            for (c in coincidenze) {
+                val (volte, campioni) = c.riesce ?: continue
+                p *= volte.toDouble() / campioni
+            }
+            return p
+        }
+
+    /** La coincidenza messa peggio, per il riassunto in fondo alla scheda. */
+    val coincidenzaPeggiore: Coincidenza?
+        get() = coincidenze.minByOrNull {
+            when (it.stato) {
+                StatoCoincidenza.PERSA -> 0
+                StatoCoincidenza.RISCHIO -> 1
+                StatoCoincidenza.REGGE -> 2
+                StatoCoincidenza.ORARIO -> 3
+            }
+        }
+}
+
+enum class FiltroSoluzioni { TUTTI, DIRETTI, PIU_VELOCI, MENO_CAMBI, PIU_AFFIDABILI }
+
+object Risultati {
+    /** Minuti che servono per cambiare treno, se l'orario ne lascia almeno tanti. */
+    const val TEMPO_CAMBIO = 10
+
+    /** Sotto questi minuti la coincidenza è persa. */
+    const val MINIMO_PER_CAMBIARE = 2
+
+    /**
+     * Aggiunge alle soluzioni di lefrecce.it ritardi, binari e coincidenze di adesso (ViaggiaTreno) e le
+     * statistiche di Binario. I ritardi di adesso valgono solo per i treni di oggi.
+     */
+    suspend fun arricchisci(
+        viaggiaTreno: ViaggiaTreno,
+        statistiche: StatistichePuntualita?,
+        soluzioni: List<Soluzione>,
+    ): List<SoluzioneViva> = coroutineScope {
+        val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { it.numero } }.distinct()
+        val andamenti = numeri.map { n ->
+            async {
+                n to try {
+                    viaggiaTreno.andamentoDiOggi(n)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            }
+        }.awaitAll().toMap()
+        val oggi = adessoMs()
+        soluzioni.map { s ->
+            val tratti = s.tratte.map { t ->
+                val andamento = t.numero?.let { andamenti[it] }
+                tratto(t, andamento, OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche)
+            }
+            SoluzioneViva(s, tratti, tratti.zipWithNext { a, b -> coincidenza(a, b) })
+        }
+    }
+
+    fun tratto(t: Tappa, andamento: Andamento?, diOggi: Boolean, statistiche: StatistichePuntualita?): TrattoVivo {
+        val da = andamento?.fermate?.let { trova(it, t.origine) }
+        val a = andamento?.fermate?.let { trova(it, t.destinazione) }
+        val vivo = diOggi && andamento != null && !andamento.nonPartito
+        val numero = t.numero
+        val statDa = if (numero != null && da != null) statistiche?.fermata(numero, da.codice)?.second else null
+        val statA = if (numero != null && a != null) statistiche?.fermata(numero, a.codice)?.second else null
+        return TrattoVivo(
+            tappa = t,
+            ritardoPartenza = when {
+                !vivo -> null
+                da != null && da.passata -> da.ritardo
+                else -> andamento?.ritardo
+            },
+            ritardoArrivo = when {
+                !vivo -> null
+                a != null && a.passata -> a.ritardo
+                else -> andamento?.ritardo
+            },
+            soppresso = diOggi && (andamento?.soppresso == true || da?.soppressa == true || a?.soppressa == true),
+            binarioPartenza = da?.binario,
+            binarioPartenzaPrima = da?.let { f ->
+                val effettivo = f.binarioEffettivo
+                val programmato = f.binarioProgrammato
+                if (diOggi && effettivo != null && programmato != null && effettivo != programmato) programmato else null
+            },
+            binarioPartenzaConfermato = diOggi && da?.binarioEffettivo != null,
+            binarioArrivo = a?.binario,
+            codicePartenza = da?.codice,
+            codiceArrivo = a?.codice,
+            statistichePartenza = statDa,
+            statisticheArrivo = statA,
+        )
+    }
+
+    fun coincidenza(arrivo: TrattoVivo, partenza: TrattoVivo): Coincidenza {
+        val previsti = ((partenza.tappa.partenzaMs - arrivo.tappa.arrivoMs) / 60_000L).toInt()
+        val servono = minOf(TEMPO_CAMBIO, previsti.coerceAtLeast(0))
+        val ritArrivo = arrivo.ritardoArrivo
+        val restano = previsti + (partenza.ritardoPartenza ?: 0) - (ritArrivo ?: 0)
+        val stato = when {
+            partenza.soppresso -> StatoCoincidenza.PERSA
+            ritArrivo == null -> StatoCoincidenza.ORARIO
+            restano < MINIMO_PER_CAMBIARE -> StatoCoincidenza.PERSA
+            restano < servono -> StatoCoincidenza.RISCHIO
+            else -> StatoCoincidenza.REGGE
+        }
+        val riesce = arrivo.statisticheArrivo?.let { it.entro(previsti - servono) to it.campioni }
+        return Coincidenza(
+            stato = stato,
+            stazione = arrivo.tappa.destinazione,
+            arriviAlle = ritArrivo?.let { OraRoma.oraMinuti(arrivo.tappa.arrivoMs + it * 60_000L) },
+            restano = restano,
+            servono = servono,
+            riesce = riesce,
+            parteAlle = partenza.tappa.partenza,
+        )
+    }
+
+    fun filtra(soluzioni: List<SoluzioneViva>, filtro: FiltroSoluzioni): List<SoluzioneViva> = when (filtro) {
+        FiltroSoluzioni.TUTTI -> soluzioni
+        FiltroSoluzioni.DIRETTI -> soluzioni.filter { it.soluzione.cambi == 0 }
+        FiltroSoluzioni.PIU_VELOCI -> soluzioni.sortedWith(compareBy({ it.soluzione.durataMinuti }, { it.soluzione.partenzaMs }))
+        FiltroSoluzioni.MENO_CAMBI -> soluzioni.sortedWith(compareBy({ it.soluzione.cambi }, { it.soluzione.partenzaMs }))
+        FiltroSoluzioni.PIU_AFFIDABILI -> soluzioni.sortedWith(
+            compareByDescending<SoluzioneViva> { it.affidabilita ?: -1.0 }.thenBy { it.soluzione.partenzaMs },
+        )
+    }
+
+    private fun trova(fermate: List<Fermata>, nome: String): Fermata? =
+        fermate.filter { LeFrecce.somiglianza(it.nome, nome) > 0.85 }.maxByOrNull { LeFrecce.somiglianza(it.nome, nome) }
+}

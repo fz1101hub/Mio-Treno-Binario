@@ -265,7 +265,7 @@ private fun RigaTratta(t: RigaTrattaBreve, onClick: () -> Unit) {
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(t.nome, style = stile(15, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TestoTratta(t.nome, stile(15, FontWeight.Medium, p.testo))
                 if (t.sotto.isNotEmpty()) {
                     Text(t.sotto, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -304,7 +304,7 @@ fun SchermataPianifica(
     onAvvisi: () -> Unit,
     onPreferenze: () -> Unit,
     onVediTutte: () -> Unit,
-    onTratta: (Tratta) -> Unit,
+    onTratta: (String) -> Unit,
 ) {
     val contesto = LocalContext.current
     val ambito = rememberCoroutineScope()
@@ -406,7 +406,7 @@ fun SchermataPianifica(
             onPreferenze = onPreferenze,
             onCerca = onCerca,
             onVediTutte = onVediTutte,
-            onTratta = { id -> tratte.firstOrNull { it.id == id }?.let { onTratta(it.versoDelMomento(adessoMs())) } },
+            onTratta = onTratta,
         ),
     )
 

@@ -55,6 +55,26 @@ class DatiUtente(val registro: Registro) {
         get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
         set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
 
+    // --- Treni preferiti ---------------------------------------------------------------------
+
+    fun treniPreferiti(): List<TrenoPreferito> = treniPreferitiDa(registro.stato)
+
+    fun treniPreferitiDa(stato: StatoSincronizzato): List<TrenoPreferito> =
+        stato.chiavi(TRENO_PREFERITO).mapNotNull { chiave ->
+            stato.valore(chiave)?.let { runCatching { json.decodeFromString<TrenoPreferito>(it) }.getOrNull() }
+        }.sortedBy { it.partenza }
+
+    fun trenoPreferito(numero: Int): Boolean = registro.valore(TRENO_PREFERITO + numero) != null
+
+    /** Salva un treno tra i preferiti; false se ce ne sono già [MASSIMO_TRENI_PREFERITI]. */
+    fun aggiungiTrenoPreferito(treno: TrenoPreferito): Boolean {
+        if (!trenoPreferito(treno.numero) && treniPreferiti().size >= MASSIMO_TRENI_PREFERITI) return false
+        registro.imposta(TRENO_PREFERITO + treno.numero, json.encodeToString(treno))
+        return true
+    }
+
+    fun togliTrenoPreferito(numero: Int) = registro.cancella(TRENO_PREFERITO + numero)
+
     // --- Tratte -----------------------------------------------------------------------------
 
     fun tratte(): List<Tratta> = tratteDa(registro.stato)
@@ -158,9 +178,24 @@ class DatiUtente(val registro: Registro) {
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"
         const val TRATTA = "tratte/"
+        const val TRENO_PREFERITO = "preferiti/treni/"
+        const val MASSIMO_TRENI_PREFERITI = 6
         const val ABBONAMENTO = "abbonamenti/"
         const val ANTICIPO_RINNOVO = "abbonamento/anticipoRinnovo"
         const val SVEGLIA = "sveglia/impostazioni"
         const val TEMA_PREDEFINITO = "binario"
     }
 }
+
+/** Un treno tra i preferiti (fino a 6): si aggiornano da soli nella schermata Treni preferiti. */
+@kotlinx.serialization.Serializable
+data class TrenoPreferito(
+    val numero: Int,
+    /** "FR 9518", "REG 3214". */
+    val nome: String,
+    /** Orario di partenza dalla stazione dove lo prendi, "17:40". */
+    val partenza: String,
+    /** Stazione dove lo prendi e stazione dove scendi, se si sa. */
+    val da: Stazione? = null,
+    val a: Stazione? = null,
+)

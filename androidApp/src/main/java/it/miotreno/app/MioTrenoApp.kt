@@ -26,7 +26,11 @@ import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
 import it.miotreno.app.widget.WidgetTratta
 import it.miotreno.core.funzioni.Funzione
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import it.miotreno.core.puntualita.StatistichePuntualita
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +57,26 @@ class MioTrenoApp : Application() {
     val viaggi: StateFlow<List<Viaggio>> get() = _viaggi
 
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
+
+    private var statistiche: StatistichePuntualita? = null
+    private var statisticheLette = false
+    private val chiaveStatistiche = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Le statistiche di puntualità di Binario incluse nell'app (null se la build non le ha).
+     * Si leggono una volta sola, fuori dal thread principale.
+     */
+    suspend fun puntualita(): StatistichePuntualita? = chiaveStatistiche.withLock {
+        if (!statisticheLette) {
+            statistiche = withContext(Dispatchers.IO) {
+                runCatching { assets.open("puntualita.tsv").bufferedReader().use { it.readText() } }
+                    .mapCatching { StatistichePuntualita(it) }
+                    .getOrNull()
+            }
+            statisticheLette = true
+        }
+        statistiche
+    }
 
     /** Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora). */
     var ultimiAvvisi: Pair<Long, List<AvvisoRfi>>? = null

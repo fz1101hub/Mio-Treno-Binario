@@ -260,10 +260,11 @@ fun PulsanteIcona(
     tinta: Color = colori.testo,
     sfondo: Color = Color.Transparent,
     dimensioneIcona: Dp = 22.dp,
+    modifier: Modifier = Modifier,
     extra: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
 ) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(sfondo)
+        modifier.size(48.dp).clip(CircleShape).background(sfondo)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = descrizione },
         contentAlignment = Alignment.Center,
@@ -585,8 +586,7 @@ fun TitoloSezioneLink(testo: String, link: String? = null, onLink: () -> Unit = 
             Text(
                 link,
                 style = stile(14, FontWeight.Medium, p.primario),
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onLink)
-                    .heightIn(min = 32.dp).padding(vertical = 6.dp),
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onLink),
             )
         }
     }
@@ -606,3 +606,25 @@ fun ElencoUnito(modifier: Modifier = Modifier, contenuto: @Composable () -> Unit
 /** Una scheda bianca con bordo chiaro e angoli da 20 dp. */
 fun Modifier.scheda(p: Palette, raggio: Dp = 20.dp): Modifier =
     this.clip(RoundedCornerShape(raggio)).background(p.superficie).border(1.dp, p.divisore, RoundedCornerShape(raggio))
+
+/**
+ * Il nome di una tratta con la freccia disegnata come nelle tavole («Roma → Torino»): il carattere → dei
+ * caratteri di sistema è più piccolo di quello delle tavole.
+ */
+@Composable
+fun TestoTratta(nome: String, stile: TextStyle, modifier: Modifier = Modifier) {
+    val parti = nome.split(" → ")
+    if (parti.size != 2) {
+        Text(nome, style = stile, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+        return
+    }
+    Row(
+        modifier.semantics(mergeDescendants = true) { contentDescription = nome },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(parti[0], style = stile, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Icon(Icone.Freccia, contentDescription = null, tint = stile.color, modifier = Modifier.size((stile.fontSize.value * 0.95f).dp))
+        Text(parti[1], style = stile, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+    }
+}

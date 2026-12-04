@@ -47,6 +47,12 @@ data class ProssimoTreno(
     val ritardo: Int?,
     val soppresso: Boolean,
     val binario: String?,
+    /** Il binario di prima, se quello effettivo è diverso dal programmato. */
+    val binarioPrima: String? = null,
+    /** Il binario è quello effettivo (confermato), non solo il programmato. */
+    val binarioConfermato: Boolean = false,
+    /** Codice ViaggiaTreno della stazione di partenza, per le statistiche. */
+    val codiceStazione: String? = null,
 )
 
 object ProssimiTreni {
@@ -83,6 +89,13 @@ object ProssimiTreni {
                     ritardo = andamento?.let { if (it.nonPartito && it.ritardo == 0) null else it.ritardo },
                     soppresso = andamento?.soppresso == true || fermata?.soppressa == true,
                     binario = fermata?.binario,
+                    binarioPrima = fermata?.let { f ->
+                        val effettivo = f.binarioEffettivo
+                        val programmato = f.binarioProgrammato
+                        if (effettivo != null && programmato != null && effettivo != programmato) programmato else null
+                    },
+                    binarioConfermato = fermata?.binarioEffettivo != null,
+                    codiceStazione = fermata?.codice ?: tratta.da.codice,
                 )
             }
         }.awaitAll()

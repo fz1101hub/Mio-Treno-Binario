@@ -72,6 +72,8 @@ fun AppMioTreno(app: MioTrenoApp) {
         else -> 0
     }
     val apriTreno: (Int) -> Unit = { numero -> nav.navigate("trenoNumero/$numero") }
+    // La tratta aperta in «Le tue partenze» (da Pianifica, Per te o i widget); null = la prima.
+    var trattaAttiva by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
     var completa by rememberSaveable { mutableStateOf(false) }
@@ -100,7 +102,7 @@ fun AppMioTreno(app: MioTrenoApp) {
         // Solo se sei su una scheda: non si interrompe una ricerca o una corsa aperta.
         if (Scheda.entries.none { it.rotta == nav.currentDestination?.route }) return@LaunchedEffect
         apriStazione(vicina)
-        vaiAScheda(nav, Scheda.PARTENZE.rotta)
+        nav.navigate("stazione")
         Toast.makeText(contesto, ArrivoInStazione.messaggio(vicina), Toast.LENGTH_SHORT).show()
     }
 
@@ -142,14 +144,13 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onScegliA = { nav.navigate("scegli/a") },
                     onCerca = { nav.navigate("risultati") },
                     onCercaTreno = { nav.navigate("treno") },
-                    onStazione = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
+                    onStazione = { nav.navigate("stazione") },
                     onAvvisi = {},
                     onPreferenze = {},
                     onVediTutte = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
-                    onTratta = { t ->
-                        piano.da = t.da
-                        piano.a = t.a
-                        nav.navigate("risultati")
+                    onTratta = { id ->
+                        trattaAttiva = id
+                        vaiAScheda(nav, Scheda.PARTENZE.rotta)
                     },
                 )
             }
@@ -167,9 +168,25 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("risultati") {
-                SchermataRisultati(app = app, piano = piano, onTreno = apriTreno, onIndietro = { nav.popBackStack() })
+                SchermataRisultati(
+                    app = app,
+                    piano = piano,
+                    onDettagli = { s -> s.tratte.firstOrNull()?.numero?.let(apriTreno) },
+                    onIndietro = { nav.popBackStack() },
+                )
             }
             composable(Scheda.PARTENZE.rotta) {
+                SchermataLeTuePartenze(
+                    app = app,
+                    attiva = trattaAttiva,
+                    onAvvisi = {},
+                    onCorsa = { t -> t.soluzione.tratte.firstOrNull()?.numero?.let(apriTreno) },
+                    onPrimoUltimo = {},
+                    onMioMattino = {},
+                    onCercaTratta = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) },
+                )
+            }
+            composable("stazione") {
                 SchermataPartenze(
                     app = app,
                     stato = stato,

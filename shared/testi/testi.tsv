@@ -354,3 +354,46 @@ prossimoSenzaBinario	Prossimo {0}	Next {0}	Prochain {0}	Próximo {0}	Nächster {
 avvisiScioperi	Avvisi e scioperi	Alerts and strikes	Alertes et grèves	Avisos y huelgas	Meldungen und Streiks	Avisos e greves
 sezioni	Sezioni	Sections	Sections	Secciones	Bereiche	Secções
 ritardoSconosciuto	ritardo non ancora disponibile	delay not available yet	retard pas encore disponible	retraso aún no disponible	Verspätung noch nicht verfügbar	atraso ainda não disponível
+leTuePartenze	Le tue partenze	Your departures	Vos départs	Tus salidas	Deine Abfahrten	As suas partidas
+trattaAttiva	TRATTA ATTIVA	ACTIVE ROUTE	TRAJET ACTIF	TRAYECTO ACTIVO	AKTIVE STRECKE	TRAJETO ATIVO
+cambiaDirezione	Cambia direzione	Change direction	Changer de sens	Cambiar sentido	Richtung wechseln	Mudar de sentido
+tempoRealeAlle	Dati in tempo reale · aggiornati alle {0}	Live data · updated at {0}	Données en temps réel · mises à jour à {0}	Datos en tiempo real · actualizados a las {0}	Echtzeitdaten · aktualisiert um {0}	Dados em tempo real · atualizados às {0}
+prossimaCorsa	Prossima corsa	Next train	Prochain train	Próximo tren	Nächster Zug	Próximo comboio
+binarioParola	Binario	Platform	Voie	Vía	Gleis	Linha
+dettagli	Dettagli	Details	Détails	Detalles	Details	Detalhes
+parteAlle	parte {0}	leaves {0}	part à {0}	sale a las {0}	fährt um {0}	parte às {0}
+altreCorse	Altre corse	Other trains	Autres trains	Otros trenes	Weitere Züge	Outros comboios
+ultimoDiOggi	ULTIMO DI OGGI	LAST TODAY	DERNIER AUJOURD'HUI	ÚLTIMO DE HOY	LETZTER HEUTE	ÚLTIMO DE HOJE
+successivi	Successivi	Later	Suivants	Siguientes	Spätere	Seguintes
+primoUltimo	Primo e ultimo	First and last	Premier et dernier	Primero y último	Erster und letzter	Primeiro e último
+ilMioMattino	Il mio mattino	My morning	Ma matinée	Mi mañana	Mein Morgen	A minha manhã
+binarioEra	bin. {0} (era {1})	plat. {0} (was {1})	voie {0} (avant {1})	vía {0} (antes {1})	Gl. {0} (vorher {1})	linha {0} (era {1})
+aggiungiTrenoPreferiti	Aggiungi ai preferiti il treno delle {0}	Add the {0} train to favourites	Ajouter le train de {0} aux favoris	Añadir a favoritos el tren de las {0}	Den Zug um {0} zu den Favoriten hinzufügen	Adicionar aos favoritos o comboio das {0}
+togliTrenoPreferiti	Togli dai preferiti il treno delle {0}	Remove the {0} train from favourites	Retirer le train de {0} des favoris	Quitar de favoritos el tren de las {0}	Den Zug um {0} aus den Favoriten entfernen	Retirar dos favoritos o comboio das {0}
+preferitiPieni	Puoi salvare fino a 6 treni preferiti	You can save up to 6 favourite trains	Vous pouvez enregistrer jusqu'à 6 trains favoris	Puedes guardar hasta 6 trenes favoritos	Du kannst bis zu 6 Lieblingszüge speichern	Pode guardar até 6 comboios favoritos
+cercaUnaTratta	Cerca una tratta	Find a route	Chercher un trajet	Buscar un trayecto	Strecke suchen	Procurar um trajeto
+salvaOrariSenzaRete	Salva questi orari per vederli anche senza rete	Save these times to see them offline	Enregistrer ces horaires pour les voir hors ligne	Guardar estos horarios para verlos sin conexión	Diese Zeiten speichern, um sie offline zu sehen	Guardar estes horários para os ver sem rede
+invertiDirezione	Inverti la direzione	Reverse direction	Inverser le sens	Invertir el sentido	Richtung umkehren	Inverter o sentido
+tempoRealeBreve	Tempo reale · aggiornati alle {0}	Live · updated at {0}	Temps réel · mis à jour à {0}	Tiempo real · actualizado a las {0}	Echtzeit · aktualisiert um {0}	Tempo real · atualizado às {0}
+aggiorna	Aggiorna	Refresh	Actualiser	Actualizar	Aktualisieren	Atualizar
+filtraSoluzioni	Filtra le soluzioni	Filter journeys	Filtrer les trajets	Filtrar los viajes	Verbindungen filtern	Filtrar as viagens
+filtroTutti	Tutti	All	Tous	Todos	Alle	Todos
+filtroDiretti	Diretti	Direct	Directs	Directos	Direkt	Diretos
+filtroVeloci	Più veloci	Fastest	Plus rapides	Más rápidos	Schnellste	Mais rápidos
+filtroCambi	Meno cambi	Fewest changes	Moins de correspondances	Menos transbordos	Wenigste Umstiege	Menos transbordos
+filtroAffidabili	Più affidabili	Most reliable	Plus fiables	Más fiables	Zuverlässigste	Mais fiáveis
+coincidenzaRegge	Coincidenza a {0}: c'è tempo	Connection at {0}: enough time	Correspondance à {0} : il y a le temps	Transbordo en {0}: hay tiempo	Anschluss in {0}: genug Zeit	Ligação em {0}: há tempo
+coincidenzaReggeSotto	Arrivi alle {0}: restano {1} min	You arrive at {0}: {1} min left	Arrivée à {0} : il reste {1} min	Llegas a las {0}: quedan {1} min	Ankunft um {0}: {1} Min. Zeit	Chega às {0}: restam {1} min
+coincidenzaRischio	Coincidenza a rischio a {0}	Connection at risk at {0}	Correspondance menacée à {0}	Transbordo en riesgo en {0}	Anschluss in {0} gefährdet	Ligação em risco em {0}
+coincidenzaRischioSotto	Arrivi alle {0}: restano {1} min, ne servono {2}	You arrive at {0}: {1} min left, {2} needed	Arrivée à {0} : il reste {1} min, il en faut {2}	Llegas a las {0}: quedan {1} min, hacen falta {2}	Ankunft um {0}: {1} Min. Zeit, {2} nötig	Chega às {0}: restam {1} min, são precisos {2}
+coincidenzaPersa	Coincidenza persa a {0}	Connection missed at {0}	Correspondance manquée à {0}	Transbordo perdido en {0}	Anschluss in {0} verpasst	Ligação perdida em {0}
+coincidenzaPersaSotto	Arrivi alle {0}, il treno dopo parte alle {1}	You arrive at {0}, the next train leaves at {1}	Arrivée à {0}, le train suivant part à {1}	Llegas a las {0}, el siguiente tren sale a las {1}	Ankunft um {0}, der nächste Zug fährt um {1}	Chega às {0}, o comboio seguinte parte às {1}
+coincidenzaSoppressa	Il treno della coincidenza è soppresso	The connecting train is cancelled	Le train en correspondance est supprimé	El tren del transbordo está suprimido	Der Anschlusszug fällt aus	O comboio de ligação foi suprimido
+coincidenzaMinuti	{0} min per cambiare treno	{0} min to change trains	{0} min pour changer de train	{0} min para cambiar de tren	{0} Min. zum Umsteigen	{0} min para mudar de comboio
+riesceVolte	Di solito riesce {0} volte su {1}	Usually works {0} times out of {1}	Réussit d'habitude {0} fois sur {1}	Suele salir bien {0} veces de {1}	Klappt meistens {0} von {1} Mal	Costuma resultar {0} vezes em {1}
+unCambioRischio	1 cambio a rischio	1 change at risk	1 correspondance menacée	1 transbordo en riesgo	1 Umstieg gefährdet	1 transbordo em risco
+cambiUnoRischio	{0} cambi, uno a rischio	{0} changes, one at risk	{0} correspondances, une menacée	{0} transbordos, uno en riesgo	{0} Umstiege, einer gefährdet	{0} transbordos, um em risco
+coincidenzaPersaBreve	coincidenza persa	connection missed	correspondance manquée	transbordo perdido	Anschluss verpasst	ligação perdida
+inOrarioVolte	{0}/{1} in orario	{0}/{1} on time	{0}/{1} à l'heure	{0}/{1} puntuales	{0}/{1} pünktlich	{0}/{1} a horas
+aggiungiSoluzionePreferiti	Aggiungi ai preferiti la soluzione delle {0}	Add the {0} journey to favourites	Ajouter le trajet de {0} aux favoris	Añadir a favoritos el viaje de las {0}	Die Verbindung um {0} zu den Favoriten hinzufügen	Adicionar aos favoritos a viagem das {0}
+dettagliSoluzione	Dettagli della soluzione delle {0}	Details of the {0} journey	Détails du trajet de {0}	Detalles del viaje de las {0}	Details der Verbindung um {0}	Detalhes da viagem das {0}

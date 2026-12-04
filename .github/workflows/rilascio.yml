@@ -47,6 +47,17 @@ jobs:
           else
             echo "firmato: no (manca il secret ANDROID_KEYSTORE_BASE64)" > esito/firma.txt
           fi
+      - name: Statistiche di puntualità di Binario
+        # Il file che la CI di Binario aggiorna circa una volta a settimana (ultimi 30 giorni, non ufficiale),
+        # ridotto a quello che mostra Mio Treno. Se non arriva, l'app esce senza «di solito» e affidabilità.
+        run: |
+          mkdir -p androidApp/src/main/assets
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/stats_v1.json.gz" \
+              https://raw.githubusercontent.com/fz1101hub/binario/main/app/src/main/assets/punctuality/stats_v1.json.gz; then
+            python3 -I .github/scripts/statistiche-binario.py "$RUNNER_TEMP/stats_v1.json.gz" androidApp/src/main/assets/puntualita.tsv
+          else
+            echo "::warning::Statistiche di Binario non scaricate"
+          fi
       - name: Build di rilascio
         id: build
         env:

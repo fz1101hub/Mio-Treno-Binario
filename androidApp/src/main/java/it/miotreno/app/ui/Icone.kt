@@ -67,6 +67,9 @@ object Icone {
     val Interruttore: ImageVector by lazy { icona("Interruttore", "M9 6h6a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-6a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6z", "M12 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z") }
     val Campanello: ImageVector by lazy { icona("Campanello", "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4") }
     val Orario: ImageVector by lazy { icona("Orario", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z", "M12 7v5l3 2") }
+    val CuorePieno: ImageVector by lazy { icona("CuorePieno", "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z", pieni = listOf("M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z")) }
+    val StellaPieno: ImageVector by lazy { icona("StellaPieno", "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z", pieni = listOf("M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z")) }
+    val SegnalibroPieno: ImageVector by lazy { icona("SegnalibroPieno", "M6 3h12v18l-6-4-6 4z", pieni = listOf("M6 3h12v18l-6-4-6 4z")) }
 
     private fun icona(nome: String, vararg tratti: String, pieni: List<String> = emptyList()): ImageVector =
         ImageVector.Builder(name = nome, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)

@@ -13,6 +13,10 @@ captures/
 .externalNativeBuild/
 .cxx/
 
+# Statistiche di Binario: le scarica la CI a ogni build
+androidApp/src/main/assets/puntualita.tsv
+iosApp/iOS/Risorse/puntualita.tsv
+
 # IDE
 .idea/
 *.iml
