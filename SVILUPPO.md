@@ -119,6 +119,17 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 
 ## Prossimi passi (in ordine)
 
+0. **Rifare tutto come nelle tavole** (richiesta di Francesca del 4/12): ogni schermata Android si rifà dalla sua tavola
+   M3-*, con una prova Roborazzi in `SchermateTest.kt` e il confronto con la tavola (`schermate-android/` nel ramo
+   `ci-risultati`). Le cose che non si possono fare come disegnate sono nel documento di confronto, sezione «Dati che
+   le fonti non danno»; lì ci sono anche le decisioni che aspettano Francesca.
+   - Fatte: Pianifica, Partenze, Risultati, Dettaglio, Viaggio con cambio, Segui il treno (Avvisami), In viaggio,
+     Per te, Treni preferiti, Stazione, Treno per numero, Avvisi e scioperi, Preferenze, Primo e ultimo,
+     Il tuo mattino, Orari salvati, Impostazioni, Funzioni, Primo avvio, Il tuo mese, Il tuo anno.
+   - Da fare: Abbonamento, Bonus, Spese730, Sveglia, NotaSpese, Indennizzo, RiepilogoRitardo, Informazioni, Fonti,
+     Privacy, Temi, PianoB, Lavori, CambioOrario, InStazione, Accessibilità, VistaSemplice, Convalida, Puntualità,
+     Agenda, Widget, Orologio, Assistente, ControlliRapidi, LiveUpdate, AndroidAuto, Regionali, Estero, Condividi;
+     poi Tablet e Pieghevole; poi iOS dalle tavole iOS-*.
 1. Restano 3 funzioni in attesa:
    - **Biglietto** e **Convalida**: Francesca manda alcuni biglietti veri (PDF o email Trenitalia/Italo).
    - **Porta** (Transitous): da valutare insieme (regole d'uso: contatto sopra 720 ricerche al giorno in tutto).
