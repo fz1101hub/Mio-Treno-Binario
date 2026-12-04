@@ -1,0 +1,1 @@
+146:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:66:43 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
