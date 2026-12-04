@@ -2,7 +2,7 @@
 112:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 115:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 116:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-153:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:254:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
-154:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:339:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-155:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:384:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-156:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:563:21 Expression is unused.
+141:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:254:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
+142:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:339:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+143:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:384:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+144:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:563:21 Expression is unused.

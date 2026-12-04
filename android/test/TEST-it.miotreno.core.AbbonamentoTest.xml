@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AbbonamentoTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:43:35.731Z" hostname="ip-10-0-134-178" time="0.296">
+<testsuite name="AbbonamentoTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:48:20.891Z" hostname="runnervm5g69j" time="0.468">
   <properties/>
-  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.223"/>
-  <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.002"/>
-  <testcase name="bonus[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.024"/>
-  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.034"/>
+  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.383"/>
+  <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.001"/>
+  <testcase name="bonus[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.015"/>
+  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.044"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
