@@ -13,6 +13,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
+import it.miotreno.app.ui.AzioniStazione
+import it.miotreno.app.ui.ContenutoStazione
+import it.miotreno.app.ui.RigaStazione
+import it.miotreno.app.ui.TipoTreno
 import it.miotreno.app.ui.ContenutoPerTe
 import it.miotreno.app.ui.VocePerTe
 import it.miotreno.app.ui.ContenutoDettaglio
@@ -215,6 +219,31 @@ class SchermateTest {
             ),
             onVoce = {},
             onAggiungiTratta = {},
+        )
+    }
+
+    @Test
+    fun stazione() = foto("M3-Stazione", null) {
+        fun r(ora: String, luogo: String, treno: String, bin: String, stato: StatoBinario, prima: String?, min: Int?, nota: String?, tipo: TipoTreno) =
+            RigaStazione(treno, ora, luogo, treno, bin, stato, prima, min ?: 0, false, min == null, nota, tipo)
+        ContenutoStazione(
+            nome = "Roma Termini",
+            preferita = false,
+            tipo = 0,
+            aggiornato = "Si aggiorna da solo · 17:28 · ViaggiaTreno e Italo",
+            filtro = TipoTreno.TUTTI,
+            righe = listOf(
+                r("17:35", "Napoli Centrale", "Italo 9917", "15", StatoBinario.CONFERMATO, null, 3, null, TipoTreno.ITALO),
+                r("17:40", "Torino Porta Nuova", "Frecciarossa 9518", "12", StatoBinario.CONFERMATO, null, 5, null, TipoTreno.FRECCE),
+                r("17:44", "Fiumicino Aeroporto", "Regionale 3330", "24", StatoBinario.CONFERMATO, null, 0, null, TipoTreno.REGIONALI),
+                r("17:50", "Milano Centrale", "Frecciarossa 9542", "11", StatoBinario.CONFERMATO, null, 12, "Guasto a un treno a Roma Prenestina", TipoTreno.FRECCE),
+                r("17:56", "Cassino", "Regionale 2427", "9", StatoBinario.PREVISTO, null, null, "Bus alle 18:05 da piazza dei Cinquecento", TipoTreno.REGIONALI),
+                r("18:10", "Milano Centrale", "Frecciarossa 9544", "13", StatoBinario.CONFERMATO, null, 0, null, TipoTreno.FRECCE),
+                r("18:20", "Torino Porta Nuova", "Intercity 597", "9", StatoBinario.CAMBIATO, "7", 0, null, TipoTreno.INTERCITY),
+            ),
+            caricamento = false,
+            errore = false,
+            azioni = AzioniStazione(),
         )
     }
 }

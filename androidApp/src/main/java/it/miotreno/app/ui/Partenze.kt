@@ -14,6 +14,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
@@ -60,21 +68,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 @Composable
-fun SchermataPartenze(
-    app: MioTrenoApp,
-    stato: StatoSincronizzato,
-    stazione: Stazione?,
-    onStazione: (Stazione?) -> Unit,
-    onTreno: (RigaTabellone) -> Unit,
-) {
-    if (stazione == null) {
-        RicercaStazione(app, stato, Testi.t(Chiave.SCHEDA_PARTENZE), onIndietro = null, onScelta = onStazione)
-    } else {
-        Tabellone(app, stato, stazione, onCambia = { onStazione(null) }, onTreno = onTreno)
-    }
-}
-
-@Composable
 fun RicercaStazione(
     app: MioTrenoApp,
     stato: StatoSincronizzato,
@@ -103,138 +96,57 @@ fun RicercaStazione(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(titolo) },
-            navigationIcon = {
-                if (onIndietro != null) {
-                    IconButton(onClick = onIndietro) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
-                    }
-                }
-            },
-        )
+    val p = colori
+    Column(Modifier.fillMaxSize().background(p.sfondo)) {
+        if (onIndietro != null) {
+            TestataIndietro(titolo, onIndietro)
+        } else {
+            Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                TitoloGrande(titolo)
+            }
+        }
         OutlinedTextField(
             value = testo,
             onValueChange = { testo = it },
             label = { Text(Testi.t(Chiave.CERCA_STAZIONE)) },
             singleLine = true,
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = p.bordo,
+                focusedBorderColor = p.primario,
+                unfocusedContainerColor = p.superficie,
+                focusedContainerColor = p.superficie,
+            ),
+            leadingIcon = { Icon(Icone.Cerca, contentDescription = null, tint = p.testo2, modifier = Modifier.size(22.dp)) },
             trailingIcon = {
-                if (testo.isNotEmpty()) {
-                    IconButton(onClick = { testo = "" }) {
-                        Icon(Icons.Filled.Clear, contentDescription = Testi.t(Chiave.CHIUDI))
-                    }
-                }
+                if (testo.isNotEmpty()) PulsanteIcona(Icone.Chiudi, Testi.t(Chiave.CHIUDI), { testo = "" }, tinta = p.testo2)
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
         val elenco = if (testo.trim().length < 2) preferite else risultati
-        if (errore) {
-            Messaggio(Testi.t(Chiave.ERRORE_RETE))
-        } else if (testo.trim().length >= 2 && risultati.isEmpty()) {
-            Text(
+        when {
+            errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE))
+            testo.trim().length >= 2 && risultati.isEmpty() -> Text(
                 Testi.t(Chiave.NESSUN_RISULTATO),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = stile(15, colore = p.testo2),
                 modifier = Modifier.padding(24.dp),
             )
-        } else {
-            if (testo.isBlank() && preferite.isNotEmpty()) TitoloSezione(Testi.t(Chiave.SCHEDA_PREFERITI))
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(elenco, key = { it.codice }) { s ->
-                    ListItem(
-                        headlineContent = { Text(s.nomeBello) },
-                        modifier = Modifier.clickable { onScelta(s) },
-                    )
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Tabellone(
-    app: MioTrenoApp,
-    stato: StatoSincronizzato,
-    stazione: Stazione,
-    onCambia: () -> Unit,
-    onTreno: (RigaTabellone) -> Unit,
-) {
-    var tipo by remember { mutableStateOf(TipoTabellone.PARTENZE) }
-    var caricamento by remember(stazione.codice, tipo) { mutableStateOf<Caricamento<List<RigaTabellone>>>(Caricamento.InCorso) }
-    var giro by remember { mutableIntStateOf(0) }
-    val preferita = remember(stato, stazione.codice) { app.dati.preferita(stazione.codice) }
-
-    LaunchedEffect(stazione.codice, tipo, giro) {
-        while (true) {
-            try {
-                val righe = app.viaggiaTreno.tabelloneConRitardatari(tipo, stazione.codice)
-                caricamento = Caricamento.Pronto(righe, adessoMs())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (caricamento !is Caricamento.Pronto) caricamento = Caricamento.Errore(e.message ?: "")
-            }
-            delay(60_000)
-        }
-    }
-
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(stazione.nomeBello, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            actions = {
-                IconButton(onClick = {
-                    if (preferita) app.dati.togliPreferita(stazione.codice) else app.dati.aggiungiPreferita(stazione)
-                }) {
-                    Icon(
-                        if (preferita) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = Testi.t(if (preferita) Chiave.TOGLI_PREFERITI else Chiave.AGGIUNGI_PREFERITI),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                IconButton(onClick = { giro++ }) {
-                    Icon(Icons.Filled.Refresh, contentDescription = Testi.t(Chiave.RIPROVA))
-                }
-                IconButton(onClick = onCambia) {
-                    Icon(Icons.Filled.Search, contentDescription = Testi.t(Chiave.CERCA_STAZIONE))
-                }
-                val pronto = caricamento as? Caricamento.Pronto
-                if (pronto != null && pronto.dati.isNotEmpty()) {
-                    MenuSalvaOrario { app.orari.salvaTabellone(stazione, tipo, pronto.dati, adessoMs()) }
-                }
-            },
-        )
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = tipo == TipoTabellone.PARTENZE,
-                onClick = { tipo = TipoTabellone.PARTENZE },
-                label = { Text(Testi.t(Chiave.SCHEDA_PARTENZE)) },
-            )
-            FilterChip(
-                selected = tipo == TipoTabellone.ARRIVI,
-                onClick = { tipo = TipoTabellone.ARRIVI },
-                label = { Text(Testi.t(Chiave.SCHEDA_ARRIVI)) },
-            )
-        }
-        when (val c = caricamento) {
-            is Caricamento.InCorso -> Attesa()
-            is Caricamento.Errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
-            is Caricamento.Pronto -> {
-                if (c.dati.isEmpty()) {
-                    Messaggio(Testi.t(Chiave.NESSUN_TRENO))
-                } else {
-                    Text(
-                        Testi.t(Chiave.AGGIORNATO_ALLE, OraRoma.oraMinuti(c.quandoMs)),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        items(c.dati, key = { "${it.codiceOrigine}/${it.numero}/${it.dataPartenzaMs}" }) { riga ->
-                            RigaTreno(riga, tipo, onClick = { onTreno(riga) })
-                            HorizontalDivider()
+            elenco.isNotEmpty() -> Column(
+                Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (testo.isBlank()) TitoloSezioneLink(Testi.t(Chiave.MIE_STAZIONI))
+                ElencoUnito {
+                    for (s in elenco) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp).background(p.superficie)
+                                .clickable(role = Role.Button) { onScelta(s) }.padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(Icone.Stazione, contentDescription = null, tint = p.testo2, modifier = Modifier.size(22.dp))
+                            Text(s.nomeBello, style = stile(16, colore = p.testo), modifier = Modifier.weight(1f))
                         }
                     }
                 }

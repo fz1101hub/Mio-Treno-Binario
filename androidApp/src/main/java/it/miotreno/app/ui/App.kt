@@ -152,7 +152,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onScegliA = { nav.navigate("scegli/a") },
                     onCerca = { nav.navigate("risultati") },
                     onCercaTreno = { nav.navigate("treno") },
-                    onStazione = { nav.navigate("stazione") },
+                    onStazione = { nav.navigate("scegli/stazione") },
                     onAvvisi = {},
                     onPreferenze = {},
                     onVediTutte = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
@@ -167,17 +167,26 @@ fun AppMioTreno(app: MioTrenoApp) {
                 RicercaStazione(
                     app = app,
                     stato = stato,
-                    titolo = Testi.t(if (campo == "a" || campo == "nuovaA") Chiave.ARRIVO_A else Chiave.PARTENZA_DA),
+                    titolo = Testi.t(
+                        when (campo) {
+                            "a", "nuovaA" -> Chiave.ARRIVO_A
+                            "stazione" -> Chiave.SEG_STAZIONE
+                            else -> Chiave.PARTENZA_DA
+                        },
+                    ),
                     onIndietro = { nav.popBackStack() },
                     onScelta = { s ->
                         when (campo) {
                             "a" -> piano.a = s
                             "nuovaDa" -> nuovaDa = s
                             "nuovaA" -> nuovaDa?.let { da -> dati.aggiungiTratta(da, s) }
+                            "stazione" -> apriStazione(s)
                             else -> piano.da = s
                         }
                         if (campo == "nuovaDa") {
                             nav.navigate("scegli/nuovaA") { popUpTo("scegli/{campo}") { inclusive = true } }
+                        } else if (campo == "stazione") {
+                            nav.navigate("stazione") { popUpTo("scegli/{campo}") { inclusive = true } }
                         } else {
                             nav.popBackStack()
                         }
@@ -208,13 +217,17 @@ fun AppMioTreno(app: MioTrenoApp) {
                 if (s != null) SchermataDettaglio(app, s, onIndietro = { nav.popBackStack() })
             }
             composable("stazione") {
-                SchermataPartenze(
-                    app = app,
-                    stato = stato,
-                    stazione = stazione,
-                    onStazione = apriStazione,
-                    onTreno = { riga -> nav.navigate("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
-                )
+                val scelta = stazione
+                if (scelta == null) {
+                    RicercaStazione(app, stato, Testi.t(Chiave.SEG_STAZIONE), onIndietro = { nav.popBackStack() }, onScelta = apriStazione)
+                } else {
+                    SchermataStazione(
+                        app = app,
+                        stazione = scelta,
+                        onIndietro = { nav.popBackStack() },
+                        onTreno = { riga -> nav.navigate("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
+                    )
+                }
             }
             composable(Scheda.PER_TE.rotta) {
                 SchermataPerTe(

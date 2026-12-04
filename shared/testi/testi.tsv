@@ -456,3 +456,15 @@ puoiSalvarne	Puoi salvarne fino a 6: si aggiungono col cuore nelle partenze e ne
 nessunTrenoPreferito	Nessun treno preferito per ora.	No favourite trains yet.	Aucun train favori pour l'instant.	Aún no hay trenes favoritos.	Noch keine Lieblingszüge.	Ainda não há comboios favoritos.
 trenoPartitoAlle	è partito alle {0}	left at {0}	est parti à {0}	salió a las {0}	ist um {0} abgefahren	partiu às {0}
 oggiNonCircola	oggi non circola	not running today	ne circule pas aujourd'hui	hoy no circula	fährt heute nicht	hoje não circula
+tabellone	Tabellone	Departure board	Tableau	Panel	Anzeigetafel	Painel
+siAggiornaDaSolo	Si aggiorna da solo · {0} · ViaggiaTreno e Italo	Updates by itself · {0} · ViaggiaTreno and Italo	Se met à jour seul · {0} · ViaggiaTreno et Italo	Se actualiza solo · {0} · ViaggiaTreno e Italo	Aktualisiert sich selbst · {0} · ViaggiaTreno und Italo	Atualiza-se sozinho · {0} · ViaggiaTreno e Italo
+tipiTreno	Tipi di treno	Train types	Types de train	Tipos de tren	Zugarten	Tipos de comboio
+filtroFrecce	Frecce	Frecce	Frecce	Frecce	Frecce	Frecce
+filtroIntercity	Intercity	Intercity	Intercity	Intercity	Intercity	Intercity
+filtroRegionali	Regionali	Regional	Régionaux	Regionales	Regionalzüge	Regionais
+filtroItalo	Italo	Italo	Italo	Italo	Italo	Italo
+nessunTrenoTipo	Nessun treno di questo tipo nella prossima ora.	No trains of this type in the next hour.	Aucun train de ce type dans l'heure.	Ningún tren de este tipo en la próxima hora.	Keine Züge dieser Art in der nächsten Stunde.	Nenhum comboio deste tipo na próxima hora.
+dintorniStazione	Fuori dalla stazione: bici, monopattini e metro su Google Maps	Outside the station: bikes, scooters and metro on Google Maps	Hors de la gare : vélos, trottinettes et métro sur Google Maps	Fuera de la estación: bicis, patinetes y metro en Google Maps	Vor dem Bahnhof: Räder, Roller und U-Bahn in Google Maps	Fora da estação: bicicletas, trotinetes e metro no Google Maps
+salvaStazione	Salva la stazione	Save the station	Enregistrer la gare	Guardar la estación	Bahnhof speichern	Guardar a estação
+togliStazione	Togli la stazione dalle tue	Remove the station from yours	Retirer la gare des vôtres	Quitar la estación de las tuyas	Bahnhof aus deinen entfernen	Retirar a estação das suas
+salvaTabellone	Salva questo tabellone per vederlo anche senza rete	Save this board to see it offline	Enregistrer ce tableau pour le voir hors ligne	Guardar este panel para verlo sin conexión	Diese Tafel offline speichern	Guardar este painel para o ver sem rede
