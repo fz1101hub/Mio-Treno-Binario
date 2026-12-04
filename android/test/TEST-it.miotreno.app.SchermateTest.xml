@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.app.SchermateTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:41:49.099Z" hostname="runnervm5g69j" time="10.726">
+<testsuite name="it.miotreno.app.SchermateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:50:55.515Z" hostname="runnervm5g69j" time="9.762">
   <properties/>
-  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="6.694"/>
-  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.297"/>
-  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.317"/>
+  <testcase name="dettaglio" classname="it.miotreno.app.SchermateTest" time="5.056"/>
+  <testcase name="perTe" classname="it.miotreno.app.SchermateTest" time="0.235"/>
+  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="0.299"/>
+  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.168"/>
+  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.175"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

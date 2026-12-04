@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RegoleTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:39:19.580Z" hostname="runnervm5g69j" time="0.005">
+<testsuite name="RegoleTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T16:50:38.308Z" hostname="runnervm5g69j" time="0.003">
   <properties/>
-  <testcase name="puntualita[jvm]" classname="it.miotreno.core.RegoleTest" time="0.002"/>
+  <testcase name="puntualita[jvm]" classname="it.miotreno.core.RegoleTest" time="0.001"/>
   <testcase name="indennizzo[jvm]" classname="it.miotreno.core.RegoleTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
