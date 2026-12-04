@@ -86,21 +86,23 @@ class SeguitoTest {
     fun avvisiDellOra() {
         val a = InterpreteViaggiaTreno.andamento(testo)!!
         val r = Seguito.riassunto(a, "REG 3214")
+        // Roma Tuscolana è soppressa: dopo Roma Ostiense (dove sali) c'è Orte, alle 1796233200000 + 4 min.
         val treno = Seguito.daAndamento(a).copy(
-            sali = "S08410", scendi = "S08400", attesoA = "S08409",
+            sali = "S08415", scendi = "S08400", attesoA = "S08400",
             opzioni = OpzioniSegui(arrivoA = true, anticipoArrivo = 10),
         )
         val controllo = ControlloAvvisi()
-        // Tuscolana alle 1796229500000 + 4 min di ritardo: 10 minuti prima non è ancora ora…
-        assertTrue(controllo.controllaTutto(r, a, treno, 1796229000000).isEmpty())
-        // …un po' dopo sì, una volta sola.
-        val arrivo = controllo.controllaTutto(r, a, treno, 1796229200000)
+        assertTrue(controllo.controllaTutto(r, a, treno, 1796232000000).isEmpty())
+        // 10 minuti prima dell'arrivo a Orte, una volta sola.
+        val arrivo = controllo.controllaTutto(r, a, treno, 1796232900000)
         assertEquals(listOf(TipoAvvisoSeguito.ARRIVO), arrivo.map { it.tipo })
-        assertTrue(arrivo[0].titolo.contains("Roma Tuscolana"))
-        assertTrue(controllo.controllaTutto(r, a, treno, 1796229300000).isEmpty())
+        assertTrue(arrivo[0].titolo.contains("Orte"))
+        assertTrue(controllo.controllaTutto(r, a, treno, 1796232950000).isEmpty())
         // Sveglia 5 minuti prima di Orte (ritardo incluso).
-        assertTrue(controllo.controllaTutto(r, a, treno, 1796233000000).isEmpty())
         assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), controllo.controllaTutto(r, a, treno, 1796233200000).map { it.tipo })
+        // Salito a Fiumicino: la sveglia suona già alla fermata precedente (Roma Ostiense, passata).
+        val daFiumicino = treno.copy(sali = "S08410", opzioni = OpzioniSegui())
+        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), ControlloAvvisi().controllaTutto(r, a, daFiumicino, 1796230000000).map { it.tipo })
     }
 
     @Test
@@ -136,18 +138,17 @@ class SeguitoTest {
     fun inViaggio() {
         val a = InterpreteViaggiaTreno.andamento(testo)!!
         val v = Seguito.statoViaggio(Seguito.daAndamento(a), a)
-        assertEquals("Scendi tra 2 fermate", v.titolo)
-        assertEquals(
-            listOf(TipoFermataViaggio.PASSATA, TipoFermataViaggio.PROSSIMA, TipoFermataViaggio.TUA),
-            v.fermate.map { it.tipo },
-        )
-        assertEquals("Roma Tuscolana", v.prossima)
+        // Roma Tuscolana è soppressa: la prossima è Orte, il capolinea.
+        assertEquals("Scendi alla prossima", v.titolo)
+        assertEquals(listOf(TipoFermataViaggio.PASSATA, TipoFermataViaggio.TUA), v.fermate.map { it.tipo })
+        assertEquals("Orte", v.prossima)
         assertTrue(v.arrivo!!.endsWith("binario 2"))
-        assertEquals("REG 3214 · +4 min · scendi tra 2 fermate", v.notificaTitolo)
-        assertTrue(v.notificaTesto.startsWith("Prossima: Roma Tuscolana"))
+        assertEquals("REG 3214 · +4 min · scendi alla prossima", v.notificaTitolo)
+        assertTrue(v.notificaTesto.startsWith("Prossima: Orte"))
         assertTrue(v.notificaTesto.endsWith("bin. 2"))
-        // Scendi a Roma Tuscolana: è la prossima.
-        assertEquals("Scendi alla prossima", Seguito.statoViaggio(Seguito.daAndamento(a).copy(scendi = "S08409"), a).titolo)
+        // Prima della partenza: «Parte alle…».
+        val nonPartito = InterpreteViaggiaTreno.andamento(testo.replace("\"partenzaReale\":1796227380000,", "").replace("\"arrivoReale\":1796229240000,", ""))!!
+        assertTrue(Seguito.statoViaggio(Seguito.daAndamento(nonPartito), nonPartito).titolo.startsWith("Parte alle"))
         assertEquals("Bologna C.", NomiStazioni.corto("Bologna Centrale"))
         assertEquals("Torino P. Nuova", NomiStazioni.corto("Torino Porta Nuova"))
     }

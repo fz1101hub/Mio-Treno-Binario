@@ -581,3 +581,18 @@ schermataBlocco	Sulla schermata di blocco, da 30 minuti prima della partenza a 3
 ritardoMin	+{0} min	+{0} min	+{0} min	+{0} min	+{0} Min.	+{0} min
 arrivoMinuscolo	arrivo {0}	arrival {0}	arrivée {0}	llegada {0}	Ankunft {0}	chegada {0}
 nessunTrenoSeguito	Non stai seguendo nessun treno	You're not following any train	Vous ne suivez aucun train	No estás siguiendo ningún tren	Du verfolgst keinen Zug	Não está a seguir nenhum comboio
+nomiGiorni	lunedì,martedì,mercoledì,giovedì,venerdì,sabato,domenica	Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday	lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche	lunes,martes,miércoles,jueves,viernes,sábado,domingo	Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag	segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado,domingo
+primoUltimoTitolo	Primo e ultimo treno	First and last train	Premier et dernier train	Primer y último tren	Erster und letzter Zug	Primeiro e último comboio
+andataMinuscolo	andata	outward	aller	ida	Hinfahrt	ida
+ritornoMinuscolo	ritorno	return	retour	vuelta	Rückfahrt	volta
+ultimoStasera	Ultimo treno di stasera	Last train tonight	Dernier train ce soir	Último tren de esta noche	Letzter Zug heute Abend	Último comboio desta noite
+ultimoDi	Ultimo treno di {0}	Last train on {0}	Dernier train {0}	Último tren del {0}	Letzter Zug am {0}	Último comboio de {0}
+ultimoDomani	Ultimo treno di domani sera	Last train tomorrow night	Dernier train demain soir	Último tren de mañana por la noche	Letzter Zug morgen Abend	Último comboio de amanhã à noite
+primoDomani	Primo treno di domani	First train tomorrow	Premier train demain	Primer tren de mañana	Erster Zug morgen	Primeiro comboio de amanhã
+primoDi	Primo treno di {0}	First train on {0}	Premier train {0}	Primer tren del {0}	Erster Zug am {0}	Primeiro comboio de {0}
+penultimoAlle	Penultimo {0}	Second to last {0}	Avant-dernier {0}	Penúltimo {0}	Vorletzter {0}	Penúltimo {0}
+secondoAlle	Secondo {0}	Second {0}	Deuxième {0}	Segundo {0}	Zweiter {0}	Segundo {0}
+ultimoMese	ultimo mese	last month	dernier mois	último mes	letzter Monat	último mês
+infoPrimoUltimo	Se l'ultimo treno parte entro tre ore vedi anche il ritardo di adesso, o se è già partito.	If the last train leaves within three hours you also see the current delay, or whether it has already left.	Si le dernier train part dans les trois heures, vous voyez aussi le retard actuel, ou s'il est déjà parti.	Si el último tren sale en menos de tres horas ves también el retraso actual, o si ya ha salido.	Fährt der letzte Zug innerhalb von drei Stunden, siehst du auch die aktuelle Verspätung oder ob er schon weg ist.	Se o último comboio partir dentro de três horas vê também o atraso atual, ou se já partiu.
+nessunTrenoGiorno	Nessun treno trovato per questo giorno	No trains found for this day	Aucun train trouvé pour ce jour	No se han encontrado trenes para este día	Keine Züge für diesen Tag gefunden	Nenhum comboio encontrado para este dia
+trattaParola	Tratta	Route	Trajet	Trayecto	Strecke	Trajeto

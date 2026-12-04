@@ -52,6 +52,9 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.ColonnaEstremo
+import it.miotreno.app.ui.ContenutoPrimoUltimo
+import it.miotreno.app.ui.SchedaEstremo
 import it.miotreno.app.ui.AzioniInViaggio
 import it.miotreno.app.ui.ContenutoInViaggio
 import it.miotreno.core.seguito.FermataViaggio
@@ -286,6 +289,25 @@ class SchermateTest {
             stimaSotto = "Arrivo ~22:13. È una stima: vale il dato ufficiale. La posizione resta sul telefono.",
             sveglia = true,
             azioni = AzioniInViaggio(),
+        )
+    }
+
+    @Test
+    fun primoUltimo() = foto("M3-PrimoUltimo", null) {
+        ContenutoPrimoUltimo(
+            verso = 1,
+            tratta = "Roma Tiburtina → Roma Ostiense",
+            giorni = listOf("Oggi", "Domani", "Sabato", "Domenica"),
+            giorno = 0,
+            schede = listOf(
+                SchedaEstremo("Ultimo treno di stasera", "23:42", "Regionale 2299", "13", "Penultimo 23:12", ColonnaEstremo.DI_SOLITO, 2, "ultimo mese"),
+                SchedaEstremo("Primo treno di domani", "5:38", "Regionale 2201", "11", "Secondo 6:08", ColonnaEstremo.DI_SOLITO, 0, "ultimo mese"),
+            ),
+            caricamento = false,
+            errore = null,
+            onVerso = {},
+            onGiorno = {},
+            onIndietro = {},
         )
     }
 

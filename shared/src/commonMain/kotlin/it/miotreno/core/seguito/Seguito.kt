@@ -365,7 +365,7 @@ class ControlloAvvisi {
                 TipoAvvisoSeguito.USCIRE,
             )
         }
-        val atteso = Seguito.fermata(a, treno.attesoA)
+        val atteso = Seguito.fermata(a, treno.attesoA)?.takeIf { !it.soppressa }
         val arrivoAtteso = Seguito.arrivoStimato(a, treno.attesoA)
         if (o.arrivoA && atteso != null && !atteso.passata && arrivoAtteso != null &&
             adessoMs >= arrivoAtteso - o.anticipoArrivo * minuto && fatti.add("arrivo")

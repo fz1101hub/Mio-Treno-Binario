@@ -224,7 +224,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     attiva = trattaAttiva,
                     onAvvisi = { nav.navigate("avvisi") },
                     onCorsa = { t -> apriDettaglio(t.soluzione) },
-                    onPrimoUltimo = {},
+                    onPrimoUltimo = { t -> nav.navigate("primoUltimo/${t.id}") },
                     onMioMattino = {},
                     onCercaTratta = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) },
                 )
@@ -232,6 +232,9 @@ fun AppMioTreno(app: MioTrenoApp) {
             composable("dettaglio") {
                 val s = soluzioneAperta
                 if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.popBackStack() })
+            }
+            composable("primoUltimo/{tratta}") { voce ->
+                SchermataPrimoUltimo(app, voce.arguments?.getString("tratta"), onIndietro = { nav.popBackStack() })
             }
             composable("inViaggio") {
                 SchermataInViaggio(app, trenoAnteprima, onIndietro = {
