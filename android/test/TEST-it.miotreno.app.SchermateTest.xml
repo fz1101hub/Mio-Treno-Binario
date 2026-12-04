@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.app.SchermateTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:28:50.858Z" hostname="runnervm5g69j" time="12.213">
+<testsuite name="it.miotreno.app.SchermateTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:37:55.410Z" hostname="runnervm5g69j" time="9.734">
   <properties/>
-  <testcase name="preferenze" classname="it.miotreno.app.SchermateTest" time="6.908"/>
-  <testcase name="dettaglio" classname="it.miotreno.app.SchermateTest" time="0.309"/>
-  <testcase name="avvisi" classname="it.miotreno.app.SchermateTest" time="0.218"/>
-  <testcase name="perTe" classname="it.miotreno.app.SchermateTest" time="0.295"/>
-  <testcase name="treno" classname="it.miotreno.app.SchermateTest" time="0.251"/>
-  <testcase name="viaggio" classname="it.miotreno.app.SchermateTest" time="0.225"/>
-  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="0.365"/>
-  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.214"/>
-  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.208"/>
-  <testcase name="stazione" classname="it.miotreno.app.SchermateTest" time="0.248"/>
+  <testcase name="avvisami" classname="it.miotreno.app.SchermateTest" time="4.75"/>
+  <testcase name="preferenze" classname="it.miotreno.app.SchermateTest" time="0.215"/>
+  <testcase name="dettaglio" classname="it.miotreno.app.SchermateTest" time="0.178"/>
+  <testcase name="avvisi" classname="it.miotreno.app.SchermateTest" time="0.148"/>
+  <testcase name="perTe" classname="it.miotreno.app.SchermateTest" time="0.166"/>
+  <testcase name="treno" classname="it.miotreno.app.SchermateTest" time="0.152"/>
+  <testcase name="viaggio" classname="it.miotreno.app.SchermateTest" time="0.139"/>
+  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="0.204"/>
+  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.15"/>
+  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.154"/>
+  <testcase name="stazione" classname="it.miotreno.app.SchermateTest" time="0.153"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
