@@ -1,13 +1,11 @@
-Downloading https://services.gradle.org/distributions/gradle-9.9.3-bin.zip
-............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
 Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :buildSrc:checkKotlinCompilerVersion
 > Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :buildSrc:pluginDescriptors
-> Task :buildSrc:processResources NO-SOURCE
-> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileKotlin FROM-CACHE
 > Task :buildSrc:compileJava NO-SOURCE
 > Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources NO-SOURCE
 > Task :buildSrc:classes UP-TO-DATE
 
 > Task :buildSrc:jar
@@ -52,7 +50,7 @@ Extracting dependency: /Users/runner/.konan/dependencies/cache/libffi-3.3-1-maco
 
 > Task :shared:assembleSharedReleaseXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/release/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796233641558.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796401577373.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -62,6 +60,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 7m 58s
-19 actionable tasks: 19 executed
+BUILD SUCCESSFUL in 7m 22s
+19 actionable tasks: 18 executed, 1 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
