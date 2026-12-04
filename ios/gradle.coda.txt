@@ -32,30 +32,3 @@ w: The number of threads 4 is more than the number of processors 3
 > Task :shared:compileKotlinIosSimulatorArm64
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-
-> Task :shared:linkDebugFrameworkIosSimulatorArm64
-w: The number of threads 4 is more than the number of processors 3
-
-> Task :shared:assembleDebugIosSimulatorFatFrameworkForSharedXCFramework SKIPPED
-> Task :shared:assembleDebugMacosFatFrameworkForSharedXCFramework SKIPPED
-> Task :shared:assembleDebugTvosFatFrameworkForSharedXCFramework SKIPPED
-> Task :shared:assembleDebugTvosSimulatorFatFrameworkForSharedXCFramework SKIPPED
-
-> Task :shared:compileKotlinWatchosArm64
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-
-> Task :shared:linkDebugFrameworkWatchosArm64
-
-> Task :shared:compileKotlinWatchosDeviceArm64
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-
-> Task :shared:linkDebugFrameworkWatchosDeviceArm64
-> Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
-
-> Task :shared:compileKotlinWatchosSimulatorArm64
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-
-> Task :shared:linkDebugFrameworkWatchosSimulatorArm64
