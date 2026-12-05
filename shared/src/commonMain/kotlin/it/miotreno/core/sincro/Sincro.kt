@@ -146,6 +146,11 @@ class Registro(
 
     fun cancella(chiave: String) = imposta(chiave, null)
 
+    /** «Cancella tutto» (Privacy e dati): ogni voce diventa cancellata, così anche gli altri dispositivi lo sanno. */
+    fun cancellaTutto() {
+        for (chiave in stato.chiavi("")) cancella(chiave)
+    }
+
     /** Unisce i dati di un altro dispositivo (JSON di [esporta]). Restituisce true se è cambiato qualcosa. */
     fun unisciDa(json: String): Boolean {
         val altro = runCatching { formato.decodeFromString<StatoSincronizzato>(json) }.getOrNull() ?: return false

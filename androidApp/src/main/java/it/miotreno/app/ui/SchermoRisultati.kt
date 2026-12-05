@@ -521,10 +521,17 @@ fun SchermataRisultati(
     // Preferenze di viaggio: tipi evitati via, preferiti prima; in «Tutti» l'ordine scelto («Metti prima»).
     val conPreferenze = PreferenzeViaggio.applica(soluzioni.map { it.soluzione }, preferenze)
         .mapNotNull { s -> soluzioni.firstOrNull { it.soluzione === s } }
-    val ordinate = if (filtro != FiltroSoluzioni.TUTTI) conPreferenze else when (preferenze.ordine) {
-        Ordine.VELOCI -> conPreferenze.sortedBy { it.soluzione.durataMinuti }
-        Ordine.CAMBI -> conPreferenze.sortedBy { it.soluzione.cambi }
-        Ordine.PIEDI -> conPreferenze
+    // Abbonamento › «Solo i treni validi»: sulla tratta dell'abbonamento niente Frecce e Italo.
+    val abbonamento = remember(stato) { app.dati.abbonamentoAttuale(adessoMs()) }
+    val soloValidi = remember(stato) { app.dati.soloTreniValidi } && abbonamento != null &&
+        setOf(piano.da?.codice, piano.a?.codice) == setOf(abbonamento.da.codice, abbonamento.a.codice)
+    val valide = if (!soloValidi) conPreferenze else conPreferenze.filter { s ->
+        s.soluzione.tratte.none { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.FRECCE || PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO }
+    }
+    val ordinate = if (filtro != FiltroSoluzioni.TUTTI) valide else when (preferenze.ordine) {
+        Ordine.VELOCI -> valide.sortedBy { it.soluzione.durataMinuti }
+        Ordine.CAMBI -> valide.sortedBy { it.soluzione.cambi }
+        Ordine.PIEDI -> valide
     }
     val mostrate = Risultati.filtra(ordinate, filtro)
 

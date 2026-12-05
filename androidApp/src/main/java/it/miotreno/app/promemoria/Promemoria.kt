@@ -31,6 +31,16 @@ object Promemoria {
         allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, istanteMs, intento)
     }
 
+    fun annulla(context: Context, id: Int) {
+        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
+        allarmi.cancel(
+            PendingIntent.getBroadcast(
+                context, 1000 + id, Intent(context, RicevitorePromemoria::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+        )
+    }
+
     fun mostra(context: Context, id: Int, titolo: String, testo: String) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val gestore = context.getSystemService(NotificationManager::class.java) ?: return

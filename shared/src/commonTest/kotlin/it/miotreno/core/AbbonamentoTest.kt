@@ -91,4 +91,23 @@ class AbbonamentoTest {
         val sotto = BonusAbbonamento.mese(viaggi.drop(1).dropLast(1) + v(24, 2) + v(25, 2), mensile, 2026, 11)
         assertFalse(sotto.spetta)
     }
+
+    @Test
+    fun bonusSulPeriodo() {
+        fun v(giorno: Int, ritardo: Int, soppresso: Boolean = false) = it.miotreno.core.viaggi.Viaggio(
+            "v$giorno-$ritardo", "REG 3216", "REG", "Roma Ostiense", "Roma Tiburtina",
+            it.miotreno.core.tempo.OraRoma.aEpoch(2026, 11, giorno, 8, 27), ritardo, soppresso,
+        )
+        val annuale = Abbonamento.nuovo(TipoAbbonamento.ANNUALE, da, a, 1793487600000, 25000) // dal 1 novembre 2026
+        val viaggi = (2..19).map { v(it, 3) } + v(20, 16) + v(23, 0, soppresso = true)
+        val e = BonusAbbonamento.periodo(viaggi, annuale)
+        assertEquals(20, e.viaggi)
+        assertEquals(100, e.millesimi)
+        assertTrue(e.spetta)
+        assertEquals(2500, e.importoCentesimi)
+        // Un anno: da novembre a ottobre (13 mesi se la scadenza cade a inizio novembre).
+        assertTrue(e.mesi.size in 12..13)
+        assertEquals(2, e.mesi.first().disservizi)
+        assertTrue(e.chiedibileDaMs > annuale.scadenzaMs)
+    }
 }

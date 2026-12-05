@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -40,8 +41,11 @@ class PercorsoTest {
 
     private val scheda = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
+    /** Tocca il primo elemento con quel testo, dopo averlo portato sullo schermo se la pagina scorre. */
     private fun tocca(testo: String) {
-        regola.onAllNodes(hasText(testo) and hasClickAction()).onFirst().performClick()
+        val nodo = regola.onAllNodes(hasText(testo) and hasClickAction()).onFirst()
+        runCatching { nodo.performScrollTo() }
+        nodo.performClick()
         regola.waitForIdle()
     }
 
@@ -82,9 +86,18 @@ class PercorsoTest {
         indietro()
         tocca("Informazioni e contribuisci")
         foto("Informazioni")
+        tocca("Fonti dei dati")
+        foto("Fonti")
+        indietro()
+        tocca("Privacy e dati")
+        foto("Privacy")
+        indietro()
         indietro()
         tocca("Abbonamento")
         foto("Abbonamento")
+        tocca("Aggiungi abbonamento")
+        foto("NuovoAbbonamento")
+        indietro()
         indietro()
         indietro()
 
@@ -94,5 +107,10 @@ class PercorsoTest {
 
         toccaScheda("Pianifica")
         foto("PianificaDiNuovo")
+        tocca("Treno")
+        foto("TrenoPerNumero")
+        indietro()
+        tocca("Stazione")
+        foto("SceltaStazione")
     }
 }

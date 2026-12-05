@@ -82,6 +82,26 @@ class DatiUtente(val registro: Registro) {
 
     fun ritornoDalle13Da(stato: StatoSincronizzato): Boolean = stato.valore(RITORNO) != "0"
 
+    /** Abbonamento › «Parti dalla tratta dell'abbonamento»: Pianifica propone le sue stazioni. Acceso di base. */
+    var partiDaAbbonamento: Boolean
+        get() = registro.valore(PARTI_DA_ABBONAMENTO) != "0"
+        set(valore) = registro.imposta(PARTI_DA_ABBONAMENTO, if (valore) null else "0")
+
+    /** Abbonamento › «Solo i treni validi»: nei risultati niente Frecce e Italo. Acceso di base. */
+    var soloTreniValidi: Boolean
+        get() = registro.valore(SOLO_TRENI_VALIDI) != "0"
+        set(valore) = registro.imposta(SOLO_TRENI_VALIDI, if (valore) null else "0")
+
+    /** Indennizzo dell'abbonamento › «Ricordamelo»: il giorno dopo la scadenza. Acceso di base. */
+    var ricordaIndennizzo: Boolean
+        get() = registro.valore(RICORDA_INDENNIZZO) != "0"
+        set(valore) = registro.imposta(RICORDA_INDENNIZZO, if (valore) null else "0")
+
+    /** Spese per il 730 › «Ricordamelo in primavera». Acceso di base. */
+    var ricorda730: Boolean
+        get() = registro.valore(RICORDA_730) != "0"
+        set(valore) = registro.imposta(RICORDA_730, if (valore) null else "0")
+
     /** «Meteo nel riepilogo» (Impostazioni). Acceso di base. */
     var meteoRiepilogo: Boolean
         get() = registro.valore(METEO) != "0"
@@ -216,6 +236,10 @@ class DatiUtente(val registro: Registro) {
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
         const val PREFERENZE_VIAGGIO = "preferenze/viaggio"
         const val RITORNO = "impostazioni/ritornoDalle13"
+        const val PARTI_DA_ABBONAMENTO = "abbonamento/partiDaTratta"
+        const val SOLO_TRENI_VALIDI = "abbonamento/soloTreniValidi"
+        const val RICORDA_INDENNIZZO = "abbonamento/ricordaIndennizzo"
+        const val RICORDA_730 = "spese/ricorda730"
         const val METEO = "impostazioni/meteoRiepilogo"
         const val MASSIMO_TRENI_PREFERITI = 6
         const val ABBONAMENTO = "abbonamenti/"

@@ -312,6 +312,16 @@ fun SchermataPianifica(
     val stato by app.stato.collectAsStateWithLifecycle()
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
     val prossimi = remember { mutableStateMapOf<String, ProssimoTreno?>() }
+    // Abbonamento › «Parti dalla tratta dell'abbonamento»: se Pianifica è vuota, propone le sue stazioni.
+    LaunchedEffect(Unit) {
+        if (piano.da == null && piano.a == null && app.dati.partiDaAbbonamento) {
+            app.dati.abbonamentoAttuale(adessoMs())?.let { a ->
+                val ritorno = app.dati.ritornoDalle13 && OraRoma.daEpoch(adessoMs()).ora >= 13
+                piano.da = if (ritorno) a.a else a.da
+                piano.a = if (ritorno) a.da else a.a
+            }
+        }
+    }
     LaunchedEffect(tratte.map { it.id }) {
         for (t in tratte.take(MASSIMO_TRATTE)) {
             val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)

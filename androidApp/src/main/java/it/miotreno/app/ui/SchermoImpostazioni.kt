@@ -59,13 +59,13 @@ import it.miotreno.core.testi.Testi
 // --- Pezzi comuni delle due tavole -------------------------------------------------------------
 
 @Composable
-private fun TitoloGruppo(testo: String, sopra: Int = 0) {
+internal fun TitoloGruppo(testo: String, sopra: Int = 0) {
     Text(testo, style = stile(13, FontWeight.Bold, colori.testo2), modifier = Modifier.padding(top = sopra.dp))
 }
 
 /** Una scheda con righe separate da una linea, come i gruppi delle tavole. */
 @Composable
-private fun GruppoRighe(contenuto: @Composable () -> Unit) {
+internal fun GruppoRighe(contenuto: @Composable () -> Unit) {
     val p = colori
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.superficie).border(1.dp, p.divisore, RoundedCornerShape(16.dp))) {
         contenuto()
@@ -73,12 +73,12 @@ private fun GruppoRighe(contenuto: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Separatore(primo: Boolean) {
+internal fun Separatore(primo: Boolean) {
     if (!primo) Box(Modifier.fillMaxWidth().height(1.dp).background(colori.divisore))
 }
 
 @Composable
-private fun RigaInterruttoreImpostazioni(nome: String, nota: String, acceso: Boolean, primo: Boolean, onCambia: (Boolean) -> Unit) {
+internal fun RigaInterruttoreImpostazioni(nome: String, nota: String, acceso: Boolean, primo: Boolean, onCambia: (Boolean) -> Unit) {
     val p = colori
     Separatore(primo)
     Row(
@@ -95,7 +95,7 @@ private fun RigaInterruttoreImpostazioni(nome: String, nota: String, acceso: Boo
 }
 
 @Composable
-private fun RigaVoce(
+internal fun RigaVoce(
     nome: String,
     nota: String?,
     primo: Boolean,
@@ -298,6 +298,8 @@ fun SchermataImpostazioni(
     onFunzioni: () -> Unit,
     onAbbonamento: () -> Unit,
     onMese: () -> Unit,
+    onBonus: () -> Unit,
+    onSpese: () -> Unit,
     onInformazioni: () -> Unit,
     onIndietro: () -> Unit,
 ) {
@@ -316,8 +318,8 @@ fun SchermataImpostazioni(
                 onClick = onAbbonamento,
             ),
         )
-        if (app.dati.attiva(Funzione.BONUS)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_BONUS), Testi.t(Chiave.FUNZIONE_BONUS_NOTA), onClick = onAbbonamento))
-        if (app.dati.attiva(Funzione.SPESE)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_SPESE), Testi.t(Chiave.FUNZIONE_SPESE_NOTA), onClick = onAbbonamento))
+        if (app.dati.attiva(Funzione.BONUS)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_BONUS), Testi.t(Chiave.FUNZIONE_BONUS_NOTA), onClick = onBonus))
+        if (app.dati.attiva(Funzione.SPESE)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_SPESE), Testi.t(Chiave.FUNZIONE_SPESE_NOTA), onClick = onSpese))
         if (app.dati.attiva(Funzione.MESE)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_MESE), Testi.t(Chiave.FUNZIONE_MESE_NOTA), onClick = onMese))
     }
     val apri: (String) -> Unit = { link -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } }

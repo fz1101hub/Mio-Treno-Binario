@@ -52,6 +52,18 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.ContenutoFonti
+import it.miotreno.app.ui.ContenutoInformazioni
+import it.miotreno.app.ui.ContenutoPrivacy
+import it.miotreno.app.ui.AzioniAbbonamento
+import it.miotreno.app.ui.ContenutoAbbonamento
+import it.miotreno.app.ui.ContenutoBonus
+import it.miotreno.app.ui.ContenutoSpese730
+import it.miotreno.app.ui.VoceSpesa
+import it.miotreno.core.abbonamento.Abbonamento
+import it.miotreno.core.abbonamento.EsitoPeriodo
+import it.miotreno.core.abbonamento.MeseBonus
+import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.app.ui.Casella
 import it.miotreno.app.ui.Colore
 import it.miotreno.app.ui.ContenutoAnno
@@ -479,6 +491,61 @@ class SchermateTest {
             ),
             vuoto = false, condivisa = false, onCondividi = {}, onIndietro = {},
         )
+    }
+
+    @Test
+    fun abbonamento() = foto("M3-Abbonamento", null) {
+        val inizio = it.miotreno.core.tempo.OraRoma.aEpoch(2025, 12, 8, 0, 0)
+        val a = Abbonamento.nuovo(
+            TipoAbbonamento.ANNUALE, it.miotreno.core.modello.Stazione("S08415", "Roma Ostiense"),
+            it.miotreno.core.modello.Stazione("S08217", "Roma Tiburtina"), inizio, 25000,
+        )
+        ContenutoAbbonamento(
+            a = a, adessoMs = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 1, 9, 0), anticipo = 7,
+            notaPromemoria = "Avviso attivo da lunedì 30 novembre: lo vedi ogni mattina nel riepilogo fino alla scadenza.",
+            partiDaTratta = true, soloValidi = true,
+            statoBonus = "Probabilmente ti spetta il 10% · dall'8 dicembre", bonusBuono = true,
+            statoSpese = "2026: 47,50 € di detrazione", azioni = AzioniAbbonamento(),
+        )
+    }
+
+    @Test
+    fun bonus() = foto("M3-Bonus", null) {
+        val percento = listOf(9, 10, 15, 11, 8, 8, 10, 12, 7, 11, 10, 12)
+        val mesi = percento.mapIndexed { i, pc -> MeseBonus(if (i == 0) 2025 else 2026, if (i == 0) 12 else i, 100, pc) }
+        ContenutoBonus(
+            etichetta = "ANNUALE · OSTIENSE ↔ TIBURTINA",
+            e = EsitoPeriodo(3912, 446, 114, mesi, true, true, 2500, it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 8, 0, 0)),
+            prezzoCentesimi = 25000, ricorda = true, onRicorda = {}, onSito = {}, onIndietro = {},
+        )
+    }
+
+    @Test
+    fun spese730() = foto("M3-Spese730", null) {
+        ContenutoSpese730(
+            anni = listOf(2026, 2025), anno = 2026, detrazione = "47,50 €",
+            sotto = "Con il rinnovo arrivi a 274 €: conta fino a 250 €",
+            voci = listOf(
+                VoceSpesa("Settimanale Metrebus Roma", "Pagato il 12 marzo · ricevuta salvata", false, "24 €"),
+                VoceSpesa("Annuale regionale Ostiense ↔ Tiburtina", "Rinnovo del 7 dicembre · da confermare quando paghi", true, "250 €"),
+            ),
+            ricorda = true, onAnno = {}, onAggiungi = {}, onRicorda = {}, onIndietro = {},
+        )
+    }
+
+    @Test
+    fun informazioni() = foto("M3-Informazioni", null) {
+        ContenutoInformazioni("1.0", {}, {}, {}, {}, {}, {}, {})
+    }
+
+    @Test
+    fun fonti() = foto("M3-Fonti", null) {
+        ContenutoFonti {}
+    }
+
+    @Test
+    fun privacy() = foto("M3-Privacy", null) {
+        ContenutoPrivacy(null, {}, {}, {}, {})
     }
 
     @Test

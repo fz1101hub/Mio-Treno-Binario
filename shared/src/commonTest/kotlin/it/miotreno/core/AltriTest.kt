@@ -202,4 +202,16 @@ class IndennizzoTrenoTest {
         kotlin.test.assertEquals("409", it.miotreno.core.testi.Formati.migliaia(409))
         kotlin.test.assertEquals("1.284.000", it.miotreno.core.testi.Formati.migliaia(1284000))
     }
+
+    @Test
+    fun cancellaTutto() {
+        val registro = it.miotreno.core.sincro.Registro(it.miotreno.core.sincro.ArchivioInMemoria(), "a")
+        val dati = it.miotreno.core.dati.DatiUtente(registro)
+        dati.ritornoDalle13 = false
+        dati.segnaPrimoAvvioFatto()
+        kotlin.test.assertTrue(registro.stato.chiavi("").isNotEmpty())
+        registro.cancellaTutto()
+        kotlin.test.assertTrue(registro.stato.chiavi("").isEmpty())
+        kotlin.test.assertTrue(dati.ritornoDalle13)
+    }
 }

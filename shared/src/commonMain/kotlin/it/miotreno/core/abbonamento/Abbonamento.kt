@@ -119,6 +119,26 @@ object Spese730 {
         abbonamenti.count { it.annoAcquisto == anno && it.prezzoCentesimi == null }
 }
 
+/** Un mese del periodo dell'abbonamento: viaggi e disservizi. */
+data class MeseBonus(val anno: Int, val mese: Int, val viaggi: Int, val disservizi: Int) {
+    val percentuale: Int get() = if (viaggi == 0) 0 else disservizi * 100 / viaggi
+}
+
+/** L'indennizzo su tutto il periodo dell'abbonamento. */
+data class EsitoPeriodo(
+    val viaggi: Int,
+    val disservizi: Int,
+    /** Percentuale in millesimi (114 = 11,4%). */
+    val millesimi: Int,
+    val mesi: List<MeseBonus>,
+    val stimabile: Boolean,
+    val spetta: Boolean,
+    /** Il 10% del prezzo, se si conosce. */
+    val importoCentesimi: Int?,
+    /** Da quando si può chiedere: il giorno dopo la scadenza. */
+    val chiedibileDaMs: Long,
+)
+
 /** Com'è andato un mese per l'indennizzo dell'abbonamento. */
 data class EsitoBonus(
     val anno: Int,
@@ -159,6 +179,41 @@ object BonusAbbonamento {
             else -> prezzo * SOGLIA_PERCENTUALE / 100
         }
         return EsitoBonus(anno, mese, delMese.size, disservizi, stimabile, spetta, importo)
+    }
+
+    /**
+     * Tutto il periodo dell'abbonamento, come nella tavola M3-Bonus: la percentuale di viaggi con più di 15 minuti
+     * o soppressi su tutta la validità, mese per mese, e il 10% del prezzo se si supera la soglia.
+     */
+    fun periodo(viaggi: List<Viaggio>, abbonamento: Abbonamento): EsitoPeriodo {
+        val validi = viaggi.filter { it.partenzaMs in abbonamento.inizioMs until abbonamento.scadenzaMs + 86_400_000L }
+        val disservizi = validi.count { disservizio(it) }
+        val mesi = mutableListOf<MeseBonus>()
+        val d = OraRoma.daEpoch(abbonamento.inizioMs)
+        var anno = d.anno
+        var mese = d.mese
+        val fine = OraRoma.daEpoch(abbonamento.scadenzaMs)
+        while (anno < fine.anno || (anno == fine.anno && mese <= fine.mese)) {
+            val delMese = validi.filter { val x = OraRoma.daEpoch(it.partenzaMs); x.anno == anno && x.mese == mese }
+            mesi += MeseBonus(anno, mese, delMese.size, delMese.count { disservizio(it) })
+            if (++mese > 12) {
+                mese = 1
+                anno++
+            }
+        }
+        val stimabile = validi.size >= MINIMO_VIAGGI
+        val millesimi = if (validi.isEmpty()) 0 else disservizi * 1000 / validi.size
+        val spetta = stimabile && millesimi >= SOGLIA_PERCENTUALE * 10
+        return EsitoPeriodo(
+            viaggi = validi.size,
+            disservizi = disservizi,
+            millesimi = millesimi,
+            mesi = mesi,
+            stimabile = stimabile,
+            spetta = spetta,
+            importoCentesimi = abbonamento.prezzoCentesimi?.let { it * SOGLIA_PERCENTUALE / 100 },
+            chiedibileDaMs = OraRoma.mezzanotte(abbonamento.scadenzaMs + 36 * 3_600_000L),
+        )
     }
 
     /** "novembre: 4 viaggi su 30 con più di 15 minuti di ritardo o soppressi (13%)". */

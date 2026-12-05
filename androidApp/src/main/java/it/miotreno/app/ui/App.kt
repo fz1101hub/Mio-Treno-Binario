@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.vicino.ArrivoInStazione
 import androidx.compose.runtime.getValue
@@ -355,7 +356,30 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("abbonamento") {
-                SchermataAbbonamento(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataAbbonamento(
+                    app = app,
+                    stato = stato,
+                    onBonus = { nav.navigate("bonus") },
+                    onSpese = { nav.navigate("spese730") },
+                    onCerca = { a ->
+                        // «Cerca un treno»: Pianifica con le stazioni dell'abbonamento, nel verso del momento.
+                        val ritorno = dati.ritornoDalle13 && OraRoma.daEpoch(adessoMs()).ora >= 13
+                        piano.da = if (ritorno) a.a else a.da
+                        piano.a = if (ritorno) a.da else a.a
+                        nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo(Scheda.PIANIFICA.rotta) { inclusive = false } }
+                    },
+                    onAggiungi = { nav.navigate("abbonamento/nuovo") },
+                    onIndietro = { nav.popBackStack() },
+                )
+            }
+            composable("abbonamento/nuovo") {
+                SchermataNuovoAbbonamento(app = app, stato = stato, onFatto = { nav.popBackStack() }, onIndietro = { nav.popBackStack() })
+            }
+            composable("bonus") {
+                SchermataBonus(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+            }
+            composable("spese730") {
+                SchermataSpese730(app = app, stato = stato, onAggiungi = { nav.navigate("abbonamento/nuovo") }, onIndietro = { nav.popBackStack() })
             }
             composable("treno") {
                 SchermataTreno(onIndietro = { nav.popBackStack() }, onCerca = { n -> nav.navigate("trenoNumero/$n") })
@@ -372,6 +396,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onFunzioni = { nav.navigate("funzioni") },
                     onAbbonamento = { nav.navigate("abbonamento") },
                     onMese = { nav.navigate("riepilogo/mese") },
+                    onBonus = { nav.navigate("bonus") },
+                    onSpese = { nav.navigate("spese730") },
                     onInformazioni = { nav.navigate("informazioni") },
                     onIndietro = { nav.popBackStack() },
                 )
@@ -386,7 +412,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onVedi = { f ->
                         when (f) {
                             Funzione.RIEPILOGO -> nav.navigate("mattino")
-                            Funzione.BONUS, Funzione.SPESE -> nav.navigate("abbonamento")
+                            Funzione.BONUS -> nav.navigate("bonus")
+                            Funzione.SPESE -> nav.navigate("spese730")
                             Funzione.NOTA_SPESE -> nav.navigate("lavoro")
                             Funzione.MESE -> nav.navigate("riepilogo/mese")
                             Funzione.ANNO -> nav.navigate("riepilogo/anno")
@@ -398,7 +425,18 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("informazioni") {
-                SchermataInformazioni(onIndietro = { nav.popBackStack() })
+                SchermataInformazioni(
+                    onFonti = { nav.navigate("fonti") },
+                    onPrivacy = { nav.navigate("privacy") },
+                    onPresentazione = { nav.navigate("primoAvvio") },
+                    onIndietro = { nav.popBackStack() },
+                )
+            }
+            composable("fonti") {
+                ContenutoFonti(onIndietro = { nav.popBackStack() })
+            }
+            composable("privacy") {
+                SchermataPrivacy(app = app, onFonti = { nav.navigate("fonti") }, onIndietro = { nav.popBackStack() })
             }
             composable("corsa/{origine}/{numero}/{data}") { voceCorsa ->
                 val argomenti = voceCorsa.arguments
