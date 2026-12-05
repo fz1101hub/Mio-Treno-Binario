@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PreferenzeTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T23:48:42.030Z" hostname="runnervm5g69j" time="0.013">
+<testsuite name="PreferenzeTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T23:55:35.409Z" hostname="runnervm5g69j" time="0.009">
   <properties/>
   <testcase name="evitatiViaPreferitiPrima[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.008"/>
   <testcase name="seTuttiEvitatiRestanoTutti[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.0"/>
