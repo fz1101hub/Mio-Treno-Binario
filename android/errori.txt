@@ -1,10 +1,5 @@
-142:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:355:72 Smart cast to 'Int' is impossible, because 'importoCentesimi' is a public API property declared in different module.
-143:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:13 No value passed for parameter 'onScegli'.
-144:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:104 Argument type mismatch: actual type is '() -> Unit', but 'Modifier' was expected.
-145:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:118 Argument type mismatch: actual type is 'Unit', but 'Int' was expected.
-146:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:118 Expression expected, but package name found.
-148:> Task :androidApp:compileDebugKotlin FAILED
-155:* What went wrong:
-198:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-317:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Smart cast to 'Int' is impossible, because 'importoCentesimi' is a public API property declared in different module.
-360:BUILD FAILED in 55s
+157:PercorsoTest > percorso FAILED
+162:> Task :androidApp:testDebugUnitTest FAILED
+169:* What went wrong:
+206:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/build/reports/tests/testDebugUnitTest/index.html
+324:BUILD FAILED in 1m 24s
