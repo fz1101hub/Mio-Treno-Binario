@@ -308,9 +308,11 @@ private fun SchedaIndennizzo(e: EsitoIndennizzo, a: Andamento) {
         }
         Text(Testi.t(Chiave.INDENNIZZO_REGOLA), style = stile(12, colore = p.testo2))
         Text(Testi.t(Chiave.INDENNIZZO_NOTA), style = stile(12, colore = p.testo2))
-        PulsantePieno(Testi.t(if (e.italo) Chiave.INDENNIZZO_VERIFICA_ITALO else Chiave.INDENNIZZO_CHIEDI_TRENITALIA)) {
-            runCatching { contesto.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.link))) }
-        }
+        PulsantePieno(
+            Testi.t(if (e.italo) Chiave.INDENNIZZO_VERIFICA_ITALO else Chiave.INDENNIZZO_CHIEDI_TRENITALIA),
+            onClick = { runCatching { contesto.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.link))) } },
+            icona = Icone.Esterno,
+        )
         if (ricordato) {
             Text(Testi.t(Chiave.INDENNIZZO_RICORDATO), style = stile(14, FontWeight.Medium, p.suTonale))
         } else {
