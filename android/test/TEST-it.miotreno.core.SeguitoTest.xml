@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SeguitoTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-05T23:31:45.624Z" hostname="runnervm5g69j" time="0.042">
+<testsuite name="SeguitoTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-05T23:41:15.316Z" hostname="runnervm5g69j" time="0.042">
   <properties/>
   <testcase name="avvisiDellOra[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.013"/>
-  <testcase name="avvisiUnaVoltaSola[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.005"/>
-  <testcase name="inViaggio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.01"/>
-  <testcase name="riassuntoInViaggio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.002"/>
-  <testcase name="soppressoEConcluso[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.001"/>
-  <testcase name="seguireEScadere[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.004"/>
-  <testcase name="partenzaUscitaECoincidenza[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.002"/>
+  <testcase name="avvisiUnaVoltaSola[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.001"/>
+  <testcase name="inViaggio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.005"/>
+  <testcase name="riassuntoInViaggio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.003"/>
+  <testcase name="soppressoEConcluso[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.004"/>
+  <testcase name="seguireEScadere[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.005"/>
+  <testcase name="partenzaUscitaECoincidenza[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.005"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
