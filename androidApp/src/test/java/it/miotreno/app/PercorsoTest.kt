@@ -101,12 +101,11 @@ class PercorsoTest {
         indietro()
         indietro()
 
+        toccaScheda("Pianifica")
+        foto("PianificaDiNuovo")
         regola.onAllNodes(hasContentDescription("Avvisi e scioperi", substring = true) and hasClickAction()).onFirst().performClick()
         foto("Avvisi")
         indietro()
-
-        toccaScheda("Pianifica")
-        foto("PianificaDiNuovo")
         tocca("Treno")
         foto("TrenoPerNumero")
         indietro()

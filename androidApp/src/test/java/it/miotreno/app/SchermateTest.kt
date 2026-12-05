@@ -52,6 +52,12 @@ import it.miotreno.app.ui.StatoBinario
 import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
+import it.miotreno.app.ui.AzioniLavoro
+import it.miotreno.app.ui.ContenutoViaggiLavoro
+import it.miotreno.app.ui.VoceLavoro
+import it.miotreno.app.ui.AzioniSveglia
+import it.miotreno.app.ui.ContenutoSveglia
+import it.miotreno.app.ui.GiornoSveglia
 import it.miotreno.app.ui.ContenutoFonti
 import it.miotreno.app.ui.ContenutoInformazioni
 import it.miotreno.app.ui.ContenutoPrivacy
@@ -546,6 +552,36 @@ class SchermateTest {
     @Test
     fun privacy() = foto("M3-Privacy", null) {
         ContenutoPrivacy(null, {}, {}, {}, {})
+    }
+
+    @Test
+    fun sveglia() = foto("M3-Sveglia", null) {
+        ContenutoSveglia(
+            ora = "6:45", giorni = "Nei giorni feriali", treno = "Per il Regionale 3214 delle 8:12 · Casa → Lavoro",
+            accesa = true, massimo = 30,
+            notaMassimo = "Se il 3214 salta, ti sveglia in tempo per quello prima, il Regionale 3218 delle 7:57: la sveglia passa alle 6:30. Se salta anche quello, non va mai prima delle 6:15.",
+            prossimi = listOf(
+                GiornoSveglia("Mercoledì 2 dicembre", "Nessun problema sulla linea", "6:45"),
+                GiornoSveglia("Giovedì 3 dicembre", "Lo sciopero inizia alle 21: il mattino non cambia", "6:45"),
+                GiornoSveglia("Venerdì 4 dicembre", "Sciopero, ma il 3214 delle 8:12 è nella fascia garantita 6–9", "6:45"),
+                GiornoSveglia("Lunedì 7 dicembre", "Nessun problema sulla linea", "6:45"),
+            ),
+            servePermesso = false, azioni = AzioniSveglia(),
+        )
+    }
+
+    @Test
+    fun notaSpese() = foto("M3-NotaSpese", null) {
+        ContenutoViaggiLavoro(
+            etichetta = "Novembre 2026 · 4 viaggi", totale = "204,70 €", daCompletare = 1,
+            voci = listOf(
+                VoceLavoro("1", "Giovedì 12 novembre", "Roma Termini → Milano Centrale", "Frecciarossa 9524 · 7:10 → 10:10", "89,90 €"),
+                VoceLavoro("2", "Venerdì 13 novembre", "Milano Centrale → Roma Termini", "Frecciarossa 9545 · 18:00 → 21:10", "79,90 €"),
+                VoceLavoro("3", "Martedì 24 novembre", "Roma Termini → Napoli Centrale", "Frecciarossa 9611 · 8:00 → 9:10", "34,90 €"),
+                VoceLavoro("4", "Martedì 24 novembre", "Napoli Centrale → Roma Termini", "Intercity 704 · 17:50 → 20:05", null),
+            ),
+            altri = emptyList(), file = null, azioni = AzioniLavoro(),
+        )
     }
 
     @Test

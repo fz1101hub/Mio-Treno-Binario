@@ -81,11 +81,11 @@ object Sveglia {
     }
 
     /**
-     * Quanti minuti anticipare: se il treno salta, la differenza con il treno prima (se c'è);
-     * se c'è sciopero, l'anticipo scelto. Il più grande dei due, mai negativo.
+     * Quanti minuti anticipare (tavola M3-Sveglia, «Anticipa al massimo di»): se il treno salta, la differenza con
+     * il treno prima; se c'è sciopero, tutto l'anticipo scelto. Mai più del massimo, mai più tardi dell'ora scelta.
      */
-    fun anticipo(saltaDi: Int?, sciopero: Boolean, anticipoSciopero: Int): Int =
-        maxOf(saltaDi ?: 0, if (sciopero) anticipoSciopero else 0, 0)
+    fun anticipo(saltaDi: Int?, sciopero: Boolean, massimo: Int): Int =
+        maxOf(saltaDi ?: 0, if (sciopero) massimo else 0, 0).coerceAtMost(maxOf(massimo, 0))
 
     /** Il controllo della mattina: treno della prima tratta e avvisi RFI. Senza rete: nessun anticipo. */
     @Throws(ErroreFonte::class, CancellationException::class)

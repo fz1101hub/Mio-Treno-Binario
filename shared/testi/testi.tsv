@@ -823,3 +823,39 @@ esportaTutto	Esporta tutti i dati	Export all data	Exporter toutes les données	E
 cancellaTutto	Cancella tutto	Delete everything	Tout supprimer	Borrar todo	Alles löschen	Apagar tudo
 cancellaNota	Cancella dal telefono tratte, preferiti, viaggi, orari salvati e impostazioni. Non si può annullare.	Deletes routes, favourites, trips, saved timetables and settings from the phone. It can't be undone.	Supprime du téléphone trajets, favoris, voyages, horaires enregistrés et réglages. Impossible d'annuler.	Borra del teléfono trayectos, favoritos, viajes, horarios guardados y ajustes. No se puede deshacer.	Löscht Strecken, Favoriten, Fahrten, gespeicherte Fahrpläne und Einstellungen vom Telefon. Nicht rückgängig zu machen.	Apaga do telemóvel trajetos, favoritos, viagens, horários guardados e definições. Não se pode anular.
 cancellato	Fatto: l'app è come appena installata.	Done: the app is as if just installed.	C'est fait : l'app est comme juste installée.	Hecho: la app está como recién instalada.	Erledigt: die App ist wie frisch installiert.	Feito: a app está como acabada de instalar.
+svegliaGiorniFeriali	Nei giorni feriali	On weekdays	En semaine	Los días laborables	An Werktagen	Nos dias úteis
+svegliaNeiGiorni	Nei giorni: {0}	On: {0}	Les jours : {0}	Los días: {0}	An: {0}	Nos dias: {0}
+svegliaPerTreno	Per il {0} · {1}	For the {0} · {1}	Pour le {0} · {1}	Para el {0} · {1}	Für den {0} · {1}	Para o {0} · {1}
+svegliaSenzaTreno	Scegli il treno della mattina	Choose your morning train	Choisir le train du matin	Elige el tren de la mañana	Morgenzug wählen	Escolha o comboio da manhã
+svegliaAttiva	Sveglia attiva	Alarm on	Réveil activé	Alarma activa	Wecker an	Alarme ativo
+anticipaMassimo	Anticipa al massimo di	Bring forward by at most	Avancer au maximum de	Adelantar como máximo	Höchstens vorstellen um	Antecipar no máximo
+anticipaNota	Se il treno salta, ti sveglia in tempo per quello prima; se c'è sciopero, anticipa di {0} minuti. Non va mai prima delle {1}.	If the train is cancelled, it wakes you in time for the one before; if there's a strike, it brings it forward by {0} minutes. Never before {1}.	Si le train saute, il vous réveille à temps pour celui d'avant ; en cas de grève, il avance de {0} minutes. Jamais avant {1}.	Si el tren se cancela, te despierta a tiempo para el anterior; si hay huelga, adelanta {0} minutos. Nunca antes de las {1}.	Fällt der Zug aus, weckt er dich rechtzeitig für den davor; bei Streik stellt er {0} Minuten vor. Nie vor {1}.	Se o comboio for suprimido, acorda-o a tempo do anterior; se houver greve, antecipa {0} minutos. Nunca antes das {1}.
+quandoAnticipa	Quando la anticipa	When it brings it forward	Quand il l'avance	Cuándo la adelanta	Wann er vorstellt	Quando o antecipa
+motivoSoppresso	Il treno è soppresso	The train is cancelled	Le train est supprimé	El tren se suprime	Der Zug fällt aus	O comboio é suprimido
+motivoSciopero	C'è sciopero sulla linea	There's a strike on the line	Il y a grève sur la ligne	Hay huelga en la línea	Auf der Strecke wird gestreikt	Há greve na linha
+prossimiGiorni	I prossimi giorni	The next days	Les prochains jours	Los próximos días	Die nächsten Tage	Os próximos dias
+nessunoSciopero	Nessuno sciopero in calendario	No strike in the calendar	Aucune grève au calendrier	Ninguna huelga en el calendario	Kein Streik im Kalender	Nenhuma greve no calendário
+scioperoPuoSuonare	Sciopero: può suonare dalle {0}	Strike: it may ring from {0}	Grève : il peut sonner dès {0}	Huelga: puede sonar desde las {0}	Streik: kann ab {0} klingeln	Greve: pode tocar a partir das {0}
+svegliaPiede	Non la sposta mai più tardi. Controlla 75 minuti prima; se il controllo non riesce, suona all'ora normale. Suona come una sveglia, anche in silenzioso. Vale solo su questo telefono.	It never moves it later. It checks 75 minutes before; if the check fails, it rings at the normal time. It rings like an alarm, even on silent. Only on this phone.	Il ne la retarde jamais. Il vérifie 75 minutes avant ; si la vérification échoue, il sonne à l'heure normale. Il sonne comme un réveil, même en silencieux. Seulement sur ce téléphone.	Nunca la retrasa. Comprueba 75 minutos antes; si la comprobación falla, suena a la hora normal. Suena como una alarma, también en silencio. Solo en este teléfono.	Er stellt nie später. Er prüft 75 Minuten vorher; klappt die Prüfung nicht, klingelt er zur normalen Zeit. Klingelt wie ein Wecker, auch lautlos. Nur auf diesem Telefon.	Nunca o atrasa. Verifica 75 minutos antes; se a verificação falhar, toca à hora normal. Toca como um alarme, mesmo em silêncio. Só neste telemóvel.
+oraSveglia	Ora della sveglia	Alarm time	Heure du réveil	Hora de la alarma	Weckzeit	Hora do alarme
+treniMattina	Treni della mattina	Morning trains	Trains du matin	Trenes de la mañana	Morgenzüge	Comboios da manhã
+notaSpeseEtichetta	{0} · {1} viaggi	{0} · {1} trips	{0} · {1} trajets	{0} · {1} viajes	{0} · {1} Fahrten	{0} · {1} viagens
+unPrezzoDaCompletare	1 prezzo da completare	1 price to complete	1 prix à compléter	1 precio por completar	1 Preis fehlt	1 preço por completar
+prezziDaCompletare	{0} prezzi da completare	{0} prices to complete	{0} prix à compléter	{0} precios por completar	{0} Preise fehlen	{0} preços por completar
+prezziCompleti	Prezzi completi	Prices complete	Prix complets	Precios completos	Preise vollständig	Preços completos
+scrittoDaTe	scritto da te	entered by you	saisi par vous	escrito por ti	von dir eingegeben	escrito por si
+aggiungiPrezzo	Aggiungi prezzo	Add price	Ajouter le prix	Añadir precio	Preis hinzufügen	Adicionar preço
+notaSegnaLavoro	Per segnare un viaggio di lavoro, toccalo qui sotto in «Altri viaggi del mese».	To mark a work trip, tap it below in «Other trips this month».	Pour marquer un voyage professionnel, touchez-le ci-dessous dans «Autres trajets du mois».	Para marcar un viaje de trabajo, tócalo abajo en «Otros viajes del mes».	Um eine Dienstreise zu markieren, tippe sie unten unter «Weitere Fahrten des Monats» an.	Para marcar uma viagem de trabalho, toque-a abaixo em «Outras viagens do mês».
+altriViaggiMese	Altri viaggi del mese	Other trips this month	Autres trajets du mois	Otros viajes del mes	Weitere Fahrten des Monats	Outras viagens do mês
+segnaLavoro	Lavoro	Work	Travail	Trabajo	Arbeit	Trabalho
+esportaFoglio	Esporta foglio	Export sheet	Exporter le tableau	Exportar hoja	Tabelle exportieren	Exportar folha
+esportaPdf	Esporta PDF	Export PDF	Exporter en PDF	Exportar PDF	PDF exportieren	Exportar PDF
+notaFile	Il file si crea sul telefono e si condivide come vuoi. I prezzi li scrivi tu: Mio Treno non li stima.	The file is created on the phone and you share it as you like. You enter the prices: Mio Treno doesn't estimate them.	Le fichier se crée sur le téléphone et se partage comme vous voulez. Vous saisissez les prix : Mio Treno ne les estime pas.	El archivo se crea en el teléfono y lo compartes como quieras. Los precios los escribes tú: Mio Treno no los estima.	Die Datei entsteht auf dem Telefon und du teilst sie, wie du willst. Die Preise gibst du ein: Mio Treno schätzt sie nicht.	O ficheiro cria-se no telemóvel e partilha-o como quiser. Os preços escreve-os você: o Mio Treno não os estima.
+pdfTitolo	Viaggi di lavoro · {0}	Work trips · {0}	Voyages professionnels · {0}	Viajes de trabajo · {0}	Dienstreisen · {0}	Viagens de trabalho · {0}
+pdfData	Data	Date	Date	Fecha	Datum	Data
+pdfTratta	Tratta	Route	Trajet	Trayecto	Strecke	Trajeto
+pdfTreno	Treno	Train	Train	Tren	Zug	Comboio
+pdfPrezzo	Prezzo	Price	Prix	Precio	Preis	Preço
+pdfTotale	Totale	Total	Total	Total	Summe	Total
+meseScorso	Mese precedente	Previous month	Mois précédent	Mes anterior	Vormonat	Mês anterior
+meseDopo	Mese successivo	Next month	Mois suivant	Mes siguiente	Nächster Monat	Mês seguinte

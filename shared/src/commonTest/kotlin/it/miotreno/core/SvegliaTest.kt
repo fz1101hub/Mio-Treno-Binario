@@ -34,7 +34,10 @@ class SvegliaTest {
     fun anticipoESciopero() {
         assertEquals(0, Sveglia.anticipo(null, false, 30))
         assertEquals(30, Sveglia.anticipo(null, true, 30))
-        assertEquals(45, Sveglia.anticipo(45, true, 30))
+        // Mai oltre il massimo scelto.
+        assertEquals(30, Sveglia.anticipo(45, true, 30))
+        assertEquals(20, Sveglia.anticipo(20, false, 30))
+        assertEquals(45, Sveglia.anticipo(45, false, 45))
         assertEquals(30, Sveglia.anticipo(15, true, 30))
         val sveglia = OraRoma.aEpoch(2026, 12, 3, 6, 30)
         val sciopero = AvvisoRfi("SCIOPERO NAZIONALE DEL TRASPORTO FERROVIARIO", "https://x", OraRoma.aEpoch(2026, 12, 2, 21, 0), "")
