@@ -351,8 +351,9 @@ fun ContenutoBonus(
                 when {
                     !e.stimabile -> Text(Testi.t(Chiave.BONUS_STATO_POCHI, BonusAbbonamento.MINIMO_VIAGGI.toString()), style = stile(15, colore = Color(0xFFC9F2E1)))
                     e.spetta -> {
-                        if (e.importoCentesimi != null && prezzoCentesimi != null) {
-                            Text(Testi.t(Chiave.BONUS_CIRCA, euroBreve(e.importoCentesimi), euroBreve(prezzoCentesimi)), style = stile(16, colore = Color(0xFFC9F2E1)))
+                        val importo = e.importoCentesimi
+                        if (importo != null && prezzoCentesimi != null) {
+                            Text(Testi.t(Chiave.BONUS_CIRCA, euroBreve(importo), euroBreve(prezzoCentesimi)), style = stile(16, colore = Color(0xFFC9F2E1)))
                         }
                         Text(Testi.t(Chiave.BONUS_CHIEDI_DA, giornoEsteso(e.chiedibileDaMs, conAnno = false)), style = stile(14, colore = Color(0xFFC9F2E1)))
                     }
@@ -520,7 +521,7 @@ fun ContenutoSpese730(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Segmentato(anni.map { it.toString() }, anni.indexOf(anno), Testi.t(Chiave.FUNZIONE_SPESE)) { onAnno(anni[it]) }
+            Segmentato(anni.map { it.toString() }, anni.indexOf(anno), Testi.t(Chiave.FUNZIONE_SPESE), { onAnno(anni[it]) })
             SchedaScura(Testi.t(Chiave.SPESE_ETICHETTA, anno.toString(), (anno + 1).toString())) {
                 Text(
                     buildAnnotatedString {
