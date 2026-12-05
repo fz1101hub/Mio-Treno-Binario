@@ -202,7 +202,7 @@ private fun ACheOraArriva(future: List<FermataTreno>) {
 }
 
 @Composable
-private fun RigaFermataTreno(f: FermataTreno, ultima: Boolean) {
+internal fun RigaFermataTreno(f: FermataTreno, ultima: Boolean) {
     val p = colori
     val attenuata = f.passata || f.soppressa
     val coloreTesto = if (attenuata) p.testo2 else p.testo

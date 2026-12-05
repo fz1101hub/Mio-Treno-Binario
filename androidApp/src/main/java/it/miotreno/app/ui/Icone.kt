@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 object Icone {
     val Indietro: ImageVector by lazy { icona("Indietro", "M19 12H5M11 6l-6 6 6 6") }
     val Avanti: ImageVector by lazy { icona("Avanti", "M9 6l6 6-6 6") }
+    val Sinistra: ImageVector by lazy { icona("Sinistra", "M15 6l-6 6 6 6") }
     val Treno: ImageVector by lazy { icona("Treno", "M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3z", "M5 10h14M9 21l1.5-4M15 21l-1.5-4") }
     val TrenoLogo: ImageVector by lazy { icona("TrenoLogo", "M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3z", "M5 10h14M9 21l1.5-4M15 21l-1.5-4M8.5 13.5h.01M15.5 13.5h.01") }
     val Giu: ImageVector by lazy { icona("Giu", "M6 9l6 6 6-6") }

@@ -2,6 +2,8 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.risultati.SoluzioneViva
+import it.miotreno.core.risultati.Risultati
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
@@ -178,6 +180,7 @@ fun SchermataOrariSalvati(app: MioTrenoApp, onApri: (OrarioSalvato) -> Unit, onI
  * Un orario salvato, senza rete. I treni si possono aprire: quella schermata invece è dal vivo
  * (ritardi e binari aggiornati), se c'è rete.
  */
+/** Un orario salvato, senza rete: le stesse schede di risultati, tabellone e treno, con «Non si aggiorna». */
 @Composable
 fun SchermataOrarioSalvato(
     app: MioTrenoApp,
@@ -186,48 +189,52 @@ fun SchermataOrarioSalvato(
     onCorsa: (RigaTabellone) -> Unit,
     onIndietro: () -> Unit,
 ) {
+    val p = colori
     val orari by app.orariSalvati.collectAsStateWithLifecycle()
     val o = orari.firstOrNull { it.id == id }
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(o?.nome.orEmpty()) },
-            navigationIcon = {
-                IconButton(onClick = onIndietro) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Testi.t(Chiave.INDIETRO))
-                }
-            },
-        )
+    val adesso = remember { adessoMs() }
+    Column(Modifier.fillMaxSize().background(p.sfondo)) {
+        TestataIndietro(o?.nome.orEmpty(), onIndietro, sottotitolo = o?.quandoCompleto(adesso))
         if (o == null) {
             Messaggio(Testi.t(Chiave.ORARI_SALVATI_VUOTO))
             return@Column
         }
-        FasciaNonSiAggiorna(o.quando(adessoMs()))
-        Text(
-            o.cosa,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        when (o.tipo) {
-            TipoOrario.SOLUZIONI -> SoluzioniSalvate(o.soluzioni, onTreno)
-            TipoOrario.TABELLONE -> LazyColumn(Modifier.fillMaxSize()) {
-                items(o.righe) { riga ->
-                    RigaTreno(riga, o.tipoTabellone ?: TipoTabellone.PARTENZE, onClick = { onCorsa(riga) })
-                    HorizontalDivider()
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.height(24.dp).background(p.chip, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(Testi.t(Chiave.NON_SI_AGGIORNA).uppercase(), style = stile(11, FontWeight.Bold, p.testo2))
+                    }
+                    TestoTratta(o.cosa, stile(13, colore = p.testo2), Modifier.weight(1f), righe = 2)
                 }
             }
-            TipoOrario.CORSA -> o.andamento?.let { VistaAndamento(it, o.salvatoMs) }
-        }
-    }
-}
-
-@Composable
-private fun SoluzioniSalvate(soluzioni: List<Soluzione>, onTreno: (Int) -> Unit) {
-    var aperta by remember { mutableStateOf<Soluzione?>(null) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
-        items(soluzioni) { s ->
-            SchedaSoluzione(s = s, aperta = aperta == s, onClick = { aperta = if (aperta == s) null else s }, onTreno = onTreno)
-            Spacer(Modifier.height(10.dp))
+            when (o.tipo) {
+                TipoOrario.SOLUZIONI -> items(o.soluzioni) { s ->
+                    val tratti = s.tratte.map { Risultati.tratto(it, null, false, null) }
+                    val viva = SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
+                    SchedaSoluzioneTavola(schedaDa(viva, false), onDettagli = { s.tratte.firstOrNull()?.numero?.let(onTreno) }, onPreferita = null)
+                }
+                TipoOrario.TABELLONE -> item {
+                    Column(Modifier.fillMaxWidth().scheda(p, 16.dp)) {
+                        o.righe.forEachIndexed { i, r ->
+                            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divisore))
+                            RigaTabelloneVista(rigaStazione(r, null)) { onCorsa(r) }
+                        }
+                    }
+                }
+                TipoOrario.CORSA -> item {
+                    o.andamento?.let { a ->
+                        val fermate = datiTreno(a, o.salvatoMs, preferito = false, seguito = false).fermate
+                        Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+                            fermate.forEachIndexed { i, f -> RigaFermataTreno(f, ultima = i == fermate.lastIndex) }
+                        }
+                    }
+                }
+            }
         }
     }
 }

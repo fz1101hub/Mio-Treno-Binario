@@ -184,7 +184,7 @@ fun ContenutoStazione(
 }
 
 @Composable
-private fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
+internal fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
     val p = colori
     val linea = p.divisore
     val descrizione = listOfNotNull(

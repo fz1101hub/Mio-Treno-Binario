@@ -215,7 +215,7 @@ fun ContenutoRisultati(
 }
 
 @Composable
-private fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, onPreferita: () -> Unit) {
+internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, onPreferita: (() -> Unit)?) {
     val p = colori
     val descrizione = s.tratti.joinToString(". ") { t ->
         listOfNotNull(
@@ -262,13 +262,15 @@ private fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, on
                 modifier = Modifier.weight(1f),
             )
             val parte = s.tratti.firstOrNull()?.parte ?: ""
-            PulsanteIcona(
-                if (s.preferita) Icone.CuorePieno else Icone.Cuore,
-                Testi.t(Chiave.AGGIUNGI_SOLUZIONE_PREFERITI, parte),
-                onPreferita,
-                tinta = p.primario,
-                dimensioneIcona = 20.dp,
-            )
+            if (onPreferita != null) {
+                PulsanteIcona(
+                    if (s.preferita) Icone.CuorePieno else Icone.Cuore,
+                    Testi.t(Chiave.AGGIUNGI_SOLUZIONE_PREFERITI, parte),
+                    onPreferita,
+                    tinta = p.primario,
+                    dimensioneIcona = 20.dp,
+                )
+            }
             LinkFreccia(Testi.t(Chiave.DETTAGLI), onDettagli, descrizione = Testi.t(Chiave.DETTAGLI_SOLUZIONE, parte))
         }
     }

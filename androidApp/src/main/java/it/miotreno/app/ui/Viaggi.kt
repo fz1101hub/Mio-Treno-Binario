@@ -77,7 +77,6 @@ import it.miotreno.core.viaggi.RiepilogoViaggi
 import it.miotreno.core.viaggi.Statistiche
 import it.miotreno.core.viaggi.Viaggio
 
-/** Funzioni «Il tuo mese in treno» e «Il tuo anno in treno»: dai treni seguiti fino all'arrivo. */
 /** Un viaggio della lista: «Giovedì 12 novembre · Roma Termini → Milano Centrale · Frecciarossa 9524 · 7:10». */
 data class VoceLavoro(val id: String, val data: String, val tratta: String, val treno: String, val prezzo: String?)
 
@@ -105,7 +104,7 @@ fun ContenutoViaggiLavoro(
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.FUNZIONE_NOTA_SPESE), azioni.onIndietro, altezza = 60.dp) {
-            PulsanteIcona(Icone.Indietro, Testi.t(Chiave.MESE_SCORSO), azioni.onMesePrima, tinta = p.testo2)
+            PulsanteIcona(Icone.Sinistra, Testi.t(Chiave.MESE_SCORSO), azioni.onMesePrima, tinta = p.testo2)
             PulsanteIcona(Icone.Avanti, Testi.t(Chiave.MESE_DOPO), azioni.onMeseDopo, tinta = p.testo2)
         }
         Column(
