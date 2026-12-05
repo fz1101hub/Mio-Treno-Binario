@@ -53,6 +53,8 @@ import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
 import it.miotreno.app.ui.AzioniLavoro
+import it.miotreno.app.ui.AvvisoLavori
+import it.miotreno.app.ui.ContenutoLavori
 import it.miotreno.app.ui.ContenutoViaggiLavoro
 import it.miotreno.app.ui.VoceLavoro
 import it.miotreno.app.ui.AzioniSveglia
@@ -567,6 +569,26 @@ class SchermateTest {
                 GiornoSveglia("Lunedì 7 dicembre", "Nessun problema sulla linea", "6:45"),
             ),
             servePermesso = false, azioni = AzioniSveglia(),
+        )
+    }
+
+    @Test
+    fun lavori() = foto("M3-Lavori", null) {
+        ContenutoLavori(
+            sotto = "Avvisi ai viaggiatori di RFI · Lazio · controllati alle 18:30",
+            schede = listOf(
+                AvvisoLavori(
+                    "Nomina le tue stazioni", true, "Lunedì 21 dicembre",
+                    "Roma Tiburtina: lavori ai binari, i treni FL1 cambiano binario e alcuni partono qualche minuto prima.",
+                    "Nomina Roma Tiburtina: controlla i tuoi treni di quel giorno.", "https://www.rfi.it",
+                ),
+                AvvisoLavori(
+                    "Nel fine settimana", false, "Sabato 12 dicembre",
+                    "Tra Roma Ostiense e Roma Tiburtina alcuni treni FL1 sono sostituiti da bus.",
+                    "Non nomina le tue stazioni.", "https://www.rfi.it",
+                ),
+            ),
+            errore = false, giorniPrima = 3, onGiorniPrima = {}, onLink = {}, onIndietro = {},
         )
     }
 

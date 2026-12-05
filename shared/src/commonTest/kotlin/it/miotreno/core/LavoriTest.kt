@@ -54,4 +54,21 @@ class LavoriTest {
         assertEquals("Nuovo avviso RFI per le tue tratte", n.titolo)
         assertEquals("Linea Roma – Avezzano · Dal 26/11/2026", n.testo)
     }
+
+    @Test
+    fun regioniEAnticipo() {
+        val avvisi = InterpreteRfi.avvisi(xml) + it.miotreno.core.fonti.AvvisoRfi(
+            "LINEA FIRENZE – ROMA", "https://www.rfi.it/a.html", 1796400000000, "Lazio",
+        )
+        val tratte = listOf(Tratta("t", Stazione("S08415", "ROMA OSTIENSE"), Stazione("S08400", "ORTE")))
+        val adesso = 1796229000000 // 2 dicembre 2026
+        val (regioni, voci) = Lavori.regionali(avvisi, tratte, adesso)
+        assertEquals(listOf("Lazio"), regioni)
+        // Tutti e due nominano Roma: nominano le tue stazioni, in ordine di data.
+        assertEquals(listOf(true, true), voci.map { it.tocca })
+        assertEquals(listOf("Roma Ostiense"), voci[0].stazioni)
+        // Avvisami prima di 1 giorno: quello del 4 dicembre (tra due giorni) non ancora.
+        assertEquals(listOf("LINEA ROMA – AVEZZANO"), Lavori.daAvvisare(voci.map { it.avviso }, emptySet(), 1, adesso).map { it.titolo })
+        assertEquals(2, Lavori.daAvvisare(voci.map { it.avviso }, emptySet(), 3, adesso).size)
+    }
 }

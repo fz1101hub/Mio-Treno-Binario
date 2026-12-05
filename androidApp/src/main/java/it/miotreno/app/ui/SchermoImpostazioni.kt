@@ -483,7 +483,7 @@ private val SOLO_QUI = setOf(
 private val CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA, Funzione.LAVORI)
 
 /** Funzioni con una schermata da vedere («Vedi com'è»). */
-private val CON_SCHERMATA = setOf(Funzione.RIEPILOGO, Funzione.BONUS, Funzione.SPESE, Funzione.NOTA_SPESE, Funzione.MESE, Funzione.ANNO)
+private val CON_SCHERMATA = setOf(Funzione.RIEPILOGO, Funzione.BONUS, Funzione.SPESE, Funzione.NOTA_SPESE, Funzione.MESE, Funzione.ANNO, Funzione.LAVORI)
 
 @Composable
 fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funzione) -> Unit, onSveglia: () -> Unit, onIndietro: () -> Unit) {

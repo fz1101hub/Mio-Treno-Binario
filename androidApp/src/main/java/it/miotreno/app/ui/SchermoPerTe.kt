@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.fonti.Lavori
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -153,6 +154,7 @@ fun SchermataPerTe(
     onOrariSalvati: () -> Unit,
     onRiepilogo: (annuale: Boolean) -> Unit,
     onViaggiLavoro: () -> Unit,
+    onLavori: () -> Unit,
     onSveglia: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
@@ -198,6 +200,12 @@ fun SchermataPerTe(
                 ),
             )
         }
+        if (app.dati.attiva(Funzione.LAVORI) && tratte.isNotEmpty()) {
+            val avvisi = app.ultimiAvvisi?.second
+            val sotto = avvisi?.let { Lavori.regionali(it, tratte, adessoMs()).second }
+                ?.let { v -> Testi.t(Chiave.LAVORI_VOCE, v.size.toString(), v.count { it.tocca }.toString()) }
+            add(VocePerTe("lavori", Icone.Avviso, Testi.t(Chiave.LAVORI_SCHERMATA), sotto))
+        }
         add(VocePerTe("orari", Icone.Segnalibro, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orari.size.toString())))
         add(VocePerTe("impostazioni", Icone.Sole, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
     }
@@ -217,6 +225,7 @@ fun SchermataPerTe(
                 chiave == "abbonamento" -> onAbbonamento()
                 chiave == "sveglia" -> onSveglia()
                 chiave == "lavoro" -> onViaggiLavoro()
+                chiave == "lavori" -> onLavori()
                 chiave == "impostazioni" -> onImpostazioni()
             }
         },
@@ -224,9 +233,6 @@ fun SchermataPerTe(
         altro = {
             // Le funzioni che hanno ancora la loro scheda qui, finché non arrivano le schermate delle tavole.
             val adesso = adessoMs()
-            if (app.dati.attiva(Funzione.LAVORI) && tratte.isNotEmpty()) {
-                Sezione(Testi.t(Chiave.LAVORI_TITOLO)) { SchedaLavori(app, tratte) }
-            }
             if (app.dati.attiva(Funzione.ULTIMO) && tratte.isNotEmpty() && UltimoTreno.daMostrare(adesso)) {
                 Sezione(Testi.t(Chiave.ULTIMO_TITOLO)) { SchedaUltimo(app, tratte.first()) }
             }

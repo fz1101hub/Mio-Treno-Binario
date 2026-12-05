@@ -29,6 +29,11 @@ class ImpostazioniLocali(context: Context) {
         get() = preferenze.getBoolean(GOOGLE_MAPS, true)
         set(valore) = preferenze.edit().putBoolean(GOOGLE_MAPS, valore).apply()
 
+    /** Lavori sulle tue tratte, «Avvisami prima di»: 1, 3 o 7 giorni. */
+    var lavoriGiorniPrima: Int
+        get() = preferenze.getInt("lavori_giorni_prima", 3)
+        set(valore) = preferenze.edit().putInt("lavori_giorni_prima", valore).apply()
+
     /** «Avvisi su questo dispositivo». */
     var avvisi: Boolean
         get() = preferenze.getBoolean(AVVISI, true)

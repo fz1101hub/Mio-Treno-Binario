@@ -305,6 +305,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onOrariSalvati = { nav.navigate("orari") },
                     onRiepilogo = { annuale -> nav.navigate(if (annuale) "riepilogo/anno" else "riepilogo/mese") },
                     onViaggiLavoro = { nav.navigate("lavoro") },
+                    onLavori = { nav.navigate("lavori") },
                     onSveglia = { nav.navigate("sveglia") },
                     onImpostazioni = { nav.navigate("impostazioni") },
                 )
@@ -402,6 +403,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onIndietro = { nav.popBackStack() },
                 )
             }
+            composable("lavori") {
+                SchermataLavori(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+            }
             composable("allinea") {
                 SchermataAllinea(app = app, onIndietro = { nav.popBackStack() })
             }
@@ -415,6 +419,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             Funzione.BONUS -> nav.navigate("bonus")
                             Funzione.SPESE -> nav.navigate("spese730")
                             Funzione.NOTA_SPESE -> nav.navigate("lavoro")
+                            Funzione.LAVORI -> nav.navigate("lavori")
                             Funzione.MESE -> nav.navigate("riepilogo/mese")
                             Funzione.ANNO -> nav.navigate("riepilogo/anno")
                             else -> {}

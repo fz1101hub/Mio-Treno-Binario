@@ -71,9 +71,11 @@ object ControlloLavori {
         val perTratte = Lavori.perTratte(tutti, tratte, adesso)
         val preferenze = context.getSharedPreferences(PREFERENZE, Context.MODE_PRIVATE)
         val visti = preferenze.getStringSet(VISTI, null)
-        preferenze.edit().putStringSet(VISTI, perTratte.map { it.link }.toSet() + (visti ?: emptySet())).apply()
-        if (visti == null) return // prima volta: quelli di adesso si vedono già in Per te
-        val nuovi = Lavori.nuovi(perTratte, visti)
+        val giorni = app.locali.lavoriGiorniPrima
+        // La prima volta non si avvisa: quelli di adesso si vedono già nella schermata.
+        val nuovi = if (visti == null) emptyList() else Lavori.daAvvisare(perTratte, visti, giorni, adesso)
+        val segnati = if (visti == null) perTratte.filter { it.dataMs <= adesso + giorni * 86_400_000L } else nuovi
+        preferenze.edit().putStringSet(VISTI, segnati.map { it.link }.toSet() + (visti ?: emptySet())).apply()
         if (nuovi.isEmpty() || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val gestore = context.getSystemService(NotificationManager::class.java) ?: return
         gestore.createNotificationChannel(

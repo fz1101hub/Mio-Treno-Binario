@@ -138,7 +138,34 @@ object Lavori {
     fun perStazioni(avvisi: List<AvvisoRfi>, stazioni: List<Stazione>, adessoMs: Long): List<AvvisoRfi> =
         perTratte(avvisi, stazioni.map { Tratta(it.codice, it, it) }, adessoMs)
 
-    fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): List<AvvisoRfi> {
+    /** Un avviso della schermata «Lavori sulle tue tratte»: [tocca] se nomina le stazioni delle tratte. */
+    data class Voce(val avviso: AvvisoRfi, val tocca: Boolean, val stazioni: List<String> = emptyList())
+
+    /**
+     * La schermata (tavola M3-Lavori): gli avvisi delle regioni delle tue tratte (quelle degli avvisi che nominano
+     * le tue stazioni), prima quelli che le nominano, poi gli altri; dagli ultimi [GIORNI] giorni in poi.
+     */
+    fun regionali(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): Pair<List<String>, List<Voce>> {
+        val tuoi = perTratte(avvisi, tratte, adessoMs, quanti = 50)
+        val regioni = tuoi.map { it.regione }.filter { it.isNotBlank() }.distinct()
+        val limite = adessoMs - GIORNI * 86_400_000L
+        val altri = avvisi.filter { it.dataMs >= limite && it.regione in regioni && it !in tuoi }.sortedBy { it.dataMs }
+        val stazioni = tratte.flatMap { listOf(it.da, it.a) }.distinctBy { it.codice }
+        fun nominate(a: AvvisoRfi): List<String> {
+            val parole = (a.titolo + " " + a.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).toSet()
+            return stazioni.filter { s -> parole(listOf(Tratta(s.codice, s, s))).any { it in parole } }.map { it.nomeBello }
+        }
+        return regioni to (tuoi.sortedBy { it.dataMs }.map { Voce(it, true, nominate(it)) } + altri.take(20).map { Voce(it, false) })
+    }
+
+    /**
+     * Gli avvisi di cui avvisare: nominano le tue stazioni, mancano al massimo [giorniPrima] giorni (o sono già in
+     * vigore) e non sono già stati avvisati.
+     */
+    fun daAvvisare(avvisi: List<AvvisoRfi>, visti: Set<String>, giorniPrima: Int, adessoMs: Long): List<AvvisoRfi> =
+        avvisi.filter { it.link !in visti && it.dataMs <= adessoMs + giorniPrima * 86_400_000L }
+
+    fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long, quanti: Int = 10): List<AvvisoRfi> {
         val parole = parole(tratte)
         if (parole.isEmpty()) return emptyList()
         val limite = adessoMs - GIORNI * 86_400_000L
@@ -146,6 +173,6 @@ object Lavori {
             .filter { it.dataMs >= limite }
             .filter { a -> (a.titolo + " " + a.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole } }
             .sortedByDescending { it.dataMs }
-            .take(10)
+            .take(quanti)
     }
 }
