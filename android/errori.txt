@@ -1,1 +1,5 @@
-173:BUILD SUCCESSFUL in 1m 20s
+151:PercorsoTest > percorso FAILED
+156:> Task :androidApp:testDebugUnitTest FAILED
+163:* What went wrong:
+200:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/build/reports/tests/testDebugUnitTest/index.html
+318:BUILD FAILED in 36s
