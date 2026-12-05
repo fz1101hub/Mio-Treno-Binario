@@ -1,105 +1,61 @@
-> Task :wearApp:generateDebugRFile FROM-CACHE
-> Task :shared:bundleLibRuntimeToDirAndroidMain
-> Task :shared:mergeAndroidMainJniLibFolders
-> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
-> Task :shared:copyAndroidMainJniLibsProjectOnly
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+
+> Task :shared:compileAndroidMain
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+
+> Task :shared:compileJvmMainJava NO-SOURCE
+> Task :shared:jvmMainClasses
+> Task :shared:jvmJar
+> Task :shared:compressAndroidMainJavaRes FROM-CACHE
+> Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :wearApp:compileDebugKotlin FROM-CACHE
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :shared:compileTestKotlinJvm
+> Task :shared:compileJvmTestJava NO-SOURCE
+> Task :shared:jvmTestClasses
+> Task :wearApp:compileDebugKotlin
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
 > Task :wearApp:compressDebugJavaRes FROM-CACHE
-> Task :wearApp:desugarDebugFileDependencies FROM-CACHE
 > Task :wearApp:mergeDebugJavaResource
-> Task :androidApp:mergeExtDexDebug FROM-CACHE
-> Task :androidApp:compileDebugKotlin FROM-CACHE
-> Task :wearApp:mergeExtDexDebug FROM-CACHE
-> Task :wearApp:mergeLibDexDebug FROM-CACHE
-> Task :wearApp:checkDebugAarMetadata
-> Task :wearApp:mapDebugSourceSetPaths
-> Task :wearApp:compileDebugNavigationResources FROM-CACHE
-> Task :wearApp:mergeDebugResources FROM-CACHE
-> Task :wearApp:createDebugCompatibleScreenManifests
-> Task :wearApp:extractDeepLinksDebug FROM-CACHE
-> Task :wearApp:processDebugMainManifest FROM-CACHE
-> Task :wearApp:processDebugManifest FROM-CACHE
-> Task :wearApp:processDebugManifestForPackage FROM-CACHE
-> Task :wearApp:processDebugResources FROM-CACHE
+> Task :shared:jvmTest
 > Task :wearApp:dexBuilderDebug FROM-CACHE
 > Task :wearApp:mergeProjectDexDebug FROM-CACHE
-> Task :androidApp:compileDebugJavaWithJavac FROM-CACHE
-> Task :wearApp:mergeDebugJniLibFolders
-> Task :androidApp:compressDebugJavaRes FROM-CACHE
-> Task :androidApp:mergeDebugJavaResource
-> Task :androidApp:mergeLibDexDebug FROM-CACHE
-> Task :wearApp:mergeDebugNativeLibs
-> Task :androidApp:checkDebugAarMetadata
-> Task :androidApp:mapDebugSourceSetPaths
-> Task :androidApp:compileDebugNavigationResources FROM-CACHE
-> Task :androidApp:mergeDebugResources FROM-CACHE
-> Task :androidApp:createDebugCompatibleScreenManifests
-> Task :androidApp:extractDeepLinksDebug FROM-CACHE
-> Task :androidApp:processDebugMainManifest FROM-CACHE
-> Task :androidApp:processDebugManifest FROM-CACHE
-> Task :androidApp:processDebugManifestForPackage FROM-CACHE
-> Task :androidApp:processDebugResources FROM-CACHE
-> Task :androidApp:dexBuilderDebug FROM-CACHE
-> Task :androidApp:mergeProjectDexDebug FROM-CACHE
-> Task :androidApp:mergeDebugJniLibFolders
-> Task :androidApp:mergeDebugNativeLibs
-> Task :androidApp:validateSigningDebug
-> Task :wearApp:validateSigningDebug
-> Task :androidApp:writeDebugAppMetadata
-> Task :wearApp:writeDebugAppMetadata
-> Task :wearApp:writeDebugSigningConfigVersions
-> Task :androidApp:writeDebugSigningConfigVersions
-
-> Task :androidApp:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
-
-> Task :wearApp:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
-
-> Task :androidApp:bundleDebugClassesToRuntimeJar
-> Task :androidApp:bundleDebugClassesToCompileJar
-> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:mergeLibDexDebug
+> Task :wearApp:mergeLibDexDebug
 > Task :wearApp:packageDebug
 > Task :wearApp:createDebugApkListingFileRedirect
 > Task :wearApp:assembleDebug
-> Task :androidApp:javaPreCompileDebugUnitTest FROM-CACHE
-> Task :androidApp:packageDebugUnitTestForUnitTest
-> Task :androidApp:mergeDebugUnitTestManifest
-> Task :androidApp:packageDebug
-> Task :androidApp:createDebugApkListingFileRedirect
-> Task :androidApp:assembleDebug
-> Task :androidApp:processDebugUnitTestManifest
-> Task :androidApp:compileDebugUnitTestKotlin
-> Task :androidApp:compileDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :androidApp:compressDebugUnitTestJavaRes FROM-CACHE
-> Task :androidApp:extractDebugUnitTestJavaRes
-> Task :androidApp:generateDebugUnitTestConfig
 
-> Task :androidApp:testDebugUnitTest
+> Task :androidApp:compileDebugKotlin
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:355:72 Smart cast to 'Int' is impossible, because 'importoCentesimi' is a public API property declared in different module.
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:13 No value passed for parameter 'onScegli'.
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:104 Argument type mismatch: actual type is '() -> Unit', but 'Modifier' was expected.
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:118 Argument type mismatch: actual type is 'Unit', but 'Int' was expected.
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:523:118 Expression expected, but package name found.
 
-PercorsoTest > percorso FAILED
-    java.lang.AssertionError at PercorsoTest.kt:44
-
-24 tests completed, 1 failed
-
-> Task :androidApp:testDebugUnitTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796512920262.json
+> Task :androidApp:compileDebugKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796513461242.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':androidApp:testDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/build/reports/tests/testDebugUnitTest/index.html
+Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: SMARTCAST_IMPOSSIBLE
+       Kotlin compiler error
+         Smart cast to 'Int' is impossible, because 'importoCentesimi' is a public API property declared in different module.
+         Location: /home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAbbonamento.kt:355
 
 * Try:
+> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':androidApp:testDebugUnitTest'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
@@ -128,15 +84,24 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':android
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/build/reports/tests/testDebugUnitTest/index.html
-	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:637)
-	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:778)
-	at com.android.build.gradle.tasks.factory.AndroidUnitTest.executeTests(AndroidUnitTest.java:207)
-	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:274)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:273)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$0(DefaultWorkerLeaseService.java:401)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:396)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:256)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:238)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$1(DefaultAsyncWorkTracker.java:128)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.resources.MultiLockRegistry.whileDisallowingLockChanges(MultiLockRegistry.java:83)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:261)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:282)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
@@ -238,6 +203,41 @@ Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
 	... 25 more
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Smart cast to 'Int' is impossible, because 'importoCentesimi' is a public API property declared in different module.
+	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
+	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$1(DefaultWorkerExecutor.java:169)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$600(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	... 2 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -246,5 +246,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 36s
-105 actionable tasks: 50 executed, 55 from cache
+BUILD FAILED in 55s
+91 actionable tasks: 49 executed, 42 from cache

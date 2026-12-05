@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:39:39.898Z" hostname="runnervm5g69j" time="0.026">
+<testsuite name="ViaggiTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T23:31:46.062Z" hostname="runnervm5g69j" time="0.023">
   <properties/>
-  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.008"/>
-  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
+  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.011"/>
+  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.003"/>
   <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
-  <testcase name="riepilogoDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.005"/>
-  <testcase name="notaSpese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
+  <testcase name="riepilogoDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
+  <testcase name="notaSpese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
