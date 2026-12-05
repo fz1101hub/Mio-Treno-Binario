@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.sveglia.FasciaGarantita
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -159,7 +160,7 @@ fun ContenutoSveglia(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.superficie).border(1.dp, p.divisore, RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 4.dp),
             ) {
-                listOf(Chiave.MOTIVO_SOPPRESSO, Chiave.MOTIVO_SCIOPERO).forEachIndexed { i, k ->
+                listOf(Chiave.MOTIVO_SOPPRESSO, Chiave.MOTIVO_SCIOPERO, Chiave.MOTIVO_COINCIDENZA).forEachIndexed { i, k ->
                     if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divisore))
                     Text(Testi.t(k), style = stile(14, colore = p.testo), modifier = Modifier.padding(vertical = 8.dp))
                 }
@@ -216,9 +217,20 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
                 val inizio = s.inizioMs ?: return@any false
                 inizio < giorno + 86_400_000L && (s.fineMs ?: inizio) >= giorno - 6 * 3_600_000L
             }
+            val partenza = imp.partenzaMinuti
+            val fascia = partenza?.let { FasciaGarantita.di(imp.sigla, it) }
             elenco += GiornoSveglia(
                 giornoEsteso(quando, conAnno = false).replaceFirstChar { it.uppercase() },
-                if (sciopero) Testi.t(Chiave.SCIOPERO_PUO_SUONARE, limite) else Testi.t(Chiave.NESSUNO_SCIOPERO),
+                when {
+                    !sciopero -> Testi.t(Chiave.NESSUNO_SCIOPERO)
+                    fascia != null && partenza != null -> Testi.t(
+                        Chiave.SCIOPERO_FASCIA_GARANTITA,
+                        imp.numero?.toString() ?: imp.sigla,
+                        "${partenza / 60}:${(partenza % 60).toString().padStart(2, '0')}",
+                        fascia,
+                    )
+                    else -> Testi.t(Chiave.SCIOPERO_PUO_SUONARE, limite)
+                },
                 imp.orario,
             )
             da = quando + 60_000L

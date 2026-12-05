@@ -31,7 +31,8 @@ import java.util.Locale
 
 /**
  * Funzione «Sveglia» su Android: l'app ha una sveglia sua (`setAlarmClock`, compare anche nella barra di stato).
- * 75 minuti prima controlla treno e scioperi: se serve, la sposta prima. Mai dopo.
+ * La sera prima (alle 21) controlla gli scioperi; 75 minuti prima treno, coincidenza e scioperi: se serve, la
+ * sposta prima. Mai dopo, e gli anticipi non si sommano: valgono sempre dall'ora scelta.
  */
 object SvegliaAndroid {
     const val AZIONE_CONTROLLO = "it.miotreno.app.sveglia.CONTROLLO"
@@ -43,6 +44,7 @@ object SvegliaAndroid {
     private const val PREVISTA = "prevista"
     private const val MOTIVO = "motivo"
     private const val ANTICIPO = "anticipo"
+    private const val ORIGINALE = "originale"
 
     private fun allarmi(context: Context) = context.getSystemService(AlarmManager::class.java)
 
@@ -80,10 +82,16 @@ object SvegliaAndroid {
         val am = allarmi(context) ?: return
         am.cancel(intento(context, AZIONE_CONTROLLO, 10))
         am.cancel(intento(context, AZIONE_SUONA, 11))
-        preferenze(context).edit().remove(PREVISTA).apply()
+        am.cancel(intento(context, AZIONE_CONTROLLO, 15))
+        preferenze(context).edit().remove(PREVISTA).remove(ORIGINALE).apply()
         if (!app.dati.attiva(Funzione.SVEGLIA)) return
         val sveglia = Sveglia.prossima(app.dati.sveglia, adessoMs()) ?: return
+        preferenze(context).edit().putLong(ORIGINALE, sveglia).apply()
         imposta(context, sveglia)
+        val sera = Sveglia.controlloSera(sveglia)
+        if (sera > adessoMs()) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, sera, intento(context, AZIONE_CONTROLLO, 15))
+        }
         val controllo = Sveglia.controllo(sveglia)
         if (controllo > adessoMs()) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, controllo, intento(context, AZIONE_CONTROLLO, 10))
@@ -106,21 +114,23 @@ object SvegliaAndroid {
             .onFailure { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, suona) }
     }
 
-    /** Il controllo di 75 minuti prima (al massimo 9 secondi: poi Android chiude il ricevitore). */
+    /** Il controllo della sera prima o di 75 minuti prima (al massimo 9 secondi: poi Android chiude il ricevitore). */
     suspend fun controlla(context: Context) {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         val app = context.applicationContext as MioTrenoApp
         if (!app.dati.attiva(Funzione.SVEGLIA)) return
         val prevista = prevista(context)
         if (prevista <= adessoMs()) return
+        val originale = preferenze(context).getLong(ORIGINALE, prevista).takeIf { it >= prevista } ?: prevista
         val avvisi = withTimeoutOrNull(3_500) { runCatching { app.avvisiRfi.avvisi() }.getOrNull() }.orEmpty()
         val esito = withTimeoutOrNull(5_000) {
             runCatching {
-                Sveglia.valuta(app.viaggiaTreno, app.leFrecce, avvisi, app.dati.tratte().firstOrNull(), app.dati.sveglia, prevista)
+                Sveglia.valuta(app.viaggiaTreno, app.leFrecce, avvisi, app.dati.tratte().firstOrNull(), app.dati.sveglia, originale, adessoMs())
             }.getOrNull()
         } ?: return
         if (esito.anticipo <= 0) return
-        val nuova = maxOf(prevista - esito.anticipo * 60_000L, adessoMs() + 5_000L)
+        val nuova = maxOf(originale - esito.anticipo * 60_000L, adessoMs() + 5_000L)
+        if (nuova >= prevista) return
         imposta(context, nuova)
         preferenze(context).edit().putString(MOTIVO, esito.motivo.orEmpty()).putInt(ANTICIPO, esito.anticipo).apply()
     }

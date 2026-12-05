@@ -4,6 +4,7 @@ import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.Registro
+import it.miotreno.core.sveglia.FasciaGarantita
 import it.miotreno.core.sveglia.ImpostazioniSveglia
 import it.miotreno.core.sveglia.Sveglia
 import it.miotreno.core.tempo.OraRoma
@@ -57,5 +58,17 @@ class SvegliaTest {
         assertEquals("REG 3216 delle 7:42", dati.sveglia.treno)
         assertTrue(dati.sveglia.giorno(3))
         assertFalse(dati.sveglia.giorno(6))
+    }
+
+    @Test
+    fun fasciaGarantita() {
+        assertEquals("6–9", FasciaGarantita.di("REG 3214", 8 * 60 + 12))
+        assertEquals("18–21", FasciaGarantita.di("RV 2160", 18 * 60))
+        assertEquals(null, FasciaGarantita.di("REG 3214", 9 * 60))
+        // Le Frecce non hanno fascia: i garantiti sono un elenco.
+        assertEquals(null, FasciaGarantita.di("FR 9524", 7 * 60))
+        // Il controllo della sera prima è alle 21 del giorno prima.
+        val sveglia = OraRoma.aEpoch(2026, 12, 7, 6, 45)
+        assertEquals(OraRoma.aEpoch(2026, 12, 6, 21, 0), Sveglia.controlloSera(sveglia))
     }
 }

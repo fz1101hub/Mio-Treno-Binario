@@ -54,7 +54,7 @@ final class GestoreSveglia {
         let avvisi = (try? await ambiente.avvisiRfi.avvisi()) ?? []
         guard let esito = try? await Sveglia.shared.valuta(
             viaggiaTreno: ambiente.viaggiaTreno, leFrecce: ambiente.leFrecce, avvisi: avvisi,
-            tratta: ambiente.dati.tratte().first, imp: imp, svegliaMs: prossima
+            tratta: ambiente.dati.tratte().first, imp: imp, svegliaMs: prossima, adessoMs: adesso()
         ), esito.anticipo > 0 else { return }
         let quando = max(prossima - Int64(esito.anticipo) * 60_000, adesso() + 5_000)
         if #available(iOS 26.0, *) {

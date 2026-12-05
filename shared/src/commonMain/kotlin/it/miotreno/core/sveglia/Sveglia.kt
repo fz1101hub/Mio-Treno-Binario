@@ -4,6 +4,8 @@ import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.risultati.Risultati
+import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -41,6 +43,25 @@ data class ImpostazioniSveglia(
         }
 }
 
+/**
+ * Le fasce garantite degli scioperi per i treni regionali: 6–9 e 18–21. I treni a lunga percorrenza garantiti
+ * sono un elenco, non una fascia: per quelli la sveglia anticipa comunque.
+ */
+object FasciaGarantita {
+    private val REGIONALI = setOf("R", "REG", "RV", "RE", "IR", "S", "SUB", "MET", "REGIONALE", "REGIONALE VELOCE")
+
+    /** "6–9" o "18–21" se il treno [sigla] che parte a [partenzaMinuti] è un regionale in fascia garantita. */
+    fun di(sigla: String, partenzaMinuti: Int): String? {
+        val categoria = sigla.trim().substringBeforeLast(' ', "").trim().uppercase()
+        if (categoria !in REGIONALI) return null
+        return when (partenzaMinuti) {
+            in 6 * 60 until 9 * 60 -> "6–9"
+            in 18 * 60 until 21 * 60 -> "18–21"
+            else -> null
+        }
+    }
+}
+
 /** Com'è andato il controllo della mattina. */
 data class EsitoSveglia(
     /** Minuti di anticipo (0 = la sveglia resta com'è). */
@@ -55,6 +76,9 @@ data class EsitoSveglia(
  */
 object Sveglia {
     const val CONTROLLO_PRIMA_MINUTI = 75
+
+    /** Il controllo della sera prima, alle 21: solo scioperi (il treno di domani non ha ancora dati). */
+    fun controlloSera(svegliaMs: Long): Long = OraRoma.mezzanotte(svegliaMs) - 3 * 3_600_000L
 
     /** Il prossimo istante della sveglia (nei giorni scelti), dopo [adessoMs]. */
     fun prossima(imp: ImpostazioniSveglia, adessoMs: Long): Long? {
@@ -87,7 +111,10 @@ object Sveglia {
     fun anticipo(saltaDi: Int?, sciopero: Boolean, massimo: Int): Int =
         maxOf(saltaDi ?: 0, if (sciopero) massimo else 0, 0).coerceAtMost(maxOf(massimo, 0))
 
-    /** Il controllo della mattina: treno della prima tratta e avvisi RFI. Senza rete: nessun anticipo. */
+    /**
+     * Il controllo: avvisi RFI (sciopero, se il treno non è in fascia garantita); la mattina stessa anche il treno
+     * della prima tratta (soppresso, o con il ritardo previsto perde la coincidenza). Senza rete: nessun anticipo.
+     */
     @Throws(ErroreFonte::class, CancellationException::class)
     suspend fun valuta(
         viaggiaTreno: ViaggiaTreno,
@@ -96,13 +123,16 @@ object Sveglia {
         tratta: Tratta?,
         imp: ImpostazioniSveglia,
         svegliaMs: Long,
+        adessoMs: Long = svegliaMs,
     ): EsitoSveglia {
-        val sciopero = imp.anticipoSciopero > 0 && sciopero(avvisi, svegliaMs)
-        var saltaDi: Int? = null
-        var motivo: String? = null
         val numero = imp.numero
         val partenzaMinuti = imp.partenzaMinuti
-        if (numero != null && partenzaMinuti != null && tratta != null) {
+        val garantito = partenzaMinuti != null && FasciaGarantita.di(imp.sigla, partenzaMinuti) != null
+        val sciopero = imp.anticipoSciopero > 0 && !garantito && sciopero(avvisi, svegliaMs)
+        var saltaDi: Int? = null
+        var motivo: String? = null
+        val stessoGiorno = OraRoma.mezzanotte(adessoMs) == OraRoma.mezzanotte(svegliaMs)
+        if (numero != null && partenzaMinuti != null && tratta != null && stessoGiorno) {
             val andamento = try {
                 viaggiaTreno.andamentoDiOggi(numero)
             } catch (e: CancellationException) {
@@ -112,23 +142,31 @@ object Sveglia {
             }
             val fermata = andamento?.fermate?.firstOrNull { LeFrecce.somiglianza(it.nome, tratta.da.nome) > 0.85 }
             val soppresso = andamento?.soppresso == true || fermata?.soppressa == true
-            if (soppresso) {
-                // Il treno prima, da lefrecce: si cerca da un'ora e mezza prima.
-                val d = OraRoma.daEpoch(svegliaMs)
-                val partenza = OraRoma.aEpoch(d.anno, d.mese, d.giorno, partenzaMinuti / 60, partenzaMinuti % 60)
+            val d = OraRoma.daEpoch(svegliaMs)
+            val partenza = OraRoma.aEpoch(d.anno, d.mese, d.giorno, partenzaMinuti / 60, partenzaMinuti % 60)
+            // Le soluzioni da un'ora e mezza prima: c'è quella del treno di sempre (per la coincidenza) e quelle prima.
+            val soluzioni = if (soppresso || (andamento != null && andamento.ritardo > 0)) {
                 val idDa = leFrecce.idDi(tratta.da)
                 val idA = leFrecce.idDi(tratta.a)
-                val prima = if (idDa != null && idA != null) {
-                    leFrecce.soluzioni(idDa, idA, partenza - 90 * 60_000L)
-                        .filter { it.partenzaMs < partenza && it.tratte.firstOrNull()?.numero != numero }
-                        .maxByOrNull { it.partenzaMs }
-                } else {
-                    null
-                }
+                if (idDa != null && idA != null) leFrecce.soluzioni(idDa, idA, partenza - 90 * 60_000L) else emptyList()
+            } else {
+                emptyList()
+            }
+            val prima = soluzioni
+                .filter { it.partenzaMs < partenza && it.tratte.firstOrNull()?.numero != numero }
+                .maxByOrNull { it.partenzaMs }
+            val persa = !soppresso && soluzioni
+                .firstOrNull { it.tratte.size > 1 && it.tratte.first().numero == numero }
+                ?.let { s ->
+                    val primo = Risultati.tratto(s.tratte[0], andamento, true, null)
+                    val secondo = Risultati.tratto(s.tratte[1], null, true, null)
+                    Risultati.coincidenza(primo, secondo).stato == StatoCoincidenza.PERSA
+                } == true
+            if (soppresso || persa) {
                 if (prima != null) {
                     saltaDi = ((partenza - prima.partenzaMs) / 60_000L).toInt()
-                    motivo = Testi.t(Chiave.SVEGLIA_SOPPRESSO, imp.treno ?: imp.sigla, prima.partenza)
-                } else {
+                    motivo = Testi.t(if (persa) Chiave.SVEGLIA_COINCIDENZA else Chiave.SVEGLIA_SOPPRESSO, imp.treno ?: imp.sigla, prima.partenza)
+                } else if (soppresso) {
                     motivo = Testi.t(Chiave.SVEGLIA_SOPPRESSO_SENZA, imp.treno ?: imp.sigla)
                 }
             }
