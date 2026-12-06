@@ -1,6 +1,6 @@
-byte 9433
+byte 9568
 chiavi ['inaccessibilita']
-voci 71
+voci 72
 {"inrete-code": "LO0392", "tipo-inaccessibile": "ascensore", "data-ripristino": "18/12/2026", "binario": "2, 3", "pic-code": "Alba"}
 {"inrete-code": "LO0573", "tipo-inaccessibile": "ascensore", "data-ripristino": "31/12/2026", "binario": "1", "pic-code": "Bagnoli-Agnano Terme"}
 {"inrete-code": "LO2901", "tipo-inaccessibile": "ascensore", "data-ripristino": "31/12/2026", "binario": "4, 3, 2, 1", "pic-code": "Bologna S.Vitale"}
