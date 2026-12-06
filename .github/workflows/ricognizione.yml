@@ -291,3 +291,70 @@ jobs:
           ls -la out
       - name: Pubblica
         run: bash .github/scripts/pubblica-esito.sh out ricognizione/monitor-html
+  imprese:
+    # Quali imprese passano nelle stazioni RFI (monitor) e quali di queste ViaggiaTreno non ha.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imprese per stazione
+        run: |
+          mkdir -p out
+          python3 -I - > out/imprese.txt 2>&1 <<'PY'
+          import re, json, urllib.request, urllib.parse, datetime, zoneinfo, html, collections
+          A = {"User-Agent": "Mozilla/5.0 (Linux; Android 15) MioTreno-ricognizione"}
+          def get(u):
+              with urllib.request.urlopen(urllib.request.Request(u, headers=A), timeout=40) as f:
+                  return f.read().decode("utf-8", "replace")
+          M = "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/"
+          VT = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno/"
+          home = get(M + "Home")
+          luoghi = {html.unescape(n).strip(): int(v) for v, n in re.findall(r'<option[^>]*value="(\d+)"[^>]*>([^<]+)</option>', home)}
+          print("stazioni nel monitor", len(luoghi))
+          STAZIONI = ["MILANO CENTRALE", "MILANO PORTA GARIBALDI", "COMO SAN GIOVANNI", "LUINO", "DOMODOSSOLA", "TIRANO", "SARONNO",
+                      "BRESCIA", "BOLZANO", "MERANO", "BRENNERO", "VERONA PORTA NUOVA", "VENEZIA SANTA LUCIA", "UDINE", "TRIESTE CENTRALE",
+                      "TORINO PORTA NUOVA", "CUNEO", "VENTIMIGLIA", "GENOVA PIAZZA PRINCIPE", "BOLOGNA CENTRALE", "FERRARA",
+                      "FIRENZE SANTA MARIA NOVELLA", "AREZZO", "PERUGIA", "ROMA TERMINI", "NAPOLI CENTRALE", "PESCARA CENTRALE",
+                      "FOGGIA", "BARI CENTRALE", "LECCE", "POTENZA CENTRALE", "COSENZA", "REGGIO CALABRIA CENTRALE", "PALERMO CENTRALE",
+                      "CATANIA CENTRALE", "CAGLIARI", "SASSARI"]
+          roma = zoneinfo.ZoneInfo("Europe/Rome")
+          adesso = datetime.datetime.now(roma)
+          tutte = collections.Counter(); mancanti = collections.defaultdict(set)
+          for nome in STAZIONI:
+              id_ = luoghi.get(nome)
+              if id_ is None:
+                  simili = [n for n in luoghi if n.startswith(nome.split()[0])][:4]
+                  print("##", nome, "non nel monitor; simili:", simili); continue
+              try:
+                  pagina = get(M + f"Monitor?placeId={id_}&arrivals=False")
+              except Exception as e:
+                  print("##", nome, "monitor errore", e); continue
+              righe = []
+              for r in re.findall(r'<tr[^>]*name="treno"[^>]*>([\s\S]*?)</tr>', pagina):
+                  imp = re.search(r'alt="([^"]+)"[^>]*class="logoCliente"', r)
+                  cat = re.search(r'alt="Categoria ([^"]+)"', r)
+                  num = re.search(r'id="RTreno"[^>]*>\s*(\d+)', r)
+                  dest = re.search(r'id="RStazione"[^>]*>\s*<div>\s*([^<]+?)\s*</div>', r)
+                  if num: righe.append(((imp.group(1) if imp else "?"), (cat.group(1) if cat else "?"), int(num.group(1)), dest.group(1) if dest else "?"))
+              # ViaggiaTreno: codice stazione e partenze di adesso
+              try:
+                  ac = get(VT + "autocompletaStazione/" + urllib.parse.quote(nome)).strip().splitlines()
+                  codice = next((l.split("|")[1] for l in ac if l.split("|")[0].strip().upper() == nome), ac[0].split("|")[1] if ac else None)
+                  q = adesso.strftime("%a %b %d %Y %H:%M:%S GMT+0100")
+                  vt = json.loads(get(VT + "partenze/" + codice + "/" + urllib.parse.quote(q))) if codice else []
+                  numeri_vt = {t.get("numeroTreno") for t in vt}
+              except Exception as e:
+                  numeri_vt = set(); print("##", nome, "VT errore", e)
+              c = collections.Counter(r[0] for r in righe)
+              tutte.update(c)
+              print("##", nome, "monitor", len(righe), dict(c), "| VT", len(numeri_vt))
+              for imp, cat, num, dest in righe:
+                  if num not in numeri_vt and "TRENITALIA" not in imp and "TRENORD" not in imp:
+                      mancanti[imp].add(f"{cat} {num} per {dest} ({nome})")
+          print()
+          print("IMPRESE VISTE", dict(tutte))
+          for imp, treni in mancanti.items():
+              print("NON IN VIAGGIATRENO:", imp, len(treni), sorted(treni)[:8])
+          PY
+          cat out/imprese.txt
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/imprese
