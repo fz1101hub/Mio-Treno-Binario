@@ -1,5 +1,7 @@
 package it.miotreno.app.auto
 
+import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.fonti.TabelloneCompleto
 import android.content.Intent
 import androidx.car.app.CarAppService
 import androidx.car.app.CarContext
@@ -89,7 +91,7 @@ class SchermoPartenze(contesto: CarContext, private val stazione: Stazione) : Sc
         lifecycleScope.launch {
             while (true) {
                 try {
-                    righe = carContext.app.viaggiaTreno.tabelloneConRitardatari(TipoTabellone.PARTENZE, stazione.codice)
+                    righe = TabelloneCompleto.carica(carContext.app.viaggiaTreno, carContext.app.monitorRfi, TipoTabellone.PARTENZE, stazione, adessoMs())
                     errore = false
                 } catch (e: CancellationException) {
                     throw e

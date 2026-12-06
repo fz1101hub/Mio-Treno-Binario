@@ -1,5 +1,6 @@
 package it.miotreno.app.widget
 
+import it.miotreno.core.fonti.TabelloneCompleto
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -56,7 +57,7 @@ class WidgetPartenze : GlanceAppWidget() {
             emptyList()
         } else {
             try {
-                app.viaggiaTreno.tabelloneConRitardatari(TipoTabellone.PARTENZE, stazione.codice).take(3)
+                TabelloneCompleto.carica(app.viaggiaTreno, app.monitorRfi, TipoTabellone.PARTENZE, stazione, adessoMs()).take(3)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

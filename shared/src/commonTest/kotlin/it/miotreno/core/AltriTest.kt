@@ -302,4 +302,50 @@ class IndennizzoTrenoTest {
         assertEquals("Roma", scheda.salaBlu)
         assertEquals(null, a.scheda("<html>pagina cambiata</html>"))
     }
+
+    @Test
+    fun monitorRfi() {
+        val m = it.miotreno.core.fonti.InterpreteMonitor
+        val home = """<select id="ElencoLocalita" name="PlaceId"><option value="1196">COSTIGLIOLE SALUZZO</option>""" +
+            """<option value="2626">SALUZZO</option><option selected="selected" value="1728">MILANO CENTRALE</option></select>"""
+        assertEquals(2626, m.luoghi(home)["SALUZZO"])
+        assertEquals(1196, m.luoghi(home)[it.miotreno.core.fonti.InterpreteAccessibilita.chiave("Costigliole Saluzzo")])
+        fun riga(impresa: String, cat: String, numero: Int, luogo: String, ora: String, ritardo: String, binario: String, fermate: String) =
+            """<tr id="$numero" name="treno" class="row yellowRow">
+            <td id="RVettore" headers="HVettore" scope="row" class="Vettore_classtd"> <img alt="$impresa" class="logoCliente" src="data:image/gif;base64,AAA" /> </td>
+            <td id="RCategoria" headers="HCategoria" scope="row" class="Categoria_classtd"> <img alt="Categoria $cat" class="logoCategoria" src="data:x" /> </td>
+            <td id="RTreno" headers="HTreno" scope="row" class="Categoria_classtd">$numero </td>
+            <td id="RStazione" class="Stazione_classtd marquee" headers="HStazione" scope="row" name="Destinazione"> <div> $luogo </div> </td>
+            <td id="ROrario" class="Orario_classtd" headers="HOrario" scope="row">$ora</td>
+            <td id="RRitardo" class="Ritardo_classtd" aria-label=&quot;Nessuno&quot; headers="HRitardo" scope="row">$ritardo</td>
+            <td id="RBinario" class="marquee Binario_classtd" headers="HBinario" scope="row"> <div> $binario </div> </td>
+            <td id="RExLampeggio" class="ExLampeggio_classtd" aria-label=&quot;No&quot; headers="HInArrivo" scope="row"> </td>
+            <td id="RDettagli" headers="HDettagli" scope="row" class="Dettagli_classtd marquee"> <div class="titoloInfoAggiuntive">Fermate successive</div>
+            <div class="testoinfoaggiuntive"> $fermate </div> </td> </tr>"""
+        val html = "<tbody id=\"bodyTabId\">" +
+            riga("ARENAWAYS", "REG", 11917, "CUNEO", "09:33", " 5 ", "3", "FERMA A: MANTA (09:38) - VERZUOLO (09:42) - CUNEO (10:17)") +
+            riga("TRENITALIA", "RV", 3118, "SAVONA", "08:51", " ", "2", "FERMA A: FOSSANO (09:05)") + "</tbody>"
+        val righe = m.righe(html)
+        assertEquals(listOf(11917, 3118), righe.map { it.numero })
+        val a = righe[0]
+        assertEquals("ARENAWAYS", a.impresa)
+        assertEquals("REG", a.categoria)
+        assertEquals("CUNEO", a.luogo)
+        assertEquals(5, a.ritardo)
+        assertEquals("3", a.binario)
+        assertEquals("FERMA A: MANTA (09:38) - VERZUOLO (09:42) - CUNEO (10:17)", a.fermate)
+        assertEquals(null, righe[1].ritardo)
+        // Solo le imprese che ViaggiaTreno non ha.
+        assertEquals(listOf(11917), righe.filter { m.daAggiungere(it) }.map { it.numero })
+        val adesso = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 8, 46)
+        val r = m.riga(a, adesso)
+        assertEquals(it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 9, 33), r.orarioMs)
+        assertEquals("9:33", r.orario)
+        assertEquals("REG 11917", r.sigla)
+        assertEquals(it.miotreno.core.fonti.MonitorRfi.ORIGINE, r.codiceOrigine)
+        // Un orario di più di sei ore fa è di domani (tabellone dopo mezzanotte).
+        val tardi = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 23, 50)
+        assertEquals(it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 8, 9, 33), m.riga(a, tardi).orarioMs)
+        assertEquals(emptyList(), m.righe("<html>pagina cambiata</html>"))
+    }
 }

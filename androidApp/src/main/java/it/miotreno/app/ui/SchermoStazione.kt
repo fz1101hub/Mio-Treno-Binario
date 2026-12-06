@@ -1,5 +1,9 @@
 package it.miotreno.app.ui
 
+import androidx.compose.ui.unit.sp
+import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.fonti.TabelloneCompleto
+import it.miotreno.core.fonti.MonitorRfi
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -237,7 +241,7 @@ fun rigaStazione(r: RigaTabellone, diSolito: Int?): RigaStazione {
         chiave = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}",
         ora = r.orario,
         luogo = NomiStazioni.bello(r.luogo),
-        treno = r.sigla,
+        treno = r.impresa?.let { "${impresaBella(it)} · ${r.sigla}" } ?: r.sigla,
         binario = effettivo ?: programmato,
         statoBinario = when {
             cambiato -> StatoBinario.CAMBIATO
@@ -270,12 +274,13 @@ fun SchermataStazione(
     var quando by remember { mutableStateOf<Long?>(null) }
     var errore by remember { mutableStateOf(false) }
     var giro by remember { mutableIntStateOf(0) }
+    var dalMonitor by remember { mutableStateOf<RigaTabellone?>(null) }
     val tipoTabellone = if (tipo == 0) TipoTabellone.PARTENZE else TipoTabellone.ARRIVI
 
     LaunchedEffect(stazione.codice, tipo, giro) {
         while (true) {
             try {
-                righe = app.viaggiaTreno.tabelloneConRitardatari(tipoTabellone, stazione.codice)
+                righe = TabelloneCompleto.carica(app.viaggiaTreno, app.monitorRfi, tipoTabellone, stazione, adessoMs())
                 quando = adessoMs()
                 errore = false
                 val statistiche = app.puntualita()
@@ -311,16 +316,79 @@ fun SchermataStazione(
             },
             onTipo = { tipo = it },
             onFiltro = { filtro = it },
-            onRiga = { chiave -> righe.firstOrNull { "${it.codiceOrigine}/${it.numero}/${it.dataPartenzaMs}" == chiave }?.let(onTreno) },
+            onRiga = { chiave ->
+                righe.firstOrNull { "${it.codiceOrigine}/${it.numero}/${it.dataPartenzaMs}" == chiave }?.let { r ->
+                    if (r.codiceOrigine == MonitorRfi.ORIGINE) dalMonitor = r else onTreno(r)
+                }
+            },
             onDintorni = {
                 apriMappe(contesto, stazione.nomeBello + " stazione", Percorso.CERCA)
             },
             onRiprova = { giro++ },
         ),
     )
+    dalMonitor?.let { FoglioCorsaMonitor(it, tipoTabellone) { dalMonitor = null } }
 }
 
 private const val AGGIORNA_TABELLONE_MS = 60_000L
+
+/** «ARENAWAYS» → «Arenaways». */
+internal fun impresaBella(impresa: String): String =
+    impresa.lowercase().split(' ').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
+
+/** Le fermate del monitor: «FERMA A: MANTA (09:38) - VERZUOLO (09:42)» → «Manta 9:38», «Verzuolo 9:42». */
+internal fun fermateMonitor(testo: String?): List<Pair<String, String>> {
+    val corpo = testo?.substringAfter(':', "")?.trim().orEmpty()
+    val voce = Regex("""(.+?)\s*\((\d{1,2}):(\d{2})\)""")
+    return corpo.split(" - ").mapNotNull { pezzo ->
+        voce.find(pezzo.trim())?.let { m -> NomiStazioni.bello(m.groupValues[1].trim()) to "${m.groupValues[2].toInt()}:${m.groupValues[3]}" }
+    }
+}
+
+/** Un treno preso dal monitor di RFI: orario, ritardo, binario e fermate viste da questa stazione. */
+@Composable
+internal fun FoglioCorsaMonitor(r: RigaTabellone, tipo: TipoTabellone, onChiudi: () -> Unit) {
+    val p = colori
+    val nome = listOfNotNull(r.impresa?.let(::impresaBella), "${NomiTreni.lungo(r.categoria)} ${r.numero}".trim()).joinToString(" · ")
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onChiudi,
+        containerColor = p.superficie,
+        title = { Text(nome, style = stile(20, FontWeight.Bold, p.testo)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val dove = Testi.t(if (tipo == TipoTabellone.PARTENZE) Chiave.PER_LUOGO else Chiave.DA_LUOGO, NomiStazioni.bello(r.luogo))
+                val parti = listOfNotNull(
+                    dove.replaceFirstChar { it.uppercase() },
+                    r.orario,
+                    r.binario?.let { Testi.t(Chiave.BINARIO_NUMERO, it) },
+                    when {
+                        r.soppresso -> Testi.t(Chiave.SOPPRESSO)
+                        r.ritardo > 0 -> Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString())
+                        else -> null
+                    },
+                )
+                Text(parti.joinToString(" · "), style = stile(15, FontWeight.Medium, p.testo))
+                val fermate = fermateMonitor(r.fermate)
+                if (fermate.isNotEmpty()) {
+                    Column(Modifier.fillMaxWidth().background(p.barra, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        fermate.forEach { (stazione, ora) ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                                Text(stazione, style = stile(14, colore = p.testo), modifier = Modifier.weight(1f))
+                                Text(ora, style = stile(14, FontWeight.Medium, p.testo2, cifreUguali = true))
+                            }
+                        }
+                    }
+                }
+                Text(Testi.t(Chiave.CORSA_MONITOR_NOTA), style = stile(12, colore = p.testo2).copy(lineHeight = 17.sp))
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onChiudi) {
+                Text(Testi.t(Chiave.CHIUDI), style = stile(14, FontWeight.Medium, p.primario))
+            }
+        },
+    )
+}
 
 /** Oltre quanti minuti da adesso un treno con ritardo zero mostra «di solito». */
 private const val MINUTI_DI_SOLITO = 10

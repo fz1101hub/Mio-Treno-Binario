@@ -39,6 +39,10 @@ data class RigaTabellone(
     /** Per chiedere l'andamento: codice della stazione di origine e mezzanotte del giorno di partenza. */
     val codiceOrigine: String,
     val dataPartenzaMs: Long,
+    /** L'impresa, per i treni presi dal monitor di RFI (es. "ARENAWAYS"); null per ViaggiaTreno e Italo. */
+    val impresa: String? = null,
+    /** Le fermate successive dal monitor di RFI: «FERMA A: MANTA (09:38) - VERZUOLO (09:42)». */
+    val fermate: String? = null,
 ) {
     val luogoBello: String get() = NomiStazioni.bello(luogo)
 

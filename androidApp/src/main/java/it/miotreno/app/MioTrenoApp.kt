@@ -61,6 +61,7 @@ class MioTrenoApp : Application() {
 
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
     val accessibilitaRfi: it.miotreno.core.fonti.AccessibilitaRfi by lazy { it.miotreno.core.fonti.AccessibilitaRfi() }
+    val monitorRfi: it.miotreno.core.fonti.MonitorRfi by lazy { it.miotreno.core.fonti.MonitorRfi() }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
     val meteo: it.miotreno.core.fonti.Meteo by lazy { it.miotreno.core.fonti.Meteo() }

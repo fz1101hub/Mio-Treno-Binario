@@ -157,6 +157,8 @@ private val FONTI = listOf(
     "ViaggiaTreno" to Chiave.FONTE_VIAGGIA_TRENO,
     "lefrecce.it" to Chiave.FONTE_LEFRECCE,
     "RFI Infomobilità" to Chiave.FONTE_RFI,
+    "RFI Monitor Arrivi e Partenze" to Chiave.FONTE_MONITOR_RFI,
+    "RFI Accessibilità" to Chiave.FONTE_ACCESSIBILITA_RFI,
     "Ministero dei Trasporti" to Chiave.FONTE_SCIOPERI,
     "Statistiche Binario" to Chiave.FONTE_BINARIO,
     "Open-Meteo" to Chiave.FONTE_METEO,
