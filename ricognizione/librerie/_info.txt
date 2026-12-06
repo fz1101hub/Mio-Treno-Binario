@@ -1,4 +1,4 @@
-commit: 889780af578f82d7b5d780a5d168621cb0c2fb43
+commit: b3f885921b27cb0eff18b8effc8c4b71c973f97f
 workflow: Ricognizione ambiente / job: librerie
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/46818511180
-data: 2026-12-02 05:38:00 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/47590147986
+data: 2026-12-06 00:53:17 UTC
