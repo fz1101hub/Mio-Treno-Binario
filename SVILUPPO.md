@@ -125,11 +125,19 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
    le fonti non danno»; lì ci sono anche le decisioni che aspettano Francesca.
    - Fatte: Pianifica, Partenze, Risultati, Dettaglio, Viaggio con cambio, Segui il treno (Avvisami), In viaggio,
      Per te, Treni preferiti, Stazione, Treno per numero, Avvisi e scioperi, Preferenze, Primo e ultimo,
-     Il tuo mattino, Orari salvati, Impostazioni, Funzioni, Primo avvio, Il tuo mese, Il tuo anno.
-   - Da fare: Abbonamento, Bonus, Spese730, Sveglia, NotaSpese, Indennizzo, RiepilogoRitardo, Informazioni, Fonti,
-     Privacy, Temi, PianoB, Lavori, CambioOrario, InStazione, Accessibilità, VistaSemplice, Convalida, Puntualità,
-     Agenda, Widget, Orologio, Assistente, ControlliRapidi, LiveUpdate, AndroidAuto, Regionali, Estero, Condividi;
-     poi Tablet e Pieghevole; poi iOS dalle tavole iOS-*.
+     Il tuo mattino, Orari salvati (anche il dettaglio), Impostazioni, Funzioni, Primo avvio, Il tuo mese, Il tuo anno,
+     Abbonamento, Bonus, Spese730, Sveglia (fascia garantita, coincidenza, controllo la sera prima), Viaggi di lavoro
+     (CSV e PDF), Informazioni, Fonti, Privacy, Allinea, Lavori, Cambio orario.
+   - Prova dell'app vera: `PercorsoTest.kt` apre MainActivity e attraversa primo avvio, schede e schermate (foto Vero-*).
+   - Da fare: Indennizzo, RiepilogoRitardo, Temi, PianoB, InStazione, Accessibilità, VistaSemplice, Convalida,
+     Puntualità, Agenda, Widget, Orologio, Assistente, ControlliRapidi, LiveUpdate, AndroidAuto, Regionali, Estero,
+     Condividi; in Per te mancano ancora le voci Promemoria e avvisi, Riepilogo del mattino, Puntualità, Viaggi in
+     programma, Altre ferrovie; restano le schede vecchie di Ultimo treno, Sala Blu e Calendario; poi Tablet e
+     Pieghevole; poi iOS dalle tavole iOS-*.
+   - Nelle tavole ma non nei dati (scritto anche nel documento di confronto): in Lavori l'ora dei lavori e il treno
+     che cambia (il feed RFI dà titolo, data e regione); in Cambio orario il treno di riserva della sveglia e gli
+     orari salvati; in Viaggi di lavoro «dal biglietto» (aspetta i biglietti) e l'agenda (al suo posto «Altri viaggi
+     del mese»).
 1. Restano 3 funzioni in attesa:
    - **Biglietto** e **Convalida**: Francesca manda alcuni biglietti veri (PDF o email Trenitalia/Italo).
    - **Porta** (Transitous): da valutare insieme (regole d'uso: contatto sopra 720 ricerche al giorno in tutto).

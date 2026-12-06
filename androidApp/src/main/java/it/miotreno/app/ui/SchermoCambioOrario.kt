@@ -109,8 +109,8 @@ private fun RigaCambioVista(r: RigaCambio) {
     val p = colori
     val cambia = r.esito == EsitoCambio.CAMBIA || r.esito == EsitoCambio.SPARITO
     Column(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 12.dp).semantics(mergeDescendants = true) { },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 14.dp).semantics(mergeDescendants = true) { },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TestoTratta(r.etichetta.uppercase(), stile(12, FontWeight.Bold, p.testo2), Modifier.weight(1f))
@@ -135,7 +135,7 @@ private fun RigaCambioVista(r: RigaCambio) {
             }
         }
         TestoTratta(r.treno, stile(15, FontWeight.Medium, p.testo), righe = 2)
-        Text(r.testo, style = stile(13, colore = if (cambia) p.avviso else p.testo2).copy(lineHeight = 18.sp))
+        Text(r.testo, style = stile(13, colore = if (cambia) p.avviso else p.testo2).copy(lineHeight = 19.sp))
     }
 }
 
