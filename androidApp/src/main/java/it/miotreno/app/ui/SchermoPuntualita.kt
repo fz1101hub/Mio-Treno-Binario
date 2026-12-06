@@ -117,7 +117,7 @@ fun ContenutoPuntualita(
                         dati.righe.forEachIndexed { i, r ->
                             Separatore(i == 0)
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) { },
+                                Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) { },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(r.treno.orario, style = stile(16, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.width(52.dp))
@@ -212,7 +212,7 @@ private fun Riassunto(
         val etichette = Testi.t(Chiave.FASCE_RITARDO).split(',')
         val colori5 = listOf(p.primario, p.ok, p.avviso, p.errore, p.errore)
         val totale = distribuzione.sum().coerceAtLeast(1)
-        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             distribuzione.forEachIndexed { i, n ->
                 Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
                     Text(etichette.getOrElse(i) { "" }, style = stile(14, colore = p.testo2), modifier = Modifier.width(64.dp))
