@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OrarioVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T19:54:43.453Z" hostname="runnervm5g69j" time="1.026">
+  <properties/>
+  <testcase name="viaggiVeri[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="1.026"/>
+  <system-out><![CDATA[orario: 1945 nodi, 24405 corse, letto in 81 ms
+S08409 → S01700 (9/12) in 393 ms
+   7:05–10:15 ITA 9968 Roma Termini 7:05 → Milano Centrale 10:15
+   7:20–10:35 FR 9610 Roma Termini 7:20 → Milano Centrale 10:35
+   7:30–10:45 ITA 9970 Roma Termini 7:30 → Milano Centrale 10:45
+   7:50–10:58 FR 9612 Roma Termini 7:50 → Milano Centrale 10:58
+   8:05–11:15 ITA 9972 Roma Termini 8:05 → Milano Centrale 11:15
+   8:20–11:35 FR 9616 Roma Termini 8:20 → Milano Centrale 11:35
+S09218 → S00219 (9/12) in 251 ms
+   7:02–13:00 ITA 8956 Napoli Centrale 7:02 → Roma Termini 8:15 | FR 9616 Roma Termini 8:20 → Bologna Centrale 10:23 | FR 9516 Bologna Centrale 10:36 → Torino Porta Nuova 13:00
+   7:20–13:30 ITA 9916 Napoli Centrale 7:20 → Torino Porta Nuova 13:30
+   8:20–14:30 ITA 9920 Napoli Centrale 8:20 → Torino Porta Nuova 14:30
+   9:35–15:10 ITA 8910 Napoli Centrale 9:35 → Roma Termini 10:45 | FR 9626 Roma Termini 10:50 → Torino Porta Nuova 15:10
+   9:55–16:00 FR 9628 Napoli Centrale 9:55 → Roma Termini 11:05 | FR 9514 Roma Termini 11:10 → Torino Porta Nuova 16:00
+   10:30–16:40 FR 9630 Napoli Centrale 10:30 → Bologna Centrale 13:53 | ITA 9928 Bologna Centrale 14:06 → Torino Porta Nuova 16:40
+S01700 → S08409 (9/12) in 104 ms
+   7:00–10:11 FR 9607 Milano Centrale 7:00 → Roma Termini 10:11
+   7:15–10:25 ITA 9971 Milano Centrale 7:15 → Roma Termini 10:25
+   7:30–10:41 FR 9604 Milano Centrale 7:30 → Roma Termini 10:41
+   7:45–11:00 ITA 9941 Milano Centrale 7:45 → Roma Termini 11:00
+   8:00–11:10 FR 9611 Milano Centrale 8:00 → Roma Termini 11:10
+   8:15–11:25 ITA 9998 Milano Centrale 8:15 → Roma Termini 11:25
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
