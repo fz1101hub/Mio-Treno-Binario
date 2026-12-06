@@ -119,6 +119,41 @@ jobs:
             grep -oE 'href="[^"]*"' "tmp/$st.html" | grep -iE 'access|sala|blu|info' | sort -u > "out/$st-link.txt" || true
             grep -ohE '.{0,200}(Percorso|Marciapiede|Sala Blu|ascensore|gradini|tattile).{0,200}' "tmp/$st.html" | head -40 > "out/$st-contesto.txt" || true
           done
+          # I dati della tabella: il servizio che la pagina chiama con jQuery.
+          N=/content/rfi/it/stazioni/pagine-stazioni/accessibilita/stato-ascensori-e-rampe-di-accesso-ai-binari/jcr:content/media_home_par/inaccessibilita_asce
+          curl -fsSL -A "$A" -H "Accept: application/json" "https://www.rfi.it$N.service.html" -o tmp/servizio.json || echo "servizio: errore $?" >> out/note.txt
+          python3 -I - tmp/servizio.json > out/servizio.txt <<'PY'
+          import json, sys
+          t = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+          print('byte', len(t))
+          try:
+              d = json.loads(t)
+              print('chiavi', list(d.keys()) if isinstance(d, dict) else type(d))
+              v = d.get('inaccessibilita', []) if isinstance(d, dict) else []
+              print('voci', len(v))
+              for x in v[:25]:
+                  print(json.dumps(x, ensure_ascii=False))
+              for x in v:
+                  if 'ROMA' in json.dumps(x).upper():
+                      print('ROMA', json.dumps(x, ensure_ascii=False))
+          except Exception as e:
+              print('non JSON', e, t[:1500])
+          PY
+          # L'elenco delle stazioni con il loro indirizzo sul sito (per arrivare alla scheda Infoaccessibilità).
+          grep -ohE '.{0,200}station-search\.json.{0,200}' tmp/*.js | head -5 > out/station-search-contesto.txt || true
+          for u in https://www.rfi.it/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-media/assets/data/station-search/station-search.json \
+                   https://www.rfi.it/etc.clientlibs/settings/wcm/designs/r_f_i/assets/data/station-search/station-search.json \
+                   https://www.rfi.it/content/dam/rfi/assets/data/station-search/station-search.json; do
+            if curl -fsSL -A "$A" "$u" -o tmp/ss.json; then echo "$u" > out/station-search.txt; head -c 3000 tmp/ss.json >> out/station-search.txt; break; fi
+          done
+          # La scheda Infoaccessibilità di Roma Ostiense come testo.
+          python3 -I - tmp/roma-ostiense.html > out/roma-ostiense-scheda.txt <<'PY'
+          import re, sys, html
+          s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+          i = s.find('Percorso senza barriere')
+          blocco = s[max(0, i - 4000):i + 6000]
+          print(blocco[:10000])
+          PY
           ls -la tmp out
       - name: Pubblica
         run: bash .github/scripts/pubblica-esito.sh out ricognizione/rfi
