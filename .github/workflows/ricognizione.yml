@@ -211,3 +211,56 @@ jobs:
           cat out/arenaways.txt
       - name: Pubblica
         run: bash .github/scripts/pubblica-esito.sh out ricognizione/arenaways
+  arenaways-fonti:
+    # Fonti possibili per le corse di Arenaways: GTFS della Regione Piemonte, monitor RFI, sito Arenaways.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonti
+        run: |
+          mkdir -p out tmp
+          A="Mozilla/5.0 (Linux; Android 15) MioTreno-ricognizione"
+          # 1. GTFS della Regione Piemonte (treni regionali e autobus): agenzie, linee e date
+          n=0
+          for u in \
+            https://api.smartdatanet.it/api/ServizioProgrammatoDelTrasportoPubblicoRegionePiemonteTreniRegionali_5188/attachment/5187/1/GTFS_RAIL_IT_PIE.zip \
+            http://www.dati.piemonte.it/allegati/tpl/GTFS_RAIL_IT_PIE.zip \
+            https://api.smartdatanet.it/api/Servizioprogrammatodeltrasportopubblicoregionepiemonteautobus_22942/attachment/22941/1/GTFS_BUS_IT_PIE.zip; do
+            n=$((n+1)); mkdir -p "tmp/g$n"
+            echo "=== $u" >> out/gtfs.txt
+            if curl -fsSL -A "$A" --max-time 120 "$u" -o "tmp/g$n.zip"; then
+              ls -la "tmp/g$n.zip" >> out/gtfs.txt
+              unzip -o -q "tmp/g$n.zip" -d "tmp/g$n" || echo "unzip fallito" >> out/gtfs.txt
+              head -c 3000 tmp/g$n/agency.txt >> out/gtfs.txt 2>/dev/null; echo >> out/gtfs.txt
+              head -3 tmp/g$n/feed_info.txt >> out/gtfs.txt 2>/dev/null
+              (head -1 tmp/g$n/calendar.txt; sort -t, -k10 tmp/g$n/calendar.txt | tail -2) >> out/gtfs.txt 2>/dev/null
+              grep -i "arena\|saluzzo" tmp/g$n/agency.txt tmp/g$n/routes.txt tmp/g$n/stops.txt 2>/dev/null | head -20 >> out/gtfs.txt
+            else
+              echo "download fallito $?" >> out/gtfs.txt
+            fi
+          done
+          # 2. Monitor arrivi e partenze di RFI: le stazioni e il monitor di Saluzzo
+          curl -fsSL -A "$A" "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/Home" -o tmp/monitor-home.html || echo "home errore $?" >> out/monitor.txt
+          grep -oiE '<option[^>]*value="[0-9]+"[^>]*>[^<]*(SALUZZO|SAVIGLIANO|CUNEO)[^<]*' tmp/monitor-home.html | head >> out/monitor.txt || true
+          grep -oiE '.{0,120}(SALUZZO|placeId).{0,120}' tmp/monitor-home.html | head -10 >> out/monitor.txt || true
+          for id in $(grep -oiE '<option[^>]*value="[0-9]+"[^>]*>[^<]*(SALUZZO|SAVIGLIANO)' tmp/monitor-home.html | grep -oE 'value="[0-9]+"' | grep -oE '[0-9]+' | head -2); do
+            curl -fsSL -A "$A" "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/Monitor?placeId=$id&arrivals=False" -o "tmp/monitor-$id.html" || true
+            echo "=== monitor $id" >> out/monitor.txt
+            python3 -I - "tmp/monitor-$id.html" >> out/monitor.txt <<'PY'
+          import re, sys, html
+          s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+          t = re.sub(r'<script[\s\S]*?</script>|<style[\s\S]*?</style>', '', s)
+          t = re.sub(r'<img[^>]*alt="([^"]*)"[^>]*>', r' [\1] ', t)
+          t = re.sub(r'<[^>]+>', ' ', t)
+          t = re.sub(r'\s+', ' ', html.unescape(t))
+          print(t[:4000])
+          PY
+          done
+          # 3. Sito Arenaways: avviso sulla circolazione, script e indirizzi di dati
+          curl -fsSL -A "$A" "https://arenaways.it/it" -o tmp/aw.html || echo "aw errore $?" >> out/arenaways-sito.txt
+          grep -oE '(src|href)="[^"]+"' tmp/aw.html | grep -iE 'api|orari|\.pdf|\.json|turnit|biglietti|ticket' | sort -u | head -40 >> out/arenaways-sito.txt || true
+          grep -oiE '.{0,200}(Informazioni|circolazione).{0,200}' tmp/aw.html | head -5 >> out/arenaways-sito.txt || true
+          grep -ohE "https?://[a-zA-Z0-9.-]*(api|turnit|booking|shop|ticket)[a-zA-Z0-9./_-]*" tmp/aw.html | sort -u | head -20 >> out/arenaways-sito.txt || true
+          ls -la tmp
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/arenaways-fonti
