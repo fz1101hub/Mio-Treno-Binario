@@ -1,20 +1,25 @@
 package it.miotreno.core.orario
 
 /**
- * L'orario ufficiale sul telefono, come in Binario: i pack GTFS (Italo, Trenitalia…) convertiti in CI da
- * tools/orari/costruisci_orari.py in un indice binario compatto, letto da questo stesso codice su Android e iPhone.
+ * L'orario ufficiale sul telefono, come in Binario: i pack GTFS (Italo, Trenitalia, le ferrovie regionali) convertiti
+ * in CI da tools/orari/costruisci_orari.py in un indice binario compatto, letto da questo stesso codice su Android e
+ * iPhone.
  *
- * Formato «MTO1», little endian:
- * - intestazione: "MTO1", i32 primo giorno (giorni dal 1970-01-01), u16 numero di giorni;
+ * Formato «MTO2», little endian:
+ * - intestazione: "MTO2", i32 primo giorno (giorni dal 1970-01-01), u16 numero di giorni;
  * - stringhe: u32 quante, poi per ognuna u16 lunghezza e UTF-8;
- * - pack: u16 quanti, poi id, nome, attribuzione (indici di stringa u32) e i32 ultimo giorno con corse;
- * - nodi (stazioni): u32 quanti, poi codice ViaggiaTreno (stringa, vuota se la fermata non è nel catalogo), nome,
- *   i32 latitudine e longitudine in milionesimi di grado;
+ * - pack: u16 quanti, poi id, nome, attribuzione (indici di stringa u32), i32 ultimo giorno con corse e u8 locale
+ *   (1: ferrovia del posto, che vince quando lo stesso treno è anche in un pack nazionale);
+ * - nodi (stazioni): u32 quanti, poi codice (stringa: il codice ViaggiaTreno o del catalogo di Binario, oppure
+ *   "pack:fermata" per una fermata fuori catalogo), nome, i32 latitudine e longitudine in milionesimi di grado, u8
+ *   minuti per cambiare treno;
  * - servizi: u32 quanti, u16 byte per servizio, poi un bit per giorno;
  * - corse: u32 quante, poi u32 servizio, u8 pack, u8 modo (0 treno, 1 bus di linea), i32 numero (-1 se manca),
  *   u32 sigla, u32 destinazione, u32 prima fermata, u16 fermate;
  * - fermate: u32 quante, poi i nodi (u16), gli arrivi e le partenze (u16, minuti dalla mezzanotte del giorno
- *   di servizio, anche oltre 24:00) e i vincoli (u8: 1 non si sale, 2 non si scende).
+ *   di servizio, anche oltre 24:00) e i vincoli (u8: 1 non si sale, 2 non si scende);
+ * - percorsi a piedi: u32 quanti, ordinati per partenza, poi i nodi di partenza (u16), quelli di arrivo (u16) e i
+ *   minuti (u8).
  */
 class Orario private constructor(
     val primoGiorno: Int,
@@ -36,6 +41,10 @@ class Orario private constructor(
     internal val fermataArrivo: IntArray,
     internal val fermataPartenza: IntArray,
     internal val fermataVincoli: ByteArray,
+    /** Per il nodo n, i percorsi a piedi sono da [piediInizio][n] a [piediInizio][n + 1] escluso. */
+    internal val piediInizio: IntArray,
+    internal val piediVerso: IntArray,
+    internal val piediMinuti: IntArray,
 ) {
     private val perCodice: Map<String, Int> = nodi.withIndex().filter { it.value.codice.isNotEmpty() }
         .associate { it.value.codice to it.index }
@@ -44,7 +53,7 @@ class Orario private constructor(
 
     fun stringa(i: Int): String = stringhe[i]
 
-    /** Il nodo della stazione ViaggiaTreno [codice] ("S08409"), o null se l'orario non la conosce. */
+    /** Il nodo della stazione [codice] ("S08409", "NC001084", "eav:123"), o null se l'orario non la conosce. */
     fun nodo(codice: String): Int? = perCodice[codice]
 
     /** La corsa [corsa] viaggia nel giorno [giorno] (giorni dal 1970-01-01)? */
@@ -61,12 +70,42 @@ class Orario private constructor(
     fun bus(corsa: Int): Boolean = corsaModo[corsa].toInt() == 1
     fun packDi(corsa: Int): PackOrario = pack[corsaPack[corsa].toInt() and 0xFF]
 
-    /** L'ultimo giorno con corse di tutti i pack: oltre, l'orario non vale più. */
-    val ultimoGiorno: Int get() = pack.minOfOrNull { it.ultimoGiorno } ?: primoGiorno
+    /** I minuti a piedi da [da] ad [a], o null se non sono vicini. */
+    fun minutiAPiedi(da: Int, a: Int): Int? {
+        for (i in piediInizio[da] until piediInizio[da + 1]) if (piediVerso[i] == a) return piediMinuti[i]
+        return null
+    }
+
+    /**
+     * Le stazioni dell'orario che il nome [testo] indica (ogni parola scritta è l'inizio di una parola del nome),
+     * prima quelle il cui nome comincia con il testo; al massimo [quante].
+     */
+    fun cercaStazioni(testo: String, quante: Int): List<NodoOrario> {
+        val parole = parole(testo)
+        if (parole.isEmpty()) return emptyList()
+        return nodi.asSequence()
+            .filter { n -> val sue = parole(n.nome); parole.all { p -> sue.any { it.startsWith(p) } } }
+            .sortedWith(compareBy<NodoOrario> { if (parole(it.nome).firstOrNull()?.startsWith(parole[0]) == true) 0 else 1 }.thenBy { it.nome.length })
+            .take(quante)
+            .toList()
+    }
 
     companion object {
-        /** Legge l'indice; null se non è un orario di Mio Treno o è rovinato. */
+        /** L'orario dai byte del file, o null se non è un orario «MTO2» integro. */
         fun leggi(dati: ByteArray): Orario? = runCatching { Lettore(dati).orario() }.getOrNull()
+
+        private val SEPARATORI = Regex("[^\\p{L}\\p{N}]+")
+
+        private fun parole(testo: String): List<String> =
+            testo.lowercase().map { SENZA_ACCENTI[it] ?: it }.joinToString("").split(SEPARATORI).filter { it.isNotEmpty() }
+
+        private val SENZA_ACCENTI: Map<Char, Char> = buildMap {
+            "àáâäã".forEach { put(it, 'a') }
+            "èéêë".forEach { put(it, 'e') }
+            "ìíîï".forEach { put(it, 'i') }
+            "òóôöõ".forEach { put(it, 'o') }
+            "ùúûü".forEach { put(it, 'u') }
+        }
     }
 
     private class Lettore(private val b: ByteArray) {
@@ -79,7 +118,8 @@ class Orario private constructor(
         private fun u16Array(n: Int): IntArray = IntArray(n) { u16() }
 
         fun orario(): Orario {
-            require(b.size > 10 && b[0] == 'M'.code.toByte() && b[1] == 'T'.code.toByte() && b[2] == 'O'.code.toByte() && b[3] == '1'.code.toByte())
+            val magia = b.decodeToString(0, 4)
+            require(magia == "MTO2")
             p = 4
             val primo = i32()
             val giorni = u16()
@@ -89,8 +129,8 @@ class Orario private constructor(
                 p += n
                 s
             }
-            val pack = List(u16()) { PackOrario(stringhe[i32()], stringhe[i32()], stringhe[i32()], i32()) }
-            val nodi = List(i32()) { NodoOrario(stringhe[i32()], stringhe[i32()], i32() / 1e6, i32() / 1e6) }
+            val pack = List(u16()) { PackOrario(stringhe[i32()], stringhe[i32()], stringhe[i32()], i32(), u8() == 1) }
+            val nodi = List(i32()) { NodoOrario(stringhe[i32()], stringhe[i32()], i32() / 1e6, i32() / 1e6, u8()) }
             val quantiServizi = i32()
             val larghezza = u16()
             val servizi = b.copyOfRange(p, p + quantiServizi * larghezza)
@@ -119,15 +159,26 @@ class Orario private constructor(
             val arrivo = u16Array(m)
             val partenza = u16Array(m)
             val vincoli = b.copyOfRange(p, p + m)
+            p += m
+            val k = i32()
+            val piediDa = u16Array(k)
+            val piediA = u16Array(k)
+            val piediMinuti = IntArray(k) { u8() }
+            val inizio = IntArray(nodi.size + 1)
+            for (da in piediDa) inizio[da + 1]++
+            for (i in 0 until nodi.size) inizio[i + 1] += inizio[i]
             return Orario(
                 primo, giorni, stringhe, pack, nodi, larghezza, servizi, servizio, packCorsa, modo, numero, sigla, verso,
-                prima, fermate, nodo, arrivo, partenza, vincoli,
+                prima, fermate, nodo, arrivo, partenza, vincoli, inizio, piediA, piediMinuti,
             )
         }
     }
 }
 
-data class PackOrario(val id: String, val nome: String, val attribuzione: String, val ultimoGiorno: Int)
+data class PackOrario(val id: String, val nome: String, val attribuzione: String, val ultimoGiorno: Int, val locale: Boolean)
 
-/** Una stazione dell'orario: [codice] è il codice ViaggiaTreno, vuoto per le fermate fuori dal catalogo. */
-data class NodoOrario(val codice: String, val nome: String, val latitudine: Double, val longitudine: Double)
+/**
+ * Una stazione dell'orario: [codice] è il codice ViaggiaTreno o del catalogo di Binario ("NC001084"), oppure
+ * "pack:fermata" per una fermata fuori catalogo; [cambio] i minuti per cambiare treno (10 nei grandi nodi).
+ */
+data class NodoOrario(val codice: String, val nome: String, val latitudine: Double, val longitudine: Double, val cambio: Int)

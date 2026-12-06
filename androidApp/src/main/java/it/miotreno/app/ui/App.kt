@@ -198,6 +198,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                         },
                     ),
                     onIndietro = { nav.popBackStack() },
+                    ancheOrario = campo == "da" || campo == "a",
                     onScelta = { s ->
                         when (campo) {
                             "a" -> piano.a = s

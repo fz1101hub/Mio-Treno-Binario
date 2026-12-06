@@ -50,6 +50,14 @@ data class Tappa(
     val categoria: String,
     /** Numero del treno, se c'è (i bus a volte non l'hanno). */
     val numero: Int?,
+    /**
+     * Minuti a piedi prima di salire, dalla stazione d'arrivo del treno prima (o dalla partenza del viaggio) a
+     * [origine]: solo nelle soluzioni calcolate sul telefono, quando la ferrovia del posto ha la sua stazione
+     * accanto («Napoli P. Garibaldi» per Napoli Centrale).
+     */
+    val piediPrimaMinuti: Int? = null,
+    /** Minuti a piedi dopo l'ultimo treno, da [destinazione] all'arrivo del viaggio. */
+    val piediDopoMinuti: Int? = null,
 ) {
     /** "FR 9524", "REG 3214" o solo la sigla. */
     val nomeTreno: String get() = if (numero != null) "$sigla $numero" else sigla

@@ -1,5 +1,6 @@
 package it.miotreno.app
 
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.orario.Orario
@@ -67,11 +68,20 @@ class MioTrenoApp : Application() {
     val monitorRfi: it.miotreno.core.fonti.MonitorRfi by lazy { it.miotreno.core.fonti.MonitorRfi() }
 
     /** L'orario ufficiale sul telefono (costruito in CI dai pack GTFS, come in Binario); null se manca. */
-    val pianificatore: Pianificatore? by lazy {
-        runCatching { assets.open("orario/orario.bin").use { f -> f.readBytes() } }.getOrNull()
-            ?.let { dati -> Orario.leggi(dati) }
-            ?.let { orario -> Pianificatore(orario) }
+    val orario: Orario? by lazy {
+        runCatching { assets.open("orario/orario.bin").use { f -> f.readBytes() } }.getOrNull()?.let { dati -> Orario.leggi(dati) }
     }
+
+    val pianificatore: Pianificatore? by lazy { orario?.let { Pianificatore(it) } }
+
+    /**
+     * Le stazioni dell'orario sul telefono che [testo] indica, anche quelle che ViaggiaTreno non conosce (le ferrovie
+     * regionali: «Napoli P. Garibaldi» dell'EAV, «Stia» della TFT). Vuota senza orario.
+     */
+    suspend fun stazioniDalTelefono(testo: String, quante: Int): List<Stazione> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            orario?.cercaStazioni(testo, quante).orEmpty().map { n -> Stazione(n.codice, n.nome) }
+        }
 
     /** Le soluzioni calcolate sul telefono (vuota senza orario); il calcolo è uno alla volta. */
     suspend fun soluzioniDalTelefono(da: String, a: String, partenzaMs: Long): List<Soluzione> =

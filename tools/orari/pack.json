@@ -1,5 +1,5 @@
 {
-  "descrizione": "Orari ufficiali inclusi nell'app, come in Binario: ogni archivio è fissato a un commit e allo SHA-256; la costruzione rifiuta un archivio diverso.",
+  "descrizione": "Orari ufficiali inclusi nell'app, come in Binario: ogni archivio è fissato a un commit e allo SHA-256; la costruzione rifiuta un archivio diverso. Italo e Trenitalia dalle conversioni GTFS del NAP CCISS; le ferrovie regionali dai pack già filtrati di Binario (commit 0083a43, stessi SHA-256 del suo manifest). «locale»: impresa del posto, che vince quando lo stesso treno è in due pack.",
   "pack": [
     {
       "id": "italo",
@@ -9,7 +9,9 @@
       "codici": "italo",
       "sigla": "ITA",
       "attribuzione": "Italo S.p.A. (NTV) via National Access Point CCISS (CAD art. 52, Reg. UE 2017/1926), conversione GTFS © Clément Desouche, CC BY 4.0",
-      "dataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124"
+      "dataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124",
+      "locale": false,
+      "copie": true
     },
     {
       "id": "trenitalia",
@@ -18,7 +20,145 @@
       "sha256": "708d47999545466db2a70df027a5e4b5958e5f1b6ff3c4c1fe18c692b0f57121",
       "codici": "trenitalia",
       "attribuzione": "Trenitalia S.p.A. via National Access Point CCISS (CAD art. 52, Reg. UE 2017/1926), conversione GTFS © Clément Desouche, CC BY 4.0",
-      "dataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621"
+      "dataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621",
+      "locale": false
+    },
+    {
+      "id": "sta",
+      "nome": "Alto Adige (STA)",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs/alto-adige-sta-gtfs.zip",
+      "sha256": "aa81344600d56b190173063546b314ce3b576d3fe0cb87b659b66f2b2f98c45c",
+      "codici": "nessuno",
+      "locale": true,
+      "attribuzione": "Open Data Hub Alto Adige / STA — CC0",
+      "fonte": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw",
+      "binario": "alto-adige-sta-gtfs"
+    },
+    {
+      "id": "arst",
+      "nome": "ARST",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs/arst-gtfs.zip",
+      "sha256": "9d122bb3a25aaaccfab1e946d24ca0cae8870d9f868cf2402aceced13a5dea98",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "ARST",
+      "attribuzione": "ARST S.p.A. — CC BY 4.0",
+      "fonte": "https://arstspa.info/arst-cagliari-it.zip",
+      "binario": "arst-gtfs"
+    },
+    {
+      "id": "eav",
+      "nome": "EAV",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs/eav-gtfs.zip",
+      "sha256": "0cde0961519d405f281f8bbd2c01864aa8a3d08bca59cdc54701dfb6dadddf83",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "EAV",
+      "attribuzione": "Ente Autonomo Volturno S.r.l. — Italian Open Data License (IODL)",
+      "fonte": "https://www.wimob.it/cfile/download.php?file=google-transit.zip",
+      "binario": "eav-gtfs"
+    },
+    {
+      "id": "trenord",
+      "nome": "Trenord",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs/lombardia-trenord-gtfs.zip",
+      "sha256": "a4fd4f7c5a5825cb1d3467ed8aba9c570a0dfc0548be347de6dfc978688987c5",
+      "codici": "nessuno",
+      "locale": true,
+      "attribuzione": "Regione Lombardia / Trenord — CC BY 4.0",
+      "fonte": "https://www.dati.lombardia.it/download/3z4k-mxz9/application/zip",
+      "binario": "lombardia-trenord-gtfs"
+    },
+    {
+      "id": "tft",
+      "nome": "TFT",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs/toscana-tft-gtfs.zip",
+      "sha256": "8c2fda2364bbf6bbb35a755052870a5aa16cc16f029955bbb061d5e669abe926",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "TFT",
+      "attribuzione": "Regione Toscana / T.F.T. S.p.A. — Creative Commons Attribution (CC BY)",
+      "fonte": "https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/59aeacbc-99ee-410b-ac1e-622b5574a666/download/tft.gtfs",
+      "binario": "toscana-tft-gtfs"
+    },
+    {
+      "id": "trentino",
+      "nome": "Trento–Malè",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs/trentino-extraurban-gtfs.zip",
+      "sha256": "964742ef0d681b626888bc9c0136b74c628bc47c82d5a533f66d4320b2b4edeb",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "FTM",
+      "attribuzione": "Trentino Trasporti — CC BY 4.0",
+      "fonte": "https://www.trentinotrasporti.it/opendata/google_transit_extraurbano_tte.zip",
+      "binario": "trentino-gtfs"
+    },
+    {
+      "id": "fal",
+      "nome": "Ferrovie Appulo Lucane",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs-transit/fal-basilicata-puglia.zip",
+      "sha256": "923e580507ca272ab4b36b1a5f78eed3ab6fe9ab01b48b311ae08cb100319807",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "FAL",
+      "suffissi": [
+        "FAL"
+      ],
+      "attribuzione": "Ferrovie Appulo Lucane via RAP Puglia / NAP CCISS (NeTEx, conversione Binario)",
+      "fonte": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/305982/checkedResource",
+      "binario": "fal-basilicata-puglia"
+    },
+    {
+      "id": "fnb",
+      "nome": "Ferrotramviaria",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs-transit/ferrotramviaria-bari-barletta.zip",
+      "sha256": "45ab5ec4f665ec96d7108d48e08641ed717b02493e573be6811e231ed0752d5c",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "FNB",
+      "suffissi": [
+        "FNB",
+        "FBN"
+      ],
+      "attribuzione": "Ferrotramviaria - Ferrovie del Nord Barese via RAP Puglia / NAP CCISS (NeTEx, conversione Binario)",
+      "fonte": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/477050/checkedResource",
+      "binario": "ferrotramviaria-bari-barletta"
+    },
+    {
+      "id": "fdg",
+      "nome": "Ferrovie del Gargano",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs-transit/fdg-gargano.zip",
+      "sha256": "b35f68feef6a8e7c1ff814e5d0cb95add2b8c88da37938ab079e911b2cd03d24",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "FDG",
+      "attribuzione": "Ferrovie del Gargano via RAP Puglia / NAP CCISS (NeTEx, conversione Binario)",
+      "fonte": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/307477/checkedResource",
+      "binario": "fdg-gargano"
+    },
+    {
+      "id": "micotra",
+      "nome": "Mi.Co.Tra.",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs-transit/micotra-udine-villach.zip",
+      "sha256": "1dc264b948fe703b2a2b0bf80d0ac8722e0e590c19439954fb157994a730ab3b",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "FUC",
+      "attribuzione": "Mi.Co.Tra. (FUC - ÖBB) via RAP Friuli Venezia Giulia / NAP CCISS (NeTEx, conversione Binario)",
+      "fonte": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/204098/checkedResource",
+      "binario": "micotra-udine-villach"
+    },
+    {
+      "id": "casella",
+      "nome": "Genova–Casella",
+      "url": "https://raw.githubusercontent.com/fz1101hub/binario/0083a43fdaff48b9bacdbb7b63cdd63fd8a18fa7/app/src/main/assets/gtfs-transit/amt-genova-casella-gtfs.zip",
+      "sha256": "0196ef1153de3e3c6ad8bc93e872ff259a32e1e56a8aed6130c0fb59ce625f0c",
+      "codici": "nessuno",
+      "locale": true,
+      "sigla": "FGC",
+      "attribuzione": "AMT Genova / Comune di Genova - CC BY 4.0",
+      "fonte": "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip",
+      "binario": "amt-genova-casella-gtfs"
     }
   ]
 }

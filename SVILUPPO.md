@@ -166,6 +166,14 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
   Pianifica unisce lefrecce (prezzi) e il telefono (Italo, cambi fra imprese); i treni Italo hanno sigla `ITA`
   e il tempo reale arriva da Italo (`ViaggiaTreno.andamentoDellaTappa`). Per aggiornare un pack: nuovo commit e
   SHA-256 in `pack.json`.
+- Ferrovie regionali (dicembre 2026): Trenord, Alto Adige (STA), EAV, TFT, Trento–Malè, ARST, FAL, Ferrotramviaria,
+  Ferrovie del Gargano, Mi.Co.Tra., Genova–Casella, dai pack già filtrati di Binario (commit e SHA-256 del suo
+  manifest). Le fermate si legano al catalogo con le regole di Binario (codice, nome con varianti entro 10 km, inizio
+  del nome entro 1 km, stazione madre); le altre restano punti del pack («eav:6003») e si raggiungono a piedi (600 m,
+  4,5 km/h + 2 min). Cambio 10 minuti nei grandi nodi. Lo stesso treno in due pack: vince il pack «locale».
+  Formato dell'indice «MTO2». Le ferrovie che ViaggiaTreno non segue (`ViaggiaTreno.SENZA_VIAGGIATRENO`) non si
+  chiedono per numero; per gli altri l'andamento vale solo se l'orario della tappa torna (`ViaggiaTreno.corrisponde`).
+  Molti pack regionali di Binario finiscono il 12/12/2026: vanno aggiornati quando Binario pubblica i nuovi.
 
 ## Note per chi riprende
 

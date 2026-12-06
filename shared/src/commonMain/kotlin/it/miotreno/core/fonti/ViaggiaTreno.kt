@@ -111,11 +111,21 @@ class ViaggiaTreno(
     /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */
     @Throws(ErroreFonte::class, CancellationException::class)
     /**
-     * L'andamento di oggi del treno di una tratta: i treni Italo (sigla [Italo.SIGLA], dall'orario sul telefono) si
-     * chiedono a Italo, perché lo stesso numero può essere anche un treno Trenitalia; gli altri come [andamentoDiOggi].
+     * L'andamento di oggi del treno di numero [numero] e sigla [sigla]: i treni Italo (sigla [Italo.SIGLA], dall'orario
+     * sul telefono) si chiedono a Italo; quelli delle ferrovie che ViaggiaTreno non segue ([SENZA_VIAGGIATRENO]) non si
+     * chiedono, perché lo stesso numero sarebbe un altro treno; gli altri come [andamentoDiOggi].
      */
-    suspend fun andamentoDellaTappa(sigla: String, numero: Int): Andamento? =
-        if (sigla == Italo.SIGLA) italo?.andamento(numero) else andamentoDiOggi(numero)
+    suspend fun andamentoPerSigla(sigla: String, numero: Int): Andamento? = when {
+        sigla == Italo.SIGLA -> italo?.andamento(numero)
+        sigla in SENZA_VIAGGIATRENO -> null
+        else -> andamentoDiOggi(numero)
+    }
+
+    /** L'andamento del treno di [tappa], solo se è proprio quel treno ([corrisponde]). */
+    suspend fun andamentoDellaTappa(tappa: Tappa): Andamento? {
+        val numero = tappa.numero ?: return null
+        return andamentoPerSigla(tappa.sigla, numero)?.takeIf { corrisponde(it, tappa) }
+    }
 
     suspend fun andamentoDiOggi(numero: Int): Andamento? {
         val corse = cercaTreno(numero)
@@ -182,6 +192,27 @@ class ViaggiaTreno(
     private fun chiave(r: RigaTabellone) = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}"
 
     companion object {
+        /** Le sigle delle ferrovie regionali dell'orario sul telefono che ViaggiaTreno non segue. */
+        val SENZA_VIAGGIATRENO = setOf("EAV", "FAL", "FDG", "FNB", "ARST", "TFT", "FTM", "FGC", "FUC")
+
+        /**
+         * Il treno [a] trovato per numero è quello della [tappa]? Una sua fermata ha l'orario programmato della
+         * partenza o dell'arrivo della tappa (5 minuti di tolleranza, come ora del giorno: il treno di oggi vale anche
+         * per un viaggio di domani). Così un numero uguale di un'altra impresa non dà ritardi sbagliati.
+         */
+        fun corrisponde(a: Andamento, tappa: Tappa): Boolean {
+            if (a.fermate.isEmpty()) return true
+            val voluti = listOf(tappa.partenzaMs, tappa.arrivoMs).map(::minutoDelGiorno)
+            return a.fermate.any { f ->
+                listOfNotNull(f.partenzaProgrammataMs, f.arrivoProgrammatoMs).any { ms ->
+                    val m = minutoDelGiorno(ms)
+                    voluti.any { v -> val d = kotlin.math.abs(m - v); minOf(d, 1440 - d) <= 5 }
+                }
+            }
+        }
+
+        private fun minutoDelGiorno(ms: Long): Int = OraRoma.daEpoch(ms).let { it.ora * 60 + it.minuto }
+
         /** Codifica tutto tranne lettere, cifre e - _ . ~ (come quote(safe="") di Python). */
         fun codificaPercorso(testo: String): String {
             val esadecimali = "0123456789ABCDEF"

@@ -427,11 +427,19 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): Sched
             ritardo = vivo ?: solito,
             storico = vivo == null && solito != null,
             soppresso = t.soppresso,
-            nota = when {
-                vivo != null -> Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(t.tappa.partenzaMs + vivo * 60_000L))
-                inOrario != null -> Testi.t(Chiave.IN_ORARIO_VOLTE, inOrario.first.toString(), inOrario.second.toString())
-                else -> null
-            },
+            nota = listOfNotNull(
+                // Il tratto a piedi verso la stazione accanto (la ferrovia del posto), dall'orario sul telefono.
+                t.tappa.piediPrimaMinuti?.let { m ->
+                    val daDove = if (i == 0) s.origine else v.tratti[i - 1].tappa.destinazione
+                    Testi.t(Chiave.A_PIEDI_DA, m.toString(), NomiStazioni.bello(daDove))
+                },
+                when {
+                    vivo != null -> Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(t.tappa.partenzaMs + vivo * 60_000L))
+                    inOrario != null -> Testi.t(Chiave.IN_ORARIO_VOLTE, inOrario.first.toString(), inOrario.second.toString())
+                    else -> null
+                },
+                t.tappa.piediDopoMinuti?.let { m -> Testi.t(Chiave.A_PIEDI_FINO, m.toString(), NomiStazioni.bello(s.destinazione)) },
+            ).joinToString(" · ").ifEmpty { null },
             cambio = if (i > 0) v.coincidenze.getOrNull(i - 1)?.let { fascia(it) } else null,
             bici = bici && PreferenzeViaggio.tipoDi(t.tappa) == TipoPreferenza.REGIONALI,
         )
@@ -485,8 +493,10 @@ fun SchermataRisultati(
         // dall'orario ufficiale (Italo, cambi fra imprese); senza rete restano quelle del telefono.
         val dalTelefono = app.soluzioniDalTelefono(da.codice, a.codice, piano.quandoMs())
         val daLefrecce = try {
-            val idDa = app.leFrecce.idDi(da)
-            val idA = app.leFrecce.idDi(a)
+            // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce non le vende: solo il telefono.
+            val vendute = da.codice.startsWith("S") && a.codice.startsWith("S")
+            val idDa = if (vendute) app.leFrecce.idDi(da) else null
+            val idA = if (vendute) app.leFrecce.idDi(a) else null
             if (idDa == null || idA == null) {
                 null
             } else {

@@ -417,7 +417,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     LaunchedEffect(tappa.numero) {
         val numero = tappa.numero ?: return@LaunchedEffect
         try {
-            val a = app.viaggiaTreno.andamentoDellaTappa(tappa.sigla, numero)
+            val a = app.viaggiaTreno.andamentoDellaTappa(tappa)
             andamento = a
             quando = adessoMs()
             val fermate = a?.fermate.orEmpty()

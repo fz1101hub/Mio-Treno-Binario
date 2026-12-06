@@ -157,6 +157,7 @@ private val FONTI = listOf(
     "ViaggiaTreno" to Chiave.FONTE_VIAGGIA_TRENO,
     "lefrecce.it" to Chiave.FONTE_LEFRECCE,
     "Orario ufficiale (NAP CCISS)" to Chiave.FONTE_ORARIO_UFFICIALE,
+    "Ferrovie regionali" to Chiave.FONTE_FERROVIE_REGIONALI,
     "RFI Infomobilità" to Chiave.FONTE_RFI,
     "RFI Monitor Arrivi e Partenze" to Chiave.FONTE_MONITOR_RFI,
     "RFI Accessibilità" to Chiave.FONTE_ACCESSIBILITA_RFI,

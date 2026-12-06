@@ -9,16 +9,18 @@ import it.miotreno.core.tempo.OraRoma
  * Il calcolo dei viaggi sul telefono, come in Binario: Connection Scan sull'orario ufficiale ([Orario]).
  * Per un giorno di servizio mette in fila le connessioni (due fermate consecutive di una corsa) delle corse di
  * quel giorno, della sera prima (dopo mezzanotte) e del giorno dopo, e cerca l'arrivo più presto; poi riparte un
- * minuto dopo la partenza trovata, per dare più soluzioni. Solo orari programmati: ritardi e binari arrivano dopo,
- * dalle fonti dal vivo.
+ * minuto dopo la partenza trovata, per dare più soluzioni. Si cambia treno nella stessa stazione con i minuti del nodo
+ * (5, 10 nei grandi nodi) o a piedi fra stazioni vicine (la ferrovia del posto accanto a quella di RFI). A parità di
+ * partenza vince la corsa della ferrovia del posto. Solo orari programmati: ritardi e binari arrivano dopo, dalle fonti
+ * dal vivo.
  */
 class Pianificatore(private val orario: Orario) {
     private var giornoInMemoria = Int.MIN_VALUE
     private var connessioni: Connessioni? = null
 
     /**
-     * Fino a [quante] soluzioni da [da] ad [a] (codici ViaggiaTreno) che partono da [partenzaMs] in poi, entro
-     * [finestraOre] ore. Vuota se una delle due stazioni non è nell'orario o l'orario non copre quel giorno.
+     * Fino a [quante] soluzioni da [da] ad [a] (codici dei nodi) che partono da [partenzaMs] in poi, entro [finestraOre]
+     * ore. Vuota se una delle due stazioni non è nell'orario o l'orario non copre quel giorno.
      */
     fun soluzioni(da: String, a: String, partenzaMs: Long, quante: Int = 6, finestraOre: Int = 12): List<Soluzione> {
         val origine = orario.nodo(da) ?: return emptyList()
@@ -26,7 +28,7 @@ class Pianificatore(private val orario: Orario) {
         if (origine == arrivo) return emptyList()
         val d = OraRoma.daEpoch(partenzaMs)
         val giorno = OraRoma.giorniDaData(d.anno, d.mese, d.giorno).toInt()
-        if (giorno < orario.primoGiorno || giorno > orario.ultimoGiorno) return emptyList()
+        if (giorno < orario.primoGiorno || giorno >= orario.primoGiorno + orario.giorni) return emptyList()
         val c = connessioniDel(giorno)
         val inizio = d.ora * 60 + d.minuto
         val trovati = mutableListOf<Viaggio>()
@@ -36,19 +38,19 @@ class Pianificatore(private val orario: Orario) {
             val v = cerca(c, origine, arrivo, t) ?: break
             if (v.partenza > inizio + finestraOre * 60) break
             trovati += v
-            t = v.partenza + 1
+            t = v.partenzaTreno + 1
         }
         // Più soluzioni che finiscono con lo stesso treno: resta quella con meno cambi e, a parità, che parte dopo.
         val perUltimo = trovati.distinctBy { it.chiave }.groupBy { it.ultimo }.values
-            .map { gruppo -> gruppo.minWith(compareBy<Viaggio> { it.tratte.size }.thenByDescending { it.partenza }) }
+            .map { gruppo -> gruppo.minWith(compareBy<Viaggio> { it.treni.size }.thenByDescending { it.partenza }) }
         // Una soluzione che parte prima, arriva dopo e non ha meno cambi di un'altra non serve.
         val utili = perUltimo.filter { v ->
             perUltimo.none { w ->
-                w !== v && w.partenza >= v.partenza && w.arrivo <= v.arrivo && w.tratte.size <= v.tratte.size &&
-                    (w.partenza > v.partenza || w.arrivo < v.arrivo || w.tratte.size < v.tratte.size)
+                w !== v && w.partenza >= v.partenza && w.arrivo <= v.arrivo && w.treni.size <= v.treni.size &&
+                    (w.partenza > v.partenza || w.arrivo < v.arrivo || w.treni.size < v.treni.size)
             }
         }
-        return utili.sortedBy { it.partenza }.take(quante).map { soluzione(it, giorno, c) }
+        return utili.sortedBy { it.partenza }.take(quante).map { soluzione(it, giorno, c, origine, arrivo) }
     }
 
     private class Connessioni(
@@ -59,8 +61,19 @@ class Pianificatore(private val orario: Orario) {
         val partenza: IntArray,
     )
 
-    /** Un viaggio trovato: le tratte come coppie (connessione di salita, connessione di discesa). */
-    private class Viaggio(val tratte: List<Pair<Int, Int>>, val partenza: Int, val arrivo: Int, val chiave: String, val ultimo: String)
+    /** Un treno del viaggio: connessione di salita e di discesa, con i minuti a piedi prima (0 se nessuno). */
+    private class Treno(val salita: Int, val discesa: Int, val piediPrima: Int)
+
+    private class Viaggio(
+        val treni: List<Treno>,
+        /** Quando si parte: il primo treno, o prima se si va a piedi alla sua stazione. */
+        val partenza: Int,
+        val partenzaTreno: Int,
+        val arrivo: Int,
+        val piediDopo: Int,
+        val chiave: String,
+        val ultimo: String,
+    )
 
     private fun connessioniDel(giorno: Int): Connessioni {
         connessioni?.let { if (giornoInMemoria == giorno) return it }
@@ -68,7 +81,9 @@ class Pianificatore(private val orario: Orario) {
         val scarto = Interi()
         val fermata = Interi()
         val partenza = Interi()
+        val nazionale = Interi()
         for (k in 0 until orario.corse) {
+            val locale = orario.packDi(k).locale
             for (giorniPrima in -1..1) {
                 if (!orario.attiva(k, giorno + giorniPrima)) continue
                 val spostamento = giorniPrima * 1440
@@ -80,13 +95,17 @@ class Pianificatore(private val orario: Orario) {
                     scarto += giorniPrima
                     fermata += i
                     partenza += p
+                    nazionale += if (locale) 0 else 1
                 }
             }
         }
-        val chiavi = LongArray(partenza.n) { (partenza[it].toLong() shl 32) or it.toLong() }
+        // In ordine di partenza; alla stessa ora prima la ferrovia del posto, che così vince i treni doppi.
+        val chiavi = LongArray(partenza.n) {
+            (partenza[it].toLong() shl 32) or (nazionale[it].toLong() shl 30) or it.toLong()
+        }
         chiavi.sort()
         val c = Connessioni(
-            ordine = IntArray(chiavi.size) { (chiavi[it] and 0xFFFFFFFFL).toInt() },
+            ordine = IntArray(chiavi.size) { (chiavi[it] and 0x3FFFFFFFL).toInt() },
             corsa = corsa.array(),
             scarto = scarto.array(),
             fermata = fermata.array(),
@@ -99,12 +118,40 @@ class Pianificatore(private val orario: Orario) {
 
     private fun cerca(c: Connessioni, origine: Int, destinazione: Int, inizio: Int): Viaggio? {
         val nodi = orario.nodi.size
-        val prestissimo = IntArray(nodi) { INFINITO }
+        // tempo: quando si è in un nodo (in treno o a piedi); pronto: da quando si può salire su un treno lì.
+        val tempo = IntArray(nodi) { INFINITO }
         val pronto = IntArray(nodi) { INFINITO }
-        val salita = IntArray(nodi) { -1 }
-        val discesa = IntArray(nodi) { -1 }
-        prestissimo[origine] = inizio
+        // Come ci si è arrivati: connessione di salita e di discesa del treno, nodo da cui si è andati a piedi (-1).
+        val tempoSalita = IntArray(nodi) { -1 }
+        val tempoDiscesa = IntArray(nodi) { -1 }
+        val tempoPiedi = IntArray(nodi) { -1 }
+        val prontoSalita = IntArray(nodi) { -1 }
+        val prontoDiscesa = IntArray(nodi) { -1 }
+        val prontoPiedi = IntArray(nodi) { -1 }
+        tempo[origine] = inizio
         pronto[origine] = inizio
+        for (i in orario.piediInizio[origine] until orario.piediInizio[origine + 1]) {
+            val b = orario.piediVerso[i]
+            val t = inizio + orario.piediMinuti[i]
+            if (t < tempo[b]) { tempo[b] = t; tempoPiedi[b] = origine }
+            if (t < pronto[b]) { pronto[b] = t; prontoPiedi[b] = origine }
+        }
+
+        fun arriva(a: Int, t: Int, salita: Int, discesa: Int) {
+            if (t < tempo[a]) { tempo[a] = t; tempoSalita[a] = salita; tempoDiscesa[a] = discesa; tempoPiedi[a] = -1 }
+            val cambioA = orario.nodi[a].cambio
+            if (t + cambioA < pronto[a]) {
+                pronto[a] = t + cambioA; prontoSalita[a] = salita; prontoDiscesa[a] = discesa; prontoPiedi[a] = -1
+            }
+            for (i in orario.piediInizio[a] until orario.piediInizio[a + 1]) {
+                val b = orario.piediVerso[i]
+                val w = orario.piediMinuti[i]
+                if (t + w < tempo[b]) { tempo[b] = t + w; tempoSalita[b] = salita; tempoDiscesa[b] = discesa; tempoPiedi[b] = a }
+                val r = t + maxOf(w, cambioA, orario.nodi[b].cambio)
+                if (r < pronto[b]) { pronto[b] = r; prontoSalita[b] = salita; prontoDiscesa[b] = discesa; prontoPiedi[b] = a }
+            }
+        }
+
         val salitaCorsa = HashMap<Int, Int>()
         // La prima connessione che parte da [inizio] in poi.
         var basso = 0
@@ -116,50 +163,60 @@ class Pianificatore(private val orario: Orario) {
         for (posto in basso until c.ordine.size) {
             val k = c.ordine[posto]
             val p = c.partenza[k]
-            if (p > prestissimo[destinazione]) break
+            if (p > tempo[destinazione]) break
             val i = c.fermata[k]
-            val spostamento = c.scarto[k] * 1440
             val istanza = c.corsa[k] * 3 + c.scarto[k] + 1
-            val da = orario.fermataNodo[i]
-            val a = orario.fermataNodo[i + 1]
             var entrata = salitaCorsa[istanza]
-            if (entrata == null && pronto[da] <= p && (orario.fermataVincoli[i].toInt() and 1) == 0) {
+            if (entrata == null && pronto[orario.fermataNodo[i]] <= p && (orario.fermataVincoli[i].toInt() and 1) == 0) {
                 entrata = k
                 salitaCorsa[istanza] = k
             }
             if (entrata == null) continue
-            val arrivo = orario.fermataArrivo[i + 1] + spostamento
-            if ((orario.fermataVincoli[i + 1].toInt() and 2) == 0 && arrivo < prestissimo[a]) {
-                prestissimo[a] = arrivo
-                pronto[a] = arrivo + CAMBIO_MINUTI
-                salita[a] = entrata
-                discesa[a] = k
+            if ((orario.fermataVincoli[i + 1].toInt() and 2) == 0) {
+                arriva(orario.fermataNodo[i + 1], orario.fermataArrivo[i + 1] + c.scarto[k] * 1440, entrata, k)
             }
         }
-        if (prestissimo[destinazione] == INFINITO) return null
-        val tratte = ArrayList<Pair<Int, Int>>()
-        var nodo = destinazione
+        if (tempo[destinazione] == INFINITO) return null
+        // All'indietro dall'arrivo: un treno alla volta, con i tratti a piedi fra l'uno e l'altro.
+        val treni = ArrayList<Treno>()
+        var salita = tempoSalita[destinazione]
+        var discesa = tempoDiscesa[destinazione]
+        val piedi = tempoPiedi[destinazione]
+        val piediDopo = if (piedi >= 0 && salita >= 0) (orario.minutiAPiedi(piedi, destinazione) ?: return null) else 0
+        var nodo = if (piedi >= 0 && salita >= 0) piedi else destinazione
         var giri = 0
-        while (nodo != origine && giri++ < 12) {
-            val s = salita[nodo]
-            val e = discesa[nodo]
-            if (s < 0 || e < 0) return null
-            tratte.add(0, s to e)
-            nodo = orario.fermataNodo[c.fermata[s]]
+        while (giri++ < 12) {
+            if (salita < 0) return null
+            val sale = orario.fermataNodo[c.fermata[salita]]
+            treni.add(0, Treno(salita, discesa, 0))
+            if (sale == origine) break
+            if (prontoSalita[sale] < 0) {
+                // Alla stazione del primo treno si va a piedi dalla partenza.
+                if (prontoPiedi[sale] != origine) return null
+                treni[0] = Treno(salita, discesa, orario.minutiAPiedi(origine, sale) ?: return null)
+                break
+            }
+            val daDove = prontoPiedi[sale]
+            if (daDove >= 0) treni[0] = Treno(salita, discesa, orario.minutiAPiedi(daDove, sale) ?: return null)
+            salita = prontoSalita[sale]
+            discesa = prontoDiscesa[sale]
+            nodo = if (daDove >= 0) daDove else sale
+            if (orario.fermataNodo[c.fermata[discesa] + 1] != nodo) return null
         }
-        if (nodo != origine) return null
-        val partenza = c.partenza[tratte.first().first]
-        val chiave = tratte.joinToString("|") { (s, e) -> "${c.corsa[s]}@${c.partenza[s]}>${c.fermata[e]}" }
-        val ultimo = tratte.last().let { (s, _) -> "${c.corsa[s]}/${c.scarto[s]}" }
-        return Viaggio(tratte, partenza, prestissimo[destinazione], chiave, ultimo)
+        if (treni.isEmpty()) return null
+        val partenzaTreno = c.partenza[treni.first().salita]
+        val partenza = partenzaTreno - treni.first().piediPrima
+        val chiave = treni.joinToString("|") { "${c.corsa[it.salita]}@${c.partenza[it.salita]}>${c.fermata[it.discesa]}" }
+        val ultimo = treni.last().let { "${c.corsa[it.salita]}/${c.scarto[it.salita]}" }
+        return Viaggio(treni, partenza, partenzaTreno, tempo[destinazione], piediDopo, chiave, ultimo)
     }
 
-    private fun soluzione(v: Viaggio, giorno: Int, c: Connessioni): Soluzione {
-        val tappe = v.tratte.map { (s, e) ->
-            val corsa = c.corsa[s]
-            val spostamento = c.scarto[s] * 1440
-            val i = c.fermata[s]
-            val j = c.fermata[e] + 1
+    private fun soluzione(v: Viaggio, giorno: Int, c: Connessioni, origine: Int, arrivo: Int): Soluzione {
+        val tappe = v.treni.mapIndexed { n, treno ->
+            val corsa = c.corsa[treno.salita]
+            val spostamento = c.scarto[treno.salita] * 1440
+            val i = c.fermata[treno.salita]
+            val j = c.fermata[treno.discesa] + 1
             val partenzaMs = istante(giorno, orario.fermataPartenza[i] + spostamento)
             val arrivoMs = istante(giorno, orario.fermataArrivo[j] + spostamento)
             val sigla = orario.sigla(corsa)
@@ -173,18 +230,20 @@ class Pianificatore(private val orario: Orario) {
                 sigla = sigla,
                 categoria = NomiTreni.lungo(sigla),
                 numero = orario.numero(corsa),
+                piediPrimaMinuti = treno.piediPrima.takeIf { it > 0 },
+                piediDopoMinuti = if (n == v.treni.lastIndex) v.piediDopo.takeIf { it > 0 } else null,
             )
         }
-        val prima = tappe.first()
-        val ultima = tappe.last()
-        val minuti = ((ultima.arrivoMs - prima.partenzaMs) / 60_000L).toInt()
+        val partenzaMs = istante(giorno, v.partenza)
+        val arrivoMs = istante(giorno, v.arrivo)
+        val minuti = ((arrivoMs - partenzaMs) / 60_000L).toInt()
         return Soluzione(
-            origine = prima.origine,
-            destinazione = ultima.destinazione,
-            partenzaMs = prima.partenzaMs,
-            arrivoMs = ultima.arrivoMs,
-            partenza = prima.partenza,
-            arrivo = ultima.arrivo,
+            origine = orario.nodi[origine].nome,
+            destinazione = orario.nodi[arrivo].nome,
+            partenzaMs = partenzaMs,
+            arrivoMs = arrivoMs,
+            partenza = OraRoma.oraMinuti(partenzaMs),
+            arrivo = OraRoma.oraMinuti(arrivoMs),
             durata = if (minuti >= 60) "${minuti / 60}h ${minuti % 60}min" else "${minuti}min",
             tratte = tappe,
             prezzoCentesimi = null,
@@ -219,9 +278,6 @@ class Pianificatore(private val orario: Orario) {
     companion object {
         private const val INFINITO = Int.MAX_VALUE / 2
 
-        /** Il tempo minimo per cambiare treno nella stessa stazione. */
-        const val CAMBIO_MINUTI = 5
-
         /** [Soluzione.stato] delle soluzioni calcolate sul telefono: orario programmato, senza prezzo. */
         const val STATO = "ORARIO"
     }
@@ -232,9 +288,9 @@ object UnisciSoluzioni {
     private const val STESSA_CORSA_MS = 60 * 60_000L
 
     /**
-     * Le soluzioni di [lefrecce] più quelle del [telefono] con una sequenza di treni che lefrecce non ha (Italo, cambi
-     * fra imprese). Se lefrecce ha risposto, quelle del telefono si fermano alla sua ultima partenza: le altre arrivano
-     * con «altre soluzioni», così l'elenco resta in ordine.
+     * Le soluzioni di [lefrecce] più quelle del [telefono] con una sequenza di treni che lefrecce non ha (Italo, le
+     * ferrovie regionali, cambi fra imprese). Se lefrecce ha risposto, quelle del telefono si fermano alla sua ultima
+     * partenza: le altre arrivano con «altre soluzioni», così l'elenco resta in ordine.
      */
     fun unisci(lefrecce: List<Soluzione>, telefono: List<Soluzione>): List<Soluzione> {
         val limite = lefrecce.maxOfOrNull { it.partenzaMs } ?: Long.MAX_VALUE

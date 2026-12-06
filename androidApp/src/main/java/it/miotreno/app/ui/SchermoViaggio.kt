@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.fonti.Tappa
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -174,7 +175,7 @@ fun SchermataViaggio(
         try {
             val statistiche = app.puntualita()
             val oggi = adessoMs()
-            val trovati = soluzione.tratte.map { t -> t.numero?.let { andamentoOppureNiente(app, t.sigla, it) } }
+            val trovati = soluzione.tratte.map { t -> t.numero?.let { andamentoOppureNiente(app, t) } }
             andamenti = trovati
             val tratti = soluzione.tratte.mapIndexed { i, t -> Risultati.tratto(t, trovati[i], OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche) }
             val v = SoluzioneViva(soluzione, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
@@ -281,8 +282,8 @@ fun SchermataViaggio(
     )
 }
 
-private suspend fun andamentoOppureNiente(app: MioTrenoApp, sigla: String, numero: Int): Andamento? = try {
-    app.viaggiaTreno.andamentoDellaTappa(sigla, numero)
+private suspend fun andamentoOppureNiente(app: MioTrenoApp, tappa: Tappa): Andamento? = try {
+    app.viaggiaTreno.andamentoDellaTappa(tappa)
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {

@@ -74,6 +74,8 @@ fun RicercaStazione(
     stato: StatoSincronizzato,
     titolo: String,
     onIndietro: (() -> Unit)?,
+    /** Per Pianifica: anche le stazioni dell'orario sul telefono che ViaggiaTreno non conosce (ferrovie regionali). */
+    ancheOrario: Boolean = false,
     onScelta: (Stazione) -> Unit,
 ) {
     var testo by remember { mutableStateOf("") }
@@ -88,12 +90,16 @@ fun RicercaStazione(
             return@LaunchedEffect
         }
         delay(250)
+        val dalTelefono = if (ancheOrario) app.stazioniDalTelefono(testo, 12) else emptyList()
         try {
-            risultati = app.viaggiaTreno.cercaStazioni(testo)
+            val trovate = app.viaggiaTreno.cercaStazioni(testo)
+            val codici = trovate.map { it.codice }.toSet()
+            risultati = trovate + dalTelefono.filter { it.codice !in codici && !it.codice.startsWith("S") }.take(6)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            errore = true
+            // Senza rete restano le stazioni dell'orario sul telefono.
+            if (dalTelefono.isEmpty()) errore = true else risultati = dalTelefono
         }
     }
 

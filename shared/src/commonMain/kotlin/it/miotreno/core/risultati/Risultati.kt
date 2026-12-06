@@ -111,13 +111,14 @@ object Risultati {
         statistiche: StatistichePuntualita?,
         soluzioni: List<Soluzione>,
     ): List<SoluzioneViva> = coroutineScope {
-        // I treni Italo si chiedono a Italo: lo stesso numero può essere anche un treno Trenitalia.
-        val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { t -> t.numero?.let { (t.sigla == Italo.SIGLA) to it } } }.distinct()
+        // Per numero e sigla (Italo si chiede a Italo, le ferrovie che ViaggiaTreno non segue non si chiedono); poi
+        // ogni tratta tiene l'andamento solo se è proprio il suo treno (ViaggiaTreno.corrisponde).
+        val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { t -> t.numero?.let { chiaveTreno(t.sigla) to it } } }.distinct()
         val andamenti = numeri.map { chiave ->
             async {
                 chiave to try {
-                    val (italo, n) = chiave
-                    viaggiaTreno.andamentoDellaTappa(if (italo) Italo.SIGLA else "", n)
+                    val (sigla, n) = chiave
+                    viaggiaTreno.andamentoPerSigla(sigla, n)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -128,12 +129,16 @@ object Risultati {
         val oggi = adessoMs()
         soluzioni.map { s ->
             val tratti = s.tratte.map { t ->
-                val andamento = t.numero?.let { andamenti[(t.sigla == Italo.SIGLA) to it] }
+                val andamento = t.numero?.let { andamenti[chiaveTreno(t.sigla) to it] }?.takeIf { ViaggiaTreno.corrisponde(it, t) }
                 tratto(t, andamento, OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche)
             }
             SoluzioneViva(s, tratti, tratti.zipWithNext { a, b -> coincidenza(a, b) })
         }
     }
+
+    /** Le sigle che si chiedono allo stesso modo diventano una sola chiave (tutto ViaggiaTreno: ""). */
+    private fun chiaveTreno(sigla: String): String =
+        if (sigla == Italo.SIGLA || sigla in ViaggiaTreno.SENZA_VIAGGIATRENO) sigla else ""
 
     fun tratto(t: Tappa, andamento: Andamento?, diOggi: Boolean, statistiche: StatistichePuntualita?): TrattoVivo {
         val da = andamento?.fermate?.let { trova(it, t.origine) }
@@ -171,7 +176,8 @@ object Risultati {
     }
 
     fun coincidenza(arrivo: TrattoVivo, partenza: TrattoVivo): Coincidenza {
-        val previsti = ((partenza.tappa.partenzaMs - arrivo.tappa.arrivoMs) / 60_000L).toInt()
+        // Con un tratto a piedi fra le due stazioni, i minuti per camminare non sono tempo per cambiare.
+        val previsti = ((partenza.tappa.partenzaMs - arrivo.tappa.arrivoMs) / 60_000L).toInt() - (partenza.tappa.piediPrimaMinuti ?: 0)
         val servono = minOf(TEMPO_CAMBIO, previsti.coerceAtLeast(0))
         val ritArrivo = arrivo.ritardoArrivo
         val restano = previsti + (partenza.ritardoPartenza ?: 0) - (ritArrivo ?: 0)
