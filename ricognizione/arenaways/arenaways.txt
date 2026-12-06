@@ -1,9 +1,15 @@
 == SALUZZO ['SALUZZO|S00547']
-  partenze Sun Dec 06 2026 02:36:09 GMT+0100 0
-  partenze Mon Dec 07 2026 07:00:09 GMT+0100 0
+  partenze Sun Dec 06 2026 20:00:15 GMT+0100 0
+  partenze Mon Dec 07 2026 07:00:15 GMT+0100 0
 == SAVIGLIANO ['SAVIGLIANO|S00604']
-  partenze Sun Dec 06 2026 02:36:11 GMT+0100 0
-  partenze Mon Dec 07 2026 07:00:11 GMT+0100 11
+  partenze Sun Dec 06 2026 20:00:17 GMT+0100 6
+    REG 3244 | REG | TORINO PORTA NUOVA | cliente 2 | 19:52
+    REG 3239 | REG | CUNEO | cliente 2 | 20:03
+    REG 26748 | REG | CIRIE' | cliente 2 | 20:34
+    REG 3141 | REG | TORINO PORTA NUOVA | cliente 2 | 20:52
+    REG 3143 | REG | SAVONA | cliente 2 | 21:03
+    REG 26798 | REG | FOSSANO | cliente 2 | 21:25
+  partenze Mon Dec 07 2026 07:00:17 GMT+0100 11
     REG 3114 | REG | TORINO PORTA NUOVA | cliente 2 | 06:52
     REG 26752 | REG | FOSSANO | cliente 2 | 06:52
     REG 3115 | REG | VENTIMIGLIA | cliente 2 | 07:03
@@ -16,11 +22,13 @@
     REG 26706 | REG | CIRIE' | cliente 2 | 08:06
     REG 3208 | REG | TORINO PORTA NUOVA | cliente 2 | 08:22
 == CUNEO ['CUNEO|S00610', 'CUNEO GESSO|S00611']
-  partenze Sun Dec 06 2026 02:36:14 GMT+0100 0
-  partenze Mon Dec 07 2026 07:00:14 GMT+0100 5
+  partenze Sun Dec 06 2026 20:00:20 GMT+0100 2
+    REG 22964 | REG | CUNEO | cliente 2 | 21:19
+    REG 3248 | REG | TORINO PORTA NUOVA | cliente 2 | 21:24
+  partenze Mon Dec 07 2026 07:00:20 GMT+0100 5
     REG 3206 | REG | TORINO PORTA NUOVA | cliente 2 | 06:54
     REG 3218 | REG | TORINO PORTA NUOVA | cliente 2 | 07:24
     REG 11213 | REG | LIMONE | cliente 2 | 07:50
     REG 3208 | REG | TORINO PORTA NUOVA | cliente 2 | 07:51
-    REG 22953 | REG | VENTIMIGLIA | cliente 2 | 08:41
+    REG 22953 | REG | BREIL SUR ROYA | cliente 2 | 08:41
 lefrecce errore HTTP Error 400: Bad Request
