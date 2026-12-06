@@ -225,30 +225,6 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
     }
 }
 
-/** Funzione «Accessibilità e Sala Blu»: tempi di prenotazione, numeri e collegamenti di RFI. */
-@Composable
-fun SchedaSalaBlu() {
-    val apri = LocalUriHandler.current
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Column(Modifier.padding(vertical = 8.dp)) {
-            Text(
-                Testi.t(Chiave.SALA_BLU_TESTO),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-            for ((testo, indirizzo) in listOf(
-                Testi.t(Chiave.SALA_BLU_CHIAMA, SalaBlu.TELEFONO) to SalaBlu.uriTelefono,
-                Testi.t(Chiave.SALA_BLU_VERDE, SalaBlu.NUMERO_VERDE) to SalaBlu.uriNumeroVerde,
-                Testi.t(Chiave.SALA_BLU_ONLINE) to SalaBlu.ONLINE,
-                Testi.t(Chiave.SALA_BLU_ASCENSORI) to SalaBlu.ASCENSORI,
-            )) {
-                TextButton(onClick = { runCatching { apri.openUri(indirizzo) } }, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Text(testo)
-                }
-            }
-        }
-    }
-}
 
 /** Funzione «Non perdere l'ultimo treno»: gli ultimi due treni della sera per tornare a casa. */
 @Composable

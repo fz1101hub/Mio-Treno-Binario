@@ -60,6 +60,7 @@ class MioTrenoApp : Application() {
     val viaggi: StateFlow<List<Viaggio>> get() = _viaggi
 
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
+    val accessibilitaRfi: it.miotreno.core.fonti.AccessibilitaRfi by lazy { it.miotreno.core.fonti.AccessibilitaRfi() }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
     val meteo: it.miotreno.core.fonti.Meteo by lazy { it.miotreno.core.fonti.Meteo() }

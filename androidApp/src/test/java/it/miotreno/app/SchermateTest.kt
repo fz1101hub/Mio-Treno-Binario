@@ -53,6 +53,10 @@ import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
 import it.miotreno.app.ui.AzioniLavoro
+import it.miotreno.app.ui.AvvisoAscensore
+import it.miotreno.app.ui.ContenutoAccessibilita
+import it.miotreno.app.ui.RigaAccesso
+import it.miotreno.app.ui.StazioneAccessibile
 import it.miotreno.app.ui.ContenutoPuntualita
 import it.miotreno.core.puntualita.FasciaOraria
 import it.miotreno.core.puntualita.GiornoTreno
@@ -614,6 +618,25 @@ class SchermateTest {
                 i to GiornoTreno("2026-11-%02d".format(i + 1), 3214, "REG", "S1", "S2", r, false, null, 0)
             },
             registra = true, binario = true,
+        )
+    }
+
+    @Test
+    fun accessibilita() = foto("M3-Accessibilita", null) {
+        ContenutoAccessibilita(
+            sotto = "Le tue stazioni · stato degli ascensori da RFI, controllato alle 18:30",
+            stazioni = listOf(StazioneAccessibile("Ostiense", true), StazioneAccessibile("Tiburtina", false), StazioneAccessibile("Termini", false)),
+            scelta = 0,
+            avvisi = listOf(AvvisoAscensore("Ascensore per i binari 7 e 8 fermo", "Riparazione prevista entro giovedì 10 dicembre.")),
+            righe = listOf(
+                RigaAccesso("Percorso senza gradini", "sì", true),
+                RigaAccesso("Percorso con ascensore", "in parte fermo", null),
+                RigaAccesso("Percorso tattile dall'ingresso", "sì", true),
+                RigaAccesso("Marciapiede alto 55 cm", "sì", true),
+                RigaAccesso("Sala Blu di riferimento", "Roma", true),
+            ),
+            messaggio = null, ricorda = true,
+            onScegli = {}, onPagina = {}, onRicorda = {}, onChiama = {}, onVerde = {}, onOnline = {}, onIndietro = {},
         )
     }
 

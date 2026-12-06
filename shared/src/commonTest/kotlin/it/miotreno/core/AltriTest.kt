@@ -275,4 +275,31 @@ class IndennizzoTrenoTest {
         assertEquals(listOf(false, true), giorni.map { it.soppresso })
         assertEquals(listOf(0, 0, 0, 1, 1), r.distribuzione(giorni))
     }
+
+    @Test
+    fun accessibilitaRfi() {
+        val a = it.miotreno.core.fonti.InterpreteAccessibilita
+        val json = """{"inaccessibilita":[{"inrete-code":"LO2377","tipo-inaccessibile":"ascensore","data-ripristino":"22/12/2026","binario":"8, 7","pic-code":"Roma S.Filippo Neri"},{"pic-code":"Alba","binario":"1","data-ripristino":"18/12/2026","tipo-inaccessibile":"ascensore"}]}"""
+        val guasti = a.guasti(json)
+        assertEquals(2, guasti.size)
+        assertEquals(listOf("7", "8"), guasti[0].binari)
+        assertEquals(1, a.di(guasti, "ROMA S. FILIPPO NERI").size)
+        assertEquals(0, a.di(guasti, "ROMA OSTIENSE").size)
+        assertEquals(emptyList(), a.guasti("<html>non json</html>"))
+        assertEquals("https://www.rfi.it/it/stazioni/roma-ostiense.html", a.indirizzo("ROMA OSTIENSE"))
+        val titolo = { t: String -> "<div class=\"accessibility-features-available--body--binary-accessibility--title\"> $t </div>" }
+        val binario = { n: String -> "<li class=\"accessibility-features-available--body--binary-accessibility--track-no directionTip\"> <a href=\"#\" title aria-label>$n</a> </li>" }
+        val html = "<p> Sala Blu RFI di riferimento: <b> Roma </b> <br>" +
+            titolo("Percorso senza barriere (in piano e/o con rampa) fino al binario:") + binario("1") +
+            titolo("Percorso senza barriere, con ascensore, fino al binario:") + binario("1") + binario("4") + binario("7") +
+            titolo("Percorso tattile dall'ingresso della stazione fino al binario:") + binario("1") +
+            titolo("Marciapiede rialzato per salire/scendere dai treni in arrivo/partenza al binario:")
+        val scheda = a.scheda(html)!!
+        assertEquals(listOf("1"), scheda.senzaBarriere)
+        assertEquals(listOf("1", "4", "7"), scheda.ascensore)
+        assertEquals(listOf("1"), scheda.tattile)
+        assertEquals(emptyList(), scheda.marciapiede)
+        assertEquals("Roma", scheda.salaBlu)
+        assertEquals(null, a.scheda("<html>pagina cambiata</html>"))
+    }
 }

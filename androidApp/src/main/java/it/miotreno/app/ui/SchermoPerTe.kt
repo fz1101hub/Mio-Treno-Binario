@@ -158,6 +158,7 @@ fun SchermataPerTe(
     onSeguito: (Int?) -> Unit,
     onMattino: () -> Unit,
     onPuntualita: () -> Unit,
+    onAccessibilita: () -> Unit,
     onCambioOrario: () -> Unit,
     onSveglia: () -> Unit,
     onImpostazioni: () -> Unit,
@@ -234,6 +235,9 @@ fun SchermataPerTe(
         if (cambio != null && tratte.isNotEmpty()) {
             add(VocePerTe("cambio", Icone.Calendario, Testi.t(Chiave.CAMBIO_TITOLO, giornoEsteso(cambio, conAnno = false).substringAfter(' ')), null))
         }
+        if (app.dati.attiva(Funzione.SALA_BLU)) {
+            add(VocePerTe("accessibilita", Icone.Sedia, Testi.t(Chiave.SALA_BLU_TITOLO), Testi.t(Chiave.SALA_BLU_LINK)))
+        }
         add(VocePerTe("orari", Icone.Segnalibro, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orari.size.toString())))
         add(VocePerTe("impostazioni", Icone.Sole, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
     }
@@ -257,6 +261,7 @@ fun SchermataPerTe(
                 chiave == "seguito" -> onSeguito(app.dati.trenoSeguito(adessoMs())?.numero)
                 chiave == "mattino" -> onMattino()
                 chiave == "puntualita" -> onPuntualita()
+                chiave == "accessibilita" -> onAccessibilita()
                 chiave == "cambio" -> onCambioOrario()
                 chiave == "impostazioni" -> onImpostazioni()
             }
@@ -268,7 +273,6 @@ fun SchermataPerTe(
             if (app.dati.attiva(Funzione.ULTIMO) && tratte.isNotEmpty() && UltimoTreno.daMostrare(adesso)) {
                 Sezione(Testi.t(Chiave.ULTIMO_TITOLO)) { SchedaUltimo(app, tratte.first()) }
             }
-            if (app.dati.attiva(Funzione.SALA_BLU)) Sezione(Testi.t(Chiave.SALA_BLU_TITOLO)) { SchedaSalaBlu() }
             if (app.dati.attiva(Funzione.CALENDARIO)) {
                 Sezione(Testi.t(Chiave.CALENDARIO_TITOLO)) { SchedaCalendario(app, tratte.firstOrNull()?.da) }
             }
