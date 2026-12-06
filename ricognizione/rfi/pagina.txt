@@ -1,0 +1,177 @@
+--- script in linea
+function OptanonWrapper() { }
+--- script in linea
+var digitalData =  {
+                    page: {
+                        pageInfo: {
+                            siteID: "RFI",
+                            siteType: "web",
+                            siteSection: "Stazioni ",
+                            siteSubSection:"",
+                            siteSubSection2:"",
+                            pageName: "RFI:...>Stazioni >Stato ascensori e rampe di accesso ai binari",
+                            contentType: "documento foglia",
+                            contentTags: "",
+                            errorPage: ""
+                        }
+                    },
+                    user: {
+                        loginStatus: "Not logged in"
+                    },
+                    environment: "prod"
+                };
+--- script in linea
+!function(f,b,e,v,n,t,s)
+
+	{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+
+			n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+
+		if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+
+		n.queue=[];t=b.createElement(e);t.async=!0;
+
+		t.src=v;s=b.getElementsByTagName(e)[0];
+
+		s.parentNode.insertBefore(t,s)}(window, document,'script',
+
+			'https://connect.facebook.net/en_US/fbevents.js');
+
+	fbq('init', '24251303304461540');
+
+	fbq('track', 'PageView');
+--- script in linea
+/*<![CDATA[*/
+		(function() {
+			var sz = document.createElement('script'); sz.type = 'text/javascript'; sz.async = true;
+			sz.src = '//siteimproveanalytics.com/js/siteanalyze_6103484.js';
+			var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(sz, s);
+		})();
+		/*]]>*/
+--- script in linea
+_linkedin_partner_id = "6898994";
+    window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+--- script in linea
+(function(l) {
+        if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
+            window.lintrk.q=[]}
+        var s = document.getElementsByTagName("script")[0];
+        var b = document.createElement("script");
+        b.type = "text/javascript";b.async = true;
+        b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+        s.parentNode.insertBefore(b, s);})(window.lintrk);
+--- intorno alla tabella
+    <a title="Home" href="/it.html">Home</a> 
+     <a title="Stazioni " href="/it/stazioni.html">Stazioni </a> 
+     <a title="Accessibilità" href="/it/stazioni/pagine-stazioni/accessibilita.html">Accessibilità</a> 
+     <a href="javascript:void(0)" title="Stato ascensori e rampe di accesso ai binari">Stato ascensori e rampe di accesso ai binari</a> 
+    </div> 
+   </div> 
+  </div> 
+  <div class="article_container section"> 
+   <div class="section-container section-container--fixed"> 
+    <div class="article">
+     <div class="cmp cmp-title section"> 
+      <h1 class="article--heading">Infoaccessibilità - STATO ASCENSORI E RAMPE DI ACCESSO AI BINARI </h1> 
+     </div> 
+    </div> 
+   </div>
+  </div> 
+  <div class="two_column section"> 
+   <div class="section-container section-container--fixed"> 
+    <div class="media-contacts-and-press-offices"> 
+     <div class="section-grid layout--tp-col layout--m-col"> 
+      <div class="grid grid--d50p grid--tl33p grid--tp100p grid--m100p"> 
+       <div class="text section"> 
+        <div class="article--short-description">
+         <p>Verifica nell'elenco qui sotto se la stazione che ti interessa presenta, per lavori in corso, <b>variazioni, superiori alle 24 ore, all'accessibilità</b> dei binari serviti da <b>ascensori</b>&nbsp;<b>e/o rampe,&nbsp;&nbsp;</b>e controlla la<b> data in cui è previsto il loro ripristino</b>.</p> 
+        </div> 
+       </div> 
+      </div> 
+      <div class="grid grid--d50p grid--tl67p grid--tp100p grid--m100p"> 
+       <div class="link_list_article section">
+        <div class="link-list"> 
+         <div class="link-list--container"> 
+          <div class="link-list--single-link "> 
+           <a title="Indennizzi in caso di mancato rispetto dei tempi di ripristino" href="/it/stazioni/pagine-stazioni/accessibilita/le-informazioni-sull-assistenza-delle-sale-blu-in-un-click.html">Indennizzi in caso di mancato rispetto dei tempi di ripristino</a> 
+          </div> 
+          <div class="link-list--single-link "> 
+           <a title="Scopri di più sul servizio informativo INFOACCESSIBILITÀ" href="/it/stazioni/pagine-stazioni/accessibilita/infoaccessibilita.html">Scopri di più sul servizio informativo INFOACCESSIBILITÀ</a> 
+          </div> 
+         </div> 
+        </div> 
+        <div data-emptytext="Link list article" class="cq-placeholder"></div>
+       </div> 
+      </div> 
+     </div> 
+    </div> 
+   </div> 
+  </div> 
+  <div class="inaccessibilita_ascensori section"> 
+   <!--Start Module: Station List--> 
+   <input id="labelnessunRisInaccess" type="hidden" value="Nessun risultato trovato!"> 
+   <input id="pdfTitle" type="hidden" value="Stato Ascensori"> 
+   <div class="station-list" id="inaccessibilita_ascensori"> 
+    <div class="section-container section-container--fixed"> 
+     <div class="station-list--title"></div> 
+     <div class="station-list--filter"> 
+      <div class="station-list--filter--region-filters"> 
+       <div class="station-list--filter--title">
+        NOME STAZIONE
+       </div> 
+       <div class="ddl-fs-station"> 
+        <label class="section-filter--filters--filter-label sr-only" for="autocompleteInputSearchStationList">Parola Chiave</label> 
+        <input class="inp-fs inp-fs--no-border" id="autocompleteInputSearchStationListAccessibilita" type="text" placeholder="Parola Chiave" autocomplete="off"> 
+       </div> 
+      </div> 
+      <div class="pdfButtonContainer"> 
+      </div> 
+      <div class="btn-fs-container"> 
+       <a id="stationButtonUpdate" href="javascript:void(0)" class="inline-btn reversed"> <p id="aggiornamentoData" class="red">Aggiornato il 14/03/2021 alle ore 12:15</p> <img style="width: 32px;" src="/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-media/resources/refresh-icon.svg" alt=""> </a> 
+      </div> 
+     </div> 
+     <div class="station-list--data" id="startTable"> 
+      <div class="table-responsive" id="pdfContent"> 
+       <table class="table table-striped table-hover"> 
+        <thead> 
+         <tr> 
+          <th>NOME STAZIONE</th> 
+          <th>VARIAZIONE ACCESSIBILITÀ</th> 
+          <th>FINO AL</th> 
+         </tr> 
+        </thead> 
+        <tbody class="table-data-view-inaccessibilitaServices"> 
+        </tbody> 
+       </table> 
+      </div> 
+     </div> 
+     <!--Start Module: Pagination--> 
+     <div style="display:none" class="pagination--wrapper inaccessibilitaPagination"> 
+      <button class="btn-fs has-icon-left icon--chevron-left pagination--prev-btn hide-buttons" type="button"> Precedenti </button> 
+      <div class="pagination--page-indicator"> 
+       <button class="btn-fs--outline active " type="button">0</button> 
+      </div> 
+      <button class="btn-fs has-icon-right icon--chevron-right pagination--next-btn" type="button"> Successivi </button> 
+     </div> 
+     <!--End Module: Pagination--> 
+    </div> 
+   </div> 
+   <input type="hidden" value="/content/rfi/it/stazioni/pagine-stazioni/accessibilita/stato-ascensori-e-rampe-di-accesso-ai-binari/jcr:content/media_home_par/inaccessibilita_asce" id="currentPageNode"> 
+   <input type="hidden" value="Per lavori in corso, {binario} non {è/sono} accessibili" id="inaccessibilityText"> 
+   <input id="inaccessibility-size" type="hidden" data-list="15"> 
+   <input type="hidden" value="1" id="filterGiorni"> 
+   <script src="/etc.clientlibs/settings/wcm/designs/fsifoundation/clientlib-security-utils.lc-e2805a0ff4e32d364d5e7d7e84046301-lc.min.js"></script> 
+   <script src="/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-inaccessibilita.lc-6638aafaf1d16e1ef463bb458219bc64-lc.min.js"></script> 
+   <!--End Module: Station List--> 
+  </div> 
+  <div class="section">
+   <div class="new"></div> 
+  </div>
+  <div class="iparys_inherited">
+   <div class="footer_par_media iparsys parsys">
+    <div class="footer_sitemap section"> 
+     <div class="section-container section-container--fluid"> 
+      <footer id="page-footer" class="footer"> 
+       <div class="footer--header"> 
+        <span class="foo

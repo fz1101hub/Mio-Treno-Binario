@@ -1,0 +1,17 @@
+1 https://www.rfi.it/etc.clientlibs/clientlibs/granite/jquery.lc-7842899024219bcbdb5e72c946870b79-lc.min.js 101321
+2 https://www.rfi.it/etc.clientlibs/clientlibs/granite/jquery/granite.lc-543d214c88dfa6f4a3233b630c82d875-lc.min.js 3681
+3 https://www.rfi.it/etc.clientlibs/clientlibs/granite/utils.lc-e7bf340a353e643d198b25d0c8ccce47-lc.min.js 8517
+4 https://www.rfi.it/etc.clientlibs/core/wcm/components/commons/site/clientlibs/container.lc-0a6aff292f5cc42142779cde92054524-lc.min.js 1271
+5 https://www.rfi.it/etc.clientlibs/foundation/clientlibs/jquery.lc-dd9b395c741ce2784096e26619e14910-lc.min.js 16
+6 https://www.rfi.it/etc.clientlibs/foundation/clientlibs/main.lc-690ba627a9a2eeef0733ede272cf726b-lc.min.js 9902
+7 https://www.rfi.it/etc.clientlibs/foundation/clientlibs/shared.lc-41f79c8a45bb1766981ec4ca82d7e0e6-lc.min.js 22133
+8 https://www.rfi.it/etc.clientlibs/settings/wcm/designs/fsifoundation/clientlib-chart.lc-2750b07be2686535ef37c26f8c27f04e-lc.min.js 205858
+9 https://www.rfi.it/etc.clientlibs/settings/wcm/designs/fsifoundation/clientlib-security-utils.lc-e2805a0ff4e32d364d5e7d7e84046301-lc.min.js 21958
+10 https://www.rfi.it/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-inaccessibilita.lc-6638aafaf1d16e1ef463bb458219bc64-lc.min.js 280075
+11 https://www.rfi.it/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-jquery-ui.lc-2370d02041640eef74d1d85f6f4d3fed-lc.min.js 126095
+12 https://www.rfi.it/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-media.lc-a824d779ec5dcc13f157f54ddec6dd15-lc.min.js 118043
+13 https://www.rfi.it/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-vendor.lc-e73691ef49911b4e679097607acd54bd-lc.min.js 440837
+14 https://assets.adobedtm.com/f7c60cc22ee3/5228ebb76387/launch-c9ff002d28d3.min.js 136844
+15 https://cdn.cookielaw.org/consent/734491be-6e77-4ff3-b6a4-1be80e7e4dca/OtAutoBlock.js 9366666
+16 https://cdn.cookielaw.org/scripttemplates/otSDKStub.js 27863
+17 https://rum.hlx.page/.rum/@adobe/helix-rum-js@%5E2/dist/micro.js 843
