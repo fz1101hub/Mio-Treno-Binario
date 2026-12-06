@@ -77,3 +77,48 @@ jobs:
           cat out/mac.txt
       - name: Pubblica
         run: bash .github/scripts/pubblica-esito.sh out ricognizione/mac
+  rfi:
+    # Com'è fatta la pagina RFI «Stato ascensori e rampe» (i dati arrivano da uno script) e la scheda
+    # Infoaccessibilità di una stazione: serve per la tavola M3-Accessibilita.
+
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pagine RFI
+        run: |
+          mkdir -p tmp out
+          A="Mozilla/5.0 (Linux; Android 15) MioTreno-ricognizione"
+          U=https://www.rfi.it/it/stazioni/pagine-stazioni/accessibilita/stato-ascensori-e-rampe-di-accesso-ai-binari.html
+          curl -fsSL -A "$A" "$U" -o tmp/stato.html || echo "stato: errore $?" >> out/note.txt
+          grep -oE '(src|href|data-[a-z-]+)="[^"]+"' tmp/stato.html | sort -u > out/attributi.txt || true
+          grep -oE 'src="[^"]+\.js[^"]*"' tmp/stato.html | sed -E 's/^src="//; s/"$//' | sort -u > tmp/script.txt || true
+          n=0
+          while read -r s; do
+            n=$((n+1))
+            case "$s" in http*) u="$s";; *) u="https://www.rfi.it$s";; esac
+            curl -fsSL -A "$A" "$u" -o "tmp/script-$n.js" || true
+            echo "$n $u $(wc -c < tmp/script-$n.js 2>/dev/null)" >> out/script.txt
+          done < tmp/script.txt
+          # Gli indirizzi negli script e nella pagina, e il contesto delle parole che contano.
+          grep -ohE "[\"'][^\"' ]*(\.json|servlet|/bin/|/api/|ascensor|impiant)[^\"' ]*[\"']" tmp/*.js tmp/stato.html | sort -u > out/indirizzi.txt || true
+          grep -ohE '.{0,300}(ascensor|accessibilit|VARIAZIONE|FINO AL).{0,300}' tmp/*.js tmp/stato.html | head -60 > out/contesto.txt || true
+          # Tabella e script in linea della pagina (senza la testata e il piede del sito).
+          python3 -I - tmp/stato.html > out/pagina.txt <<'PY'
+          import re, sys
+          s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+          for m in re.finditer(r'<script(?![^>]*src)[^>]*>([\s\S]*?)</script>', s):
+              t = m.group(1).strip()
+              if t:
+                  print('--- script in linea\n' + t[:3000])
+          i = s.find('NOME STAZIONE')
+          print('--- intorno alla tabella\n' + s[max(0, i - 3000):i + 3000])
+          PY
+          # Una pagina stazione e i suoi collegamenti all'accessibilità.
+          for st in roma-ostiense roma-tiburtina; do
+            curl -fsSL -A "$A" "https://www.rfi.it/it/stazioni/$st.html" -o "tmp/$st.html" || echo "$st: errore $?" >> out/note.txt
+            grep -oE 'href="[^"]*"' "tmp/$st.html" | grep -iE 'access|sala|blu|info' | sort -u > "out/$st-link.txt" || true
+            grep -ohE '.{0,200}(Percorso|Marciapiede|Sala Blu|ascensore|gradini|tattile).{0,200}' "tmp/$st.html" | head -40 > "out/$st-contesto.txt" || true
+          done
+          ls -la tmp out
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/rfi
