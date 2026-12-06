@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PrimoUltimoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T19:08:54.736Z" hostname="runnervm5g69j" time="0.011">
+<testsuite name="PrimoUltimoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T19:39:35.721Z" hostname="runnervm5g69j" time="0.005">
   <properties/>
-  <testcase name="ultimoEPenultimo[jvm]" classname="it.miotreno.core.PrimoUltimoTest" time="0.006"/>
+  <testcase name="ultimoEPenultimo[jvm]" classname="it.miotreno.core.PrimoUltimoTest" time="0.003"/>
   <testcase name="primoESecondo[jvm]" classname="it.miotreno.core.PrimoUltimoTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

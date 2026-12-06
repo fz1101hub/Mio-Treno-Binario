@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ScioperiTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T19:08:54.810Z" hostname="runnervm5g69j" time="0.03">
+<testsuite name="ScioperiTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T19:39:35.753Z" hostname="runnervm5g69j" time="0.024">
   <properties/>
-  <testcase name="soloTreni[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.01"/>
-  <testcase name="prossimiEDomani[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.011"/>
-  <testcase name="dateEOre[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.006"/>
+  <testcase name="soloTreni[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.005"/>
+  <testcase name="prossimiEDomani[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.009"/>
+  <testcase name="dateEOre[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.005"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
