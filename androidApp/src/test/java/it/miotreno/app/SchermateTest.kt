@@ -55,6 +55,7 @@ import it.miotreno.app.ui.ContenutoAvvisami
 import it.miotreno.app.ui.AzioniLavoro
 import it.miotreno.app.ui.ContenutoPuntualita
 import it.miotreno.core.puntualita.FasciaOraria
+import it.miotreno.core.puntualita.GiornoTreno
 import it.miotreno.core.puntualita.PuntualitaDellaTratta
 import it.miotreno.core.puntualita.RigaPuntualita
 import it.miotreno.core.puntualita.TrenoTratta
@@ -609,6 +610,10 @@ class SchermateTest {
                 FasciaOraria("8:10", "8:30", righe[3]), FasciaOraria("7:50", "8:10", righe[1]),
             ),
             stato = null, onScegli = {}, onIndietro = {},
+            giorni = listOf(1, 0, 2, 0, 0, 22, 1, 0, 1, 4, 0, 0, 0, 1, 30, 0, 2, 0, 1, 2, 0, 0, 1, 18, 0, 1, 0, 0, 2, 1).mapIndexed { i, r ->
+                i to GiornoTreno("2026-11-%02d".format(i + 1), 3214, "REG", "S1", "S2", r, false, null, 0)
+            },
+            registra = true, binario = true,
         )
     }
 

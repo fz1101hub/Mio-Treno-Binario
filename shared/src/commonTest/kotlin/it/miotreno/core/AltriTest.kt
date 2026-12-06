@@ -254,4 +254,25 @@ class IndennizzoTrenoTest {
         assertEquals("7:50", r.peggiore?.da)
         assertEquals(null, it.miotreno.core.puntualita.PuntualitaTratta.calcola(stat, treni.takeLast(1), "S08217"))
     }
+
+    @Test
+    fun registroPreferiti() {
+        val r = it.miotreno.core.puntualita.RegistroPreferiti
+        fun g(giorno: String, numero: Int, ritardo: Int, soppresso: Boolean = false) =
+            it.miotreno.core.puntualita.GiornoTreno(giorno, numero, "REG", "S08415", "S08217", ritardo, soppresso, null, 0)
+        val adesso = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 6, 23, 40)
+        assertEquals("2026-12-06", r.giorno(adesso))
+        var registro = r.aggiungi(emptyList(), listOf(g("2025-11-30", 3214, 2), g("2026-12-05", 3214, 4)), adesso)
+        // Più di un anno fa: via.
+        assertEquals(listOf("2026-12-05"), registro.map { it.giorno })
+        // Stesso giorno e treno: si sostituisce.
+        registro = r.aggiungi(registro, listOf(g("2026-12-05", 3214, 7), g("2026-12-05", 3218, 20), g("2026-12-06", 3214, 0, soppresso = true)), adesso)
+        assertEquals(3, registro.size)
+        assertEquals(registro, r.leggi(r.scrivi(registro)))
+        // Per tratta: un giorno per data, il treno andato peggio.
+        val giorni = r.perTratta(registro, "S08415", "S08217", adesso)
+        assertEquals(listOf(20, 0), giorni.map { it.ritardo })
+        assertEquals(listOf(false, true), giorni.map { it.soppresso })
+        assertEquals(listOf(0, 0, 0, 1, 1), r.distribuzione(giorni))
+    }
 }

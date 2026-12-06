@@ -34,6 +34,16 @@ class ImpostazioniLocali(context: Context) {
         get() = preferenze.getInt("lavori_giorni_prima", 3)
         set(valore) = preferenze.edit().putInt("lavori_giorni_prima", valore).apply()
 
+    /** Puntualità, «Registra i miei preferiti»: spento al primo avvio. */
+    var registraPreferiti: Boolean
+        get() = preferenze.getBoolean("registra_preferiti", false)
+        set(valore) = preferenze.edit().putBoolean("registra_preferiti", valore).apply()
+
+    /** Puntualità, «Aggiungi le statistiche di Binario». */
+    var statisticheBinario: Boolean
+        get() = preferenze.getBoolean("statistiche_binario", true)
+        set(valore) = preferenze.edit().putBoolean("statistiche_binario", valore).apply()
+
     /** «Avvisi su questo dispositivo». */
     var avvisi: Boolean
         get() = preferenze.getBoolean(AVVISI, true)
