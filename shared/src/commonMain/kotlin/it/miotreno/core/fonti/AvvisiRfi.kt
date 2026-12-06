@@ -146,7 +146,7 @@ object Lavori {
      * le tue stazioni), prima quelli che le nominano, poi gli altri; dagli ultimi [GIORNI] giorni in poi.
      */
     fun regionali(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): Pair<List<String>, List<Voce>> {
-        val tuoi = perTratte(avvisi, tratte, adessoMs, quanti = 50)
+        val tuoi = primi(avvisi, tratte, adessoMs, 50)
         val regioni = tuoi.map { it.regione }.filter { it.isNotBlank() }.distinct()
         val limite = adessoMs - GIORNI * 86_400_000L
         val altri = avvisi.filter { it.dataMs >= limite && it.regione in regioni && it !in tuoi }.sortedBy { it.dataMs }
@@ -165,7 +165,9 @@ object Lavori {
     fun daAvvisare(avvisi: List<AvvisoRfi>, visti: Set<String>, giorniPrima: Int, adessoMs: Long): List<AvvisoRfi> =
         avvisi.filter { it.link !in visti && it.dataMs <= adessoMs + giorniPrima * 86_400_000L }
 
-    fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long, quanti: Int = 10): List<AvvisoRfi> {
+    fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): List<AvvisoRfi> = primi(avvisi, tratte, adessoMs, 10)
+
+    private fun primi(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long, quanti: Int): List<AvvisoRfi> {
         val parole = parole(tratte)
         if (parole.isEmpty()) return emptyList()
         val limite = adessoMs - GIORNI * 86_400_000L
