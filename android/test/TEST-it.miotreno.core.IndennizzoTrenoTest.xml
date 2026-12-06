@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="IndennizzoTrenoTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:24:10.221Z" hostname="runnervm5g69j" time="0.029">
+<testsuite name="IndennizzoTrenoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:46:38.447Z" hostname="runnervm5g69j" time="0.031">
   <properties/>
-  <testcase name="cambioPerTreno[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.004"/>
-  <testcase name="puntualitaDellaTratta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.01"/>
-  <testcase name="migliaia[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
+  <testcase name="cambioPerTreno[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
+  <testcase name="puntualitaDellaTratta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.014"/>
+  <testcase name="migliaia[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
+  <testcase name="registroPreferiti[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.01"/>
   <testcase name="cancellaTutto[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
   <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>

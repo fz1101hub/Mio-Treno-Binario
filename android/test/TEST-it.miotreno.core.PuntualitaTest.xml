@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PuntualitaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:24:11.285Z" hostname="runnervm5g69j" time="0.002">
+<testsuite name="PuntualitaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:46:39.223Z" hostname="runnervm5g69j" time="0.006">
   <properties/>
-  <testcase name="pocheRilevazioniNiente[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.001"/>
+  <testcase name="pocheRilevazioniNiente[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.002"/>
   <testcase name="regionaleInOrarioEntro15[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
   <testcase name="fermataConDiSolito[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
   <testcase name="leggeIntestazioneETreni[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
