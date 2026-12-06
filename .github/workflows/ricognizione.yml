@@ -299,15 +299,17 @@ jobs:
       - name: Imprese per stazione
         run: |
           mkdir -p out
-          python3 -I - > out/imprese.txt 2>&1 <<'PY'
+          curl -fsSL --max-time 120 -A "Mozilla/5.0 (Linux; Android 15) MioTreno-ricognizione" "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/Home" -o home.html || echo "home curl errore $?"
+          python3 -I - home.html > out/imprese.txt 2>&1 <<'PY' || true
           import re, json, urllib.request, urllib.parse, datetime, zoneinfo, html, collections
           A = {"User-Agent": "Mozilla/5.0 (Linux; Android 15) MioTreno-ricognizione"}
           def get(u):
-              with urllib.request.urlopen(urllib.request.Request(u, headers=A), timeout=40) as f:
+              with urllib.request.urlopen(urllib.request.Request(u, headers=A), timeout=60) as f:
                   return f.read().decode("utf-8", "replace")
           M = "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/"
           VT = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno/"
-          home = get(M + "Home")
+          import sys
+          home = open(sys.argv[1], encoding="utf-8", errors="replace").read()
           luoghi = {html.unescape(n).strip(): int(v) for v, n in re.findall(r'<option[^>]*value="(\d+)"[^>]*>([^<]+)</option>', home)}
           print("stazioni nel monitor", len(luoghi))
           STAZIONI = ["MILANO CENTRALE", "MILANO PORTA GARIBALDI", "COMO SAN GIOVANNI", "LUINO", "DOMODOSSOLA", "TIRANO", "SARONNO",
