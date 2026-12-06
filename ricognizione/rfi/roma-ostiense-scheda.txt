@@ -1,0 +1,93 @@
+delle-sale-blu-in-un-click.html">vai alla sezione dedicata</a> </p> 
+              </div> 
+             </div> 
+            </div> 
+           </div> 
+           <div class="accessibility-features-available--item section"> 
+            <!--/ #placeholder-content end /--> 
+            <a class="accessibility-features-available--head" href="javascript:void(0)" title="Presenza di parcheggi con posti riservati"> <span class="accessibility-features-available--head--icon"> <img src="/content/dam/rfi/stazioni/icons/presenza_di_parcheggi_con_posti_riservati.svg"> </span> <h3 class="accessibility-features-available--head--title">Presenza di parcheggi con posti riservati</h3></a> 
+           </div> 
+           <div class="accessibility-features-available--item section"> 
+            <!--/ #placeholder-content end /--> 
+            <a class="accessibility-features-available--head" href="javascript:void(0)" title="Presenza di sistemi di informazione al pubblico sonori"> <span class="accessibility-features-available--head--icon"> <img src="/content/dam/rfi/stazioni/icons/presenza_di_sistemi_di_informazione_al_pubblico_sonori.svg"> </span> <h3 class="accessibility-features-available--head--title">Presenza di sistemi di informazione al pubblico sonori</h3></a> 
+           </div> 
+           <div class="accessibility-features-available--item section"> 
+            <!--/ #placeholder-content end /--> 
+            <a class="accessibility-features-available--head" href="javascript:void(0)" title="Presenza di sistemi di informazione al pubblico visivi"> <span class="accessibility-features-available--head--icon"> <img src="/content/dam/rfi/stazioni/icons/presenza_di_sistemi_di_informazione_al_pubblico_visivi.svg"> </span> <h3 class="accessibility-features-available--head--title">Presenza di sistemi di informazione al pubblico visivi</h3></a> 
+           </div> 
+           <div class="accessibility-features-available--item section"> 
+            <!--/ #placeholder-content end /--> 
+            <a href="#1264127346" class="accessibility-features-available--head collapsed" data-toggle="collapse" aria-expanded="false" aria-controls="1264127346" title="Accessibilità binari"> <span class="accessibility-features-available--head--icon"> <img src="/content/dam/rfi/stazioni/icons/accessibilita_binari.svg"> </span> <h3 class="accessibility-features-available--head--title">Accessibilità binari</h3> </a> 
+            <div id="1264127346" class="collapse " data-parent="#accessibilityFeaturesAvailableAccordion"> 
+             <div class="accordion_item_element section"> 
+              <div class="accessibility-features-available--body"> 
+               <p> Questa stazione è dotata complessivamente di *13 binari* a servizio dei treni viaggiatori. Di seguito le dotazioni che garantiscono l'accessibilità. [Si prega di tenere conto che eventuali fuori servizio temporanei degli ascensori così come la disomogeneità tra altezza del marciapiede di binario e piano di incarrozzamento del treno possono determinare variazioni all'accessibilità] <br> <br> Gli ascensori osservano il seguente orario dalle 05:00 alle 00:00 <br> <br> </p> 
+               <div class="icon_and_text section"> 
+                <a href="/it/stazioni/pagine-stazioni/accessibilita/stato-ascensori-e-rampe-di-accesso-ai-binari.html" class="inline-btn"> <p>*Attenzione*: verifica lo stato di rampe e ascensori di accesso ai binari. Per dettagli leggi le avvertenze e contatta l'impresa ferroviaria con cui hai scelto di viaggiare</p> </a> 
+               </div> 
+              </div> 
+             </div> 
+             <div class="train_wagon_list section"> 
+              <!--/ #placeholder-content end /--> 
+              <div class="accessibility-features-available--body-container pt0 pb0 firstNumeroBinariTitle"> 
+               <div class="accessibility-features-available--body flex-grid pb0"> 
+                <div class="accessibility-features-available--body--binary-accessibility--title">
+                  Percorso senza barriere (in piano e/o con rampa) fino al binario: 
+                </div> 
+                <a href="#" class="inline-btn reversed" id="refreshBtn"> <p class="red"></p> <img src="/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-media/resources/refresh-icon.svg" alt=""> </a> 
+               </div> 
+              </div> 
+              <div class="accessibility-features-available--body-container pt0 pb0 firstNumeroBinariComp"> 
+               <div class="accessibility-features-available--body"> 
+                <div class="accessibility-features-available--body--binary-accessibility--content--wrapper marginLeftTw"> 
+                 <ul class="accessibility-features-available--body--binary-accessibility--content"> 
+                  <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>1</a> </li> 
+                 </ul> 
+                </div> 
+               </div> 
+              </div> 
+              <input type="hidden" value="/content/rfi/it/stazioni/roma-ostiense/jcr:content/media_home_par/tab/par-Accessibilità/accordion_container/accordion_item/accordion_element/accordion_item_element/train_wagon_list_1" class="currentNodeNumeriBinari"> 
+              <script src="/etc.clientlibs/settings/wcm/designs/r_f_i/clientlib-numeri-binari.lc-238d4d5c9155277b20ca0fe29af36b13-lc.min.js"></script> 
+             </div> 
+             <div class="train_wagon_container section"> 
+              <div class="accessibility-features-available--body-container pt0"> 
+               <div class="accessibility-features-available--body"> 
+                <div class="train_wagon_list section"> 
+                 <!--/ #placeholder-content end /--> 
+                 <div class="accessibility-features-available--body--binary-accessibility--title">
+                   Percorso senza barriere, con ascensore, fino al binario: 
+                 </div> 
+                 <div class="accessibility-features-available--body--binary-accessibility--content--wrapper marginLeftTw"> 
+                  <ul class="accessibility-features-available--body--binary-accessibility--content"> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>1</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>4</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>5</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>6</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>7</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>8</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>9</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>10</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>11</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>12</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>13</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>14</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>15</a> </li> 
+                  </ul> 
+                 </div> 
+                 <input type="hidden" value="/content/rfi/it/stazioni/roma-ostiense/jcr:content/media_home_par/tab/par-Accessibilità/accordion_container/accordion_item/accordion_element/accordion_item_element/train_wagon_container/train_wagon_list/train_wagon_list_2" class="currentNodeNumeriBinari"> 
+                </div> 
+                <div class="train_wagon_list section"> 
+                 <!--/ #placeholder-content end /--> 
+                 <div class="accessibility-features-available--body--binary-accessibility--title">
+                   Percorso tattile dall'ingresso della stazione fino al binario: 
+                 </div> 
+                 <div class="accessibility-features-available--body--binary-accessibility--content--wrapper marginLeftTw"> 
+                  <ul class="accessibility-features-available--body--binary-accessibility--content"> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>1</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>4</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>5</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>6</a> </li> 
+                   <li class="accessibility-features-available--body--binary-accessibility--track-no directionTip"> <a href="#" title aria-label>7</a> </li> 
+                  </ul> 
+                 </div> 
+           

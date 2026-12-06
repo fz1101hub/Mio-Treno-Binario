@@ -1,4 +1,4 @@
-commit: b3f885921b27cb0eff18b8effc8c4b71c973f97f
+commit: 3ef2a0e09720c871151c32fe2b78be17ec562143
 workflow: Ricognizione ambiente / job: rfi
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/47590147986
-data: 2026-12-06 00:53:31 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/47590447146
+data: 2026-12-06 00:56:55 UTC
