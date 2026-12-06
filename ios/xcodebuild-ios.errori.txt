@@ -1,3 +1,0 @@
-1366:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreLavori.swift:47:98: error: missing argument for parameter 'quanti' in call
-1373:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreLavori.swift:49:59: error: cannot infer key path type from context; consider explicitly specifying a root type
-1488:** BUILD FAILED **

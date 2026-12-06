@@ -1,4 +1,4 @@
-kmp: success
-xcodegen: success
-ios: failure
-watch: success
+kmp: cancelled
+xcodegen: skipped
+ios: skipped
+watch: skipped
