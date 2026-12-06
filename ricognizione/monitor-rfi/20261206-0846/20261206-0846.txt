@@ -1,0 +1,726 @@
+=== 2626 arrivi=False
+ 
+ Stazione di SALUZZO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:02
+ [Aggiorna] 
+ [Logo RFI] 
+ SALUZZO
+ Arrivi 
+ Partenze 
+ Vettore 
+ Categoria 
+ Treno 
+ Destinazione 
+ Orario 
+ Ritardo 
+ Binario 
+ In partenza 
+ Informazioni 
+ Info 
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11917 
+ CUNEO
+ 09:33 
+ 3
+ [Maggiori informazioni treno 11917] 
+ Treno 11917 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: MANTA (09:38) - VERZUOLO (09:42) - COSTIGL. SAL (09:47) - BUSCA (09:56) - CUNEO (10:17)
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11922 
+ SAVIGLIANO
+ 12:32 
+ 3
+ [Maggiori informazioni treno 11922] 
+ Treno 11922 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: SAVIGLIANO (12:47)
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11945 
+ CUNEO
+ 13:33 
+ 2
+ [Maggiori informazioni treno 11945] 
+ Treno 11945 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: MANTA (13:38) - VERZUOLO (13:42) - COSTIGL. SAL (13:47) - BUSCA (13:56) - CUNEO (14:17)
+
+=== 2626 arrivi=True
+ 
+ Stazione di SALUZZO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:05
+ [Aggiorna] 
+ [Logo RFI] 
+ SALUZZO
+ Arrivi 
+ Partenze 
+ Vettore 
+ Categoria 
+ Treno 
+ Provenienza 
+ Orario 
+ Ritardo 
+ Binario 
+ In Arrivo 
+ Informazioni 
+ Info 
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11917 
+ SAVIGLIANO
+ 09:27 
+ 3
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11922 
+ CUNEO
+ 12:26 
+ 3
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11945 
+ SAVIGLIANO
+ 13:27 
+ 2
+
+=== 2664 arrivi=False
+ 
+ Stazione di SAVIGLIANO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:06
+ [Aggiorna] 
+ [Logo RFI] 
+ SAVIGLIANO
+ Arrivi 
+ Partenze 
+ [Vai a avvisi] 
+ Vettore 
+ Categoria 
+ Treno 
+ Destinazione 
+ Orario 
+ Ritardo 
+ Binario 
+ In partenza 
+ Informazioni 
+ Info 
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3118 
+ TORINO PORTA NUOVA
+ 08:52 
+ 2
+ [Maggiori informazioni treno 3118] 
+ Treno 3118 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (08:57) - CARMAGNOLA (09:09) - TORINO LING. (09:28) - TORINO P.N. (09:35)
+ Informazioni 
+ PRIMA CLASSE AL CENTRO
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3119 
+ VENTIMIGLIA
+ 09:03 
+ 5
+ 3
+ [Maggiori informazioni treno 3119] 
+ Treno 3119 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: FOSSANO (09:11) - MONDOVI'''' (09:26) - CEVA (09:41) - CENGIO (09:57) - S.GIUSEPPE (10:12) - SAVONA (10:36) - SPOTORNO N. (11:02) - FINALE L. M. (11:10) - BORGIO VERE. (11:19) - PIETRA LIG. (11:23) - LOANO (11:27) - BORGHETTO-S. (11:30) - CERIALE (11:33) - ALBENGA (11:38) - ALASSIO (11:46) - LAIGUEGLIA (11:55) - ANDORA (12:01) - DIANO (12:08) - IMPERIA (12:13) - TAGGIA ARMA (12:23) - SANREMO (12:29) - BORDIGHERA (12:38) - VENTIMIGLIA (12:47)
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11917 
+ CUNEO
+ 09:12 
+ 1
+ [Maggiori informazioni treno 11917] 
+ Treno 11917 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: SALUZZO (09:27) - MANTA (09:38) - VERZUOLO (09:42) - COSTIGL. SAL (09:47) - BUSCA (09:56) - CUNEO (10:17)
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26788 
+ FOSSANO
+ 09:25 
+ 3
+ [Maggiori informazioni treno 26788] 
+ Treno 26788 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: FOSSANO (09:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3224 
+ TORINO PORTA NUOVA
+ 09:52 
+ 2
+ [Maggiori informazioni treno 3224] 
+ Treno 3224 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (09:57) - CARMAGNOLA (10:09) - TORINO LING. (10:28) - TORINO P.N. (10:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3221 
+ CUNEO
+ 10:03 
+ 3
+ [Maggiori informazioni treno 3221] 
+ Treno 3221 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: FOSSANO (10:11) - CENTALLO (10:21) - CUNEO (10:36)
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26740 
+ GERMAGNANO
+ 10:34 
+ 2
+ [Maggiori informazioni treno 26740] 
+ Treno 26740 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (10:39) - RACCONIGI (10:45) - CARMAGNOLA (10:53) - VILLASTELL. (10:59) - TROFARELLO (11:05) - MONCALIERI (11:09) - TORINO LING. (11:14) - TORINO P.S. (11:22) - REBAUDENGO FOSS. (11:27) - TO GROSSETO (11:33) - RIGOLA STAD. (11:37) - VENARIA R.LE (11:41) - BORGARO (11:46) - CASELLE TO. (11:51) - TO AEROPORTO (11:56) - S.MAURIZIO (12:02) - CIRIE'''' (12:09) - NOLE (12:15) - VILLANOVA G. (12:18) - MATHI (12:21) - BALANGERO (12:27) - LANZO T.SE (12:35) - GERMAGNANO (12:42)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3122 
+ TORINO PORTA NUOVA
+ 10:52 
+ 2
+ [Maggiori informazioni treno 3122] 
+ Treno 3122 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (10:57) - CARMAGNOLA (11:09) - TORINO LING. (11:28) - TORINO P.N. (11:35)
+ Informazioni 
+ PRIMA CLASSE AL CENTRO
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3121 
+ SAVONA
+ 11:03 
+ 3
+ [Maggiori informazioni treno 3121] 
+ Treno 3121 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: FOSSANO (11:11) - MONDOVI'''' (11:26) - CEVA (11:41) - CENGIO (11:57) - S.GIUSEPPE (12:12) - SAVONA (12:36)
+ Informazioni 
+ PRIMA CLASSE AL CENTRO
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26790 
+ FOSSANO
+ 11:25 
+ 3
+ [Maggiori informazioni treno 26790] 
+ Treno 26790 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: FOSSANO (11:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3230 
+ TORINO PORTA NUOVA
+ 11:52 
+ 2
+ [Maggiori informazioni treno 3230] 
+ Treno 3230 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (11:57) - CARMAGNOLA (12:09) - TORINO LING. (12:28) - TORINO P.N. (12:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3223 
+ CUNEO
+ 12:03 
+ 3
+ [Maggiori informazioni treno 3223] 
+ Treno 3223 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: FOSSANO (12:11) - CENTALLO (12:21) - CUNEO (12:36)
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26742 
+ GERMAGNANO
+ 12:34 
+ 2
+ [Maggiori informazioni treno 26742] 
+ Treno 26742 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (12:39) - RACCONIGI (12:45) - CARMAGNOLA (12:53) - VILLASTELL. (12:59) - TROFARELLO (13:05) - MONCALIERI (13:09) - TORINO LING. (13:14) - TORINO P.S. (13:22) - REBAUDENGO FOSS. (13:27) - TO GROSSETO (13:33) - RIGOLA STAD. (13:37) - VENARIA R.LE (13:41) - BORGARO (13:46) - CASELLE TO. (13:51) - TO AEROPORTO (13:56) - S.MAURIZIO (14:02) - CIRIE'''' (14:09) - NOLE (14:15) - VILLANOVA G. (14:18) - MATHI (14:21) - BALANGERO (14:27) - LANZO T.SE (14:35) - GERMAGNANO (14:42)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3126 
+ TORINO PORTA NUOVA
+ 12:52 
+ 2
+ [Maggiori informazioni treno 3126] 
+ Treno 3126 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CAVALLERMAG. (12:57) - CARMAGNOLA (13:09) - TORINO LING. (13:28) - TORINO P.N. (13:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3127 
+ SAVONA
+ 13:03 
+ 3
+ [Maggiori informazioni treno 3127] 
+ Treno 3127 
+ [{chiudi}] 
+ Fermate successive 
+=== 2664 arrivi=True
+ 
+ Stazione di SAVIGLIANO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:11
+ [Aggiorna] 
+ [Logo RFI] 
+ SAVIGLIANO
+ Arrivi 
+ Partenze 
+ [Vai a avvisi] 
+ Vettore 
+ Categoria 
+ Treno 
+ Provenienza 
+ Orario 
+ Ritardo 
+ Binario 
+ In Arrivo 
+ Informazioni 
+ Info 
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11914 
+ CUNEO
+ 08:47 
+ 1
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3118 
+ SAVONA
+ 08:51 
+ 2
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3119 
+ TORINO PORTA NUOVA
+ 09:02 
+ 5
+ 3
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26788 
+ GERMAGNANO
+ 09:24 
+ 3
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3224 
+ CUNEO
+ 09:51 
+ 2
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3221 
+ TORINO PORTA NUOVA
+ 10:02 
+ 3
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26740 
+ FOSSANO
+ 10:33 
+ 2
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3122 
+ SAVONA
+ 10:51 
+ 2
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3121 
+ TORINO PORTA NUOVA
+ 11:02 
+ 3
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26790 
+ GERMAGNANO
+ 11:24 
+ 3
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3230 
+ CUNEO
+ 11:51 
+ 2
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3223 
+ TORINO PORTA NUOVA
+ 12:02 
+ 3
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26742 
+ FOSSANO
+ 12:33 
+ 2
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11922 
+ CUNEO
+ 12:47 
+ 1
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3126 
+ SAVONA
+ 12:51 
+ 2
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3127 
+ TORINO PORTA NUOVA
+ 13:02 
+ 3
+ [TRENITALIA] 
+ [Categoria FM7] 
+ 26792 
+ GERMAGNANO
+ 13:24 
+ 3
+ [Avvisi] 
+ ATTENZIONE! E' VIETATO ATTRAVERSARE I BINARI, SERVIRSI DEL SOTTOPASSAGGIO
+
+=== 1211 arrivi=False
+ 
+ Stazione di CUNEO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:14
+ [Aggiorna] 
+ [Logo RFI] 
+ CUNEO
+ Arrivi 
+ Partenze 
+ [Vai a avvisi] 
+ Vettore 
+ Categoria 
+ Treno 
+ Destinazione 
+ Orario 
+ Ritardo 
+ Binario 
+ In partenza 
+ Informazioni 
+ Info 
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3224 
+ TORINO PORTA NUOVA
+ 09:24 
+ 3N
+ [Maggiori informazioni treno 3224] 
+ Treno 3224 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CENTALLO (09:34) - FOSSANO (09:43) - SAVIGLIANO (09:51) - CAVALLERMAG. (09:57) - CARMAGNOLA (10:09) - TORINO LING. (10:28) - TORINO P.N. (10:35)
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11221 
+ LIMONE
+ 09:50 
+ 1
+ [Maggiori informazioni treno 11221] 
+ Treno 11221 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: BORGO S.DAL. (09:59) - ROCCAVIONE (10:03) - ROBILANTE (10:08) - VERNANTE (10:15) - LIMONE (10:28)
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11220 
+ FOSSANO
+ 10:12 
+ 1
+ [Maggiori informazioni treno 11220] 
+ Treno 11220 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CENTALLO (10:21) - FOSSANO (10:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3230 
+ TORINO PORTA NUOVA
+ 11:24 
+ 1
+ [Maggiori informazioni treno 3230] 
+ Treno 3230 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CENTALLO (11:34) - FOSSANO (11:43) - SAVIGLIANO (11:51) - CAVALLERMAG. (11:57) - CARMAGNOLA (12:09) - TORINO LING. (12:28) - TORINO P.N. (12:35)
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11922 
+ SAVIGLIANO
+ 11:45 
+ 5
+ [Maggiori informazioni treno 11922] 
+ Treno 11922 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: BUSCA (12:01) - COSTIGL. SAL (12:10) - VERZUOLO (12:16) - MANTA (12:19) - SALUZZO (12:26) - SAVIGLIANO (12:47)
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11225 
+ LIMONE
+ 11:50 
+ 1
+ [Maggiori informazioni treno 11225] 
+ Treno 11225 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: BORGO S.DAL. (11:59) - ROCCAVIONE (12:03) - ROBILANTE (12:08) - VERNANTE (12:15) - LIMONE (12:28)
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11224 
+ FOSSANO
+ 12:12 
+ 1
+ [Maggiori informazioni treno 11224] 
+ Treno 11224 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CENTALLO (12:21) - FOSSANO (12:35)
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3232 
+ TORINO PORTA NUOVA
+ 13:24 
+ 4N
+ [Maggiori informazioni treno 3232] 
+ Treno 3232 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: CENTALLO (13:34) - FOSSANO (13:43) - SAVIGLIANO (13:51) - CAVALLERMAG. (13:57) - RACCONIGI (14:03) - CARMAGNOLA (14:09) - TORINO LING. (14:28) - TORINO P.N. (14:35)
+ [Avvisi] 
+ ATTENZIONE! E' VIETATO ATTRAVERSARE I BINARI, SERVIRSI DEL SOTTOPASSAGGIO
+
+=== 1211 arrivi=True
+ 
+ Stazione di CUNEO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:17
+ [Aggiorna] 
+ [Logo RFI] 
+ CUNEO
+ Arrivi 
+ Partenze 
+ [Vai a avvisi] 
+ Vettore 
+ Categoria 
+ Treno 
+ Provenienza 
+ Orario 
+ Ritardo 
+ Binario 
+ In Arrivo 
+ Informazioni 
+ Info 
+ [TRENITALIA] 
+ [Categoria REG] 
+ 22952 
+ BREIL SUR ROYA
+ 09:19 
+ 3S
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11221 
+ FOSSANO
+ 09:49 
+ 1
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11220 
+ LIMONE
+ 10:11 
+ 1
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11917 
+ SAVIGLIANO
+ 10:17 
+ 5
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3221 
+ TORINO PORTA NUOVA
+ 10:36 
+ 1
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11225 
+ FOSSANO
+ 11:49 
+ 1
+ [TRENITALIA] 
+ [Categoria REG] 
+ 11224 
+ LIMONE
+ 12:11 
+ 1
+ [TRENITALIA] 
+ [Categoria RV] 
+ 3223 
+ TORINO PORTA NUOVA
+ 12:36 
+ 4N
+ [TRENITALIA] 
+ [Categoria REG] 
+ 22956 
+ BREIL SUR ROYA
+ 13:19 
+ 3S
+ [Avvisi] 
+ ATTENZIONE! E' VIETATO ATTRAVERSARE I BINARI, SERVIRSI DEL SOTTOPASSAGGIO
+
+=== 1196 arrivi=False
+ 
+ Stazione di COSTIGLIOLE SALUZZO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:19
+ [Aggiorna] 
+ [Logo RFI] 
+ COSTIGLIOLE SALUZZO
+ Arrivi 
+ Partenze 
+ Vettore 
+ Categoria 
+ Treno 
+ Destinazione 
+ Orario 
+ Ritardo 
+ Binario 
+ In partenza 
+ Informazioni 
+ Info 
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11917 
+ CUNEO
+ 09:48 
+ 1
+ [Maggiori informazioni treno 11917] 
+ Treno 11917 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: BUSCA (09:56) - CUNEO (10:17)
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11922 
+ SAVIGLIANO
+ 12:11 
+ 1
+ [Maggiori informazioni treno 11922] 
+ Treno 11922 
+ [{chiudi}] 
+ Fermate successive 
+ FERMA A: VERZUOLO (12:16) - MANTA (12:19) - SALUZZO (12:26) - SAVIGLIANO (12:47)
+
+=== 1196 arrivi=True
+ 
+ Stazione di COSTIGLIOLE SALUZZO 
+ -->
+ It 
+ En 
+ Fr 
+ De 
+ -->
+ MONITOR ARRIVI & PARTENZE LIVE 
+ aggiornato il 06/12/2026 alle ore 08:46:21
+ [Aggiorna] 
+ [Logo RFI] 
+ COSTIGLIOLE SALUZZO
+ Arrivi 
+ Partenze 
+ Vettore 
+ Categoria 
+ Treno 
+ Provenienza 
+ Orario 
+ Ritardo 
+ Binario 
+ In Arrivo 
+ Informazioni 
+ Info 
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11917 
+ SAVIGLIANO
+ 09:47 
+ 1
+ [ARENAWAYS] 
+ [Categoria REG] 
+ 11922 
+ CUNEO
+ 12:10 
+ 1
+
