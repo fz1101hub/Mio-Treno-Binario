@@ -160,45 +160,6 @@ private fun RigaProssimo(p: ProssimoTreno) {
     }
 }
 
-/** Funzione «Cambio orario»: come cambiano i treni di punta della tratta con l'orario nuovo. */
-@Composable
-fun SchedaCambio(app: MioTrenoApp, tratta: Tratta, cambioMs: Long) {
-    val chiave = "${tratta.id}-$cambioMs"
-    var confronto by remember(chiave) { mutableStateOf(app.confrontiCambio[chiave]) }
-    var errore by remember(chiave) { mutableStateOf(false) }
-    LaunchedEffect(chiave) {
-        if (confronto != null) return@LaunchedEffect
-        try {
-            val c = CambioOrario.confronta(app.leFrecce, tratta, cambioMs)
-            if (c == null) errore = true else {
-                app.confrontiCambio[chiave] = c
-                confronto = c
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            errore = true
-        }
-    }
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(tratta.nome, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            val c = confronto
-            when {
-                c != null && c.uguale -> Text(
-                    Testi.t(Chiave.CAMBIO_UGUALE, tratta.nome),
-                    color = LocalColoriStato.current.ok,
-                )
-                c != null -> c.righe.forEach { riga ->
-                    Text(riga, color = LocalColoriStato.current.avviso, style = MaterialTheme.typography.bodyLarge)
-                }
-                errore -> Text(Testi.t(Chiave.ERRORE_RETE), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> Text(Testi.t(Chiave.CAMBIO_IN_CORSO), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
 /** Funzione «Calendario»: per gli appuntamenti in altre città, il treno da prendere dalla stazione di casa. */
 @Composable
 fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {

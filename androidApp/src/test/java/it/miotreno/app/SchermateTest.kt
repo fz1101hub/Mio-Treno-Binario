@@ -53,6 +53,9 @@ import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
 import it.miotreno.app.ui.AzioniLavoro
+import it.miotreno.app.ui.ContenutoCambioOrario
+import it.miotreno.app.ui.RigaCambio
+import it.miotreno.core.cambio.EsitoCambio
 import it.miotreno.app.ui.AvvisoLavori
 import it.miotreno.app.ui.ContenutoLavori
 import it.miotreno.app.ui.ContenutoViaggiLavoro
@@ -569,6 +572,19 @@ class SchermateTest {
                 GiornoSveglia("Lunedì 7 dicembre", "Nessun problema sulla linea", "6:45"),
             ),
             servePermesso = false, azioni = AzioniSveglia(),
+        )
+    }
+
+    @Test
+    fun cambioOrario() = foto("M3-CambioOrario", null) {
+        ContenutoCambioOrario(
+            da = "Da domenica 13 dicembre", titolo = "Cambiano 2 dei tuoi treni", sotto = "Controllato sul nuovo orario alle 18:30",
+            righe = listOf(
+                RigaCambio("Casa → Lavoro", "Regionale 3214 delle 8:12", EsitoCambio.UGUALE, "Stesso orario, stesso numero. La sveglia resta alle 6:45."),
+                RigaCambio("Casa → Lavoro", "Regionale 3218 delle 7:57", EsitoCambio.CAMBIA, "Diventa Regionale 3210 e parte alle 7:54."),
+                RigaCambio("Lavoro → Casa", "Regionale 3274 delle 17:42", EsitoCambio.CAMBIA, "Parte alle 17:39 invece che alle 17:42."),
+            ),
+            errore = false, pulsante = true, notaPulsante = null, fatto = false, onAggiorna = {}, onIndietro = {},
         )
     }
 

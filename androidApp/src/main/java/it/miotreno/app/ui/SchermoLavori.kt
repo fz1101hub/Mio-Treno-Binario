@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -86,15 +87,15 @@ fun ContenutoLavori(
                 schede == null -> Attesa()
                 schede.isEmpty() -> Text(
                     Testi.t(Chiave.LAVORI_NESSUNO), style = stile(14, colore = p.testo2),
-                    modifier = Modifier.fillMaxWidth().scheda(p, 24.dp).padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 )
                 else -> schede.forEach { SchedaAvviso(it, onLink) }
             }
             Column(
-                Modifier.fillMaxWidth().scheda(p, 24.dp).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.fillMaxWidth().scheda(p, 16.dp).padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(Testi.t(Chiave.AVVISAMI_PRIMA_DI), style = stile(16, FontWeight.Medium, p.testo))
+                Text(Testi.t(Chiave.AVVISAMI_PRIMA_DI), style = stile(15, FontWeight.Medium, p.testo))
                 val voci = listOf(Testi.t(Chiave.UN_GIORNO), Testi.t(Chiave.TRE_GIORNI), Testi.t(Chiave.UNA_SETTIMANA))
                 val valori = listOf(1, 3, 7)
                 SegmentatoContorno(voci, valori.indexOf(giorniPrima).coerceAtLeast(0), Testi.t(Chiave.AVVISAMI_PRIMA_DI)) { onGiorniPrima(valori[it]) }
@@ -110,33 +111,33 @@ fun ContenutoLavori(
 @Composable
 private fun SchedaAvviso(s: AvvisoLavori, onLink: (String) -> Unit) {
     val p = colori
-    val forma = RoundedCornerShape(24.dp)
+    val forma = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(forma).background(p.superficie)
             .border(if (s.tocca) 2.dp else 1.dp, if (s.tocca) p.avvisoBordo else p.divisore, forma)
-            .padding(16.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val (sfondo, colore) = if (s.tocca) p.avvisoSfondo to p.avviso else p.tonale to p.suTonale
-        Box(Modifier.height(28.dp).background(sfondo, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-            Text(s.etichetta, style = stile(13, FontWeight.Bold, colore))
+        Box(Modifier.height(24.dp).background(sfondo, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            Text(s.etichetta, style = stile(12, FontWeight.Bold, colore))
         }
-        Text(s.titolo, style = stile(18, FontWeight.Bold, p.testo))
-        Text(s.testo, style = stile(15, colore = p.testo).copy(lineHeight = 22.sp))
+        Text(s.titolo, style = stile(16, FontWeight.Bold, p.testo))
+        Text(s.testo, style = stile(14, colore = p.testo).copy(lineHeight = 19.6.sp))
         Text(
             s.nota,
-            style = stile(14, FontWeight.Medium, if (s.tocca) p.avviso else p.testo2).copy(lineHeight = 20.sp),
+            style = stile(13, FontWeight.Medium, if (s.tocca) p.avviso else p.testo2).copy(lineHeight = 18.2.sp),
         )
         Row(
-            Modifier.padding(top = 4.dp).height(36.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { onLink(s.link) },
+            Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { onLink(s.link) },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 Testi.t(Chiave.LEGGI_AVVISO_RFI),
-                style = stile(14, FontWeight.Medium, p.primario).copy(textDecoration = TextDecoration.Underline),
+                style = stile(13, FontWeight.Medium, p.primario).copy(textDecoration = TextDecoration.Underline),
             )
-            Icon(Icone.Esterno, contentDescription = null, tint = p.primario, modifier = Modifier.size(16.dp))
+            Icon(Icone.Esterno, contentDescription = null, tint = p.primario, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -145,9 +146,9 @@ private fun SchedaAvviso(s: AvvisoLavori, onLink: (String) -> Unit) {
 @Composable
 internal fun SegmentatoContorno(voci: List<String>, scelta: Int, descrizione: String, onScegli: (Int) -> Unit) {
     val p = colori
-    val forma = RoundedCornerShape(24.dp)
+    val forma = RoundedCornerShape(18.dp)
     Row(
-        Modifier.fillMaxWidth().height(48.dp).clip(forma).border(1.dp, p.bordo, forma)
+        Modifier.fillMaxWidth().height(36.dp).clip(forma).border(1.dp, p.bordo, forma)
             .selectableGroup().semantics { contentDescription = descrizione },
     ) {
         voci.forEachIndexed { i, voce ->
@@ -158,7 +159,7 @@ internal fun SegmentatoContorno(voci: List<String>, scelta: Int, descrizione: St
                     .selectable(selected = scelto, role = Role.RadioButton, onClick = { onScegli(i) }),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(voce, style = stile(15, FontWeight.Medium, if (scelto) p.suSelezione else p.testo), maxLines = 1)
+                Text(voce, style = stile(13, FontWeight.Medium, if (scelto) p.suSelezione else p.testo), maxLines = 1)
             }
         }
     }

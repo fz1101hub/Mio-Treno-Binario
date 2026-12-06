@@ -214,4 +214,21 @@ class IndennizzoTrenoTest {
         kotlin.test.assertTrue(registro.stato.chiavi("").isEmpty())
         kotlin.test.assertTrue(dati.ritornoDalle13)
     }
+
+    @Test
+    fun cambioPerTreno() {
+        val tratta = it.miotreno.core.tratte.Tratta("t", it.miotreno.core.modello.Stazione("S1", "ROMA OSTIENSE"), it.miotreno.core.modello.Stazione("S2", "ROMA TIBURTINA"))
+        fun tuo(numero: Int, minuti: Int) = it.miotreno.core.cambio.TuoTreno("Casa → Lavoro", numero, "REG $numero", minuti, tratta, false)
+        fun partenza(numero: Int, minuti: Int) = it.miotreno.core.cambio.Partenza(minuti, "${minuti / 60}:${(minuti % 60).toString().padStart(2, '0')}", "REG $numero", numero, "REG")
+        val dopo = listOf(partenza(3210, 474), partenza(3214, 492), partenza(3274, 1059))
+        val c = it.miotreno.core.cambio.CambioOrario
+        assertEquals(it.miotreno.core.cambio.EsitoCambio.UGUALE, c.perTreno(tuo(3214, 492), dopo).esito)
+        // Stesso numero, un altro orario.
+        assertEquals(it.miotreno.core.cambio.EsitoCambio.CAMBIA, c.perTreno(tuo(3274, 1062), dopo).esito)
+        // Numero nuovo, stessa categoria entro 10 minuti: «diventa 3210».
+        assertEquals(3210, c.perTreno(tuo(3218, 477), dopo).nuovo?.numero)
+        // Nessuno vicino, dentro le partenze viste: non c'è più. Fuori: non si sa.
+        assertEquals(it.miotreno.core.cambio.EsitoCambio.SPARITO, c.perTreno(tuo(3250, 800), dopo).esito)
+        assertEquals(it.miotreno.core.cambio.EsitoCambio.NON_SI_SA, c.perTreno(tuo(3290, 1300), dopo).esito)
+    }
 }

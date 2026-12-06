@@ -155,6 +155,7 @@ fun SchermataPerTe(
     onRiepilogo: (annuale: Boolean) -> Unit,
     onViaggiLavoro: () -> Unit,
     onLavori: () -> Unit,
+    onCambioOrario: () -> Unit,
     onSveglia: () -> Unit,
     onImpostazioni: () -> Unit,
 ) {
@@ -206,6 +207,10 @@ fun SchermataPerTe(
                 ?.let { v -> Testi.t(Chiave.LAVORI_VOCE, v.size.toString(), v.count { it.tocca }.toString()) }
             add(VocePerTe("lavori", Icone.Avviso, Testi.t(Chiave.LAVORI_SCHERMATA), sotto))
         }
+        val cambio = if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
+        if (cambio != null && tratte.isNotEmpty()) {
+            add(VocePerTe("cambio", Icone.Calendario, Testi.t(Chiave.CAMBIO_TITOLO, giornoEsteso(cambio, conAnno = false).substringAfter(' ')), null))
+        }
         add(VocePerTe("orari", Icone.Segnalibro, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orari.size.toString())))
         add(VocePerTe("impostazioni", Icone.Sole, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
     }
@@ -226,6 +231,7 @@ fun SchermataPerTe(
                 chiave == "sveglia" -> onSveglia()
                 chiave == "lavoro" -> onViaggiLavoro()
                 chiave == "lavori" -> onLavori()
+                chiave == "cambio" -> onCambioOrario()
                 chiave == "impostazioni" -> onImpostazioni()
             }
         },
@@ -239,12 +245,6 @@ fun SchermataPerTe(
             if (app.dati.attiva(Funzione.SALA_BLU)) Sezione(Testi.t(Chiave.SALA_BLU_TITOLO)) { SchedaSalaBlu() }
             if (app.dati.attiva(Funzione.CALENDARIO)) {
                 Sezione(Testi.t(Chiave.CALENDARIO_TITOLO)) { SchedaCalendario(app, tratte.firstOrNull()?.da) }
-            }
-            val cambio = if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adesso) else null
-            if (cambio != null && tratte.isNotEmpty()) {
-                Sezione(Testi.t(Chiave.CAMBIO_TITOLO, CambioOrario.dataScritta(cambio))) {
-                    Column { for (t in tratte) SchedaCambio(app, t, cambio) }
-                }
             }
         },
     )

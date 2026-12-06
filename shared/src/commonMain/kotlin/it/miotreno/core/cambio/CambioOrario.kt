@@ -102,6 +102,40 @@ object CambioOrario {
             .distinctBy { it.minuti to it.treno }
     }
 
+    /** Il tuo treno con l'orario nuovo: stesso numero; o stessa categoria entro 10 minuti; o non c'è più. */
+    fun perTreno(tuo: TuoTreno, dopo: List<Partenza>): CambioTreno {
+        if (dopo.isEmpty()) return CambioTreno(tuo, EsitoCambio.NON_SI_SA, null)
+        dopo.firstOrNull { it.numero == tuo.numero }?.let { d ->
+            return CambioTreno(tuo, if (d.minuti == tuo.partenzaMinuti) EsitoCambio.UGUALE else EsitoCambio.CAMBIA, d)
+        }
+        val sigla = tuo.nome.substringBeforeLast(' ').trim()
+        dopo.filter { it.sigla == sigla && abs(it.minuti - tuo.partenzaMinuti) <= 10 }
+            .minByOrNull { abs(it.minuti - tuo.partenzaMinuti) }
+            ?.let { return CambioTreno(tuo, EsitoCambio.CAMBIA, it) }
+        // Si dice «non c'è più» solo se le partenze di dopo coprono l'ora del treno.
+        val coperto = tuo.partenzaMinuti in dopo.minOf { it.minuti }..dopo.maxOf { it.minuti }
+        return CambioTreno(tuo, if (coperto) EsitoCambio.SPARITO else EsitoCambio.NON_SI_SA, null)
+    }
+
+    /** Scarica l'orario nuovo (il martedì dopo il cambio) intorno all'ora di ciascun tuo treno. */
+    @Throws(ErroreFonte::class, CancellationException::class)
+    suspend fun tuoi(leFrecce: LeFrecce, treni: List<TuoTreno>, cambioMs: Long): CambioTuoi {
+        val dopo = giorniConfronto(cambioMs).second
+        var pronto = false
+        val esiti = treni.groupBy { it.tratta.id to it.ritorno }.flatMap { (_, gruppo) ->
+            val t = gruppo.first()
+            val da = if (t.ritorno) t.tratta.a else t.tratta.da
+            val a = if (t.ritorno) t.tratta.da else t.tratta.a
+            val idDa = leFrecce.idDi(da)
+            val idA = leFrecce.idDi(a)
+            val inizio = dopo + (gruppo.minOf { it.partenzaMinuti } - 20).coerceAtLeast(0) * 60_000L
+            val partenze = if (idDa != null && idA != null) finestra(leFrecce.soluzioni(idDa, idA, inizio), dopo, 0, 24) else emptyList()
+            if (partenze.isNotEmpty()) pronto = true
+            gruppo.map { perTreno(it, partenze) }
+        }
+        return CambioTuoi(cambioMs, esiti, pronto)
+    }
+
     /**
      * Abbina le partenze di prima e di dopo: stesso numero di treno, oppure stessa categoria entro 10 minuti.
      * Si confronta solo fino all'ultima partenza vista in entrambe le liste (lefrecce ne dà al massimo 10).
@@ -134,6 +168,28 @@ object CambioOrario {
             b.map { "${it.orario} ${it.treno}".trim() },
         )
     }
+}
+
+/** Un treno che prendi di solito (della sveglia o tra i preferiti), sulla [tratta] o al contrario se [ritorno]. */
+data class TuoTreno(
+    val etichetta: String,
+    val numero: Int,
+    /** "REG 3214". */
+    val nome: String,
+    val partenzaMinuti: Int,
+    val tratta: Tratta,
+    val ritorno: Boolean,
+    val sveglia: Boolean = false,
+)
+
+enum class EsitoCambio { UGUALE, CAMBIA, SPARITO, NON_SI_SA }
+
+/** Come va un tuo treno con l'orario nuovo: [nuovo] è il treno di dopo (stesso numero, o il più vicino). */
+data class CambioTreno(val tuo: TuoTreno, val esito: EsitoCambio, val nuovo: Partenza?)
+
+/** Il risultato della schermata «Cambio orario»: [pronto] false se il nuovo orario non è ancora caricato. */
+data class CambioTuoi(val cambioMs: Long, val treni: List<CambioTreno>, val pronto: Boolean) {
+    val cambiano: Int get() = treni.count { it.esito == EsitoCambio.CAMBIA || it.esito == EsitoCambio.SPARITO }
 }
 
 /** Una partenza nella finestra di confronto. [minuti]: dalla mezzanotte. */
