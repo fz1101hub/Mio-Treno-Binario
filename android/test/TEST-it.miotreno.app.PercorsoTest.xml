@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.app.PercorsoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T23:56:06.765Z" hostname="runnervm5g69j" time="13.047">
+<testsuite name="it.miotreno.app.PercorsoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:04:30.033Z" hostname="runnervm5g69j" time="14.444">
   <properties/>
-  <testcase name="percorso" classname="it.miotreno.app.PercorsoTest" time="9.664"/>
+  <testcase name="percorso" classname="it.miotreno.app.PercorsoTest" time="11.776"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
