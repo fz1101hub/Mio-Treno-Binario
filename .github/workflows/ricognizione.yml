@@ -157,3 +157,57 @@ jobs:
           ls -la tmp out
       - name: Pubblica
         run: bash .github/scripts/pubblica-esito.sh out ricognizione/rfi
+  arenaways:
+    # Le corse di Arenaways (Cuneo–Saluzzo–Savigliano) sono nei tabelloni di ViaggiaTreno e nelle soluzioni di lefrecce?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ViaggiaTreno e lefrecce
+        run: |
+          mkdir -p out
+          python3 -I - > out/arenaways.txt 2>&1 <<'PY'
+          import json, urllib.request, urllib.parse, datetime, zoneinfo
+          VT = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno/"
+          def get(u, dati=None, intest=None):
+              r = urllib.request.Request(u, data=dati, headers=intest or {"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(r, timeout=30) as f:
+                  return f.read().decode("utf-8", "replace")
+          roma = zoneinfo.ZoneInfo("Europe/Rome")
+          for nome in ["SALUZZO", "SAVIGLIANO", "CUNEO"]:
+              testo = get(VT + "autocompletaStazione/" + nome)
+              print("==", nome, testo.strip().splitlines()[:3])
+              codice = testo.strip().splitlines()[0].split("|")[1] if "|" in testo else None
+              if not codice:
+                  continue
+              for quando in [datetime.datetime.now(roma), (datetime.datetime.now(roma) + datetime.timedelta(days=1)).replace(hour=7, minute=0)]:
+                  q = quando.strftime("%a %b %d %Y %H:%M:%S GMT+0100")
+                  try:
+                      d = json.loads(get(VT + "partenze/" + codice + "/" + urllib.parse.quote(q)))
+                  except Exception as e:
+                      print("  partenze", q, "errore", e); continue
+                  print("  partenze", q, len(d))
+                  for t in d[:25]:
+                      print("   ", t.get("compNumeroTreno"), "|", t.get("categoriaDescrizione"), "|", t.get("destinazione"), "|",
+                            "cliente", t.get("codiceCliente"), "|", t.get("compOrarioPartenza"))
+          # lefrecce: soluzioni Savigliano → Saluzzo domani mattina
+          try:
+              LF = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website/"
+              def idd(nome):
+                  return json.loads(get(LF + "locations/search?name=" + urllib.parse.quote(nome) + "&limit=3"))[0]["id"]
+              da, a = idd("Savigliano"), idd("Saluzzo")
+              domani = (datetime.datetime.now(roma) + datetime.timedelta(days=1)).replace(hour=6, minute=0, second=0, microsecond=0)
+              corpo = json.dumps({"departureLocationId": da, "arrivalLocationId": a, "departureTime": domani.strftime("%Y-%m-%dT%H:%M:%S.000"),
+                                  "adults": 1, "children": 0, "criteria": {"frecceOnly": False, "regionalOnly": False, "noChanges": False,
+                                  "order": "DEPARTURE_DATE", "limit": 10, "offset": 0}, "advancedSearchRequest": {"bestFare": False}}).encode()
+              r = json.loads(get(LF + "ticket/solutions", corpo, {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}))
+              print("== lefrecce Savigliano → Saluzzo", len(r.get("solutions", [])))
+              for s in r.get("solutions", [])[:10]:
+                  sol = s.get("solution", {})
+                  print("   ", sol.get("departureTime"), [ (n.get("train", {}) or {}).get("description") for n in sol.get("nodes", []) ],
+                        [ (n.get("train", {}) or {}).get("acronym") for n in sol.get("nodes", []) ])
+          except Exception as e:
+              print("lefrecce errore", e)
+          PY
+          cat out/arenaways.txt
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/arenaways
