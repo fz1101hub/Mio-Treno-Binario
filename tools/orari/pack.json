@@ -1,0 +1,24 @@
+{
+  "descrizione": "Orari ufficiali inclusi nell'app, come in Binario: ogni archivio è fissato a un commit e allo SHA-256; la costruzione rifiuta un archivio diverso.",
+  "pack": [
+    {
+      "id": "italo",
+      "nome": "Italo",
+      "url": "https://raw.githubusercontent.com/deryclem/italo-gtfs/f40a09e107f9a6f143a077ad3d8447f028da1704/gtfs-italo.zip",
+      "sha256": "4e34eeb6cf0556adb59c454be2bcbbda748333ec88573247c058e2b9753e5015",
+      "codici": "italo",
+      "sigla": "ITA",
+      "attribuzione": "Italo S.p.A. (NTV) via National Access Point CCISS (CAD art. 52, Reg. UE 2017/1926), conversione GTFS © Clément Desouche, CC BY 4.0",
+      "dataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124"
+    },
+    {
+      "id": "trenitalia",
+      "nome": "Trenitalia",
+      "url": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/8987eb857ef038f020666640dd040a763b13de7c/gtfs-trenitalia.zip",
+      "sha256": "708d47999545466db2a70df027a5e4b5958e5f1b6ff3c4c1fe18c692b0f57121",
+      "codici": "trenitalia",
+      "attribuzione": "Trenitalia S.p.A. via National Access Point CCISS (CAD art. 52, Reg. UE 2017/1926), conversione GTFS © Clément Desouche, CC BY 4.0",
+      "dataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621"
+    }
+  ]
+}

@@ -61,6 +61,9 @@ class Italo(private val client: HttpClient) {
     companion object {
         /** Al posto del codice della stazione di origine: indica una corsa Italo. */
         const val ORIGINE = "ITALO"
+
+        /** La sigla dei treni Italo nell'orario sul telefono. */
+        const val SIGLA = "ITA"
     }
 }
 

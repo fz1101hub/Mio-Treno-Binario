@@ -1,5 +1,8 @@
 package it.miotreno.app
 
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.orario.Pianificatore
+import it.miotreno.core.orario.Orario
 import android.app.Application
 import android.content.Context
 import com.google.android.gms.wearable.PutDataMapRequest
@@ -62,6 +65,20 @@ class MioTrenoApp : Application() {
     val avvisiRfi: AvvisiRfi by lazy { AvvisiRfi() }
     val accessibilitaRfi: it.miotreno.core.fonti.AccessibilitaRfi by lazy { it.miotreno.core.fonti.AccessibilitaRfi() }
     val monitorRfi: it.miotreno.core.fonti.MonitorRfi by lazy { it.miotreno.core.fonti.MonitorRfi() }
+
+    /** L'orario ufficiale sul telefono (costruito in CI dai pack GTFS, come in Binario); null se manca. */
+    val pianificatore: Pianificatore? by lazy {
+        runCatching { assets.open("orario/orario.bin").use { f -> f.readBytes() } }.getOrNull()
+            ?.let { dati -> Orario.leggi(dati) }
+            ?.let { orario -> Pianificatore(orario) }
+    }
+
+    /** Le soluzioni calcolate sul telefono (vuota senza orario); il calcolo è uno alla volta. */
+    suspend fun soluzioniDalTelefono(da: String, a: String, partenzaMs: Long): List<Soluzione> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val p = pianificatore ?: return@withContext emptyList()
+            synchronized(p) { runCatching { p.soluzioni(da, a, partenzaMs, quante = 8) }.getOrDefault(emptyList()) }
+        }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
     val meteo: it.miotreno.core.fonti.Meteo by lazy { it.miotreno.core.fonti.Meteo() }

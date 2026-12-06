@@ -1,5 +1,6 @@
 package it.miotreno.core.risultati
 
+import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
@@ -110,11 +111,13 @@ object Risultati {
         statistiche: StatistichePuntualita?,
         soluzioni: List<Soluzione>,
     ): List<SoluzioneViva> = coroutineScope {
-        val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { it.numero } }.distinct()
-        val andamenti = numeri.map { n ->
+        // I treni Italo si chiedono a Italo: lo stesso numero può essere anche un treno Trenitalia.
+        val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { t -> t.numero?.let { (t.sigla == Italo.SIGLA) to it } } }.distinct()
+        val andamenti = numeri.map { chiave ->
             async {
-                n to try {
-                    viaggiaTreno.andamentoDiOggi(n)
+                chiave to try {
+                    val (italo, n) = chiave
+                    viaggiaTreno.andamentoDellaTappa(if (italo) Italo.SIGLA else "", n)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -125,7 +128,7 @@ object Risultati {
         val oggi = adessoMs()
         soluzioni.map { s ->
             val tratti = s.tratte.map { t ->
-                val andamento = t.numero?.let { andamenti[it] }
+                val andamento = t.numero?.let { andamenti[(t.sigla == Italo.SIGLA) to it] }
                 tratto(t, andamento, OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche)
             }
             SoluzioneViva(s, tratti, tratti.zipWithNext { a, b -> coincidenza(a, b) })

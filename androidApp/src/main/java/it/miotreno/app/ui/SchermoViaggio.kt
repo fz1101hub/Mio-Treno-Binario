@@ -174,7 +174,7 @@ fun SchermataViaggio(
         try {
             val statistiche = app.puntualita()
             val oggi = adessoMs()
-            val trovati = soluzione.tratte.map { t -> t.numero?.let { andamentoOppureNiente(app, it) } }
+            val trovati = soluzione.tratte.map { t -> t.numero?.let { andamentoOppureNiente(app, t.sigla, it) } }
             andamenti = trovati
             val tratti = soluzione.tratte.mapIndexed { i, t -> Risultati.tratto(t, trovati[i], OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche) }
             val v = SoluzioneViva(soluzione, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
@@ -281,8 +281,8 @@ fun SchermataViaggio(
     )
 }
 
-private suspend fun andamentoOppureNiente(app: MioTrenoApp, numero: Int): Andamento? = try {
-    app.viaggiaTreno.andamentoDiOggi(numero)
+private suspend fun andamentoOppureNiente(app: MioTrenoApp, sigla: String, numero: Int): Andamento? = try {
+    app.viaggiaTreno.andamentoDellaTappa(sigla, numero)
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {

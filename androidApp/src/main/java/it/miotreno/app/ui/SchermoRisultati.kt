@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.orario.UnisciSoluzioni
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -480,31 +481,55 @@ fun SchermataRisultati(
         if (da == null || a == null) return@LaunchedEffect
         caricamento = true
         errore = false
-        try {
+        // Come Binario: le soluzioni di lefrecce (Trenitalia, con il prezzo) più quelle calcolate sul telefono
+        // dall'orario ufficiale (Italo, cambi fra imprese); senza rete restano quelle del telefono.
+        val dalTelefono = app.soluzioniDalTelefono(da.codice, a.codice, piano.quandoMs())
+        val daLefrecce = try {
             val idDa = app.leFrecce.idDi(da)
             val idA = app.leFrecce.idDi(a)
             if (idDa == null || idA == null) {
-                errore = true
+                null
             } else {
                 ids = idDa to idA
-                val trovate = app.leFrecce.soluzioni(idDa, idA, piano.quandoMs())
-                soluzioni = Risultati.arricchisci(app.viaggiaTreno, app.puntualita(), trovate)
-                quando = adessoMs()
-                fine = trovate.isEmpty()
+                app.leFrecce.soluzioni(idDa, idA, piano.quandoMs())
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            null
+        }
+        val trovate = UnisciSoluzioni.unisci(daLefrecce.orEmpty(), dalTelefono)
+        if (trovate.isEmpty() && daLefrecce == null) {
             errore = true
+        } else {
+            try {
+                soluzioni = Risultati.arricchisci(app.viaggiaTreno, app.puntualita(), trovate)
+                quando = adessoMs()
+                fine = trovate.isEmpty()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errore = true
+            }
         }
         caricamento = false
     }
     LaunchedEffect(ancora) {
         val coppia = ids
         val ultima = soluzioni.lastOrNull()?.soluzione
-        if (ancora == 0 || coppia == null || ultima == null || fine) return@LaunchedEffect
+        if (ancora == 0 || ultima == null || fine) return@LaunchedEffect
         try {
-            val nuove = app.leFrecce.soluzioni(coppia.first, coppia.second, ultima.partenzaMs + 60_000L)
+            val telefono = app.soluzioniDalTelefono(da?.codice.orEmpty(), a?.codice.orEmpty(), ultima.partenzaMs + 60_000L)
+            val dalSito = coppia?.let {
+                try {
+                    app.leFrecce.soluzioni(it.first, it.second, ultima.partenzaMs + 60_000L)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            val nuove = UnisciSoluzioni.unisci(dalSito.orEmpty(), telefono)
             val viste = soluzioni.map { chiaveSoluzione(it.soluzione) }.toSet()
             val davvero = nuove.filter { chiaveSoluzione(it) !in viste }
             if (davvero.isEmpty()) fine = true

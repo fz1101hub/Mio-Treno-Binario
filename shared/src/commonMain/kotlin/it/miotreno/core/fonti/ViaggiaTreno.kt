@@ -110,6 +110,13 @@ class ViaggiaTreno(
 
     /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */
     @Throws(ErroreFonte::class, CancellationException::class)
+    /**
+     * L'andamento di oggi del treno di una tratta: i treni Italo (sigla [Italo.SIGLA], dall'orario sul telefono) si
+     * chiedono a Italo, perché lo stesso numero può essere anche un treno Trenitalia; gli altri come [andamentoDiOggi].
+     */
+    suspend fun andamentoDellaTappa(sigla: String, numero: Int): Andamento? =
+        if (sigla == Italo.SIGLA) italo?.andamento(numero) else andamentoDiOggi(numero)
+
     suspend fun andamentoDiOggi(numero: Int): Andamento? {
         val corse = cercaTreno(numero)
         if (corse.isEmpty()) return italo?.let { runCatching { it.andamento(numero) }.getOrNull() }

@@ -33,6 +33,18 @@ jobs:
           else
             echo "::warning::Statistiche di Binario non scaricate"
           fi
+      - name: Archivi degli orari ufficiali
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/archivi-orari
+          key: archivi-orari-${{ hashFiles('tools/orari/pack.json') }}
+      - name: Orario sul telefono
+        # Come Binario: i pack GTFS ufficiali (Italo, Trenitalia), fissati a un commit e allo SHA-256, diventano
+        # l'indice compatto che il core condiviso legge per calcolare i viaggi. Senza, Pianifica usa solo lefrecce.
+        run: |
+          mkdir -p androidApp/src/main/assets/orario
+          python3 -I tools/orari/costruisci_orari.py "$RUNNER_TEMP/archivi-orari" androidApp/src/main/assets/orario/orario.bin \
+            || echo "::warning::Orario sul telefono non costruito"
       - name: Test e compilazione
         id: build
         run: |

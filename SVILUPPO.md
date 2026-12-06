@@ -159,6 +159,14 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 - iOS: gruppo condiviso `group.it.miotreno.app` tra app, widget e complicazioni (serve abilitarlo
   nel proprio team Apple quando si firma l'app).
 
+- Orario sul telefono (come Binario): `tools/orari/pack.json` fissa i pack GTFS ufficiali (commit + SHA-256),
+  `tools/orari/costruisci_orari.py` li trasforma nell'indice «MTO1» (stazioni dal catalogo curato di Binario,
+  codici ViaggiaTreno), la CI Android lo mette in `assets/orario/orario.bin` (non nel repository).
+  `core/orario/Orario.kt` lo legge, `Pianificatore.kt` calcola i viaggi (Connection Scan, cambio minimo 5 minuti).
+  Pianifica unisce lefrecce (prezzi) e il telefono (Italo, cambi fra imprese); i treni Italo hanno sigla `ITA`
+  e il tempo reale arriva da Italo (`ViaggiaTreno.andamentoDellaTappa`). Per aggiornare un pack: nuovo commit e
+  SHA-256 in `pack.json`.
+
 ## Note per chi riprende
 
 - Prima di tutto: `git pull`, leggere questo file, controllare il ramo `ci-risultati` per l'ultimo esito della CI.
