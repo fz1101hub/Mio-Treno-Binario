@@ -337,6 +337,13 @@ class IndennizzoTrenoTest {
         assertEquals(null, righe[1].ritardo)
         // Solo le imprese che ViaggiaTreno non ha.
         assertEquals(listOf(11917), righe.filter { m.daAggiungere(it) }.map { it.numero })
+        // I marchi di Trenitalia nel monitor (Frecciarossa, Intercity Notte, Leonardo Express) non si aggiungono.
+        for (marchio in listOf("FRECCIAROSSA", "INTERCITY NOTTE", "LEONARDO EXPRESS", "TRENITALIA TPER")) {
+            assertEquals(false, m.daAggiungere(a.copy(impresa = marchio)))
+        }
+        for (impresa in listOf("SAD", "FUC", "SNCF", "OBB NIGHTJET", "BLS", "FG")) {
+            assertEquals(true, m.daAggiungere(a.copy(impresa = impresa)))
+        }
         val adesso = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 8, 46)
         val r = m.riga(a, adesso)
         assertEquals(it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 9, 33), r.orarioMs)

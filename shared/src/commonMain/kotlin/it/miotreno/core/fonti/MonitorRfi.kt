@@ -120,8 +120,11 @@ object InterpreteMonitor {
         )
     }.toList()
 
-    /** Le imprese che ViaggiaTreno (o il collegamento con Italo) ha già: dal monitor non servono. */
-    private val GIA_COPERTE = listOf("TRENITALIA", "TRENORD", "TPER", "ITALO", "NTV")
+    /**
+     * Le imprese e i marchi che ViaggiaTreno (o il collegamento con Italo) ha già: dal monitor non servono. Il monitor
+     * scrive come impresa anche i marchi di Trenitalia (Frecciarossa, Intercity, Leonardo Express…).
+     */
+    private val GIA_COPERTE = listOf("TRENITALIA", "TRENORD", "TPER", "ITALO", "NTV", "FRECCIA", "INTERCITY", "LEONARDO", "EUROCITY")
 
     fun daAggiungere(r: RigaMonitor): Boolean {
         val impresa = r.impresa.uppercase()
