@@ -1,4 +1,4 @@
-commit: e99e4733bea3506d884a5ff877e966bab57976e4
+commit: b2ffe31b8fafaeb42a318261180f1f33ec0b6dc8
 workflow: Ricognizione ambiente / job: arenaways-fonti
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/47691661986
-data: 2026-12-06 19:32:44 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/47692183164
+data: 2026-12-06 19:37:43 UTC
