@@ -4,10 +4,10 @@ name: Monitor RFI Arenaways
 on:
   workflow_dispatch:
   schedule:
-    - cron: '50 6 6 12 0'
-    - cron: '20 7 6 12 0'
-    - cron: '0 6 7 12 1'
-    - cron: '30 6 7 12 1'
+    - cron: '50 6 6 12 *'
+    - cron: '20 7 6 12 *'
+    - cron: '0 6 7 12 *'
+    - cron: '30 6 7 12 *'
 permissions:
   contents: write
 jobs:
