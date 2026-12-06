@@ -264,3 +264,30 @@ jobs:
           ls -la tmp
       - name: Pubblica
         run: bash .github/scripts/pubblica-esito.sh out ricognizione/arenaways-fonti
+  monitor-html:
+    # L'HTML grezzo del monitor RFI (righe del tabellone) per scrivere l'interprete dei treni Arenaways.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Monitor
+        run: |
+          mkdir -p out
+          A="Mozilla/5.0 (Linux; Android 15) MioTreno-ricognizione"
+          curl -fsSL -A "$A" "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/Home" -o home.html
+          grep -c "<option" home.html > out/home-opzioni.txt
+          grep -oE '<option[^>]*>[^<]*</option>' home.html | head -5 >> out/home-opzioni.txt
+          grep -oE '<option[^>]*>[^<]*(SAVIGLIANO|ROMA TERMINI|MILANO CENTRALE|FIRENZE S|REGGIO)[^<]*</option>' home.html >> out/home-opzioni.txt
+          grep -oE '<form[^>]*>' home.html >> out/home-opzioni.txt
+          for p in "2664&arrivals=False" "2626&arrivals=True"; do
+            n=$(echo "$p" | tr '&=' '__')
+            curl -fsSL -A "$A" "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures/Monitor?placeId=$p" -o "m.html"
+            python3 -I - m.html > "out/monitor-$n.html" <<'PY'
+          import sys
+          s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+          i = s.find('<table')
+          print(s[i:i + 40000] if i >= 0 else s[:20000])
+          PY
+          done
+          ls -la out
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out ricognizione/monitor-html
