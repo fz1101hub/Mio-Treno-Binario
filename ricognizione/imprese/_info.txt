@@ -1,0 +1,4 @@
+commit: b2ffe31b8fafaeb42a318261180f1f33ec0b6dc8
+workflow: Ricognizione ambiente / job: imprese
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/47692183164
+data: 2026-12-06 19:35:52 UTC
