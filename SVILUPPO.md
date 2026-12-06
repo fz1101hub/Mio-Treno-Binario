@@ -127,13 +127,15 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
      Per te, Treni preferiti, Stazione, Treno per numero, Avvisi e scioperi, Preferenze, Primo e ultimo,
      Il tuo mattino, Orari salvati (anche il dettaglio), Impostazioni, Funzioni, Primo avvio, Il tuo mese, Il tuo anno,
      Abbonamento, Bonus, Spese730, Sveglia (fascia garantita, coincidenza, controllo la sera prima), Viaggi di lavoro
-     (CSV e PDF), Informazioni, Fonti, Privacy, Allinea, Lavori, Cambio orario, Puntualità.
+     (CSV e PDF), Informazioni, Fonti, Privacy, Allinea, Lavori, Cambio orario, Puntualità (con «Registra i miei
+     preferiti», ogni sera alle 23:40, un anno nel file `registro_preferiti.tsv`), Accessibilità e Sala Blu (servizio
+     JSON della pagina RFI «Stato ascensori e rampe» e scheda Infoaccessibilità della pagina stazione).
    - Prova dell'app vera: `PercorsoTest.kt` apre MainActivity e attraversa primo avvio, schede e schermate (foto Vero-*).
-   - Da fare: Indennizzo, RiepilogoRitardo, Temi, PianoB, InStazione, Accessibilità, VistaSemplice, Convalida,
+   - Da fare: Indennizzo, RiepilogoRitardo, Temi, PianoB, InStazione, VistaSemplice, Convalida,
      Agenda, Widget, Orologio, Assistente, ControlliRapidi, LiveUpdate, AndroidAuto, Regionali, Estero, Condividi;
-     in Per te mancano ancora Viaggi in programma e Altre ferrovie; restano le schede vecchie di Ultimo treno,
-     Sala Blu e Calendario; in Puntualità il grafico dei 30 giorni e «Registra i miei preferiti» (serve un
-     registro giornaliero dei treni preferiti); poi Tablet e Pieghevole; poi iOS dalle tavole iOS-*.
+     in Per te mancano ancora Viaggi in programma e Altre ferrovie; restano le schede vecchie di Ultimo treno e
+     Calendario; in Accessibilità manca l'avviso quando l'ascensore riparte; poi Tablet e Pieghevole; poi iOS
+     dalle tavole iOS-*.
    - Nelle tavole ma non nei dati (scritto anche nel documento di confronto): in Lavori l'ora dei lavori e il treno
      che cambia (il feed RFI dà titolo, data e regione); in Cambio orario il treno di riserva della sveglia e gli
      orari salvati; in Viaggi di lavoro «dal biglietto» (aspetta i biglietti) e l'agenda (al suo posto «Altri viaggi
