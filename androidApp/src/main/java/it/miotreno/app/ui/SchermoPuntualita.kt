@@ -134,20 +134,20 @@ private fun Riassunto(tratta: String?, d: PuntualitaDellaTratta) {
     ) {
         if (tratta != null) TestoTratta(Testi.t(Chiave.ULTIMI_TRENTA_GIORNI, tratta), stile(13, colore = p.testo2))
         Row(Modifier.semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("${d.percentuale}%", style = stile(44, FontWeight.Bold, p.marchio, cifreUguali = true))
+            Text("${d.percentuale}%", style = stile(40, FontWeight.Bold, p.marchio, cifreUguali = true))
             Text(Testi.t(Chiave.IN_ORARIO_MEDIA, d.media.toString()), style = stile(16, colore = p.testo), modifier = Modifier.padding(bottom = 6.dp))
         }
         val etichette = Testi.t(Chiave.FASCE_RITARDO).split(',')
-        val colori5 = listOf(p.primario, p.suTonale, p.avviso, p.errore, p.errore)
-        val massimo = d.distribuzione.maxOrNull()?.coerceAtLeast(1) ?: 1
-        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val colori5 = listOf(p.primario, p.ok, p.avviso, p.errore, p.errore)
+        val totale = d.distribuzione.sum().coerceAtLeast(1)
+        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             d.distribuzione.forEachIndexed { i, n ->
                 Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
                     Text(etichette.getOrElse(i) { "" }, style = stile(14, colore = p.testo2), modifier = Modifier.width(64.dp))
-                    Box(Modifier.weight(1f).height(10.dp).background(p.chip, RoundedCornerShape(5.dp))) {
+                    Box(Modifier.weight(1f).height(9.dp).background(p.chip, RoundedCornerShape(5.dp))) {
                         if (n > 0) {
                             Box(
-                                Modifier.fillMaxWidth(n.toFloat() / massimo).fillMaxHeight()
+                                Modifier.fillMaxWidth((n.toFloat() / totale).coerceAtLeast(0.03f)).fillMaxHeight()
                                     .background(colori5[i], RoundedCornerShape(5.dp)),
                             )
                         }
