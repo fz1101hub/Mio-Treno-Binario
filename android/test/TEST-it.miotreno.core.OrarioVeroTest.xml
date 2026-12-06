@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OrarioVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T20:26:50.823Z" hostname="runnervm5g69j" time="1.75">
+<testsuite name="OrarioVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T20:38:10.669Z" hostname="runnervm5g69j" time="0.828">
   <properties/>
-  <testcase name="viaggiVeri[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="1.749"/>
-  <system-out><![CDATA[orario: 2698 nodi, 29363 corse, letto in 89 ms
+  <testcase name="viaggiVeri[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="0.828"/>
+  <system-out><![CDATA[orario: 2698 nodi, 29363 corse, letto in 40 ms
   pack italo: fino al (2027, 2, 2)
   pack trenitalia: fino al (2027, 12, 11)
   pack sta: fino al (2026, 12, 12) (del posto)
@@ -16,69 +16,67 @@
   pack fdg: fino al (2026, 12, 31) (del posto)
   pack micotra: fino al (2026, 12, 12) (del posto)
   pack casella: fino al (2027, 1, 16) (del posto)
-Roma–Milano (9/12) in 485 ms
+Roma–Milano (9/12) in 291 ms
    7:05–10:15 ITA 9968 Roma Termini 7:05 → Milano Centrale 10:15
    7:20–10:35 FR 9610 Roma Termini 7:20 → Milano Centrale 10:35
    7:30–10:45 ITA 9970 Roma Termini 7:30 → Milano Centrale 10:45
    7:50–10:58 FR 9612 Roma Termini 7:50 → Milano Centrale 10:58
-Napoli–Torino (9/12) in 204 ms
+Napoli–Torino (9/12) in 91 ms
    7:20–13:30 ITA 9916 Napoli Centrale 7:20 → Torino Porta Nuova 13:30
    7:45–14:20 FR 9520 Napoli Centrale 7:45 → Roma Termini 9:00 | FR 9308 Roma Termini 9:25 → Torino Porta Nuova 14:20
    8:20–14:30 ITA 9920 Napoli Centrale 8:20 → Torino Porta Nuova 14:30
    9:20–15:10 ITA 9924 Napoli Centrale 9:20 → Roma Termini 10:30 | FR 9626 Roma Termini 10:50 → Torino Porta Nuova 15:10
-Milano Cadorna–Como Lago (Trenord) (9/12) in 63 ms
+Milano Cadorna–Como Lago (Trenord) (9/12) in 28 ms
    7:13–8:14 R 1115 Milano Nord Cadorna 7:13 → Como Lago 8:14
    7:43–8:44 R 117 Milano Nord Cadorna 7:43 → Como Lago 8:44
    8:13–9:14 R 2121 Milano Nord Cadorna 8:13 → Como Lago 9:14
    8:43–9:44 R 123 Milano Nord Cadorna 8:43 → Como Lago 9:44
-Bolzano–Merano (Alto Adige) (9/12) in 64 ms
+Bolzano–Merano (Alto Adige) (9/12) in 13 ms
    7:35–8:15 REG 16264 Bolzano Bozen 7:35 → Merano Meran 8:15
    8:01–8:45 REG 17129 Bolzano Bozen 8:01 → Merano Meran 8:45
    8:35–9:15 REG 16287 Bolzano Bozen 8:35 → Merano Meran 9:15
    9:01–9:45 REG 17131 Bolzano Bozen 9:01 → Merano Meran 9:45
-Napoli Centrale–Sorrento (EAV) (9/12) in 68 ms
-   7:21–8:45 a piedi 9' → EAV 1073 Napoli Porta Nolana 7:30 → Sorrento 8:45
-   7:51–9:15 a piedi 9' → EAV 1081 Napoli Porta Nolana 8:00 → Sorrento 9:15
-   8:21–9:45 a piedi 9' → EAV 1083 Napoli Porta Nolana 8:30 → Sorrento 9:45
-   8:51–10:15 a piedi 9' → EAV 1091 Napoli Porta Nolana 9:00 → Sorrento 10:15
-Bari Centrale–Matera (FAL) (9/12) in 63 ms
+Napoli Centrale–Sorrento (EAV) (9/12) in 17 ms
+   7:28–8:45 a piedi 5' → EAV 1073 Napoli P. Garibaldi 7:33 → Sorrento 8:45
+   7:58–9:15 a piedi 5' → EAV 1081 Napoli P. Garibaldi 8:03 → Sorrento 9:15
+   8:28–9:45 a piedi 5' → EAV 1083 Napoli P. Garibaldi 8:33 → Sorrento 9:45
+   8:58–10:15 a piedi 5' → EAV 1091 Napoli P. Garibaldi 9:03 → Sorrento 10:15
+Bari Centrale–Matera (FAL) (9/12) in 26 ms
    7:34–9:36 a piedi 4' → FAL 107 Bari Centrale FAL 7:38 → Altamura FAL 9:03 | FAL 13 Altamura FAL 9:09 → Matera Centrale FAL 9:36
    9:44–11:47 a piedi 4' → FAL 111 Bari Centrale FAL 9:48 → Altamura FAL 11:10 | FAL 25 Altamura FAL 11:17 → Matera Centrale FAL 11:47
    11:23–13:32 a piedi 4' → FAL 115 Bari Centrale FAL 11:27 → Altamura FAL 12:56 | FAL 31 Altamura FAL 13:03 → Matera Centrale FAL 13:32
    12:29–14:31 a piedi 4' → FAL 117 Bari Centrale FAL 12:33 → Altamura FAL 13:54 | FAL 35 Altamura FAL 14:02 → Matera Centrale FAL 14:31
-Bari Centrale–Ruvo (Ferrotramviaria) (9/12) in 26 ms
+Bari Centrale–Ruvo (Ferrotramviaria) (9/12) in 13 ms
    7:50–8:39 a piedi 3' → FNB 91304 Bari 7:53 → Ruvo Di Puglia 8:39
    8:00–8:52 a piedi 3' → FNB 91010 Bari 8:03 → Ruvo Di Puglia 8:52
    8:52–9:44 a piedi 3' → FNB 91012 Bari 8:55 → Ruvo Di Puglia 9:44
    8:57–9:53 a piedi 3' → FNB 91306 Bari 9:00 → Ruvo Di Puglia 9:53
-San Severo–Peschici (Gargano) (9/12) in 130 ms
+San Severo–Peschici (Gargano) (9/12) in 53 ms
    14:47–16:26 FDG 92544 San Severo 14:47 → Peschici Calenella 16:26
-   15:34–7:45 IC 605 San Severo 15:34 → Foggia 15:49 | FDG 92522 Foggia 5:47 → Peschici Calenella 7:45
-Arezzo–Stia (TFT) (9/12) in 23 ms
+Arezzo–Stia (TFT) (9/12) in 13 ms
    8:01–9:15 a piedi 4' → TFT Arezzo Rfi 8:05 → Stia 9:15
    8:52–10:05 a piedi 4' → TFT Arezzo Rfi 8:56 → Stia 10:05
    11:14–12:21 a piedi 4' → TFT Arezzo Rfi 11:18 → Stia 12:21
    12:14–13:22 a piedi 4' → TFT Arezzo Rfi 12:18 → Stia 13:22
-Trento–Malè (9/12) in 26 ms
+Trento–Malè (9/12) in 17 ms
    7:04–8:55 a piedi 6' → FTM Trento Ftm 7:10 → Male' Ferrovia 8:55
    8:04–9:48 a piedi 6' → FTM Trento Ftm 8:10 → Male' Ferrovia 9:48
    9:26–11:07 a piedi 6' → FTM Trento Ftm 9:32 → Male' Ferrovia 11:07
    10:15–11:55 a piedi 6' → FTM Trento Ftm 10:21 → Male' Ferrovia 11:55
-Udine–Villach (Mi.Co.Tra.) (9/12) in 39 ms
+Udine–Villach (Mi.Co.Tra.) (9/12) in 17 ms
    7:14–8:58 FUC 1820 Udine 7:14 → Villach Hbf 8:58
    17:15–19:01 FUC 1822 Udine 17:15 → Villach Hbf 19:01
-   17:32–3:55 REG 16821 Udine 17:32 → Venezia Mestre 19:34 | RV 3989 Venezia Mestre 19:53 → Bologna Centrale 21:45 | EN 294 Bologna Centrale 22:54 → Villach Hbf 3:55
-Genova Manin–Casella (9/12) in 17 ms
+Genova Manin–Casella (9/12) in 10 ms
    7:31–8:38 FGC Genova Piazza Manin 7:31 → Casella Paese 8:38
    9:03–10:10 FGC Genova Piazza Manin 9:03 → Casella Paese 10:10
    10:30–11:37 FGC Genova Piazza Manin 10:30 → Casella Paese 11:37
    12:06–13:13 FGC Genova Piazza Manin 12:06 → Casella Paese 13:13
-Sassari–Alghero (ARST) (9/12) in 13 ms
-   7:50–8:32 ARST Sassari 7:50 → Alghero 8:32
-   9:05–9:47 ARST Sassari 9:05 → Alghero 9:47
-   11:20–12:02 ARST Sassari 11:20 → Alghero 12:02
-   12:40–13:22 ARST Sassari 12:40 → Alghero 13:22
-Milano Centrale–Merano (9/12) in 91 ms
+Sassari–Alghero (ARST) (9/12) in 15 ms
+   7:43–8:32 a piedi 9' → ARST Sassari S.m.b. 7:52 → Alghero 8:32
+   8:58–9:47 a piedi 9' → ARST Sassari S.m.b. 9:07 → Alghero 9:47
+   11:13–12:02 a piedi 9' → ARST Sassari S.m.b. 11:22 → Alghero 12:02
+   12:33–13:22 a piedi 9' → ARST Sassari S.m.b. 12:42 → Alghero 13:22
+Milano Centrale–Merano (9/12) in 48 ms
    7:35–11:45 ITA 8973 Milano Centrale 7:35 → Verona Porta Nuova 8:47 | EC 88 Verona Porta Nuova 9:01 → Bolzano Bozen 10:34 | REG 17147 Bolzano Bozen 11:01 → Merano Meran 11:45
    8:45–12:45 FR 9710 Milano Centrale 8:45 → Verona Porta Nuova 9:58 | AV 8502 Verona Porta Nuova 10:20 → Bolzano Bozen 11:56 | REG 17149 Bolzano Bozen 12:01 → Merano Meran 12:45
    8:55–13:15 RE 2930 Milano Centrale 8:55 → Milano Porta Garibaldi Passante 9:04 | FR 9715 Milano Porta Garibaldi Passante 9:13 → Verona Porta Nuova 10:28 | AV 8954 Verona Porta Nuova 10:50 → Bolzano Bozen 12:23 | REG 22433 Bolzano Bozen 12:35 → Merano Meran 13:15
