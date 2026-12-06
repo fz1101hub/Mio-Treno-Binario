@@ -7,6 +7,6 @@
 <option value="1196">COSTIGLIOLE SALUZZO</option>
 <option value="2626">SALUZZO</option>
 === monitor 1196
- Stazione di COSTIGLIOLE SALUZZO --> It En Fr De --> MONITOR ARRIVI & PARTENZE LIVE aggiornato il 06/12/2026 alle ore 20:04:16 [Aggiorna] [Logo RFI] COSTIGLIOLE SALUZZO Arrivi Partenze DATI NON DISPONIBILI 
+ Stazione di COSTIGLIOLE SALUZZO --> It En Fr De --> MONITOR ARRIVI & PARTENZE LIVE aggiornato il 06/12/2026 alle ore 20:32:42 [Aggiorna] [Logo RFI] COSTIGLIOLE SALUZZO Arrivi Partenze DATI NON DISPONIBILI 
 === monitor 2626
- Stazione di SALUZZO --> It En Fr De --> MONITOR ARRIVI & PARTENZE LIVE aggiornato il 06/12/2026 alle ore 20:04:17 [Aggiorna] [Logo RFI] SALUZZO Arrivi Partenze DATI NON DISPONIBILI 
+ Stazione di SALUZZO --> It En Fr De --> MONITOR ARRIVI & PARTENZE LIVE aggiornato il 06/12/2026 alle ore 20:32:42 [Aggiorna] [Logo RFI] SALUZZO Arrivi Partenze DATI NON DISPONIBILI 
