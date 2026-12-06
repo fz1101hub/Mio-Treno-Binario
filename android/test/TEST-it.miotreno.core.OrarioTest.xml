@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OrarioTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T19:54:43.418Z" hostname="runnervm5g69j" time="0.034">
+<testsuite name="OrarioTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T20:26:50.763Z" hostname="runnervm5g69j" time="0.056">
   <properties/>
-  <testcase name="letturaECalendario[jvm]" classname="it.miotreno.core.OrarioTest" time="0.01"/>
-  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.OrarioTest" time="0.021"/>
+  <testcase name="aPiedi[jvm]" classname="it.miotreno.core.OrarioTest" time="0.034"/>
+  <testcase name="letturaECalendario[jvm]" classname="it.miotreno.core.OrarioTest" time="0.014"/>
+  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.OrarioTest" time="0.001"/>
+  <testcase name="vinceLaFerroviaDelPosto[jvm]" classname="it.miotreno.core.OrarioTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
