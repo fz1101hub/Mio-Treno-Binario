@@ -130,6 +130,9 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
      (CSV e PDF), Informazioni, Fonti, Privacy, Allinea, Lavori, Cambio orario, Puntualità (con «Registra i miei
      preferiti», ogni sera alle 23:40, un anno nel file `registro_preferiti.tsv`), Accessibilità e Sala Blu (servizio
      JSON della pagina RFI «Stato ascensori e rampe» e scheda Infoaccessibilità della pagina stazione).
+   - Tabellone, widget e Android Auto: ai treni di ViaggiaTreno (e Italo) si aggiungono quelli delle imprese che
+     ViaggiaTreno non ha (Arenaways) presi dal Monitor Arrivi e Partenze di RFI (`MonitorRfi.kt`); toccandoli si
+     vedono orario, ritardo, binario e fermate successive. Su iPhone ancora no.
    - Prova dell'app vera: `PercorsoTest.kt` apre MainActivity e attraversa primo avvio, schede e schermate (foto Vero-*).
    - Da fare: Indennizzo, RiepilogoRitardo, Temi, PianoB, InStazione, VistaSemplice, Convalida,
      Agenda, Widget, Orologio, Assistente, ControlliRapidi, LiveUpdate, AndroidAuto, Regionali, Estero, Condividi;
