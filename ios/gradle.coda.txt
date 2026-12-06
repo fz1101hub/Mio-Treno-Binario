@@ -28,3 +28,52 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
+
+> Task :shared:compileKotlinIosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+
+> Task :shared:linkDebugFrameworkIosSimulatorArm64
+w: The number of threads 4 is more than the number of processors 3
+
+> Task :shared:assembleDebugIosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugMacosFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugTvosFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugTvosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+
+> Task :shared:compileKotlinWatchosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+
+> Task :shared:linkDebugFrameworkWatchosArm64
+
+> Task :shared:compileKotlinWatchosDeviceArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+
+> Task :shared:linkDebugFrameworkWatchosDeviceArm64
+> Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
+
+> Task :shared:compileKotlinWatchosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:147:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:152:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+
+> Task :shared:linkDebugFrameworkWatchosSimulatorArm64
+> Task :shared:assembleDebugWatchosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:generateSyntheticLinkageSwiftPMImportProjectForXCFrameworkSharedDebug SKIPPED
+
+> Task :shared:assembleSharedDebugXCFramework
+xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1796515615314.json
+
+[Incubating] Problems report is available at: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 19s
+19 actionable tasks: 18 executed, 1 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
