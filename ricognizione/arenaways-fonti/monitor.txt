@@ -1,0 +1,12 @@
+<option value="1196">COSTIGLIOLE SALUZZO
+<option value="1211">CUNEO
+<option value="1212">CUNEO GESSO
+<option value="2626">SALUZZO
+<option value="2664">SAVIGLIANO
+                <select class="searchText selectWidth" data-val="true" data-val-number="The field PlaceId must be a number." data-val-required="The PlaceId field is required." id="ElencoLocalita" name="PlaceId" title="Selezio
+<option value="1196">COSTIGLIOLE SALUZZO</option>
+<option value="2626">SALUZZO</option>
+=== monitor 1196
+ Stazione di COSTIGLIOLE SALUZZO --> It En Fr De --> MONITOR ARRIVI & PARTENZE LIVE aggiornato il 06/12/2026 alle ore 02:40:11 [Aggiorna] [Logo RFI] COSTIGLIOLE SALUZZO Arrivi Partenze DATI NON DISPONIBILI 
+=== monitor 2626
+ Stazione di SALUZZO --> It En Fr De --> MONITOR ARRIVI & PARTENZE LIVE aggiornato il 06/12/2026 alle ore 02:40:12 [Aggiorna] [Logo RFI] SALUZZO Arrivi Partenze DATI NON DISPONIBILI 
