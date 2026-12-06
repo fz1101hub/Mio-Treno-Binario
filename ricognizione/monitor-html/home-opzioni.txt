@@ -1,0 +1,31 @@
+2437
+<option value="364">ABANO TERME</option>
+<option value="365">ABBADIA LARIANA</option>
+<option value="366">ABBASANTA</option>
+<option value="367">ABBIATEGRASSO</option>
+<option value="368">ACATE</option>
+<option value="1216">CUREGGIO</option>
+<option value="1325">FIRENZE SANTA MARIA NOVELLA</option>
+<option value="1316">FIRENZE STATUTO</option>
+<option value="1444">GONZAGA-REGGIOLO</option>
+<option selected="selected" value="1728">MILANO CENTRALE</option>
+<option value="1305">REGGIO CALABRIA AEROPORTO</option>
+<option value="119">REGGIO DI CALABRIA ARCHI</option>
+<option value="120">REGGIO DI CALABRIA BOCALE</option>
+<option value="121">REGGIO DI CALABRIA CATONA</option>
+<option value="116">REGGIO DI CALABRIA CENTRALE</option>
+<option value="122">REGGIO DI CALABRIA GALLICO</option>
+<option value="123">REGGIO DI CALABRIA LIDO</option>
+<option value="124">REGGIO DI CALABRIA OMECA</option>
+<option value="125">REGGIO DI CALABRIA PELLARO</option>
+<option value="2693">REGGIO DI CALABRIA PENTIMELE</option>
+<option value="126">REGGIO DI CALABRIA S.CATERINA</option>
+<option value="127">REGGIO DI CALABRIA S.GREGORIO</option>
+<option value="2331">REGGIO EMILIA</option>
+<option value="4054">REGGIO EMILIA AV MEDIOPADANA</option>
+<option value="2416">ROMA TERMINI</option>
+<option value="146">SALINE DI REGGIO</option>
+<option value="2664">SAVIGLIANO</option>
+<option value="3039">VIAREGGIO</option>
+<option value="3097">VILLANOVA DI REGGIOLO</option>
+<form action="/ArriviPartenze/ArrivalsDepartures/Monitor" id="selectPlaceForm" method="get" onsubmit="return validatePlaceForm()" target="_blank">
