@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OraRomaTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:03:49.941Z" hostname="runnervm5g69j" time="0.032">
+<testsuite name="OraRomaTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:07:02.842Z" hostname="ip-10-0-139-193" time="0.017">
   <properties/>
-  <testcase name="invernoEdEstate[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
+  <testcase name="invernoEdEstate[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.002"/>
   <testcase name="dataOraLocale[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
   <testcase name="mezzanotte[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
-  <testcase name="formatoViaggiaTreno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.022"/>
+  <testcase name="formatoViaggiaTreno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.01"/>
   <testcase name="andataERitorno[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
   <testcase name="calendario[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
   <testcase name="cambioOraLegaleAlleUnoUtc[jvm]" classname="it.miotreno.core.OraRomaTest" time="0.0"/>
