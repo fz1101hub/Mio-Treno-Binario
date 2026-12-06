@@ -155,6 +155,9 @@ fun SchermataPerTe(
     onRiepilogo: (annuale: Boolean) -> Unit,
     onViaggiLavoro: () -> Unit,
     onLavori: () -> Unit,
+    onSeguito: (Int?) -> Unit,
+    onMattino: () -> Unit,
+    onPuntualita: () -> Unit,
     onCambioOrario: () -> Unit,
     onSveglia: () -> Unit,
     onImpostazioni: () -> Unit,
@@ -182,6 +185,26 @@ fun SchermataPerTe(
     val voceTratte = tratte.map { t -> VocePerTe("tratta:" + t.id, Icone.Percorso, t.nomeBreve, Testi.t(Chiave.TRATTA_GIRA_SOLA)) }
     val viaggio = buildList {
         add(VocePerTe("preferiti", Icone.Stella, Testi.t(Chiave.TRENI_PREFERITI), Testi.t(Chiave.TRENI_PREFERITI_SOTTO, treni.size.toString())))
+        val seguito = app.dati.trenoSeguito(adessoMs())
+        val sottoSeguito = if (seguito == null) {
+            Testi.t(Chiave.NESSUN_SEGUITO_PER_TE)
+        } else {
+            val o = seguito.opzioni
+            val accese = listOfNotNull(
+                Testi.t(Chiave.SEG_PRIMA).takeIf { o.primaDellaPartenza },
+                Testi.t(Chiave.SEG_USCIRE).takeIf { o.uscire },
+                Testi.t(Chiave.SEG_ARRIVO).takeIf { o.arrivoA },
+                Testi.t(Chiave.SEG_RITARDO).takeIf { o.ritardo },
+            ).take(2)
+            Testi.t(Chiave.UN_TRENO_SEGUITO, accese.joinToString(", ").ifEmpty { seguito.sigla })
+        }
+        add(VocePerTe("seguito", Icone.Campanella, Testi.t(Chiave.PROMEMORIA_AVVISI), sottoSeguito))
+        if (app.dati.attiva(Funzione.RIEPILOGO)) {
+            add(VocePerTe("mattino", Icone.Sole, Testi.t(Chiave.RIEPILOGO_MATTINO), Testi.t(Chiave.RIEPILOGO_OGNI)))
+        }
+        if (tratte.isNotEmpty()) {
+            add(VocePerTe("puntualita", Icone.Grafico, Testi.t(Chiave.PUNTUALITA_TRATTE), Testi.t(Chiave.PUNTUALITA_VOCE)))
+        }
         if (app.dati.attiva(Funzione.MESE)) {
             val r = Statistiche.mese(viaggi, oggi.anno, oggi.mese)
             val nome = Formati.nomeMese(oggi.mese).replaceFirstChar { it.uppercase() }
@@ -231,6 +254,9 @@ fun SchermataPerTe(
                 chiave == "sveglia" -> onSveglia()
                 chiave == "lavoro" -> onViaggiLavoro()
                 chiave == "lavori" -> onLavori()
+                chiave == "seguito" -> onSeguito(app.dati.trenoSeguito(adessoMs())?.numero)
+                chiave == "mattino" -> onMattino()
+                chiave == "puntualita" -> onPuntualita()
                 chiave == "cambio" -> onCambioOrario()
                 chiave == "impostazioni" -> onImpostazioni()
             }

@@ -53,6 +53,11 @@ import it.miotreno.app.ui.TrattoScheda
 import it.miotreno.app.ui.AzioniViaggio
 import it.miotreno.app.ui.ContenutoAvvisami
 import it.miotreno.app.ui.AzioniLavoro
+import it.miotreno.app.ui.ContenutoPuntualita
+import it.miotreno.core.puntualita.FasciaOraria
+import it.miotreno.core.puntualita.PuntualitaDellaTratta
+import it.miotreno.core.puntualita.RigaPuntualita
+import it.miotreno.core.puntualita.TrenoTratta
 import it.miotreno.app.ui.ContenutoCambioOrario
 import it.miotreno.app.ui.RigaCambio
 import it.miotreno.core.cambio.EsitoCambio
@@ -585,6 +590,25 @@ class SchermateTest {
                 RigaCambio("Lavoro → Casa", "Regionale 3274 delle 17:42", EsitoCambio.CAMBIA, "Parte alle 17:39 invece che alle 17:42."),
             ),
             errore = false, pulsante = true, notaPulsante = null, fatto = false, onAggiorna = {}, onIndietro = {},
+        )
+    }
+
+    @Test
+    fun puntualita() = foto("M3-Puntualita", null) {
+        val righe = listOf(
+            RigaPuntualita(TrenoTratta("7:42", 462, "REG 3212", 3212, "REG"), 26, 30, 3),
+            RigaPuntualita(TrenoTratta("7:57", 477, "REG 3218", 3218, "REG"), 21, 30, 11),
+            RigaPuntualita(TrenoTratta("8:12", 492, "REG 3214", 3214, "REG"), 25, 30, 4),
+            RigaPuntualita(TrenoTratta("8:27", 507, "REG 3216", 3216, "REG"), 29, 30, 1),
+        )
+        ContenutoPuntualita(
+            voci = listOf("Casa → Lavoro", "Ritorno", "Palestra"), scelta = 0,
+            tratta = "Roma Ostiense → Roma Tiburtina",
+            dati = PuntualitaDellaTratta(
+                righe, 84, 5, listOf(36, 52, 13, 12, 7),
+                FasciaOraria("8:10", "8:30", righe[3]), FasciaOraria("7:50", "8:10", righe[1]),
+            ),
+            stato = null, onScegli = {}, onIndietro = {},
         )
     }
 

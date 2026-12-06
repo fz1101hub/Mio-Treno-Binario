@@ -231,4 +231,27 @@ class IndennizzoTrenoTest {
         assertEquals(it.miotreno.core.cambio.EsitoCambio.SPARITO, c.perTreno(tuo(3250, 800), dopo).esito)
         assertEquals(it.miotreno.core.cambio.EsitoCambio.NON_SI_SA, c.perTreno(tuo(3290, 1300), dopo).esito)
     }
+
+    @Test
+    fun puntualitaDellaTratta() {
+        val testo = "# binario-punctuality-v1\t2026-11-01\t2026-11-30\tBinario\n" +
+            "3214\tS08409\tREG\t30\t0\tS08415|30|1.0|9,20,26,28,28,29,30,30|0|2|20;S08217|30|4.2|5,12,20,24,25,27,30,30|0|1|25\n" +
+            "3218\tS08409\tREG\t30\t0\tS08415|30|2.0|9,20,26,28,28,29,30,30|0|2|20;S08217|30|11.4|2,6,10,14,21,24,28,30|0|1|25\n"
+        val stat = it.miotreno.core.puntualita.StatistichePuntualita(testo)
+        val treni = listOf(
+            it.miotreno.core.puntualita.TrenoTratta("7:57", 477, "REG 3218", 3218, "REG"),
+            it.miotreno.core.puntualita.TrenoTratta("8:12", 492, "REG 3214", 3214, "REG"),
+            it.miotreno.core.puntualita.TrenoTratta("8:27", 507, "REG 3216", 3216, "REG"),
+        )
+        val r = it.miotreno.core.puntualita.PuntualitaTratta.calcola(stat, treni, "S08217")!!
+        // Il 3216 non è nelle statistiche: restano due treni, 25 + 21 volte entro 15 minuti su 60.
+        assertEquals(listOf(3218, 3214), r.righe.map { it.treno.numero })
+        assertEquals(77, r.percentuale)
+        assertEquals(8, r.media)
+        assertEquals(listOf(7, 23, 16, 12, 2), r.distribuzione)
+        assertEquals("8:10", r.migliore?.da)
+        assertEquals("8:30", r.migliore?.a)
+        assertEquals("7:50", r.peggiore?.da)
+        assertEquals(null, it.miotreno.core.puntualita.PuntualitaTratta.calcola(stat, treni.takeLast(1), "S08217"))
+    }
 }

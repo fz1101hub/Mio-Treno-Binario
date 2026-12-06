@@ -306,6 +306,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onRiepilogo = { annuale -> nav.navigate(if (annuale) "riepilogo/anno" else "riepilogo/mese") },
                     onViaggiLavoro = { nav.navigate("lavoro") },
                     onLavori = { nav.navigate("lavori") },
+                    onSeguito = { numero -> nav.navigate(if (numero != null) "trenoNumero/$numero" else "treno") },
+                    onMattino = { nav.navigate("mattino") },
+                    onPuntualita = { nav.navigate("puntualita") },
                     onCambioOrario = { nav.navigate("cambioOrario") },
                     onSveglia = { nav.navigate("sveglia") },
                     onImpostazioni = { nav.navigate("impostazioni") },
@@ -406,6 +409,9 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable("cambioOrario") {
                 SchermataCambioOrario(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+            }
+            composable("puntualita") {
+                SchermataPuntualita(app = app, stato = stato, onIndietro = { nav.popBackStack() })
             }
             composable("lavori") {
                 SchermataLavori(app = app, stato = stato, onIndietro = { nav.popBackStack() })
