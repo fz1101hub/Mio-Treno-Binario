@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="VicinoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:07:03.394Z" hostname="ip-10-0-139-193" time="0.007">
+<testsuite name="VicinoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:24:11.831Z" hostname="runnervm5g69j" time="0.008">
   <properties/>
-  <testcase name="stazioneVicina[jvm]" classname="it.miotreno.core.VicinoTest" time="0.002"/>
-  <testcase name="ultimoTreno[jvm]" classname="it.miotreno.core.VicinoTest" time="0.005"/>
+  <testcase name="stazioneVicina[jvm]" classname="it.miotreno.core.VicinoTest" time="0.001"/>
+  <testcase name="ultimoTreno[jvm]" classname="it.miotreno.core.VicinoTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

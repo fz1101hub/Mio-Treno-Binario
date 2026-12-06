@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="VersoTrattaTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:07:03.340Z" hostname="ip-10-0-139-193" time="0.0">
+<testsuite name="VersoTrattaTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:24:11.764Z" hostname="runnervm5g69j" time="0.0">
   <properties/>
   <testcase name="andataLaMattinaRitornoDalle13[jvm]" classname="it.miotreno.core.VersoTrattaTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
