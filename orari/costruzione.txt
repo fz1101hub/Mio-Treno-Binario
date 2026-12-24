@@ -1,26 +1,24 @@
   italo: 146 corse copia di un'altra, 63 tolte del tutto
 italo: 249 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
 trenitalia: 16367 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
-sta: 881 corse, 120 stazioni del catalogo su 5919 (0 fermate per codice), ultimo giorno 2027-12-11
-  fuori catalogo: Abfaltersbach Steig, Acereto, Moosmair, Acereto, Vigili del Fuoco, Acquaviva, Adler, Agumes, Ahner, Aica di Fiè, Paese, Aica di sotto, Aica, Chiesa, Aica, Ladritsch, Aica, Oberdorf …
-arst: 117 corse, 52 stazioni del catalogo su 3572 (0 fermate per codice), ultimo giorno 2027-12-31
-  fuori catalogo: 146, 17, 26, 7 - Ospedale, 90, 93, Abbasanta F.s., Abbasanta Via Matteotti Fr, Abbasanta Via Vittorio Emanuele, Abbiadori, Acquacadda Fronte Scuole, Acquacadda Scuole …
-eav: 1123 corse, 112 stazioni del catalogo su 4228 (0 fermate per codice), ultimo giorno 2027-12-31
-  fuori catalogo: 7termini incr. v. Pompei Sud, Acerra - C.so Calzolaio,, Acerra - C.so Italia, 122, Acerra - C.so Italia, 196 df Villa dei Fiori, Acerra - C.so Italia, Ponte di Napoli, Acerra - C.so Italia, Villa dei Fiori, Acerra - C.so Italia, incr Via Petrella, Acerra - C.so Italia, incr. Via Calzolaio, Acerra - C.so V. Emanuele, 213, Acerra - C.so V. Emanuele, df 122, Acerra - C.so della Resistenza, 163, Acerra - C.so della Resistenza, P.za San Pietro …
-trenord: 3028 corse, 550 stazioni del catalogo su 565 (0 fermate per codice), ultimo giorno 2027-12-11
-  fuori catalogo: Borgo Val Taro, Capolago-Riva S.Vitale, Cesano Maderno Groane, Gordola, Lesmo, Madesano, Malpensa Aeroporto T2, Mendrisio S. Martino, Paradiso, Pregnana M., Ranzo-S. Abbondio, S.Antonino …
+sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo giorno 2027-12-11
+  fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
+arst: 117 corse, 31 stazioni del catalogo su 32 (0 fermate per codice), ultimo giorno 2027-12-31
+  fuori catalogo: Sassari S.m.b.
+eav: 1123 corse, 112 stazioni del catalogo su 129 (0 fermate per codice), ultimo giorno 2027-12-31
+  fuori catalogo: Afragola Alta Velocità Rfi, Aversa RFI, Cancello RFI, Caserta RFI, Casoria Arpino - Volla, Maddaloni Inferiore RFI, Napoli Centrale RFI, Napoli P. Garibaldi, Napoli Porta Nolana, Piscinola Scampia, Portici Via Liberta', S. Angelo in Formis …
+trenord: 3028 corse, 491 stazioni del catalogo su 504 (0 fermate per codice), ultimo giorno 2027-12-11
+  fuori catalogo: Borgo Val Taro, Capolago-Riva S.Vitale, Gordola, Lesmo, Madesano, Malpensa Aeroporto T2, Mendrisio S. Martino, Paradiso, Pregnana M., Ranzo-S. Abbondio, S.Antonino, S.Nazzaro …
 tft: 62 corse, 12 stazioni del catalogo su 25 (0 fermate per codice), ultimo giorno 2027-06-10
-  fuori catalogo: Albergo (Xxx), Arezzo Cc1 (Xxx), Arezzo Rfi, Baciano (Xxx), Calbenzano (Xxx), Civitella Bp, Foiano (Xxx), Memmenano (Xxx), Puglia - Ceciliano (Xxx), Santa Mama (Xxx), Sinalunga Rfi, Stia …
-trentino: 64 corse, 45 stazioni del catalogo su 2843 (0 fermate per codice), ultimo giorno 2027-06-25
-  fuori catalogo: 20, Acheni, Acquaviva, Acquaviva-Pizzeria, Acquaviva. Pizzeria, Agnedo, Agnedo-Incrocio, Agnedo-Strada Statale, Agnedo-Via Per Ospedaletto, Agrone, Ala Loc. Campiglio, Ala Scuole …
-fal: 240 corse, 33 stazioni del catalogo su 119 (0 fermate per codice), ultimo giorno 2026-12-31
-  fuori catalogo: Altamura HUB Via Santeramo, Altamura Ospedale della Murgia, Altamura Via Bari, Altamura Via Carpentino (civ. 200), Altamura Via Carpentino (di fronte civ. 200), Altamura Via Gravina, Altamura Via Matera (civ.68), Altamura Via Matera (di fronte civ. 68), Altamura Via V. Veneto (S.Teresa), Bari Corso Vittorio Veneto, Bari Largo Santa Scolastica, Bari Lung. Di Crollalanza …
-fnb: 240 corse, 15 stazioni del catalogo su 26 (0 fermate per codice), ultimo giorno 2027-12-31
-  fuori catalogo: Andria Nord, Cecilia, Europa, Fesca San Girolamo, Francesco Crispi, Medici, Quintino Sella, San Paolo Cittadella, San Paolo Ospedale, San Paolo S.Gabriele, San Paolo Tesoro
+  fuori catalogo: Albergo, Arezzo Cc1, Arezzo Rfi, Baciano, Calbenzano, Civitella Bp, Foiano, Memmenano, Puglia - Ceciliano, Santa Mama, Sinalunga Rfi, Stia …
+trentino: 64 corse, 10 stazioni del catalogo su 38 (0 fermate per codice), ultimo giorno 2027-06-25
+  fuori catalogo: Caldes Ferrovia, Cassana Ferrovia, Cavizzana Ferrovia, Cles Ferrovia, Croviana Ftm, Daolasa Ferrovia, Dermulo Ferrovia, Dimaro Ferrovia, Gardolo-Ferrovia, Grumo-S.Michele A/A., Lavis Ftm, Male' Ferrovia …
+fal: 240 corse, 33 stazioni del catalogo su 36 (0 fermate per codice), ultimo giorno 2026-12-31
+  fuori catalogo: Irsina Fermata (SA), Palo del Colle, Taccone Fermata (SA)
+fnb: 240 corse, 12 stazioni del catalogo su 22 (0 fermate per codice), ultimo giorno 2027-12-31
+  fuori catalogo: Cecilia, Europa, Fesca San Girolamo, Francesco Crispi, Medici, Quintino Sella, San Paolo Cittadella, San Paolo Ospedale, San Paolo S.Gabriele, San Paolo Tesoro
 fdg: 125 corse, 13 stazioni del catalogo su 15 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Fermata Portone Perrone, Vico - San Menaio
-micotra: 0 corse, 14 stazioni del catalogo su 18 (0 fermate per codice), ultimo giorno 2026-12-23
-  fuori catalogo: Furnitz, Tarvisio Bosco Verde, Thorl-maglern, Villach Warmbad
-casella: 89 corse, 20 stazioni del catalogo su 2754 (0 fermate per codice), ultimo giorno 2027-02-05
-  fuori catalogo: , Acciaio Campo Sportivo, Acquarone 1 Ponte Caffaro, Acquarone 2 Ferrari, Acquarone 3 Cabrini, Acquasanta 1 Baiarda, Acquasanta 1 Ovada, Acquasanta 10, Acquasanta 11 Corzetti, Acquasanta 11 Piccardo, Acquasanta 12 Baiarda, Acquasanta 12 Ovada …
-orario: 21726 nodi, 22585 corse, 261955 fermate, 2234 servizi, 226706 percorsi a piedi, 4748536 byte
+micotra: 0 corse, 0 stazioni del catalogo su 0 (0 fermate per codice), ultimo giorno 2026-12-23
+casella: 89 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo giorno 2027-02-05
+orario: 2654 nodi, 22585 corse, 261955 fermate, 2234 servizi, 228 percorsi a piedi, 2600717 byte
