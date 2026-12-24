@@ -1,1 +1,50 @@
-198:BUILD SUCCESSFUL in 3m 42s
+149:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:20:32 Unresolved reference 'Confronto'.
+150:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:231:48 Unresolved reference 'Confronto'.
+151:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:109:38 Unresolved reference 'RicercaSoluzioni'.
+152:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:112:30 Unresolved reference 'RicercaSoluzioni'.
+153:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:112:49 Unresolved reference 'RicercaSoluzioni'.
+154:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:114:73 Cannot infer type for type parameter 'T'. Specify it explicitly.
+155:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:114:73 Candidate 'fun <T> T.also(block: (T) -> Unit): T' is inapplicable because of a receiver type mismatch.
+156:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:114:78 Cannot infer type for type parameter 'T'. Specify it explicitly.
+157:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoPianifica.kt:114:96 Cannot infer type for type parameter 'B'. Specify it explicitly.
+158:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:341:19 Cannot infer type for type parameter 'T'. Specify it explicitly.
+159:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:342:22 Cannot infer type for type parameter 'T'. Specify it explicitly.
+160:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:342:22 Cannot infer type for type parameter 'T'. Specify it explicitly.
+161:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:342:42 Cannot infer type for type parameter 'T'. Specify it explicitly.
+162:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:342:65 Unresolved reference 'soluzioni'.
+163:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:343:24 Cannot infer type for type parameter 'T'. Specify it explicitly.
+164:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:343:24 Cannot infer type for type parameter 'T'. Specify it explicitly.
+165:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:343:44 Cannot infer type for type parameter 'T'. Specify it explicitly.
+166:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:343:67 Unresolved reference 'soluzioni'.
+167:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:345:19 Cannot infer type for type parameter 'T'. Specify it explicitly.
+168:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:345:19 Cannot infer type for type parameter 'T'. Specify it explicitly.
+169:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:345:39 Cannot infer type for type parameter 'T'. Specify it explicitly.
+170:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:345:62 Unresolved reference 'quandoMs'.
+171:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:356:28 Unresolved reference 'quandoMs'.
+172:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:357:50 Unresolved reference 'soluzioni'.
+173:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:357:87 None of the following candidates is applicable:
+192:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:357:94 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+193:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:361:32 Unresolved reference 'cerca'.
+194:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:364:33 Unresolved reference 'soluzioni'.
+195:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:365:30 Unresolved reference 'quandoMs'.
+196:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:370:28 Unresolved reference 'prossimaPartenzaMs'.
+197:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:372:17 Unresolved reference 'altre'.
+198:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:372:69 Argument type mismatch: actual type is 'Any', but 'Long' was expected.
+199:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:373:29 Unresolved reference 'soluzioni'.
+200:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:384:30 Cannot infer type for type parameter 'T'. Specify it explicitly.
+201:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:384:34 Cannot infer type for type parameter 'T'. Specify it explicitly.
+202:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:395:72 Unresolved reference 'soluzione'.
+203:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:405:81 Unresolved reference 'soluzione'.
+204:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:405:105 Cannot infer type for type parameter 'T'. Specify it explicitly.
+205:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:405:105 Cannot infer type for type parameter 'R'. Specify it explicitly.
+206:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:405:105 Candidate 'fun <T, R> T.let(block: (T) -> R): R' is inapplicable because of a receiver type mismatch.
+207:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:405:109 Cannot infer type for type parameter 'T'. Specify it explicitly.
+208:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:405:125 Unresolved reference 'soluzione'.
+209:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:407:73 Unresolved reference 'soluzione'.
+210:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:407:97 Unresolved reference 'soluzione'.
+211:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:408:73 Argument type mismatch: actual type is 'Any', but 'Soluzione' was expected.
+212:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:412:38 Unresolved reference 'fine'.
+213:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:412:46 Unresolved reference 'not' for operator '!'.
+215:> Task :androidApp:compileReleaseKotlin FAILED
+224:* What went wrong:
+429:BUILD FAILED in 1m 49s
