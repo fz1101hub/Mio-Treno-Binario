@@ -155,7 +155,7 @@ def nome_leggibile(nome):
     if m and m.group(1).strip():
         pulito = m.group(1).strip()
     pulito = BINARIO_IN_FONDO.sub("", pulito).strip() or nome.strip()
-    pulito = pulito.rstrip("/").strip()
+    pulito = re.sub(r"\s*\(x+\)$", "", pulito.rstrip("/").strip(), flags=re.IGNORECASE)  # «Albergo (Xxx)» della TFT
     lettere = "".join(c for c in pulito if c.isalpha())
     if not lettere or (lettere != lettere.upper() and lettere != lettere.lower()):
         return pulito
@@ -468,46 +468,6 @@ class Indice:
         if sum(i.file_size for i in archivio.infolist()) > 4 * LIMITE_BYTE:
             raise SystemExit(f"{pack['id']}: archivio troppo grande")
         indice_pack = len(self.pack)
-        # Fermate: prima il codice (Trenitalia, Italo), poi il nome con i suffissi del pack, poi il nome, poi la madre.
-        fermate = {r["stop_id"]: r for r in tabella(archivio, "stops.txt")}
-        identita, per_codice = {}, 0
-        for sid, r in fermate.items():
-            lat = numero_decimale(r.get("stop_lat"), -90, 90)
-            lon = numero_decimale(r.get("stop_lon"), -180, 180)
-            trovata = None
-            if pack["codici"] in ("trenitalia", "italo"):
-                madre = fermate.get(r.get("parent_station", ""), r)
-                trovata = catalogo.per_codice_pack(pack["codici"], r.get("stop_code") or madre.get("stop_code"), lat, lon)
-                per_codice += trovata is not None
-            for suffisso in pack.get("suffissi", []):
-                trovata = trovata or catalogo.per_nome_fermata(f"{r.get('stop_name', '')} {suffisso}", lat, lon)
-            trovata = trovata or catalogo.per_nome_fermata(r.get("stop_name", ""), lat, lon)
-            if trovata:
-                identita[sid] = trovata
-        for sid, r in fermate.items():
-            madre = r.get("parent_station", "")
-            if sid in identita or madre not in identita or (r.get("location_type") or "0") not in ("0", "4"):
-                continue
-            if (fermate.get(madre, {}).get("location_type") or "") != "1":
-                continue
-            m = identita[madre]
-            lat = numero_decimale(r.get("stop_lat"), -90, 90)
-            lon = numero_decimale(r.get("stop_lon"), -180, 180)
-            if lat is None or (m.lat is not None and km(lat, lon, m.lat, m.lon) <= MADRE_KM):
-                identita[sid] = m
-        nodo_fermata = {}
-        for sid, r in fermate.items():
-            if (r.get("location_type") or "0") not in ("0", ""):
-                continue
-            if sid in identita:
-                i = identita[sid]
-                nodo_fermata[sid] = self.nodo(i.id, i.id, i.nome, i.lat, i.lon)
-                continue
-            madre = fermate.get(r.get("parent_station", "")) or r
-            lat = numero_decimale(madre.get("stop_lat"), -90, 90)
-            lon = numero_decimale(madre.get("stop_lon"), -180, 180)
-            chiave = pack["id"] + ":" + madre["stop_id"]
-            nodo_fermata[sid] = self.nodo(chiave, chiave, nome_leggibile(madre.get("stop_name") or r.get("stop_name", "")), lat, lon)
         # Linee: quelle scelte («linee», che la fonte segna come bus), o le ferroviarie (e i bus dell'impresa).
         con_bus = bool(pack.get("bus"))
         scelte = set(pack.get("linee", []))
@@ -556,17 +516,63 @@ class Indice:
             corse[r["trip_id"]] = [ordine, bytearray(b), modo, numero, sigla, (r.get("trip_headsign") or "").strip()]
         orari = defaultdict(list)
         for r in tabella(archivio, "stop_times.txt"):
-            if r["trip_id"] not in corse or r["stop_id"] not in nodo_fermata:
+            if r["trip_id"] not in corse:
                 continue
             a, p = minuti(r.get("arrival_time")), minuti(r.get("departure_time"))
             if a is None and p is None:
                 continue
             flag = (1 if (r.get("pickup_type") or "").strip() == "1" else 0) | (2 if (r.get("drop_off_type") or "").strip() == "1" else 0)
             orari[r["trip_id"]].append(
-                (int(r["stop_sequence"]), nodo_fermata[r["stop_id"]], a if a is not None else p, p if p is not None else a, flag)
+                (int(r["stop_sequence"]), r["stop_id"], a if a is not None else p, p if p is not None else a, flag)
             )
-        for righe in orari.values():
-            righe.sort()
+        # Fermate: prima il codice (Trenitalia, Italo), poi il nome con i suffissi del pack, poi il nome, poi la madre.
+        # Solo le fermate dove passano le corse tenute (e le loro stazioni madri): non le fermate dei bus.
+        fermate = {r["stop_id"]: r for r in tabella(archivio, "stops.txt")}
+        usate = {x[1] for righe in orari.values() for x in righe}
+        usate |= {fermate[sid].get("parent_station") for sid in usate if sid in fermate and fermate[sid].get("parent_station")}
+        fermate = {sid: r for sid, r in fermate.items() if sid in usate}
+        identita, per_codice = {}, 0
+        for sid, r in fermate.items():
+            lat = numero_decimale(r.get("stop_lat"), -90, 90)
+            lon = numero_decimale(r.get("stop_lon"), -180, 180)
+            trovata = None
+            if pack["codici"] in ("trenitalia", "italo"):
+                madre = fermate.get(r.get("parent_station", ""), r)
+                trovata = catalogo.per_codice_pack(pack["codici"], r.get("stop_code") or madre.get("stop_code"), lat, lon)
+                per_codice += trovata is not None
+            for suffisso in pack.get("suffissi", []):
+                trovata = trovata or catalogo.per_nome_fermata(f"{r.get('stop_name', '')} {suffisso}", lat, lon)
+            trovata = trovata or catalogo.per_nome_fermata(r.get("stop_name", ""), lat, lon)
+            if trovata:
+                identita[sid] = trovata
+        for sid, r in fermate.items():
+            madre = r.get("parent_station", "")
+            if sid in identita or madre not in identita or (r.get("location_type") or "0") not in ("0", "4"):
+                continue
+            if (fermate.get(madre, {}).get("location_type") or "") != "1":
+                continue
+            m = identita[madre]
+            lat = numero_decimale(r.get("stop_lat"), -90, 90)
+            lon = numero_decimale(r.get("stop_lon"), -180, 180)
+            if lat is None or (m.lat is not None and km(lat, lon, m.lat, m.lon) <= MADRE_KM):
+                identita[sid] = m
+        nodo_fermata = {}
+        for sid, r in fermate.items():
+            if (r.get("location_type") or "0") not in ("0", ""):
+                continue
+            if sid in identita:
+                i = identita[sid]
+                nodo_fermata[sid] = self.nodo(i.id, i.id, i.nome, i.lat, i.lon)
+                continue
+            madre = fermate.get(r.get("parent_station", "")) or r
+            lat = numero_decimale(madre.get("stop_lat"), -90, 90)
+            lon = numero_decimale(madre.get("stop_lon"), -180, 180)
+            chiave = pack["id"] + ":" + madre["stop_id"]
+            nodo_fermata[sid] = self.nodo(chiave, chiave, nome_leggibile(madre.get("stop_name") or r.get("stop_name", "")), lat, lon)
+        # Le righe passano dalla fermata del pack al nodo dell'indice.
+        for tid in list(orari):
+            righe = sorted((q, nodo_fermata[sid], a, p, f) for q, sid, a, p, f in orari[tid] if sid in nodo_fermata)
+            orari[tid] = righe
         # Corse a frequenza (Genova–Casella): una corsa per ogni partenza.
         for r in tabella(archivio, "frequencies.txt"):
             tid = r.get("trip_id")
