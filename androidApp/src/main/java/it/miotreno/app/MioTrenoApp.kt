@@ -107,7 +107,8 @@ class MioTrenoApp : Application() {
                 val scaricato = if (fileOrario.exists()) runCatching { Orario.leggi(fileOrario.readBytes()) }.getOrNull() else null
                 val incluso = runCatching { assets.open("orario/orario.bin").use { f -> f.readBytes() } }.getOrNull()
                     ?.let { dati -> Orario.leggi(dati) }
-                listOfNotNull(scaricato, incluso).maxByOrNull { it.primoGiorno }.also { orarioInUso = it }
+                // A parità di giorno vince quello dentro l'app: può avere fonti in più.
+                listOfNotNull(incluso, scaricato).maxByOrNull { it.primoGiorno }.also { orarioInUso = it }
             }
         }
 

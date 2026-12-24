@@ -32,7 +32,8 @@ final class OrarioSulTelefono: @unchecked Sendable {
         let percorso = fileScaricato.path
         let scaricato = FileManager.default.fileExists(atPath: percorso) ? FileOrario.shared.leggi(percorso: percorso) : nil
         let incluso = Bundle.main.path(forResource: "orario", ofType: "bin").flatMap { FileOrario.shared.leggi(percorso: $0) }
-        orario = [scaricato, incluso].compactMap { $0 }.max { $0.primoGiorno < $1.primoGiorno }
+        // A parità di giorno vince quello dentro l'app: può avere fonti in più.
+        orario = [incluso, scaricato].compactMap { $0 }.max { $0.primoGiorno < $1.primoGiorno }
     }
 
     private func esegui<T>(_ lavoro: @escaping () -> T) async -> T {
