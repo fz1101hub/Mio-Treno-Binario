@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="VoceTest[jvm]" tests="8" skipped="0" failures="1" errors="0" timestamp="2026-12-24T04:09:40.518Z" hostname="runnervmee2he" time="0.054">
+<testsuite name="VoceTest[jvm]" tests="8" skipped="0" failures="1" errors="0" timestamp="2026-12-24T04:12:43.935Z" hostname="runnervmee2he" time="0.057">
   <properties/>
-  <testcase name="allUna[jvm]" classname="it.miotreno.core.VoceTest" time="0.013"/>
-  <testcase name="quandoUscire[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
-  <testcase name="comeNellaTavola[jvm]" classname="it.miotreno.core.VoceTest" time="0.014">
+  <testcase name="allUna[jvm]" classname="it.miotreno.core.VoceTest" time="0.01"/>
+  <testcase name="quandoUscire[jvm]" classname="it.miotreno.core.VoceTest" time="0.007"/>
+  <testcase name="comeNellaTavola[jvm]" classname="it.miotreno.core.VoceTest" time="0.02">
     <failure message="org.junit.ComparisonFailure: expected:&lt;...nale 3214 delle 8:12[.] Ha 3 minuti di rita...&gt; but was:&lt;...nale 3214 delle 8:12[] Ha 3 minuti di rita...&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;...nale 3214 delle 8:12[.] Ha 3 minuti di rita...&gt; but was:&lt;...nale 3214 delle 8:12[] Ha 3 minuti di rita...&gt;
 	at org.junit.Assert.assertEquals(Assert.java:117)
 	at kotlin.test.junit.JUnitAsserter.assertEquals(JUnitSupport.kt:32)
@@ -58,10 +58,10 @@
 </failure>
   </testcase>
   <testcase name="versi[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
-  <testcase name="soppressoProponeQuelloDopo[jvm]" classname="it.miotreno.core.VoceTest" time="0.006"/>
-  <testcase name="primoDiDomaniEScioperi[jvm]" classname="it.miotreno.core.VoceTest" time="0.009"/>
-  <testcase name="tutteLeLingue[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
-  <testcase name="ritardoDiUnMinutoEInOrario[jvm]" classname="it.miotreno.core.VoceTest" time="0.003"/>
+  <testcase name="soppressoProponeQuelloDopo[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
+  <testcase name="primoDiDomaniEScioperi[jvm]" classname="it.miotreno.core.VoceTest" time="0.01"/>
+  <testcase name="tutteLeLingue[jvm]" classname="it.miotreno.core.VoceTest" time="0.008"/>
+  <testcase name="ritardoDiUnMinutoEInOrario[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

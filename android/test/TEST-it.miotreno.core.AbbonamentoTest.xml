@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AbbonamentoTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:09:35.501Z" hostname="runnervmee2he" time="0.405">
+<testsuite name="AbbonamentoTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:12:37.735Z" hostname="runnervmee2he" time="0.414">
   <properties/>
-  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.338"/>
-  <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.001"/>
-  <testcase name="bonus[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.011"/>
-  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.025"/>
-  <testcase name="bonusSulPeriodo[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.003"/>
+  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.311"/>
+  <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.004"/>
+  <testcase name="bonus[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.029"/>
+  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.037"/>
+  <testcase name="bonusSulPeriodo[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.005"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
