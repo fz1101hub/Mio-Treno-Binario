@@ -1,10 +1,12 @@
 package it.miotreno.core.abbonamento
 
+import it.miotreno.core.fonti.Italo
+import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.regole.Puntualita
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.riepilogo.TestoNotifica
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.viaggi.Viaggio
 import kotlinx.serialization.Serializable
@@ -44,8 +46,11 @@ data class Abbonamento(
     /** "Roma Ostiense ↔ Roma Tiburtina". */
     val nome: String get() = "${da.nomeBello} ↔ ${a.nomeBello}"
 
+    /** La mezzanotte dopo l'ultimo giorno di validità (anche quando quel giorno dura 23 o 25 ore). */
+    val fineMs: Long get() = OraRoma.mezzanotte(scadenzaMs + 36 * 3_600_000L)
+
     /** Valido ancora per tutto il giorno di scadenza. */
-    fun valido(adessoMs: Long): Boolean = adessoMs < scadenzaMs + 86_400_000L && adessoMs >= inizioMs
+    fun valido(adessoMs: Long): Boolean = adessoMs in inizioMs until fineMs
 
     /** Giorni che mancano alla scadenza (0 = scade oggi; negativo = scaduto). */
     fun giorniAllaScadenza(adessoMs: Long): Int {
@@ -107,16 +112,6 @@ object Spese730 {
         abbonamenti.filter { it.annoAcquisto == anno }.sumOf { it.prezzoCentesimi ?: 0 }
 
     fun detrazione(totaleCentesimi: Int): Int = minOf(totaleCentesimi, TETTO_CENTESIMI) * PERCENTUALE / 100
-
-    /** "2026: spesi 300,00 €, detrazione 47,50 €". */
-    fun riassunto(abbonamenti: List<Abbonamento>, anno: Int): String {
-        val totale = totale(abbonamenti, anno)
-        return Testi.t(Chiave.SPESE730_TESTO, anno.toString(), Formati.euro(totale), Formati.euro(detrazione(totale)))
-    }
-
-    /** Abbonamenti dell'anno senza prezzo: il totale potrebbe essere incompleto. */
-    fun senzaPrezzo(abbonamenti: List<Abbonamento>, anno: Int): Int =
-        abbonamenti.count { it.annoAcquisto == anno && it.prezzoCentesimi == null }
 }
 
 /** Un mese del periodo dell'abbonamento: viaggi e disservizi. */
@@ -139,27 +134,11 @@ data class EsitoPeriodo(
     val chiedibileDaMs: Long,
 )
 
-/** Com'è andato un mese per l'indennizzo dell'abbonamento. */
-data class EsitoBonus(
-    val anno: Int,
-    val mese: Int,
-    val viaggi: Int,
-    /** Viaggi con più di 15 minuti di ritardo o soppressi. */
-    val disservizi: Int,
-    /** Ci sono abbastanza viaggi per una stima. */
-    val stimabile: Boolean,
-    val spetta: Boolean,
-    /** Quanto vale, se si conosce il prezzo dell'abbonamento. */
-    val importoCentesimi: Int?,
-) {
-    val percentuale: Int get() = if (viaggi == 0) 0 else disservizi * 100 / viaggi
-}
-
 /**
- * Funzione «Indennizzo dell'abbonamento» (misure ART, delibera 106/2018): per ogni mese in cui almeno il 10%
- * dei treni della tratta ha più di 15 minuti di ritardo o è soppresso, all'abbonato spetta il 10%
- * dell'abbonamento mensile o settimanale, 1/12 del 10% di quello annuale. Le Regioni possono avere regole loro.
- * Qui è una stima sui viaggi registrati (i treni seguiti fino all'arrivo).
+ * Funzione «Indennizzo dell'abbonamento», con la regola di Trenitalia per gli abbonamenti regionali e Intercity: se
+ * nella validità almeno il 10% dei treni della tratta ha più di 15 minuti di ritardo o è soppresso, spetta il 10% di
+ * quanto pagato. Le Regioni possono avere regole loro. Qui è una stima sui viaggi registrati (i treni seguiti fino
+ * all'arrivo).
  */
 object BonusAbbonamento {
     const val RITARDO_MINUTI = 15
@@ -168,17 +147,12 @@ object BonusAbbonamento {
 
     fun disservizio(v: Viaggio): Boolean = v.soppresso || v.ritardo > RITARDO_MINUTI
 
-    fun mese(viaggi: List<Viaggio>, abbonamento: Abbonamento?, anno: Int, mese: Int): EsitoBonus {
-        val delMese = viaggi.filter { val d = OraRoma.daEpoch(it.partenzaMs); d.anno == anno && d.mese == mese }
-        val disservizi = delMese.count { disservizio(it) }
-        val stimabile = delMese.size >= MINIMO_VIAGGI
-        val spetta = stimabile && disservizi * 100 >= SOGLIA_PERCENTUALE * delMese.size
-        val prezzo = abbonamento?.prezzoCentesimi
-        val importo = if (!spetta || prezzo == null) null else when (abbonamento.tipoAbbonamento) {
-            TipoAbbonamento.ANNUALE -> prezzo * SOGLIA_PERCENTUALE / 100 / 12
-            else -> prezzo * SOGLIA_PERCENTUALE / 100
-        }
-        return EsitoBonus(anno, mese, delMese.size, disservizi, stimabile, spetta, importo)
+    /** Un viaggio che conta: con un treno su cui l'abbonamento vale, da o per una delle sue stazioni. */
+    private fun dellaTratta(v: Viaggio, abbonamento: Abbonamento): Boolean {
+        val categoria = v.categoria.trim().uppercase()
+        if (Puntualita.freccia(categoria) || categoria == Italo.SIGLA || categoria == "ITALO") return false
+        val stazioni = listOf(abbonamento.da.nomeBello, abbonamento.a.nomeBello)
+        return stazioni.any { s -> LeFrecce.somiglianza(s, v.da) > 0.85 || LeFrecce.somiglianza(s, v.a) > 0.85 }
     }
 
     /**
@@ -186,7 +160,7 @@ object BonusAbbonamento {
      * o soppressi su tutta la validità, mese per mese, e il 10% del prezzo se si supera la soglia.
      */
     fun periodo(viaggi: List<Viaggio>, abbonamento: Abbonamento): EsitoPeriodo {
-        val validi = viaggi.filter { it.partenzaMs in abbonamento.inizioMs until abbonamento.scadenzaMs + 86_400_000L }
+        val validi = viaggi.filter { it.partenzaMs in abbonamento.inizioMs until abbonamento.fineMs && dellaTratta(it, abbonamento) }
         val disservizi = validi.count { disservizio(it) }
         val mesi = mutableListOf<MeseBonus>()
         val d = OraRoma.daEpoch(abbonamento.inizioMs)
@@ -212,19 +186,7 @@ object BonusAbbonamento {
             stimabile = stimabile,
             spetta = spetta,
             importoCentesimi = abbonamento.prezzoCentesimi?.let { it * SOGLIA_PERCENTUALE / 100 },
-            chiedibileDaMs = OraRoma.mezzanotte(abbonamento.scadenzaMs + 36 * 3_600_000L),
+            chiedibileDaMs = abbonamento.fineMs,
         )
-    }
-
-    /** "novembre: 4 viaggi su 30 con più di 15 minuti di ritardo o soppressi (13%)". */
-    fun descrizione(e: EsitoBonus): String =
-        Testi.t(Chiave.BONUS_MESE, Formati.nomeMese(e.mese), e.disservizi.toString(), e.viaggi.toString(), e.percentuale.toString())
-
-    /** "Probabilmente ti spetta il 10%: circa 3,50 €", "Sotto la soglia del 10%", "Servono almeno 5 viaggi…". */
-    fun verdetto(e: EsitoBonus): String = when {
-        !e.stimabile -> Testi.t(Chiave.BONUS_POCHI_VIAGGI, MINIMO_VIAGGI.toString())
-        !e.spetta -> Testi.t(Chiave.BONUS_NON_SPETTA)
-        e.importoCentesimi != null -> Testi.t(Chiave.BONUS_SPETTA_IMPORTO, Formati.euro(e.importoCentesimi))
-        else -> Testi.t(Chiave.BONUS_SPETTA)
     }
 }

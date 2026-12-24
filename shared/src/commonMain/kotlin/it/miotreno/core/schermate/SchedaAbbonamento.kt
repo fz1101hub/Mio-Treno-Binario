@@ -59,6 +59,9 @@ data class VoceSpesa(val nome: String, val nota: String, val avviso: Boolean, va
 
 data class PaginaSpese(val anno: Int, val etichetta: String, val detrazione: String, val sotto: String, val voci: List<VoceSpesa>)
 
+/** Un promemoria degli abbonamenti; [quandoMs] null: non serve più, va tolto. */
+data class PromemoriaAbbonamento(val nome: String, val quandoMs: Long?, val titolo: String, val testo: String, val apri: String)
+
 object Abbonamenti {
     /** Quello valido adesso, o l'ultimo a scadere. */
     fun attuale(abbonamenti: List<Abbonamento>, adessoMs: Long): Abbonamento? =
@@ -159,15 +162,28 @@ object Abbonamenti {
         )
     }
 
-    /** Il promemoria dell'indennizzo: alle 9 del primo giorno in cui si può chiedere; null se è già passato. */
-    fun promemoriaBonus(a: Abbonamento, viaggi: List<Viaggio>, adessoMs: Long): Long? {
-        val giorno = OraRoma.daEpoch(BonusAbbonamento.periodo(viaggi, a).chiedibileDaMs + 3_600_000L)
-        return OraRoma.aEpoch(giorno.anno, giorno.mese, giorno.giorno, 9, 0).takeIf { it > adessoMs }
+    /**
+     * I promemoria legati agli abbonamenti, da rimettere a ogni avvio e a ogni cambiamento:
+     * - l'indennizzo, alle 9 del primo giorno in cui si può chiedere (il giorno dopo la scadenza, anche se hai già rinnovato);
+     * - il 730, il 30 aprile dell'anno dopo le spese, quando di solito c'è già il precompilato.
+     */
+    fun promemoria(dati: DatiUtente, abbonamenti: List<Abbonamento>, adessoMs: Long): List<PromemoriaAbbonamento> {
+        fun alle9(ms: Long) = OraRoma.daEpoch(ms).let { OraRoma.aEpoch(it.anno, it.mese, it.giorno, 9, 0) }
+        val bonus = if (dati.attiva(Funzione.BONUS) && dati.ricordaIndennizzo) abbonamenti.map { alle9(it.fineMs) }.filter { it > adessoMs }.minOrNull() else null
+        val anno = OraRoma.daEpoch(adessoMs).anno
+        val spese = if (dati.attiva(Funzione.SPESE) && dati.ricorda730) {
+            listOf(anno - 1, anno).firstOrNull { promemoria730(it) > adessoMs && Spese730.totale(abbonamenti, it) > 0 }
+        } else {
+            null
+        }
+        return listOf(
+            PromemoriaAbbonamento("bonus", bonus, Testi.t(Chiave.PROMEMORIA_BONUS_TITOLO), Testi.t(Chiave.PROMEMORIA_BONUS_TESTO), "bonus"),
+            PromemoriaAbbonamento("730", spese?.let(::promemoria730), Testi.t(Chiave.PROMEMORIA730_TITOLO), testo730(abbonamenti, spese ?: anno), "spese730"),
+        )
     }
 
-    /** Il promemoria del 730: il 30 aprile dell'anno dopo, quando di solito c'è già il precompilato. */
-    fun promemoria730(annoSpese: Int): Long = OraRoma.aEpoch(annoSpese + 1, 4, 30, 9, 0)
+    private fun promemoria730(annoSpese: Int): Long = OraRoma.aEpoch(annoSpese + 1, 4, 30, 9, 0)
 
-    fun testo730(abbonamenti: List<Abbonamento>, anno: Int): String =
+    private fun testo730(abbonamenti: List<Abbonamento>, anno: Int): String =
         Testi.t(Chiave.PROMEMORIA730_TESTO, anno.toString(), Formati.euro(Spese730.detrazione(Spese730.totale(abbonamenti, anno))))
 }

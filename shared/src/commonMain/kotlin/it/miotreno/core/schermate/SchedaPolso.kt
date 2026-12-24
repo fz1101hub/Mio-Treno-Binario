@@ -153,9 +153,9 @@ object Polso {
         val a = viaggiaTreno.andamento(treno.codiceOrigine, treno.numero, treno.dataPartenzaMs)
         val v = Seguito.statoViaggio(treno, a)
         if (v.concluso && !a.soppresso) return null
-        val scendi = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull { !it.soppressa }
-        val sali = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull()
-        val partito = sali?.passata ?: !a.nonPartito
+        val scendi = Seguito.doveScendi(a, treno.scendi)
+        val sali = Seguito.doveSali(a, treno)
+        val partito = Seguito.salito(a, treno)
         return SeguitoBreve(
             sigla = treno.sigla, destinazione = NomiStazioni.corto(scendi?.nomeBello ?: treno.destinazione), titolo = v.titolo,
             ritardo = a.ritardo, soppresso = a.soppresso, arrivo = Seguito.arrivoStimato(a, treno.scendi)?.let { OraRoma.oraMinuti(it) }.orEmpty(),

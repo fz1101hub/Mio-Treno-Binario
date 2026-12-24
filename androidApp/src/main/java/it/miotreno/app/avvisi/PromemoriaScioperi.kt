@@ -1,6 +1,5 @@
 package it.miotreno.app.avvisi
 
-import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
+import it.miotreno.app.promemoria.SveglieInesatte
 import it.miotreno.core.fonti.Scioperi
 import it.miotreno.core.schermate.Avvisi
 import it.miotreno.core.tempo.OraRoma
@@ -31,8 +31,9 @@ import java.util.Locale
  * c'è uno sciopero dei treni nazionale o che nomina le tue tratte, manda una notifica.
  */
 object PromemoriaScioperi {
+    const val NOME = "scioperi"
     private const val CANALE = "scioperi"
-    private const val ID_NOTIFICA = 733
+    private const val ID_NOTIFICA = 734
 
     fun aggiorna(context: Context) {
         val app = context.applicationContext as MioTrenoApp
@@ -40,12 +41,11 @@ object PromemoriaScioperi {
     }
 
     fun programma(context: Context) {
-        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
-        allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prossimo(adessoMs()), intento(context))
+        SveglieInesatte.metti(context, NOME, prossimo(adessoMs()), intento(context))
     }
 
     fun cancella(context: Context) {
-        context.getSystemService(AlarmManager::class.java)?.cancel(intento(context))
+        SveglieInesatte.togli(context, NOME, intento(context))
     }
 
     /** Le 18 di oggi, o di domani se sono passate. */
@@ -102,6 +102,7 @@ class RicevitoreScioperi : BroadcastReceiver() {
             return
         }
         if (!attivo) return
+        SveglieInesatte.arrivata(context, PromemoriaScioperi.NOME)
         val inAttesa = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {

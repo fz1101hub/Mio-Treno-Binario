@@ -73,7 +73,7 @@ struct FoglioSegui: View {
         let minuti = piedi.map { KotlinInt(int: $0) }
         ContenutoSegui(
             titolo: richiesta.titolo, sottotitolo: richiesta.sottotitolo,
-            opzioni: SchedaSeguiKt.opzioniVista(r: richiesta, o: opzioni, minutiAPiedi: minuti), anticipo: $anticipo,
+            opzioni: SchedaSeguiKt.opzioniVista(r: richiesta, o: opzioni, minutiAPiedi: minuti, iphone: true), anticipo: $anticipo,
             onCambia: { i, acceso in
                 opzioni = opzioni.con(quale: Self.scelte[i], acceso: acceso)
                 if Self.scelte[i] == .uscire, acceso, piedi == nil { Task { await contaPiedi(chiedi: true) } }

@@ -175,6 +175,7 @@ fun SchermataAvvisi(app: MioTrenoApp, onIndietro: () -> Unit) {
         }
     }
 
+    val conNotifiche = rememberConNotifiche()
     val adesso = adessoMs()
     val pagina = Avvisi.pagina(avvisi, scioperi, tratte, stazioni, filtro, adesso)
 
@@ -184,7 +185,7 @@ fun SchermataAvvisi(app: MioTrenoApp, onIndietro: () -> Unit) {
         gruppi = pagina.gruppi,
         promemoria = promemoria,
         onFiltro = { filtro = it },
-        onPromemoria = { app.dati.promemoriaScioperi = it },
+        onPromemoria = { acceso -> if (acceso) conNotifiche { app.dati.promemoriaScioperi = true } else app.dati.promemoriaScioperi = false },
         onGarantiti = {
             runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Avvisi.TRENI_GARANTITI))) }
         },

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.ChiaroScuro
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.app.calendario.LettoreCalendario
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.schermate.PaginaFunzioni
@@ -479,7 +480,7 @@ fun ContenutoFunzioni(
 @Composable
 fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funzione) -> Unit, onSveglia: () -> Unit, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
-    val permessoNotifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val conNotifiche = rememberConNotifiche()
     val permessoCalendario = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val permessoPosizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
     val accendi: (Funzione, Boolean) -> Unit = { funzione, accesa ->
@@ -491,13 +492,15 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funz
         if (accesa && funzione == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)) {
             permessoCalendario.launch(android.Manifest.permission.READ_CALENDAR)
         }
-        if (accesa && PaginaFunzioni.conNotifiche(funzione) && android.os.Build.VERSION.SDK_INT >= 33 &&
-            androidx.core.content.ContextCompat.checkSelfPermission(contesto, android.Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            permessoNotifiche.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        if (accesa && PaginaFunzioni.conNotifiche(funzione)) {
+            conNotifiche {
+                app.dati.impostaFunzione(funzione, true)
+                // Manca «Sveglie e promemoria»: la schermata della sveglia lo spiega e porta a darlo.
+                if (funzione == Funzione.SVEGLIA && !SvegliaAndroid.puoEsatta(contesto)) onSveglia()
+            }
+        } else {
+            app.dati.impostaFunzione(funzione, accesa)
         }
-        app.dati.impostaFunzione(funzione, accesa)
     }
     val gruppi = remember(stato) {
         GruppoFunzioni.entries.map { g ->

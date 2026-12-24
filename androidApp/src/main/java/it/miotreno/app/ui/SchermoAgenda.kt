@@ -85,6 +85,7 @@ fun ContenutoAgenda(gruppi: List<GruppoAgenda>, testo: String?, trovato: String?
                     modifier = Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 )
             }
+            if (gruppi.any { g -> g.viaggi.any { it.minuti > 0 } }) RiquadroNotificheSpente()
             for (g in gruppi) {
                 val titoloSciopero = g.scioperoTitolo
                 Text(g.giorno, style = stile(14, FontWeight.Medium, p.testo2), modifier = Modifier.padding(top = 4.dp))
@@ -192,6 +193,7 @@ fun SchermataAgenda(app: MioTrenoApp, onAggiungiViaggio: () -> Unit, onApri: (In
     // Il testo mandato da un'altra app («Condividi» dalla mail del biglietto).
     LaunchedEffect(arrivato) { arrivato?.let { testo = it } }
     DisposableEffect(Unit) { onDispose { app.testoBiglietto.value = null } }
+    val conNotifiche = rememberConNotifiche()
     val adesso = adessoMs()
     val viaggi = remember(stato) { app.dati.viaggiInProgrammaDa(stato, adesso) }
     val letto = remember(testo) { testo?.let { LettoreBiglietto.leggi(it, adessoMs()) } }
@@ -201,12 +203,14 @@ fun SchermataAgenda(app: MioTrenoApp, onAggiungiViaggio: () -> Unit, onApri: (In
         azioni = AzioniAgenda(
             onIndietro = onIndietro, onAggiungiViaggio = onAggiungiViaggio, onImporta = { testo = "" }, onTesto = { testo = it }, onAnnulla = { testo = null },
             onAggiungi = {
-                letto?.let { app.dati.salvaViaggio(it, adessoMs()) }
+                letto?.let { v -> conNotifiche { app.dati.salvaViaggio(v, adessoMs()) } }
                 testo = null
             },
             onGarantiti = { runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Avvisi.TRENI_GARANTITI))) } },
             onApri = onApri,
-            onPromemoria = { id, minuti -> viaggi.firstOrNull { it.id == id }?.let { app.dati.salvaViaggio(it.conPromemoria(minuti), adessoMs()) } },
+            onPromemoria = { id, minuti ->
+                viaggi.firstOrNull { it.id == id }?.let { v -> conNotifiche { app.dati.salvaViaggio(v.conPromemoria(minuti), adessoMs()) } }
+            },
             onElimina = { app.dati.togliViaggio(it) },
         ),
     )

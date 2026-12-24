@@ -65,18 +65,14 @@ object SchedaAgenda {
     /** Lo sciopero che tocca il viaggio, dall'inizio alla fine. */
     private fun sciopero(v: ViaggioInProgramma, scioperi: List<Sciopero>): Sciopero? {
         val tratta = Tratta("agenda", Stazione("", v.da), Stazione("", v.a))
-        return scioperi.firstOrNull { s ->
-            val inizio = s.inizioMs ?: return@firstOrNull false
-            val fine = s.fineMs?.takeIf { it > inizio } ?: (OraRoma.mezzanotte(inizio) + 86_400_000L)
-            v.partenzaMs < fine && v.arrivoMs > inizio && Avvisi.toccaLeTratte(s, listOf(tratta))
-        }
+        return scioperi.firstOrNull { s -> s.tocca(v.partenzaMs, v.arrivoMs) && Avvisi.toccaLeTratte(s, listOf(tratta)) }
     }
 
     /** «Sciopero dalle 21 di giovedì alle 21 di venerdì». */
     private fun titolo(s: Sciopero): String {
         val inizio = s.inizioMs
         val fine = s.fineMs
-        if (inizio == null || fine == null || fine <= inizio) return s.titolo
+        if (inizio == null || fine == null || fine <= inizio || s.senzaOre) return s.titolo
         fun ora(ms: Long) = OraRoma.daEpoch(ms).let { if (it.minuto == 0) it.ora.toString() else OraRoma.oraMinuti(ms) }
         fun giorno(ms: Long) = Formati.nomeGiorno(OraRoma.daEpoch(ms).giornoSettimana)
         return Testi.t(Chiave.AGENDA_SCIOPERO, ora(inizio), giorno(inizio), ora(fine), giorno(fine))

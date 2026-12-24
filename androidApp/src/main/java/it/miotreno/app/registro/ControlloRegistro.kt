@@ -1,11 +1,11 @@
 package it.miotreno.app.registro
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.promemoria.SveglieInesatte
 import it.miotreno.core.puntualita.GiornoTreno
 import it.miotreno.core.puntualita.RegistroPreferiti
 import it.miotreno.core.tempo.OraRoma
@@ -25,6 +25,7 @@ import java.io.File
  * di ogni treno preferito e la scrive in un file sul telefono. Si tiene un anno; si cancella dalla schermata.
  */
 object ControlloRegistro {
+    const val NOME = "registro"
     private const val FILE = "registro_preferiti.tsv"
 
     private fun file(context: Context) = File(context.filesDir, FILE)
@@ -42,12 +43,11 @@ object ControlloRegistro {
     )
 
     fun programma(context: Context) {
-        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
-        allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prossimo(adessoMs()), intento(context))
+        SveglieInesatte.metti(context, NOME, prossimo(adessoMs()), intento(context))
     }
 
     fun annulla(context: Context) {
-        context.getSystemService(AlarmManager::class.java)?.cancel(intento(context))
+        SveglieInesatte.togli(context, NOME, intento(context))
     }
 
     /** Le 23:40 di oggi, o di domani se sono passate. */
@@ -93,6 +93,7 @@ class RicevitoreRegistro : BroadcastReceiver() {
             ControlloRegistro.programma(context)
             return
         }
+        SveglieInesatte.arrivata(context, ControlloRegistro.NOME)
         val inAttesa = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {

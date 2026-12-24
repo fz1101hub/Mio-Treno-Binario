@@ -16,6 +16,8 @@ import androidx.core.app.NotificationManagerCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
+import it.miotreno.app.promemoria.Promemoria
+import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.sveglia.Sveglia
 import it.miotreno.core.tempo.adessoMs
@@ -25,6 +27,10 @@ import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
@@ -39,7 +45,11 @@ object SvegliaAndroid {
     const val AZIONE_SUONA = "it.miotreno.app.sveglia.SUONA"
     const val AZIONE_SPEGNI = "it.miotreno.app.sveglia.SPEGNI"
     const val ID_NOTIFICA = 733
-    private const val CANALE = "sveglia"
+    const val CANALE = "sveglia"
+    private const val ID_MOTIVO = 13
+
+    /** Dopo un riavvio, una sveglia mancata da più di così non si recupera. */
+    private const val RECUPERO_MS = 20 * 60_000L
     private const val PREFERENZE = "sveglia"
     private const val PREVISTA = "prevista"
     private const val MOTIVO = "motivo"
@@ -64,46 +74,75 @@ object SvegliaAndroid {
 
     private const val FIRMA = "firma"
 
+    /** Questa esecuzione dell'app ha già rimesso le sveglie di sistema. */
+    private var rimessa = false
+
     /**
-     * Da chiamare quando cambiano i dati: riprogramma solo se sono cambiate funzione o impostazioni, o se non c'è
-     * una sveglia in programma (così un riavvio dell'app non annulla una sveglia già anticipata).
+     * Da chiamare quando cambiano i dati e all'avvio. Con le stesse impostazioni si tiene la sveglia già in programma,
+     * anche se anticipata, ma la si rimette: un arresto forzato o un riavvio cancellano quella di sistema.
      */
     fun aggiorna(context: Context, firma: String) {
         val p = preferenze(context)
-        if (p.getString(FIRMA, null) == firma && p.getLong(PREVISTA, 0L) > adessoMs()) return
-        if (p.getString(FIRMA, null) != firma) p.edit().remove(MOTIVO).remove(ANTICIPO).apply()
-        p.edit().putString(FIRMA, firma).apply()
+        if (p.getString(FIRMA, null) == firma && p.getLong(PREVISTA, 0L) > 0L) {
+            if (!rimessa) ripristina(context)
+            return
+        }
+        p.edit().remove(MOTIVO).remove(ANTICIPO).putString(FIRMA, firma).apply()
+        rimessa = true
         programma(context)
     }
 
-    /** Programma controllo e sveglia per la prossima volta, o li cancella se la funzione è spenta. */
-    fun programma(context: Context) {
+    /** Rimette la sveglia in programma e i suoi controlli; se è scaduta da poco e non ha suonato, suona adesso. */
+    fun ripristina(context: Context) {
+        rimessa = true
+        val app = context.applicationContext as MioTrenoApp
+        val p = preferenze(context)
+        val prevista = p.getLong(PREVISTA, 0L)
+        val adesso = adessoMs()
+        when {
+            !app.dati.attiva(Funzione.SVEGLIA) || prevista == 0L -> programma(context)
+            prevista > adesso -> {
+                imposta(context, prevista)
+                controlli(context, p.getLong(ORIGINALE, prevista))
+            }
+            // Il telefono era spento o si stava riavviando: meglio tardi che mai, ma non a metà mattina.
+            prevista > adesso - RECUPERO_MS && !SvegliaAvvio.haSuonato(context, prevista) -> suona(context)
+            else -> programma(context)
+        }
+    }
+
+    /** Programma controllo e sveglia per la prossima volta dopo [dopoMs], o li cancella se la funzione è spenta. */
+    fun programma(context: Context, dopoMs: Long = adessoMs()) {
         val app = context.applicationContext as MioTrenoApp
         val am = allarmi(context) ?: return
         am.cancel(intento(context, AZIONE_CONTROLLO, 10))
         am.cancel(intento(context, AZIONE_SUONA, 11))
         am.cancel(intento(context, AZIONE_CONTROLLO, 15))
+        SvegliaAvvio.dimentica(context)
         preferenze(context).edit().remove(PREVISTA).remove(ORIGINALE).apply()
         if (!app.dati.attiva(Funzione.SVEGLIA)) return
-        val sveglia = Sveglia.prossima(app.dati.sveglia, adessoMs()) ?: return
+        val sveglia = Sveglia.prossima(app.dati.sveglia, dopoMs) ?: return
         preferenze(context).edit().putLong(ORIGINALE, sveglia).apply()
         imposta(context, sveglia)
-        val sera = Sveglia.controlloSera(sveglia)
-        if (sera > adessoMs()) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, sera, intento(context, AZIONE_CONTROLLO, 15))
-        }
-        val controllo = Sveglia.controllo(sveglia)
-        if (controllo > adessoMs()) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, controllo, intento(context, AZIONE_CONTROLLO, 10))
+        controlli(context, sveglia)
+    }
+
+    /** Il controllo della sera prima e quello di 75 minuti prima. */
+    private fun controlli(context: Context, sveglia: Long) {
+        val am = allarmi(context) ?: return
+        for ((quando, codice) in listOf(Sveglia.controlloSera(sveglia) to 15, Sveglia.controllo(sveglia) to 10)) {
+            if (quando > adessoMs()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento(context, AZIONE_CONTROLLO, codice))
         }
     }
 
     private fun imposta(context: Context, ms: Long) {
         val am = allarmi(context) ?: return
         preferenze(context).edit().putLong(PREVISTA, ms).apply()
+        creaCanale(context)
+        SvegliaAvvio.ricorda(context, ms)
         val suona = intento(context, AZIONE_SUONA, 11)
         if (!puoEsatta(context)) {
-            // Senza permesso: sveglia inesatta (può arrivare qualche minuto dopo).
+            // Senza permesso: sveglia inesatta, Android può farla arrivare fino a un'ora dopo (la schermata lo dice).
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, suona)
             return
         }
@@ -122,29 +161,73 @@ object SvegliaAndroid {
         val prevista = prevista(context)
         if (prevista <= adessoMs()) return
         val originale = preferenze(context).getLong(ORIGINALE, prevista).takeIf { it >= prevista } ?: prevista
-        val avvisi = withTimeoutOrNull(3_500) { runCatching { app.avvisiRfi.avvisi() }.getOrNull() }.orEmpty()
+        // Avvisi RFI e calendario degli scioperi insieme, poi il treno: tutto in 9 secondi.
+        val avvisi = coroutineScope {
+            val rfi = async { withTimeoutOrNull(3_500) { runCatching { app.avvisiRfi.avvisi() }.getOrNull() }.orEmpty() }
+            withTimeoutOrNull(3_500) { app.aggiornaScioperi(forza = true) }
+            rfi.await()
+        }
         val esito = withTimeoutOrNull(5_000) {
             runCatching {
-                Sveglia.valuta(app.viaggiaTreno, app.leFrecce, avvisi, app.dati.tratte().firstOrNull(), app.dati.sveglia, originale, adessoMs())
+                Sveglia.valuta(app.viaggiaTreno, app.leFrecce, avvisi, app.scioperi.value, app.dati.tratte().firstOrNull(), app.dati.sveglia, originale, adessoMs())
             }.getOrNull()
-        } ?: return
-        if (esito.anticipo <= 0) return
+        } ?: esitoSenzaTreni(app, avvisi, originale)
+        if (esito.anticipo <= 0) {
+            // Il treno è soppresso ma nessuno prima fa al caso: la sveglia resta com'è, e lo si dice.
+            esito.motivo?.let { Promemoria.mostra(context, ID_MOTIVO, Testi.t(Chiave.SVEGLIA_TITOLO), it, "mattino", silenziosa = true) }
+            return
+        }
         val nuova = maxOf(originale - esito.anticipo * 60_000L, adessoMs() + 5_000L)
         if (nuova >= prevista) return
         imposta(context, nuova)
         preferenze(context).edit().putString(MOTIVO, esito.motivo.orEmpty()).putInt(ANTICIPO, esito.anticipo).apply()
     }
 
+    /** Se i treni non rispondono in tempo, almeno lo sciopero. */
+    private suspend fun esitoSenzaTreni(app: MioTrenoApp, avvisi: List<AvvisoRfi>, originale: Long) = Sveglia.valuta(
+        app.viaggiaTreno, app.leFrecce, avvisi, app.scioperi.value, app.dati.tratte().firstOrNull(), app.dati.sveglia, originale,
+        // Come la sera prima: il treno non si chiede.
+        adessoMs = Sveglia.controlloSera(originale),
+    )
+
     /** Suona: notifica a schermo intero che ripete il suono finché non si spegne. Poi programma la prossima. */
     fun suona(context: Context) {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         val p = preferenze(context)
+        // Se l'app è ripartita proprio per questa sveglia, all'avvio ha già suonato e programmato la prossima.
+        if (p.getLong(PREVISTA, 0L).let { it == 0L || it > adessoMs() + 60_000L }) return
         val anticipo = p.getInt(ANTICIPO, 0)
         val motivo = p.getString(MOTIVO, null).orEmpty()
         val titolo = if (anticipo > 0) Testi.t(Chiave.SVEGLIA_ANTICIPATA, anticipo.toString()) else Testi.t(Chiave.SVEGLIA_TITOLO)
+        // La prossima si cerca dopo l'ora scelta di oggi: se ha suonato in anticipo, non suona di nuovo.
+        val originale = p.getLong(ORIGINALE, 0L)
         p.edit().remove(MOTIVO).remove(ANTICIPO).apply()
         allarme(context, titolo, motivo)
-        programma(context)
+        programma(context, maxOf(adessoMs(), originale))
+    }
+
+    fun creaCanale(context: Context) {
+        val canale = NotificationChannel(CANALE, Testi.t(Chiave.SVEGLIA_TITOLO), NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            enableVibration(true)
+        }
+        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(canale)
+    }
+
+    private val _suonando = MutableStateFlow(false)
+
+    /** Una sveglia sta suonando: la sua schermata si chiude quando non è più vero. */
+    val suonando: StateFlow<Boolean> get() = _suonando
+
+    /** La schermata si è aperta dalla notifica con l'app appena ripartita. */
+    fun staSuonando() {
+        _suonando.value = true
     }
 
     /**
@@ -152,20 +235,8 @@ object SvegliaAndroid {
      * «Sveglia prima di scendere» di Segui il treno.
      */
     fun allarme(context: Context, titolo: String, motivo: String) {
-        val gestore = context.getSystemService(NotificationManager::class.java)
-        if (gestore != null) {
-            val canale = NotificationChannel(CANALE, Testi.t(Chiave.SVEGLIA_TITOLO), NotificationManager.IMPORTANCE_HIGH).apply {
-                setSound(
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                enableVibration(true)
-            }
-            gestore.createNotificationChannel(canale)
-        }
+        creaCanale(context)
+        _suonando.value = true
         val schermo = PendingIntent.getActivity(
             context, 13,
             Intent(context, AttivitaSveglia::class.java)
@@ -190,6 +261,7 @@ object SvegliaAndroid {
     }
 
     fun spegni(context: Context) {
+        _suonando.value = false
         NotificationManagerCompat.from(context).cancel(ID_NOTIFICA)
     }
 }
@@ -210,7 +282,7 @@ class RicevitoreSveglia : BroadcastReceiver() {
                     }
                 }
             }
-            else -> SvegliaAndroid.programma(context) // avvio, aggiornamento, permesso cambiato
+            else -> SvegliaAndroid.ripristina(context) // avvio, aggiornamento, permesso cambiato
         }
     }
 }

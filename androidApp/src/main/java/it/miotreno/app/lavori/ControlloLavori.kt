@@ -1,6 +1,5 @@
 package it.miotreno.app.lavori
 
-import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
+import it.miotreno.app.promemoria.SveglieInesatte
 import it.miotreno.core.fonti.Lavori
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.tempo.OraRoma
@@ -31,18 +31,18 @@ import java.util.Locale
  * se ce ne sono di nuovi sulle tratte salvate. La prima volta segna come visti quelli che ci sono già.
  */
 object ControlloLavori {
+    const val NOME = "lavori"
     private const val CANALE = "lavori"
     private const val ID_NOTIFICA = 732
     private const val PREFERENZE = "lavori"
     private const val VISTI = "visti"
 
     fun programma(context: Context) {
-        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
-        allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prossimo(adessoMs()), intento(context))
+        SveglieInesatte.metti(context, NOME, prossimo(adessoMs()), intento(context))
     }
 
     fun cancella(context: Context) {
-        context.getSystemService(AlarmManager::class.java)?.cancel(intento(context))
+        SveglieInesatte.togli(context, NOME, intento(context))
         context.getSharedPreferences(PREFERENZE, Context.MODE_PRIVATE).edit().remove(VISTI).apply()
     }
 
@@ -108,6 +108,7 @@ class RicevitoreLavori : BroadcastReceiver() {
             return
         }
         if (!attivo) return
+        SveglieInesatte.arrivata(context, ControlloLavori.NOME)
         val inAttesa = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {

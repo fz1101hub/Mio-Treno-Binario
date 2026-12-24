@@ -3,7 +3,6 @@ package it.miotreno.app.ui
 import it.miotreno.core.schermate.con
 import it.miotreno.core.schermate.opzioniVista
 import android.Manifest
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -162,7 +161,7 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
         ServizioSegui.programma(contesto, t)
         ambito.launch { stato.hide() }.invokeOnCompletion { onChiudi() }
     }
-    val notifiche = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { avvia() }
+    val conNotifiche = rememberConNotifiche()
 
     ModalBottomSheet(
         onDismissRequest = onChiudi,
@@ -175,7 +174,7 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
         ContenutoAvvisami(
             titolo = richiesta.titolo,
             sottotitolo = richiesta.sottotitolo,
-            opzioni = opzioniVista(richiesta, opzioni, piedi),
+            opzioni = opzioniVista(richiesta, opzioni, piedi, iphone = false),
             anticipo = anticipo,
             onCambia = { quale, acceso ->
                 opzioni = opzioni.con(quale, acceso)
@@ -190,7 +189,7 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
             onAnticipo = { anticipo = it },
             onAnteprima = { onAnteprima(treno()) },
             onFatto = {
-                if (Build.VERSION.SDK_INT >= 33) notifiche.launch(Manifest.permission.POST_NOTIFICATIONS) else avvia()
+                conNotifiche(avvia)
             },
         )
     }

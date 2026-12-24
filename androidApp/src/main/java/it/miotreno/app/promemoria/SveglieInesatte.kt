@@ -1,0 +1,42 @@
+package it.miotreno.app.promemoria
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.os.Build
+import it.miotreno.core.tempo.adessoMs
+
+/**
+ * Le sveglie di sistema dei promemoria. Android può farle arrivare fino a un'ora dopo, e intanto l'app può ripartire (la
+ * apri, si aggiorna un widget) e programmare la volta dopo: quella in ritardo andrebbe persa. Qui si ricorda l'ora di
+ * ognuna, e quella scaduta e non ancora arrivata parte subito.
+ */
+object SveglieInesatte {
+    private const val PREFERENZE = "sveglie"
+
+    /** Oltre, il promemoria non serve più (il telefono è rimasto spento a lungo). */
+    private const val MASSIMO_RITARDO = 3 * 3_600_000L
+
+    private fun preferenze(context: Context) = context.getSharedPreferences(PREFERENZE, Context.MODE_PRIVATE)
+
+    /** Mette [intento] a [quandoMs]. Con [esatta] arriva all'ora giusta, se Android lo permette. */
+    fun metti(context: Context, nome: String, quandoMs: Long, intento: PendingIntent, esatta: Boolean = false) {
+        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
+        val adesso = adessoMs()
+        val prima = preferenze(context).getLong(nome, 0L)
+        val scaduta = prima in (adesso - MASSIMO_RITARDO)..adesso
+        if (!scaduta) preferenze(context).edit().putLong(nome, quandoMs).apply()
+        val quando = if (scaduta) adesso + 2_000L else quandoMs
+        val puo = esatta && (Build.VERSION.SDK_INT < 31 || allarmi.canScheduleExactAlarms())
+        val messa = puo && runCatching { allarmi.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento) }.isSuccess
+        if (!messa) allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento)
+    }
+
+    /** La sveglia [nome] è arrivata: la prossima si può programmare. */
+    fun arrivata(context: Context, nome: String) = preferenze(context).edit().remove(nome).apply()
+
+    fun togli(context: Context, nome: String, intento: PendingIntent) {
+        arrivata(context, nome)
+        context.getSystemService(AlarmManager::class.java)?.cancel(intento)
+    }
+}

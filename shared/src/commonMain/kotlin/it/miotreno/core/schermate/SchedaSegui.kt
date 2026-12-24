@@ -77,8 +77,8 @@ data class RichiestaSegui(
     }
 }
 
-/** Le righe con i nomi delle stazioni giuste. */
-fun opzioniVista(r: RichiestaSegui, o: OpzioniSegui, minutiAPiedi: Int?): List<OpzioneVista> {
+/** Le righe con i nomi delle stazioni giuste; su [iphone] «In evidenza» è la Live Activity, su Android il Live Update. */
+fun opzioniVista(r: RichiestaSegui, o: OpzioniSegui, minutiAPiedi: Int?, iphone: Boolean): List<OpzioneVista> {
     val a = r.andamento
     val sali = (Seguito.fermata(a, r.sali) ?: a.fermate.firstOrNull())?.nomeBello ?: ""
     val scendi = (Seguito.fermata(a, r.scendi) ?: a.fermate.lastOrNull { !it.soppressa })?.nomeBello ?: ""
@@ -95,7 +95,8 @@ fun opzioniVista(r: RichiestaSegui, o: OpzioniSegui, minutiAPiedi: Int?): List<O
         OpzioneVista(Testi.t(Chiave.OPZ_RITARDO), Testi.t(Chiave.OPZ_RITARDO_SOTTO), o.ritardo),
         OpzioneVista(Testi.t(Chiave.OPZ_COINCIDENZA), Testi.t(Chiave.OPZ_COINCIDENZA_SOTTO), o.coincidenza),
         OpzioneVista(Testi.t(Chiave.OPZ_SVEGLIA), Testi.t(Chiave.OPZ_SVEGLIA_SOTTO, scendi), o.sveglia),
-        OpzioneVista(Testi.t(Chiave.OPZ_EVIDENZA), Testi.t(Chiave.OPZ_EVIDENZA_SOTTO), o.inEvidenza),
+        if (iphone) OpzioneVista(Testi.t(Chiave.OPZ_EVIDENZA_IPHONE), Testi.t(Chiave.OPZ_EVIDENZA_IPHONE_SOTTO), o.inEvidenza)
+        else OpzioneVista(Testi.t(Chiave.OPZ_EVIDENZA), Testi.t(Chiave.OPZ_EVIDENZA_SOTTO), o.inEvidenza),
     )
 }
 

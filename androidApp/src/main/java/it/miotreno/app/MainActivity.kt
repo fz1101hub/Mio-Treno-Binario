@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.app.ui.AppMioTreno
 import it.miotreno.app.ui.TemaMioTreno
 import it.miotreno.core.testi.Lingua
@@ -28,6 +29,12 @@ class MainActivity : ComponentActivity() {
                 AppMioTreno(app)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Il treno seguito riparte se Android ha chiuso il servizio.
+        ServizioSegui.riprendi(this)
     }
 
     override fun onNewIntent(intent: Intent) {

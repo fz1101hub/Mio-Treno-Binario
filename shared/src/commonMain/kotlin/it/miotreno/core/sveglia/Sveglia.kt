@@ -2,14 +2,18 @@ package it.miotreno.core.sveglia
 
 import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Sciopero
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.StatoCoincidenza
+import it.miotreno.core.schermate.Avvisi
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
 
 /**
@@ -43,14 +47,15 @@ data class ImpostazioniSveglia(
 }
 
 /**
- * Le fasce garantite degli scioperi per i treni regionali: 6–9 e 18–21. I treni a lunga percorrenza garantiti
- * sono un elenco, non una fascia: per quelli la sveglia anticipa comunque.
+ * Le fasce garantite degli scioperi per i treni regionali: 6–9 e 18–21 dei giorni feriali. I treni a lunga percorrenza
+ * garantiti sono un elenco, non una fascia: per quelli la sveglia anticipa comunque.
  */
 object FasciaGarantita {
     private val REGIONALI = setOf("R", "REG", "RV", "RE", "IR", "S", "SUB", "MET", "REGIONALE", "REGIONALE VELOCE")
 
-    /** "6–9" o "18–21" se il treno [sigla] che parte a [partenzaMinuti] è un regionale in fascia garantita. */
-    fun di(sigla: String, partenzaMinuti: Int): String? {
+    /** "6–9" o "18–21" se il treno [sigla] che parte a [partenzaMinuti] del giorno di [giornoMs] è in fascia garantita. */
+    fun di(sigla: String, partenzaMinuti: Int, giornoMs: Long): String? {
+        if (OraRoma.festivo(giornoMs)) return null
         val categoria = sigla.trim().substringBeforeLast(' ', "").trim().uppercase()
         if (categoria !in REGIONALI) return null
         return when (partenzaMinuti) {
@@ -65,7 +70,10 @@ object FasciaGarantita {
 data class EsitoSveglia(
     /** Minuti di anticipo (0 = la sveglia resta com'è). */
     val anticipo: Int,
-    /** Perché, già scritto: "il REG 3216 delle 7:42 è soppresso: prendi quello delle 7:12". */
+    /**
+     * Perché, già scritto: "il REG 3216 delle 7:42 è soppresso: prendi quello delle 7:12". Con anticipo 0 c'è lo stesso se
+     * il treno è soppresso e nessuno prima fa al caso: va detto con una notifica.
+     */
     val motivo: String?,
 )
 
@@ -103,6 +111,19 @@ object Sveglia {
         }
     }
 
+    /** Il viaggio della mattina di [svegliaMs]: dalla sveglia a tre ore dopo la partenza del treno (o dopo la sveglia). */
+    private fun mattina(imp: ImpostazioniSveglia, svegliaMs: Long): Pair<Long, Long> {
+        val d = OraRoma.daEpoch(svegliaMs)
+        val parte = imp.partenzaMinuti?.let { OraRoma.aEpoch(d.anno, d.mese, d.giorno, it / 60, it % 60) } ?: svegliaMs
+        return svegliaMs to maxOf(parte, svegliaMs) + 3 * 3_600_000L
+    }
+
+    /** Lo sciopero del calendario del Ministero che tocca il viaggio della mattina di [svegliaMs] sulla [tratta]. */
+    fun scioperoDellaMattina(scioperi: List<Sciopero>, imp: ImpostazioniSveglia, tratta: Tratta?, svegliaMs: Long): Sciopero? {
+        val (da, a) = mattina(imp, svegliaMs)
+        return scioperi.firstOrNull { it.tocca(da, a) && Avvisi.toccaLeTratte(it, listOfNotNull(tratta)) }
+    }
+
     /**
      * Quanti minuti anticipare (tavola M3-Sveglia, «Anticipa al massimo di»): se il treno salta, la differenza con
      * il treno prima; se c'è sciopero, tutto l'anticipo scelto. Mai più del massimo, mai più tardi dell'ora scelta.
@@ -111,14 +132,16 @@ object Sveglia {
         maxOf(saltaDi ?: 0, if (sciopero) massimo else 0, 0).coerceAtMost(maxOf(massimo, 0))
 
     /**
-     * Il controllo: avvisi RFI (sciopero, se il treno non è in fascia garantita); la mattina stessa anche il treno
-     * della prima tratta (soppresso, o con il ritardo previsto perde la coincidenza). Senza rete: nessun anticipo.
+     * Il controllo: scioperi (avvisi RFI e calendario del Ministero, se il treno non è in fascia garantita); la mattina
+     * stessa anche il treno della prima tratta (soppresso, o con il ritardo previsto perde la coincidenza). Quello che non
+     * risponde si salta: lo sciopero anticipa la sveglia anche se le fonti dei treni sono ferme.
      */
     @Throws(Exception::class)
     suspend fun valuta(
         viaggiaTreno: ViaggiaTreno,
         leFrecce: LeFrecce,
         avvisi: List<AvvisoRfi>,
+        scioperi: List<Sciopero>,
         tratta: Tratta?,
         imp: ImpostazioniSveglia,
         svegliaMs: Long,
@@ -126,33 +149,33 @@ object Sveglia {
     ): EsitoSveglia {
         val numero = imp.numero
         val partenzaMinuti = imp.partenzaMinuti
-        val garantito = partenzaMinuti != null && FasciaGarantita.di(imp.sigla, partenzaMinuti) != null
-        val sciopero = imp.anticipoSciopero > 0 && !garantito && sciopero(avvisi, svegliaMs)
+        val garantito = partenzaMinuti != null && FasciaGarantita.di(imp.sigla, partenzaMinuti, svegliaMs) != null
+        val sciopero = imp.anticipoSciopero > 0 && !garantito &&
+            (sciopero(avvisi, svegliaMs) || scioperoDellaMattina(scioperi, imp, tratta, svegliaMs) != null)
         var saltaDi: Int? = null
         var motivo: String? = null
         val stessoGiorno = OraRoma.mezzanotte(adessoMs) == OraRoma.mezzanotte(svegliaMs)
         if (numero != null && partenzaMinuti != null && tratta != null && stessoGiorno) {
-            val andamento = try {
-                viaggiaTreno.andamentoDiOggi(numero)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
+            val andamento = seRisponde { viaggiaTreno.andamentoDiOggi(numero) }
             val fermata = andamento?.fermate?.firstOrNull { LeFrecce.somiglianza(it.nome, tratta.da.nome) > 0.85 }
             val soppresso = andamento?.soppresso == true || fermata?.soppressa == true
             val d = OraRoma.daEpoch(svegliaMs)
             val partenza = OraRoma.aEpoch(d.anno, d.mese, d.giorno, partenzaMinuti / 60, partenzaMinuti % 60)
             // Le soluzioni da un'ora e mezza prima: c'è quella del treno di sempre (per la coincidenza) e quelle prima.
             val soluzioni = if (soppresso || (andamento != null && andamento.ritardo > 0)) {
-                val idDa = leFrecce.idDi(tratta.da)
-                val idA = leFrecce.idDi(tratta.a)
-                if (idDa != null && idA != null) leFrecce.soluzioni(idDa, idA, partenza - 90 * 60_000L) else emptyList()
+                seRisponde {
+                    coroutineScope {
+                        val idDa = async { leFrecce.idDi(tratta.da) }
+                        val idA = async { leFrecce.idDi(tratta.a) }
+                        idDa.await()?.let { da -> idA.await()?.let { a -> leFrecce.soluzioni(da, a, partenza - 90 * 60_000L) } }
+                    }
+                }.orEmpty()
             } else {
                 emptyList()
             }
+            // Uno prima che non si può prendere nemmeno anticipando al massimo non serve.
             val prima = soluzioni
-                .filter { it.partenzaMs < partenza && it.tratte.firstOrNull()?.numero != numero }
+                .filter { it.partenzaMs in partenza - imp.anticipoSciopero * 60_000L until partenza && it.tratte.firstOrNull()?.numero != numero }
                 .maxByOrNull { it.partenzaMs }
             val persa = !soppresso && soluzioni
                 .firstOrNull { it.tratte.size > 1 && it.tratte.first().numero == numero }
@@ -172,7 +195,15 @@ object Sveglia {
         }
         val minuti = anticipo(saltaDi, sciopero, imp.anticipoSciopero)
         if (sciopero && (saltaDi ?: 0) < imp.anticipoSciopero) motivo = Testi.t(Chiave.SVEGLIA_SCIOPERO)
-        return EsitoSveglia(minuti, if (minuti > 0) motivo else null)
+        return EsitoSveglia(minuti, motivo)
+    }
+
+    private suspend fun <T> seRisponde(blocco: suspend () -> T): T? = try {
+        blocco()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     /** "Sveglia anticipata di 30 minuti: c'è sciopero". */

@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.app.promemoria.Promemoria
 import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.abbonamento.BonusAbbonamento
 import it.miotreno.core.abbonamento.EsitoPeriodo
@@ -445,17 +444,6 @@ fun SchermataBonus(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -
     }
     val e = BonusAbbonamento.periodo(viaggi, a)
     val ricorda = remember(stato) { app.dati.ricordaIndennizzo }
-    // Il promemoria segue l'interruttore e la scadenza.
-    androidx.compose.runtime.LaunchedEffect(ricorda, e.chiedibileDaMs) {
-        if (ricorda && e.chiedibileDaMs > adessoMs()) {
-            Promemoria.programma(
-                contesto, e.chiedibileDaMs + 9 * 3_600_000L, ID_PROMEMORIA_BONUS,
-                Testi.t(Chiave.PROMEMORIA_BONUS_TITOLO), Testi.t(Chiave.PROMEMORIA_BONUS_TESTO), "bonus",
-            )
-        } else {
-            Promemoria.annulla(contesto, ID_PROMEMORIA_BONUS)
-        }
-    }
     ContenutoBonus(
         etichetta = "${Testi.t(a.tipoAbbonamento.nome)} · ${Abbonamenti.trattaSenzaCitta(a)}".uppercase(),
         e = e,
@@ -467,8 +455,6 @@ fun SchermataBonus(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -
     )
 }
 
-private const val ID_PROMEMORIA_BONUS = 10
-private const val ID_PROMEMORIA_730 = 11
 
 // --- Spese per il 730 -----------------------------------------------------------------------------------
 
@@ -557,27 +543,12 @@ fun ContenutoSpese730(
 
 @Composable
 fun SchermataSpese730(app: MioTrenoApp, stato: StatoSincronizzato, onAggiungi: () -> Unit, onIndietro: () -> Unit) {
-    val contesto = LocalContext.current
     val adesso = remember(stato) { adessoMs() }
     val annoOggi = OraRoma.daEpoch(adesso).anno
     var anno by remember { mutableStateOf(annoOggi) }
     val abbonamenti = remember(stato) { app.dati.abbonamentiDa(stato) }
     val v = Abbonamenti.spese(abbonamenti, anno)
     val ricorda = remember(stato) { app.dati.ricorda730 }
-    // In primavera esce il 730 precompilato (di solito a fine aprile): si ricordano le spese dell'anno prima.
-    androidx.compose.runtime.LaunchedEffect(ricorda, abbonamenti) {
-        val spese = Spese730.totale(abbonamenti, annoOggi)
-        if (ricorda && spese > 0) {
-            Promemoria.programma(
-                contesto, Abbonamenti.promemoria730(annoOggi), ID_PROMEMORIA_730,
-                Testi.t(Chiave.PROMEMORIA730_TITOLO),
-                Abbonamenti.testo730(abbonamenti, annoOggi),
-                "spese730",
-            )
-        } else {
-            Promemoria.annulla(contesto, ID_PROMEMORIA_730)
-        }
-    }
     ContenutoSpese730(
         anni = listOf(annoOggi, annoOggi - 1),
         anno = anno,

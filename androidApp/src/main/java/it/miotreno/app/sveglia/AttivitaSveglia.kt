@@ -1,5 +1,6 @@
 package it.miotreno.app.sveglia
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -15,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,10 +26,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.lifecycleScope
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** La schermata della sveglia che suona, anche a telefono bloccato. */
 class AttivitaSveglia : ComponentActivity() {
@@ -38,9 +45,15 @@ class AttivitaSveglia : ComponentActivity() {
             @Suppress("DEPRECATION")
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
-        val titolo = intent.getStringExtra(TITOLO) ?: Testi.t(Chiave.SVEGLIA_TITOLO)
-        val motivo = intent.getStringExtra(MOTIVO).orEmpty()
+        if (savedInstanceState == null) SvegliaAndroid.staSuonando()
+        // Spenta dalla notifica: si chiude anche la schermata.
+        lifecycleScope.launch {
+            SvegliaAndroid.suonando.first { !it }
+            finish()
+        }
+        mostra(intent)
         setContent {
+            val (titolo, motivo) = testi
             Column(
                 Modifier.fillMaxSize().background(Color(0xFF003A28)).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
@@ -54,13 +67,25 @@ class AttivitaSveglia : ComponentActivity() {
                 Button(
                     onClick = {
                         SvegliaAndroid.spegni(this@AttivitaSveglia)
-                        finish()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7EE2B0), contentColor = Color(0xFF003A28)),
                     modifier = Modifier.fillMaxWidth().padding(top = 48.dp).height(64.dp),
                 ) { Text(Testi.t(Chiave.SVEGLIA_SPEGNI), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
             }
         }
+    }
+
+    /** Un'altra sveglia mentre questa è aperta: il testo è il suo. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        mostra(intent)
+    }
+
+    private var testi by mutableStateOf("" to "")
+
+    private fun mostra(intent: Intent) {
+        testi = (intent.getStringExtra(TITOLO) ?: Testi.t(Chiave.SVEGLIA_TITOLO)) to intent.getStringExtra(MOTIVO).orEmpty()
     }
 
     companion object {

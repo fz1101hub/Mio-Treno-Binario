@@ -58,6 +58,32 @@ object OraRoma {
         return giorni * MS_GIORNO - scartoOre(candidato) * MS_ORA
     }
 
+    /** L'ultimo minuto (23:59) del giorno di [epochMs]. */
+    fun fineGiorno(epochMs: Long): Long = daEpoch(epochMs).let { aEpoch(it.anno, it.mese, it.giorno, 23, 59) }
+
+    private val FESTE = setOf(101, 106, 425, 501, 602, 815, 1101, 1208, 1225, 1226)
+
+    /** Domenica o festa nazionale (gli orari «feriali» comprendono il sabato). */
+    fun festivo(epochMs: Long): Boolean {
+        val d = daEpoch(epochMs)
+        if (d.giornoSettimana == 7 || d.mese * 100 + d.giorno in FESTE) return true
+        // San Francesco, di nuovo festa nazionale dal 2026.
+        if (d.anno >= 2026 && d.mese == 10 && d.giorno == 4) return true
+        return giorniDaData(d.anno, d.mese, d.giorno) == pasqua(d.anno) + 1
+    }
+
+    /** La domenica di Pasqua (algoritmo gregoriano anonimo), in giorni dal 1970. */
+    private fun pasqua(anno: Int): Long {
+        val a = anno % 19
+        val b = anno / 100
+        val c = anno % 100
+        val h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30
+        val l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7
+        val m = (a + 11 * h + 22 * l) / 451
+        val somma = h + l - 7 * m + 114
+        return giorniDaData(anno, somma / 31, somma % 31 + 1)
+    }
+
     /** Istante UTC di una data e ora italiane. */
     fun aEpoch(anno: Int, mese: Int, giorno: Int, ora: Int, minuto: Int): Long {
         val localeMs = giorniDaData(anno, mese, giorno) * MS_GIORNO + ora * MS_ORA + minuto * 60_000L

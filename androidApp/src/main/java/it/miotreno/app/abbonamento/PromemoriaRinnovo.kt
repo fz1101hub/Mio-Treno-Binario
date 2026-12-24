@@ -1,6 +1,5 @@
 package it.miotreno.app.abbonamento
 
-import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
+import it.miotreno.app.promemoria.SveglieInesatte
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Lingua
@@ -24,17 +24,13 @@ import java.util.Locale
  * la sveglia si sposta su quello.
  */
 object PromemoriaRinnovo {
+    const val NOME = "rinnovo"
     private const val CANALE = "rinnovo"
     private const val ID_NOTIFICA = 731
 
     /** Programma la sveglia per il prossimo promemoria, o la cancella se non ce n'è. */
     fun aggiorna(context: Context, quando: Long?) {
-        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
-        if (quando == null) {
-            allarmi.cancel(intento(context))
-        } else {
-            allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento(context))
-        }
+        if (quando == null) SveglieInesatte.togli(context, NOME, intento(context)) else SveglieInesatte.metti(context, NOME, quando, intento(context))
     }
 
     private fun intento(context: Context): PendingIntent = PendingIntent.getBroadcast(
@@ -78,6 +74,8 @@ class RicevitoreRinnovo : BroadcastReceiver() {
             PromemoriaRinnovo.aggiorna(context, app.dati.prossimoPromemoriaRinnovo(adessoMs()))
             return
         }
+        SveglieInesatte.arrivata(context, PromemoriaRinnovo.NOME)
         PromemoriaRinnovo.mostra(context)
+        PromemoriaRinnovo.aggiorna(context, app.dati.prossimoPromemoriaRinnovo(adessoMs()))
     }
 }

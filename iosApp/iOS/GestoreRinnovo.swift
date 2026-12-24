@@ -10,9 +10,24 @@ final class GestoreRinnovo {
 
     private let identificativo = "rinnovo-abbonamento"
     private var firmaProgrammata: String?
+    private var promemoriaProgrammati: String?
+
+    /// L'indennizzo e il 730: seguono gli abbonamenti e gli interruttori, anche senza aprire le schermate.
+    private func aggiornaIndennizzoE730(ambiente: Ambiente) {
+        let tutti = Abbonamenti.shared.promemoria(dati: ambiente.dati, abbonamenti: ambiente.dati.abbonamenti(), adessoMs: adesso())
+        let firma = tutti.map { "\($0.nome)=\($0.quandoMs?.int64Value ?? 0)=\($0.testo)" }.joined(separator: "|")
+        guard firma != promemoriaProgrammati else { return }
+        promemoriaProgrammati = firma
+        Task {
+            for p in tutti {
+                await Promemoria.imposta(p.nome, acceso: p.quandoMs != nil, quandoMs: p.quandoMs?.int64Value, titolo: p.titolo, testo: p.testo, apri: p.apri)
+            }
+        }
+    }
 
     /// Da chiamare a ogni cambiamento dei dati: riprogramma solo se è cambiato qualcosa che conta.
     func aggiorna(ambiente: Ambiente) {
+        aggiornaIndennizzoE730(ambiente: ambiente)
         let quando = ambiente.dati.prossimoPromemoriaRinnovo(adessoMs: adesso())?.int64Value
         let abbonamento = ambiente.dati.ultimoAbbonamento()
         let firma = quando.map { "\($0)-\(abbonamento?.id ?? "")-\(Testi.shared.lingua.codice)" } ?? "spento"

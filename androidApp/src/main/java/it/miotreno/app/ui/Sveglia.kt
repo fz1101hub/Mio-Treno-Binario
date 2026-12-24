@@ -121,21 +121,8 @@ fun ContenutoSveglia(
                     Box(Modifier.size(24.dp).background(if (accesa) p.marchio else Color.White, CircleShape))
                 }
             }
-            if (servePermesso) {
-                Row(
-                    Modifier.fillMaxWidth().background(p.avvisoSfondo, RoundedCornerShape(16.dp)).border(1.dp, p.avvisoBordo, RoundedCornerShape(16.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(Testi.t(Chiave.SVEGLIA_PERMESSO), style = stile(13, colore = p.avviso), modifier = Modifier.weight(1f))
-                    Box(
-                        Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(p.avviso).clickable(role = Role.Button, onClick = azioni.onPermesso)
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text(Testi.t(Chiave.SVEGLIA_CONSENTI), style = stile(14, FontWeight.Medium, Color.White)) }
-                }
-            }
+            if (servePermesso) RiquadroPermesso(Testi.t(Chiave.SVEGLIA_PERMESSO), azioni.onPermesso)
+            if (accesa) RiquadroNotificheSpente()
             TitoloGruppo(Testi.t(Chiave.ANTICIPA_MASSIMO), sopra = 4)
             Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (m in listOf(15, 30, 45)) {
@@ -194,7 +181,8 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
     val scioperi by app.scioperi.collectAsStateWithLifecycle()
     var scegliOra by remember { mutableStateOf(false) }
     var scegliTreno by remember { mutableStateOf(false) }
-    var esatta by remember { mutableStateOf(SvegliaAndroid.puoEsatta(contesto)) }
+    val esatta = alRitorno { SvegliaAndroid.puoEsatta(contesto) }
+    val conNotifiche = rememberConNotifiche()
     LaunchedEffect(Unit) { app.aggiornaScioperi() }
 
     val v = remember(imp, tratta, scioperi) { SchedaSveglia.pagina(imp, tratta, scioperi, adessoMs()) }
@@ -209,7 +197,9 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
         servePermesso = accesa && !esatta && Build.VERSION.SDK_INT >= 31,
         azioni = AzioniSveglia(
             onIndietro = onIndietro,
-            onAccesa = { app.dati.impostaFunzione(Funzione.SVEGLIA, it) },
+            onAccesa = { nuova ->
+                if (nuova) conNotifiche { app.dati.impostaFunzione(Funzione.SVEGLIA, true) } else app.dati.impostaFunzione(Funzione.SVEGLIA, false)
+            },
             onOra = { scegliOra = true },
             onTreno = { scegliTreno = true },
             onMassimo = { app.dati.sveglia = SchedaSveglia.conMassimo(imp, it) },
@@ -217,7 +207,6 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
                 runCatching {
                     contesto.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + contesto.packageName)))
                 }
-                esatta = SvegliaAndroid.puoEsatta(contesto)
             },
         ),
     )

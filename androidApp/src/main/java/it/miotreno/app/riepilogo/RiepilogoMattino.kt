@@ -1,6 +1,5 @@
 package it.miotreno.app.riepilogo
 
-import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
+import it.miotreno.app.promemoria.SveglieInesatte
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.riepilogo.Riepilogo
 import it.miotreno.core.tempo.adessoMs
@@ -31,16 +31,16 @@ import java.util.Locale
  * della prima tratta salvata. Sveglia inesatta (nessun permesso speciale): può arrivare qualche minuto dopo.
  */
 object RiepilogoMattino {
+    const val NOME = "riepilogo"
     private const val CANALE = "riepilogo"
     private const val ID_NOTIFICA = 730
 
     fun programma(context: Context) {
-        val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
-        allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, Riepilogo.prossimoMs(adessoMs()), intento(context))
+        SveglieInesatte.metti(context, NOME, Riepilogo.prossimoMs(adessoMs()), intento(context))
     }
 
     fun cancella(context: Context) {
-        context.getSystemService(AlarmManager::class.java)?.cancel(intento(context))
+        SveglieInesatte.togli(context, NOME, intento(context))
     }
 
     private fun intento(context: Context): PendingIntent = PendingIntent.getBroadcast(
@@ -89,6 +89,7 @@ class RicevitoreRiepilogo : BroadcastReceiver() {
             return
         }
         if (!attivo) return
+        SveglieInesatte.arrivata(context, RiepilogoMattino.NOME)
         val inAttesa = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {

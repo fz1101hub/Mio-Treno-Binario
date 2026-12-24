@@ -7,6 +7,8 @@ import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TipoAvvisoSeguito
 import it.miotreno.core.seguito.TipoFermataViaggio
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.sincro.ArchivioInMemoria
@@ -33,19 +35,6 @@ class SeguitoTest {
     """.trimIndent()
 
     @Test
-    fun riassuntoInViaggio() {
-        val a = InterpreteViaggiaTreno.andamento(testo)!!
-        assertEquals("S08410", a.codiceOrigine)
-        val r = Seguito.riassunto(a, "REG 3214")
-        assertEquals("Orte", r.prossima)
-        assertEquals("18:44", r.orarioProssima)
-        assertEquals("18:44", r.arrivo)
-        assertEquals("2", r.binarioArrivo)
-        assertEquals(1, r.fermateMancanti)
-        assertFalse(r.concluso)
-    }
-
-    @Test
     fun seguireEScadere() {
         val a = InterpreteViaggiaTreno.andamento(testo)!!
         val t = Seguito.daAndamento(a)
@@ -60,63 +49,168 @@ class SeguitoTest {
         assertNull(dati.trenoSeguito(1796230000000))
     }
 
+    /** Fermata del treno di prova: minuto di partenza dalle 17:00, se è passata, binario previsto ed effettivo. */
+    private fun fermata(nome: String, minuto: Int, passata: Boolean = false, previsto: String? = null, effettivo: String? = null, soppressa: Boolean = false): Fermata {
+        val ms = BASE + minuto * 60_000L
+        return Fermata("S-$nome", nome, "F", ms, ms, if (passata) ms else null, null, 0, previsto, effettivo, soppressa)
+    }
+
+    private fun treno(ritardo: Int, vararg fermate: Fermata) = Andamento(
+        3214, "REG", fermate.first().nome, fermate.last().nome, ritardo, soppresso = false, variato = false, arrivato = false,
+        nonPartito = fermate.none { it.passata }, ultimoRilevamentoLuogo = null, ultimoRilevamentoMs = null, fermate = fermate.toList(),
+        codiceOrigine = "S-A", dataPartenzaMs = BASE,
+    )
+
+    private val soloCambiamenti = OpzioniSegui(primaDellaPartenza = false, uscire = false, sveglia = false)
+
     @Test
-    fun avvisiUnaVoltaSola() {
-        val base = it.miotreno.core.seguito.Riassunto(
-            sigla = "REG 3214", destinazione = "Orte", ritardo = 2, soppresso = false, arrivato = false,
-            prossima = "Roma Ostiense", orarioProssima = "17:30", arrivo = "18:42", binarioArrivo = "2",
-            fermateMancanti = 5, binarioProssima = "5",
+    fun ilRitardoAvvisaDaCinqueMinutiEPoiOgniCinque() {
+        val f = arrayOf(fermata("A", 0), fermata("B", 30), fermata("C", 60))
+        val t = Seguito.daAndamento(treno(3, *f)).copy(opzioni = soloCambiamenti)
+        val c = ControlloAvvisi(t)
+        fun quanti(ritardo: Int) = c.controlla(treno(ritardo, *f), t, BASE - 3_600_000L).size
+        assertEquals(0, quanti(3)) // il primo fa da base
+        assertEquals(0, quanti(4))
+        assertEquals(1, quanti(5))
+        assertEquals(0, quanti(9))
+        assertEquals(0, quanti(8)) // un minuto in meno e poi in più non è un avviso nuovo
+        assertEquals(0, quanti(9))
+        assertEquals(1, quanti(10))
+        assertEquals(0, quanti(2)) // ha recuperato: si riparte
+        assertEquals(1, quanti(6))
+    }
+
+    @Test
+    fun ilBinarioSiGuardaDoveSaliEPoiDoveScendi() {
+        val t = Seguito.daAndamento(treno(0, fermata("A", 0), fermata("B", 30), fermata("C", 60), fermata("D", 90)))
+            .copy(sali = "S-C", scendi = "S-D", opzioni = soloCambiamenti)
+        val c = ControlloAvvisi(t)
+        fun avvisi(a: Boolean, b: String?, binC: String?, passataC: Boolean = false, binD: String? = null) = c.controlla(
+            treno(0, fermata("A", 0, a), fermata("B", 30, previsto = "1", effettivo = b), fermata("C", 60, passataC, "3", binC), fermata("D", 90, previsto = "2", effettivo = binD)),
+            t, BASE - 3_600_000L,
         )
-        val controllo = it.miotreno.core.seguito.ControlloAvvisi()
-        assertTrue(controllo.controlla(base).isEmpty()) // il primo fa da base
-        assertTrue(controllo.controlla(base.copy(ritardo = 6)).isEmpty()) // +4: non basta
-        assertEquals(1, controllo.controlla(base.copy(ritardo = 7)).size) // +5 rispetto alla base
-        assertTrue(controllo.controlla(base.copy(ritardo = 8)).isEmpty())
-        val binario = controllo.controlla(base.copy(ritardo = 8, binarioProssima = "7"))
-        assertEquals(1, binario.size)
-        assertTrue(binario[0].testo.contains("7"))
-        assertTrue(controllo.controlla(base.copy(ritardo = 8, binarioProssima = "7")).isEmpty())
-        // fermata nuova con un altro binario: non è un cambio
-        assertTrue(controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11")).isEmpty())
-        assertEquals(1, controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11", soppresso = true)).size)
-        assertTrue(controllo.controlla(base.copy(ritardo = 8, prossima = "Roma Tiburtina", binarioProssima = "11", soppresso = true)).isEmpty())
+        assertTrue(avvisi(false, null, null).isEmpty())
+        // Cambia a B, dove non sali: non interessa.
+        assertTrue(avvisi(false, "9", null).isEmpty())
+        // Cambia dove sali, quando il treno è ancora lontano.
+        val cambio = avvisi(true, "9", "5")
+        assertEquals(listOf(TipoAvvisoSeguito.BINARIO), cambio.map { it.tipo })
+        assertTrue(cambio[0].testo.contains("5") && cambio[0].testo.contains("3"))
+        // A bordo si guarda dove scendi: la prima volta è solo la base.
+        assertTrue(avvisi(true, "9", "5", passataC = true).isEmpty())
+        assertEquals(1, avvisi(true, "9", "5", passataC = true, binD = "7").size)
+    }
+
+    @Test
+    fun unBinarioChePrimaMancavaNonEUnCambio() {
+        val t = Seguito.daAndamento(treno(0, fermata("A", 0), fermata("B", 30))).copy(sali = "S-A", scendi = "S-B", opzioni = soloCambiamenti)
+        val c = ControlloAvvisi(t)
+        fun avvisi(passata: Boolean, a: String?, b: String?) =
+            c.controlla(treno(0, fermata("A", 0, passata, effettivo = a), fermata("B", 30, effettivo = b)), t, BASE - 60_000L)
+        assertTrue(avvisi(false, "3", null).isEmpty())
+        assertTrue(avvisi(true, "3", null).isEmpty())
+        assertTrue(avvisi(true, "3", "1").isEmpty())
+        assertTrue(avvisi(true, "3", null).isEmpty())
+        assertEquals(1, avvisi(true, "3", "2").size)
+    }
+
+    @Test
+    fun laFermataSaltataSiDiceSubito() {
+        val a = treno(0, fermata("A", 0, true), fermata("B", 30), fermata("C", 60, soppressa = true), fermata("D", 90, soppressa = true))
+        val t = Seguito.daAndamento(a).copy(sali = "S-A", scendi = "S-D")
+        val c = ControlloAvvisi(t)
+        val avvisi = c.controlla(a, t, BASE + 60_000L)
+        assertEquals(listOf(TipoAvvisoSeguito.FERMATA), avvisi.map { it.tipo })
+        assertTrue(avvisi[0].titolo.endsWith("D"))
+        assertTrue(c.controlla(a, t, BASE + 120_000L).isEmpty())
+        // La sveglia suona per B, l'ultima dove il treno ferma davvero.
+        val sveglia = c.controlla(a, t, BASE + 26 * 60_000L)
+        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), sveglia.map { it.tipo })
+        assertTrue(sveglia[0].titolo.contains("B"))
+        assertEquals("B", Seguito.statoViaggio(t, a).scendi)
+    }
+
+    @Test
+    fun laMemoriaSopravviveAllaRipartenza() {
+        val f = arrayOf(fermata("A", 0, previsto = "1"), fermata("B", 30))
+        val t = Seguito.daAndamento(treno(0, *f)).copy(opzioni = OpzioniSegui(sveglia = false))
+        val c = ControlloAvvisi(t)
+        assertEquals(listOf(TipoAvvisoSeguito.PARTENZA), c.controlla(treno(0, *f), t, BASE - 5 * 60_000L).map { it.tipo })
+        val ripreso = ControlloAvvisi.da(c.salva(), t)
+        // Non risuona quello già dato, e il cambio di binario avvenuto intanto si dice.
+        val dopo = ripreso.controlla(treno(0, fermata("A", 0, previsto = "1", effettivo = "4"), fermata("B", 30)), t, BASE - 4 * 60_000L)
+        assertEquals(listOf(TipoAvvisoSeguito.BINARIO), dopo.map { it.tipo })
+        // Un altro treno riparte da zero, come un testo rovinato.
+        assertFalse(ControlloAvvisi.da(c.salva(), t.copy(numero = 1)).diTreno(t))
+        assertTrue(ControlloAvvisi.da("{rotto", t).diTreno(t))
+    }
+
+    @Test
+    fun scesoOFinito() {
+        val aBordo = treno(0, fermata("A", 0, true), fermata("B", 30), fermata("C", 60))
+        val sceso = treno(20, fermata("A", 0, true), fermata("B", 30, true), fermata("C", 60))
+        val t = Seguito.daAndamento(aBordo).copy(sali = "S-A", scendi = "S-B")
+        assertFalse(Seguito.finito(t, aBordo))
+        assertTrue(Seguito.finito(t, sceso))
+        // Del ritardo che cresce dopo che sei sceso non si avvisa.
+        val c = ControlloAvvisi(t)
+        c.controlla(aBordo, t, BASE + 60_000L)
+        assertTrue(c.controlla(sceso, t, BASE + 31 * 60_000L).isEmpty())
+        // Con un altro treno da prendere si va avanti.
+        val conCambio = t.copy(seguenti = listOf(TrattoSeguente(7, "REG 7", BASE + 40 * 60_000L, "S-B", null)))
+        assertFalse(Seguito.finito(conCambio, sceso))
+        assertEquals(7, Seguito.trenoDopo(conCambio, sceso)?.numero)
+        // ViaggiaTreno non ha segnato B, ma il treno è a C: B è superata.
+        assertTrue(Seguito.sceso(treno(0, fermata("A", 0, true), fermata("B", 30), fermata("C", 60, true), fermata("D", 90)), t))
+    }
+
+    @Test
+    fun conMoltoRitardoSiSegueAncora() {
+        val f = arrayOf(fermata("A", 0, true), fermata("B", 60))
+        val t = Seguito.daAndamento(treno(5, *f))
+        assertNull(Seguito.prolunga(t, treno(10, *f)))
+        val piu = Seguito.prolunga(t, treno(125, *f))!!
+        assertEquals(BASE + (60 + 125) * 60_000L + Seguito.MARGINE_MS, piu.fineMs)
     }
 
     @Test
     fun avvisiDellOra() {
         val a = InterpreteViaggiaTreno.andamento(testo)!!
-        val r = Seguito.riassunto(a, "REG 3214")
         // Roma Tuscolana è soppressa: dopo Roma Ostiense (dove sali) c'è Orte, alle 1796233200000 + 4 min.
         val treno = Seguito.daAndamento(a).copy(
             sali = "S08415", scendi = "S08400", attesoA = "S08400",
             opzioni = OpzioniSegui(arrivoA = true, anticipoArrivo = 10),
         )
-        val controllo = ControlloAvvisi()
-        assertTrue(controllo.controllaTutto(r, a, treno, 1796232000000).isEmpty())
+        val controllo = ControlloAvvisi(treno)
+        assertTrue(controllo.controlla(a, treno, 1796232000000).isEmpty())
         // 10 minuti prima dell'arrivo a Orte, una volta sola.
-        val arrivo = controllo.controllaTutto(r, a, treno, 1796232900000)
+        val arrivo = controllo.controlla(a, treno, 1796232900000)
         assertEquals(listOf(TipoAvvisoSeguito.ARRIVO), arrivo.map { it.tipo })
         assertTrue(arrivo[0].titolo.contains("Orte"))
-        assertTrue(controllo.controllaTutto(r, a, treno, 1796232950000).isEmpty())
+        assertTrue(controllo.controlla(a, treno, 1796232950000).isEmpty())
         // Sveglia 5 minuti prima di Orte (ritardo incluso).
-        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), controllo.controllaTutto(r, a, treno, 1796233200000).map { it.tipo })
-        // Salito a Fiumicino: la sveglia suona già alla fermata precedente (Roma Ostiense, passata).
+        val sveglia = controllo.controlla(a, treno, 1796233200000)
+        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), sveglia.map { it.tipo })
+        assertTrue(sveglia[0].titolo.contains("4 minuti"))
+        // Salito a Fiumicino, il treno ha lasciato la fermata prima di Orte: suona solo se manca poco.
         val daFiumicino = treno.copy(sali = "S08410", opzioni = OpzioniSegui())
-        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), ControlloAvvisi().controllaTutto(r, a, daFiumicino, 1796230000000).map { it.tipo })
+        assertTrue(ControlloAvvisi(daFiumicino).controlla(a, daFiumicino, 1796230000000).isEmpty())
+        val presto = ControlloAvvisi(daFiumicino).controlla(a, daFiumicino, 1796233440000 - 10 * 60_000L)
+        assertEquals(listOf(TipoAvvisoSeguito.SVEGLIA), presto.map { it.tipo })
+        assertTrue(presto[0].titolo.contains("10 minuti"))
     }
 
     @Test
     fun partenzaUscitaECoincidenza() {
-        val a = InterpreteViaggiaTreno.andamento(testo)!!
-        val r = Seguito.riassunto(a, "REG 3214")
+        val a = InterpreteViaggiaTreno.andamento(testo.replace("\"actualFermataType\":3", "\"actualFermataType\":0"))!!
         // Sali a Roma Tuscolana (non ancora passata): parte alle 1796229500000 + 4 min.
         val partenza = 1796229500000 + 4 * 60_000
         val treno = Seguito.daAndamento(a).copy(sali = "S08409", minutiAPiedi = 15, opzioni = OpzioniSegui(sveglia = false))
-        val controllo = ControlloAvvisi()
-        val uscire = controllo.controllaTutto(r, a, treno, partenza - 16 * 60_000)
+        val controllo = ControlloAvvisi(treno)
+        val uscire = controllo.controlla(a, treno, partenza - 16 * 60_000)
         assertEquals(listOf(TipoAvvisoSeguito.USCIRE), uscire.map { it.tipo })
         assertTrue(uscire[0].testo.contains("15"))
-        val parte = controllo.controllaTutto(r, a, treno, partenza - 9 * 60_000)
+        val parte = controllo.controlla(a, treno, partenza - 9 * 60_000)
         assertEquals(listOf(TipoAvvisoSeguito.PARTENZA), parte.map { it.tipo })
         assertTrue(parte[0].testo.contains("Roma Tuscolana"))
 
@@ -126,7 +220,7 @@ class SeguitoTest {
             seguenti = listOf(TrattoSeguente(2027, "REG 2027", 1796233200000 + 8 * 60_000, "S08400", null)),
             opzioni = OpzioniSegui(coincidenza = true, sveglia = false),
         )
-        val c = ControlloAvvisi().controllaTutto(r, a, conCambio, 1796230000000)
+        val c = ControlloAvvisi(conCambio).controlla(a, conCambio, 1796230000000)
         assertEquals(listOf(TipoAvvisoSeguito.COINCIDENZA), c.map { it.tipo })
         assertTrue(c[0].testo.contains("REG 2027"))
         // Finché non scendi resta il primo treno; sceso a Roma Ostiense (già passata) si passa al seguente.
@@ -156,6 +250,11 @@ class SeguitoTest {
     @Test
     fun soppressoEConcluso() {
         val a = InterpreteViaggiaTreno.andamento("""{"numeroTreno":3218,"tipoTreno":"ST","fermate":[]}""")!!
-        assertTrue(Seguito.riassunto(a, "REG 3218").concluso)
+        assertTrue(Seguito.finito(Seguito.daAndamento(a), a))
+    }
+
+    private companion object {
+        /** Martedì 1 dicembre 2026, 17:00. */
+        const val BASE = 1_796_140_800_000L
     }
 }

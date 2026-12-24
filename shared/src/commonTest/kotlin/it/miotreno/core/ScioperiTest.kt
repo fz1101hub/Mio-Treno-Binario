@@ -3,6 +3,8 @@ package it.miotreno.core
 import it.miotreno.core.fonti.InterpreteScioperi
 import it.miotreno.core.fonti.Scioperi
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Lingua
+import it.miotreno.core.testi.Testi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -43,5 +45,24 @@ class ScioperiTest {
         assertEquals(2, Scioperi.prossimi(tutti, adesso).size)
         assertEquals(1, Scioperi.domani(tutti, adesso).size)
         assertEquals(0, Scioperi.domani(tutti, OraRoma.aEpoch(2026, 12, 6, 18, 0)).size)
+    }
+
+    @Test
+    fun senzaOreValeTuttoIlGiorno() {
+        Testi.lingua = Lingua.IT
+        val cotral = InterpreteScioperi.ferroviari(xml)[1]
+        assertEquals("14 dicembre", Scioperi.periodo(cotral))
+        assertTrue(cotral.tocca(OraRoma.aEpoch(2026, 12, 14, 18, 0), OraRoma.aEpoch(2026, 12, 14, 19, 0)))
+        val (inizio, fine) = InterpreteScioperi.date("Data inizio: 14/12/2026 Data fine: 15/12/2026")
+        val due = cotral.copy(inizioMs = inizio, fineMs = fine)
+        assertEquals("14 dicembre – 15 dicembre", Scioperi.periodo(due))
+        // L'ultimo giorno è compreso, quello dopo no.
+        assertTrue(due.tocca(OraRoma.aEpoch(2026, 12, 15, 18, 0), OraRoma.aEpoch(2026, 12, 15, 19, 0)))
+        assertEquals(1, Scioperi.prossimi(listOf(due), OraRoma.aEpoch(2026, 12, 15, 12, 0)).size)
+        assertEquals(0, Scioperi.prossimi(listOf(due), OraRoma.aEpoch(2026, 12, 16, 1, 0)).size)
+        val conOre = InterpreteScioperi.ferroviari(xml).first()
+        assertEquals("21 · 3 dicembre – 21 · 4 dicembre", Scioperi.periodo(conOre))
+        // Senza la fine, uno che comincia la sera dura fino alla sera dopo.
+        assertTrue(conOre.copy(fineMs = null).tocca(OraRoma.aEpoch(2026, 12, 4, 8, 0), OraRoma.aEpoch(2026, 12, 4, 9, 0)))
     }
 }

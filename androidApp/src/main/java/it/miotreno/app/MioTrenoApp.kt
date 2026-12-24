@@ -11,6 +11,7 @@ import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.orario.Orario
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.calendario.Proposta
@@ -33,10 +34,14 @@ import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.CopieSicurezza
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.app.abbonamento.PromemoriaAbbonamenti
 import it.miotreno.app.abbonamento.PromemoriaRinnovo
+import it.miotreno.app.promemoria.Promemoria
+import it.miotreno.app.registro.ControlloRegistro
 import it.miotreno.app.lavori.ControlloLavori
 import it.miotreno.app.avvisi.PromemoriaScioperi
 import it.miotreno.app.sveglia.SvegliaAndroid
+import it.miotreno.app.sveglia.SvegliaAvvio
 import it.miotreno.app.scorciatoie.Scorciatoie
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
@@ -236,6 +241,7 @@ class MioTrenoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (nomeProcesso().endsWith(SvegliaAvvio.PROCESSO)) return
         ProssimiTreni.calcolo = calcolo
         aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
@@ -245,6 +251,9 @@ class MioTrenoApp : Application() {
         orari = OrariSalvati(ArchivioFile(File(filesDir, "orari.json")))
         _orariSalvati.value = orari.tutti()
         orari.osserva { _orariSalvati.value = it }
+        // Dopo un arresto forzato le sveglie di sistema non ci sono più: si rimettono.
+        Promemoria.ripristina(this)
+        if (locali.registraPreferiti) ControlloRegistro.programma(this)
         diario = DiarioViaggi(ArchivioFile(File(filesDir, "viaggi.json")))
         _viaggi.value = diario.tutti()
         diario.osserva { _viaggi.value = it }
@@ -300,6 +309,13 @@ class MioTrenoApp : Application() {
                 viaggiInAgenda = agenda
                 PromemoriaAgenda.aggiorna(this, agenda)
             }
+            // I promemoria dell'indennizzo e del 730.
+            val perAbbonamenti = it.voci.filterKeys { k -> k.startsWith(DatiUtente.ABBONAMENTO) || k == DatiUtente.RICORDA_INDENNIZZO || k == DatiUtente.RICORDA_730 }
+                .mapValues { v -> v.value.valore }.toString() + dati.attiva(Funzione.BONUS) + dati.attiva(Funzione.SPESE)
+            if (perAbbonamenti != ultimiAbbonamenti) {
+                ultimiAbbonamenti = perAbbonamenti
+                PromemoriaAbbonamenti.aggiorna(this)
+            }
             // Promemoria per il rinnovo dell'abbonamento: si sposta quando cambia l'abbonamento o l'anticipo.
             val rinnovo = dati.prossimoPromemoriaRinnovo(adessoMs())
             if (rinnovo != promemoriaRinnovo) {
@@ -309,7 +325,13 @@ class MioTrenoApp : Application() {
         }
     }
 
+    /** Il processo in cui gira questa istanza: la sveglia dopo un riavvio ne ha uno suo. */
+    private fun nomeProcesso(): String =
+        if (Build.VERSION.SDK_INT >= 28) getProcessName()
+        else runCatching { File("/proc/self/cmdline").readText().trim('\u0000', ' ') }.getOrDefault(packageName)
+
     private var riepilogoAcceso: Boolean? = null
+    private var ultimiAbbonamenti: String? = null
     private var viaggiInAgenda: List<ViaggioInProgramma>? = null
     private var lavoriAcceso: Boolean? = null
     private var promemoriaScioperi: Boolean? = null

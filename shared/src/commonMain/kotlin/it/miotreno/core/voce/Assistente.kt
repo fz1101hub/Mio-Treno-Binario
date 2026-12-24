@@ -138,10 +138,7 @@ object FrasiVoce {
     /** «Ci sono scioperi questa settimana?»: solo quelli con una data nei prossimi sette giorni. */
     fun scioperi(elenco: List<Sciopero>, adessoMs: Long): RispostaVoce {
         val fine = OraRoma.mezzanotte(adessoMs) + 8 * 24 * 60 * MINUTO
-        val vicini = Scioperi.prossimi(elenco, adessoMs).filter { s ->
-            val inizio = s.inizioMs
-            inizio != null && inizio < fine && (s.fineMs ?: (OraRoma.mezzanotte(inizio) + 24 * 60 * MINUTO)) > adessoMs
-        }
+        val vicini = Scioperi.prossimi(elenco, adessoMs).filter { it.tocca(adessoMs, fine) }
         if (vicini.isEmpty()) return RispostaVoce(Testi.t(Chiave.VOCE_SCIOPERI_NESSUNO))
         val quando = vicini.take(3).map { s ->
             val d = OraRoma.daEpoch(s.inizioMs ?: adessoMs)

@@ -36,7 +36,7 @@ object Stima {
     /** L'ultima fermata passata e la prossima, se il treno è in viaggio tra due fermate. */
     fun tratto(a: Andamento): Pair<Fermata, Fermata>? {
         val fermate = a.fermate.filter { !it.soppressa }
-        val prossima = fermate.firstOrNull { !it.passata } ?: return null
+        val prossima = a.prossimaFermata ?: return null
         val indice = fermate.indexOf(prossima)
         if (indice <= 0) return null
         return fermate[indice - 1] to prossima

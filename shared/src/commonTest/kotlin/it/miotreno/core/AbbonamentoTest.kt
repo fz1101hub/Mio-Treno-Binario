@@ -5,9 +5,12 @@ import it.miotreno.core.abbonamento.BonusAbbonamento
 import it.miotreno.core.abbonamento.Spese730
 import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.schermate.Abbonamenti
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.Registro
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlin.test.Test
@@ -55,8 +58,6 @@ class AbbonamentoTest {
         assertEquals(2, dati.abbonamenti().size)
         assertEquals(30000, dati.abbonamentoAttuale(adesso)?.prezzoCentesimi)
         assertEquals(4750, Spese730.detrazione(Spese730.totale(dati.abbonamenti(), 2026)))
-        assertEquals("2026: spesi 300,00 €, detrazione 47,50 €", Spese730.riassunto(dati.abbonamenti(), 2026))
-        assertEquals(1, Spese730.senzaPrezzo(dati.abbonamenti(), 2026))
         assertEquals(0, dati.anticipoRinnovo)
         assertEquals(null, dati.prossimoPromemoriaRinnovo(adesso))
         dati.anticipoRinnovo = 3
@@ -68,28 +69,46 @@ class AbbonamentoTest {
         assertEquals(30000, dati.abbonamentoDaRinnovare(quando!!)?.prezzoCentesimi)
     }
 
+    /** Il 25 ottobre 2026 dura 25 ore: il settimanale che scade quel giorno vale fino a mezzanotte. */
     @Test
-    fun bonus() {
+    fun valeFinoAMezzanotteAncheColCambioDellOra() {
+        val s = Abbonamento.nuovo(TipoAbbonamento.SETTIMANALE, da, a, OraRoma.aEpoch(2026, 10, 19, 8, 0), null)
+        assertTrue(s.valido(OraRoma.aEpoch(2026, 10, 25, 23, 30)))
+        assertFalse(s.valido(OraRoma.aEpoch(2026, 10, 26, 0, 0)))
+    }
+
+    @Test
+    fun promemoriaDiIndennizzoE730() {
         Testi.lingua = Lingua.IT
-        fun v(giorno: Int, ritardo: Int, soppresso: Boolean = false) = it.miotreno.core.viaggi.Viaggio(
-            "v$giorno-$ritardo", "REG 3216", "REG", "Roma Ostiense", "Roma Tiburtina",
-            it.miotreno.core.tempo.OraRoma.aEpoch(2026, 11, giorno, 8, 27), ritardo, soppresso,
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        dati.impostaFunzione(Funzione.BONUS, true)
+        dati.impostaFunzione(Funzione.SPESE, true)
+        dati.ricordaIndennizzo = true
+        dati.ricorda730 = true
+        val dicembre = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, adesso, 3500)
+        val gennaio = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, OraRoma.aEpoch(2027, 1, 1, 8, 0), 3500)
+        fun quando(ms: Long) = Abbonamenti.promemoria(dati, listOf(dicembre, gennaio), ms).map { it.quandoMs }
+        // Il giorno dopo la scadenza, anche se quello di gennaio è già valido.
+        assertEquals(OraRoma.aEpoch(2027, 1, 1, 9, 0), quando(OraRoma.aEpoch(2027, 1, 1, 7, 0))[0])
+        assertEquals(OraRoma.aEpoch(2027, 2, 1, 9, 0), quando(OraRoma.aEpoch(2027, 1, 1, 10, 0))[0])
+        // Fino al 30 aprile resta quello delle spese dell'anno prima.
+        assertEquals(OraRoma.aEpoch(2027, 4, 30, 9, 0), quando(OraRoma.aEpoch(2027, 2, 1, 10, 0))[1])
+        assertEquals(OraRoma.aEpoch(2028, 4, 30, 9, 0), quando(OraRoma.aEpoch(2027, 5, 1, 10, 0))[1])
+        dati.impostaFunzione(Funzione.BONUS, false)
+        assertEquals(null, quando(adesso)[0])
+    }
+
+    @Test
+    fun contanoSoloITreniDellAbbonamento() {
+        fun v(giorno: Int, categoria: String, da: String, a: String) = it.miotreno.core.viaggi.Viaggio(
+            "v$giorno", "$categoria 1", categoria, da, a, OraRoma.aEpoch(2026, 12, giorno, 8, 27), 20, false,
         )
-        val mensile = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, 1793487600000, 3500) // 1 novembre
-        val annuale = Abbonamento.nuovo(TipoAbbonamento.ANNUALE, da, a, 1793487600000, 30000)
-        val pochi = listOf(v(2, 20), v(3, 0))
-        assertFalse(BonusAbbonamento.mese(pochi, mensile, 2026, 11).stimabile)
-        val viaggi = (2..19).map { v(it, 3) } + v(20, 16) + v(23, 0, soppresso = true)
-        val e = BonusAbbonamento.mese(viaggi, mensile, 2026, 11)
-        assertEquals(20, e.viaggi)
-        assertEquals(2, e.disservizi)
-        assertTrue(e.spetta)
-        assertEquals(350, e.importoCentesimi)
-        assertEquals(250, BonusAbbonamento.mese(viaggi, annuale, 2026, 11).importoCentesimi)
-        assertEquals("Probabilmente ti spetta il 10%: circa 3,50 €", BonusAbbonamento.verdetto(e))
-        assertEquals("novembre: 2 viaggi su 20 con più di 15 minuti di ritardo o soppressi (10%)", BonusAbbonamento.descrizione(e))
-        val sotto = BonusAbbonamento.mese(viaggi.drop(1).dropLast(1) + v(24, 2) + v(25, 2), mensile, 2026, 11)
-        assertFalse(sotto.spetta)
+        val mensile = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, adesso, 3500)
+        val viaggi = listOf(
+            v(2, "REG", "Roma Ostiense", "Roma Tiburtina"), v(3, "REG", "Roma Tiburtina", "Roma Ostiense"), v(4, "REG", "Fiumicino Aeroporto", "Roma Tiburtina"),
+            v(7, "FR", "Roma Tiburtina", "Milano Centrale"), v(9, "REG", "Milano Centrale", "Como S. Giovanni"),
+        )
+        assertEquals(3, BonusAbbonamento.periodo(viaggi, mensile).viaggi)
     }
 
     @Test

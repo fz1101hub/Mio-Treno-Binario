@@ -13,6 +13,8 @@
     <!-- Solo per "Segui un treno": notifica fissa aggiornata ogni minuto. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Il telefono resta acceso i pochi secondi di un giro, anche con lo schermo spento. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Android 16: notifica del treno seguito come «Live Update». -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -122,11 +124,21 @@
 
         <receiver
             android:name=".promemoria.RicevitorePromemoria"
-            android:exported="false" />
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".segui.RicevitoreSegui"
-            android:exported="false" />
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Immagini da condividere (Il tuo anno in treno): solo file nella cache dell'app. -->
         <provider
@@ -146,6 +158,17 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- La sveglia dopo un riavvio, a telefono ancora bloccato: un processo suo, che non carica l'app. -->
+        <receiver
+            android:name=".sveglia.RicevitoreAvvio"
+            android:directBootAware="true"
+            android:exported="false"
+            android:process=":avvio">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 

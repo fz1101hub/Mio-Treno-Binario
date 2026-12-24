@@ -20,6 +20,23 @@ data class Sciopero(
 ) {
     /** Sciopero nazionale: tocca tutti i treni. */
     val nazionale: Boolean get() = (titolo + " " + testo).lowercase().contains("nazional")
+
+    /** Quando finisce: come scritto; se non c'è, a fine giornata, o la sera dopo per uno che comincia la sera. */
+    val finoAMs: Long? get() {
+        val inizio = inizioMs ?: return null
+        if (fineMs != null && fineMs > inizio) return fineMs
+        val d = OraRoma.daEpoch(inizio)
+        return if (d.ora >= 18) inizio + 86_400_000L else OraRoma.fineGiorno(inizio)
+    }
+
+    /** L'avviso dice i giorni ma non le ore. */
+    val senzaOre: Boolean get() = inizioMs != null && inizioMs == OraRoma.mezzanotte(inizioMs) && finoAMs.let { it != null && it == OraRoma.fineGiorno(it) }
+
+    /** C'è sciopero in un momento fra [daMs] e [aMs]? */
+    fun tocca(daMs: Long, aMs: Long): Boolean {
+        val inizio = inizioMs ?: return false
+        return inizio < aMs && (finoAMs ?: inizio) > daMs
+    }
 }
 
 /**
@@ -52,8 +69,8 @@ class Scioperi(private val client: HttpClient) {
         /** Gli scioperi non ancora finiti (o senza date, se pubblicati da poco), dal più vicino. */
         fun prossimi(scioperi: List<Sciopero>, adessoMs: Long): List<Sciopero> = scioperi
             .filter { s ->
-                val fine = s.fineMs ?: s.inizioMs
-                if (fine != null) fine + 86_400_000L > adessoMs
+                val fine = s.finoAMs
+                if (fine != null) fine > adessoMs
                 else (s.pubblicatoMs ?: 0L) > adessoMs - 14 * 86_400_000L
             }
             .sortedBy { it.inizioMs ?: Long.MAX_VALUE }
@@ -64,16 +81,17 @@ class Scioperi(private val client: HttpClient) {
             return scioperi.filter { s -> s.inizioMs?.let { OraRoma.stessoGiorno(it, domani) } == true }
         }
 
-        /** Il periodo in parole: «dalle 21 di giovedì 3 dicembre alle 21 di venerdì 4 dicembre». */
+        /** Il periodo in parole: «21 · 3 dicembre – 21 · 4 dicembre»; se l'avviso non dice le ore, solo i giorni. */
         fun periodo(s: Sciopero): String? {
             val inizio = s.inizioMs ?: return null
-            val fine = s.fineMs
+            fun giorno(ms: Long) = OraRoma.daEpoch(ms).let { "${it.giorno} ${Formati.nomeMese(it.mese)}" }
             fun quando(ms: Long): String {
                 val d = OraRoma.daEpoch(ms)
-                val ora = if (d.minuto == 0) d.ora.toString() else OraRoma.oraMinuti(ms)
-                return "$ora · ${d.giorno} ${Formati.nomeMese(d.mese)}"
+                return (if (d.minuto == 0) d.ora.toString() else OraRoma.oraMinuti(ms)) + " · " + giorno(ms)
             }
-            return if (fine == null || fine == inizio) quando(inizio) else quando(inizio) + " – " + quando(fine)
+            if (s.senzaOre) return listOfNotNull(giorno(inizio), s.finoAMs?.let(::giorno)).distinct().joinToString(" – ")
+            val fine = s.fineMs?.takeIf { it > inizio } ?: return quando(inizio)
+            return quando(inizio) + " – " + if (fine == OraRoma.fineGiorno(fine)) giorno(fine) else quando(fine)
         }
     }
 }
@@ -104,23 +122,23 @@ object InterpreteScioperi {
         )
     }.toList()
 
-    /** La prima data è l'inizio, la seconda (se c'è) la fine; «ore 21:00» accanto alla data è l'ora. */
+    /** La prima data è l'inizio, la seconda (se c'è) la fine; «ore 21:00» accanto alla data è l'ora. Senza ora, la fine è a fine giornata. */
     fun date(testo: String): Pair<Long?, Long?> {
-        val trovate = mutableListOf<Pair<Int, Long>>()
+        val trovate = mutableListOf<Triple<Int, Long, Boolean>>()
         for (m in DATA.findAll(testo)) {
             val (g, mese, anno) = m.destructured
             val ora = m.groupValues[4].toIntOrNull() ?: 0
             val minuto = m.groupValues[5].toIntOrNull() ?: 0
             if (mese.toInt() in 1..12 && g.toInt() in 1..31 && ora in 0..23) {
-                trovate += m.range.first to OraRoma.aEpoch(anno.toInt(), mese.toInt(), g.toInt(), ora, minuto)
+                trovate += Triple(m.range.first, OraRoma.aEpoch(anno.toInt(), mese.toInt(), g.toInt(), ora, minuto), m.groupValues[4].isNotEmpty())
             }
         }
         for (m in DATA_PAROLE.findAll(testo.lowercase())) {
             val (g, mese, anno) = m.destructured
-            trovate += m.range.first to OraRoma.aEpoch(anno.toInt(), MESI.indexOf(mese) + 1, g.toInt(), 0, 0)
+            trovate += Triple(m.range.first, OraRoma.aEpoch(anno.toInt(), MESI.indexOf(mese) + 1, g.toInt(), 0, 0), false)
         }
-        val ordinate = trovate.sortedBy { it.first }.map { it.second }
-        return ordinate.getOrNull(0) to ordinate.getOrNull(1)
+        val ordinate = trovate.sortedBy { it.first }
+        return ordinate.getOrNull(0)?.second to ordinate.getOrNull(1)?.let { (_, ms, conOra) -> if (conOra) ms else OraRoma.fineGiorno(ms) }
     }
 
     private fun campo(item: String, nome: String): String? {

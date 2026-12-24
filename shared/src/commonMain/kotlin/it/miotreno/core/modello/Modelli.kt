@@ -107,8 +107,11 @@ data class Andamento(
     val origineBella: String get() = NomiStazioni.bello(origine)
     val destinazioneBella: String get() = NomiStazioni.bello(destinazione)
 
-    /** La prossima fermata non ancora raggiunta, se il treno è in viaggio. */
-    val prossimaFermata: Fermata? get() = fermate.firstOrNull { !it.passata && !it.soppressa }
+    /** La prossima fermata: la prima dopo l'ultima rilevata (ViaggiaTreno a volte ne salta una e non la segna più). */
+    val prossimaFermata: Fermata? get() = fermate.drop(fermate.indexOfLast { it.passata } + 1).firstOrNull { !it.soppressa }
+
+    /** Il treno ha già superato [f]: è segnata, o lo è una fermata dopo. */
+    fun superata(f: Fermata): Boolean = fermate.indexOf(f).let { i -> i >= 0 && i <= fermate.indexOfLast { it.passata } }
 }
 
 /** Una corsa trovata cercando un numero di treno. */

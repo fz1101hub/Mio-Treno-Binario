@@ -45,27 +45,30 @@ object SchedaSveglia {
             treno = imp.treno?.let { Testi.t(Chiave.SVEGLIA_PER_TRENO, it, tratta?.nome ?: "") } ?: Testi.t(Chiave.SVEGLIA_SENZA_TRENO),
             massimo = massimo,
             notaMassimo = Testi.t(Chiave.ANTICIPA_NOTA, massimo.toString(), limite),
-            prossimi = prossimi(imp, scioperi, limite, adessoMs),
+            prossimi = prossimi(imp, tratta, scioperi, limite, adessoMs),
         )
     }
 
     /** I prossimi quattro giorni di sveglia, con gli scioperi del calendario. */
-    private fun prossimi(imp: ImpostazioniSveglia, scioperi: List<Sciopero>, limite: String, adessoMs: Long): List<GiornoSveglia> {
+    private fun prossimi(
+        imp: ImpostazioniSveglia, tratta: Tratta?, scioperi: List<Sciopero>, limite: String, adessoMs: Long,
+    ): List<GiornoSveglia> {
         val elenco = mutableListOf<GiornoSveglia>()
         var da = adessoMs
         repeat(4) {
             val quando = Sveglia.prossima(imp, da) ?: return elenco
-            val giorno = OraRoma.mezzanotte(quando)
-            val sciopero = scioperi.any { s ->
-                val inizio = s.inizioMs ?: return@any false
-                inizio < giorno + 86_400_000L && (s.fineMs ?: inizio) >= giorno - 6 * 3_600_000L
-            }
+            val sciopero = Sveglia.scioperoDellaMattina(scioperi, imp, tratta, quando)
+            // Uno sciopero che comincia più tardi non tocca il mattino, ma si dice.
+            val dopo = scioperi.firstOrNull { s ->
+                val inizio = s.inizioMs
+                inizio != null && inizio > quando && OraRoma.stessoGiorno(inizio, quando) && Avvisi.toccaLeTratte(s, listOfNotNull(tratta))
+            }?.inizioMs
             val partenza = imp.partenzaMinuti
-            val fascia = partenza?.let { FasciaGarantita.di(imp.sigla, it) }
+            val fascia = partenza?.let { FasciaGarantita.di(imp.sigla, it, quando) }
             elenco += GiornoSveglia(
                 Formati.giornoEsteso(quando, conAnno = false).replaceFirstChar { it.uppercase() },
                 when {
-                    !sciopero -> Testi.t(Chiave.NESSUNO_SCIOPERO)
+                    sciopero == null -> if (dopo == null) Testi.t(Chiave.NESSUNO_SCIOPERO) else Testi.t(Chiave.SCIOPERO_DOPO, OraRoma.oraMinuti(dopo).removeSuffix(":00"))
                     fascia != null && partenza != null -> Testi.t(Chiave.SCIOPERO_FASCIA_GARANTITA, imp.numero?.toString() ?: imp.sigla, orario(partenza), fascia)
                     else -> Testi.t(Chiave.SCIOPERO_PUO_SUONARE, limite)
                 },

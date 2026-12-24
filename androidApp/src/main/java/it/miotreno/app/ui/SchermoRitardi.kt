@@ -165,17 +165,20 @@ fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, onIndietro: () -> Unit) 
         }
     }
     val v = delTreno ?: remember(viaggi) { Ritardi.indennizzo(viaggi, adessoMs()) ?: Ritardi.regola() }
+    val conNotifiche = rememberConNotifiche()
     ContenutoIndennizzo(
         v, ricordato,
         onChiedi = { runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(v.link))) } },
         onRicorda = {
             val d = OraRoma.daEpoch(adessoMs())
             val stasera = OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0)
-            Promemoria.programma(
-                contesto, if (stasera > adessoMs()) stasera else adessoMs() + 3_600_000L, numero ?: ID_INDENNIZZO,
-                Testi.t(Chiave.INDENNIZZO_PROMEMORIA, v.treno?.treno.orEmpty()), v.promemoria, "indennizzo",
-            )
-            ricordato = true
+            conNotifiche {
+                Promemoria.programma(
+                    contesto, if (stasera > adessoMs()) stasera else adessoMs() + 3_600_000L, numero ?: ID_INDENNIZZO,
+                    Testi.t(Chiave.INDENNIZZO_PROMEMORIA, v.treno?.treno.orEmpty()), v.promemoria, "indennizzo",
+                )
+                ricordato = notificheAttive(contesto)
+            }
         },
         onIndietro = onIndietro,
     )
