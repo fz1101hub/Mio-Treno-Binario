@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SincroTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:24:12.536Z" hostname="runnervmee2he" time="0.224">
+<testsuite name="SincroTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:36:14.117Z" hostname="runnervmee2he" time="0.286">
   <properties/>
-  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
+  <testcase name="cancellareTuttoNonLasciaTracce[jvm]" classname="it.miotreno.core.SincroTest" time="0.003"/>
   <testcase name="fileTraTelefoni[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
-  <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
   <testcase name="salvaERicarica[jvm]" classname="it.miotreno.core.SincroTest" time="0.003"/>
-  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.194"/>
-  <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.01"/>
+  <testcase name="leFunzioniSoloDiQuestoTelefonoNonPassano[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
+  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.229"/>
+  <testcase name="siRispondeSoloSeManca[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.017"/>
   <testcase name="avvisaGliAscoltatori[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
-  <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
+  <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
   <testcase name="leMarcheSenzaSensoSiIgnorano[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="unFileRovinatoSiRecuperaDallaCopia[jvm]" classname="it.miotreno.core.SincroTest" time="0.009"/>
+  <testcase name="leCancellazioniVecchieSpariscono[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

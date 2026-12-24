@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="WidgetTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:24:12.983Z" hostname="runnervmee2he" time="0.007">
+<testsuite name="WidgetTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:36:14.634Z" hostname="runnervmee2he" time="0.022">
   <properties/>
-  <testcase name="leScelteRestano[jvm]" classname="it.miotreno.core.WidgetTest" time="0.004"/>
+  <testcase name="leScelteRestano[jvm]" classname="it.miotreno.core.WidgetTest" time="0.013"/>
   <testcase name="siAggiornaNelleOreDeiPendolari[jvm]" classname="it.miotreno.core.WidgetTest" time="0.001"/>
-  <testcase name="trattaVersoETitolo[jvm]" classname="it.miotreno.core.WidgetTest" time="0.0"/>
+  <testcase name="trattaVersoETitolo[jvm]" classname="it.miotreno.core.WidgetTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
