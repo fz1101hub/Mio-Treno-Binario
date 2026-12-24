@@ -1,0 +1,7 @@
+total 67792
+drwxr-xr-x  2 runner runner     4096 Dec 24 02:44 .
+drwxr-xr-x 16 runner runner     4096 Dec 24 02:44 ..
+-rw-r--r--  1 runner runner 14627404 Dec 24 02:44 androidApp-release-unsigned.apk
+-rw-r--r--  1 runner runner 10747086 Dec 24 02:44 mio-treno-orologio.aab
+-rw-r--r--  1 runner runner 14260478 Dec 24 02:44 mio-treno-telefono.aab
+-rw-r--r--  1 runner runner 29768311 Dec 24 02:44 wearApp-release-unsigned.apk
