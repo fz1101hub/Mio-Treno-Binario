@@ -152,6 +152,16 @@ class FranciaTest {
         val a = InterpreteFrancia.andamento(fr, v, null, ms(16, 0))
         assertEquals(listOf(10, 15, 15, 15), a.fermate.map { it.ritardo })
         assertEquals(15, a.ritardo)
+        // Com'era davvero il 24 dicembre: l'istante è quello programmato e il ritardo sta a parte.
+        val aParte = Messaggio().dentro(2) {
+            dentro(3) {
+                dentro(1) { testo(1, "75133") }
+                dentro(2) { dentro(3) { intero(1, -29); intero(2, ms(15, 26) / 1000) } }
+                dentro(2) { dentro(2) { intero(1, 746); intero(2, ms(20, 0) / 1000) } }
+            }
+        }.tutto()
+        val b = InterpreteFrancia.andamento(fr, InterpreteFrancia.flusso(aParte).perOrario(fr), null, ms(16, 0))
+        assertEquals(listOf(0, 12, 12, 12), b.fermate.map { it.ritardo })
     }
 
     @Test

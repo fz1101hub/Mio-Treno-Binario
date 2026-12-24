@@ -21,7 +21,12 @@ import kotlinx.coroutines.withContext
 class FermataViva(val arrivoMs: Long?, val ritardoArrivo: Int, val partenzaMs: Long?, val ritardoPartenza: Int, val saltata: Boolean)
 
 /** Una corsa nel flusso in tempo reale. [data]: «20261224», se c'è. */
-class CorsaViva(val id: String, val data: String?, val soppressa: Boolean, val fermate: List<FermataViva>)
+class CorsaViva(val id: String, val data: String?, val soppressa: Boolean, val fermate: List<FermataViva>) {
+    /** La stessa corsa se gli istanti del flusso sono quelli programmati, a cui va aggiunto il ritardo. */
+    internal fun conRitardoAParte() = CorsaViva(id, data, soppressa, fermate.map { f ->
+        FermataViva(f.arrivoMs?.plus(f.ritardoArrivo * 1000L), f.ritardoArrivo, f.partenzaMs?.plus(f.ritardoPartenza * 1000L), f.ritardoPartenza, f.saltata)
+    })
+}
 
 /** Un avviso di SNCF su alcuni treni, nelle lingue in cui l'hanno scritto (codice di lingua → testo). */
 data class AvvisoFrancia(val testi: Map<String, String>) {
@@ -177,12 +182,15 @@ class FlussoFrancia internal constructor(private val perNumero: Map<Int, List<Le
         return trovate.firstOrNull { it.data == data } ?: trovate.singleOrNull { it.data == null }
     }
 
-    /** La corsa con almeno due fermate agli stessi orari programmati di [c]. */
+    /**
+     * La corsa con almeno due fermate agli stessi orari programmati di [c]. Trenitalia France scrive in «time» l'orario
+     * programmato invece di quello previsto (visto il 24 dicembre 2026): si provano tutti e due i modi.
+     */
     fun perOrario(c: CorsaOrario): CorsaViva? {
         val orari = c.fermate.flatMap { listOfNotNull(it.arrivoMs, it.partenzaMs) }.toSet()
-        return tutte.asSequence().mapNotNull(InterpreteFrancia::corsa).map { v ->
-            v to v.fermate.count { f -> InterpreteFrancia.programmati(f).any { it in orari } }
-        }.filter { it.second >= 2 }.maxByOrNull { it.second }?.first
+        fun uguali(v: CorsaViva) = v.fermate.count { f -> InterpreteFrancia.programmati(f).any { it in orari } }
+        return tutte.asSequence().mapNotNull(InterpreteFrancia::corsa).flatMap { sequenceOf(it.conRitardoAParte(), it) }
+            .map { it to uguali(it) }.filter { it.second >= 2 }.maxByOrNull { it.second }?.first
     }
 
     private fun due(n: Int) = n.toString().padStart(2, '0')
