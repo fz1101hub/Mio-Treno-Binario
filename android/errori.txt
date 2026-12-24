@@ -1,7 +1,1 @@
-156:> Task :androidApp:compileDebugUnitTestKotlin FAILED
-157:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:564:9 No value passed for parameter 'onIndietro'.
-158:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:564:24 Argument type mismatch: actual type is '() -> Unit', but 'String?' was expected.
-168:* What went wrong:
-211:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-330:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: No value passed for parameter 'onIndietro'.
-373:BUILD FAILED in 1m 18s
+165:BUILD SUCCESSFUL in 1m 37s
