@@ -154,3 +154,40 @@ def riassunto(url, agente, cerca):
                     elenco.append(avviso(x))
     esito["esempi"] = (scelti + primi)[:4]
     return esito
+
+
+def scarica(url, agente):
+    """(testo, byte in rete) di una pagina."""
+    richiesta = urllib.request.Request(url, headers={"User-Agent": agente, "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(richiesta, timeout=60) as r:
+        rete = r.read(MASSIMO_BYTE)
+        dati = gzip.GzipFile(fileobj=io.BytesIO(rete)).read(4 * MASSIMO_BYTE) if r.headers.get("Content-Encoding") == "gzip" else rete
+    return dati.decode("utf-8", "replace"), len(rete)
+
+
+def monitor(base, stazioni, agente):
+    """Il monitor di RFI nelle stazioni da cui partono i treni francesi: il numero della stazione, il peso e le righe.
+
+    Il telefono ne legge binario e ritardo; i numeri delle stazioni stanno scritti nell'app per non scaricare l'elenco.
+    """
+    elenco, peso = scarica(base + "/Home", agente)
+    numeri = {re.sub(r"\s+", " ", n).strip().upper(): int(v) for v, n in re.findall(r'<option[^>]*value="(\d+)"[^>]*>([^<]+)</option>', elenco)}
+    esito = {"elenco": {"stazioni": len(numeri), "byteInRete": peso, "byte": len(elenco)}}
+    for nome in stazioni:
+        if nome not in numeri:
+            esito[nome] = {"errore": "non c'è", "simili": [n for n in numeri if n.startswith(nome.split()[0])][:5]}
+            continue
+        esito[nome] = {"numero": numeri[nome]}
+        for verso, arrivi in (("partenze", "False"), ("arrivi", "True")):
+            pagina, peso = scarica(f"{base}/Monitor?placeId={numeri[nome]}&arrivals={arrivi}", agente)
+            righe = []
+            for r in re.findall(r'<tr[^>]*name="treno"[^>]*>([\s\S]*?)</tr>', pagina):
+                def cella(id_):
+                    c = re.search(r'<td[^>]*id="' + id_ + r'"([^>]*)>([\s\S]*?)</td>', r)
+                    return testo(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c.group(2))).strip().encode()) if c else None
+                impresa = re.search(r'alt="([^"]+)"[^>]*class="logoCliente"', r)
+                categoria = re.search(r'alt="Categoria ([^"]+)"', r)
+                righe.append([testo(impresa.group(1).encode()) if impresa else "?", testo(categoria.group(1).encode()) if categoria else "?"]
+                             + [cella(c) for c in ("RTreno", "RStazione", "ROrario", "RRitardo", "RBinario")])
+            esito[nome][verso] = {"byteInRete": peso, "byte": len(pagina), "righe": righe[:25]}
+    return esito

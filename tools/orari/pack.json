@@ -273,5 +273,13 @@
       "url": "https://proxy.transport.data.gouv.fr/resource/trenitalia-gtfs-rt",
       "cerca": "."
     }
-  ]
+  ],
+  "monitor": {
+    "url": "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures",
+    "stazioni": [
+      "VENTIMIGLIA",
+      "MILANO PORTA GARIBALDI",
+      "TORINO PORTA SUSA"
+    ]
+  }
 }

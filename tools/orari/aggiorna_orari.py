@@ -299,6 +299,13 @@ def main():
         except Exception as e:  # noqa: BLE001 - è solo un controllo
             vivi[flusso["id"]] = {"errore": pulito(f"{type(e).__name__}: {e}")}
             avvisi.append(f"tempo reale {flusso['id']}: {vivi[flusso['id']]['errore']}")
+    rfi = json.load(open(os.path.join(QUI, "pack.json"), encoding="utf-8")).get("monitor")
+    if rfi:
+        try:
+            vivi["monitor"] = tempo_reale.monitor(rfi["url"], rfi["stazioni"], AGENTE)
+        except Exception as e:  # noqa: BLE001 - è solo un controllo
+            vivi["monitor"] = {"errore": pulito(f"{type(e).__name__}: {e}")}
+            avvisi.append(f"monitor RFI: {vivi['monitor']['errore']}")
     json.dump(vivi, open(os.path.join(uscita, "tempo-reale.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     if avvisi:
         righe_md += ["", "**Da guardare**", ""] + [f"- {a}" for a in avvisi]
