@@ -2,6 +2,8 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.schermate.SchedaPianoB
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -96,12 +98,15 @@ fun AppMioTreno(app: MioTrenoApp) {
         nav.navigate("inViaggio")
     }
     // Il Piano B aperto: la tratta e, dalla notifica, il numero del treno che seguivi.
-    var trattaPianoB by remember { mutableStateOf<it.miotreno.core.tratte.Tratta?>(null) }
+    var trattaPianoB by remember { mutableStateOf<Tratta?>(null) }
     var trenoPianoB by remember { mutableStateOf<Int?>(null) }
     // Tocco sulla notifica del treno seguito: In viaggio.
     val daAprire by app.daAprire.collectAsStateWithLifecycle()
+    var completa by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(daAprire) {
         val richiesta = daAprire ?: return@LaunchedEffect
+        // Dalla «Vista semplice» si passa all'app completa, che ha la schermata chiesta.
+        completa = true
         app.daAprire.value = null
         if (!dati.primoAvvioFatto) return@LaunchedEffect
         when {
@@ -109,7 +114,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 trenoAnteprima = null
                 nav.navigate("inViaggio") { launchSingleTop = true }
             }
-            richiesta == MainActivity.APRI_MATTINO -> nav.navigate("mattino") { launchSingleTop = true }
+            richiesta in MainActivity.APRIBILI -> nav.navigate(richiesta) { launchSingleTop = true }
             // Dalle scorciatoie dell'icona: i treni di adesso, nel verso scelto.
             richiesta.startsWith(MainActivity.APRI_TRATTA) || richiesta.startsWith(MainActivity.APRI_RITORNO) -> {
                 val tratta = dati.tratte().firstOrNull { it.id == richiesta.substringAfter(':') } ?: return@LaunchedEffect
@@ -121,9 +126,9 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             // Dalla notifica «soppresso» o «molto in ritardo» del treno seguito.
             richiesta.startsWith(MainActivity.APRI_PIANO_B) -> {
-                val c = richiesta.substringAfter(':').split('|').takeIf { it.size == 5 } ?: return@LaunchedEffect
-                trattaPianoB = it.miotreno.core.tratte.Tratta("seguito", Stazione(c[0], c[1]), Stazione(c[2], c[3]))
-                trenoPianoB = c[4].toIntOrNull()
+                val dove = SchedaPianoB.daIndirizzo(richiesta.substringAfter(':')) ?: return@LaunchedEffect
+                trattaPianoB = dove.tratta
+                trenoPianoB = dove.numero
                 nav.navigate("pianoB") { launchSingleTop = true }
             }
             richiesta.startsWith(MainActivity.APRI_STAZIONE) -> {
@@ -135,11 +140,10 @@ fun AppMioTreno(app: MioTrenoApp) {
     }
 
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
-    var completa by rememberSaveable { mutableStateOf(false) }
     val trattaSemplice = remember(stato) {
         if (dati.primoAvvioFatto && dati.attiva(Funzione.VISTA_SEMPLICE)) dati.tratteDa(stato).firstOrNull() else null
     }
-    if (trattaSemplice != null && !completa) {
+    if (trattaSemplice != null && !completa && daAprire == null) {
         VistaSemplice(app, trattaSemplice, onEsci = { completa = true })
         return
     }
@@ -292,10 +296,18 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("inViaggio") {
-                SchermataInViaggio(app, trenoAnteprima, onIndietro = {
-                    trenoAnteprima = null
-                    nav.popBackStack()
-                })
+                SchermataInViaggio(
+                    app, trenoAnteprima,
+                    onIndietro = {
+                        trenoAnteprima = null
+                        nav.popBackStack()
+                    },
+                    onPianoB = { dove ->
+                        trattaPianoB = dove.tratta
+                        trenoPianoB = dove.numero
+                        nav.navigate("pianoB")
+                    },
+                )
             }
             composable("viaggio") {
                 val s = soluzioneAperta

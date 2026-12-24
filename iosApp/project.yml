@@ -50,6 +50,7 @@ targets:
         NSAlarmKitUsageDescription: "Mio Treno usa una sveglia di sistema per la funzione Sveglia, e la anticipa se il treno della mattina salta o c'è sciopero."
         NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione solo quando la chiedi, per esempio per la stazione vicina, la stima del ritardo o quando uscire. Resta sul telefono."
         NSSpeechRecognitionUsageDescription: "Mio Treno trasforma in testo la ricerca che detti, per esempio «da Roma a Milano domani alle 8»."
+        NSPhotoLibraryAddUsageDescription: "Mio Treno salva in Foto l'immagine del riepilogo del ritardo, solo quando lo chiedi."
         NSMicrophoneUsageDescription: "Mio Treno usa il microfono solo mentre detti una ricerca."
         NSCalendarsFullAccessUsageDescription: "Mio Treno legge il calendario solo sul telefono per proporre il treno per gli appuntamenti in altre città (funzione Calendario)."
         BGTaskSchedulerPermittedIdentifiers:

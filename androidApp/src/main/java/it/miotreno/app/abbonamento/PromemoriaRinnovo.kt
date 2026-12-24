@@ -54,7 +54,7 @@ object PromemoriaRinnovo {
         )
         val testo = abbonamento.notificaRinnovo(adesso)
         val apri = PendingIntent.getActivity(
-            context, 4, Intent(context, MainActivity::class.java),
+            context, 4, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, "abbonamento").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CANALE)

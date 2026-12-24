@@ -6,7 +6,9 @@ import SwiftUI
 enum DestinazionePerTe: Hashable {
     case preferiti, treno, inViaggio, mattino, puntualita, mese, anno, lavori, cambio, accessibilita, orari
     case impostazioni, funzioni, informazioni, fonti, privacy, sincronizzazione, siri
-    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi
+    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo
+    /// «codice|nome|codice|nome|numero», dalla notifica del treno seguito.
+    case pianoB(String)
 }
 
 /// «Per te» come nella tavola iOS-PerTe: le tue stazioni, le tratte salvate, il tuo viaggio.
@@ -153,6 +155,9 @@ struct VistaPerTe: View {
         case .sveglia: VistaSveglia()
         case .preferenze: VistaPreferenze { percorso.removeLast() }
         case .avvisi: VistaAvvisi()
+        case .indennizzo: VistaIndennizzo()
+        case .pianoB(let dove):
+            if let p = SchedaPianoB.shared.daIndirizzo(testo: dove) { VistaPianoB(tratta: p.tratta, numero: p.numero?.int32Value) }
         }
     }
 

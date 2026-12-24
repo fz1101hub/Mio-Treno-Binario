@@ -1,5 +1,4 @@
 import SwiftUI
-import UserNotifications
 import Shared
 
 /// Cerca un treno per numero. Si apre da Pianifica e da Per te.
@@ -167,6 +166,9 @@ private struct VistaAndamento: View {
     @State private var giro = 0
     @State private var richiesta: RichiestaSegui?
     @State private var messaggio: String?
+    @State private var dopo: DopoArrivo?
+
+    private enum DopoArrivo: Hashable { case indennizzo, riepilogo }
 
     var body: some View {
         let _ = ambiente.stato
@@ -186,8 +188,16 @@ private struct VistaAndamento: View {
                 ) {
                     // Funzione «Stima»: solo se il treno è tra due fermate.
                     if ambiente.dati.attiva(funzione: .stima), Stima.shared.tratto(a: a) != nil { RigaStima(andamento: a) }
-                    // Treno arrivato in ritardo: che cosa spetta con un biglietto singolo.
-                    if let e = IndennizzoTreno.shared.esito(a: a) { SchedaIndennizzo(esito: e, andamento: a) }
+                    // Treno arrivato in ritardo (o soppresso): il riepilogo da mostrare e che cosa spetta con un biglietto singolo.
+                    let spetta = IndennizzoTreno.shared.esito(a: a)
+                    if spetta != nil || a.soppresso || (a.arrivato && a.ritardo >= 5) {
+                        GruppoRighe {
+                            if let spetta {
+                                Button { dopo = .indennizzo } label: { RigaMenu(titolo: spetta.titolo, sotto: spetta.condizione) }.buttonStyle(.plain)
+                            }
+                            Button { dopo = .riepilogo } label: { RigaMenu(titolo: t(.ritardoTitolo), sotto: t(.ritardoApri)) }.buttonStyle(.plain)
+                        }
+                    }
                 }
             }
         }
@@ -213,6 +223,12 @@ private struct VistaAndamento: View {
                     } label: { Image(systemName: "square.and.arrow.down") }
                     .accessibilityLabel(t(.salvaOrario))
                 }
+            }
+        }
+        .navigationDestination(item: $dopo) { d in
+            switch d {
+            case .indennizzo: VistaIndennizzo(andamento: caricato)
+            case .riepilogo: VistaRiepilogoRitardo(numero: numero)
             }
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
@@ -288,77 +304,5 @@ private struct RigaStima: View {
         } else {
             testo = t(.stimaLontano)
         }
-    }
-}
-
-/// Che cosa spetta per un treno arrivato in ritardo, con le tre fasce e dove chiederlo.
-private struct SchedaIndennizzo: View {
-    let esito: EsitoIndennizzo
-    let andamento: Andamento
-    @State private var ricordato = false
-
-    var body: some View {
-        let minuti = IndennizzoTreno.shared.fasceMinuti()
-        let testi = IndennizzoTreno.shared.fasceTesti()
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(esito.titolo).font(.title3.weight(.bold))
-                Text(esito.condizione).font(.subheadline)
-            }
-            .foregroundStyle(Binario.ok)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Binario.okSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            TitoloGruppo(testo: t(.indennizzoTitolo))
-            VStack(spacing: 0) {
-                ForEach(0..<minuti.count, id: \.self) { i in
-                    let tuo = i == Int(esito.fascia)
-                    if i > 0 { Divisore() }
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(minuti[i]).font(.subheadline.weight(.semibold)).frame(width: 96, alignment: .leading)
-                        Text(testi[i] + (tuo ? " · " + t(.indennizzoTuoCaso) : "")).font(tuo ? .subheadline.weight(.semibold) : .subheadline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .foregroundStyle(tuo ? Binario.ok : Binario.testo)
-                    .padding(.horizontal, 16).padding(.vertical, 12)
-                    .background(tuo ? Binario.tonale : Color.clear)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .scheda()
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            Nota(testo: t(.indennizzoRegola) + " " + t(.indennizzoNota)).padding(.horizontal, 12)
-            PulsantePrimario(testo: t(esito.italo ? .indennizzoVerificaItalo : .indennizzoChiediTrenitalia)) { Apri.link(esito.link) }
-            if ricordato {
-                Text(t(.indennizzoRicordato)).font(.subheadline).foregroundStyle(Binario.ok).frame(maxWidth: .infinity)
-            } else {
-                Button(t(.indennizzoRicorda)) { ricorda() }.font(.body.weight(.semibold)).tint(Binario.verdeTesto).frame(maxWidth: .infinity, minHeight: 44)
-            }
-        }
-    }
-
-    /// Una notifica alle 20 (o tra un'ora, se le 20 sono passate).
-    private func ricorda() {
-        let ora = adesso()
-        let d = OraRoma.shared.daEpoch(epochMs: ora)
-        let stasera = OraRoma.shared.aEpoch(anno: d.anno, mese: d.mese, giorno: d.giorno, ora: 20, minuto: 0)
-        let quando = stasera > ora ? stasera : ora + 3_600_000
-        let titolo = t(.indennizzoPromemoria, "\(andamento.categoria) \(andamento.numero)")
-        let corpo = esito.titolo + " " + esito.condizione
-        let id = "indennizzo-\(andamento.numero)-\(andamento.dataPartenzaMs)"
-        let parti = Calendar.current.dateComponents(
-            [.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(quando) / 1000)
-        )
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { concesso, _ in
-            guard concesso else { return }
-            let contenuto = UNMutableNotificationContent()
-            contenuto.title = titolo
-            contenuto.body = corpo
-            contenuto.sound = .default
-            UNUserNotificationCenter.current().add(UNNotificationRequest(
-                identifier: id, content: contenuto, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false)
-            ))
-        }
-        ricordato = true
     }
 }

@@ -61,6 +61,7 @@ final class GestoreLavori {
         contenuto.title = testo.titolo
         contenuto.body = testo.testo
         contenuto.sound = .default
+        contenuto.userInfo = [Tocchi.dove: "lavori"]
         let richiesta = UNNotificationRequest(identifier: "lavori-\(adesso())", content: contenuto, trigger: nil)
         try? await UNUserNotificationCenter.current().add(richiesta)
     }

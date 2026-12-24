@@ -450,7 +450,7 @@ fun SchermataBonus(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -
         if (ricorda && e.chiedibileDaMs > adessoMs()) {
             Promemoria.programma(
                 contesto, e.chiedibileDaMs + 9 * 3_600_000L, ID_PROMEMORIA_BONUS,
-                Testi.t(Chiave.PROMEMORIA_BONUS_TITOLO), Testi.t(Chiave.PROMEMORIA_BONUS_TESTO),
+                Testi.t(Chiave.PROMEMORIA_BONUS_TITOLO), Testi.t(Chiave.PROMEMORIA_BONUS_TESTO), "bonus",
             )
         } else {
             Promemoria.annulla(contesto, ID_PROMEMORIA_BONUS)
@@ -572,6 +572,7 @@ fun SchermataSpese730(app: MioTrenoApp, stato: StatoSincronizzato, onAggiungi: (
                 contesto, Abbonamenti.promemoria730(annoOggi), ID_PROMEMORIA_730,
                 Testi.t(Chiave.PROMEMORIA730_TITOLO),
                 Abbonamenti.testo730(abbonamenti, annoOggi),
+                "spese730",
             )
         } else {
             Promemoria.annulla(contesto, ID_PROMEMORIA_730)

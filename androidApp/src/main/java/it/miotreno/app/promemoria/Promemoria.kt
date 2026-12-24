@@ -20,12 +20,14 @@ object Promemoria {
     private const val TITOLO = "titolo"
     private const val TESTO = "testo"
     private const val ID = "id"
+    private const val DOVE = "dove"
 
-    fun programma(context: Context, istanteMs: Long, id: Int, titolo: String, testo: String) {
+    /** [apri]: la schermata che si apre toccando la notifica (MainActivity.APRI). */
+    fun programma(context: Context, istanteMs: Long, id: Int, titolo: String, testo: String, apri: String? = null) {
         val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
         val intento = PendingIntent.getBroadcast(
             context, 1000 + id,
-            Intent(context, RicevitorePromemoria::class.java).putExtra(TITOLO, titolo).putExtra(TESTO, testo).putExtra(ID, id),
+            Intent(context, RicevitorePromemoria::class.java).putExtra(TITOLO, titolo).putExtra(TESTO, testo).putExtra(ID, id).putExtra(DOVE, apri),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, istanteMs, intento)
@@ -41,14 +43,14 @@ object Promemoria {
         )
     }
 
-    fun mostra(context: Context, id: Int, titolo: String, testo: String) {
+    fun mostra(context: Context, id: Int, titolo: String, testo: String, dove: String? = null) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val gestore = context.getSystemService(NotificationManager::class.java) ?: return
         gestore.createNotificationChannel(
             NotificationChannel(CANALE, Testi.t(Chiave.PROMEMORIA_CANALE), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val apri = PendingIntent.getActivity(
-            context, 6, Intent(context, MainActivity::class.java),
+            context, 2000 + id, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, dove).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CANALE)
@@ -63,7 +65,7 @@ object Promemoria {
     }
 
     internal fun daIntento(context: Context, intent: Intent) {
-        mostra(context, intent.getIntExtra(ID, 0), intent.getStringExtra(TITOLO).orEmpty(), intent.getStringExtra(TESTO).orEmpty())
+        mostra(context, intent.getIntExtra(ID, 0), intent.getStringExtra(TITOLO).orEmpty(), intent.getStringExtra(TESTO).orEmpty(), intent.getStringExtra(DOVE))
     }
 }
 

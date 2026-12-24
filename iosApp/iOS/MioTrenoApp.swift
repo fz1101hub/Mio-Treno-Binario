@@ -8,6 +8,8 @@ struct MioTrenoApp: App {
     /// «Aspetto» in Impostazioni: come il telefono, chiaro o scuro.
     @AppStorage("aspetto") private var aspetto = "sistema"
 
+    init() { Tocchi.shared.avvia() }
+
     var body: some Scene {
         WindowGroup {
             Radice()
@@ -70,7 +72,20 @@ struct Radice: View {
     @State private var ultimoControllo: Int64 = 0
 
     var body: some View {
-        if let tratta = trattaSemplice, !completa {
+        contenuto
+            // Un tocco sulla Live Activity o sul widget del treno seguito.
+            .onOpenURL { url in
+                guard url.scheme == "miotreno" else { return }
+                if url.host() == "viaggio" { ambiente.daAprire = "inViaggio" }
+                if url.host() == "pianob", let dove = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value {
+                    ambiente.daAprire = "pianoB:" + dove
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var contenuto: some View {
+        if let tratta = trattaSemplice, !completa, ambiente.daAprire == nil {
             VistaSemplice(tratta: tratta, onEsci: { completa = true })
         } else if !ambiente.dati.primoAvvioFatto {
             VistaPrimoAvvio()
@@ -110,13 +125,25 @@ struct Radice: View {
                 }
             }
             .task { await controllaStazioneVicina() }
-            // Un tocco sulla Live Activity apre «In viaggio».
-            .onOpenURL { url in
-                guard url.scheme == "miotreno", url.host() == "viaggio" else { return }
-                scheda = .perTe
-                percorsoPerTe = [.inViaggio]
-            }
+            .onAppear { apriRichiesta() }
+            .onChange(of: ambiente.daAprire) { _, _ in apriRichiesta() }
         }
+    }
+
+    /// La schermata chiesta da una notifica, dalla Live Activity o da un widget.
+    private func apriRichiesta() {
+        guard let richiesta = ambiente.daAprire else { return }
+        // Dalla «Vista semplice» si passa all'app completa, che ha la schermata chiesta.
+        completa = true
+        ambiente.daAprire = nil
+        let semplici: [String: DestinazionePerTe] = [
+            "inViaggio": .inViaggio, "mattino": .mattino, "avvisi": .avvisi, "lavori": .lavori, "abbonamento": .abbonamento, "bonus": .bonus,
+            "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia,
+        ]
+        let dove = richiesta.hasPrefix("pianoB:") ? DestinazionePerTe.pianoB(String(richiesta.dropFirst(7))) : semplici[richiesta]
+        guard let dove else { return }
+        scheda = .perTe
+        percorsoPerTe = [dove]
     }
 
     /// Apre il tabellone di una stazione nella scheda Partenze.

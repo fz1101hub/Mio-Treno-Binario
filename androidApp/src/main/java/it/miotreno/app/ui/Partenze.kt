@@ -6,13 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.height
@@ -23,46 +19,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.semantics.Role
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.modello.Stazione
-import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.sincro.StatoSincronizzato
-import it.miotreno.core.tempo.OraRoma
-import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
@@ -159,55 +134,5 @@ fun RicercaStazione(
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun RigaTreno(riga: RigaTabellone, tipo: TipoTabellone, onClick: () -> Unit) {
-    val luogo = Testi.t(if (tipo == TipoTabellone.PARTENZE) Chiave.PER_LUOGO else Chiave.DA_LUOGO, riga.luogoBello)
-    val descrizione = buildString {
-        append(riga.orario).append(", ").append(riga.sigla).append(", ").append(luogo)
-        riga.binario?.let { append(", ").append(Testi.t(Chiave.BINARIO, it)) }
-        append(", ")
-        append(
-            when {
-                riga.soppresso -> Testi.t(Chiave.SOPPRESSO)
-                riga.ritardo > 0 -> Testi.t(Chiave.RITARDO_LUNGO, riga.ritardo.toString())
-                else -> Testi.t(Chiave.IN_ORARIO)
-            },
-        )
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = descrizione }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Column(Modifier.width(76.dp)) {
-            Text(
-                riga.orario,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textDecoration = if (riga.soppresso) TextDecoration.LineThrough else null,
-            )
-            EtichettaRitardo(riga.ritardo, riga.soppresso)
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                riga.luogoBello,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                riga.sigla,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        RiquadroBinario(riga.binario, riga.binarioCambiato)
     }
 }

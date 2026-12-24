@@ -64,7 +64,7 @@ object RiepilogoMattino {
             NotificationChannel(CANALE, Testi.t(Chiave.RIEPILOGO_CANALE), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val apri = PendingIntent.getActivity(
-            context, 3, Intent(context, MainActivity::class.java),
+            context, 3, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, "mattino").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CANALE)

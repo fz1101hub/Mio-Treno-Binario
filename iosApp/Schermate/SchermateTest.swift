@@ -319,7 +319,7 @@ final class SchermateTest: XCTestCase {
                     RigaRecord(titolo: "Il più affidabile", nome: "Regionale 3216 delle 8:27", valore: "29 su 30", colore: .buono),
                     RigaRecord(titolo: "Il meno affidabile", nome: "Regionale 3218 delle 7:57", valore: "+11 min", colore: .errore),
                 ],
-                ritardoPiuLungo: "Venerdì 27 novembre · Regionale 3218", minutiPiuLungo: "+23 min", vuoto: false
+                ritardoPiuLungo: "Venerdì 27 novembre · Regionale 3218", minutiPiuLungo: "+23 min", idPiuLungo: "1", vuoto: false
             ))
         }
     }
@@ -453,5 +453,49 @@ final class SchermateTest: XCTestCase {
 
     func testSiri() {
         dentro("iOS-Siri", t(.siriTitolo)) { VistaSiri() }
+    }
+
+    // MARK: - Ritardi
+
+    func testPianoB() {
+        dentro("iOS-PianoB", t(.pianoTitolo)) {
+            ContenutoPianoB(
+                p: PaginaPianoB(
+                    titolo: "Regionale 3214 soppresso", sotto: "Partenza delle 8:12 · giovedì 10 dicembre", soppresso: true, verso: "Per arrivare a Roma Tiburtina",
+                    opzioni: [
+                        OpzionePianoB(chiave: "1", orari: "8:27 → 8:44", sulPrevisto: "+15 min sul previsto", mezzo: "Regionale 3216 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0)),
+                        OpzionePianoB(chiave: "2", orari: "8:42 → 8:59", sulPrevisto: "+30 min sul previsto", mezzo: "Regionale 3220 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0)),
+                    ],
+                    messaggio: ""
+                ),
+                scelta: "1", segui: "Segui il Regionale 3216"
+            )
+        }
+    }
+
+    func testIndennizzo() {
+        dentro("iOS-Indennizzo", t(.indennizzoTitolo)) {
+            ContenutoIndennizzo(p: PaginaIndennizzo(
+                treno: TrenoInRitardo(
+                    quando: "Ieri, lunedì 30 novembre", treno: "Frecciarossa 9518", tratta: "Roma Termini → Torino Porta Nuova", previsto: "22:05", arrivato: "23:13", ritardo: "+68′"
+                ),
+                titolo: "Ti spetta il 25% del biglietto", condizione: "se il tuo viaggio finiva a Torino Porta Nuova.",
+                fasce: [
+                    FasciaIndennizzo(minuti: "30–59 min", testo: "Bonus del 25%, solo sulle Frecce, offerto da Trenitalia", tua: false),
+                    FasciaIndennizzo(minuti: "60–119 min", testo: "25% del biglietto · il tuo caso", tua: true),
+                    FasciaIndennizzo(minuti: "da 120 min", testo: "50% del biglietto", tua: false),
+                ],
+                pulsante: "Chiedilo a Trenitalia", link: "", promemoria: ""
+            ))
+        }
+    }
+
+    func testRiepilogoRitardo() {
+        dentro("iOS-RiepilogoRitardo", t(.ritardoTitolo)) {
+            ContenutoRiepilogoRitardo(r: RiepilogoRitardo(
+                treno: "Regionale 3218", giorno: "Venerdì 27 novembre 2026", partenza: "Roma Ostiense 7:57", previsto: "Roma Tiburtina 8:14", reale: "8:37",
+                ritardo: "+23 min", soppresso: false, fonte: "Fonte: ViaggiaTreno, rilevato alle 8:37 a Roma Tiburtina. Non è un documento ufficiale.", testo: ""
+            ))
+        }
     }
 }

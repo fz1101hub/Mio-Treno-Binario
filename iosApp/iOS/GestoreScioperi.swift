@@ -36,6 +36,7 @@ final class GestoreScioperi {
             contenuto.title = p.titolo
             contenuto.body = p.testo
             contenuto.sound = .default
+            contenuto.userInfo = [Tocchi.dove: "avvisi"]
             let parti = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(p.quandoMs) / 1000))
             try? await centro.add(UNNotificationRequest(
                 identifier: prefisso + String(p.quandoMs), content: contenuto, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false)

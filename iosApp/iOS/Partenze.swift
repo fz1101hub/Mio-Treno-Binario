@@ -17,6 +17,9 @@ struct ContenutoPartenze: View {
     let altre: [CorsaPartenza]
     var caricamento = false
     var errore = false
+    /// «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative.
+    var pianoB: String?
+    var onPianoB: () -> Void = {}
     var onCorsa: (String) -> Void = { _ in }
     var onPreferito: (String) -> Void = { _ in }
     var onSuccessivi: () -> Void = {}
@@ -42,6 +45,7 @@ struct ContenutoPartenze: View {
                 } else {
                     StatoVuoto(caso: .testo(t(.nessunTreno)))
                 }
+                if let pianoB { InvitoPianoB(testo: pianoB, azione: onPianoB) }
                 if !altre.isEmpty {
                     TitoloSezione(testo: t(.altreCorse))
                     GruppoRighe {
@@ -153,7 +157,7 @@ struct ContenutoPartenze: View {
 }
 
 enum DestinazionePartenze: Hashable {
-    case primoUltimo(String), mattino, stazione, avvisi
+    case primoUltimo(String), mattino, stazione, avvisi, pianoB
 }
 
 /// La scheda Partenze: i prossimi treni di una tratta salvata, nel verso del momento.
@@ -192,6 +196,8 @@ struct VistaPartenze: View {
                 prossima: visti.first.map { corsa($0, 0, preferiti) },
                 altre: visti.dropFirst().enumerated().map { corsa($1, $0 + 1, preferiti) },
                 caricamento: caricamento, errore: errore,
+                pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treni: treni) : nil,
+                onPianoB: { if mostrata != nil { percorso.append(.pianoB) } },
                 onCorsa: { c in aperta = visti.first { LeTuePartenze.shared.chiave(t: $0) == c }?.soluzione },
                 onPreferito: { c in if let p = visti.first(where: { LeTuePartenze.shared.chiave(t: $0) == c }) { commuta(p) } },
                 onSuccessivi: { quanti += 4 },
@@ -227,6 +233,7 @@ struct VistaPartenze: View {
                 case .mattino: VistaMattino(trattaId: tratta)
                 case .stazione: if let stazione { VistaTabellone(stazione: stazione) }
                 case .avvisi: VistaAvvisi()
+                case .pianoB: if let mostrata { VistaPianoB(tratta: mostrata) }
                 }
             }
             .navigationDestination(item: $aperta) { s in

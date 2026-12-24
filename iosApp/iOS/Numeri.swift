@@ -99,6 +99,8 @@ struct RigheRecord: View {
 /// «Il tuo novembre» come nella tavola iOS-Mese.
 struct ContenutoMese: View {
     let p: PaginaMese
+    /// Apre il riepilogo del ritardo più lungo.
+    var onRitardo: (String) -> Void = { _ in }
 
     var body: some View {
         Schermata {
@@ -114,13 +116,24 @@ struct ContenutoMese: View {
                 }
                 if let lungo = p.ritardoPiuLungo {
                     TitoloGruppo(testo: t(.statRitardoPiuLungo))
-                    HStack(spacing: 10) {
-                        Text(lungo).font(.callout).foregroundStyle(Binario.testo).frame(maxWidth: .infinity, alignment: .leading)
-                        Text(p.minutiPiuLungo ?? "").font(.callout.weight(.bold)).foregroundStyle(Binario.errore)
+                    let puo = p.idPiuLungo != nil
+                    Button { if let id = p.idPiuLungo { onRitardo(id) } } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(lungo).font(.callout).foregroundStyle(Binario.testo)
+                                if puo { Text(t(.ritardoApri)).font(.footnote).foregroundStyle(Binario.verdeTesto) }
+                            }
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(p.minutiPiuLungo ?? "").font(.callout.weight(.bold)).foregroundStyle(Binario.errore)
+                            if puo { Freccia() }
+                        }
+                        .padding(16)
+                        .scheda()
+                        .accessibilityElement(children: .combine)
                     }
-                    .padding(16)
-                    .scheda()
-                    .accessibilityElement(children: .combine)
+                    .buttonStyle(.plain)
+                    .disabled(!puo)
                 }
             }
             Nota(testo: t(.statNotaMese)).padding(.horizontal, 12)
@@ -207,6 +220,7 @@ struct VistaRiepilogoViaggi: View {
     @Environment(\.displayScale) private var scala
     let annuale: Bool
     @State private var immagine: Image?
+    @State private var ritardo: String?
 
     var body: some View {
         let ora = adesso()
@@ -219,7 +233,8 @@ struct VistaRiepilogoViaggi: View {
                     .task(id: ambiente.viaggi.count) { immagine = disegna(p) }
             } else {
                 let p = Numeri.shared.mese(viaggi: ambiente.viaggi, tratta: ambiente.dati.tratteDa(stato: ambiente.stato).first, anno: oggi.anno, mese: oggi.mese)
-                ContenutoMese(p: p).navigationTitle(p.titolo)
+                ContenutoMese(p: p, onRitardo: { ritardo = $0 }).navigationTitle(p.titolo)
+                    .navigationDestination(item: $ritardo) { id in VistaRiepilogoRitardo(viaggio: id) }
             }
         }
         .navigationBarTitleDisplayMode(.inline)

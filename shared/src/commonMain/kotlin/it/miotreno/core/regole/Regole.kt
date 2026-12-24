@@ -93,7 +93,4 @@ object IndennizzoTreno {
         Testi.t(Chiave.INDENNIZZO_FASCIA3) to Testi.t(Chiave.INDENNIZZO_PERCENTO, "50"),
     )
 
-    /** Per Swift: le fasce come due elenchi. */
-    fun fasceMinuti(): List<String> = fasce().map { it.first }
-    fun fasceTesti(): List<String> = fasce().map { it.second }
 }

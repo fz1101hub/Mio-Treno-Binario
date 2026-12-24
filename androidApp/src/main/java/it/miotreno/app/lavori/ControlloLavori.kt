@@ -83,7 +83,7 @@ object ControlloLavori {
         )
         val testo = Lavori.notifica(nuovi)
         val apri = PendingIntent.getActivity(
-            context, 5, Intent(context, MainActivity::class.java),
+            context, 5, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, "lavori").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CANALE)

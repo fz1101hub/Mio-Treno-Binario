@@ -1,0 +1,165 @@
+import Shared
+import SwiftUI
+
+/// «Piano B» come nella tavola iOS-PianoB. Senza pagina: ancora in arrivo, o il treno è tornato regolare.
+struct ContenutoPianoB: View {
+    let p: PaginaPianoB?
+    var scelta: String?
+    var caricamento = false
+    var errore = false
+    var segui: String?
+    var onScegli: (String) -> Void = { _ in }
+    var onSegui: () -> Void = {}
+    var onMappe: () -> Void = {}
+    var onRiepilogo: () -> Void = {}
+    var onRiprova: () -> Void = {}
+
+    var body: some View {
+        Schermata(spazio: 8) {
+            if let p {
+                problema(p)
+                TitoloGruppo(testo: p.verso)
+                if p.opzioni.isEmpty {
+                    Text(t(.pianoNessuna)).font(.callout).foregroundStyle(Binario.testo2)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(16).scheda()
+                } else {
+                    GruppoRighe {
+                        ForEach(p.opzioni, id: \.chiave) { o in
+                            Button { onScegli(o.chiave) } label: { riga(o, o.chiave == scelta) }.buttonStyle(.plain)
+                        }
+                    }
+                    if let segui { PulsantePrimario(testo: segui, azione: onSegui).padding(.top, 8) }
+                }
+                GruppoRighe {
+                    Button(action: onMappe) { RigaMenu(titolo: t(.pianoMappe), sotto: t(.pianoMappeNota), esterno: true) }.buttonStyle(.plain)
+                }
+                HStack(spacing: 8) {
+                    ShareLink(item: p.messaggio) { testoPulsante(t(.pianoAvvisa)) }.buttonStyle(.plain)
+                    Button(action: onRiepilogo) { testoPulsante(t(.pianoRiepilogo)) }.buttonStyle(.plain)
+                }
+                Nota(testo: t(.pianoPiede)).padding(.horizontal, 12).padding(.top, 6)
+            } else {
+                StatoVuoto(caso: errore ? .errore(onRiprova) : caricamento ? .attesa : .testo(t(.pianoRegolare)))
+            }
+        }
+    }
+
+    private func problema(_ p: PaginaPianoB) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: p.soppresso ? "xmark" : "clock").font(.callout.weight(.bold)).foregroundStyle(Binario.erroreSfondo)
+                .frame(width: 36, height: 36).background(Binario.errore, in: Circle()).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.titolo).font(.body.weight(.bold)).foregroundStyle(Binario.errore)
+                Text(p.sotto).font(.footnote).foregroundStyle(Binario.testo3)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(Binario.erroreSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func riga(_ o: OpzionePianoB, _ sua: Bool) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(o.orari).font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(Binario.testo)
+                    Text(o.sulPrevisto).font(.footnote).foregroundStyle(Binario.avviso)
+                }
+                Text(o.mezzo).font(.subheadline).foregroundStyle(Binario.testo)
+                if let valido = o.valido {
+                    Etichetta(testo: valido, colore: o.vale ? Binario.ok : Binario.avviso, sfondo: o.vale ? Binario.okSfondo : Binario.avvisoSfondo)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if sua { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto) }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(sua ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func testoPulsante(_ testo: String) -> some View {
+        Text(testo).font(.callout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Binario.verdeTesto)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .vetro(in: Capsule())
+    }
+}
+
+/// Il Piano B collegato ai dati: per una tratta salvata, o per il treno che seguivi (dalla notifica).
+struct VistaPianoB: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    let tratta: Tratta
+    var numero: Int32?
+    @State private var treni: [ProssimoTreno]?
+    @State private var errore = false
+    @State private var giro = 0
+    @State private var scelta: String?
+    @State private var richiesta: RichiestaSegui?
+    @State private var riepilogo: Int32?
+
+    var body: some View {
+        let p = treni.flatMap { SchedaPianoB.shared.pagina(treni: $0, tratta: tratta, dati: ambiente.dati, adessoMs: adesso()) }
+        let chiave = scelta ?? p?.opzioni.first?.chiave
+        let alternativa = treni?.first { SchedeRisultatiKt.chiaveSoluzione(s: $0.soluzione) == chiave }
+        ContenutoPianoB(
+            p: p, scelta: chiave, caricamento: treni == nil, errore: errore,
+            segui: alternativa?.soluzione.tratte.first.map { t(.seguiIlTreno, "\($0.categoria) \($0.numero.map { String($0.intValue) } ?? "")") },
+            onScegli: { scelta = $0 },
+            onSegui: { if let alternativa { Task { await segui(alternativa) } } },
+            onMappe: { Apri.percorso(da: tratta.da.nomeBello, a: tratta.a.nomeBello) },
+            onRiepilogo: { riepilogo = numero ?? treni?.first?.soluzione.tratte.first?.numero?.int32Value },
+            onRiprova: { giro += 1 }
+        )
+        .navigationTitle(t(.pianoTitolo))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $riepilogo) { n in VistaRiepilogoRitardo(numero: n) }
+        .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
+        .refreshable { await carica() }
+        .task(id: giro) { await carica() }
+    }
+
+    private func carica() async {
+        errore = false
+        do {
+            treni = try await SchedaPianoB.shared.carica(
+                leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: tratta, numero: numero.map { KotlinInt(int: $0) }
+            )
+        } catch {
+            if !Task.isCancelled { errore = treni == nil }
+        }
+    }
+
+    private func segui(_ treno: ProssimoTreno) async {
+        guard let n = treno.soluzione.tratte.first?.numero?.int32Value,
+              let a = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: n) else { return }
+        richiesta = Mattino.shared.richiesta(t: treno, tratta: tratta, a: a)
+    }
+}
+
+/// L'invito nelle Partenze e in «In viaggio»: «Regionale 3214 soppresso · Vedi il Piano B».
+struct InvitoPianoB: View {
+    let testo: String
+    let azione: () -> Void
+
+    var body: some View {
+        Button(action: azione) {
+            HStack(spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill").font(.body).foregroundStyle(Binario.avviso).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(testo).font(.callout.weight(.semibold)).foregroundStyle(Binario.avviso)
+                    Text(t(.pianoApri)).font(.footnote.weight(.medium)).foregroundStyle(Binario.testo)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Freccia()
+            }
+            .padding(16)
+            .background(Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+}

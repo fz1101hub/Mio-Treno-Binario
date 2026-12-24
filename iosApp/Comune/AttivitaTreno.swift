@@ -20,6 +20,18 @@ struct AttributiTreno: ActivityAttributes {
         var totali: Int
         /// Prima della partenza: il binario e l'ora da cui parte.
         var partito: Bool
+        /// Con «Piano B» acceso e il treno soppresso o molto in ritardo: da dove a dove, per aprire le alternative.
+        var pianoB: String?
+
+        /// Che cosa apre un tocco: le alternative se servono, altrimenti «In viaggio».
+        var indirizzo: URL? {
+            guard let pianoB else { return URL(string: "miotreno://viaggio") }
+            var c = URLComponents()
+            c.scheme = "miotreno"
+            c.host = "pianob"
+            c.queryItems = [URLQueryItem(name: "dove", value: pianoB)]
+            return c.url
+        }
     }
 
     /// Es. "Frecciarossa 9518".

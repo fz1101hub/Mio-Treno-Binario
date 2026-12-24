@@ -51,6 +51,7 @@ final class GestoreRiepilogo {
         contenuto.title = testo.titolo
         contenuto.body = testo.testo
         contenuto.sound = .default
+        contenuto.userInfo = [Tocchi.dove: "mattino"]
         let parti = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: data)
         let richiesta = UNNotificationRequest(
             identifier: prefisso + String(istanteMs),

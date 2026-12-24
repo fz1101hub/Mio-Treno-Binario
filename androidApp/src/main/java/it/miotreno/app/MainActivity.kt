@@ -18,7 +18,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         enableEdgeToEdge()
-        apri(intent)
+        // Solo all'avvio: girando il telefono non si riapre la schermata della notifica.
+        if (savedInstanceState == null) apri(intent)
         setContent {
             val chiaroScuro by app.locali.chiaroScuro.collectAsState()
             TemaMioTreno(chiaroScuro) {
@@ -40,6 +41,9 @@ class MainActivity : ComponentActivity() {
         const val APRI = "it.miotreno.app.APRI"
         const val APRI_IN_VIAGGIO = "inViaggio"
         const val APRI_MATTINO = "mattino"
+
+        /** Le schermate che una notifica può aprire col loro nome. */
+        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia")
 
         /** Seguite dall'id della tratta, o da «codice|nome» della stazione. */
         const val APRI_TRATTA = "tratta:"

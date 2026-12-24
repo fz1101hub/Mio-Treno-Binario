@@ -28,6 +28,8 @@ final class Ambiente: ObservableObject {
     var ultimiAvvisi: (Int64, [AvvisoRfi])?
     /// Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora).
     var ultimeProposte: (Int64, [Proposta])?
+    /// La schermata da aprire: arriva dalle notifiche e dalla Live Activity («mattino», «avvisi», «pianoB:…»).
+    @Published var daAprire: String?
     /// Confronti del cambio orario già scaricati in questa esecuzione, per tratta.
     var confrontiCambio: [String: Confronto] = [:]
 

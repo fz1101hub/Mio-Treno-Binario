@@ -603,6 +603,13 @@ enum Apri {
         }
     }
 
+    /// Tra due stazioni con bus e metro.
+    static func percorso(da: String, a: String) {
+        let da = (da + " stazione").addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        let a = (a + " stazione").addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        link(googleMaps ? "https://www.google.com/maps/dir/?api=1&origin=\(da)&destination=\(a)&travelmode=transit" : "https://maps.apple.com/?saddr=\(da)&daddr=\(a)&dirflg=r")
+    }
+
     static func cerca(_ luogo: String) {
         let nome = luogo.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
         link(googleMaps ? "https://www.google.com/maps/search/?api=1&query=\(nome)" : "https://maps.apple.com/?q=\(nome)")
@@ -630,7 +637,7 @@ actor ArchivioPuntualita {
 /// Un promemoria a un'ora precisa, con un nome fisso: programmarlo di nuovo lo sostituisce.
 @MainActor
 enum Promemoria {
-    static func imposta(_ nome: String, acceso: Bool, quandoMs: Int64?, titolo: String, testo: String) async {
+    static func imposta(_ nome: String, acceso: Bool, quandoMs: Int64?, titolo: String, testo: String, apri: String? = nil) async {
         let centro = UNUserNotificationCenter.current()
         let id = "promemoria-" + nome
         guard acceso, let quandoMs, quandoMs > adesso() else {
@@ -642,7 +649,27 @@ enum Promemoria {
         contenuto.title = titolo
         contenuto.body = testo
         contenuto.sound = .default
+        if let apri { contenuto.userInfo = [Tocchi.dove: apri] }
         let parti = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(quandoMs) / 1000))
         try? await centro.add(UNNotificationRequest(identifier: id, content: contenuto, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false)))
+    }
+}
+
+/// Il tocco su una notifica apre la sua schermata; con l'app aperta le notifiche si vedono e suonano lo stesso.
+@MainActor
+final class Tocchi: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = Tocchi()
+    /// La chiave di userInfo con la schermata da aprire («mattino», «avvisi», «pianoB:…»).
+    nonisolated static let dove = "apri"
+
+    func avvia() { UNUserNotificationCenter.current().delegate = self }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions { [.banner, .list, .sound] }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let dove = response.notification.request.content.userInfo[Tocchi.dove] as? String else { return }
+        await MainActor.run { Ambiente.condiviso.daAprire = dove }
     }
 }

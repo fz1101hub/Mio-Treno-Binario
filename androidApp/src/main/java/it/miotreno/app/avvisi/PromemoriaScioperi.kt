@@ -77,7 +77,7 @@ object PromemoriaScioperi {
         val primo = domani.first()
         val testo = listOfNotNull(Scioperi.periodo(primo), primo.titolo).joinToString(" · ")
         val apri = PendingIntent.getActivity(
-            context, 8, Intent(context, MainActivity::class.java),
+            context, 8, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, "avvisi").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CANALE)

@@ -7,8 +7,11 @@ import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.preferenze.TipoPreferenza
+import it.miotreno.core.seguito.Seguito
+import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
@@ -47,9 +50,36 @@ data class PaginaPianoB(
     val messaggio: String,
 )
 
+/** Il Piano B aperto da una notifica: la tratta e il treno che seguivi. */
+data class ApriPianoB(val tratta: Tratta, val numero: Int?)
+
 object SchedaPianoB {
     private const val MINUTO = 60_000L
     const val QUANTE = 3
+
+    /**
+     * Dove porta l'avviso di un treno seguito soppresso o con almeno mezz'ora di ritardo: «codice|nome|codice|nome|numero»,
+     * da dove sali a dove scendi. null se il Piano B non serve.
+     */
+    fun indirizzo(treno: TrenoSeguito, a: Andamento): String? {
+        val da = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
+        val fine = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull() ?: return null
+        if (!a.soppresso && !da.soppressa && !fine.soppressa && a.ritardo < PianoB.SOGLIA_MINUTI) return null
+        return listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()).joinToString("|")
+    }
+
+    /** L'invito in «In viaggio» per il treno che segui: «Regionale 3214 soppresso»; null se non serve. */
+    fun invito(treno: TrenoSeguito, a: Andamento): String? {
+        if (indirizzo(treno, a) == null) return null
+        val nome = "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()
+        return if (a.ritardo >= PianoB.SOGLIA_MINUTI && !a.soppresso) Testi.t(Chiave.PIANO_RITARDO, nome, a.ritardo.toString()) else Testi.t(Chiave.PIANO_SOPPRESSO, nome)
+    }
+
+    fun daIndirizzo(testo: String): ApriPianoB? {
+        val c = testo.split('|')
+        if (c.size != 5 || c[0].isEmpty() || c[2].isEmpty()) return null
+        return ApriPianoB(Tratta("seguito", Stazione(c[0], c[1]), Stazione(c[2], c[3])), c[4].toIntOrNull())
+    }
 
     private fun nome(t: ProssimoTreno): String {
         val tappa = t.soluzione.tratte.firstOrNull() ?: return ""

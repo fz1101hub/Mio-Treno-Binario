@@ -3,8 +3,6 @@ package it.miotreno.app.ui
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.SchedaPianoB
 import kotlinx.coroutines.delay
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
 import it.miotreno.core.schermate.LeTuePartenze
@@ -121,21 +119,7 @@ fun ContenutoPartenze(
                 errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA), azioni.onRiprova)
                 else -> Text(Testi.t(Chiave.NESSUN_TRENO), style = stile(15, colore = p.testo2))
             }
-            if (pianoB != null) {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.avvisoSfondo).border(1.dp, p.avvisoBordo, RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button, onClick = azioni.onPianoB).padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(Icone.Allarme, contentDescription = null, tint = p.avviso, modifier = Modifier.size(22.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(pianoB, style = stile(14, FontWeight.Bold, p.avviso))
-                        Text(Testi.t(Chiave.PIANO_APRI), style = stile(13, FontWeight.Medium, p.testo))
-                    }
-                    Icon(Icone.Avanti, contentDescription = null, tint = p.avviso, modifier = Modifier.size(18.dp))
-                }
-            }
+            if (pianoB != null) InvitoPianoB(pianoB, azioni.onPianoB)
             if (altre.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     TitoloSezioneLink(Testi.t(Chiave.ALTRE_CORSE))

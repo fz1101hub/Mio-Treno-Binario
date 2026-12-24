@@ -108,7 +108,7 @@ object SvegliaAndroid {
             return
         }
         val mostra = PendingIntent.getActivity(
-            context, 12, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            context, 12, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, "sveglia").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         runCatching { am.setAlarmClock(AlarmManager.AlarmClockInfo(ms, mostra), suona) }
             .onFailure { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, suona) }

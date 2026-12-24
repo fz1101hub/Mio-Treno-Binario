@@ -52,6 +52,9 @@ import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.schermate.ApriPianoB
+import it.miotreno.core.schermate.SchedaPianoB
 import it.miotreno.core.schermate.testoStima
 import it.miotreno.core.seguito.FermataViaggio
 import it.miotreno.core.seguito.Seguito
@@ -71,6 +74,7 @@ class AzioniInViaggio(
     val onAggiorna: () -> Unit = {},
     val onStima: (Boolean) -> Unit = {},
     val onSveglia: (Boolean) -> Unit = {},
+    val onPianoB: () -> Unit = {},
 )
 
 /** «In viaggio» come nella tavola M3-InViaggio. */
@@ -82,6 +86,8 @@ fun ContenutoInViaggio(
     stimaSotto: String,
     sveglia: Boolean,
     azioni: AzioniInViaggio,
+    /** «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative. */
+    pianoB: String? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -141,6 +147,7 @@ fun ContenutoInViaggio(
                     )
                 }
             }
+            if (pianoB != null) InvitoPianoB(pianoB, azioni.onPianoB)
             RigaScelta(Icone.Segnaposto, stimaTitolo, stimaSotto, stimaAccesa, Testi.t(Chiave.STIMA_TITOLO), tonale = true, onCambia = azioni.onStima)
             RigaScelta(
                 Icone.Sveglia, Testi.t(Chiave.SVEGLIA_PRIMA_DI, v.scendi), Testi.t(Chiave.SVEGLIA_PRIMA_SOTTO), sveglia,
@@ -248,7 +255,7 @@ private fun RigaFermataViaggio(f: FermataViaggio, ultima: Boolean) {
  * minuto; la stima dalla posizione e la sveglia si accendono e spengono qui.
  */
 @Composable
-fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: () -> Unit) {
+fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: () -> Unit, onPianoB: (ApriPianoB) -> Unit = {}) {
     val contesto = LocalContext.current
     val statoApp by app.stato.collectAsStateWithLifecycle()
     var locale by remember { mutableStateOf(anteprima) }
@@ -325,6 +332,8 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
                 }
             },
             onSveglia = { acceso -> cambia(treno.copy(opzioni = treno.opzioni.copy(sveglia = acceso))) },
+            onPianoB = { SchedaPianoB.indirizzo(treno, a)?.let { SchedaPianoB.daIndirizzo(it) }?.let(onPianoB) },
         ),
+        pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
     )
 }

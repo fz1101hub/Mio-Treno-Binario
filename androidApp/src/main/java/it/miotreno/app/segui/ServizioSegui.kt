@@ -24,7 +24,7 @@ import it.miotreno.core.seguito.Riassunto
 import it.miotreno.core.seguito.StatoViaggio
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Andamento
-import it.miotreno.core.tratte.PianoB
+import it.miotreno.core.schermate.SchedaPianoB
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TipoAvvisoSeguito
 import it.miotreno.core.seguito.TrenoSeguito
@@ -165,11 +165,8 @@ class ServizioSegui : Service() {
     /** Con «Piano B» acceso, l'avviso di un treno soppresso o molto in ritardo apre le alternative. */
     private fun pianoB(avviso: AvvisoSeguito, treno: TrenoSeguito, a: Andamento): String? {
         if (!(application as MioTrenoApp).dati.attiva(Funzione.PIANO_B)) return null
-        val grave = avviso.tipo == TipoAvvisoSeguito.SOPPRESSO || (avviso.tipo == TipoAvvisoSeguito.RITARDO && a.ritardo >= PianoB.SOGLIA_MINUTI)
-        if (!grave) return null
-        val da = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
-        val fine = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull() ?: return null
-        return MainActivity.APRI_PIANO_B + listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()).joinToString("|")
+        if (avviso.tipo != TipoAvvisoSeguito.SOPPRESSO && avviso.tipo != TipoAvvisoSeguito.RITARDO) return null
+        return SchedaPianoB.indirizzo(treno, a)?.let { MainActivity.APRI_PIANO_B + it }
     }
 
     private fun mostra(n: android.app.Notification) {

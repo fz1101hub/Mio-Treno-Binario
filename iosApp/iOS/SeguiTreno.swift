@@ -118,6 +118,9 @@ struct ContenutoInViaggio: View {
     let stima: TestoStima
     @Binding var stimaAccesa: Bool
     @Binding var sveglia: Bool
+    /// «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative.
+    var pianoB: String?
+    var onPianoB: () -> Void = {}
 
     var body: some View {
         Schermata(spazio: 12) {
@@ -136,6 +139,7 @@ struct ContenutoInViaggio: View {
                     pillola
                 }
             }
+            if let pianoB { InvitoPianoB(testo: pianoB, azione: onPianoB) }
             if !v.concluso {
                 GruppoRighe {
                     RigaInterruttore(titolo: stima.titolo, sotto: stima.sotto, acceso: $stimaAccesa)
@@ -203,6 +207,7 @@ struct VistaInViaggio: View {
     @State private var locale: TrenoSeguito?
     @State private var andamento: Andamento?
     @State private var minuti: Int32?
+    @State private var alternative: String?
 
     private var treno: TrenoSeguito? { locale ?? anteprima ?? ambiente.dati.trenoSeguito(adessoMs: adesso()) }
 
@@ -214,7 +219,9 @@ struct VistaInViaggio: View {
                     v: Seguito.shared.statoViaggio(treno: treno, a: a),
                     stima: SchedaSeguiKt.testoStima(treno: treno, a: a, minuti: minuti.map { KotlinInt(int: $0) }),
                     stimaAccesa: Binding(get: { treno.opzioni.stima }, set: { cambia(treno.opzioni.conStima(accesa: $0), treno) }),
-                    sveglia: Binding(get: { treno.opzioni.sveglia }, set: { cambia(treno.opzioni.con(quale: .sveglia, acceso: $0), treno) })
+                    sveglia: Binding(get: { treno.opzioni.sveglia }, set: { cambia(treno.opzioni.con(quale: .sveglia, acceso: $0), treno) }),
+                    pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treno: treno, a: a) : nil,
+                    onPianoB: { alternative = SchedaPianoB.shared.indirizzo(treno: treno, a: a) }
                 )
             } else {
                 StatoVuoto(caso: treno == nil ? .testo(t(.nessunTrenoSeguito)) : .attesa)
@@ -224,6 +231,9 @@ struct VistaInViaggio: View {
         }
         .navigationTitle(t(.inViaggio))
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $alternative) { dove in
+            if let p = SchedaPianoB.shared.daIndirizzo(testo: dove) { VistaPianoB(tratta: p.tratta, numero: p.numero?.int32Value) }
+        }
         .toolbar {
             if anteprima == nil, treno != nil {
                 ToolbarItem(placement: .topBarTrailing) {

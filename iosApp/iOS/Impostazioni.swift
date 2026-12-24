@@ -19,7 +19,6 @@ struct ContenutoImpostazioni: View {
     var altre: [(titolo: String, dove: DestinazionePerTe)] = []
     var onVai: (DestinazionePerTe) -> Void = { _ in }
     var onLingua: () -> Void = {}
-    var onIndennizzi: () -> Void = {}
 
     var body: some View {
         Schermata(spazio: 10) {
@@ -62,7 +61,7 @@ struct ContenutoImpostazioni: View {
             TitoloGruppo(testo: t(.gruppoAltro))
             GruppoRighe {
                 voce(t(.avvisiScioperi)) { onVai(.avvisi) }
-                Button(action: onIndennizzi) { RigaMenu(titolo: t(.indennizziAssistenza), sotto: t(.indennizziNota), esterno: true) }.buttonStyle(.plain)
+                voce(t(.indennizziAssistenza), sotto: t(.indennizziNota)) { onVai(.indennizzo) }
                 voce(t(.privacyDati)) { onVai(.privacy) }
                 voce(t(.fontiDati)) { onVai(.fonti) }
                 voce(t(.informazioniContribuisci), sotto: t(.informazioniNota)) { onVai(.informazioni) }
@@ -113,8 +112,7 @@ struct VistaImpostazioni: View {
             meteo: Binding(get: { dati.meteoRiepilogoDa(stato: ambiente.stato) }, set: { dati.meteoRiepilogo = $0 }),
             abbonamento: abbonamento, aspetto: $aspetto, googleMaps: $google, avvisi: $avvisi, silenzio: $silenzio, altre: altre,
             onVai: { percorso.append($0) },
-            onLingua: { Apri.link(UIApplication.openSettingsURLString) },
-            onIndennizzi: { Apri.link(IndennizzoTreno.shared.TRENITALIA) }
+            onLingua: { Apri.link(UIApplication.openSettingsURLString) }
         )
         .onChange(of: google) { _, nuovo in Apri.googleMaps = nuovo }
         .onChange(of: avvisi) { _, _ in GestoreSegui.shared.riprendi(ambiente: ambiente) }

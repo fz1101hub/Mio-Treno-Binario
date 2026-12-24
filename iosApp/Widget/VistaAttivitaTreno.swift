@@ -8,7 +8,7 @@ struct AttivitaTrenoWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: AttributiTreno.self) { contesto in
             VistaAttivita(attributi: contesto.attributes, stato: contesto.state, vecchia: contesto.isStale)
-                .widgetURL(URL(string: "miotreno://viaggio"))
+                .widgetURL(contesto.state.indirizzo)
                 .activityBackgroundTint(Color(esadecimale: 0x06241A).opacity(0.92))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { contesto in
@@ -39,7 +39,7 @@ struct AttivitaTrenoWidget: Widget {
             } minimal: {
                 Text(numero(s)).font(.caption2.weight(.semibold)).foregroundStyle(coloreRitardo(s))
             }
-            .widgetURL(URL(string: "miotreno://viaggio"))
+            .widgetURL(contesto.state.indirizzo)
         }
         .supplementalActivityFamilies([.small])
     }

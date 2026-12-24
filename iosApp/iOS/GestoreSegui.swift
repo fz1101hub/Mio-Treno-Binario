@@ -127,6 +127,7 @@ final class GestoreSegui {
             let contenuto = UNMutableNotificationContent()
             contenuto.title = avviso.titolo
             contenuto.body = avviso.testo
+            contenuto.userInfo = [Tocchi.dove: "inViaggio"]
             // Ore di silenzio: l'avviso arriva senza suono, tranne la sveglia di fermata.
             contenuto.sound = avviso.tipo != .sveglia && Locali.inSilenzio(avviso.quandoMs) ? nil : .default
             // La sveglia di fermata e «esci adesso» passano anche con Full Immersion.
@@ -168,7 +169,8 @@ final class GestoreSegui {
             prossima: v.prossima.map { NomiStazioni.shared.corto(nomeBello: $0) }, orarioProssima: v.prossimaPrevista,
             arrivo: Seguito.shared.arrivoStimato(a: a, codice: treno.scendi).map { oraMinuti($0.int64Value) } ?? "",
             binario: partito ? scendi?.binario : sali?.binario,
-            fatte: passi.first?.intValue ?? 0, totali: max(1, passi.second?.intValue ?? 1), partito: partito
+            fatte: passi.first?.intValue ?? 0, totali: max(1, passi.second?.intValue ?? 1), partito: partito,
+            pianoB: Ambiente.condiviso.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.indirizzo(treno: treno, a: a) : nil
         )
         return ActivityContent(state: stato, staleDate: Date().addingTimeInterval(5 * 60))
     }
@@ -192,7 +194,8 @@ final class GestoreSegui {
             return
         }
         // La Live Activity comincia 30 minuti prima della partenza (o subito, se il treno è già in viaggio).
-        let presto = (treno.partenzaMs?.int64Value).map { $0 + Int64(a.ritardo) * 60_000 - adesso() > 30 * 60_000 } ?? false
+        let parteMs: Int64 = treno.partenzaMs?.int64Value ?? 0
+        let presto: Bool = parteMs + Int64(a.ritardo) * 60_000 - adesso() > 30 * 60_000
         if !concluso, !presto, treno.opzioni.inEvidenza, ActivityAuthorizationInfo().areActivitiesEnabled {
             let scendi = Seguito.shared.fermata(a: a, codice: treno.scendi)?.nomeBello ?? treno.destinazione
             _ = try? Activity.request(
@@ -205,15 +208,16 @@ final class GestoreSegui {
             )
         } else if let avviso {
             // Senza Live Activity gli avvisi arrivano come notifiche normali.
-            await notifica(avviso)
+            await notifica(avviso, apri: contenuto.state.pianoB.map { "pianoB:" + $0 } ?? "inViaggio")
         }
     }
 
-    private func notifica(_ avviso: AvvisoSeguito) async {
+    private func notifica(_ avviso: AvvisoSeguito, apri: String) async {
         guard Locali.avvisi else { return }
         let c = UNMutableNotificationContent()
         c.title = avviso.titolo
         c.body = avviso.testo
+        c.userInfo = [Tocchi.dove: apri]
         c.sound = Locali.inSilenzio(adesso()) ? nil : .default
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "segui-avviso", content: c, trigger: nil))
     }

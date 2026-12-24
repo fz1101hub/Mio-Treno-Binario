@@ -230,7 +230,7 @@ struct VistaBonus: View {
                 .task(id: "\(dati.ricordaIndennizzo)-\(a.scadenzaMs)") {
                     let quando = Abbonamenti.shared.promemoriaBonus(a: a, viaggi: ambiente.viaggi, adessoMs: ora)?.int64Value
                     await Promemoria.imposta(
-                        "bonus", acceso: dati.ricordaIndennizzo, quandoMs: quando, titolo: t(.promemoriaBonusTitolo), testo: t(.promemoriaBonusTesto)
+                        "bonus", acceso: dati.ricordaIndennizzo, quandoMs: quando, titolo: t(.promemoriaBonusTitolo), testo: t(.promemoriaBonusTesto), apri: "bonus"
                     )
                 }
             } else {
@@ -309,7 +309,7 @@ struct VistaSpese: View {
             let conSpese = abbonamenti.contains { $0.annoAcquisto == oggi && $0.prezzoCentesimi != nil }
             await Promemoria.imposta(
                 "730", acceso: dati.ricorda730 && conSpese, quandoMs: Abbonamenti.shared.promemoria730(annoSpese: oggi),
-                titolo: t(.promemoria730Titolo), testo: Abbonamenti.shared.testo730(abbonamenti: abbonamenti, anno: oggi)
+                titolo: t(.promemoria730Titolo), testo: Abbonamenti.shared.testo730(abbonamenti: abbonamenti, anno: oggi), apri: "spese730"
             )
         }
     }

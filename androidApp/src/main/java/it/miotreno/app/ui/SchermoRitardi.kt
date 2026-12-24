@@ -158,7 +158,7 @@ fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, onIndietro: () -> Unit) 
             val stasera = OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0)
             Promemoria.programma(
                 contesto, if (stasera > adessoMs()) stasera else adessoMs() + 3_600_000L, numero ?: ID_INDENNIZZO,
-                Testi.t(Chiave.INDENNIZZO_PROMEMORIA, v.treno?.treno.orEmpty()), v.promemoria,
+                Testi.t(Chiave.INDENNIZZO_PROMEMORIA, v.treno?.treno.orEmpty()), v.promemoria, "indennizzo",
             )
             ricordato = true
         },

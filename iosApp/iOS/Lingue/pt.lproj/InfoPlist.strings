@@ -4,3 +4,4 @@
 "NSCalendarsFullAccessUsageDescription" = "O Mio Treno lê o seu calendário apenas no telefone, para propor o comboio para compromissos noutras cidades (função Calendário).";
 "NSSpeechRecognitionUsageDescription" = "O Mio Treno transforma em texto a pesquisa que dita, por exemplo «de Roma a Milão amanhã às 8».";
 "NSMicrophoneUsageDescription" = "O Mio Treno só usa o microfone enquanto dita uma pesquisa.";
+"NSPhotoLibraryAddUsageDescription" = "O Mio Treno guarda em Fotografias a imagem do resumo do atraso, só quando o pede.";

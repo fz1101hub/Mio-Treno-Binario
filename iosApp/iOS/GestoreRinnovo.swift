@@ -35,6 +35,7 @@ final class GestoreRinnovo {
             contenuto.title = titolo
             contenuto.body = corpo
             contenuto.sound = .default
+            contenuto.userInfo = [Tocchi.dove: "abbonamento"]
             let richiesta = UNNotificationRequest(
                 identifier: id,
                 content: contenuto,

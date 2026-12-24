@@ -164,6 +164,7 @@ struct VistaMattino: View {
     @State private var richiesta: RichiestaSegui?
     @State private var aperta: Soluzione?
     @State private var avvisi = false
+    @State private var rimborsi = false
 
     private var base: Tratta? {
         let tratte = ambiente.dati.tratteDa(stato: ambiente.stato)
@@ -184,11 +185,12 @@ struct VistaMattino: View {
             onAvvisami: { if let primo = vista.primo { Task { await avvisami(primo) } } },
             onSeLoPerdi: { aperta = dopo?.soluzione },
             onAvviso: { avvisi = true },
-            onIndennizzo: { if let indennizzo { Apri.link(indennizzo.link) } }
+            onIndennizzo: { rimborsi = true }
         )
         .navigationTitle(t(.ilTuoMattino))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $avvisi) { VistaAvvisi() }
+        .navigationDestination(isPresented: $rimborsi) { VistaIndennizzo() }
         .navigationDestination(item: $aperta) { s in
             if s.cambi > 0 { VistaViaggio(soluzione: s, da: tratta?.da, a: tratta?.a) } else { VistaDettaglio(soluzione: s) }
         }

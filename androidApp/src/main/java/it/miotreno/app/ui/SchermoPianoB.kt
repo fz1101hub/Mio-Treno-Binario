@@ -2,6 +2,8 @@ package it.miotreno.app.ui
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -211,4 +214,24 @@ fun SchermataPianoB(
             onRiprova = { giro++ },
         ),
     )
+}
+
+/** L'invito nelle Partenze e in «In viaggio»: «Regionale 3214 soppresso · Vedi il Piano B». */
+@Composable
+fun InvitoPianoB(testo: String, onClick: () -> Unit) {
+    val p = colori
+    val forma = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(forma).background(p.avvisoSfondo).border(1.dp, p.avvisoBordo, forma)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(Icone.Allarme, contentDescription = null, tint = p.avviso, modifier = Modifier.size(22.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(testo, style = stile(14, FontWeight.Bold, p.avviso))
+            Text(Testi.t(Chiave.PIANO_APRI), style = stile(13, FontWeight.Medium, p.testo))
+        }
+        Icon(Icone.Avanti, contentDescription = null, tint = p.avviso, modifier = Modifier.size(18.dp))
+    }
 }
