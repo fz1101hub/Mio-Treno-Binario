@@ -1,2 +1,0 @@
-193:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Schermate/SchermateTest.swift:105:142: error: extra argument in call
-313:** TEST FAILED **
