@@ -352,7 +352,10 @@ class IndennizzoTrenoTest {
         assertEquals("9:33", r.orario)
         assertEquals("REG 11917", r.sigla)
         assertEquals(it.miotreno.core.fonti.MonitorRfi.ORIGINE, r.codiceOrigine)
-        // Un orario di più di sei ore fa è di domani (tabellone dopo mezzanotte).
+        // Dopo mezzanotte un treno in ritardo delle 23:50 è di ieri.
+        val notte = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 8, 0, 10)
+        assertEquals(it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 23, 50), m.riga(a.copy(orario = "23:50"), notte).orarioMs)
+        // La sera un orario del mattino è di domani.
         val tardi = it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 7, 23, 50)
         assertEquals(it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 8, 9, 33), m.riga(a, tardi).orarioMs)
         assertEquals(emptyList(), m.righe("<html>pagina cambiata</html>"))

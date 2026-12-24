@@ -14,6 +14,12 @@ import it.miotreno.core.tratte.CalcoloSulTelefono
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Fermata
+import it.miotreno.core.schermate.Polso
+import it.miotreno.core.testi.Lingua
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.CalcoloSalvato
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -84,5 +90,47 @@ class ProssimiTreniTest {
     @Test
     fun senzaSitoESenzaOrarioRestaLErrore() = runTest {
         assertFails { ProssimiTreni.cerca(LeFrecce(HttpClient(giu)), ViaggiaTreno(HttpClient(giu)), Tratta("t", roma, milano), 1) }
+    }
+
+    @Test
+    fun iViaggiLasciatiAiWidget() {
+        val treni = listOf(soluzione(0, "EAV" to 7), soluzione(20, "EAV" to 9), soluzione(40, "EAV" to 11))
+        val salvato = CalcoloSalvato(CalcoloSalvato.testo(mapOf(CalcoloSalvato.chiave("eav:1", "eav:2") to treni)))
+        assertEquals(listOf(9, 11), salvato.soluzioni("eav:1", "eav:2", treni[1].partenzaMs).map { it.tratte.first().numero })
+        assertEquals(emptyList(), salvato.soluzioni("eav:2", "eav:1", 0L))
+        assertEquals(emptyList(), CalcoloSalvato("rovinato").soluzioni("eav:1", "eav:2", 0L))
+        assertEquals(emptyList(), CalcoloSalvato(null).soluzioni("eav:1", "eav:2", 0L))
+    }
+
+    @Test
+    fun senzaOrarioSulTelefonoNonSiDiceNessunTreno() {
+        Testi.lingua = Lingua.IT
+        val regionale = Tratta("t", Stazione("eav:1", "NAPOLI P. GARIBALDI"), Stazione("eav:2", "SORRENTO"))
+        val normale = Tratta("t", roma, milano)
+        assertEquals("Nessun treno nelle prossime ore", Polso.vuoto(normale))
+        assertEquals("Per i treni di questa tratta apri Mio Treno sul telefono", Polso.vuoto(regionale))
+        ProssimiTreni.calcolo = object : CalcoloSulTelefono {
+            override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> = emptyList()
+        }
+        assertEquals(Polso.vuoto(normale), Polso.vuoto(regionale))
+    }
+
+    /** La corsa di un treno in ritardo diventa una soluzione della tratta solo se ferma in tutte e due le stazioni, nel verso giusto. */
+    @Test
+    fun unTrenoInRitardoSullaTratta() {
+        val p = 1_796_143_200_000L
+        fun fermata(codice: String, nome: String, minuti: Int) = Fermata(
+            codice, nome, "F", p + minuti * 60_000L, p + minuti * 60_000L, null, null, 0, "4", null, false,
+        )
+        val a = Andamento(
+            9518, "FR", "NAPOLI CENTRALE", "TORINO PORTA NUOVA", 25, false, false, false, false, null, null,
+            listOf(fermata("S09218", "NAPOLI CENTRALE", -70), fermata("S08409", "ROMA TERMINI", 0), fermata("S01700", "MILANO CENTRALE", 180)), "S09218", p,
+        )
+        val treno = ProssimiTreni.diretto(a, Tratta("t", roma, milano))!!
+        assertEquals(p to p + 180 * 60_000L, treno.soluzione.partenzaMs to treno.soluzione.arrivoMs)
+        assertEquals(25, treno.ritardo)
+        assertEquals("4", treno.binario)
+        assertEquals(null, ProssimiTreni.diretto(a, Tratta("t", milano, roma)))
+        assertEquals(null, ProssimiTreni.diretto(a, Tratta("t", roma, Stazione("S06421", "FIRENZE S.M.N."))))
     }
 }
