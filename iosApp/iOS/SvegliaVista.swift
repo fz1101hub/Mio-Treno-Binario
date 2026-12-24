@@ -8,6 +8,8 @@ struct ContenutoSveglia: View {
     @Binding var ora: Date
     @Binding var massimo: Int32
     var disponibile = true
+    /// Le sveglie di Mio Treno sono spente nelle impostazioni di iOS.
+    var negata = false
     var onTreno: () -> Void = {}
     @State private var scegliOra = false
 
@@ -39,7 +41,11 @@ struct ContenutoSveglia: View {
                 DatePicker(t(.svegliaOra), selection: $ora, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).scheda()
             }
-            if !disponibile { Riquadro(titolo: t(.svegliaIos26), tono: .avviso) }
+            if !disponibile {
+                Riquadro(titolo: t(.svegliaIos26), tono: .avviso)
+            } else if accesa, negata {
+                Button { Apri.link(UIApplication.openSettingsURLString) } label: { Riquadro(titolo: t(.svegliaNegata), testo: t(.apriImpostazioni), tono: .avviso) }.buttonStyle(.plain)
+            }
             TitoloGruppo(testo: t(.anticipaMassimo))
             Selettore(voci: [15, 30, 45].map { VoceScelta(Int32($0), t(.minutiBreve, String($0))) }, scelta: $massimo)
             Nota(testo: p.notaMassimo).padding(.horizontal, 12)
@@ -74,7 +80,9 @@ struct ContenutoSveglia: View {
 
 struct VistaSveglia: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @Environment(\.scenePhase) private var fase
     @State private var scegliTreno = false
+    @State private var negata = GestoreSveglia.negata
 
     var body: some View {
         let dati = ambiente.dati
@@ -86,7 +94,7 @@ struct VistaSveglia: View {
             p: p,
             accesa: Binding(get: { dati.attiva(funzione: .sveglia) }, set: { nuovo in
                 dati.impostaFunzione(funzione: .sveglia, accesa: nuovo)
-                if nuovo { Task { await Permessi.chiedi(per: .sveglia) } }
+                if nuovo { Task { await Permessi.chiedi(per: .sveglia); negata = GestoreSveglia.negata } }
             }),
             ora: Binding(
                 get: { Calendar.current.date(bySettingHour: Int(imp.ora), minute: Int(imp.minuto), second: 0, of: Date()) ?? Date() },
@@ -96,12 +104,18 @@ struct VistaSveglia: View {
                 }
             ),
             massimo: Binding(get: { p.massimo }, set: { dati.sveglia = s.conMassimo(imp: dati.sveglia, minuti: $0) }),
-            disponibile: GestoreSveglia.disponibile,
+            disponibile: GestoreSveglia.disponibile, negata: negata,
             onTreno: { scegliTreno = true }
         )
         .navigationTitle(t(.svegliaTitolo))
         .navigationBarTitleDisplayMode(.inline)
         .task { await ambiente.aggiornaScioperi() }
+        .onChange(of: fase) { _, nuova in
+            // Di ritorno dalle impostazioni di iOS.
+            guard nuova == .active else { return }
+            negata = GestoreSveglia.negata
+            if !negata { GestoreSveglia.shared.riprova(ambiente: ambiente) }
+        }
         .sheet(isPresented: $scegliTreno) { SceltaTrenoMattina(tratta: tratta).environmentObject(ambiente).presentationDetents([.medium, .large]) }
     }
 }

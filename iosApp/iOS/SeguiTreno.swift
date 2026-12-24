@@ -107,6 +107,7 @@ struct FoglioSegui: View {
 
     private func avvia() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .timeSensitive])
+        if opzioni.sveglia { await SvegliaFermata.chiediPermesso() }
         GestoreSegui.shared.segui(treno, ambiente: ambiente)
         chiudi()
     }

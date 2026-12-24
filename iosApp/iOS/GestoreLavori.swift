@@ -1,4 +1,3 @@
-import BackgroundTasks
 import Foundation
 import Shared
 import UserNotifications
@@ -9,7 +8,6 @@ import UserNotifications
 @MainActor
 final class GestoreLavori {
     static let shared = GestoreLavori()
-    static let idAggiornamento = "it.miotreno.app.lavori"
 
     /// «Avvisami prima di»: 1, 3 o 7 giorni (di partenza 3).
     static let chiaveGiorni = "lavori.giorni"
@@ -25,26 +23,18 @@ final class GestoreLavori {
             programmaInBackground()
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         } else if acceso == true {
-            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: GestoreLavori.idAggiornamento)
+            Sfondo.togli(.lavori)
             UserDefaults.standard.removeObject(forKey: chiaveVisti)
         }
         acceso = ora
     }
 
-    /// Chiede a iOS di svegliare l'app dalle 18:30 in poi.
-    func programmaInBackground() {
-        let adessoMs = adesso()
-        let d = OraRoma.shared.daEpoch(epochMs: adessoMs)
-        var prossimo = OraRoma.shared.aEpoch(anno: d.anno, mese: d.mese, giorno: d.giorno, ora: 18, minuto: 30)
-        if prossimo <= adessoMs { prossimo += 86_400_000 }
-        let richiesta = BGAppRefreshTaskRequest(identifier: GestoreLavori.idAggiornamento)
-        richiesta.earliestBeginDate = Date(timeIntervalSince1970: Double(prossimo) / 1000)
-        try? BGTaskScheduler.shared.submit(richiesta)
-    }
+    /// Dalle 18:30 in poi.
+    func programmaInBackground() { Sfondo.chiedi(.lavori, quandoMs: Sfondo.prossime(ora: 18, minuto: 30)) }
 
     func controlla(ambiente: Ambiente) async {
-        defer { programmaInBackground() }
         guard ambiente.dati.attiva(funzione: .lavori) else { return }
+        defer { programmaInBackground() }
         let tratte = ambiente.dati.tratte()
         guard !tratte.isEmpty, let tutti = try? await ambiente.avvisiRfi.avvisi() else { return }
         let ora = adesso()

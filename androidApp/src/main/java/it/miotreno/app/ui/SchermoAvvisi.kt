@@ -1,6 +1,7 @@
 package it.miotreno.app.ui
 
 import it.miotreno.core.schermate.Avvisi
+import it.miotreno.core.schermate.StatoFonte
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -50,6 +51,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 
 /** Interruttore come quelli delle tavole: 52×32, pallino bianco. */
 @Composable
@@ -164,20 +166,33 @@ fun SchermataAvvisi(app: MioTrenoApp, onIndietro: () -> Unit) {
     var avvisi by remember { mutableStateOf<List<AvvisoRfi>>(emptyList()) }
     var filtro by rememberSaveable { mutableIntStateOf(0) }
 
+    var rfi by remember { mutableStateOf(StatoFonte.ATTESA) }
+    var ministero by remember { mutableStateOf(if (app.scioperiLetti) StatoFonte.LETTA else StatoFonte.ATTESA) }
+
     LaunchedEffect(Unit) {
-        app.aggiornaScioperi()
-        avvisi = try {
-            (app.avvisiRfi.aggiornamenti() + app.avvisiRfi.avvisi()).distinctBy { it.link }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            emptyList()
+        // Quello che non risponde si richiede ogni mezzo minuto; quello già letto resta.
+        while (rfi != StatoFonte.LETTA || ministero != StatoFonte.LETTA) {
+            if (ministero != StatoFonte.LETTA) {
+                app.aggiornaScioperi()
+                ministero = if (app.scioperiLetti) StatoFonte.LETTA else StatoFonte.ERRORE
+            }
+            if (rfi != StatoFonte.LETTA) {
+                rfi = try {
+                    avvisi = (app.avvisiRfi.aggiornamenti() + app.avvisiRfi.avvisi()).distinctBy { it.link }
+                    StatoFonte.LETTA
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    StatoFonte.ERRORE
+                }
+            }
+            if (rfi == StatoFonte.ERRORE || ministero == StatoFonte.ERRORE) delay(30_000)
         }
     }
 
     val conNotifiche = rememberConNotifiche()
     val adesso = adessoMs()
-    val pagina = Avvisi.pagina(avvisi, scioperi, tratte, stazioni, filtro, adesso)
+    val pagina = Avvisi.pagina(avvisi, scioperi, tratte, stazioni, filtro, adesso, rfi, ministero)
 
     ContenutoAvvisi(
         filtri = pagina.filtri,

@@ -53,15 +53,14 @@ struct VistaLavori: View {
             .navigationBarTitleDisplayMode(.inline)
             .task(id: tratte.map(\.id).joined(separator: ",")) { await carica(tratte) }
             .refreshable {
-                ambiente.ultimiAvvisi = nil
+                ambiente.dimenticaAvvisi()
                 await carica(tratte)
             }
     }
 
     private func carica(_ tratte: [Tratta]) async {
         errore = false
-        let avvisi = await ambiente.avvisi()
-        guard let quando = ambiente.ultimiAvvisi?.0 else {
+        guard let avvisi = await ambiente.avvisiLetti(), let quando = ambiente.ultimiAvvisi?.0, quando > 0 else {
             errore = pagina == nil
             return
         }

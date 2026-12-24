@@ -2,9 +2,16 @@
 import ActivityKit
 import Foundation
 
-/// La Live Activity del treno seguito: la crea l'app, la disegna l'estensione dei widget.
+/// La Live Activity del treno seguito: la crea l'app, la disegna l'estensione dei widget. Anche il nome del treno sta
+/// nello stato: nei viaggi con cambio la stessa attività passa al treno dopo (in background non se ne può aprire una nuova).
 struct AttributiTreno: ActivityAttributes {
     struct ContentState: Codable, Hashable {
+        /// Es. "Frecciarossa 9518".
+        var treno: String
+        /// Es. "FR 9518".
+        var sigla: String
+        /// Dove scendi, in breve: "Torino P. Nuova".
+        var destinazione: String
         var ritardo: Int
         var soppresso: Bool
         var arrivato: Bool
@@ -33,12 +40,5 @@ struct AttributiTreno: ActivityAttributes {
             return c.url
         }
     }
-
-    /// Es. "Frecciarossa 9518".
-    var treno: String
-    /// Es. "FR 9518".
-    var sigla: String
-    /// Dove scendi, in breve: "Torino P. Nuova".
-    var destinazione: String
 }
 #endif

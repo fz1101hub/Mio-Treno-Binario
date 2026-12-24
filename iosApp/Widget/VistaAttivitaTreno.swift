@@ -7,7 +7,7 @@ import WidgetKit
 struct AttivitaTrenoWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: AttributiTreno.self) { contesto in
-            VistaAttivita(attributi: contesto.attributes, stato: contesto.state, vecchia: contesto.isStale)
+            VistaAttivita(stato: contesto.state, vecchia: contesto.isStale)
                 .widgetURL(contesto.state.indirizzo)
                 .activityBackgroundTint(Color(esadecimale: 0x06241A).opacity(0.92))
                 .activitySystemActionForegroundColor(.white)
@@ -15,7 +15,7 @@ struct AttivitaTrenoWidget: Widget {
             let s = contesto.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Text("\(contesto.attributes.sigla) · \(contesto.attributes.destinazione)").font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text("\(s.sigla) · \(s.destinazione)").font(.subheadline.weight(.semibold)).lineLimit(1)
                         .minimumScaleFactor(0.7).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) { PillolaRitardo(stato: s) }
@@ -47,7 +47,6 @@ struct AttivitaTrenoWidget: Widget {
 
 private struct VistaAttivita: View {
     @Environment(\.activityFamily) private var famiglia
-    let attributi: AttributiTreno
     let stato: AttributiTreno.ContentState
     let vecchia: Bool
 
@@ -63,7 +62,7 @@ private struct VistaAttivita: View {
             HStack(spacing: 10) {
                 Image(systemName: "tram.fill").font(.footnote).foregroundStyle(Color(esadecimale: 0x003A28))
                     .frame(width: 28, height: 28).background(menta, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                Text(attributi.treno).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(stato.treno).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 8)
                 PillolaRitardo(stato: stato)
             }
@@ -75,7 +74,7 @@ private struct VistaAttivita: View {
             HStack(alignment: .firstTextBaseline) {
                 if let prossima = stato.prossima, !stato.arrivato { Text(t(.attivitaProssima, prossima, stato.orarioProssima ?? "")) }
                 Spacer(minLength: 8)
-                Text([attributi.destinazione, stato.binario.map { t(.binario, $0) }].compactMap { $0 }.joined(separator: " · "))
+                Text([stato.destinazione, stato.binario.map { t(.binario, $0) }].compactMap { $0 }.joined(separator: " · "))
             }
             .font(.footnote).foregroundStyle(chiaro).lineLimit(1).minimumScaleFactor(0.8)
             Avanzamento(stato: stato).padding(.top, 2)
@@ -89,7 +88,7 @@ private struct VistaAttivita: View {
     /// Una sola informazione, testo grande: Apple Watch (Smart Stack) e CarPlay.
     private var piccola: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(attributi.sigla) · \(attributi.destinazione)").font(.caption).foregroundStyle(chiaro).lineLimit(1)
+            Text("\(stato.sigla) · \(stato.destinazione)").font(.caption).foregroundStyle(chiaro).lineLimit(1)
             Text(numero(stato)).font(.title2.weight(.bold)).foregroundStyle(coloreRitardo(stato)).lineLimit(1).minimumScaleFactor(0.6)
             Text(stato.binario.map { t(.binario, $0) + " · " + stato.titolo } ?? stato.titolo).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
         }

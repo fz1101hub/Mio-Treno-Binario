@@ -171,7 +171,9 @@ struct VistaFunzioni: View {
     @ViewBuilder
     private func riga(_ f: Funzione) -> some View {
         let dove = t(PaginaFunzioni.shared.soloQui(f: f) ? .doveQuiIphone : .doveTuttiIphone)
-        if f.disponibile {
+        // Prima di iOS 26 le app non possono suonare come una sveglia: qui si dice, invece di accenderla per niente.
+        let sveglia = f == .sveglia && !GestoreSveglia.disponibile
+        if f.disponibile, !sveglia {
             VStack(alignment: .leading, spacing: 0) {
                 RigaInterruttore(titolo: t(f.nome), sotto: t(f.nota), coda: dove, acceso: acceso(f))
                 if PaginaFunzioni.shared.conSchermata(f: f), let d = Self.schermata(f) {
@@ -184,7 +186,7 @@ struct VistaFunzioni: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(t(f.nome)).font(.callout).foregroundStyle(Binario.testo2)
                 Text(t(f.nota)).font(.footnote).foregroundStyle(Binario.testo2)
-                Text(t(.inArrivo)).font(.caption.weight(.semibold)).foregroundStyle(Binario.testo2)
+                Text(t(sveglia ? .svegliaIos26 : .inArrivo)).font(.caption.weight(.semibold)).foregroundStyle(Binario.testo2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16).padding(.vertical, 8)
@@ -246,7 +248,7 @@ struct VistaPrimoAvvio: View {
         var id: String { rawValue }
     }
 
-    private static let funzioni: [Funzione] = [.sveglia, .pianoB, .cambioOrario, .riepilogo, .stazione]
+    private static let funzioni: [Funzione] = [.sveglia, .pianoB, .cambioOrario, .riepilogo, .stazione].filter { $0 != .sveglia || GestoreSveglia.disponibile }
 
     var body: some View {
         let _ = ambiente.stato

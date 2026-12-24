@@ -1,4 +1,3 @@
-import BackgroundTasks
 import Foundation
 import Shared
 import UserNotifications
@@ -9,7 +8,6 @@ import UserNotifications
 @MainActor
 final class GestoreScioperi {
     static let shared = GestoreScioperi()
-    static let idAggiornamento = "it.miotreno.app.scioperi"
 
     private let prefisso = "sciopero-"
     private var compito: Task<Void, Never>?
@@ -23,8 +21,11 @@ final class GestoreScioperi {
     func controlla(ambiente: Ambiente) async {
         let acceso = ambiente.dati.promemoriaScioperi
         if acceso {
-            programmaInBackground()
-            await ambiente.aggiornaScioperi()
+            Sfondo.chiedi(.scioperi, quandoMs: Sfondo.prossime(ora: 16, minuto: 30))
+            // Senza un calendario (app appena ripartita e niente rete) i promemoria già programmati restano.
+            guard await ambiente.aggiornaScioperi() else { return }
+        } else {
+            Sfondo.togli(.scioperi)
         }
         guard !Task.isCancelled else { return }
         let centro = UNUserNotificationCenter.current()
@@ -42,15 +43,5 @@ final class GestoreScioperi {
                 identifier: prefisso + String(p.quandoMs), content: contenuto, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false)
             ))
         }
-    }
-
-    private func programmaInBackground() {
-        let ora = adesso()
-        let d = OraRoma.shared.daEpoch(epochMs: ora)
-        var prossimo = OraRoma.shared.aEpoch(anno: d.anno, mese: d.mese, giorno: d.giorno, ora: 16, minuto: 30)
-        if prossimo <= ora + 60_000 { prossimo += 86_400_000 }
-        let richiesta = BGAppRefreshTaskRequest(identifier: Self.idAggiornamento)
-        richiesta.earliestBeginDate = Date(timeIntervalSince1970: Double(prossimo) / 1000)
-        try? BGTaskScheduler.shared.submit(richiesta)
     }
 }

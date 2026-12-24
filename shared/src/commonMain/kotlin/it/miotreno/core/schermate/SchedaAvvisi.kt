@@ -25,6 +25,9 @@ data class PaginaAvvisi(val filtri: List<String>, val gruppi: List<GruppoAvvisi>
 /** «Ricordami gli scioperi»: la notifica delle 18 del giorno prima. */
 data class PromemoriaSciopero(val quandoMs: Long, val titolo: String, val testo: String)
 
+/** Una fonte degli avvisi: si sta ancora chiedendo, non ha risposto, o l'elenco (anche vuoto) è quello vero. */
+enum class StatoFonte { ATTESA, ERRORE, LETTA }
+
 object Avvisi {
     /** Lo sciopero è nazionale o nomina una stazione delle tue tratte. */
     fun toccaLeTratte(s: Sciopero, tratte: List<Tratta>): Boolean {
@@ -49,10 +52,22 @@ object Avvisi {
     fun scioperiInArrivo(scioperi: List<Sciopero>, adessoMs: Long): Int =
         Scioperi.prossimi(scioperi, adessoMs).count { s -> (s.inizioMs ?: Long.MAX_VALUE) < adessoMs + 7 * 86_400_000L }
 
-    /** [filtro]: 0 le tue linee, 1 la regione, 2 le stazioni preferite. */
+    /**
+     * [filtro]: 0 le tue linee, 1 la regione, 2 le stazioni preferite. «Nessun avviso» e «nessuno sciopero» si scrivono solo
+     * se la fonte ha risposto ([rfi], [ministero]): senza rete non è una buona notizia.
+     */
     fun pagina(
         avvisi: List<AvvisoRfi>, scioperi: List<Sciopero>, tratte: List<Tratta>, stazioni: List<Stazione>, filtro: Int, adessoMs: Long,
+        rfi: StatoFonte, ministero: StatoFonte,
     ): PaginaAvvisi {
+        fun vuoto(stato: StatoFonte, testo: Chiave) = Testi.t(
+            when (stato) {
+                StatoFonte.ATTESA -> Chiave.CARICAMENTO
+                StatoFonte.ERRORE -> Chiave.AVVISI_ERRORE
+                StatoFonte.LETTA -> testo
+            },
+        )
+        val nessunAvviso = vuoto(rfi, Chiave.NESSUN_AVVISO)
         val sullaLinea = Lavori.perTratte(avvisi, tratte, adessoMs)
         val nelleStazioni = Lavori.perStazioni(avvisi, stazioni, adessoMs).filter { it !in sullaLinea }
         val regione = (sullaLinea + nelleStazioni).groupingBy { it.regione }.eachCount().maxByOrNull { it.value }?.key?.takeIf { it.isNotBlank() }
@@ -66,18 +81,18 @@ object Avvisi {
                     Testi.t(Chiave.FONTE_MINISTERO), s.link ?: Scioperi.PAGINA,
                 )
             },
-            vuoto = Testi.t(Chiave.NESSUN_SCIOPERO),
+            vuoto = vuoto(ministero, Chiave.NESSUN_SCIOPERO),
         )
         val gruppi = when (filtro) {
             0 -> listOf(
-                GruppoAvvisi(Testi.t(Chiave.GRUPPO_LINEA), sullaLinea.map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)),
+                GruppoAvvisi(Testi.t(Chiave.GRUPPO_LINEA), sullaLinea.map(::vista), vuoto = nessunAvviso),
                 GruppoAvvisi(Testi.t(Chiave.GRUPPO_STAZIONI), nelleStazioni.map(::vista)),
                 gruppoScioperi,
             ).filter { it.avvisi.isNotEmpty() || it.vuoto != null }
-            1 -> listOf(GruppoAvvisi(Testi.t(Chiave.GRUPPO_REGIONE), diRegione.take(20).map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)), gruppoScioperi)
+            1 -> listOf(GruppoAvvisi(Testi.t(Chiave.GRUPPO_REGIONE), diRegione.take(20).map(::vista), vuoto = nessunAvviso), gruppoScioperi)
             else -> listOf(
                 GruppoAvvisi(
-                    Testi.t(Chiave.GRUPPO_STAZIONI), Lavori.perStazioni(avvisi, stazioni, adessoMs).map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO),
+                    Testi.t(Chiave.GRUPPO_STAZIONI), Lavori.perStazioni(avvisi, stazioni, adessoMs).map(::vista), vuoto = nessunAvviso,
                 ),
             )
         }

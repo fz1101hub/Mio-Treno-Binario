@@ -73,28 +73,41 @@ struct VistaAvvisi: View {
     @EnvironmentObject private var ambiente: Ambiente
     @State private var avvisi: [AvvisoRfi] = []
     @State private var filtro = 0
+    @State private var rfi: StatoFonte = .attesa
+    @State private var ministero: StatoFonte = .attesa
 
     var body: some View {
         let dati = ambiente.dati
         ContenutoAvvisi(
             pagina: Avvisi.shared.pagina(
                 avvisi: avvisi, scioperi: ambiente.scioperi, tratte: dati.tratteDa(stato: ambiente.stato),
-                stazioni: dati.stazioniPreferiteDa(stato: ambiente.stato), filtro: Int32(filtro), adessoMs: adesso()
+                stazioni: dati.stazioniPreferiteDa(stato: ambiente.stato), filtro: Int32(filtro), adessoMs: adesso(),
+                rfi: rfi, ministero: ministero
             ),
             filtro: $filtro,
-            promemoria: Binding(get: { dati.promemoriaScioperiDa(stato: ambiente.stato) }, set: { dati.promemoriaScioperi = $0 }),
+            promemoria: Binding(get: { dati.promemoriaScioperiDa(stato: ambiente.stato) }, set: { nuovo in
+                dati.promemoriaScioperi = nuovo
+                if nuovo { Task { await Permessi.notifiche() } }
+            }),
             onAvviso: { Apri.link($0) },
             onGarantiti: { Apri.link(Avvisi.shared.TRENI_GARANTITI) }
         )
         .navigationTitle(t(.avvisiScioperi))
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            await ambiente.aggiornaScioperi()
-            avvisi = await ambiente.avvisi()
-        }
+        .task { await carica() }
         .refreshable {
-            ambiente.ultimiAvvisi = nil
-            avvisi = await ambiente.avvisi()
+            ambiente.dimenticaAvvisi()
+            await carica()
+        }
+    }
+
+    private func carica() async {
+        ministero = await ambiente.aggiornaScioperi() ? .letta : .errore
+        if let letti = await ambiente.avvisiLetti() {
+            avvisi = letti
+            rfi = .letta
+        } else {
+            rfi = .errore
         }
     }
 }

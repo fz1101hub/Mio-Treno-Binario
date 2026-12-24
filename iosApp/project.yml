@@ -61,12 +61,7 @@ targets:
         NSMicrophoneUsageDescription: "Mio Treno usa il microfono solo mentre detti una ricerca."
         NSCalendarsFullAccessUsageDescription: "Mio Treno legge il calendario solo sul telefono per proporre il treno per gli appuntamenti in altre città (funzione Calendario)."
         BGTaskSchedulerPermittedIdentifiers:
-          - it.miotreno.app.segui
-          - it.miotreno.app.riepilogo
-          - it.miotreno.app.lavori
-          - it.miotreno.app.sveglia
-          - it.miotreno.app.registro
-          - it.miotreno.app.scioperi
+          - it.miotreno.app.controlli
         UIBackgroundModes:
           - fetch
         UILaunchScreen: {}

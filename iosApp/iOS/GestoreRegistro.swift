@@ -1,4 +1,3 @@
-import BackgroundTasks
 import Foundation
 import Shared
 
@@ -7,7 +6,6 @@ import Shared
 @MainActor
 final class GestoreRegistro {
     static let shared = GestoreRegistro()
-    static let idAggiornamento = "it.miotreno.app.registro"
     static let chiaveAcceso = "registro.preferiti"
 
     private let archivio = ArchivioFile(nome: "registro_preferiti.tsv")
@@ -19,16 +17,9 @@ final class GestoreRegistro {
 
     func cancellaTutto() { archivio.scrivi(testo: "") }
 
-    /// Chiede a iOS di svegliare l'app verso le 23:40.
+    /// Verso le 23:40, quando le corse di oggi sono finite.
     func programmaInBackground() {
-        guard acceso else { return }
-        let ora = adesso()
-        let d = OraRoma.shared.daEpoch(epochMs: ora)
-        var prossimo = OraRoma.shared.aEpoch(anno: d.anno, mese: d.mese, giorno: d.giorno, ora: 23, minuto: 40)
-        if prossimo <= ora + 60_000 { prossimo += 86_400_000 }
-        let richiesta = BGAppRefreshTaskRequest(identifier: Self.idAggiornamento)
-        richiesta.earliestBeginDate = Date(timeIntervalSince1970: Double(prossimo) / 1000)
-        try? BGTaskScheduler.shared.submit(richiesta)
+        if acceso { Sfondo.chiedi(.registro, quandoMs: Sfondo.prossime(ora: 23, minuto: 40)) } else { Sfondo.togli(.registro) }
     }
 
     /// All'apertura dell'app, al massimo ogni mezz'ora.

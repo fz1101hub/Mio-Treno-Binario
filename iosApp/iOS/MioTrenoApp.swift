@@ -9,6 +9,8 @@ struct MioTrenoApp: App {
     @AppStorage("aspetto") private var aspetto = "sistema"
 
     init() {
+        // Anche aperta in background, senza schermo: i dati, l'orologio e i controlli partono comunque.
+        _ = Ambiente.condiviso
         Tocchi.shared.avvia()
         ProssimiTreni.shared.calcolo = CalcoloIphone()
     }
@@ -21,37 +23,8 @@ struct MioTrenoApp: App {
                 .preferredColorScheme(aspetto == "chiaro" ? .light : aspetto == "scuro" ? .dark : nil)
                 .task { OrarioSulTelefono.shared.aggiornaSeServe() }
         }
-        // Treno seguito: quando iOS lo concede, aggiorna la Live Activity anche ad app chiusa.
-        // Riepilogo del mattino: verso le 7:15 mette i treni veri nella notifica delle 7:30.
-        .backgroundTask(.appRefresh(GestoreRiepilogo.idAggiornamento)) {
-            let ambiente = await Ambiente.condiviso
-            await GestoreRiepilogo.shared.aggiornaConTreni(ambiente: ambiente)
-        }
-        // Sveglia: 75 minuti prima controlla treno e scioperi, e se serve aggiunge una sveglia più presto.
-        .backgroundTask(.appRefresh(GestoreSveglia.idAggiornamento)) {
-            let ambiente = await Ambiente.condiviso
-            await GestoreSveglia.shared.controlla(ambiente: ambiente)
-        }
-        // Lavori e bus sostitutivi: la sera controlla se ci sono avvisi RFI nuovi sulle tratte.
-        .backgroundTask(.appRefresh(GestoreLavori.idAggiornamento)) {
-            let ambiente = await Ambiente.condiviso
-            await GestoreLavori.shared.controlla(ambiente: ambiente)
-        }
-        // «Registra i miei preferiti»: la sera scrive com'è andata la corsa di oggi.
-        .backgroundTask(.appRefresh(GestoreRegistro.idAggiornamento)) {
-            let ambiente = await Ambiente.condiviso
-            await GestoreRegistro.shared.controlla(ambiente: ambiente)
-        }
-        .backgroundTask(.appRefresh(GestoreScioperi.idAggiornamento)) {
-            let ambiente = await Ambiente.condiviso
-            await GestoreScioperi.shared.controlla(ambiente: ambiente)
-        }
-        .backgroundTask(.appRefresh(GestoreSegui.idAggiornamento)) {
-            let ambiente = await Ambiente.condiviso
-            if await GestoreSegui.shared.aggiornaUnaVolta(ambiente: ambiente) {
-                await GestoreSegui.shared.programmaInBackground()
-            }
-        }
+        // Ad app chiusa, quando iOS lo concede: treno seguito, sveglia, riepilogo, scioperi, lavori, registro.
+        .backgroundTask(.appRefresh(Sfondo.id)) { await Sfondo.esegui() }
     }
 }
 
@@ -129,6 +102,7 @@ struct Radice: View {
                 if nuova == .active {
                     ambiente.copie.diOggi(adessoMs: adesso())
                     GestoreSegui.shared.riprendi(ambiente: ambiente)
+                    Task { await Sfondo.esegui() }
                     Task { await controllaStazioneVicina() }
                     Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }
                     GestoreScioperi.shared.aggiorna(ambiente: ambiente)

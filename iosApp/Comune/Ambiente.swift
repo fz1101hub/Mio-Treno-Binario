@@ -83,23 +83,34 @@ final class Ambiente: ObservableObject {
         }
     }
 
-    /// Avvisi e aggiornamenti di RFI, scaricati al massimo ogni mezz'ora; vuoto senza rete.
-    func avvisi() async -> [AvvisoRfi] {
+    /// Avvisi e aggiornamenti di RFI, scaricati al massimo ogni mezz'ora; nil se RFI non risponde e non ce ne sono di già letti.
+    func avvisiLetti() async -> [AvvisoRfi]? {
         let ora = Int64(Date().timeIntervalSince1970 * 1000)
         if let memoria = ultimiAvvisi, ora - memoria.0 < 30 * 60_000 { return memoria.1 }
-        let aggiornamenti = (try? await avvisiRfi.aggiornamenti()) ?? []
-        let avvisi = (try? await avvisiRfi.avvisi()) ?? []
+        guard let aggiornamenti = try? await avvisiRfi.aggiornamenti(), let avvisi = try? await avvisiRfi.avvisi() else { return ultimiAvvisi?.1 }
         var visti = Set<String>()
         let tutti = (aggiornamenti + avvisi).filter { visti.insert($0.link).inserted }
-        if !tutti.isEmpty { ultimiAvvisi = (ora, tutti) }
+        ultimiAvvisi = (ora, tutti)
         return tutti
     }
 
-    func aggiornaScioperi() async {
+    func avvisi() async -> [AvvisoRfi] { await avvisiLetti() ?? [] }
+
+    /// Tirando giù la lista: si richiede anche se è recente, ma quella di prima resta finché non arriva la nuova.
+    func dimenticaAvvisi() {
+        if let memoria = ultimiAvvisi { ultimiAvvisi = (0, memoria.1) }
+        scioperiAlle = min(scioperiAlle, 1)
+    }
+
+    /// Riscarica il calendario se ha più di sei ore; false se non ce n'è ancora uno buono (prima volta, senza rete).
+    @discardableResult
+    func aggiornaScioperi() async -> Bool {
         let ora = Int64(Date().timeIntervalSince1970 * 1000)
-        guard ora - scioperiAlle > 6 * 3_600_000, let nuovi = try? await calendarioScioperi.ferroviari() else { return }
-        scioperi = nuovi
-        scioperiAlle = ora
+        if ora - scioperiAlle > 6 * 3_600_000, let nuovi = try? await calendarioScioperi.ferroviari() {
+            scioperi = nuovi
+            scioperiAlle = ora
+        }
+        return scioperiAlle > 0
     }
 
     /// Widget e complicazioni mostrano la stazione aperta per ultima, o la prima preferita.

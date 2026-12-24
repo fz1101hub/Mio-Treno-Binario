@@ -148,7 +148,7 @@ struct SeguiTrenoIntent: LiveActivityIntent {
         do {
             let a = try await ambiente.voce.treno(numero: Int32(numero))
             r = FrasiVoce.shared.seguo(numero: Int32(numero), a: a)
-            if let a, !a.arrivato, !a.soppresso { GestoreSegui.shared.segui(a, ambiente: ambiente) }
+            if let a, !a.arrivato, !a.soppresso { await GestoreSegui.shared.seguiSubito(a, ambiente: ambiente) }
         } catch {
             r = FrasiVoce.shared.senzaRete()
         }

@@ -183,6 +183,9 @@ class MioTrenoApp : Application() {
     val scioperi: StateFlow<List<Sciopero>> get() = _scioperi
     private var scioperiMs = 0L
 
+    /** Il calendario degli scioperi è stato letto almeno una volta: un elenco vuoto è davvero vuoto. */
+    val scioperiLetti: Boolean get() = scioperiMs > 0L
+
     suspend fun aggiornaScioperi(forza: Boolean = false) {
         if (!forza && adessoMs() - scioperiMs < 30 * 60_000L) return
         try {

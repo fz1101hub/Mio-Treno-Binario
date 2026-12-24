@@ -1,25 +1,30 @@
-import BackgroundTasks
+import AlarmKit
 import Foundation
 import Shared
 import SwiftUI
-#if canImport(AlarmKit)
-import AlarmKit
-#endif
+import UserNotifications
 
-/// Funzione «Sveglia» su iPhone (iOS 26, AlarmKit): una sveglia di sistema che si ripete nei giorni scelti.
-/// Verso 75 minuti prima, se iOS lascia girare l'app in background, controlla treno e scioperi: se serve,
-/// aggiunge una sveglia più presto. Quella di tutti i giorni resta: non suona mai più tardi.
+/// Funzione «Sveglia» su iPhone (iOS 26, AlarmKit): una sveglia di sistema che si ripete nei giorni scelti. La sera prima
+/// e 75 minuti prima, se iOS lascia girare l'app in background, controlla scioperi e treno: se serve, aggiunge una sveglia
+/// più presto. Quella di tutti i giorni resta: non suona mai più tardi.
 @MainActor
 final class GestoreSveglia {
     static let shared = GestoreSveglia()
-    static let idAggiornamento = "it.miotreno.app.sveglia"
 
     private let chiaveBase = "sveglia.base"
     private let chiaveExtra = "sveglia.extra"
+    /// Le impostazioni con cui è in programma la sveglia di sistema: resta scritta, perché l'app può ripartire.
+    private let chiaveFirma = "sveglia.firma"
     private var firmaProgrammata: String?
 
     static var disponibile: Bool {
         if #available(iOS 26.0, *) { return true }
+        return false
+    }
+
+    /// L'utente ha negato le sveglie a Mio Treno: accesa, non suonerebbe.
+    static var negata: Bool {
+        if #available(iOS 26.0, *) { return AlarmManager.shared.authorizationState == .denied }
         return false
     }
 
@@ -31,100 +36,169 @@ final class GestoreSveglia {
         guard firma != firmaProgrammata else { return }
         firmaProgrammata = firma
         if #available(iOS 26.0, *) {
-            Task { await programma(imp: imp, attiva: attiva) }
+            Task { await programma(imp: imp, attiva: attiva, firma: firma) }
         }
-        if attiva { programmaInBackground(imp: imp) }
+        if attiva { programmaInBackground(imp: imp) } else { Sfondo.togli(.sveglia) }
     }
 
-    /// Chiede a iOS di svegliare l'app verso 75 minuti prima della prossima sveglia.
-    func programmaInBackground(imp: ImpostazioniSveglia) {
-        guard let prossima = Sveglia.shared.prossima(imp: imp, adessoMs: adesso())?.int64Value else { return }
-        let richiesta = BGAppRefreshTaskRequest(identifier: GestoreSveglia.idAggiornamento)
-        richiesta.earliestBeginDate = Date(timeIntervalSince1970: Double(Sveglia.shared.controllo(svegliaMs: prossima)) / 1000)
-        try? BGTaskScheduler.shared.submit(richiesta)
+    /// Il permesso è cambiato nelle impostazioni di iOS: si riprova.
+    func riprova(ambiente: Ambiente) {
+        guard UserDefaults.standard.string(forKey: chiaveFirma) == nil else { return }
+        firmaProgrammata = nil
+        aggiorna(ambiente: ambiente)
+    }
+
+    /// Il controllo della sera prima (scioperi) o quello di 75 minuti prima (anche il treno): il primo che deve venire.
+    private func programmaInBackground(imp: ImpostazioniSveglia) {
+        guard let prossima = Sveglia.shared.prossima(imp: imp, adessoMs: adesso())?.int64Value else { return Sfondo.togli(.sveglia) }
+        let momenti = [Sveglia.shared.controlloSera(svegliaMs: prossima), Sveglia.shared.controllo(svegliaMs: prossima)]
+        // Fatti tutti e due, si ricomincia dopo che ha suonato.
+        Sfondo.chiedi(.sveglia, quandoMs: momenti.filter { $0 > adesso() + 60_000 }.min() ?? prossima + 60_000)
     }
 
     /// In background: se il treno salta o c'è sciopero, una sveglia in più, più presto.
     func controlla(ambiente: Ambiente) async {
         let imp = ambiente.dati.sveglia
+        guard ambiente.dati.attiva(funzione: .sveglia) else { return }
         defer { programmaInBackground(imp: imp) }
-        guard ambiente.dati.attiva(funzione: .sveglia),
-              let prossima = Sveglia.shared.prossima(imp: imp, adessoMs: adesso())?.int64Value,
-              prossima - adesso() < 3 * 3_600_000 else { return }
+        guard let prossima = Sveglia.shared.prossima(imp: imp, adessoMs: adesso())?.int64Value, prossima - adesso() < 14 * 3_600_000 else { return }
         let avvisi = (try? await ambiente.avvisiRfi.avvisi()) ?? []
+        await ambiente.aggiornaScioperi()
         guard let esito = try? await Sveglia.shared.valuta(
-            viaggiaTreno: ambiente.viaggiaTreno, leFrecce: ambiente.leFrecce, avvisi: avvisi,
+            viaggiaTreno: ambiente.viaggiaTreno, leFrecce: ambiente.leFrecce, avvisi: avvisi, scioperi: ambiente.scioperi,
             tratta: ambiente.dati.tratte().first, imp: imp, svegliaMs: prossima, adessoMs: adesso()
-        ), esito.anticipo > 0 else { return }
+        ) else { return }
+        guard esito.anticipo > 0 else {
+            // Il treno è soppresso ma nessuno prima fa al caso: la sveglia resta com'è, e lo si dice.
+            if let motivo = esito.motivo { await avvisa(motivo) }
+            return
+        }
         let quando = max(prossima - Int64(esito.anticipo) * 60_000, adesso() + 5_000)
         if #available(iOS 26.0, *) {
-            await aggiungiAnticipata(quando: quando, titolo: Sveglia.shared.titolo(esito: esito))
+            // Se ce n'è già una più presto (lo sciopero visto la sera) resta quella.
+            let gia = SveglieDiSistema.ora(chiave: chiaveExtra)
+            guard gia <= adesso() || quando < gia else { return }
+            _ = await SveglieDiSistema.metti(.fixed(Date(timeIntervalSince1970: Double(quando) / 1000)), titolo: Sveglia.shared.titolo(esito: esito), chiave: chiaveExtra, ora: quando)
         }
     }
 
-    #if canImport(AlarmKit)
+    private func avvisa(_ motivo: String) async {
+        let c = UNMutableNotificationContent()
+        c.title = t(.svegliaTitolo)
+        c.body = motivo
+        c.userInfo = [Tocchi.dove: "mattino"]
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "sveglia-motivo", content: c, trigger: nil))
+    }
+
     @available(iOS 26.0, *)
-    private func programma(imp: ImpostazioniSveglia, attiva: Bool) async {
-        cancella(chiave: chiaveBase)
-        cancella(chiave: chiaveExtra)
-        guard attiva, !imp.giorni.isEmpty else { return }
-        guard (try? await AlarmManager.shared.requestAuthorization()) == .authorized else { return }
+    private func programma(imp: ImpostazioniSveglia, attiva: Bool, firma: String) async {
+        let memoria = UserDefaults.standard
+        // Già in programma con le stesse impostazioni, da prima che l'app ripartisse: resta anche quella anticipata.
+        if memoria.string(forKey: chiaveFirma) == firma, !attiva || SveglieDiSistema.esiste(chiave: chiaveBase) { return }
+        SveglieDiSistema.togli(chiave: chiaveBase)
+        SveglieDiSistema.togli(chiave: chiaveExtra)
+        memoria.removeObject(forKey: chiaveFirma)
+        guard attiva, !imp.giorni.isEmpty else {
+            memoria.set(firma, forKey: chiaveFirma)
+            return
+        }
+        guard await SveglieDiSistema.chiedi() else { return }
         let settimana: [Locale.Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
         let giorni: [Locale.Weekday] = (1...7).filter { imp.giorno(n: Int32($0)) }.map { settimana[$0 - 1] }
         let orario = Alarm.Schedule.Relative(
             time: Alarm.Schedule.Relative.Time(hour: Int(imp.ora), minute: Int(imp.minuto)),
             repeats: .weekly(giorni)
         )
-        await aggiungi(schedule: .relative(orario), titolo: t(.svegliaTitolo), chiave: chiaveBase)
+        if await SveglieDiSistema.metti(.relative(orario), titolo: t(.svegliaTitolo), chiave: chiaveBase, ora: 0) {
+            memoria.set(firma, forKey: chiaveFirma)
+        } else {
+            firmaProgrammata = nil // si riprova al prossimo cambiamento
+        }
+    }
+}
+
+/// «Sveglia prima di scendere»: da iOS 26 una sveglia di sistema, che suona forte finché non la spegni anche con il
+/// telefono in silenzioso. Si sposta con il ritardo del treno.
+@MainActor
+enum SvegliaFermata {
+    private static let chiave = "sveglia.fermata"
+
+    /// Restituisce false se iOS non permette sveglie di sistema: allora servono le notifiche.
+    static func imposta(quandoMs: Int64?, titolo: String, accesa: Bool) async -> Bool {
+        guard #available(iOS 26.0, *), accesa else {
+            togli()
+            return false
+        }
+        guard SveglieDiSistema.permesse else { return false }
+        let programmata = SveglieDiSistema.ora(chiave: chiave)
+        if let quandoMs {
+            if abs(programmata - quandoMs) <= 30_000, SveglieDiSistema.esiste(chiave: chiave) { return true }
+            return await metti(quandoMs, titolo)
+        }
+        // Il treno ha recuperato e i 5 minuti sono già cominciati: suona adesso.
+        if programmata > adesso() { return await metti(adesso() + 3_000, titolo.isEmpty ? t(.svegliaTitolo) : titolo) }
+        return true
+    }
+
+    /// La prima volta che si segue un treno con la sveglia accesa.
+    static func chiediPermesso() async {
+        if #available(iOS 26.0, *) { _ = await SveglieDiSistema.chiedi() }
+    }
+
+    static func togli() {
+        if #available(iOS 26.0, *), SveglieDiSistema.ora(chiave: chiave) > adesso() { SveglieDiSistema.togli(chiave: chiave) }
     }
 
     @available(iOS 26.0, *)
-    private func aggiungiAnticipata(quando: Int64, titolo: String) async {
-        cancella(chiave: chiaveExtra)
-        let data = Date(timeIntervalSince1970: Double(quando) / 1000)
-        await aggiungi(schedule: .fixed(data), titolo: titolo, chiave: chiaveExtra)
+    private static func metti(_ quandoMs: Int64, _ titolo: String) async -> Bool {
+        await SveglieDiSistema.metti(.fixed(Date(timeIntervalSince1970: Double(quandoMs) / 1000)), titolo: titolo, chiave: chiave, ora: quandoMs)
+    }
+}
+
+/// Le sveglie di AlarmKit di Mio Treno, ognuna con il suo nome.
+@available(iOS 26.0, *)
+@MainActor
+enum SveglieDiSistema {
+    static var permesse: Bool { AlarmManager.shared.authorizationState == .authorized }
+
+    static func chiedi() async -> Bool { (try? await AlarmManager.shared.requestAuthorization()) == .authorized }
+
+    /// Quando suona quella a ora fissa (0 se non c'è).
+    static func ora(chiave: String) -> Int64 { Int64(UserDefaults.standard.double(forKey: chiave + ".ora")) }
+
+    static func esiste(chiave: String) -> Bool {
+        guard let id = id(chiave), let tutte = try? AlarmManager.shared.alarms else { return false }
+        return tutte.contains { $0.id == id }
     }
 
-    @available(iOS 26.0, *)
-    private func aggiungi(schedule: Alarm.Schedule, titolo: String, chiave: String) async {
+    /// Mette la sveglia al posto di quella con lo stesso nome.
+    static func metti(_ quando: Alarm.Schedule, titolo: String, chiave: String, ora: Int64) async -> Bool {
+        togli(chiave: chiave)
         let spegni = AlarmButton(
             text: LocalizedStringResource(String.LocalizationValue(t(.svegliaSpegni))),
             textColor: .white,
             systemImageName: "stop.circle"
         )
-        let avviso = AlarmPresentation.Alert(
-            title: LocalizedStringResource(String.LocalizationValue(titolo)),
-            stopButton: spegni
-        )
+        let avviso = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(titolo)), stopButton: spegni)
         let attributi = AlarmAttributes<MetadatiSveglia>(
-            presentation: AlarmPresentation(alert: avviso),
-            metadata: MetadatiSveglia(),
-            tintColor: Binario.verde
+            presentation: AlarmPresentation(alert: avviso), metadata: MetadatiSveglia(), tintColor: Binario.verde
         )
-        let configurazione = AlarmManager.AlarmConfiguration<MetadatiSveglia>.alarm(
-            schedule: schedule,
-            attributes: attributi,
-            sound: .default
-        )
-        let id = UUID()
-        if (try? await AlarmManager.shared.schedule(id: id, configuration: configurazione)) != nil {
-            UserDefaults.standard.set(id.uuidString, forKey: chiave)
-        }
+        let configurazione = AlarmManager.AlarmConfiguration<MetadatiSveglia>.alarm(schedule: quando, attributes: attributi, sound: .default)
+        let nuova = UUID()
+        guard (try? await AlarmManager.shared.schedule(id: nuova, configuration: configurazione)) != nil else { return false }
+        UserDefaults.standard.set(nuova.uuidString, forKey: chiave)
+        UserDefaults.standard.set(Double(ora), forKey: chiave + ".ora")
+        return true
     }
 
-    @available(iOS 26.0, *)
-    private func cancella(chiave: String) {
-        guard let testo = UserDefaults.standard.string(forKey: chiave), let id = UUID(uuidString: testo) else { return }
-        try? AlarmManager.shared.cancel(id: id)
+    static func togli(chiave: String) {
+        if let id = id(chiave) { try? AlarmManager.shared.cancel(id: id) }
         UserDefaults.standard.removeObject(forKey: chiave)
+        UserDefaults.standard.removeObject(forKey: chiave + ".ora")
     }
-    #else
-    private func programma(imp: ImpostazioniSveglia, attiva: Bool) async {}
-    private func aggiungiAnticipata(quando: Int64, titolo: String) async {}
-    #endif
+
+    private static func id(_ chiave: String) -> UUID? { UserDefaults.standard.string(forKey: chiave).flatMap(UUID.init(uuidString:)) }
 }
 
-#if canImport(AlarmKit)
 @available(iOS 26.0, *)
 struct MetadatiSveglia: AlarmMetadata {}
-#endif
