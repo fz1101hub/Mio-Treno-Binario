@@ -2,38 +2,29 @@ import Shared
 import SwiftUI
 import WidgetKit
 
-/// Un treno della tratta, già pronto da mostrare nel widget.
-struct RigaTrattaWidget: Identifiable {
-    let id: Int
-    let partenza: String
-    let arrivo: String
-    let ritardo: Int32?
-    let soppresso: Bool
-    let cambi: String
-    let binario: String?
-}
-
 struct VoceTratta: TimelineEntry {
     let date: Date
-    let nome: String?
-    let righe: [RigaTrattaWidget]
-    let errore: Bool
+    let pagina: PaginaPolso
 }
 
-/// Scarica i prossimi treni della prima tratta salvata, nel verso giusto per l'ora (dalle 13 il ritorno).
+/// I prossimi treni della prima tratta salvata, nel verso giusto per l'ora (dalle 13 il ritorno).
 struct FornitoreTratta: TimelineProvider {
-    func placeholder(in context: Context) -> VoceTratta {
-        VoceTratta(
-            date: Date(),
-            nome: "Roma Ostiense → Roma Tiburtina",
-            righe: [
-                RigaTrattaWidget(id: 0, partenza: "7:42", arrivo: "8:01", ritardo: 0, soppresso: false, cambi: t(.diretto), binario: "4"),
-                RigaTrattaWidget(id: 1, partenza: "7:57", arrivo: "8:16", ritardo: 6, soppresso: false, cambi: t(.diretto), binario: "4"),
-                RigaTrattaWidget(id: 2, partenza: "8:12", arrivo: "8:31", ritardo: nil, soppresso: false, cambi: t(.diretto), binario: nil),
-            ],
-            errore: false
+    static let esempio = PaginaPolso(
+        titolo: "Tiburtina → Ostiense",
+        corse: [
+            corsa("19:57", "Regionale 3292", "7", 0), corsa("20:12", "Regionale 3294", "5", 2), corsa("20:27", "Regionale 3296", "5", 0),
+        ],
+        errore: false
+    )
+
+    private static func corsa(_ ora: String, _ treno: String, _ binario: String, _ ritardo: Int32) -> CorsaBreve {
+        CorsaBreve(
+            chiave: ora, ora: ora, treno: treno, sigla: treno, luogo: "Roma Ostiense", binario: binario, binarioPrima: nil, binarioConfermato: true,
+            ritardo: KotlinInt(int: ritardo), soppresso: false, quandoMs: 0
         )
     }
+
+    func placeholder(in context: Context) -> VoceTratta { VoceTratta(date: Date(), pagina: Self.esempio) }
 
     func getSnapshot(in context: Context, completion: @escaping (VoceTratta) -> Void) {
         if context.isPreview {
@@ -55,89 +46,90 @@ struct FornitoreTratta: TimelineProvider {
     @MainActor
     private func carica() async -> VoceTratta {
         impostaLingua()
-        guard let salvata = DatiWidget.tratta() else {
-            return VoceTratta(date: Date(), nome: nil, righe: [], errore: false)
-        }
-        let tratta = salvata.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
-        do {
-            let treni = try await ProssimiTreni.shared.cerca(
-                leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, quanti: 3
-            )
-            let righe = treni.enumerated().map { i, p in
-                RigaTrattaWidget(
-                    id: i,
-                    partenza: p.soluzione.partenza,
-                    arrivo: p.soluzione.arrivo,
-                    ritardo: p.ritardo?.int32Value,
-                    soppresso: p.soppresso,
-                    cambi: Formati.shared.cambi(numero: p.soluzione.cambi),
-                    binario: p.binario
-                )
-            }
-            return VoceTratta(date: Date(), nome: tratta.nome, righe: righe, errore: false)
-        } catch {
-            return VoceTratta(date: Date(), nome: tratta.nome, righe: [], errore: true)
-        }
+        let tratta = DatiWidget.tratta()?.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
+        let pagina = try? await Polso.shared.carica(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, stazione: nil, quanti: 4)
+        return VoceTratta(date: Date(), pagina: pagina ?? PaginaPolso(titolo: tratta?.nomeBreve, corse: [], errore: true))
     }
 }
 
+/// Il widget della tratta come nella tavola iOS-Home: ora, treno, binario e ritardo.
 struct VistaWidgetTratta: View {
     @Environment(\.widgetFamily) private var famiglia
     let voce: VoceTratta
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(voce.nome ?? t(.appNome))
-                .font(.caption.weight(.bold))
-                .lineLimit(famiglia == .systemSmall ? 2 : 1)
-            if voce.nome == nil {
-                Text(t(.nessunaTratta)).font(.caption2).foregroundStyle(.secondary)
-            } else if voce.errore {
-                Text(t(.erroreRete)).font(.caption2).foregroundStyle(.secondary)
-            } else if voce.righe.isEmpty {
-                Text(t(.nessunTreno)).font(.caption2).foregroundStyle(.secondary)
-            } else {
-                ForEach(voce.righe.prefix(quante)) { r in
-                    RigaVistaTratta(riga: r, compatta: famiglia != .systemMedium)
+        let p = voce.pagina
+        if famiglia == .accessoryRectangular {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(p.titolo ?? t(.appNome)).font(.caption2.weight(.semibold)).lineLimit(1)
+                if let messaggio { Text(messaggio).font(.caption2).lineLimit(2) }
+                ForEach(p.corse.prefix(2), id: \.chiave) { c in
+                    Text([c.ora, c.ritardoTesto, c.binario.map { t(.binario, $0) } ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(.caption).lineLimit(1)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: famiglia == .systemSmall ? 6 : 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(p.titolo ?? t(.appNome)).font(.subheadline.weight(.bold)).lineLimit(famiglia == .systemSmall ? 2 : 1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    if famiglia != .systemSmall { Text(voce.date, style: .time).font(.caption2).foregroundStyle(.secondary) }
+                }
+                if let messaggio { Text(messaggio).font(.caption).foregroundStyle(.secondary).padding(.top, 4) }
+                ForEach(p.corse.prefix(famiglia == .systemLarge ? 4 : famiglia == .systemSmall ? 2 : 3), id: \.chiave) { c in
+                    if famiglia == .systemSmall { piccola(c) } else { riga(c) }
+                }
+                Spacer(minLength: 0)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var quante: Int {
-        switch famiglia {
-        case .accessoryRectangular: return 2
-        case .systemSmall: return 2
-        default: return 3
-        }
+    private var messaggio: String? {
+        if voce.pagina.titolo == nil { return t(.nessunaTratta) }
+        if voce.pagina.errore { return t(.erroreRete) }
+        return voce.pagina.corse.isEmpty ? t(.nessunTreno) : nil
     }
-}
 
-private struct RigaVistaTratta: View {
-    let riga: RigaTrattaWidget
-    let compatta: Bool
+    private func riga(_ c: CorsaBreve) -> some View {
+        HStack(spacing: 10) {
+            Text(c.ora).font(.callout.weight(.bold)).monospacedDigit().strikethrough(c.soppresso).frame(minWidth: 46, alignment: .leading)
+            Text(c.treno).font(.footnote).foregroundStyle(.secondary).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+            if let prima = c.binarioPrima { Text(prima).font(.caption2).strikethrough().foregroundStyle(.secondary) }
+            if let b = c.binario { binario(b, c) }
+            Text(c.ritardoTesto).font(.subheadline.weight(.bold)).foregroundStyle(colore(c)).lineLimit(1).minimumScaleFactor(0.6)
+                .frame(minWidth: 38, alignment: .trailing)
+        }
+        .frame(minHeight: 34)
+        .overlay(alignment: .top) { Color.primary.opacity(0.08).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+    }
 
-    var body: some View {
-        HStack(spacing: 6) {
-            Text(compatta ? riga.partenza : "\(riga.partenza)–\(riga.arrivo)")
-                .font(.subheadline.weight(.bold))
-                .strikethrough(riga.soppresso)
-            if riga.soppresso {
-                Text(t(.soppresso)).font(.caption.weight(.bold)).foregroundStyle(Binario.errore)
-            } else if let ritardo = riga.ritardo {
-                Text(ritardo > 0 ? t(.ritardoMinuti, String(ritardo)) : "0′")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(StatoRitardo(ritardo: ritardo, soppresso: false).colore)
+    /// Una sola informazione per riga: in CarPlay questo widget si legge guidando.
+    private func piccola(_ c: CorsaBreve) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(c.ora).font(.title3.weight(.bold)).monospacedDigit().strikethrough(c.soppresso)
+                Text(c.ritardoTesto).font(.subheadline.weight(.bold)).foregroundStyle(colore(c)).lineLimit(1).minimumScaleFactor(0.6)
             }
-            Spacer(minLength: 4)
-            if !compatta {
-                Text(riga.cambi).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-            if let b = riga.binario {
-                Text(t(.binario, b)).font(.caption).foregroundStyle(.secondary)
-            }
+            Text(c.sotto).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func binario(_ numero: String, _ c: CorsaBreve) -> some View {
+        let cambiato = c.binarioPrima != nil
+        return Text(numero).font(.caption.weight(.bold))
+            .foregroundStyle(cambiato ? Binario.avviso : c.binarioConfermato ? Binario.ok : Color.secondary)
+            .padding(.horizontal, 5).frame(minWidth: 24, minHeight: 20)
+            .background(cambiato ? Binario.avvisoSfondo : c.binarioConfermato ? Binario.okSfondo : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+            .overlay { if !cambiato, !c.binarioConfermato { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.secondary.opacity(0.6)) } }
+    }
+
+    private func colore(_ c: CorsaBreve) -> Color {
+        switch c.gravita {
+        case .molto: Binario.errore
+        case .poco: Binario.avviso
+        default: Binario.ok
         }
     }
 }

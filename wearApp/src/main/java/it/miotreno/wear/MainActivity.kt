@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,15 +42,17 @@ import androidx.wear.compose.material.Colors
 import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
+import it.miotreno.core.schermate.CorsaBreve
+import it.miotreno.core.schermate.Polso
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private val coloriOrologio = Colors(
@@ -67,21 +70,27 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         val app = application as MioTrenoWear
+        val segui = savedInstanceState == null && intent?.getBooleanExtra(SEGUI, false) == true
         setContent {
             MaterialTheme(colors = coloriOrologio) {
-                AppOrologio(app)
+                AppOrologio(app, segui)
             }
         }
+    }
+
+    companion object {
+        /** Dal tile: segue subito il prossimo treno della prima tratta. */
+        const val SEGUI = "it.miotreno.wear.SEGUI"
     }
 }
 
 @Composable
-fun AppOrologio(app: MioTrenoWear) {
+fun AppOrologio(app: MioTrenoWear, segui: Boolean = false) {
     val stato by app.stato.collectAsStateWithLifecycle()
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
     var scelta by remember { mutableStateOf<Stazione?>(null) }
-    var trattaScelta by remember { mutableStateOf<Tratta?>(null) }
+    var trattaScelta by remember { mutableStateOf(if (segui) tratte.firstOrNull() else null) }
     val stazione = scelta
     val tratta = trattaScelta
     when {
@@ -91,7 +100,7 @@ fun AppOrologio(app: MioTrenoWear) {
         }
         tratta != null -> {
             BackHandler { trattaScelta = null }
-            TrattaOrologio(app, tratta)
+            TrattaOrologio(app, tratta, segui)
         }
         else -> Stazioni(tratte, preferite, onTratta = { trattaScelta = it }) { scelta = it }
     }
@@ -112,7 +121,7 @@ private fun Stazioni(tratte: List<Tratta>, preferite: List<Stazione>, onTratta: 
                     items(tratte) { t ->
                         Chip(
                             onClick = { onTratta(t) },
-                            label = { Text(t.nome, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                            label = { Text(t.nomeBreve, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                             colors = ChipDefaults.primaryChipColors(),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -194,23 +203,40 @@ private fun RigaOrologio(riga: RigaTabellone) {
     )
 }
 
-/** I prossimi treni di una tratta, nel verso giusto per l'ora (dalle 13 il ritorno). */
+/** I prossimi treni di una tratta nel verso del momento, e «Segui» per ricevere gli avvisi (tavola M3-Orologio). */
 @Composable
-private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta) {
+private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Boolean) {
     var treni by remember { mutableStateOf<List<ProssimoTreno>?>(null) }
     var errore by remember { mutableStateOf(false) }
-    val tratta = remember(salvata.id) { salvata.versoDelMomento(adessoMs()) }
+    var messaggio by remember { mutableStateOf<String?>(null) }
+    val ambito = rememberCoroutineScope()
+    val tratta = remember(salvata.id) { salvata.versoDelMomento(adessoMs(), app.dati.ritornoDalle13) }
+    suspend fun segui(p: ProssimoTreno) {
+        messaggio = try {
+            val treno = Polso.daSeguire(app.viaggiaTreno, p, tratta)
+            if (treno == null) Testi.t(Chiave.POLSO_NON_TROVATO)
+            else if (app.segui(treno)) Testi.t(Chiave.POLSO_SEGUO) else Testi.t(Chiave.ERRORE_RETE)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Testi.t(Chiave.ERRORE_RETE)
+        }
+    }
     LaunchedEffect(tratta.id) {
+        var primoGiro = true
         while (true) {
             try {
-                treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, 3)
+                val trovati = Polso.treni(app.leFrecce, app.viaggiaTreno, tratta, 3)
+                treni = trovati
                 errore = false
+                if (primoGiro && seguiSubito) trovati.firstOrNull { !it.soppresso }?.let { segui(it) }
+                primoGiro = false
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (treni == null) errore = true
             }
-            delay(120_000)
+            delay(60_000)
         }
     }
     val lista = rememberScalingLazyListState()
@@ -222,40 +248,39 @@ private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta) {
             }
             elenco == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> ScalingLazyColumn(state = lista, modifier = Modifier.fillMaxSize()) {
-                item { ListHeader { Text(tratta.nome, maxLines = 2, textAlign = TextAlign.Center) } }
+                item { ListHeader { Text(tratta.nomeBreve, maxLines = 2, textAlign = TextAlign.Center, color = Verde) } }
                 if (elenco.isEmpty()) item { Text(Testi.t(Chiave.NESSUN_TRENO), textAlign = TextAlign.Center) }
-                items(elenco) { p -> RigaTrattaOrologio(p) }
+                items(elenco) { p -> RigaCorsa(Polso.corsa(p)) }
+                val primo = elenco.firstOrNull { !it.soppresso }
+                if (primo != null) {
+                    item {
+                        Chip(
+                            onClick = { ambito.launch { segui(primo) } },
+                            label = { Text(Testi.t(Chiave.POLSO_SEGUI), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold) },
+                            colors = ChipDefaults.chipColors(backgroundColor = Color(0xFF00703E), contentColor = Color.White),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                messaggio?.let { m -> item { Text(m, textAlign = TextAlign.Center, style = MaterialTheme.typography.caption2) } }
             }
         }
     }
 }
 
+/** «17:40 +5′» e sotto «FR 9518 · bin. 12». */
 @Composable
-private fun RigaTrattaOrologio(p: ProssimoTreno) {
-    val ritardo = p.ritardo
-    val (testoRitardo, colore) = when {
-        p.soppresso -> Testi.t(Chiave.SOPPRESSO) to Rosso
-        ritardo == null -> "" to Verde
-        ritardo <= 0 -> "0′" to Verde
-        ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString()) to Arancione
-        else -> Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString()) to Rosso
-    }
+private fun RigaCorsa(c: CorsaBreve) {
     Chip(
         onClick = {},
         colors = ChipDefaults.secondaryChipColors(),
         modifier = Modifier.fillMaxWidth(),
         label = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${p.soluzione.partenza}–${p.soluzione.arrivo}", fontWeight = FontWeight.Bold)
-                if (testoRitardo.isNotEmpty()) Text(testoRitardo, color = colore, fontWeight = FontWeight.Bold)
+                Text(c.ora, fontWeight = FontWeight.Bold)
+                Text(c.ritardoTesto, color = Color(c.gravita.argb), fontWeight = FontWeight.Bold)
             }
         },
-        secondaryLabel = {
-            Column {
-                Text(p.soluzione.tratte.firstOrNull()?.nomeTreno ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val binario = p.binario
-                if (binario != null) Text(Testi.t(Chiave.BINARIO, binario))
-            }
-        },
+        secondaryLabel = { Text(c.sotto, maxLines = 1, overflow = TextOverflow.Ellipsis) },
     )
 }

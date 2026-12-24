@@ -1,5 +1,6 @@
 import Foundation
 import Shared
+import SwiftUI
 
 /// Testo tradotto (le traduzioni sono in shared/testi/testi.tsv).
 func t(_ chiave: Chiave) -> String { Testi.shared.t(chiave: chiave) }
@@ -8,6 +9,18 @@ func t(_ chiave: Chiave, _ a: String, _ b: String) -> String { Testi.shared.t(ch
 
 /// "17:05" in ora italiana.
 func oraMinuti(_ epochMs: Int64) -> String { OraRoma.shared.oraMinuti(epochMs: epochMs) }
+
+/// I colori di un ritardo sulle superfici scure (orologio, Live Activity, widget del treno seguito).
+extension GravitaRitardo {
+    var chiaro: Color {
+        switch self {
+        case .molto: Color(red: 1, green: 180 / 255, blue: 171 / 255)
+        case .poco: Color(red: 1, green: 184 / 255, blue: 107 / 255)
+        case .inOrario: Color(red: 126 / 255, green: 226 / 255, blue: 176 / 255)
+        default: Color(white: 0.72)
+        }
+    }
+}
 
 func adesso() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
@@ -57,6 +70,20 @@ enum DatiWidget {
         let parti = tratta.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome] }
         if archivio.stringArray(forKey: chiaveTratta) == parti { return versoCambiato }
         archivio.set(parti, forKey: chiaveTratta)
+        return true
+    }
+
+    private static let chiaveSeguito = "widget.seguito"
+
+    /// Il treno seguito, per il suo widget; nil se non c'è o se il viaggio è finito.
+    static func seguito() -> TrenoSeguito? {
+        DatiUtente.companion.seguitoDa(testo: UserDefaults(suiteName: gruppo)?.string(forKey: chiaveSeguito), adessoMs: adesso())
+    }
+
+    /// Salva il treno seguito com'è nei dati; restituisce true se è cambiato.
+    static func salvaSeguito(_ valore: String?) -> Bool {
+        guard let archivio = UserDefaults(suiteName: gruppo), archivio.string(forKey: chiaveSeguito) != valore else { return false }
+        archivio.set(valore, forKey: chiaveSeguito)
         return true
     }
 

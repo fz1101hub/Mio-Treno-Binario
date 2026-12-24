@@ -38,6 +38,19 @@
             </intent-filter>
         </activity>
 
+        <!-- «Segui» dall'orologio Wear OS (Data Layer). -->
+        <service
+            android:name=".segui.RicevitoreOrologio"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/dall-orologio"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".segui.ServizioSegui"
             android:exported="false"

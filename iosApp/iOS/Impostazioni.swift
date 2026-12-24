@@ -303,7 +303,7 @@ struct VistaPrimoAvvio: View {
             }
             .frame(maxWidth: .infinity).padding(.top, 40).padding(.bottom, 12)
             GruppoRighe {
-                ForEach([Chiave.primoPromessaPubblicita, .primoPromessaCodice, .primoPromessaDati], id: \.name) { k in
+                ForEach([Chiave.primoPromessa1, .primoPromessa2, .primoPromessa3], id: \.name) { k in
                     HStack(spacing: 14) {
                         Image(systemName: "checkmark").font(.callout.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
                         Text(t(k)).font(.callout).foregroundStyle(Binario.testo)

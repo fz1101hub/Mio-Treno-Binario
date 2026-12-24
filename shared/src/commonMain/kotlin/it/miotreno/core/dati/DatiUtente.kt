@@ -209,9 +209,7 @@ class DatiUtente(val registro: Registro) {
 
     /** Il treno seguito, se c'è e non è scaduto. */
     fun trenoSeguito(adessoMs: Long): TrenoSeguito? {
-        val testo = registro.valore(SEGUITO) ?: return null
-        val t = runCatching { json.decodeFromString<TrenoSeguito>(testo) }.getOrNull() ?: return null
-        return if (adessoMs > t.fineMs) null else t
+        return seguitoDa(registro.valore(SEGUITO), adessoMs)
     }
 
     fun segui(treno: TrenoSeguito) = registro.imposta(SEGUITO, json.encodeToString(treno))
@@ -231,6 +229,14 @@ class DatiUtente(val registro: Registro) {
         const val ULTIMA_STAZIONE = "app/ultimaStazione"
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"
+
+        /** Il treno seguito dal valore salvato, se non è scaduto: lo legge anche il widget di iPhone, che ha solo quello. */
+        fun seguitoDa(testo: String?, adessoMs: Long): TrenoSeguito? {
+            if (testo == null) return null
+            val t = runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<TrenoSeguito>(testo) }.getOrNull() ?: return null
+            return if (adessoMs > t.fineMs) null else t
+        }
+
         const val TRATTA = "tratte/"
         const val TRENO_PREFERITO = "preferiti/treni/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"

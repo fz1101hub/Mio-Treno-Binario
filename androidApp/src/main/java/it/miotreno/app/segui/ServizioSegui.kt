@@ -85,7 +85,7 @@ class ServizioSegui : Service() {
                     if (dopo != null) {
                         val b = app.viaggiaTreno.andamentoDiOggi(dopo.numero)
                         if (b != null) {
-                            app.diario.registra(a, attuale.sigla)
+                            app.diario.registra(a, attuale.sigla, attuale.sali, attuale.scendi)
                             app.dati.segui(Seguito.seguente(attuale, dopo, b))
                             controllo = ControlloAvvisi()
                             continue
@@ -97,7 +97,7 @@ class ServizioSegui : Service() {
                     val stato = Seguito.statoViaggio(attuale, a)
                     if (r.concluso) {
                         // L'ultima notifica resta (arrivato o soppresso) per 30 minuti, ma non è più fissa.
-                        app.diario.registra(a, attuale.sigla)
+                        app.diario.registra(a, attuale.sigla, attuale.sali, attuale.scendi)
                         app.dati.smettiDiSeguire()
                         ServiceCompat.stopForeground(this@ServizioSegui, ServiceCompat.STOP_FOREGROUND_DETACH)
                         mostra(notifica(attuale, r, stato))
@@ -257,6 +257,21 @@ class ServizioSegui : Service() {
                 return
             }
             runCatching { am?.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, inizio, intento) }.onFailure { avvia(context) }
+        }
+
+        /**
+         * Come [programma], ma con l'app chiusa (il treno arriva dall'orologio): Android non lascia partire subito il
+         * servizio, una sveglia esatta sì. Se non si può, il treno parte quando apri l'app.
+         */
+        fun programmaDaLontano(context: Context, treno: TrenoSeguito) {
+            runCatching { programma(context, treno) }.onFailure {
+                val am = context.getSystemService(AlarmManager::class.java) ?: return
+                val intento = PendingIntent.getBroadcast(
+                    context, 20, Intent(context, RicevitoreSegui::class.java),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, adessoMs() + 5_000L, intento) }
+            }
         }
 
         fun ferma(context: Context) {

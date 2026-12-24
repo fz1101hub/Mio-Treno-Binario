@@ -31,6 +31,9 @@ data class Viaggio(
     /** Funzione «Viaggi di lavoro»: segnato come viaggio di lavoro, con il prezzo del biglietto. */
     val lavoro: Boolean = false,
     val prezzoCentesimi: Int? = null,
+    /** Arrivo programmato e reale dove scendi, per il riepilogo del ritardo e l'indennizzo. */
+    val arrivoMs: Long? = null,
+    val arrivoRealeMs: Long? = null,
 ) {
     val inOrario: Boolean get() = !soppresso && Puntualita.inOrario(ritardo, categoria)
 
@@ -38,17 +41,24 @@ data class Viaggio(
     val nomeConOrario: String get() = "$sigla · ${OraRoma.oraMinuti(partenzaMs)}"
 
     companion object {
-        fun daAndamento(a: Andamento, sigla: String): Viaggio {
-            val partenza = a.fermate.firstOrNull()?.partenzaProgrammataMs ?: a.dataPartenzaMs
+        /** Il viaggio tra dove sali e dove scendi (codici ViaggiaTreno; null = i capolinea del treno). */
+        fun daAndamento(a: Andamento, sigla: String, sali: String? = null, scendi: String? = null): Viaggio {
+            val da = a.fermate.firstOrNull { it.codice == sali }
+            val fine = a.fermate.firstOrNull { it.codice == scendi }
+            val inizio = da ?: a.fermate.firstOrNull()
+            val ultima = fine ?: a.fermate.lastOrNull { !it.soppressa }
+            val ritardo = if (fine != null && fine.arrivoRealeMs != null) fine.ritardo else a.ritardo
             return Viaggio(
                 id = "${a.numero}-${a.dataPartenzaMs}",
                 sigla = sigla,
                 categoria = a.categoria,
-                da = a.origineBella,
-                a = a.destinazioneBella,
-                partenzaMs = partenza,
-                ritardo = a.ritardo.coerceAtLeast(0),
-                soppresso = a.soppresso,
+                da = da?.nomeBello ?: a.origineBella,
+                a = fine?.nomeBello ?: a.destinazioneBella,
+                partenzaMs = inizio?.partenzaProgrammataMs ?: a.dataPartenzaMs,
+                ritardo = ritardo.coerceAtLeast(0),
+                soppresso = a.soppresso || fine?.soppressa == true,
+                arrivoMs = ultima?.arrivoProgrammatoMs,
+                arrivoRealeMs = ultima?.arrivoRealeMs,
             )
         }
     }
@@ -67,8 +77,8 @@ class DiarioViaggi(private val archivio: Archivio) {
     }
 
     /** Registra (o aggiorna) il viaggio di un treno seguito, alla fine. Lavoro e prezzo già segnati restano. */
-    fun registra(andamento: Andamento, sigla: String) {
-        val nuovo = Viaggio.daAndamento(andamento, sigla)
+    fun registra(andamento: Andamento, sigla: String, sali: String? = null, scendi: String? = null) {
+        val nuovo = Viaggio.daAndamento(andamento, sigla, sali, scendi)
         val prima = elenco.firstOrNull { it.id == nuovo.id }
         aggiungi(if (prima == null) nuovo else nuovo.copy(lavoro = prima.lavoro, prezzoCentesimi = prima.prezzoCentesimi))
     }

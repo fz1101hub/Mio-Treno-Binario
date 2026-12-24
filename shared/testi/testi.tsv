@@ -1081,3 +1081,46 @@ mappeGoogleNota	Se non è installata, si apre in Safari	If it isn't installed, i
 mappeAppleNota	L'app Mappe di Apple	Apple's Maps app	L'app Plans d'Apple	La app Mapas de Apple	Die App Karten von Apple	A app Mapas da Apple
 mappeApple	Mappe	Maps	Plans	Mapas	Karten	Mapas
 avvisiQuiIphone	Avvisi su questo iPhone	Alerts on this iPhone	Alertes sur cet iPhone	Avisos en este iPhone	Hinweise auf diesem iPhone	Avisos neste iPhone
+
+traMinuti	tra {0} min	in {0} min	dans {0} min	en {0} min	in {0} Min.	em {0} min
+polsoSeguo	Seguito: gli avvisi arrivano dal telefono	Following: alerts come from your phone	Suivi : les alertes arrivent du téléphone	Siguiendo: los avisos llegan del teléfono	Gefolgt: Hinweise kommen vom Telefon	A seguir: os avisos chegam do telefone
+polsoNonTrovato	Oggi questo treno non risulta	This train isn't listed today	Ce train n'est pas listé aujourd'hui	Hoy este tren no consta	Dieser Zug ist heute nicht gelistet	Hoje este comboio não consta
+polsoSegui	Segui	Follow	Suivre	Seguir	Folgen	Seguir
+
+widgetSeguitoDescrizione	Ritardo e arrivo del treno che segui, senza aprire l'app	Delay and arrival of the train you follow, without opening the app	Retard et arrivée du train que vous suivez, sans ouvrir l'app	Retraso y llegada del tren que sigues, sin abrir la app	Verspätung und Ankunft des Zugs, dem du folgst, ohne die App zu öffnen	Atraso e chegada do comboio que segue, sem abrir a app
+
+ritardoTitolo	Riepilogo del ritardo	Delay summary	Récapitulatif du retard	Resumen del retraso	Verspätungsnachweis	Resumo do atraso
+ritardoIntro	Una scheda da mostrare al lavoro o a scuola, con i dati pubblicati quel giorno.	A card to show at work or school, with the data published that day.	Une fiche à montrer au travail ou à l'école, avec les données publiées ce jour-là.	Una ficha para mostrar en el trabajo o en clase, con los datos publicados ese día.	Eine Karte für Arbeit oder Schule, mit den an diesem Tag veröffentlichten Daten.	Uma ficha para mostrar no trabalho ou na escola, com os dados publicados nesse dia.
+ritardoEtichetta	Mio Treno · Riepilogo	Mio Treno · Summary	Mio Treno · Récapitulatif	Mio Treno · Resumen	Mio Treno · Übersicht	Mio Treno · Resumo
+ritardoPartenza	Partenza	Departure	Départ	Salida	Abfahrt	Partida
+ritardoPrevisto	Arrivo previsto	Scheduled arrival	Arrivée prévue	Llegada prevista	Geplante Ankunft	Chegada prevista
+ritardoReale	Arrivo reale	Actual arrival	Arrivée réelle	Llegada real	Tatsächliche Ankunft	Chegada real
+ritardoAllArrivo	all'arrivo	on arrival	à l'arrivée	a la llegada	bei Ankunft	à chegada
+ritardoFonte	Fonte: {0}, rilevato alle {1} a {2}. Non è un documento ufficiale.	Source: {0}, recorded at {1} in {2}. Not an official document.	Source : {0}, relevé à {1} à {2}. Ce n'est pas un document officiel.	Fuente: {0}, registrado a las {1} en {2}. No es un documento oficial.	Quelle: {0}, erfasst um {1} in {2}. Kein offizielles Dokument.	Fonte: {0}, registado às {1} em {2}. Não é um documento oficial.
+ritardoFonteSenzaOra	Fonte: {0}. Non è un documento ufficiale.	Source: {0}. Not an official document.	Source : {0}. Ce n'est pas un document officiel.	Fuente: {0}. No es un documento oficial.	Quelle: {0}. Kein offizielles Dokument.	Fonte: {0}. Não é um documento oficial.
+ritardoCondividi	Condividi immagine	Share image	Partager l'image	Compartir imagen	Bild teilen	Partilhar imagem
+ritardoSalvaFoto	Salva nelle foto	Save to photos	Enregistrer dans les photos	Guardar en fotos	In Fotos sichern	Guardar nas fotos
+ritardoSalvata	Salvata nelle foto	Saved to photos	Enregistrée dans les photos	Guardada en fotos	In Fotos gesichert	Guardada nas fotos
+ritardoRimborsi	Rimborsi e indennizzi	Refunds and compensation	Remboursements et indemnités	Reembolsos e indemnizaciones	Erstattungen und Entschädigungen	Reembolsos e indemnizações
+ritardoRimborsiNota	Quando spettano e come chiederli	When you're entitled and how to claim	Quand y avez-vous droit et comment les demander	Cuándo corresponden y cómo pedirlos	Wann sie dir zustehen und wie du sie beantragst	Quando tem direito e como pedir
+ritardoApri	Apri il riepilogo da mostrare al lavoro	Open the summary to show at work	Ouvrir le récapitulatif à montrer au travail	Abrir el resumen para el trabajo	Nachweis für die Arbeit öffnen	Abrir o resumo para mostrar no trabalho
+indennizzoQuanto	Quanto spetta	How much you get	Combien vous revient	Cuánto corresponde	Wie viel dir zusteht	Quanto lhe cabe
+indennizzoArrivatoAlle	Arrivato alle	Arrived at	Arrivé à	Llegó a las	Angekommen um	Chegou às
+indennizzoNessuno	Nessun viaggio seguito negli ultimi tre mesi dà diritto a un indennizzo. Se ne prendi uno in ritardo, lo trovi qui.	No trip you followed in the last three months entitles you to compensation. If one arrives late, you'll find it here.	Aucun trajet suivi ces trois derniers mois ne donne droit à une indemnité. Si l'un d'eux arrive en retard, il s'affichera ici.	Ningún viaje seguido en los últimos tres meses da derecho a indemnización. Si uno llega tarde, lo verás aquí.	Keine in den letzten drei Monaten verfolgte Fahrt berechtigt zu einer Entschädigung. Kommt eine zu spät an, findest du sie hier.	Nenhuma viagem seguida nos últimos três meses dá direito a indemnização. Se uma chegar atrasada, aparece aqui.
+pianoTitolo	Piano B	Plan B	Plan B	Plan B	Plan B	Plano B
+pianoSoppresso	{0} soppresso	{0} cancelled	{0} supprimé	{0} suprimido	{0} fällt aus	{0} suprimido
+pianoRitardo	{0} con {1} minuti di ritardo	{0} is {1} minutes late	{0} avec {1} minutes de retard	{0} con {1} minutos de retraso	{0} mit {1} Minuten Verspätung	{0} com {1} minutos de atraso
+pianoSotto	Partenza delle {0} · {1}	{0} departure · {1}	Départ de {0} · {1}	Salida de las {0} · {1}	Abfahrt um {0} · {1}	Partida das {0} · {1}
+pianoVerso	Per arrivare a {0}	To get to {0}	Pour arriver à {0}	Para llegar a {0}	Um nach {0} zu kommen	Para chegar a {0}
+pianoSulPrevisto	+{0} min sul previsto	+{0} min on schedule	+{0} min sur l'horaire	+{0} min sobre lo previsto	+{0} Min. später als geplant	+{0} min face ao previsto
+pianoComePrevisto	arrivi come previsto	you arrive as planned	vous arrivez comme prévu	llegas como estaba previsto	du kommst wie geplant an	chega como previsto
+pianoVale	Vale il tuo abbonamento	Your pass is valid	Votre abonnement est valable	Vale tu abono	Dein Abo gilt	O seu passe é válido
+pianoNonVale	Serve un altro biglietto	You need another ticket	Il faut un autre billet	Necesitas otro billete	Du brauchst ein anderes Ticket	Precisa de outro bilhete
+pianoNessuna	Nelle prossime ore non ci sono altri treni utili su questa tratta.	There are no other useful trains on this route in the next few hours.	Aucun autre train utile sur ce trajet dans les prochaines heures.	No hay otros trenes útiles en este trayecto en las próximas horas.	In den nächsten Stunden gibt es keine anderen passenden Züge auf dieser Strecke.	Não há outros comboios úteis neste trajeto nas próximas horas.
+pianoMappe	Bus e metro	Bus and metro	Bus et métro	Bus y metro	Bus und U-Bahn	Autocarro e metro
+pianoMappeNota	Apri il percorso nell'app di mappe	Open the route in the maps app	Ouvrir l'itinéraire dans l'app de cartes	Abrir la ruta en la app de mapas	Route in der Karten-App öffnen	Abrir o percurso na app de mapas
+pianoAvvisa	Avvisa che tardi	Say you'll be late	Prévenir du retard	Avisar del retraso	Verspätung melden	Avisar do atraso
+pianoRiepilogo	Riepilogo per il lavoro	Summary for work	Récapitulatif pour le travail	Resumen para el trabajo	Nachweis für die Arbeit	Resumo para o trabalho
+pianoMessaggio	{0}: arrivo verso le {1}.	{0}: I'll arrive around {1}.	{0} : j'arrive vers {1}.	{0}: llego hacia las {1}.	{0}: Ich komme gegen {1} an.	{0}: chego por volta das {1}.
+pianoMessaggioSolo	{0}: arriverò in ritardo.	{0}: I'll be late.	{0} : je serai en retard.	{0}: llegaré tarde.	{0}: Ich komme später.	{0}: vou chegar atrasado.
+pianoPiede	Si apre dalle Partenze e dalla notifica quando un tuo treno è soppresso o ha almeno 30 minuti di ritardo. Le corse soppresse contano per l'indennizzo dell'abbonamento.	It opens from Departures and from the notification when one of your trains is cancelled or at least 30 minutes late. Cancelled trains count towards pass compensation.	Il s'ouvre depuis Départs et depuis la notification quand l'un de vos trains est supprimé ou a au moins 30 minutes de retard. Les trains supprimés comptent pour l'indemnité de l'abonnement.	Se abre desde Salidas y desde la notificación cuando un tren tuyo está suprimido o lleva al menos 30 minutos de retraso. Los trenes suprimidos cuentan para la indemnización del abono.	Öffnet sich über Abfahrten und die Benachrichtigung, wenn einer deiner Züge ausfällt oder mindestens 30 Minuten Verspätung hat. Ausgefallene Züge zählen für die Abo-Entschädigung.	Abre a partir de Partidas e da notificação quando um dos seus comboios é suprimido ou tem pelo menos 30 minutos de atraso. As supressões contam para a indemnização do passe.

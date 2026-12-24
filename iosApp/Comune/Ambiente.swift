@@ -57,6 +57,7 @@ final class Ambiente: ObservableObject {
             Collegamento.shared.invia()
             #if os(iOS)
             SincroICloud.shared.invia()
+            GestoreSegui.shared.seCambiato(ambiente: self)
             GestoreRiepilogo.shared.aggiorna(ambiente: self)
             GestoreRinnovo.shared.aggiorna(ambiente: self)
             GestoreLavori.shared.aggiorna(ambiente: self)
@@ -97,7 +98,8 @@ final class Ambiente: ObservableObject {
         let stazione = dati.ultimaStazione ?? dati.stazioniPreferite().first
         let stazioneCambiata = DatiWidget.salva(stazione)
         let trattaCambiata = DatiWidget.salvaTratta(dati.tratte().first, girare: dati.ritornoDalle13)
-        if stazioneCambiata || trattaCambiata {
+        let seguitoCambiato = DatiWidget.salvaSeguito(registro.valore(chiave: DatiUtente.companion.SEGUITO))
+        if stazioneCambiata || trattaCambiata || seguitoCambiato {
             WidgetCenter.shared.reloadAllTimelines()
         }
     }

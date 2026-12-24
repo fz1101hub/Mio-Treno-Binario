@@ -15,6 +15,18 @@ final class GestoreSegui {
     private var compito: Task<Void, Never>?
     private var controllo = ControlloAvvisi()
     private var controlloDi: String?
+    /// Il treno che questo iPhone sta seguendo: serve a riconoscere quelli che arrivano da un altro dispositivo.
+    private var inCorso: String?
+
+    private static func nome(_ x: TrenoSeguito) -> String { "\(x.numero)-\(x.dataPartenzaMs)" }
+
+    /// «Segui» toccato sull'Apple Watch o su un altro iPhone: i dati sono già arrivati, qui comincia a seguire.
+    func seCambiato(ambiente: Ambiente) {
+        let nuovo = ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome)
+        guard nuovo != inCorso else { return }
+        inCorso = nuovo
+        if nuovo != nil { riprendi(ambiente: ambiente) }
+    }
 
     /// Dal tabellone, da Siri: tutto il treno, con le scelte di partenza.
     func segui(_ andamento: Andamento, ambiente: Ambiente) {
@@ -24,11 +36,13 @@ final class GestoreSegui {
     /// Dal foglio «Segui il treno», con le scelte fatte.
     func segui(_ treno: TrenoSeguito, ambiente: Ambiente) {
         if let prima = ambiente.dati.trenoSeguito(adessoMs: adesso()), prima.sigla != treno.sigla { finisci() }
+        inCorso = Self.nome(treno)
         ambiente.dati.segui(treno: treno)
         riprendi(ambiente: ambiente)
     }
 
     func smetti(ambiente: Ambiente) {
+        inCorso = nil
         ambiente.dati.smettiDiSeguire()
         compito?.cancel()
         compito = nil
@@ -61,9 +75,11 @@ final class GestoreSegui {
             // Viaggi con cambio: sceso dal primo treno si passa da soli al seguente.
             if let dopo = Seguito.shared.trenoDopo(treno: treno, a: a),
                let altro = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: dopo.numero) {
-                ambiente.diario.registra(andamento: a, sigla: treno.sigla)
+                ambiente.diario.registra(andamento: a, sigla: treno.sigla, sali: treno.sali, scendi: treno.scendi)
                 await chiudi(treno, a)
-                ambiente.dati.segui(treno: Seguito.shared.seguente(treno: treno, prossimo: dopo, a: altro))
+                let seguente = Seguito.shared.seguente(treno: treno, prossimo: dopo, a: altro)
+                inCorso = Self.nome(seguente)
+                ambiente.dati.segui(treno: seguente)
                 return await aggiornaUnaVolta(ambiente: ambiente)
             }
             let r = Seguito.shared.riassunto(a: a, sigla: treno.sigla)
@@ -76,7 +92,7 @@ final class GestoreSegui {
             await aggiorna(treno: treno, andamento: a, avviso: avviso, ambiente: ambiente)
             await programmaAvvisi(treno: treno, andamento: a)
             if Seguito.shared.statoViaggio(treno: treno, a: a).concluso {
-                ambiente.diario.registra(andamento: a, sigla: treno.sigla)
+                ambiente.diario.registra(andamento: a, sigla: treno.sigla, sali: treno.sali, scendi: treno.scendi)
                 ambiente.dati.smettiDiSeguire()
                 return false
             }

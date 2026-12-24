@@ -62,7 +62,7 @@ private struct Presentazione: View {
             Text(t(.appNome)).font(.largeTitle.weight(.bold))
             Text(t(.primoSottotitolo)).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
             GruppoRighe {
-                ForEach([Chiave.primoPromessaPubblicita, .primoPromessaCodice, .primoPromessaDati], id: \.name) { k in
+                ForEach([Chiave.primoPromessa1, .primoPromessa2, .primoPromessa3], id: \.name) { k in
                     Label { Text(t(k)).font(.callout).frame(maxWidth: .infinity, alignment: .leading) } icon: {
                         Image(systemName: "checkmark").foregroundStyle(Binario.verdeTesto)
                     }
