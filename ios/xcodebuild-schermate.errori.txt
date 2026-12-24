@@ -1,2 +1,0 @@
-220:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Schermate/SchermateTest.swift:505:10: error: invalid redeclaration of 'testSincronizzazione()'
-245:** TEST FAILED **
