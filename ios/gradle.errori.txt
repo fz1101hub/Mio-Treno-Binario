@@ -1,1 +1,5 @@
-59:BUILD SUCCESSFUL in 3m 6s
+44:> Task :shared:compileKotlinWatchosArm64 FAILED
+45:e: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/appleMain/kotlin/it/miotreno/core/orario/FileOrario.kt:31:77 Argument type mismatch: actual type is 'ULong', but 'UInt' was expected.
+52:* What went wrong:
+121:Caused by: org.jetbrains.kotlin.backend.konan.KonanCompilationException: Compilation finished with errors
+252:BUILD FAILED in 1m 24s
