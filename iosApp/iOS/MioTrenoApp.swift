@@ -73,13 +73,13 @@ struct Radice: View {
 
     var body: some View {
         contenuto
-            // Un tocco sulla Live Activity o sul widget del treno seguito.
+            // Un tocco sulla Live Activity o su un widget.
             .onOpenURL { url in
                 guard url.scheme == "miotreno" else { return }
                 if url.host() == "viaggio" { ambiente.daAprire = "inViaggio" }
-                if url.host() == "pianob", let dove = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value {
-                    ambiente.daAprire = "pianoB:" + dove
-                }
+                let dove = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "dove" }?.value
+                if url.host() == "pianob", let dove { ambiente.daAprire = "pianoB:" + dove }
+                if url.host() == "partenze", let dove { ambiente.daAprire = "partenze:" + dove }
             }
     }
 
@@ -136,6 +136,12 @@ struct Radice: View {
         // Dalla «Vista semplice» si passa all'app completa, che ha la schermata chiesta.
         completa = true
         ambiente.daAprire = nil
+        if richiesta.hasPrefix("partenze:") {
+            tratta = String(richiesta.dropFirst(9))
+            percorsoPartenze = []
+            scheda = .partenze
+            return
+        }
         let semplici: [String: DestinazionePerTe] = [
             "inViaggio": .inViaggio, "mattino": .mattino, "avvisi": .avvisi, "lavori": .lavori, "abbonamento": .abbonamento, "bonus": .bonus,
             "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia,

@@ -3,7 +3,6 @@ package it.miotreno.app.ui
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.SchedaPianoB
 import kotlinx.coroutines.delay
-import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
 import it.miotreno.core.schermate.LeTuePartenze
 import android.widget.Toast

@@ -42,18 +42,19 @@ enum DatiWidget {
         return Stazione(codice: codice, nome: nome)
     }
 
-    private static let chiaveTratta = "widget.tratta"
+    private static let chiaveTratte = "widget.tratte"
 
-    /// La prima tratta salvata, per il widget della tratta.
-    static func tratta() -> Tratta? {
-        guard let archivio = UserDefaults(suiteName: gruppo),
-              let parti = archivio.stringArray(forKey: chiaveTratta), parti.count == 5 else { return nil }
-        return Tratta(
-            id: parti[0],
-            da: Stazione(codice: parti[1], nome: parti[2]),
-            a: Stazione(codice: parti[3], nome: parti[4])
-        )
+    /// Le tratte salvate, nell'ordine dell'app: una riga ciascuna, con i campi separati da una tabulazione.
+    static func tratte() -> [Tratta] {
+        (UserDefaults(suiteName: gruppo)?.stringArray(forKey: chiaveTratte) ?? []).compactMap { riga in
+            let parti = riga.components(separatedBy: "\t")
+            guard parti.count == 5 else { return nil }
+            return Tratta(id: parti[0], da: Stazione(codice: parti[1], nome: parti[2]), a: Stazione(codice: parti[3], nome: parti[4]))
+        }
     }
+
+    /// La prima tratta salvata.
+    static func tratta() -> Tratta? { tratte().first }
 
     private static let chiaveRitorno = "widget.ritornoDalle13"
 
@@ -62,14 +63,14 @@ enum DatiWidget {
         UserDefaults(suiteName: gruppo)?.object(forKey: chiaveRitorno) as? Bool ?? true
     }
 
-    /// Salva la tratta del widget e il verso; restituisce true se è cambiato qualcosa.
-    static func salvaTratta(_ tratta: Tratta?, girare: Bool) -> Bool {
+    /// Salva le tratte dei widget e il verso; restituisce true se è cambiato qualcosa.
+    static func salvaTratte(_ tratte: [Tratta], girare: Bool) -> Bool {
         guard let archivio = UserDefaults(suiteName: gruppo) else { return false }
         let versoCambiato = ritornoDalle13 != girare
         if versoCambiato { archivio.set(girare, forKey: chiaveRitorno) }
-        let parti = tratta.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome] }
-        if archivio.stringArray(forKey: chiaveTratta) == parti { return versoCambiato }
-        archivio.set(parti, forKey: chiaveTratta)
+        let righe = tratte.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome].joined(separator: "\t") }
+        if (archivio.stringArray(forKey: chiaveTratte) ?? []) == righe { return versoCambiato }
+        archivio.set(righe, forKey: chiaveTratte)
         return true
     }
 

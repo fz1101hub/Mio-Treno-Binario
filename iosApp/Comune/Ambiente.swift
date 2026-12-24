@@ -99,7 +99,7 @@ final class Ambiente: ObservableObject {
     private func aggiornaWidget() {
         let stazione = dati.ultimaStazione ?? dati.stazioniPreferite().first
         let stazioneCambiata = DatiWidget.salva(stazione)
-        let trattaCambiata = DatiWidget.salvaTratta(dati.tratte().first, girare: dati.ritornoDalle13)
+        let trattaCambiata = DatiWidget.salvaTratte(dati.tratte(), girare: dati.ritornoDalle13)
         let seguitoCambiato = DatiWidget.salvaSeguito(registro.valore(chiave: DatiUtente.companion.SEGUITO))
         if stazioneCambiata || trattaCambiata || seguitoCambiato {
             WidgetCenter.shared.reloadAllTimelines()

@@ -2,7 +2,6 @@ package it.miotreno.app.ui
 
 import it.miotreno.core.schermate.ViaggioConCambio
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

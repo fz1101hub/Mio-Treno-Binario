@@ -64,6 +64,13 @@ import it.miotreno.app.ui.ContenutoSemplice
 import it.miotreno.app.ui.AzioniPianoB
 import it.miotreno.app.ui.ContenutoIndennizzo
 import it.miotreno.app.ui.ContenutoPianoB
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.preferenze.TipoPreferenza
+import it.miotreno.core.schermate.PaginaPolso
+import it.miotreno.core.schermate.OpzioniWidget
+import it.miotreno.core.schermate.CorsaBreve
+import it.miotreno.app.ui.ContenutoWidget
 import it.miotreno.app.ui.ContenutoRiepilogoRitardo
 import it.miotreno.core.schermate.FasciaIndennizzo
 import it.miotreno.core.schermate.OpzionePianoB
@@ -638,6 +645,26 @@ class SchermateTest {
                 i to GiornoTreno("2026-11-%02d".format(i + 1), 3214, "REG", "S1", "S2", r, false, null, 0)
             },
             registra = true, binario = true,
+        )
+    }
+
+    @Test
+    fun widget() = foto("M3-Widget", null) {
+        fun corsa(ora: String, treno: String, binario: String, prima: String?, confermato: Boolean, ritardo: Int) =
+            CorsaBreve(ora, ora, treno, treno, "", binario, prima, confermato, ritardo, false, 0)
+        ContenutoWidget(
+            o = OpzioniWidget("Torino", null, true, false, setOf(TipoPreferenza.REGIONALI, TipoPreferenza.BUS)),
+            tratte = listOf(Tratta("1", Stazione("S08409", "ROMA TERMINI"), Stazione("S00219", "TORINO PORTA NUOVA"))),
+            ritorno = false,
+            anteprima = PaginaPolso(
+                "Torino · Roma → Torino",
+                listOf(
+                    corsa("17:40", "Frecciarossa 9518", "12", null, true, 5), corsa("17:50", "FR 9542 + RV 2027", "11", null, true, 12),
+                    corsa("18:20", "Intercity 597", "9", "7", true, 0),
+                ),
+                false,
+            ),
+            ora = "17:28", pulsante = Testi.t(Chiave.WIDGET_METTI), onCambia = {}, onPulsante = {}, onIndietro = {},
         )
     }
 

@@ -3,18 +3,11 @@
 package it.miotreno.app.ui
 
 import it.miotreno.core.tratte.Tratta
+import it.miotreno.app.widget.ScelteWidget
 import it.miotreno.core.schermate.SchedaPianoB
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -130,6 +123,10 @@ fun AppMioTreno(app: MioTrenoApp) {
                 trattaPianoB = dove.tratta
                 trenoPianoB = dove.numero
                 nav.navigate("pianoB") { launchSingleTop = true }
+            }
+            richiesta.startsWith(MainActivity.APRI_PARTENZE) -> {
+                trattaAttiva = richiesta.substringAfter(':').ifEmpty { null }
+                vaiAScheda(nav, Scheda.PARTENZE.rotta)
             }
             richiesta.startsWith(MainActivity.APRI_STAZIONE) -> {
                 val (codice, nome) = richiesta.substringAfter(':').split('|', limit = 2).takeIf { it.size == 2 } ?: return@LaunchedEffect
@@ -392,6 +389,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                     SchermataMese(app = app, onIndietro = { nav.popBackStack() }, onRitardo = { id -> nav.navigate("riepilogoRitardo?id=" + android.net.Uri.encode(id)) })
                 }
             }
+            composable("widget") {
+                SchermataWidget(app, ScelteWidget.MODELLO, onIndietro = { nav.popBackStack() })
+            }
             composable("pianoB") {
                 SchermataPianoB(
                     app, trattaPianoB, trenoPianoB,
@@ -474,6 +474,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onBonus = { nav.navigate("bonus") },
                     onSpese = { nav.navigate("spese730") },
                     onIndennizzo = { nav.navigate("indennizzo") },
+                    onWidget = { nav.navigate("widget") },
                     onInformazioni = { nav.navigate("informazioni") },
                     onAssistente = { nav.navigate("assistente") },
                     onIndietro = { nav.popBackStack() },

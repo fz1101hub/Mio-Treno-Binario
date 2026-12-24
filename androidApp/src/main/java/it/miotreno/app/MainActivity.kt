@@ -50,6 +50,9 @@ class MainActivity : ComponentActivity() {
         const val APRI_RITORNO = "ritorno:"
         const val APRI_STAZIONE = "stazione:"
 
+        /** Dal widget: «Le tue partenze» su quella tratta (vuoto = la prima). */
+        const val APRI_PARTENZE = "partenze:"
+
         /** «codice|nome|codice|nome|numero»: da dove, a dove e il treno che seguivi. */
         const val APRI_PIANO_B = "pianoB:"
     }

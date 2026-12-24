@@ -303,6 +303,7 @@ fun SchermataImpostazioni(
     onInformazioni: () -> Unit,
     onAssistente: () -> Unit,
     onIndennizzo: () -> Unit,
+    onWidget: () -> Unit,
     onIndietro: () -> Unit,
 ) {
     val contesto = LocalContext.current
@@ -337,7 +338,7 @@ fun SchermataImpostazioni(
             silenzio = locali.third,
             collegamenti = listOf(
                 VoceImpostazione(Testi.t(Chiave.OROLOGIO), Testi.t(Chiave.OROLOGIO_STATO), onClick = null),
-                VoceImpostazione(Testi.t(Chiave.WIDGET_VOCE), Testi.t(Chiave.WIDGET_STATO), onClick = null),
+                VoceImpostazione(Testi.t(Chiave.WIDGET_VOCE), Testi.t(Chiave.WIDGET_PERSONALIZZA), onClick = onWidget),
                 VoceImpostazione(Testi.t(Chiave.ASSISTENTE_TITOLO), Testi.t(Chiave.ASSISTENTE_STATO), onClick = onAssistente),
             ),
             altro = listOf(

@@ -24,3 +24,13 @@
 "Numero del treno" = "Número do comboio";
 "Che numero ha il treno?" = "Qual é o número do comboio?";
 "Apri Mio Treno" = "Abrir o Mio Treno";
+"Widget della tratta" = "Widget do trajeto";
+"Ora, treno, binario e ritardo dei prossimi treni." = "Hora, comboio, linha e atraso dos próximos comboios.";
+"Titolo" = "Título";
+"Tratta" = "Trajeto";
+"Colonna del binario" = "Coluna da linha";
+"Dalle 13 mostra il ritorno" = "A partir das 13h mostra o regresso";
+"Nascondi i regionali" = "Ocultar os regionais";
+"Nascondi i bus" = "Ocultar os autocarros";
+"Nascondi Italo" = "Ocultar o Italo";
+"Nascondi i treni notte" = "Ocultar os comboios noturnos";

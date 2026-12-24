@@ -1,14 +1,76 @@
+import AppIntents
 import Shared
 import SwiftUI
 import WidgetKit
 
+/// Una tratta salvata, da scegliere nelle opzioni del widget.
+struct TrattaScelta: AppEntity {
+    let id: String
+    let nome: String
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Tratta"
+    static let defaultQuery = RicercaTratte()
+
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(nome)") }
+}
+
+struct RicercaTratte: EntityQuery {
+    private func tutte() -> [TrattaScelta] { DatiWidget.tratte().map { TrattaScelta(id: $0.id, nome: $0.nomeBreve) } }
+
+    func entities(for identifiers: [String]) async throws -> [TrattaScelta] { tutte().filter { identifiers.contains($0.id) } }
+
+    func suggestedEntities() async throws -> [TrattaScelta] { tutte() }
+}
+
+/// Le opzioni del widget (tavola M3-Widget): si aprono tenendolo premuto, «Modifica widget».
+struct OpzioniTratta: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Widget della tratta"
+    static let description = IntentDescription("Ora, treno, binario e ritardo dei prossimi treni.")
+
+    @Parameter(title: "Titolo")
+    var titolo: String?
+
+    @Parameter(title: "Tratta")
+    var tratta: TrattaScelta?
+
+    @Parameter(title: "Colonna del binario", default: true)
+    var binario: Bool
+
+    @Parameter(title: "Dalle 13 mostra il ritorno", default: true)
+    var ritorno: Bool
+
+    @Parameter(title: "Nascondi i regionali", default: false)
+    var senzaRegionali: Bool
+
+    @Parameter(title: "Nascondi i bus", default: false)
+    var senzaBus: Bool
+
+    @Parameter(title: "Nascondi Italo", default: false)
+    var senzaItalo: Bool
+
+    @Parameter(title: "Nascondi i treni notte", default: false)
+    var senzaNotte: Bool
+
+    var scelte: OpzioniWidget {
+        var nascosti = Set<TipoPreferenza>()
+        if senzaRegionali { nascosti.insert(.regionali) }
+        if senzaBus { nascosti.insert(.bus) }
+        if senzaItalo { nascosti.insert(.italo) }
+        if senzaNotte { nascosti.insert(.notte) }
+        // Acceso segue «Dalle 13 mostra il ritorno» dell'app; spento qui vale solo per questo widget.
+        return OpzioniWidget(titolo: titolo ?? "", trattaId: tratta?.id, binario: binario, ritorno: ritorno ? nil : KotlinBoolean(bool: false), nascosti: nascosti)
+    }
+}
+
 struct VoceTratta: TimelineEntry {
     let date: Date
     let pagina: PaginaPolso
+    var binario = true
+    var trattaId: String?
 }
 
-/// I prossimi treni della prima tratta salvata, nel verso giusto per l'ora (dalle 13 il ritorno).
-struct FornitoreTratta: TimelineProvider {
+/// I prossimi treni della tratta scelta (o della prima salvata), nel verso giusto per l'ora.
+struct FornitoreTratta: AppIntentTimelineProvider {
     static let esempio = PaginaPolso(
         titolo: "Tiburtina → Ostiense",
         corse: [
@@ -26,29 +88,30 @@ struct FornitoreTratta: TimelineProvider {
 
     func placeholder(in context: Context) -> VoceTratta { VoceTratta(date: Date(), pagina: Self.esempio) }
 
-    func getSnapshot(in context: Context, completion: @escaping (VoceTratta) -> Void) {
-        if context.isPreview {
-            completion(placeholder(in: context))
-            return
-        }
-        Task { @MainActor in completion(await carica()) }
+    func snapshot(for configuration: OpzioniTratta, in context: Context) async -> VoceTratta {
+        context.isPreview ? placeholder(in: context) : await carica(configuration.scelte)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<VoceTratta>) -> Void) {
-        Task { @MainActor in
-            let voce = await carica()
-            completion(Timeline(entries: [voce], policy: .after(Date().addingTimeInterval(15 * 60))))
-            // Il controllo del Centro di Controllo non ha un orologio suo: si rinfresca con il widget.
-            ControlCenter.shared.reloadControls(ofKind: ControlloTreno.tipo)
-        }
+    func timeline(for configuration: OpzioniTratta, in context: Context) async -> Timeline<VoceTratta> {
+        let voce = await carica(configuration.scelte)
+        // Il controllo del Centro di Controllo non ha un orologio suo: si rinfresca con il widget.
+        ControlCenter.shared.reloadControls(ofKind: ControlloTreno.tipo)
+        // Nelle ore dei pendolari ogni quarto d'ora, altrimenti ogni tre quarti.
+        let tra = min(SchedaWidget.shared.prossimoAggiornamentoMs(adessoMs: adesso()) - adesso(), 45 * 60_000)
+        return Timeline(entries: [voce], policy: .after(Date().addingTimeInterval(Double(tra) / 1000)))
     }
 
     @MainActor
-    private func carica() async -> VoceTratta {
+    private func carica(_ o: OpzioniWidget) async -> VoceTratta {
         impostaLingua()
-        let tratta = DatiWidget.tratta()?.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
-        let pagina = try? await Polso.shared.carica(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, stazione: nil, quanti: 4)
-        return VoceTratta(date: Date(), pagina: pagina ?? PaginaPolso(titolo: tratta?.nomeBreve, corse: [], errore: true))
+        let tratte = DatiWidget.tratte()
+        let pagina = try? await SchedaWidget.shared.pagina(
+            leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), o: o, tratte: tratte, girare: DatiWidget.ritornoDalle13, quanti: 4, adessoMs: adesso()
+        )
+        return VoceTratta(
+            date: Date(), pagina: pagina ?? PaginaPolso(titolo: t(.appNome), corse: [], errore: true), binario: o.binario,
+            trattaId: SchedaWidget.shared.tratta(o: o, tratte: tratte)?.id
+        )
     }
 }
 
@@ -94,8 +157,8 @@ struct VistaWidgetTratta: View {
         HStack(spacing: 10) {
             Text(c.ora).font(.callout.weight(.bold)).monospacedDigit().strikethrough(c.soppresso).frame(minWidth: 46, alignment: .leading)
             Text(c.treno).font(.footnote).foregroundStyle(.secondary).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-            if let prima = c.binarioPrima { Text(prima).font(.caption2).strikethrough().foregroundStyle(.secondary) }
-            if let b = c.binario { binario(b, c) }
+            if voce.binario, let prima = c.binarioPrima { Text(prima).font(.caption2).strikethrough().foregroundStyle(.secondary) }
+            if voce.binario, let b = c.binario { binario(b, c) }
             Text(c.ritardoTesto).font(.subheadline.weight(.bold)).foregroundStyle(colore(c)).lineLimit(1).minimumScaleFactor(0.6)
                 .frame(minWidth: 38, alignment: .trailing)
         }
@@ -136,9 +199,10 @@ struct VistaWidgetTratta: View {
 
 struct WidgetTratta: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "it.miotreno.tratta", provider: FornitoreTratta()) { voce in
+        AppIntentConfiguration(kind: "it.miotreno.tratta", intent: OpzioniTratta.self, provider: FornitoreTratta()) { voce in
             VistaWidgetTratta(voce: voce)
                 .containerBackground(.fill.tertiary, for: .widget)
+                .widgetURL(voce.trattaId.flatMap { $0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) }.flatMap { URL(string: "miotreno://partenze?dove=\($0)") })
         }
         .configurationDisplayName(t(.widgetTrattaTitolo))
         .description(t(.widgetTrattaDescrizione))

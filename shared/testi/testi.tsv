@@ -1131,3 +1131,15 @@ pianoApri	Vedi il Piano B	See Plan B	Voir le plan B	Ver el plan B	Plan B ansehen
 
 ritardoSalvaInFoto	Salva in Foto	Save to Photos	Enregistrer dans Photos	Guardar en Fotos	In Fotos sichern	Guardar em Fotografias
 fotoNegate	Per salvare l'immagine consenti l'accesso a Foto nelle Impostazioni dell'iPhone.	To save the image, allow access to Photos in the iPhone's Settings.	Pour enregistrer l'image, autorisez l'accès à Photos dans les Réglages de l'iPhone.	Para guardar la imagen, permite el acceso a Fotos en los Ajustes del iPhone.	Erlaube zum Sichern des Bilds den Zugriff auf Fotos in den iPhone-Einstellungen.	Para guardar a imagem, permita o acesso a Fotografias nas Definições do iPhone.
+
+widgetOpzioni	Widget della tratta	Route widget	Widget du trajet	Widget del trayecto	Strecken-Widget	Widget do trajeto
+widgetCampoTitolo	Titolo	Title	Titre	Título	Titel	Título
+widgetBinario	Colonna del binario	Platform column	Colonne de la voie	Columna de la vía	Gleisspalte	Coluna da linha
+widgetBinarioNota	Se cambia, il vecchio resta barrato accanto	If it changes, the old one stays beside it, crossed out	Si elle change, l'ancienne reste à côté, barrée	Si cambia, la anterior queda al lado, tachada	Bei Änderung steht das alte durchgestrichen daneben	Se mudar, a antiga fica ao lado, riscada
+widgetOrari	Si aggiorna da solo	Updates by itself	Se met à jour tout seul	Se actualiza solo	Aktualisiert sich von selbst	Atualiza-se sozinho
+widgetOrariNota	Lun–ven 6:30–9:30 e 17:00–20:00, ogni 15 minuti. Fuori da queste ore più di rado, o quando tocchi l'ora in alto.	Mon–Fri 6:30–9:30 and 17:00–20:00, every 15 minutes. Outside these hours less often, or when you tap the time at the top.	Lun–ven 6h30–9h30 et 17h–20h, toutes les 15 minutes. En dehors, moins souvent, ou quand vous touchez l'heure en haut.	Lun–vie 6:30–9:30 y 17:00–20:00, cada 15 minutos. Fuera de esas horas con menos frecuencia, o al tocar la hora de arriba.	Mo–Fr 6:30–9:30 und 17:00–20:00 alle 15 Minuten. Sonst seltener, oder wenn du oben auf die Uhrzeit tippst.	Seg–sex 6:30–9:30 e 17:00–20:00, a cada 15 minutos. Fora destas horas menos vezes, ou quando toca na hora em cima.
+widgetNascondi	Nascondi	Hide	Masquer	Ocultar	Ausblenden	Ocultar
+widgetBus	Bus	Buses	Bus	Autobuses	Busse	Autocarros
+widgetMetti	Metti sulla schermata Home	Put it on the Home screen	Mettre sur l'écran d'accueil	Poner en la pantalla de inicio	Auf den Startbildschirm legen	Pôr no ecrã principal
+widgetFatto	Fatto	Done	Terminé	Listo	Fertig	Concluído
+widgetPersonalizza	Tratta, titolo, binario e treni da nascondere	Route, title, platform and trains to hide	Trajet, titre, voie et trains à masquer	Trayecto, título, vía y trenes que ocultar	Strecke, Titel, Gleis und auszublendende Züge	Trajeto, título, linha e comboios a ocultar

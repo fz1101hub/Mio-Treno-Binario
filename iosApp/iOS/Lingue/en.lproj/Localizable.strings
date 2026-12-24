@@ -24,3 +24,13 @@
 "Numero del treno" = "Train number";
 "Che numero ha il treno?" = "What's the train number?";
 "Apri Mio Treno" = "Open Mio Treno";
+"Widget della tratta" = "Route widget";
+"Ora, treno, binario e ritardo dei prossimi treni." = "Time, train, platform and delay of the next trains.";
+"Titolo" = "Title";
+"Tratta" = "Route";
+"Colonna del binario" = "Platform column";
+"Dalle 13 mostra il ritorno" = "From 1 pm show the return";
+"Nascondi i regionali" = "Hide regional trains";
+"Nascondi i bus" = "Hide buses";
+"Nascondi Italo" = "Hide Italo";
+"Nascondi i treni notte" = "Hide night trains";

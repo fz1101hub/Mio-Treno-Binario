@@ -8,8 +8,6 @@ import androidx.compose.ui.unit.sp
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.fonti.TabelloneCompleto
 import it.miotreno.core.fonti.MonitorRfi
-import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

@@ -24,3 +24,13 @@
 "Numero del treno" = "Zugnummer";
 "Che numero ha il treno?" = "Welche Nummer hat der Zug?";
 "Apri Mio Treno" = "Mio Treno öffnen";
+"Widget della tratta" = "Strecken-Widget";
+"Ora, treno, binario e ritardo dei prossimi treni." = "Zeit, Zug, Gleis und Verspätung der nächsten Züge.";
+"Titolo" = "Titel";
+"Tratta" = "Strecke";
+"Colonna del binario" = "Gleisspalte";
+"Dalle 13 mostra il ritorno" = "Ab 13 Uhr die Rückfahrt zeigen";
+"Nascondi i regionali" = "Regionalzüge ausblenden";
+"Nascondi i bus" = "Busse ausblenden";
+"Nascondi Italo" = "Italo ausblenden";
+"Nascondi i treni notte" = "Nachtzüge ausblenden";

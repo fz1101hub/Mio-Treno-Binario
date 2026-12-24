@@ -234,8 +234,8 @@ class MioTrenoApp : Application() {
                 ultimaPerWidget = perWidget
                 ambito.launch { WidgetPartenze.aggiorna(this@MioTrenoApp) }
             }
-            // Il widget della tratta mostra la prima tratta salvata.
-            val perWidgetTratta = it.chiavi(DatiUtente.TRATTA).firstOrNull() + "|" + it.valore(DatiUtente.RITORNO)
+            // Il widget della tratta mostra la prima tratta salvata, o quella scelta.
+            val perWidgetTratta = it.chiavi(DatiUtente.TRATTA).joinToString(",") + "|" + it.valore(DatiUtente.RITORNO)
             if (perWidgetTratta != ultimaTrattaWidget) {
                 ultimaTrattaWidget = perWidgetTratta
                 ambito.launch { WidgetTratta.aggiorna(this@MioTrenoApp) }
