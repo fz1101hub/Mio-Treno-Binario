@@ -169,9 +169,9 @@ private val FONTI = listOf(
 /** «Fonti dei dati» come nella tavola M3-Fonti. */
 @Composable
 fun ContenutoFonti(
-    onIndietro: () -> Unit,
     /** Il giorno dell'orario sul telefono in uso, che si aggiorna da solo ogni settimana. */
     dataOrario: String? = null,
+    onIndietro: () -> Unit,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
