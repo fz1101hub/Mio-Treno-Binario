@@ -1,5 +1,7 @@
 package it.miotreno.core.fonti
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -105,12 +107,29 @@ class LeFrecce(
 
     /**
      * L'id lefrecce di una stazione ViaggiaTreno: "S08409" → 830008409, verificato con la ricerca per nome;
-     * se il codice non torna, la stazione con il nome più simile.
+     * se il codice non torna, la stazione con il nome più simile. Si cerca una volta sola e resta in memoria.
      */
     @Throws(Exception::class)
     suspend fun idDi(stazione: Stazione): Long? {
+        val chiave = stazione.codice + "|" + stazione.nome
+        memoria.withLock { ids[chiave] }?.let { return it }
+        val trovate = try {
+            cercaLocalita(stazione.nomeBello)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return idDaCodice(stazione.codice)
+        }
+        val id = scegliId(stazione, trovate)
+        if (id != null) memoria.withLock { ids[chiave] = id }
+        return id
+    }
+
+    private val memoria = Mutex()
+    private val ids = mutableMapOf<String, Long>()
+
+    private fun scegliId(stazione: Stazione, trovate: List<LocalitaLeFrecce>): Long? {
         val daCodice = idDaCodice(stazione.codice)
-        val trovate = runCatching { cercaLocalita(stazione.nomeBello) }.getOrDefault(emptyList())
         if (daCodice != null && trovate.any { it.id == daCodice }) return daCodice
         val singole = trovate.filter { !it.multistazione }.ifEmpty { trovate }
         val migliore = singole.maxByOrNull { somiglianza(stazione.nome, it.nome) }
@@ -159,7 +178,7 @@ class LeFrecce(
             }
             val codice = risposta.status.value
             if (codice !in 200..299) throw ErroreFonte("lefrecce risponde $codice a $percorso")
-            return risposta.bodyAsText()
+            return risposta.bodyAsText().also { if (nonSonoDati(it)) throw ErroreFonte("lefrecce risponde con una pagina a $percorso") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ErroreFonte) {

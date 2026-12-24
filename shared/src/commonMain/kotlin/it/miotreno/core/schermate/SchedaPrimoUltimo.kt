@@ -35,9 +35,12 @@ data class SchedaEstremo(
 )
 
 object SchedePrimoUltimo {
+    /** Fino alle 3 di notte è ancora la giornata di ieri: «l'ultimo treno di stasera» è quello che deve ancora passare. */
+    private fun diServizio(adessoMs: Long): Long = adessoMs - PrimoUltimo.INIZIO_ORE * 3_600_000L
+
     /** I giorni dei chip: oggi, domani e il prossimo fine settimana (se non è già oggi o domani). */
     fun giorni(adesso: Long): List<Int> {
-        val oggi = OraRoma.daEpoch(adesso).giornoSettimana
+        val oggi = OraRoma.daEpoch(diServizio(adesso)).giornoSettimana
         val giorni = mutableListOf(0, 1)
         for (fine in listOf(6, 7)) {
             val tra = (fine - oggi + 7) % 7
@@ -50,7 +53,7 @@ object SchedePrimoUltimo {
     fun nomeGiorno(offset: Int, adesso: Long): String = when (offset) {
         0 -> Testi.t(Chiave.OGGI)
         1 -> Testi.t(Chiave.DOMANI)
-        else -> Formati.nomeGiorno(OraRoma.daEpoch(adesso + offset * 86_400_000L).giornoSettimana).replaceFirstChar { it.uppercase() }
+        else -> Formati.nomeGiorno(OraRoma.daEpoch(diServizio(adesso) + offset * 86_400_000L).giornoSettimana).replaceFirstChar { it.uppercase() }
     }
 
     /** L'ultimo treno del giorno [tra] giorni e il primo di quello dopo; vuota se non ce ne sono. */
@@ -61,7 +64,7 @@ object SchedePrimoUltimo {
         val idDa = leFrecce.idDi(da) ?: return emptyList()
         val idA = leFrecce.idDi(a) ?: return emptyList()
         // Da mezzogiorno: il cambio dell'ora legale non sposta il giorno.
-        val mezzanotte = OraRoma.mezzanotte(OraRoma.mezzanotte(adessoMs) + 12 * 3_600_000L + tra * 86_400_000L)
+        val mezzanotte = OraRoma.mezzanotte(OraRoma.mezzanotte(diServizio(adessoMs)) + 12 * 3_600_000L + tra * 86_400_000L)
         val dopo = OraRoma.mezzanotte(mezzanotte + 36 * 3_600_000L)
         val ultimo = PrimoUltimo.ultimo(leFrecce, idDa, idA, mezzanotte)
         val primo = PrimoUltimo.primo(leFrecce, idDa, idA, dopo)

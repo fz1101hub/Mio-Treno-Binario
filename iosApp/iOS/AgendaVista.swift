@@ -80,7 +80,7 @@ struct ContenutoAgenda: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(v.parte).font(.title2.weight(.bold)).monospacedDigit().foregroundStyle(Binario.testo)
-                    Text("→ " + v.arriva).font(.callout).monospacedDigit().foregroundStyle(Binario.testo2)
+                    Text(v.arriva.isEmpty ? "" : "→ " + v.arriva).font(.callout).monospacedDigit().foregroundStyle(Binario.testo2)
                     Spacer(minLength: 8)
                     Etichetta(testo: v.treno, colore: Binario.ok, sfondo: Binario.tonale)
                 }

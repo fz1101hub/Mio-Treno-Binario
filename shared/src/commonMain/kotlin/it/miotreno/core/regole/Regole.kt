@@ -1,5 +1,6 @@
 package it.miotreno.core.regole
 
+import it.miotreno.core.puntualita.StatistichePuntualita
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -30,13 +31,13 @@ object Indennizzo {
     }
 }
 
-/** Come le statistiche di Binario: in orario entro 5 minuti per le Frecce, 15 per gli altri treni. */
+/** Come le statistiche di Binario: in orario entro 5 minuti per Frecce, Italo ed Eurocity, 15 per gli altri treni. */
 object Puntualita {
     private val FRECCE = setOf("FR", "FA", "FB", "FRECCIAROSSA", "FRECCIARGENTO", "FRECCIABIANCA")
 
     fun freccia(categoria: String): Boolean = categoria.trim().uppercase() in FRECCE
 
-    fun soglia(categoria: String): Int = if (freccia(categoria)) 5 else 15
+    fun soglia(categoria: String): Int = if (freccia(categoria) || StatistichePuntualita.veloce(categoria)) 5 else 15
 
     fun inOrario(ritardoMinuti: Int, categoria: String): Boolean = ritardoMinuti <= soglia(categoria)
 

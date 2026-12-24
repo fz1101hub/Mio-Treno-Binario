@@ -58,4 +58,13 @@ class DettatoTest {
         assertEquals("Salerno", r.a)
         assertEquals(2, r.giorno)
     }
+
+    @Test
+    fun alDentroIlNomeDellaStazione() {
+        val r = Dettato.interpreta("da Francavilla al Mare a Pescara domani alle 8")
+        assertEquals("Francavilla al Mare" to "Pescara", r.da to r.a)
+        val v = Dettato.interpreta("da Empoli a Ponte a Elsa")
+        assertEquals("Empoli" to "Ponte a Elsa", v.da to v.a)
+        assertEquals("San Vito al Tagliamento", Dettato.interpreta("a San Vito al Tagliamento").a)
+    }
 }

@@ -12,6 +12,7 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tratte.CalcoloSulTelefono
 import it.miotreno.core.tratte.ProssimiTreni
+import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -45,6 +46,23 @@ class ProssimiTreniTest {
     fun senzaIlSitoBastanoQuelleDelTelefono() {
         val telefono = listOf(soluzione(0, "EAV" to 7), soluzione(20, "REG" to 1, "REG" to 2))
         assertEquals(telefono, ProssimiTreni.unisci(emptyList(), telefono))
+    }
+
+    private fun prossimo(minuti: Int, numero: Int, ritardo: Int?) =
+        ProssimoTreno(soluzione(minuti, "REG" to numero), ritardo, soppresso = false, binario = null)
+
+    @Test
+    fun ilTrenoInRitardoSiPrendeAncora() {
+        val prossimi = listOf(prossimo(10, 2, 0), prossimo(25, 3, null))
+        val tardi = listOf(prossimo(-5, 1, 12), prossimo(-20, 9, 80), prossimo(-5, 3, 6))
+        fun numeri(quanti: Int, p: List<ProssimoTreno>) = ProssimiTreni.conRitardatari(p, tardi, quanti).map { it.soluzione.tratte.first().numero }
+        // Quello con 80 minuti parte dopo tutti gli altri: non serve. Il 3 c'è già.
+        assertEquals(listOf(1, 2), numeri(2, prossimi))
+        // Da solo si mostra il primo che parte davvero.
+        assertEquals(listOf(1), numeri(1, prossimi.take(1)))
+        assertEquals(listOf(2), ProssimiTreni.conRitardatari(prossimi.take(1), listOf(prossimo(-5, 1, 30)), 1).map { it.soluzione.tratte.first().numero })
+        // Con posti liberi c'è anche lui.
+        assertEquals(listOf(9, 1, 2, 3), numeri(5, prossimi))
     }
 
     private val giu = MockEngine { respondError(HttpStatusCode.InternalServerError) }

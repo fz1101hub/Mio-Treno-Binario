@@ -109,8 +109,10 @@ object Ritardi {
 
     /** Per l'ultimo viaggio del diario che dà diritto a un indennizzo, negli ultimi [giorni]; null se non ce ne sono. */
     fun indennizzo(viaggi: List<Viaggio>, adessoMs: Long, giorni: Int = 90): PaginaIndennizzo? =
-        viaggi.firstOrNull { v -> v.partenzaMs > adessoMs - giorni * GIORNO && !v.soppresso && Indennizzo.percentuale(v.ritardo, v.categoria) > 0 }
-            ?.let { indennizzo(it, adessoMs) }
+        viaggi.firstOrNull { v ->
+            // Conta il ritardo all'arrivo: senza l'ora d'arrivo (seguito solo per un pezzo) non si promette niente.
+            v.partenzaMs > adessoMs - giorni * GIORNO && !v.soppresso && (v.arrivoRealeMs != null || v.arrivoMs == null) && Indennizzo.percentuale(v.ritardo, v.categoria) > 0
+        }?.let { indennizzo(it, adessoMs) }
 
     fun indennizzo(v: Viaggio, adessoMs: Long): PaginaIndennizzo = pagina(
         TrenoInRitardo(

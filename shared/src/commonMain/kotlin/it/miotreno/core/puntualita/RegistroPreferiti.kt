@@ -1,5 +1,6 @@
 package it.miotreno.core.puntualita
 
+import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.tempo.OraRoma
@@ -70,7 +71,8 @@ object RegistroPreferiti {
      * Dove scendi è [TrenoPreferito.a], o il capolinea.
      */
     fun daAndamento(a: Andamento, t: TrenoPreferito, adessoMs: Long): GiornoTreno? {
-        val discesa = t.a?.codice?.let { c -> a.fermate.firstOrNull { it.codice == c } } ?: a.fermate.lastOrNull()
+        val discesa = t.a?.let { s -> a.fermate.firstOrNull { s.codice.isNotEmpty() && it.codice == s.codice } ?: a.fermate.firstOrNull { LeFrecce.somiglianza(it.nome, s.nome) > 0.85 } }
+            ?: a.fermate.lastOrNull()
         val soppresso = a.soppresso || discesa?.soppressa == true
         val arrivato = discesa?.arrivoRealeMs != null || (a.arrivato && discesa == a.fermate.lastOrNull())
         if (!soppresso && !arrivato) return null
@@ -78,7 +80,7 @@ object RegistroPreferiti {
         val peggiore = passate.maxByOrNull { it.ritardo }?.takeIf { it.ritardo > 0 }
         return GiornoTreno(
             giorno = giorno(adessoMs), numero = t.numero, categoria = a.categoria.ifEmpty { t.nome.substringBefore(' ') },
-            da = t.da?.codice.orEmpty(), a = t.a?.codice ?: discesa?.codice.orEmpty(),
+            da = t.da?.codice.orEmpty(), a = t.a?.codice?.ifEmpty { null } ?: discesa?.codice.orEmpty(),
             ritardo = if (soppresso) 0 else (discesa?.ritardo ?: a.ritardo).coerceAtLeast(0),
             soppresso = soppresso, peggiore = peggiore?.nomeBello, ritardoPeggiore = peggiore?.ritardo ?: 0,
         )

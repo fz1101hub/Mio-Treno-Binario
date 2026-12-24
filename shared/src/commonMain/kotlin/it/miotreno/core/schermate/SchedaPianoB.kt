@@ -2,8 +2,6 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.LeFrecce
-import it.miotreno.core.fonti.Soluzione
-import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiTreni
@@ -103,16 +101,7 @@ object SchedaPianoB {
     private fun daAndamento(a: Andamento, tratta: Tratta): ProssimoTreno? {
         val da = a.fermate.firstOrNull { it.codice == tratta.da.codice } ?: a.fermate.firstOrNull() ?: return null
         val fine = a.fermate.firstOrNull { it.codice == tratta.a.codice } ?: a.fermate.lastOrNull() ?: return null
-        val parte = da.partenzaProgrammataMs ?: return null
-        val arriva = fine.arrivoProgrammatoMs ?: return null
-        val tappa = Tappa(
-            origine = da.nome, destinazione = fine.nome, partenzaMs = parte, arrivoMs = arriva, partenza = OraRoma.oraMinuti(parte), arrivo = OraRoma.oraMinuti(arriva),
-            sigla = a.categoria, categoria = NomiTreni.lungo(a.categoria), numero = a.numero,
-        )
-        return ProssimoTreno(
-            soluzione = Soluzione(da.nome, fine.nome, parte, arriva, tappa.partenza, tappa.arrivo, "", listOf(tappa), null, ""),
-            ritardo = a.ritardo, soppresso = a.soppresso || da.soppressa || fine.soppressa, binario = da.binario, codiceStazione = da.codice,
-        )
+        return ProssimiTreni.fra(a, da, fine)
     }
 
     /** Serve un Piano B: il primo treno è soppresso o ha almeno mezz'ora di ritardo. */

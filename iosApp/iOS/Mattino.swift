@@ -205,7 +205,7 @@ struct VistaMattino: View {
             caricamento = false
             return
         }
-        async let scioperi: Void = ambiente.aggiornaScioperi()
+        async let scioperi: Bool = ambiente.aggiornaScioperi()
         async let partenze: Void = caricaTreni(tratta)
         async let linea: Void = caricaAvvisi(tratta)
         async let luogo: Void = caricaLuogo(tratta)

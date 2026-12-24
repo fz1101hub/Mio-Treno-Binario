@@ -25,6 +25,13 @@ object Dettato {
         "depois de amanhã" to 2, "amanhã" to 1, "hoje" to 0,
     )
 
+    /** «Francavilla al Mare», «San Vito al Tagliamento», «Ponte a Elsa»: qui «al» fa parte del nome della stazione. */
+    private val DOPO_AL = setOf("mare", "monte", "tagliamento", "serchio", "piano", "isonzo", "lambro", "adige", "vomano", "natisone", "reghena", "torre", "cesano", "corno", "ionio", "jonio")
+    private val PRIMA_DI_A = setOf("ponte", "borgo", "bagno", "badia", "porto")
+
+    private fun nelNome(parole: List<String>, i: Int): Boolean =
+        i > 0 && (parole[i].lowercase() in setOf("al", "a") && parole.getOrNull(i + 1)?.lowercase() in DOPO_AL || parole[i].lowercase() == "a" && parole[i - 1].lowercase() in PRIMA_DI_A)
+
     /** Le parole che introducono l'ora: «alle 8», «at 8», «à 8h», «a las 8», «um 8», «às 8». */
     private val ORA = Regex(
         "(?:\\balle\\b|\\ball'|\\bverso le\\b|\\bat\\b|\\baround\\b|\\bà\\b|\\bvers\\b|\\ba las\\b|\\ba la\\b|\\bum\\b|\\bgegen\\b|\\bàs\\b|\\bas\\b)\\s*(\\d{1,2})(?:\\s*(?:[:.h]|e|and|et|y|und)\\s*(\\d{1,2}))?",
@@ -58,8 +65,9 @@ object Dettato {
         val parole = testo.split(' ').filter { it.isNotEmpty() }
         val iDa = parole.indexOfFirst { it.lowercase() in PAROLE_DA }
         // Il primo «a» dopo il nome di partenza; se l'arrivo viene prima («a Bologna da Firenze»), il primo in assoluto.
-        val iA = parole.indices.firstOrNull { i -> parole[i].lowercase() in PAROLE_A && (iDa < 0 || i > iDa + 1) }
-            ?: parole.indices.firstOrNull { i -> parole[i].lowercase() in PAROLE_A && i < iDa }
+        fun arrivo(i: Int) = parole[i].lowercase() in PAROLE_A && !nelNome(parole, i)
+        val iA = parole.indices.firstOrNull { i -> arrivo(i) && (iDa < 0 || i > iDa + 1) }
+            ?: parole.indices.firstOrNull { i -> arrivo(i) && i < iDa }
             ?: -1
         fun pezzo(inizio: Int, fine: Int): String? =
             parole.subList(inizio.coerceAtLeast(0), fine.coerceAtMost(parole.size)).joinToString(" ").trim().ifEmpty { null }

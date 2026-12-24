@@ -117,7 +117,7 @@ class DatiUtente(val registro: Registro) {
     fun treniPreferitiDa(stato: StatoSincronizzato): List<TrenoPreferito> =
         stato.chiavi(TRENO_PREFERITO).mapNotNull { chiave ->
             stato.valore(chiave)?.let { runCatching { json.decodeFromString<TrenoPreferito>(it) }.getOrNull() }
-        }.sortedBy { it.partenza }
+        }.sortedBy { it.partenza.padStart(5, '0') }
 
     fun trenoPreferito(numero: Int): Boolean = registro.valore(TRENO_PREFERITO + numero) != null
 

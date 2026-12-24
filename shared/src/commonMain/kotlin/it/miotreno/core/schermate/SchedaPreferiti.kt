@@ -36,7 +36,7 @@ fun schedaPreferito(t: TrenoPreferito, andamento: Andamento?): SchedaPreferito {
     val tratta = if (da != null && a != null) "${da.nomeBello} → ${a.nomeBello}" else ""
     val base = SchedaPreferito(t.numero, t.partenza, t.nome, tratta, null, StatoBinario.PREVISTO, null, StatoPreferito.NON_SI_SA)
     if (andamento == null) return base.copy(stato = StatoPreferito.NON_CIRCOLA, sotto = Testi.t(Chiave.OGGI_PAROLA))
-    val fermata = da?.let { s -> andamento.fermate.firstOrNull { it.codice == s.codice } ?: andamento.fermate.maxByOrNull { LeFrecce.somiglianza(it.nome, s.nome) } }
+    val fermata = da?.let { s -> andamento.fermate.firstOrNull { s.codice.isNotEmpty() && it.codice == s.codice } ?: andamento.fermate.maxByOrNull { LeFrecce.somiglianza(it.nome, s.nome) } }
     val effettivo = fermata?.binarioEffettivo
     val programmato = fermata?.binarioProgrammato
     val conBinario = base.copy(

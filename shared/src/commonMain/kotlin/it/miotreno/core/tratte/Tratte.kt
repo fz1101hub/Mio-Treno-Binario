@@ -1,6 +1,9 @@
 package it.miotreno.core.tratte
 
-import it.miotreno.core.fonti.ErroreFonte
+import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.modello.Fermata
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
@@ -78,7 +81,8 @@ object ProssimiTreni {
     /**
      * Le prossime soluzioni della tratta, con ritardo e binario del primo treno. Come in Pianifica: quelle di
      * lefrecce.it più quelle dell'orario sul telefono (Italo, ferrovie regionali); se lefrecce.it non risponde
-     * bastano le seconde.
+     * bastano le seconde. Prima di tutte, i treni che dovevano già essere partiti ma sono in ritardo: si possono
+     * ancora prendere.
      */
     @Throws(Exception::class)
     suspend fun cerca(
@@ -91,6 +95,7 @@ object ProssimiTreni {
         val calcolate = async(Dispatchers.Default) {
             calcolo?.soluzioni(tratta.da.codice, tratta.a.codice, adesso).orEmpty()
         }
+        val inRitardo = async { ritardatari(viaggiaTreno, tratta, adesso) }
         var errore: Exception? = null
         val vendute = try {
             dalSito(leFrecce, tratta, adesso)
@@ -101,8 +106,62 @@ object ProssimiTreni {
             emptyList()
         }
         val soluzioni = unisci(vendute, calcolate.await()).take(quanti)
-        if (soluzioni.isEmpty()) errore?.let { throw it }
-        soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s, adesso) } }.awaitAll()
+        val tardi = inRitardo.await()
+        if (soluzioni.isEmpty() && tardi.isEmpty()) errore?.let { throw it }
+        conRitardatari(soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s, adesso) } }.awaitAll(), tardi, quanti)
+    }
+
+    /** Un treno in ritardo entra nell'elenco se parte prima dell'ultimo di [prossimi]: altrimenti conviene quello dopo. */
+    internal fun conRitardatari(prossimi: List<ProssimoTreno>, tardi: List<ProssimoTreno>, quanti: Int): List<ProssimoTreno> {
+        val numeri = prossimi.mapNotNull { it.soluzione.tratte.firstOrNull()?.numero }.toSet()
+        val limite = if (prossimi.size < quanti) Long.MAX_VALUE else prossimi.last().soluzione.partenzaMs
+        val utili = tardi.filter { t -> t.soluzione.tratte.first().numero !in numeri && t.soluzione.partenzaMs + (t.ritardo ?: 0) * 60_000L <= limite }
+        return (utili.sortedBy { it.soluzione.partenzaMs } + prossimi).take(quanti)
+    }
+
+    /** I treni diretti della tratta che dovevano già essere partiti e non lo sono: dal tabellone, controllando dove vanno. */
+    private suspend fun ritardatari(viaggiaTreno: ViaggiaTreno, tratta: Tratta, adesso: Long): List<ProssimoTreno> = try {
+        if (!ViaggiaTreno.conosce(tratta.da.codice)) emptyList() else coroutineScope {
+            viaggiaTreno.ancoraDaPartire(tratta.da.codice, adesso).take(MASSIMO_RITARDATARI).map { r ->
+                async {
+                    runCatching { viaggiaTreno.andamento(r.codiceOrigine, r.numero, r.dataPartenzaMs) }
+                        .getOrElse { if (it is CancellationException) throw it else null }
+                        ?.takeIf { a -> a.fermate.none { it.codice == tratta.da.codice && it.partenzaRealeMs != null } }
+                        ?.let { diretto(it, tratta) }
+                }
+            }.awaitAll().filterNotNull().filter { !it.soppresso && it.soluzione.partenzaMs + (it.ritardo ?: 0) * 60_000L >= adesso - 60_000L }
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    private const val MASSIMO_RITARDATARI = 8
+
+    /** La corsa [a] da [tratta].da a [tratta].a; null se non ferma in tutte e due, in quest'ordine. */
+    fun diretto(a: Andamento, tratta: Tratta): ProssimoTreno? {
+        fun posto(s: Stazione): Int = a.fermate.indexOfFirst { it.codice == s.codice }.takeIf { it >= 0 }
+            ?: a.fermate.indexOfFirst { LeFrecce.somiglianza(it.nome, s.nome) > 0.85 }
+        val i = posto(tratta.da)
+        val j = posto(tratta.a)
+        return if (i < 0 || j <= i) null else fra(a, a.fermate[i], a.fermate[j])
+    }
+
+    /** La corsa [a] dalla fermata [da] alla fermata [fine], come una soluzione senza cambi. */
+    fun fra(a: Andamento, da: Fermata, fine: Fermata): ProssimoTreno? {
+        val parte = da.partenzaProgrammataMs ?: return null
+        val arriva = fine.arrivoProgrammatoMs ?: return null
+        val tappa = Tappa(
+            origine = da.nome, destinazione = fine.nome, partenzaMs = parte, arrivoMs = arriva, partenza = OraRoma.oraMinuti(parte), arrivo = OraRoma.oraMinuti(arriva),
+            sigla = a.categoria, categoria = NomiTreni.lungo(a.categoria), numero = a.numero,
+        )
+        val effettivo = da.binarioEffettivo
+        return ProssimoTreno(
+            soluzione = Soluzione(da.nome, fine.nome, parte, arriva, tappa.partenza, tappa.arrivo, "", listOf(tappa), null, ""),
+            ritardo = a.ritardo, soppresso = a.soppresso || da.soppressa || fine.soppressa, binario = da.binario,
+            binarioPrima = da.binarioProgrammato?.takeIf { effettivo != null && effettivo != it }, binarioConfermato = effettivo != null, codiceStazione = da.codice,
+        )
     }
 
     /** Quelle di lefrecce.it più i treni diretti che non vende; tutte quelle calcolate se lefrecce.it non ne ha. */
@@ -111,7 +170,7 @@ object ProssimiTreni {
 
     private suspend fun dalSito(leFrecce: LeFrecce, tratta: Tratta, adesso: Long): List<Soluzione> = coroutineScope {
         // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce.it non le vende.
-        if (!tratta.da.codice.startsWith("S") || !tratta.a.codice.startsWith("S")) return@coroutineScope emptyList()
+        if (!ViaggiaTreno.conosce(tratta.da.codice) || !ViaggiaTreno.conosce(tratta.a.codice)) return@coroutineScope emptyList()
         val idDa = async { leFrecce.idDi(tratta.da) }
         val idA = async { leFrecce.idDi(tratta.a) }
         val da = idDa.await() ?: return@coroutineScope emptyList()

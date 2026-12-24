@@ -81,15 +81,18 @@ object CambioDeiTuoi {
         return PaginaCambio(
             da = Testi.t(Chiave.CAMBIO_DA, Formati.giornoEsteso(cambioMs, conAnno = false)),
             titolo = r?.let {
-                when (it.cambiano) {
-                    0 -> Testi.t(Chiave.TUOI_UGUALI)
-                    1 -> Testi.t(Chiave.CAMBIA_UNO_TUOI)
-                    else -> Testi.t(Chiave.CAMBIANO_TUOI, it.cambiano.toString())
+                when {
+                    treni.isEmpty() -> null
+                    !it.pronto -> Testi.t(Chiave.CAMBIO_NON_ANCORA)
+                    it.cambiano == 1 -> Testi.t(Chiave.CAMBIA_UNO_TUOI)
+                    it.cambiano > 1 -> Testi.t(Chiave.CAMBIANO_TUOI, it.cambiano.toString())
+                    // «Restano uguali» solo se si è potuto controllarli tutti.
+                    it.treni.any { t -> t.esito == EsitoCambio.NON_SI_SA } -> Testi.t(Chiave.CAMBIO_DA_VEDERE)
+                    else -> Testi.t(Chiave.TUOI_UGUALI)
                 }
             },
             sotto = when {
-                r == null -> null
-                !r.pronto && treni.isNotEmpty() -> Testi.t(Chiave.CAMBIO_NON_ANCORA)
+                r == null || !r.pronto -> null
                 else -> controllatoMs?.let { Testi.t(Chiave.CAMBIO_CONTROLLATO, OraRoma.oraMinuti(it)) }
             },
             righe = r?.treni?.map { riga(it, sveglia) },

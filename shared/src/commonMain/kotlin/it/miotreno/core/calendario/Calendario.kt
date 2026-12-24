@@ -1,5 +1,6 @@
 package it.miotreno.core.calendario
 
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.LocalitaLeFrecce
 import it.miotreno.core.fonti.Soluzione
@@ -75,12 +76,21 @@ object Calendario {
         return null
     }
 
-    /** Stessa città: "Roma Termini" e "Roma (Tutte le stazioni)". */
-    fun stessaCitta(casa: Stazione, citta: LocalitaLeFrecce): Boolean {
-        val primaCasa = casa.nomeBello.split(' ').first()
-        val primaCitta = citta.nome.substringBefore('(').trim().split(' ').first()
-        return LeFrecce.somiglianza(primaCasa, primaCitta) > 0.9
+    /** Parole con cui cominciano tante città diverse: da sole non bastano a riconoscerle. */
+    private val INIZI = setOf(
+        "san", "santa", "santo", "sant", "s", "la", "le", "lo", "l", "il", "reggio", "castel", "castello", "villa", "monte", "porto", "torre", "ponte", "borgo", "civita", "campo", "nova",
+    )
+
+    /** "Roma Termini" → "Roma"; "Reggio Emilia AV" → "Reggio Emilia"; "San Benedetto del Tronto" → "San Benedetto". */
+    private fun nomeCitta(nome: String): String {
+        val parole = nome.split(' ', '\'', '’', '.').filter { it.isNotEmpty() }
+        val prima = parole.firstOrNull() ?: return nome
+        return if (parole.size > 1 && prima.lowercase() in INIZI) "$prima ${parole[1]}" else prima
     }
+
+    /** Stessa città: "Roma Termini" e "Roma (Tutte le stazioni)", ma non "Reggio Emilia" e "Reggio Calabria". */
+    fun stessaCitta(casa: Stazione, citta: LocalitaLeFrecce): Boolean =
+        LeFrecce.somiglianza(nomeCitta(casa.nomeBello), nomeCitta(citta.nome.substringBefore('(').trim())) > 0.9
 
     /** Fra le soluzioni, la più tarda che arriva almeno [MARGINE_MINUTI] prima dell'appuntamento. */
     fun scegli(soluzioni: List<Soluzione>, inizioMs: Long): Soluzione? =
@@ -91,10 +101,30 @@ object Calendario {
         val citta = citta(leFrecce, appuntamento.luogo) ?: return null
         if (stessaCitta(casa, citta)) return null
         val idCasa = leFrecce.idDi(casa) ?: return null
-        val soluzioni = leFrecce.soluzioni(idCasa, citta.id, appuntamento.inizioMs - 5 * 3_600_000L)
-        val scelta = scegli(soluzioni, appuntamento.inizioMs) ?: return null
-        return Proposta(appuntamento, citta.nome.substringBefore('(').trim(), scelta)
+        // Prima fra i treni delle ultime ore; per una città lontana, dalla sera prima.
+        for (ore in listOf(5, 14)) {
+            val inizio = maxOf(appuntamento.inizioMs - ore * 3_600_000L, adessoMs())
+            val scelta = scegli(finoA(leFrecce, idCasa, citta.id, inizio, appuntamento.inizioMs), appuntamento.inizioMs) ?: continue
+            return Proposta(appuntamento, citta.nome.substringBefore('(').trim(), scelta)
+        }
+        return null
     }
+
+    /** Le soluzioni da [daMs] all'appuntamento: lefrecce ne dà dieci alla volta, e fra grandi città non bastano. */
+    private suspend fun finoA(leFrecce: LeFrecce, da: Long, a: Long, daMs: Long, inizioMs: Long): List<Soluzione> {
+        val tutte = mutableListOf<Soluzione>()
+        var inizio = daMs
+        repeat(PAGINE) {
+            val pagina = leFrecce.soluzioni(da, a, inizio)
+            tutte += pagina
+            val ultima = pagina.maxOfOrNull { it.partenzaMs } ?: return tutte
+            if (ultima < inizio || pagina.any { it.arrivoMs > inizioMs - MARGINE_MINUTI * 60_000L } && pagina.size < 10 || ultima >= inizioMs) return tutte
+            inizio = ultima + 60_000L
+        }
+        return tutte
+    }
+
+    private const val PAGINE = 5
 
     /** Gli appuntamenti da guardare: con un luogo, nei prossimi [GIORNI] giorni, i primi [MASSIMO]. */
     fun daGuardare(appuntamenti: List<Appuntamento>, adessoMs: Long): List<Appuntamento> =

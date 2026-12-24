@@ -81,9 +81,10 @@ object InterpreteAccessibilita {
         return "https://www.rfi.it/it/stazioni/$pezzo.html"
     }
 
+    /** Se la risposta non è quella attesa è un errore: «nessun ascensore fermo» si dice solo quando lo dice RFI. */
     fun guasti(testo: String): List<GuastoRfi> {
-        val radice = runCatching { json.parseToJsonElement(testo) }.getOrNull() as? JsonObject ?: return emptyList()
-        val voci = radice["inaccessibilita"] as? JsonArray ?: return emptyList()
+        val radice = runCatching { json.parseToJsonElement(testo) }.getOrNull() as? JsonObject
+        val voci = radice?.get("inaccessibilita") as? JsonArray ?: throw ErroreFonte("RFI: elenco degli ascensori illeggibile")
         return voci.mapNotNull { v ->
             val o = v as? JsonObject ?: return@mapNotNull null
             fun campo(nome: String) = runCatching { o[nome]?.jsonPrimitive?.content }.getOrNull()

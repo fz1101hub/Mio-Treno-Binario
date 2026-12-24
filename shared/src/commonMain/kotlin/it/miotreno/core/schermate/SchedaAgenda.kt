@@ -49,7 +49,7 @@ object SchedaAgenda {
         }
 
     private fun riga(v: ViaggioInProgramma, adessoMs: Long) = RigaAgenda(
-        id = v.id, parte = OraRoma.oraMinuti(v.partenzaMs), arriva = OraRoma.oraMinuti(v.arrivoMs), treno = v.treno,
+        id = v.id, parte = OraRoma.oraMinuti(v.partenzaMs), arriva = if (v.arrivoNoto) OraRoma.oraMinuti(v.arrivoMs) else "", treno = v.treno,
         tratta = listOf(v.da, v.a).filter { it.isNotEmpty() }.joinToString(" → "), promemoria = promemoria(v.promemoria), minuti = v.promemoria,
         numeroOggi = v.numero.takeIf { OraRoma.stessoGiorno(v.partenzaMs, adessoMs) },
     )
@@ -86,10 +86,12 @@ object SchedaAgenda {
     }
 
     /** «Trovato: Frecciarossa 9530, venerdì 4 dicembre, 8:10 → 9:46». */
-    fun trovato(v: ViaggioInProgramma): String = Testi.t(
-        Chiave.AGENDA_TROVATO, "${NomiTreni.lungo(v.sigla)} ${v.numero}".trim(), Formati.giornoEsteso(v.partenzaMs, conAnno = false),
-        OraRoma.oraMinuti(v.partenzaMs), OraRoma.oraMinuti(v.arrivoMs),
-    )
+    fun trovato(v: ViaggioInProgramma): String {
+        val treno = "${NomiTreni.lungo(v.sigla)} ${v.numero}".trim()
+        val giorno = Formati.giornoEsteso(v.partenzaMs, conAnno = false)
+        val parte = OraRoma.oraMinuti(v.partenzaMs)
+        return if (v.arrivoNoto) Testi.t(Chiave.AGENDA_TROVATO, treno, giorno, parte, OraRoma.oraMinuti(v.arrivoMs)) else Testi.t(Chiave.AGENDA_TROVATO_PARTENZA, treno, giorno, parte)
+    }
 
     /** La riga in Per te: «2 viaggi · il prossimo venerdì 4 dicembre». */
     fun sotto(viaggi: List<ViaggioInProgramma>, adessoMs: Long): String {

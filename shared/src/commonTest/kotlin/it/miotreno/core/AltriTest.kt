@@ -285,7 +285,9 @@ class IndennizzoTrenoTest {
         assertEquals(listOf("7", "8"), guasti[0].binari)
         assertEquals(1, a.di(guasti, "ROMA S. FILIPPO NERI").size)
         assertEquals(0, a.di(guasti, "ROMA OSTIENSE").size)
-        assertEquals(emptyList(), a.guasti("<html>non json</html>"))
+        // Una risposta che non si legge è un errore, non «tutto funziona».
+        kotlin.test.assertFails { a.guasti("<html>non json</html>") }
+        kotlin.test.assertFails { a.guasti("{}") }
         assertEquals("https://www.rfi.it/it/stazioni/roma-ostiense.html", a.indirizzo("ROMA OSTIENSE"))
         val titolo = { t: String -> "<div class=\"accessibility-features-available--body--binary-accessibility--title\"> $t </div>" }
         val binario = { n: String -> "<li class=\"accessibility-features-available--body--binary-accessibility--track-no directionTip\"> <a href=\"#\" title aria-label>$n</a> </li>" }

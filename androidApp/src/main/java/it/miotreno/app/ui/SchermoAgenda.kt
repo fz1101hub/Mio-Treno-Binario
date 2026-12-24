@@ -1,5 +1,8 @@
 package it.miotreno.app.ui
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -158,7 +161,7 @@ private fun SchedaViaggioAgenda(v: RigaAgenda, aperta: Boolean, onApri: () -> Un
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).scheda(p, 20.dp).clickable(role = Role.Button, onClick = onApri).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(v.parte, style = stile(22, FontWeight.Bold, p.testo, cifreUguali = true))
-            Text("→ ${v.arriva}", style = stile(15, colore = p.testo2, cifreUguali = true), modifier = Modifier.weight(1f))
+            Text(if (v.arriva.isEmpty()) "" else "→ ${v.arriva}", style = stile(15, colore = p.testo2, cifreUguali = true), modifier = Modifier.weight(1f))
             Text(v.treno, style = stile(13, colore = p.testo2))
         }
         if (v.tratta.isNotEmpty()) TestoTratta(v.tratta, stile(15, colore = p.testo))
@@ -196,7 +199,10 @@ fun SchermataAgenda(app: MioTrenoApp, onAggiungiViaggio: () -> Unit, onApri: (In
     val conNotifiche = rememberConNotifiche()
     val adesso = adessoMs()
     val viaggi = remember(stato) { app.dati.viaggiInProgrammaDa(stato, adesso) }
-    val letto = remember(testo) { testo?.let { LettoreBiglietto.leggi(it, adessoMs()) } }
+    // Il testo incollato può essere lungo: si legge fuori dal thread dello schermo.
+    val letto by produceState<ViaggioInProgramma?>(null, testo) {
+        value = testo?.let { t -> withContext(Dispatchers.Default) { LettoreBiglietto.leggi(t, adessoMs()) } }
+    }
     ContenutoAgenda(
         gruppi = SchedaAgenda.gruppi(viaggi, scioperi, app.dati.promemoriaScioperiDa(stato), adesso),
         testo = testo, trovato = letto?.let { SchedaAgenda.trovato(it) }, aperto = aperto, onApriRiga = { aperto = if (aperto == it) null else it },

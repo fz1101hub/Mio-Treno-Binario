@@ -78,7 +78,7 @@ data class OrarioSalvato(
                 "${s.partenza} → ${s.arrivo} · " + s.tratte.joinToString(" + ") { t -> "${NomiTreni.lungo(t.sigla)} ${t.numero ?: ""}".trim() }
             }
             TipoOrario.TABELLONE -> righe.map { r ->
-                listOfNotNull(r.orario, "${r.sigla} ${r.numero}", NomiStazioni.bello(r.luogo), (r.binarioEffettivo ?: r.binarioProgrammato)?.let { Testi.t(Chiave.BINARIO, it) })
+                listOfNotNull(r.orario, r.sigla, NomiStazioni.bello(r.luogo), (r.binarioEffettivo ?: r.binarioProgrammato)?.let { Testi.t(Chiave.BINARIO, it) })
                     .joinToString(" · ")
             }
             TipoOrario.CORSA -> andamento?.fermate.orEmpty().filter { !it.soppressa }.mapNotNull { f ->

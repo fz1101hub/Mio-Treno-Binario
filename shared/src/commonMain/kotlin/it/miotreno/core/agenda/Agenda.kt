@@ -20,6 +20,8 @@ data class ViaggioInProgramma(
     val arrivoMs: Long,
     /** Minuti prima della partenza; 0 = nessun promemoria. */
     val promemoria: Int = 60,
+    /** Il testo dice anche l'arrivo? Se no [arrivoMs] è solo una stima, e non si mostra. */
+    val arrivoNoto: Boolean = true,
 ) {
     val id: String get() = "$numero-$partenzaMs"
 
@@ -69,7 +71,10 @@ object LettoreBiglietto {
         "italo|treno|train|FR|FA|FB|ICN|IC|EC|EN|RV|REG|RE"
     private val TRENO = Regex("\\b($PAROLE_TRENO)\\s*(?:AV\\s*)?(?:(?:n(?:umero|\\.|°|º)?|no\\.?|:)\\s*)?(\\d{3,5})\\b", I)
     private val MESI = listOf("gen|jan", "feb", "mar", "apr", "mag|may", "giu|jun", "lug|jul", "ago|aug", "set|sep", "ott|oct", "nov", "dic|dec")
-    private val DATA_NUMERI = Regex("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4}|\\d{2})\\b")
+    /** Lo stesso segno due volte: «10.30-12.45» sono due orari. */
+    private val DATA_NUMERI = Regex("\\b(\\d{1,2})([/.-])(\\d{1,2})\\2(\\d{4}|\\d{2})\\b")
+    private val SPAZI = Regex("[ \\t]+")
+    private val A_CAPO = Regex(" ?\\n[ \\n]*")
     private val DATA_PAROLE = Regex("\\b(\\d{1,2})(?:st|nd|rd|th|°|º)?\\s+(${MESI.joinToString("|")})[a-z]*\\.?(?:\\s+(\\d{4}))?\\b", I)
     private val PREZZO = Regex("(?:€|eur(?:o)?)\\s*\\d+[.,]\\d{2}|\\d+[.,]\\d{2}\\s*(?:€|eur(?:o)?\\b)", I)
     private val ORA = Regex("\\b([01]?\\d|2[0-3])[:.]([0-5]\\d)\\b")
@@ -87,7 +92,8 @@ object LettoreBiglietto {
     private val VUOTE = setOf("da", "a", "il", "dal", "alle", "ore", "at", "from", "to", "on", "h")
 
     fun leggi(testo: String, adessoMs: Long): ViaggioInProgramma? {
-        val t = testo.take(20_000).replace('\r', '\n').replace('\u00A0', ' ')
+        // Spazi e righe vuote ripetuti (le mail ne sono piene) si riducono a uno: le ricerche qui sotto restano veloci.
+        val t = testo.take(20_000).replace('\r', '\n').replace('\u00A0', ' ').replace(SPAZI, " ").replace(A_CAPO, "\n")
         val treno = TRENO.find(t) ?: return null
         val numero = treno.groupValues[2].toIntOrNull() ?: return null
         val giorno = giorno(t, treno.range.first, adessoMs) ?: return null
@@ -104,7 +110,7 @@ object LettoreBiglietto {
         var arrivoMs = arriva?.let { ms(it) } ?: (partenzaMs + 3_600_000L)
         if (arrivoMs < partenzaMs) arrivoMs += 86_400_000L
         val (da, a) = stazioni(pulito)
-        return ViaggioInProgramma(sigla(treno.groupValues[1], t), numero, da, a, partenzaMs, arrivoMs)
+        return ViaggioInProgramma(sigla(treno.groupValues[1], t), numero, da, a, partenzaMs, arrivoMs, arrivoNoto = arriva != null)
     }
 
     private fun sigla(parola: String, testo: String): String {
@@ -126,7 +132,7 @@ object LettoreBiglietto {
         }
         val trovate = ArrayList<Pair<Int, Triple<Int, Int, Int>>>()
         for (m in DATA_NUMERI.findAll(t)) {
-            val (g, mese, a) = m.destructured
+            val (g, _, mese, a) = m.destructured
             val anno = a.toInt().let { if (it < 100) 2000 + it else it }
             buona(anno, mese.toInt(), g.toInt())?.let { trovate += m.range.first to it }
         }

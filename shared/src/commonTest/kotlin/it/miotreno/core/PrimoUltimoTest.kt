@@ -26,6 +26,15 @@ class PrimoUltimoTest {
     }
 
     @Test
+    fun dopoMezzanotteEAncoraStasera() {
+        val s = listOf(soluzione(0, 20, 2297), soluzione(23, 42, 2299), soluzione(0, 20, 2301, giorno = 2), soluzione(5, 38, 2201, giorno = 2))
+        val u = PrimoUltimo.ultimi(s, mezzanotte)!!
+        assertEquals(2301, u.soluzione.tratte[0].numero)
+        assertEquals(2299, u.vicino?.tratte?.get(0)?.numero)
+        assertEquals(2201, PrimoUltimo.primi(s, OraRoma.aEpoch(2026, 12, 2, 0, 0))!!.soluzione.tratte[0].numero)
+    }
+
+    @Test
     fun primoESecondo() {
         val domani = OraRoma.aEpoch(2026, 12, 2, 0, 0)
         val s = listOf(soluzione(23, 42, 2299), soluzione(6, 8, 2203, giorno = 2), soluzione(5, 38, 2201, giorno = 2))

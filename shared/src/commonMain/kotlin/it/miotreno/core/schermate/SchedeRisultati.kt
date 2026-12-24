@@ -249,7 +249,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         pagine = 0
         val dalSito = protetta {
             // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce non le vende: solo il telefono.
-            val vendute = da.codice.startsWith("S") && a.codice.startsWith("S")
+            val vendute = ViaggiaTreno.conosce(da.codice) && ViaggiaTreno.conosce(a.codice)
             val idDa = if (vendute) leFrecce.idDi(da) else null
             val idA = if (vendute) leFrecce.idDi(a) else null
             if (idDa == null || idA == null) null else {
@@ -337,9 +337,15 @@ object SceltaSoluzioni {
 
     /** Come [commutaPreferita], ma solo per il primo treno («Le tue partenze»). */
     fun commutaPrimo(s: Soluzione, dati: DatiUtente, da: Stazione?, a: Stazione?): Boolean =
-        commutaPreferita(s.copy(tratte = s.tratte.take(1)), dati, da, a)
+        commutaPreferita(s.copy(tratte = s.tratte.take(1)), dati, da, if (s.tratte.size > 1) dove(s.tratte.first().destinazione) else a)
 
-    /** Aggiunge o toglie i treni della soluzione dai preferiti; false se i preferiti sono pieni. */
+    /** Una stazione di cui si sa solo il nome: nelle fermate del treno si riconosce da quello. */
+    private fun dove(nome: String) = Stazione("", nome)
+
+    /**
+     * Aggiunge o toglie i treni della soluzione dai preferiti; false se i preferiti sono pieni. Con un cambio, ogni treno
+     * tiene le stazioni del suo pezzo di viaggio.
+     */
     fun commutaPreferita(s: Soluzione, dati: DatiUtente, da: Stazione?, a: Stazione?): Boolean {
         val tappe = s.tratte.filter { it.numero != null }
         if (preferita(s, dati)) {
@@ -348,7 +354,9 @@ object SceltaSoluzioni {
         }
         for (t in tappe) {
             val numero = t.numero ?: continue
-            if (!dati.aggiungiTrenoPreferito(TrenoPreferito(numero, t.nomeTreno, t.partenza, da, a))) return false
+            val sale = if (t === s.tratte.first()) da else dove(t.origine)
+            val scende = if (t === s.tratte.last()) a else dove(t.destinazione)
+            if (!dati.aggiungiTrenoPreferito(TrenoPreferito(numero, t.nomeTreno, t.partenza, sale, scende))) return false
         }
         return true
     }

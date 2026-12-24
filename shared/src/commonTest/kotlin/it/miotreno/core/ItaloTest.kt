@@ -81,6 +81,10 @@ class ItaloTest {
         assertEquals("RMT", CodiciItalo.daViaggiaTreno("S08409"))
         assertEquals("VSG", CodiciItalo.perTabellone("S11774"))
         assertNull(CodiciItalo.daViaggiaTreno("S99999"))
+        assertEquals("S08409", CodiciItalo.aViaggiaTreno("RMT"))
+        assertEquals("S01700", CodiciItalo.aViaggiaTreno("MC_"))
+        assertEquals("S11774", CodiciItalo.aViaggiaTreno("VSG"))
+        assertEquals("S11774", CodiciItalo.aViaggiaTreno("SGM"))
         assertEquals(1796220000000, InterpreteItalo.istante("/Date(1796220000000)/", adesso))
         // "00:10" alle 23:50 di ieri sera è domani, non stamattina
         val tardi = 1796251800000 // 2 dicembre 2026, 23:50

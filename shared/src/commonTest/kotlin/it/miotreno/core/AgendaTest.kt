@@ -141,4 +141,23 @@ class AgendaTest {
         assertNull(InterpreteSvizzera.tabellone("{}"))
         assertNull(InterpreteSvizzera.tabellone("<html>"))
     }
+
+    @Test
+    fun orariConIPuntiNonSonoUnaData() {
+        val v = leggi("Regionale 3214 del 04/12/2026 Roma Ostiense 10.30-12.45 Viterbo")!!
+        assertEquals(ms(4, 10, 30), v.partenzaMs)
+        assertEquals(ms(4, 12, 45), v.arrivoMs)
+        assertEquals(true, v.arrivoNoto)
+    }
+
+    @Test
+    fun senzaLArrivoNonSiInventa() {
+        assertEquals(false, leggi("Frecciarossa 9530 04/12/2026 partenza ore 8:10")!!.arrivoNoto)
+    }
+
+    @Test
+    fun righeVuoteAMontagne() {
+        val v = leggi("Frecciarossa 9530 04/12/2026 Roma Termini" + "\n".repeat(2_000) + "08:10" + " ".repeat(2_000) + "Firenze S.M.N. 09:46")!!
+        assertEquals(ms(4, 9, 46), v.arrivoMs)
+    }
 }

@@ -1,5 +1,9 @@
 package it.miotreno.core.fonti
 
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.Mutex
 import it.miotreno.core.stima.Posizione
 import it.miotreno.core.stima.Stima
 import io.ktor.client.HttpClient
@@ -21,6 +25,9 @@ import kotlinx.coroutines.coroutineScope
 
 /** La fonte non ha risposto o ha risposto male. Il messaggio è per i log, non per l'utente. */
 class ErroreFonte(messaggio: String, causa: Throwable? = null) : Exception(messaggio, causa)
+
+/** Una pagina al posto dei dati: il sito in manutenzione, o la rete di un treno o di un bar che chiede di accedere. */
+internal fun nonSonoDati(testo: String): Boolean = testo.trimStart().startsWith("<")
 
 fun creaClientHttp(): HttpClient = HttpClient {
     expectSuccess = false
@@ -64,6 +71,13 @@ class ViaggiaTreno(
         val testo = scarica("$percorso/$codiceStazione/" + codificaPercorso(OraRoma.perViaggiaTreno(alMinuto)))
         return InterpreteViaggiaTreno.tabellone(testo, tipo)
     }
+
+    /** I treni già in orario passato ma non ancora partiti da [codiceStazione], perché in ritardo: il più vicino a partire prima. */
+    @Throws(Exception::class)
+    suspend fun ancoraDaPartire(codiceStazione: String, adessoMs: Long): List<RigaTabellone> =
+        tabellone(TipoTabellone.PARTENZE, codiceStazione, adessoMs - 2 * 3_600_000L)
+            .filter { !it.soppresso && it.orarioMs < adessoMs && it.previstoMs >= adessoMs - 60_000L }
+            .sortedBy { it.previstoMs }
 
     /**
      * Il tabellone di adesso più i treni di due ore fa ancora da partire o arrivare: ViaggiaTreno parte
@@ -127,25 +141,41 @@ class ViaggiaTreno(
         return andamentoPerSigla(tappa.sigla, numero)?.takeIf { corrisponde(it, tappa) }
     }
 
-    /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */
+    /**
+     * Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. Di notte vale quello di ieri finché è in
+     * viaggio: un treno partito alle 23 alle 0:30 è ancora lui.
+     */
     @Throws(Exception::class)
     suspend fun andamentoDiOggi(numero: Int): Andamento? {
         val corse = cercaTreno(numero)
         if (corse.isEmpty()) return italo?.let { runCatching { it.andamento(numero) }.getOrNull() }
         val adesso = adessoMs()
+        if (OraRoma.daEpoch(adesso).ora < 6) {
+            val ieri = OraRoma.mezzanotte(adesso) - 3_600_000L
+            corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, ieri) }
+                ?.let { c -> runCatching { andamento(c.codiceOrigine, c.numero, c.dataPartenzaMs) }.getOrElse { if (it is CancellationException) throw it else null } }
+                ?.takeIf { !it.arrivato && !it.nonPartito && !it.soppresso }
+                ?.let { return it }
+        }
         val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()
         return andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
     }
+
+    /** Le schermate chiedono più cose insieme: la memoria si tocca una alla volta. */
+    private val memoria = Mutex()
+
+    /** Al massimo [INSIEME] richieste alla volta, anche con dieci soluzioni da controllare. */
+    private val porta = Semaphore(INSIEME)
 
     private val posizioni = mutableMapOf<String, Posizione>()
 
     /** Le coordinate di una stazione (servono per la stima dalla posizione); restano in memoria. */
     @Throws(Exception::class)
     suspend fun posizioneStazione(codice: String): Posizione? {
-        posizioni[codice]?.let { return it }
+        memoria.withLock { posizioni[codice] }?.let { return it }
         val regione = scarica("regione/" + codificaPercorso(codice)).trim().toIntOrNull() ?: return null
         val p = InterpreteViaggiaTreno.posizione(scarica("dettaglioStazione/" + codificaPercorso(codice) + "/" + regione))
-        if (p != null) posizioni[codice] = p
+        if (p != null) memoria.withLock { posizioni[codice] = p }
         return p
     }
 
@@ -153,21 +183,27 @@ class ViaggiaTreno(
 
     /**
      * La stazione più vicina a una posizione, fra tutte quelle di ViaggiaTreno. L'elenco delle regioni
-     * si scarica una volta e resta in memoria; la posizione non esce dal telefono.
+     * si scarica una volta e resta in memoria (se è arrivato tutto); la posizione non esce dal telefono.
      */
     @Throws(Exception::class)
     suspend fun stazionePiuVicina(tu: Posizione): Stazione? {
-        val tutte = elenco ?: coroutineScope {
-            (0..22).map { regione ->
-                async {
-                    try {
-                        InterpreteViaggiaTreno.elencoStazioni(scarica("elencoStazioni/$regione"))
-                    } catch (e: ErroreFonte) {
-                        emptyList()
+        val tutte = memoria.withLock { elenco } ?: run {
+            val regioni = coroutineScope {
+                (0..22).map { regione ->
+                    async {
+                        try {
+                            InterpreteViaggiaTreno.elencoStazioni(scarica("elencoStazioni/$regione"))
+                        } catch (e: ErroreFonte) {
+                            null
+                        }
                     }
-                }
-            }.awaitAll().flatten().distinctBy { it.first.codice }
-        }.also { if (it.isNotEmpty()) elenco = it }
+                }.awaitAll()
+            }
+            val stazioni = regioni.filterNotNull().flatten().distinctBy { it.first.codice }
+            // Con una regione mancante la «più vicina» potrebbe essere sbagliata: la prossima volta si riprova.
+            if (stazioni.isNotEmpty() && regioni.none { it == null }) memoria.withLock { elenco = stazioni }
+            stazioni
+        }
         if (tutte.isEmpty()) throw ErroreFonte("ViaggiaTreno non ha dato l'elenco delle stazioni")
         return tutte.minByOrNull { Stima.distanzaKm(tu, it.second) }?.first
     }
@@ -176,11 +212,13 @@ class ViaggiaTreno(
         var ultimo: Throwable? = null
         for (base in basi) {
             try {
-                val risposta = client.get("$base/$percorso") {
-                    header("Accept", "application/json, text/plain, */*")
+                val (codice, testo) = porta.withPermit {
+                    val risposta = client.get("$base/$percorso") {
+                        header("Accept", "application/json, text/plain, */*")
+                    }
+                    risposta.status.value to risposta.bodyAsText()
                 }
-                val codice = risposta.status.value
-                if (codice in 200..299) return risposta.bodyAsText()
+                if (codice in 200..299 && !nonSonoDati(testo)) return testo
                 ultimo = ErroreFonte("ViaggiaTreno risponde $codice a $percorso")
             } catch (e: CancellationException) {
                 throw e
@@ -194,6 +232,11 @@ class ViaggiaTreno(
     private fun chiave(r: RigaTabellone) = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}"
 
     companion object {
+        private const val INSIEME = 8
+
+        /** Il [codice] è di una stazione di ViaggiaTreno ("S08409", "NC001202"), non di una ferrovia regionale ("eav:12")? */
+        fun conosce(codice: String): Boolean = codice.startsWith("S") || codice.startsWith("NC")
+
         /** Le sigle delle ferrovie regionali dell'orario sul telefono che ViaggiaTreno non segue. */
         val SENZA_VIAGGIATRENO = setOf("EAV", "FAL", "FDG", "FNB", "ARST", "TFT", "FTM", "FGC", "FUC")
 

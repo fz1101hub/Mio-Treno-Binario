@@ -131,12 +131,12 @@ object InterpreteMonitor {
         return impresa.isNotBlank() && GIA_COPERTE.none { it in impresa }
     }
 
-    /** La riga del tabellone di Mio Treno; l'orario è di oggi, o di domani se era più di 6 ore fa. */
+    /** La riga del tabellone di Mio Treno; l'orario è quello più vicino ad adesso: a mezzanotte può essere di ieri o di domani. */
     fun riga(r: RigaMonitor, adessoMs: Long): RigaTabellone {
         val d = OraRoma.daEpoch(adessoMs)
         val (ore, minuti) = r.orario.split(':').map { it.toInt() }
-        var orarioMs = OraRoma.aEpoch(d.anno, d.mese, d.giorno, ore, minuti)
-        if (orarioMs < adessoMs - 6 * 3_600_000L) orarioMs += 86_400_000L
+        val diOggi = OraRoma.aEpoch(d.anno, d.mese, d.giorno, ore, minuti)
+        val orarioMs = InterpreteItalo.vicinoAdAdesso(diOggi, adessoMs) ?: diOggi
         val giorno = OraRoma.daEpoch(orarioMs)
         return RigaTabellone(
             numero = r.numero,
@@ -158,7 +158,10 @@ object InterpreteMonitor {
     }
 }
 
-/** Il tabellone di ViaggiaTreno (con Italo) più i treni delle altre imprese presi dal monitor di RFI. */
+/**
+ * Il tabellone di ViaggiaTreno (con Italo) più i treni delle altre imprese presi dal monitor di RFI. Se ViaggiaTreno non
+ * risponde bastano quelli del monitor, che ha tutti i treni della stazione.
+ */
 object TabelloneCompleto {
     @Throws(Exception::class)
     suspend fun carica(
@@ -171,12 +174,15 @@ object TabelloneCompleto {
         val dalMonitor = async {
             withTimeoutOrNull(8_000) { runCatching { monitor.righe(tipo, stazione.nome) }.getOrNull() }.orEmpty()
         }
-        val righe = viaggiaTreno.tabelloneConRitardatari(tipo, stazione.codice)
-        val numeri = righe.map { it.numero }.toSet()
-        val altre = dalMonitor.await()
-            .filter { InterpreteMonitor.daAggiungere(it) && it.numero !in numeri }
-            .map { InterpreteMonitor.riga(it, adessoMs) }
+        fun utili(righe: List<RigaMonitor>) = righe.map { InterpreteMonitor.riga(it, adessoMs) }
             .filter { it.orarioMs <= adessoMs + 4 * 3_600_000L && it.orarioMs + it.ritardo * 60_000L >= adessoMs - 60_000L }
+        val righe = try {
+            viaggiaTreno.tabelloneConRitardatari(tipo, stazione.codice)
+        } catch (e: ErroreFonte) {
+            return@coroutineScope utili(dalMonitor.await()).sortedBy { it.orarioMs }.ifEmpty { throw e }
+        }
+        val numeri = righe.map { it.numero }.toSet()
+        val altre = utili(dalMonitor.await().filter { InterpreteMonitor.daAggiungere(it) && it.numero !in numeri })
         (righe + altre).sortedBy { it.orarioMs }
     }
 }

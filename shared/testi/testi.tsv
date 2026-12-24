@@ -1272,3 +1272,7 @@ apriImpostazioni	Apri le impostazioni	Open Settings	Ouvrir les réglages	Abrir l
 fileNonLetto	Non riesco a leggere questo file	I can't read this file	Impossible de lire ce fichier	No puedo leer este archivo	Ich kann diese Datei nicht lesen	Não consigo ler este ficheiro
 
 posizioneAssente	Non riesco a trovare la tua posizione	I can't find your location	Impossible de trouver votre position	No encuentro tu ubicación	Ich kann deinen Standort nicht finden	Não consigo encontrar a sua localização
+
+vsNessunRitardo	Nessun ritardo segnalato	No delay reported	Aucun retard signalé	Ningún retraso indicado	Keine Verspätung gemeldet	Nenhum atraso indicado
+agendaTrovatoPartenza	Trovato: {0}, {1}, alle {2}	Found: {0}, {1}, at {2}	Trouvé : {0}, {1}, à {2}	Encontrado: {0}, {1}, a las {2}	Gefunden: {0}, {1}, um {2}	Encontrado: {0}, {1}, às {2}
+cambioDaVedere	Nessun cambio finora: qualche treno è ancora da vedere	No changes so far: some trains still need checking	Aucun changement pour l'instant : certains trains restent à vérifier	Ningún cambio por ahora: faltan algunos trenes por comprobar	Bisher keine Änderung: Einige Züge sind noch zu prüfen	Nenhuma mudança até agora: ainda faltam verificar alguns comboios

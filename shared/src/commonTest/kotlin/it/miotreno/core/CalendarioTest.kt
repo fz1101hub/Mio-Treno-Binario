@@ -24,6 +24,8 @@ class CalendarioTest {
         val casa = Stazione("S08409", "ROMA TERMINI")
         assertTrue(Calendario.stessaCitta(casa, LocalitaLeFrecce(830008349, "Roma ( Tutte Le Stazioni )", true)))
         assertFalse(Calendario.stessaCitta(casa, LocalitaLeFrecce(830001700, "Milano ( Tutte Le Stazioni )", true)))
+        assertFalse(Calendario.stessaCitta(Stazione("S05254", "REGGIO EMILIA AV"), LocalitaLeFrecce(830011781, "Reggio Calabria Centrale", false)))
+        assertTrue(Calendario.stessaCitta(Stazione("S04301", "LA SPEZIA CENTRALE"), LocalitaLeFrecce(830004301, "La Spezia", true)))
     }
 
     private fun s(partenzaMs: Long, arrivoMs: Long) = Soluzione("Roma", "Milano", partenzaMs, arrivoMs, "", "", "", emptyList(), null, "SALEABLE")

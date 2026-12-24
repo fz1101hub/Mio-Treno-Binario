@@ -48,7 +48,7 @@ class Italo(private val client: HttpClient) {
             val risposta = client.get(base + percorso) { header("Accept", "application/json") }
             val codice = risposta.status.value
             if (codice !in 200..299) throw ErroreFonte("Italo risponde $codice a $percorso")
-            return risposta.bodyAsText()
+            return risposta.bodyAsText().also { if (nonSonoDati(it)) throw ErroreFonte("Italo risponde con una pagina a $percorso") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ErroreFonte) {
@@ -88,7 +88,13 @@ object CodiciItalo {
     /** Dove il tabellone pubblico usa un codice diverso. */
     private val TABELLONE = mapOf("SGM" to "VSG")
 
+    private val A_VIAGGIATRENO = DA_VIAGGIATRENO.entries.associate { (vt, italo) -> italo to vt } +
+        TABELLONE.mapNotNull { (italo, tabellone) -> DA_VIAGGIATRENO.entries.firstOrNull { it.value == italo }?.let { tabellone to it.key } }
+
     fun daViaggiaTreno(codice: String): String? = DA_VIAGGIATRENO[codice]
+
+    /** Il codice ViaggiaTreno di una stazione Italo ("RMT" → "S08409"): le stazioni si riconoscono così in tutta l'app. */
+    fun aViaggiaTreno(codiceItalo: String): String? = A_VIAGGIATRENO[codiceItalo.trim()]
 
     fun perTabellone(codiceViaggiaTreno: String): String? =
         daViaggiaTreno(codiceViaggiaTreno)?.let { TABELLONE[it] ?: it }
@@ -140,20 +146,23 @@ object InterpreteItalo {
         (corsa["StazioniNonFerme"] as? JsonArray)?.forEach { (it as? JsonObject)?.let { r -> righe += r to false } }
         righe.sortBy { it.first.testo("StationNumber")?.toIntOrNull() ?: 9999 }
         if (righe.size < 2) return null
-        val giornoMs = corsa.testo("DepartureDate")?.let { istante(it, adessoMs) } ?: adessoMs
+        val data = corsa.testo("DepartureDate")?.let { istante(it, adessoMs) }
+        val giornoMs = data ?: adessoMs
         var precedente: Long? = null
         val fermate = righe.mapIndexed { i, (r, passata) ->
             val chiavePrevista = if (i == 0) "EstimatedDepartureTime" else "EstimatedArrivalTime"
             var previsto = (r.testo(chiavePrevista) ?: r.testo("EstimatedDepartureTime"))?.let { istante(it, giornoMs) }
             val prima = precedente
+            // Senza la data di partenza, dopo mezzanotte un treno delle 23 è quello di ieri.
+            if (i == 0 && data == null) previsto = vicinoAdAdesso(previsto, adessoMs)
             if (previsto != null && prima != null && previsto < prima - 12 * 3_600_000L) previsto += 86_400_000L
             if (previsto != null) precedente = previsto
             val chiaveReale = if (i == 0) "ActualDepartureTime" else "ActualArrivalDateTime"
-            var reale = if (passata) (r.testo(chiaveReale) ?: r.testo("ActualArrivalTime"))?.let { istante(it, previsto ?: giornoMs) } else null
+            var reale = if (passata) (r.testo(chiaveReale) ?: r.testo("ActualArrivalTime"))?.let { vicinoAdAdesso(istante(it, previsto ?: giornoMs), previsto ?: giornoMs) } else null
             if (reale != null && (reale < 946_684_800_000L || (previsto != null && reale < previsto - 15 * 60_000L))) reale = null
             val binario = r.testo("ActualArrivalPlatform")?.trim()?.takeIf { it.isNotEmpty() }
             Fermata(
-                codice = r.testo("LocationCode") ?: "",
+                codice = r.testo("LocationCode")?.let { CodiciItalo.aViaggiaTreno(it) ?: it.trim() } ?: "",
                 nome = (r.testo("LocationDescription") ?: "").uppercase(),
                 tipo = if (i == 0) "P" else if (i == righe.lastIndex) "A" else "F",
                 arrivoProgrammatoMs = if (i == 0) null else previsto,
