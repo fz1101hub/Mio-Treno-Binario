@@ -714,12 +714,12 @@ class SchermateTest {
     @Test
     fun regionali() = foto("M3-Regionali", null) {
         ContenutoRegionali(
-            linee = LineeRegionali.TUTTE.take(5), scelta = "circumvesuviana",
+            linee = LineeRegionali.TUTTE.take(5), scelta = "lido",
             v = PaginaRegionale(
-                "Circumvesuviana", "Napoli P. Garibaldi → Sorrento · EAV", "arriva a Sorrento alle",
-                listOf("17:39" to "18:46", "18:09" to "19:16", "18:39" to "19:46", "19:09" to "20:16", "19:39" to "20:46", "20:09" to "21:16", "20:39" to "21:46")
+                "Roma–Lido", "Roma Porta San Paolo → Ostia Cristoforo Colombo · Cotral", "arriva a Ostia Cristoforo Colombo alle",
+                listOf("17:31" to "18:08", "17:41" to "18:18", "17:51" to "18:28", "18:01" to "18:38", "18:11" to "18:48", "18:21" to "18:58", "18:31" to "19:08")
                     .map { CorsaRegionale(it.first, it.second) },
-                true, "Primo 6:09 · ultimo 21:39", "Da Napoli P. Garibaldi, oggi",
+                true, "Primo 5:20 · ultimo 23:30", "Da Roma Porta San Paolo, oggi",
             ),
             caricamento = false, onLinea = {}, onGira = {}, onAltri = {}, onIndietro = {},
         )

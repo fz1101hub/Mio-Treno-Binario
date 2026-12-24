@@ -547,13 +547,13 @@ final class SchermateTest: XCTestCase {
     }
 
     func testRegionali() {
-        let corse = [("17:39", "18:46"), ("18:09", "19:16"), ("18:39", "19:46"), ("19:09", "20:16"), ("19:39", "20:46"), ("20:09", "21:16"), ("20:39", "21:46")]
-        dentro("iOS-Regionali", "Circumvesuviana") {
+        let corse = [("17:31", "18:08"), ("17:41", "18:18"), ("17:51", "18:28"), ("18:01", "18:38"), ("18:11", "18:48"), ("18:21", "18:58"), ("18:31", "19:08")]
+        dentro("iOS-Regionali", "Roma–Lido") {
             ContenutoRegionali(
-                linee: Array(LineeRegionali.shared.TUTTE.prefix(5)), scelta: "circumvesuviana",
+                linee: Array(LineeRegionali.shared.TUTTE.prefix(5)), scelta: "lido",
                 p: PaginaRegionale(
-                    nome: "Circumvesuviana", sotto: "Napoli P. Garibaldi → Sorrento · EAV", arrivaA: "arriva a Sorrento alle", corse: corse.map { CorsaRegionale(parte: $0.0, arriva: $0.1) },
-                    altre: true, primoUltimo: "Primo 6:09 · ultimo 21:39", daDove: "Da Napoli P. Garibaldi, oggi"
+                    nome: "Roma–Lido", sotto: "Roma Porta San Paolo → Ostia Cristoforo Colombo · Cotral", arrivaA: "arriva a Ostia Cristoforo Colombo alle", corse: corse.map { CorsaRegionale(parte: $0.0, arriva: $0.1) },
+                    altre: true, primoUltimo: "Primo 5:20 · ultimo 23:30", daDove: "Da Roma Porta San Paolo, oggi"
                 )
             )
         }
