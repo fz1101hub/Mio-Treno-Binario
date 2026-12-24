@@ -8,7 +8,7 @@
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
     "esito": "uguale",
-    "secondi": 0,
+    "secondi": 1,
     "byte": 5956353
   },
   "trenitalia": {
@@ -20,7 +20,7 @@
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 3,
     "byte": 5313507
   },
   "sta": {
@@ -68,7 +68,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 4,
+    "secondi": 3,
     "byte": 2836756
   },
   "tft": {
@@ -80,7 +80,7 @@
     "primo": "2026-12-21",
     "ultimo": "2027-06-10",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 15030
   },
   "trentino": {
