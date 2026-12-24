@@ -1,1 +1,5 @@
-160:BUILD SUCCESSFUL in 19s
+133:VoceTest[jvm] > comeNellaTavola[jvm] FAILED
+139:> Task :shared:jvmTest FAILED
+176:* What went wrong:
+243:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/reports/tests/jvmTest/index.html
+360:BUILD FAILED in 1m 49s

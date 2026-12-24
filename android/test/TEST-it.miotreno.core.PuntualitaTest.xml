@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PuntualitaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T03:12:28.325Z" hostname="runnervmee2he" time="0.003">
+<testsuite name="PuntualitaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:09:40.035Z" hostname="runnervmee2he" time="0.009">
   <properties/>
   <testcase name="pocheRilevazioniNiente[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.001"/>
   <testcase name="regionaleInOrarioEntro15[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
