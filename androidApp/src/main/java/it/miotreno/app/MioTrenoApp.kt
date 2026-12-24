@@ -120,7 +120,7 @@ class MioTrenoApp : Application() {
         val consumo = runCatching { getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered }.getOrNull() ?: true
         if (consumo && passati < 2 * SETTIMANA_MS) return
         ambito.launch(Dispatchers.IO) {
-            val esito = AggiornamentoOrario(clientOrario).controlla(orario)
+            val esito = aggiornamento.controlla(orario)
             if (esito !is AggiornamentoOrario.Esito.NonRaggiungibile) {
                 preferenze.edit().putLong("controlloMs", System.currentTimeMillis()).apply()
             }
@@ -141,7 +141,7 @@ class MioTrenoApp : Application() {
         }
     }
 
-    private val clientOrario by lazy { AggiornamentoOrario.client() }
+    private val aggiornamento by lazy { AggiornamentoOrario() }
 
     /**
      * Le stazioni dell'orario sul telefono che [testo] indica, anche quelle che ViaggiaTreno non conosce (le ferrovie

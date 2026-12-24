@@ -23,6 +23,8 @@ import kotlinx.serialization.json.Json
  * delle sue corse. Altrimenti resta quello di prima.
  */
 class AggiornamentoOrario(private val client: HttpClient, private val indirizzo: String = INDIRIZZO) {
+    /** Con il suo client dai tempi larghi: chi lo usa non deve conoscere Ktor. */
+    constructor() : this(client())
 
     /** Il manifesto che il workflow pubblica accanto all'indice (tools/orari/costruisci_orari.py). */
     @Serializable
