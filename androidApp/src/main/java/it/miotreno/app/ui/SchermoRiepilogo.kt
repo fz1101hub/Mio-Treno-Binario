@@ -45,7 +45,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.schermate.Numeri
 import it.miotreno.core.schermate.PaginaAnno
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
@@ -270,9 +269,8 @@ fun ContenutoAnno(
 @Composable
 fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit, onRitardo: (String) -> Unit = {}) {
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
-    val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val tratta = remember { app.dati.tratte().firstOrNull() }
-    val v = remember(viaggi) { Numeri.mese(viaggi, tratta, oggi.anno, oggi.mese) }
+    val v = remember(viaggi) { Numeri.mese(viaggi, tratta, adessoMs()) }
     val lungo = v.ritardoPiuLungo
     ContenutoMese(
         titolo = v.titolo,

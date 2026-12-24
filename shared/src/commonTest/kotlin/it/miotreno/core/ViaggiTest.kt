@@ -1,5 +1,6 @@
 package it.miotreno.core
 
+import it.miotreno.core.schermate.Numeri
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Lingua
@@ -49,6 +50,29 @@ class ViaggiTest {
         assertEquals(62, r.percentualeInOrario)
         assertEquals(77, r.minutiAViaggioPer10)
         assertNull(Statistiche.mese(emptyList(), 2026, 11).percentualeInOrario)
+    }
+
+    @Test
+    fun ilMeseAppenaFinitoRestaPerUnaSettimana() {
+        val viaggi = listOf(viaggio(3216, 27, 8, 27, 5), viaggio(3216, 1, 8, 27, 50, mese = 12))
+        fun mese(giorno: Int) = Numeri.meseDaRaccontare(viaggi, OraRoma.aEpoch(2026, 12, giorno, 9, 0))
+        assertEquals(2026 to 11, mese(1))
+        assertEquals(2026 to 11, mese(7))
+        assertEquals(2026 to 12, mese(8))
+        assertEquals(2026 to 12, Numeri.meseDaRaccontare(emptyList(), OraRoma.aEpoch(2026, 12, 1, 9, 0)))
+        assertEquals(2026 to 12, Numeri.meseDaRaccontare(viaggi, OraRoma.aEpoch(2027, 1, 3, 9, 0)))
+    }
+
+    @Test
+    fun aGennaioSiRaccontaLAnnoFinito() {
+        Testi.lingua = Lingua.IT
+        val viaggi = listOf(viaggio(3216, 27, 8, 27, 5))
+        val p = Numeri.anno(viaggi, OraRoma.aEpoch(2027, 1, 3, 9, 0))
+        assertEquals(2026, p.anno)
+        assertEquals(12, p.mesi.size)
+        assertNull(p.sottotitolo)
+        assertEquals(2027, Numeri.anno(viaggi, OraRoma.aEpoch(2027, 2, 1, 9, 0)).anno)
+        assertEquals(11, Numeri.anno(viaggi, OraRoma.aEpoch(2026, 11, 30, 9, 0)).mesi.size)
     }
 
     @Test

@@ -6,7 +6,6 @@ import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.Lavori
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
@@ -46,14 +45,14 @@ object PerTe {
     fun viaggio(
         dati: DatiUtente, tratte: List<Tratta>, viaggi: List<Viaggio>, orariSalvati: Int, avvisi: List<AvvisoRfi>?, adessoMs: Long,
     ): List<VocePerTe> = buildList {
-        val oggi = OraRoma.daEpoch(adessoMs)
         add(VocePerTe(PREFERITI, Testi.t(Chiave.TRENI_PREFERITI), Testi.t(Chiave.TRENI_PREFERITI_SOTTO, dati.treniPreferiti().size.toString())))
         add(VocePerTe(SEGUITO, Testi.t(Chiave.PROMEMORIA_AVVISI), sottoSeguito(dati, adessoMs)))
         if (dati.attiva(Funzione.RIEPILOGO)) add(VocePerTe(MATTINO, Testi.t(Chiave.RIEPILOGO_MATTINO), Testi.t(Chiave.RIEPILOGO_OGNI)))
         if (tratte.isNotEmpty()) add(VocePerTe(PUNTUALITA, Testi.t(Chiave.PUNTUALITA_TRATTE), Testi.t(Chiave.PUNTUALITA_VOCE)))
         if (dati.attiva(Funzione.MESE)) {
-            val r = Statistiche.mese(viaggi, oggi.anno, oggi.mese)
-            val nome = Formati.nomeMese(oggi.mese)
+            val (anno, mese) = Numeri.meseDaRaccontare(viaggi, adessoMs)
+            val r = Statistiche.mese(viaggi, anno, mese)
+            val nome = Formati.nomeMese(mese)
             add(
                 VocePerTe(
                     MESE, Testi.t(Chiave.MESE_IN_TRENO, nome),
@@ -63,10 +62,11 @@ object PerTe {
             )
         }
         if (dati.attiva(Funzione.ANNO)) {
-            val r = Statistiche.anno(viaggi, oggi.anno)
+            val anno = Numeri.annoDaRaccontare(viaggi, adessoMs)
+            val r = Statistiche.anno(viaggi, anno)
             add(
                 VocePerTe(
-                    ANNO, Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString()),
+                    ANNO, Testi.t(Chiave.ANNO_IN_TRENO, anno.toString()),
                     if (r.viaggi > 0) Testi.t(Chiave.ANNO_SOTTO, r.viaggi.toString()) else null,
                 ),
             )

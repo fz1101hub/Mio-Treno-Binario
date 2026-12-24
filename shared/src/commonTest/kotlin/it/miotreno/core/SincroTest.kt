@@ -36,6 +36,18 @@ class SincroTest {
     }
 
     @Test
+    fun leMarcheSenzaSensoSiIgnorano() {
+        val r = Registro(ArchivioInMemoria(), "a") { 1_000L }
+        val rovinato = StatoSincronizzato(mapOf("x" to voce("futuro", Long.MAX_VALUE, "b"), "y" to voce("conta", 5, "b", Int.MAX_VALUE), "z" to voce("buono", 5, "b")))
+        assertTrue(r.unisciDa(Registro.formato.encodeToString(StatoSincronizzato.serializer(), rovinato)))
+        assertNull(r.valore("x"))
+        assertNull(r.valore("y"))
+        assertEquals("buono", r.valore("z"))
+        r.imposta("x", "mio")
+        assertEquals("mio", r.valore("x"))
+    }
+
+    @Test
     fun proprietaDellUnione() {
         val casuale = Random(42)
         repeat(200) {

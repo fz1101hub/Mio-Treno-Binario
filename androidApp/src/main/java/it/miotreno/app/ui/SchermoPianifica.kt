@@ -116,7 +116,6 @@ class AzioniPianifica(
     val onVicina: () -> Unit = {},
     val onData: () -> Unit = {},
     val onOra: () -> Unit = {},
-    val onSoloAndata: () -> Unit = {},
     val onPreferenze: () -> Unit = {},
     val onCerca: () -> Unit = {},
     val onVediTutte: () -> Unit = {},
@@ -192,7 +191,7 @@ fun ContenutoPianifica(
                 CampoTendina(Testi.t(Chiave.CAMPO_ORA), ora, azioni.onOra, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillolaContorno(Modifier.weight(1f), onClick = azioni.onSoloAndata, role = Role.RadioButton) {
+                PillolaContorno(Modifier.weight(1f), onClick = null) {
                     Pallino(scelto = true)
                     Text(Testi.t(Chiave.SOLO_ANDATA), style = stile(14, colore = p.testo), maxLines = 1)
                 }

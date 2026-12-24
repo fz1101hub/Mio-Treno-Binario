@@ -92,8 +92,9 @@ final class SchermateTest: XCTestCase {
                 d: DatiDettaglio(
                     ritardo: self.k(5), soppresso: false, sottoRitardo: "parte 17:45", treno: "Frecciarossa 9518", tratta: "Roma Termini → Torino Porta Nuova",
                     panoramica: [
-                        TappaDettaglio(ora: "17:40", nome: "Roma Termini", nota: "binario 12", avviso: false, estremo: true),
-                        TappaDettaglio(ora: "22:05", nome: "Torino Porta Nuova", nota: "", avviso: false, estremo: true),
+                        TappaDettaglio(ora: "17:40", nome: "Roma Termini", nota: "Partenza · parte alle 17:45", avviso: true, estremo: true),
+                        TappaDettaglio(ora: "19:10", nome: "Firenze S. M. Novella", nota: "Fermata intermedia", avviso: false, estremo: false),
+                        TappaDettaglio(ora: "22:05", nome: "Torino Porta Nuova", nota: "Arrivo · previsto alle 22:10", avviso: true, estremo: true),
                     ],
                     fermate: [
                         TappaDettaglio(ora: "17:40", nome: "Roma Termini", nota: "", avviso: false, estremo: true),
@@ -101,7 +102,7 @@ final class SchermateTest: XCTestCase {
                         TappaDettaglio(ora: "19:55", nome: "Bologna Centrale", nota: "", avviso: false, estremo: false),
                         TappaDettaglio(ora: "22:05", nome: "Torino Porta Nuova", nota: "", avviso: false, estremo: true),
                     ],
-                    durata: "4h 25m", binario: "12", servizi: [.wifi, .bar, .sedia, .prese], affidabilita: "In orario 26 volte su 30", co2: "18 kg di CO₂ in meno dell'auto",
+                    durata: "4h 25m", binario: "12", servizi: [.wifi, .bar, .sedia, .prese], affidabilita: t(.affidabilitaTesto, "24", "30", "4"), co2: t(.co2Testo, "20", "107"),
                     stazionePartenza: "Roma Termini", seguito: false
                 ),
                 tappa: Tappa(
@@ -123,6 +124,9 @@ final class SchermateTest: XCTestCase {
                     OpzioneVista(titolo: "Quando devo uscire", sotto: "8 minuti a piedi, ritardo incluso", acceso: false),
                     OpzioneVista(titolo: "Cambio di binario", sotto: "Appena cambia, con una vibrazione", acceso: true),
                     OpzioneVista(titolo: "Ritardo che cresce", sotto: "Ogni 5 minuti in più", acceso: true),
+                    OpzioneVista(titolo: "Se la coincidenza è a rischio", sotto: "Solo nei viaggi con cambio", acceso: false),
+                    OpzioneVista(titolo: "Sveglia prima di scendere", sotto: "5 minuti prima di Torino P. Nuova, anche se dormi", acceso: true),
+                    OpzioneVista(titolo: "Live Activity durante il viaggio", sotto: "Ritardo e fermate su schermata di blocco e Dynamic Island", acceso: true),
                 ],
                 anticipo: .constant(10)
             )

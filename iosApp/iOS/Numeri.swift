@@ -224,7 +224,6 @@ struct VistaRiepilogoViaggi: View {
 
     var body: some View {
         let ora = adesso()
-        let oggi = OraRoma.shared.daEpoch(epochMs: ora)
         Group {
             if annuale {
                 let p = Numeri.shared.anno(viaggi: ambiente.viaggi, adessoMs: ora)
@@ -232,7 +231,7 @@ struct VistaRiepilogoViaggi: View {
                     .navigationTitle(p.titolo)
                     .task(id: ambiente.viaggi.count) { immagine = disegna(p) }
             } else {
-                let p = Numeri.shared.mese(viaggi: ambiente.viaggi, tratta: ambiente.dati.tratteDa(stato: ambiente.stato).first, anno: oggi.anno, mese: oggi.mese)
+                let p = Numeri.shared.mese(viaggi: ambiente.viaggi, tratta: ambiente.dati.tratteDa(stato: ambiente.stato).first, adessoMs: ora)
                 ContenutoMese(p: p, onRitardo: { ritardo = $0 }).navigationTitle(p.titolo)
                     .navigationDestination(item: $ritardo) { id in VistaRiepilogoRitardo(viaggio: id) }
             }

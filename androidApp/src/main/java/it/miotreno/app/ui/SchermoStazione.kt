@@ -99,6 +99,7 @@ fun ContenutoStazione(
                 azioni.onPreferita,
                 tinta = p.primario,
             )
+            PulsanteIcona(Icone.Segnalibro, Testi.t(Chiave.SALVA_ORARIO), azioni.onSalva, tinta = p.primario)
         }
         Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Segmentato(

@@ -110,7 +110,7 @@ struct ContenutoDettaglio: View {
             if d.affidabilita != nil || d.co2 != nil {
                 Nota(testo: [
                     d.affidabilita.map { t(.affidabilitaEtichetta) + " " + $0 }, d.co2.map { t(.co2Etichetta) + " " + $0 },
-                ].compactMap { $0 }.joined(separator: " "))
+                ].compactMap { $0 }.map { $0 + "." }.joined(separator: " "))
             }
             PulsantePrimario(testo: t(d.seguito ? .smettiDiSeguire : futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
             PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)

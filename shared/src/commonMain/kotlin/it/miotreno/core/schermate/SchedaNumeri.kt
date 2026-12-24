@@ -81,6 +81,30 @@ object Numeri {
         "~${(r.viaggi * KM_A_VIAGGIO * CO2_RISPARMIO_KM).roundToInt()} kg", Testi.t(Chiave.STAT_CO2_NOME), Testi.t(Chiave.STAT_CO2_NOTA), ColoreNumeri.TESTO,
     )
 
+    /** Nei primi giorni del mese si racconta quello appena finito. */
+    private const val PRIMI_GIORNI = 7
+
+    /** (anno, mese) da raccontare: quello in corso, o nei suoi primi giorni quello prima, se ha dei viaggi. */
+    internal fun meseDaRaccontare(viaggi: List<Viaggio>, adessoMs: Long): Pair<Int, Int> {
+        val oggi = OraRoma.daEpoch(adessoMs)
+        val prima = if (oggi.mese == 1) oggi.anno - 1 to 12 else oggi.anno to oggi.mese - 1
+        val conViaggi = viaggi.any { v -> OraRoma.daEpoch(v.partenzaMs).let { it.anno to it.mese } == prima }
+        return if (oggi.giorno <= PRIMI_GIORNI && conViaggi) prima else oggi.anno to oggi.mese
+    }
+
+    /** L'anno da raccontare: a gennaio quello appena finito, se ha dei viaggi. */
+    internal fun annoDaRaccontare(viaggi: List<Viaggio>, adessoMs: Long): Int {
+        val oggi = OraRoma.daEpoch(adessoMs)
+        val prima = oggi.anno - 1
+        return if (oggi.mese == 1 && viaggi.any { OraRoma.daEpoch(it.partenzaMs).anno == prima }) prima else oggi.anno
+    }
+
+    /** «Il tuo mese in treno» da mostrare adesso. */
+    fun mese(viaggi: List<Viaggio>, tratta: Tratta?, adessoMs: Long): PaginaMese {
+        val (anno, mese) = meseDaRaccontare(viaggi, adessoMs)
+        return mese(viaggi, tratta, anno, mese)
+    }
+
     /** Il mese [mese] dell'anno [anno]. */
     fun mese(viaggi: List<Viaggio>, tratta: Tratta?, anno: Int, mese: Int): PaginaMese {
         val r = Statistiche.mese(viaggi, anno, mese)
@@ -118,18 +142,19 @@ object Numeri {
         )
     }
 
-    /** L'anno di [adessoMs], fino a oggi. */
+    /** «Il tuo anno in treno»: l'anno in corso fino a oggi, a gennaio quello appena finito. */
     fun anno(viaggi: List<Viaggio>, adessoMs: Long): PaginaAnno {
         val oggi = OraRoma.daEpoch(adessoMs)
-        val r = Statistiche.anno(viaggi, oggi.anno)
+        val anno = annoDaRaccontare(viaggi, adessoMs)
+        val r = Statistiche.anno(viaggi, anno)
         val km = r.viaggi * KM_A_VIAGGIO
-        val mesi = r.perPeriodo.take(oggi.mese)
+        val mesi = if (anno == oggi.anno) r.perPeriodo.take(oggi.mese) else r.perPeriodo
         val peggiore = mesi.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
         val ore = r.minutiPersi / 60
-        val ultimoGiorno = oggi.mese == 12 && oggi.giorno == 31
+        val finito = anno != oggi.anno || (oggi.mese == 12 && oggi.giorno == 31)
         return PaginaAnno(
-            titolo = Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString()),
-            sottotitolo = if (ultimoGiorno) null else Testi.t(Chiave.ANNO_DAL, "${oggi.giorno} ${Formati.nomeMese(oggi.mese)}"),
+            titolo = Testi.t(Chiave.ANNO_IN_TRENO, anno.toString()),
+            sottotitolo = if (finito) null else Testi.t(Chiave.ANNO_DAL, "${oggi.giorno} ${Formati.nomeMese(oggi.mese)}"),
             viaggi = Testi.t(Chiave.ANNO_VIAGGI, Formati.migliaia(r.viaggi)),
             km = Testi.t(Chiave.ANNO_KM, Formati.migliaia(km)),
             paragone = when {
@@ -168,7 +193,7 @@ object Numeri {
                 },
             ),
             vuoto = r.viaggi == 0,
-            anno = oggi.anno,
+            anno = anno,
         )
     }
 }

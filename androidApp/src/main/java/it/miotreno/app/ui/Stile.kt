@@ -402,12 +402,12 @@ fun CampoTendina(etichetta: String, valore: String, onClick: () -> Unit, modifie
 
 /** Pillola con contorno da 40 dp (Solo andata, Preferenze). */
 @Composable
-fun PillolaContorno(modifier: Modifier = Modifier, onClick: () -> Unit, role: Role = Role.Button, contenuto: @Composable RowScope.() -> Unit) {
+fun PillolaContorno(modifier: Modifier = Modifier, onClick: (() -> Unit)?, contenuto: @Composable RowScope.() -> Unit) {
     val p = colori
     Row(
         modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(p.superficie)
             .border(1.dp, p.bordo, RoundedCornerShape(20.dp))
-            .clickable(role = role, onClick = onClick)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

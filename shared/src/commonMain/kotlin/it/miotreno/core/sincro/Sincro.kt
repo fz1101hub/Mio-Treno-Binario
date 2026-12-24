@@ -182,7 +182,9 @@ class Registro(
         if (nuovo != stato.voci) aggiorna(StatoSincronizzato(nuovo))
     }
 
-    private fun unisci(altro: StatoSincronizzato): EsitoUnione {
+    private fun unisci(ricevuto: StatoSincronizzato): EsitoUnione {
+        // Una marca senza senso (un file rovinato) non deve bloccare per sempre le modifiche di questo telefono.
+        val altro = StatoSincronizzato(ricevuto.voci.filterValues { it.marca.ms in 0..MASSIMO_MS && it.marca.contatore in 0..MASSIMO_CONTATORE })
         altro.marcaMassima()?.let { orologio.osserva(it) }
         val unito = stato.unisci(altro)
         if (unito == stato) return EsitoUnione.UGUALI
@@ -212,6 +214,10 @@ class Registro(
     }
 
     companion object {
+        /** L'anno 2100: oltre, la data è sbagliata di sicuro. */
+        private const val MASSIMO_MS = 4_102_444_800_000L
+        private const val MASSIMO_CONTATORE = 1_000_000_000
+
         internal val formato = Json { ignoreUnknownKeys = true; encodeDefaults = true }
         private const val APP = "miotreno"
         private const val VERSIONE_FILE = 1
