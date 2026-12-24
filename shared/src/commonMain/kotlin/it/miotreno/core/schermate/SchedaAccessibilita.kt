@@ -3,6 +3,7 @@ package it.miotreno.core.schermate
 import it.miotreno.core.fonti.GuastoRfi
 import it.miotreno.core.fonti.InterpreteAccessibilita
 import it.miotreno.core.fonti.SchedaAccessibilita
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
@@ -25,9 +26,9 @@ enum class StatoAccesso { SI, NO, IN_PARTE }
 data class RigaAccesso(val nome: String, val valore: String, val stato: StatoAccesso)
 
 object Accessibilita {
-    /** Le stazioni preferite e quelle delle tratte, al massimo sei. */
+    /** Le stazioni preferite e quelle delle tratte, al massimo sei; le altre ferrovie non sono fra quelle di RFI. */
     fun stazioni(preferite: List<Stazione>, tratte: List<Tratta>): List<Stazione> =
-        (preferite + tratte.flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.take(6)
+        (preferite + tratte.flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.filter { ViaggiaTreno.conosce(it.codice) }.take(6)
 
     fun chip(stazioni: List<Stazione>, guasti: List<GuastoRfi>): List<StazioneAccessibile> =
         nomiCorti(stazioni).zip(stazioni) { nome, s -> StazioneAccessibile(nome, InterpreteAccessibilita.di(guasti, s.nome).isNotEmpty()) }

@@ -190,7 +190,8 @@ class FlussoFrancia internal constructor(private val perNumero: Map<Int, List<Le
 
 /** Legge i messaggi GTFS-Realtime (protobuf) e li unisce all'orario sul telefono. I numeri sono i campi di gtfs-realtime.proto. */
 object InterpreteFrancia {
-    private val NUMERO = Regex("^OCES[NA](\\d+)")
+    /** «OCESN9292F…», «OCESA86014F…»: le due lettere sono la società di SNCF (SN Voyageurs, SA Sud Azur, che fa Nizza–Ventimiglia). */
+    private val NUMERO = Regex("^OCE[A-Z]{2}(\\d+)")
     private const val CANCELLATA = 3
     private const val SALTATA = 1
 

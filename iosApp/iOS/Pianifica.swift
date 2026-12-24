@@ -441,7 +441,8 @@ struct RicercaStazione: View {
                     .buttonStyle(.plain)
                     .disabled(cercoVicina)
                 }
-                let suggerite = SchedaPianifica.shared.stazioniSuggerite(dati: ambiente.dati)
+                // Il tabellone c'è solo per le stazioni di ViaggiaTreno.
+                let suggerite = SchedaPianifica.shared.stazioniSuggerite(dati: ambiente.dati).filter { ancheOrario || ViaggiaTreno.companion.conosce(codice: $0.codice) }
                 if !suggerite.isEmpty {
                     TitoloGruppo(testo: t(.mieStazioni))
                     elenco(suggerite)

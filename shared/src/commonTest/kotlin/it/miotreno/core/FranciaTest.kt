@@ -97,7 +97,7 @@ class FranciaTest {
         .dentro(2) {
             testo(1, "a")
             dentro(3) {
-                dentro(1) { testo(1, "OCESN86014F1187_F:TER:FR"); testo(2, "17:41:00"); testo(3, data) }
+                dentro(1) { testo(1, "OCESA86014F5111_F:TER:FR"); testo(2, "17:41:00"); testo(3, data) }
                 dentro(2) { dentro(3) { intero(1, 0); intero(2, ms(17, 41) / 1000) }; testo(4, "StopPoint:OCETrain TER-87756403") }
                 dentro(2) { dentro(2) { intero(1, ritardo); intero(2, ms(18, 7) / 1000 + ritardo) }; dentro(3) { intero(1, ritardo); intero(2, ms(18, 7) / 1000 + ritardo) } }
                 dentro(2) { dentro(2) { intero(1, ritardo); intero(2, ms(18, 31) / 1000 + ritardo) }; intero(5, 1) }

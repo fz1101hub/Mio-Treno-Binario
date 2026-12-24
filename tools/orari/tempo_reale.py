@@ -127,7 +127,7 @@ def riassunto(url, agente, cerca):
     if len(rete) > MASSIMO_BYTE:
         raise ValueError("troppo grande")
     dati = gzip.GzipFile(fileobj=io.BytesIO(rete)).read(4 * MASSIMO_BYTE) if compresso else rete
-    esito = {"byteInRete": len(rete), "byte": len(dati), "corse": 0, "avvisi": 0, "esempi": [], "campione": []}
+    esito = {"byteInRete": len(rete), "byte": len(dati), "corse": 0, "avvisi": 0, "esempi": [], "campione": [], "imprese": {}}
     primi, scelti = [], []
     for n, v in campi(dati):
         if n == 1:
@@ -138,6 +138,10 @@ def riassunto(url, agente, cerca):
             if m == 3:
                 esito["corse"] += 1
                 cercata = re.search(cerca.encode(), x)
+                impresa = re.search(rb"OCE[A-Z]{2}(?=\d)", x)  # OCESN SNCF Voyageurs, OCESA Sud Azur (Nizza-Ventimiglia)…
+                if impresa:
+                    sigla = impresa.group(0).decode()
+                    esito["imprese"][sigla] = esito["imprese"].get(sigla, 0) + 1
                 elenco = scelti if cercata else primi
                 if cercata and len(esito["campione"]) < 60:
                     esito["campione"].append(campione(aggiornamento(x)))

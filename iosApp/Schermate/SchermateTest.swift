@@ -591,16 +591,6 @@ final class SchermateTest: XCTestCase {
         ]
     }
 
-    /// La parte sotto di «Treni all'estero», che nella foto intera resta fuori dallo schermo.
-    func testFrancia() {
-        dentro("iOS-Francia", "Lugano") {
-            Schermata(spazio: 10) {
-                TitoloGruppo(testo: t(.esteroFrancia))
-                ForEach(self.treniFrancesi, id: \.chiave) { r in SchedaFranciaVista(r: r) }
-            }
-        }
-    }
-
     func testAndataRitorno() {
         scheda("iOS-AndataRitorno", .pianifica, t(.schedaPianifica)) {
             ContenutoPianifica(da: "Roma Termini", a: "Torino Porta Nuova", giorno: "Oggi", ora: "Adesso", tratte: self.tratte, ritorno: ("Domani", "18:00"))

@@ -24,9 +24,9 @@ object ArrivoInStazione {
     /** Non più di un controllo ogni tanto, per non cambiare scheda mentre usi l'app. */
     const val INTERVALLO_MS = 15 * 60_000L
 
-    /** Le stazioni da guardare: preferite e quelle delle tratte, senza doppioni. */
+    /** Le stazioni da guardare: preferite e quelle delle tratte, senza doppioni; solo quelle con un tabellone. */
     fun stazioni(preferite: List<Stazione>, tratte: List<Tratta>): List<Stazione> =
-        (preferite + tratte.flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.take(12)
+        (preferite + tratte.flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.filter { ViaggiaTreno.conosce(it.codice) }.take(12)
 
     /** La stazione più vicina entro [RAGGIO_KM], se c'è. */
     fun vicina(coordinate: Map<Stazione, Posizione>, tu: Posizione): Stazione? =

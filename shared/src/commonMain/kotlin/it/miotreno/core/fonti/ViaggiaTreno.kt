@@ -18,10 +18,13 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 
 /** La fonte non ha risposto o ha risposto male. Il messaggio è per i log, non per l'utente. */
 class ErroreFonte(messaggio: String, causa: Throwable? = null) : Exception(messaggio, causa)
@@ -187,9 +190,15 @@ class ViaggiaTreno(
 
     private val posizioni = mutableMapOf<String, Posizione>()
 
-    /** Le coordinate di una stazione (servono per la stima dalla posizione); restano in memoria. */
+    /**
+     * Le coordinate di una stazione (servono per la stima dalla posizione); restano in memoria. Quelle che ViaggiaTreno non
+     * conosce (Nizza, Ostia) vengono dall'orario sul telefono.
+     */
     @Throws(Exception::class)
     suspend fun posizioneStazione(codice: String): Posizione? {
+        if (!conosce(codice)) return withContext(Dispatchers.Default) {
+            ProssimiTreni.calcolo?.orario?.let { o -> o.nodo(codice)?.let { Posizione(o.nodi[it].latitudine, o.nodi[it].longitudine) } }
+        }
         memoria.withLock { posizioni[codice] }?.let { return it }
         val regione = scarica("regione/" + codificaPercorso(codice)).trim().toIntOrNull() ?: return null
         val p = InterpreteViaggiaTreno.posizione(scarica("dettaglioStazione/" + codificaPercorso(codice) + "/" + regione))
