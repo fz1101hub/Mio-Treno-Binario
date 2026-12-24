@@ -17,12 +17,12 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 
 > Task :androidApp:preBuild UP-TO-DATE
 > Task :wearApp:preBuild UP-TO-DATE
-> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:preDebugBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
 > Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :wearApp:generateDebugResources FROM-CACHE
 > Task :androidApp:generateDebugBuildConfig FROM-CACHE
+> Task :wearApp:generateDebugResources FROM-CACHE
 > Task :androidApp:generateDebugResources FROM-CACHE
 > Task :wearApp:packageDebugResources FROM-CACHE
 > Task :wearApp:javaPreCompileDebug FROM-CACHE
@@ -37,54 +37,56 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 > Task :wearApp:compressDebugAssets FROM-CACHE
 > Task :androidApp:mergeDebugAssets
 > Task :androidApp:compressDebugAssets FROM-CACHE
+> Task :wearApp:generateDebugGlobalSynthetics FROM-CACHE
+> Task :androidApp:generateDebugGlobalSynthetics FROM-CACHE
+> Task :androidApp:desugarDebugFileDependencies FROM-CACHE
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :wearApp:checkDebugDuplicateClasses
+> Task :androidApp:extractDeepLinksDebug FROM-CACHE
+> Task :wearApp:desugarDebugFileDependencies FROM-CACHE
+> Task :androidApp:checkDebugDuplicateClasses
+> Task :androidApp:mergeDebugJniLibFolders
+> Task :wearApp:mergeExtDexDebug FROM-CACHE
+> Task :wearApp:mapDebugSourceSetPaths
+> Task :wearApp:createDebugCompatibleScreenManifests
+> Task :wearApp:extractDeepLinksDebug FROM-CACHE
+> Task :wearApp:mergeDebugJniLibFolders
 > Task :shared:jvmProcessResources NO-SOURCE
 > Task :shared:processJvmMainResources SKIPPED
+> Task :androidApp:mergeExtDexDebug FROM-CACHE
 > Task :shared:jvmTestProcessResources NO-SOURCE
 > Task :shared:processJvmTestResources SKIPPED
 > Task :shared:androidPreBuild UP-TO-DATE
 > Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :shared:generateAndroidMainEmptyResourceFiles
-> Task :wearApp:generateDebugGlobalSynthetics FROM-CACHE
-> Task :androidApp:generateDebugGlobalSynthetics FROM-CACHE
-> Task :wearApp:processDebugNavigationResources FROM-CACHE
-> Task :androidApp:processDebugNavigationResources FROM-CACHE
-> Task :androidApp:parseDebugLocalResources FROM-CACHE
-> Task :androidApp:generateDebugRFile FROM-CACHE
-> Task :wearApp:parseDebugLocalResources FROM-CACHE
-> Task :wearApp:generateDebugRFile FROM-CACHE
+> Task :wearApp:validateSigningDebug
+> Task :androidApp:validateSigningDebug
 > Task :shared:writeAndroidMainAarMetadata
-> Task :androidApp:desugarDebugFileDependencies FROM-CACHE
-> Task :androidApp:checkDebugDuplicateClasses
 > Task :shared:processAndroidMainManifest FROM-CACHE
 > Task :shared:mergeAndroidMainJniLibFolders
+> Task :androidApp:processDebugNavigationResources FROM-CACHE
 > Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :androidApp:parseDebugLocalResources FROM-CACHE
 > Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :androidApp:generateDebugRFile FROM-CACHE
+> Task :wearApp:processDebugNavigationResources FROM-CACHE
+> Task :wearApp:parseDebugLocalResources FROM-CACHE
+> Task :wearApp:generateDebugRFile FROM-CACHE
 > Task :androidApp:checkDebugAarMetadata
-> Task :wearApp:checkDebugDuplicateClasses
-> Task :wearApp:desugarDebugFileDependencies FROM-CACHE
-> Task :androidApp:mergeExtDexDebug FROM-CACHE
-> Task :androidApp:mapDebugSourceSetPaths
-> Task :androidApp:compileDebugNavigationResources FROM-CACHE
-> Task :androidApp:mergeDebugResources FROM-CACHE
-> Task :wearApp:mergeExtDexDebug FROM-CACHE
-> Task :androidApp:createDebugCompatibleScreenManifests
-> Task :androidApp:extractDeepLinksDebug FROM-CACHE
 > Task :wearApp:checkDebugAarMetadata
-> Task :wearApp:mapDebugSourceSetPaths
+> Task :androidApp:compileDebugNavigationResources FROM-CACHE
 > Task :wearApp:compileDebugNavigationResources FROM-CACHE
+> Task :androidApp:mergeDebugResources FROM-CACHE
+> Task :wearApp:mergeDebugResources FROM-CACHE
 > Task :androidApp:processDebugMainManifest FROM-CACHE
 > Task :androidApp:processDebugManifest FROM-CACHE
-> Task :androidApp:processDebugManifestForPackage FROM-CACHE
-> Task :wearApp:mergeDebugResources FROM-CACHE
-> Task :wearApp:createDebugCompatibleScreenManifests
-> Task :wearApp:extractDeepLinksDebug FROM-CACHE
 > Task :wearApp:processDebugMainManifest FROM-CACHE
+> Task :androidApp:processDebugManifestForPackage FROM-CACHE
 > Task :wearApp:processDebugManifest FROM-CACHE
 > Task :wearApp:processDebugManifestForPackage FROM-CACHE
-> Task :androidApp:processDebugResources FROM-CACHE
-> Task :androidApp:mergeDebugJniLibFolders
 > Task :wearApp:processDebugResources FROM-CACHE
-> Task :wearApp:mergeDebugJniLibFolders
+> Task :androidApp:processDebugResources FROM-CACHE
 > Task :androidApp:mergeDebugNativeLibs
 > Task :wearApp:mergeDebugNativeLibs
 
@@ -94,13 +96,11 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :androidApp:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :androidApp:validateSigningDebug
-> Task :wearApp:validateSigningDebug
-> Task :androidApp:writeDebugAppMetadata
 > Task :wearApp:writeDebugAppMetadata
-> Task :wearApp:writeDebugSigningConfigVersions
+> Task :androidApp:writeDebugAppMetadata
 > Task :androidApp:writeDebugSigningConfigVersions
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :wearApp:writeDebugSigningConfigVersions
 > Task :androidApp:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :androidApp:mergeDebugUnitTestManifest
@@ -126,36 +126,36 @@ w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commo
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
+> Task :shared:compressAndroidMainJavaRes FROM-CACHE
 > Task :shared:compileJvmMainJava NO-SOURCE
 > Task :shared:jvmMainClasses
-> Task :shared:jvmJar
-> Task :shared:compressAndroidMainJavaRes FROM-CACHE
 > Task :shared:bundleAndroidMainClassesToCompileJar
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :shared:bundleLibRuntimeToDirAndroidMain
-> Task :wearApp:compileDebugKotlin
+> Task :shared:jvmJar
+> Task :wearApp:compileDebugKotlin FROM-CACHE
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
 > Task :wearApp:compressDebugJavaRes FROM-CACHE
-> Task :wearApp:mergeDebugJavaResource
-> Task :shared:compileTestKotlinJvm
+> Task :shared:compileTestKotlinJvm FROM-CACHE
 > Task :shared:compileJvmTestJava NO-SOURCE
-> Task :shared:jvmTestClasses
-> Task :androidApp:mergeLibDexDebug
-> Task :shared:jvmTest
+> Task :shared:jvmTestClasses UP-TO-DATE
 > Task :wearApp:dexBuilderDebug FROM-CACHE
 > Task :wearApp:mergeProjectDexDebug FROM-CACHE
+> Task :wearApp:mergeDebugJavaResource
+> Task :shared:jvmTest
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:mergeLibDexDebug
 > Task :wearApp:mergeLibDexDebug
 > Task :wearApp:packageDebug
 > Task :wearApp:createDebugApkListingFileRedirect
 > Task :wearApp:assembleDebug
-> Task :androidApp:compileDebugKotlin
 > Task :androidApp:compileDebugJavaWithJavac
 > Task :androidApp:compressDebugJavaRes FROM-CACHE
 > Task :androidApp:mergeDebugJavaResource
-> Task :androidApp:dexBuilderDebug FROM-CACHE
-> Task :androidApp:mergeProjectDexDebug FROM-CACHE
-> Task :androidApp:bundleDebugClassesToRuntimeJar
+> Task :androidApp:dexBuilderDebug
 > Task :androidApp:bundleDebugClassesToCompileJar
+> Task :androidApp:bundleDebugClassesToRuntimeJar
+> Task :androidApp:mergeProjectDexDebug
 > Task :androidApp:packageDebug
 > Task :androidApp:createDebugApkListingFileRedirect
 > Task :androidApp:assembleDebug
@@ -165,7 +165,7 @@ w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commo
 > Task :androidApp:extractDebugUnitTestJavaRes
 > Task :androidApp:generateDebugUnitTestConfig
 > Task :androidApp:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798138866547.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798139312662.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -175,6 +175,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 40s
+BUILD SUCCESSFUL in 2m 27s
 105 actionable tasks: 59 executed, 46 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
