@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="it.miotreno.app.SchermateTest" tests="47" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:41:37.620Z" hostname="ip-10-0-135-217" time="6.999">
+  <properties/>
+  <testcase name="spese730" classname="it.miotreno.app.SchermateTest" time="0.201"/>
+  <testcase name="avvisami" classname="it.miotreno.app.SchermateTest" time="0.168"/>
+  <testcase name="sveglia" classname="it.miotreno.app.SchermateTest" time="0.171"/>
+  <testcase name="sincronizzazione" classname="it.miotreno.app.SchermateTest" time="0.134"/>
+  <testcase name="orariSalvati" classname="it.miotreno.app.SchermateTest" time="0.206"/>
+  <testcase name="preferenze" classname="it.miotreno.app.SchermateTest" time="0.153"/>
+  <testcase name="dettaglio" classname="it.miotreno.app.SchermateTest" time="0.169"/>
+  <testcase name="agenda" classname="it.miotreno.app.SchermateTest" time="0.163"/>
+  <testcase name="avvisi" classname="it.miotreno.app.SchermateTest" time="0.14"/>
+  <testcase name="estero" classname="it.miotreno.app.SchermateTest" time="0.167"/>
+  <testcase name="lavori" classname="it.miotreno.app.SchermateTest" time="0.137"/>
+  <testcase name="pianoB" classname="it.miotreno.app.SchermateTest" time="0.141"/>
+  <testcase name="primoAvvio" classname="it.miotreno.app.SchermateTest" time="0.131"/>
+  <testcase name="allinea" classname="it.miotreno.app.SchermateTest" time="0.164"/>
+  <testcase name="widget" classname="it.miotreno.app.SchermateTest" time="0.197"/>
+  <testcase name="privacy" classname="it.miotreno.app.SchermateTest" time="0.127"/>
+  <testcase name="inViaggio" classname="it.miotreno.app.SchermateTest" time="0.139"/>
+  <testcase name="accessibilita" classname="it.miotreno.app.SchermateTest" time="0.136"/>
+  <testcase name="anno" classname="it.miotreno.app.SchermateTest" time="0.137"/>
+  <testcase name="mese" classname="it.miotreno.app.SchermateTest" time="0.14"/>
+  <testcase name="regionali" classname="it.miotreno.app.SchermateTest" time="0.139"/>
+  <testcase name="bonus" classname="it.miotreno.app.SchermateTest" time="0.156"/>
+  <testcase name="riepilogoRitardo" classname="it.miotreno.app.SchermateTest" time="0.124"/>
+  <testcase name="copie" classname="it.miotreno.app.SchermateTest" time="0.126"/>
+  <testcase name="fonti" classname="it.miotreno.app.SchermateTest" time="0.141"/>
+  <testcase name="impostazioni" classname="it.miotreno.app.SchermateTest" time="0.133"/>
+  <testcase name="perTe" classname="it.miotreno.app.SchermateTest" time="0.137"/>
+  <testcase name="treno" classname="it.miotreno.app.SchermateTest" time="0.148"/>
+  <testcase name="puntualita" classname="it.miotreno.app.SchermateTest" time="0.198"/>
+  <testcase name="viaggio" classname="it.miotreno.app.SchermateTest" time="0.148"/>
+  <testcase name="indennizzo" classname="it.miotreno.app.SchermateTest" time="0.152"/>
+  <testcase name="abbonamento" classname="it.miotreno.app.SchermateTest" time="0.142"/>
+  <testcase name="primoAvvioCasa" classname="it.miotreno.app.SchermateTest" time="0.119"/>
+  <testcase name="primoAvvioDati" classname="it.miotreno.app.SchermateTest" time="0.142"/>
+  <testcase name="vistaSemplice" classname="it.miotreno.app.SchermateTest" time="0.124"/>
+  <testcase name="primoAvvioFunzioni" classname="it.miotreno.app.SchermateTest" time="0.126"/>
+  <testcase name="mattino" classname="it.miotreno.app.SchermateTest" time="0.157"/>
+  <testcase name="risultati" classname="it.miotreno.app.SchermateTest" time="0.193"/>
+  <testcase name="informazioni" classname="it.miotreno.app.SchermateTest" time="0.144"/>
+  <testcase name="cambioOrario" classname="it.miotreno.app.SchermateTest" time="0.133"/>
+  <testcase name="pianifica" classname="it.miotreno.app.SchermateTest" time="0.153"/>
+  <testcase name="partenze" classname="it.miotreno.app.SchermateTest" time="0.153"/>
+  <testcase name="stazione" classname="it.miotreno.app.SchermateTest" time="0.145"/>
+  <testcase name="assistente" classname="it.miotreno.app.SchermateTest" time="0.136"/>
+  <testcase name="funzioni" classname="it.miotreno.app.SchermateTest" time="0.133"/>
+  <testcase name="notaSpese" classname="it.miotreno.app.SchermateTest" time="0.136"/>
+  <testcase name="primoUltimo" classname="it.miotreno.app.SchermateTest" time="0.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
