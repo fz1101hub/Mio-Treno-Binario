@@ -49,9 +49,10 @@ object TreniFrancia {
         val torino = o.nodo(TORINO)
         val coste = RIVIERA.mapNotNull(o::nodo)
         val lontane = OLTRE_FREJUS.mapNotNull(o::nodo)
-        // Le corse che passano da un nodo di qua e uno di là, nel verso chiesto: si guardano una volta sola.
+        // Le corse che passano da un nodo di qua e uno di là, nel verso chiesto: si guardano una volta sola. Ci sono anche
+        // gli autobus che SNCF mette al posto dei TER.
         val utili = (0 until o.corse).filter { k ->
-            !o.bus(k) && (nelVerso(o, k, ventimiglia, coste, versoItalia) || nelVerso(o, k, torino, lontane, versoItalia))
+            (!o.bus(k) || o.packDi(k).id == Francia.PACK) && (nelVerso(o, k, ventimiglia, coste, versoItalia) || nelVerso(o, k, torino, lontane, versoItalia))
         }
         val oggi = OraRoma.daEpoch(adessoMs).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) }.toInt()
         val treni = (-1..2).flatMap { g -> utili.filter { o.attiva(it, oggi + g) }.mapNotNull { treno(o.corsaIntera(it, oggi + g), versoItalia) } }

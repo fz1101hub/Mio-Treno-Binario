@@ -2,7 +2,8 @@
 
 Usato da aggiorna_orari.py (workflow «Orari ufficiali»). Non serve all'app: dice quanto pesano, quanti treni hanno e come
 sono scritti (un esempio per flusso), così se la fonte cambia formato lo si vede nel rapporto della settimana. Legge il
-protobuf con la sola libreria standard: numeri di campo e tipi di gtfs-realtime.proto.
+protobuf con la sola libreria standard: numeri di campo e tipi di gtfs-realtime.proto. «campione»: gli orari programmati
+(senza il ritardo) dei treni cercati, da confrontare con l'indice: il telefono riconosce le fermate da quelli.
 """
 
 import gzip
@@ -107,6 +108,17 @@ def avviso(b):
     return {"corse": corse[:3], "quante": len(corse), **a}
 
 
+def campione(a):
+    """[treno, data, orari programmati in secondi, ritardi in secondi] di un aggiornamento."""
+    orari, ritardi = [], []
+    for f in a["stop_time_update"]:
+        e = f.get("departure") or f.get("arrival") or {}
+        if "time" in e:
+            orari.append(e["time"] - e.get("delay", 0))
+            ritardi.append(e.get("delay", 0))
+    return [a["trip"].get("trip_id", "")[:18], a["trip"].get("start_date"), orari, ritardi]
+
+
 def riassunto(url, agente, cerca):
     richiesta = urllib.request.Request(url, headers={"User-Agent": agente, "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(richiesta, timeout=60) as r:
@@ -115,7 +127,7 @@ def riassunto(url, agente, cerca):
     if len(rete) > MASSIMO_BYTE:
         raise ValueError("troppo grande")
     dati = gzip.GzipFile(fileobj=io.BytesIO(rete)).read(4 * MASSIMO_BYTE) if compresso else rete
-    esito = {"byteInRete": len(rete), "byte": len(dati), "corse": 0, "avvisi": 0, "esempi": []}
+    esito = {"byteInRete": len(rete), "byte": len(dati), "corse": 0, "avvisi": 0, "esempi": [], "campione": []}
     primi, scelti = [], []
     for n, v in campi(dati):
         if n == 1:
@@ -125,7 +137,10 @@ def riassunto(url, agente, cerca):
         for m, x in campi(v):
             if m == 3:
                 esito["corse"] += 1
-                elenco = scelti if re.search(cerca.encode(), x) else primi
+                cercata = re.search(cerca.encode(), x)
+                elenco = scelti if cercata else primi
+                if cercata and len(esito["campione"]) < 60:
+                    esito["campione"].append(campione(aggiornamento(x)))
                 if len(elenco) < 2:
                     elenco.append(aggiornamento(x))
             elif m == 5:

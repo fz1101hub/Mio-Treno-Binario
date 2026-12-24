@@ -261,7 +261,7 @@
     {
       "id": "sncf",
       "url": "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-updates",
-      "cerca": "OCESN86[0-9]{3}"
+      "cerca": "OCESN(860[0-9]{2}|92[45][0-9])F"
     },
     {
       "id": "sncf-avvisi",
