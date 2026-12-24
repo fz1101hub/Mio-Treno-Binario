@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AllineaTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:14:44.755Z" hostname="runnervmee2he" time="0.768">
+  <properties/>
+  <testcase name="troppiDatiVannoColFile[jvm]" classname="it.miotreno.core.AllineaTest" time="0.188"/>
+  <testcase name="unaCopiaPrimaDiImportare[jvm]" classname="it.miotreno.core.AllineaTest" time="0.035"/>
+  <testcase name="laCompressioneÈDeflateStandard[jvm]" classname="it.miotreno.core.AllineaTest" time="0.353"/>
+  <testcase name="setteGiorniDiCopie[jvm]" classname="it.miotreno.core.AllineaTest" time="0.008"/>
+  <testcase name="ripristinoEDispositivi[jvm]" classname="it.miotreno.core.AllineaTest" time="0.03"/>
+  <testcase name="ilCodicePassaIDati[jvm]" classname="it.miotreno.core.AllineaTest" time="0.004"/>
+  <testcase name="quantoÈGrande[jvm]" classname="it.miotreno.core.AllineaTest" time="0.005"/>
+  <testcase name="apreIDatiDiAltri[jvm]" classname="it.miotreno.core.AllineaTest" time="0.008"/>
+  <testcase name="base45DelloStandard[jvm]" classname="it.miotreno.core.AllineaTest" time="0.125"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

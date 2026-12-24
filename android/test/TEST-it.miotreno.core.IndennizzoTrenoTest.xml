@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="IndennizzoTrenoTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:02:15.268Z" hostname="runnervmee2he" time="0.237">
+<testsuite name="IndennizzoTrenoTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:14:45.616Z" hostname="runnervmee2he" time="0.096">
   <properties/>
-  <testcase name="cambioPerTreno[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
-  <testcase name="accessibilitaRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.091"/>
-  <testcase name="puntualitaDellaTratta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.022"/>
-  <testcase name="migliaia[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
-  <testcase name="registroPreferiti[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.036"/>
-  <testcase name="cancellaTutto[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.004"/>
-  <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.008"/>
-  <testcase name="monitorRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.056"/>
+  <testcase name="cambioPerTreno[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
+  <testcase name="accessibilitaRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.035"/>
+  <testcase name="puntualitaDellaTratta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.007"/>
+  <testcase name="migliaia[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
+  <testcase name="registroPreferiti[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.011"/>
+  <testcase name="cancellaTutto[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
+  <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
+  <testcase name="monitorRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.027"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

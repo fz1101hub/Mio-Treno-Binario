@@ -1,7 +1,1 @@
-149:> Task :androidApp:compileDebugKotlin FAILED
-150:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Treno.kt:203:29 Unresolved reference 'Box'.
-151:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Treno.kt:204:33 @Composable invocations can only happen from the context of a @Composable function
-158:* What went wrong:
-201:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-320:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'Box'.
-363:BUILD FAILED in 1m 38s
+181:BUILD SUCCESSFUL in 3m 32s
