@@ -5,7 +5,7 @@ sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo 
   fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
 arst: 117 corse, 31 stazioni del catalogo su 32 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Sassari S.m.b.
-eav: 1123 corse, 112 stazioni del catalogo su 129 (0 fermate per codice), ultimo giorno 2027-12-31
+eav: 1113 corse, 112 stazioni del catalogo su 129 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Afragola Alta Velocità Rfi, Aversa RFI, Cancello RFI, Caserta RFI, Casoria Arpino - Volla, Maddaloni Inferiore RFI, Napoli Centrale RFI, Napoli P. Garibaldi, Napoli Porta Nolana, Piscinola Scampia, Portici Via Liberta', S. Angelo in Formis …
 trenord: 3028 corse, 491 stazioni del catalogo su 504 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Borgo Val Taro, Capolago-Riva S.Vitale, Gordola, Lesmo, Madesano, Malpensa Aeroporto T2, Mendrisio S. Martino, Paradiso, Pregnana M., Ranzo-S. Abbondio, S.Antonino, S.Nazzaro …
@@ -21,4 +21,7 @@ fdg: 125 corse, 13 stazioni del catalogo su 15 (0 fermate per codice), ultimo gi
   fuori catalogo: Fermata Portone Perrone, Vico - San Menaio
 micotra: 0 corse, 0 stazioni del catalogo su 0 (0 fermate per codice), ultimo giorno 2026-12-23
 casella: 89 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo giorno 2027-02-05
-orario: 2654 nodi, 22585 corse, 261955 fermate, 2234 servizi, 228 percorsi a piedi, 2600717 byte
+cotral: 1293 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
+  fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
+sncf: 1724 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-05-31
+orario: 2820 nodi, 25592 corse, 303120 fermate, 2845 servizi, 248 percorsi a piedi, 2999766 byte

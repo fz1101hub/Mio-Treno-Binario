@@ -1,0 +1,1088 @@
+{
+  "sncf": {
+    "byteInRete": 220663,
+    "byte": 1200062,
+    "corse": 1718,
+    "avvisi": 0,
+    "esempi": [
+      {
+        "trip": {
+          "trip_id": "OCESN86989F1187_F:TER:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5::87765008:71793150:26:1944:20270531",
+          "start_time": "15:34:00",
+          "start_date": "20261224"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798122840
+            },
+            "stop_id": "StopPoint:OCETrain TER-87765008"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798123680
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798123740
+            },
+            "stop_id": "StopPoint:OCETrain TER-87765354"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798123860
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798123920
+            },
+            "stop_id": "StopPoint:OCETrain TER-87775023"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798124340
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798124460
+            },
+            "stop_id": "StopPoint:OCETrain TER-87703975"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798125000
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798125180
+            },
+            "stop_id": "StopPoint:OCETrain TER-87775007"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798125720
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798125780
+            },
+            "stop_id": "StopPoint:OCETrain TER-87775114"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798126140
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798126260
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773408"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798126620
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798126680
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773457"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798127220
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798127460
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773002"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798128120
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798128180
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773556"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798128480
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798128600
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773200"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798129380
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798129500
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781278"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798130160
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798130280
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781005"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798131180
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798132020
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781104"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798132740
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798132800
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781062"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798133160
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798133220
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781088"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798133760
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798133820
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784157"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798134180
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798134240
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784173"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798134600
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798134900
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784009"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798135980
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798136040
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784207"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798136340
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798136400
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784231"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798136640
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798136700
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784256"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798136880
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798136940
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784264"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798137180
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798137240
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784298"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798137600
+            },
+            "stop_id": "StopPoint:OCETrain TER-87785006"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798137840
+            },
+            "stop_id": "StopPoint:OCETrain TER-71793150",
+            "schedule_relationship": 1
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "OCESN86994F1187_F:TER:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5::71793150:87765008:26:2024:20270531",
+          "start_time": "16:02:00",
+          "start_date": "20261224"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798124520
+            },
+            "stop_id": "StopPoint:OCETrain TER-71793150",
+            "schedule_relationship": 1
+          },
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798125780
+            },
+            "stop_id": "StopPoint:OCETrain TER-87785006"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798126140
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798126200
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784298"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798126500
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798126560
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784264"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798126740
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798126800
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784256"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798127100
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798127160
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784231"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798127520
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798127580
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784207"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798128180
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798128480
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784009"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798128840
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798128900
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784173"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798129260
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798129320
+            },
+            "stop_id": "StopPoint:OCETrain TER-87784157"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798129860
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798129920
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781088"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798130280
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798130340
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781062"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798131180
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798132020
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781104"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798133520
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798133640
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781005"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798134240
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798134360
+            },
+            "stop_id": "StopPoint:OCETrain TER-87781278"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798135140
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798135260
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773200"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798135560
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798135620
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773556"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798136340
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798136580
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773002"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798137000
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798137060
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773457"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798137480
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798137600
+            },
+            "stop_id": "StopPoint:OCETrain TER-87773408"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798137960
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798138020
+            },
+            "stop_id": "StopPoint:OCETrain TER-87775114"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798138560
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798138740
+            },
+            "stop_id": "StopPoint:OCETrain TER-87775007"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798139220
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798139340
+            },
+            "stop_id": "StopPoint:OCETrain TER-87703975"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798139820
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798139880
+            },
+            "stop_id": "StopPoint:OCETrain TER-87775023"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798139940
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798140000
+            },
+            "stop_id": "StopPoint:OCETrain TER-87765354"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798140840
+            },
+            "stop_id": "StopPoint:OCETrain TER-87765008"
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "OCESN9591F1187_F:ICE:FR:Line::B51875E3-EFE6-4B17-ABCB-659C9BC47E5D::87113001:80077990:10:1902:20270531",
+          "start_time": "11:07:00",
+          "start_date": "20261224"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798106820
+            },
+            "stop_id": "StopPoint:OCEICE-87113001"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798113780
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798114140
+            },
+            "stop_id": "StopPoint:OCEICE-87212027"
+          },
+          {
+            "arrival": {
+              "delay": 900,
+              "time": 1798117500
+            },
+            "departure": {
+              "delay": 900,
+              "time": 1798117680
+            },
+            "stop_id": "StopPoint:OCEICE-80142281"
+          },
+          {
+            "arrival": {
+              "delay": 900,
+              "time": 1798119120
+            },
+            "departure": {
+              "delay": 900,
+              "time": 1798119300
+            },
+            "stop_id": "StopPoint:OCEICE-80140087"
+          },
+          {
+            "arrival": {
+              "delay": 900,
+              "time": 1798121460
+            },
+            "departure": {
+              "delay": 900,
+              "time": 1798121820
+            },
+            "stop_id": "StopPoint:OCEICE-80110684"
+          },
+          {
+            "arrival": {
+              "delay": 1800,
+              "time": 1798130280
+            },
+            "departure": {
+              "delay": 1800,
+              "time": 1798130400
+            },
+            "stop_id": "StopPoint:OCEICE-80160432"
+          },
+          {
+            "arrival": {
+              "delay": 1800,
+              "time": 1798132260
+            },
+            "departure": {
+              "delay": 1800,
+              "time": 1798132380
+            },
+            "stop_id": "StopPoint:OCEICE-80230029"
+          },
+          {
+            "arrival": {
+              "delay": 1500,
+              "time": 1798135860
+            },
+            "departure": {
+              "delay": 1500,
+              "time": 1798135980
+            },
+            "stop_id": "StopPoint:OCEICE-80659714"
+          },
+          {
+            "arrival": {
+              "delay": 1500,
+              "time": 1798136340
+            },
+            "departure": {
+              "delay": 1500,
+              "time": 1798136580
+            },
+            "stop_id": "StopPoint:OCEICE-80659698"
+          },
+          {
+            "arrival": {
+              "delay": 1500,
+              "time": 1798136820
+            },
+            "stop_id": "StopPoint:OCEICE-80077990"
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "OCESN4661F1187_F:IC:FR:Line::3418b67d-a81f-4dde-b3b0-60cc96ed86f4::87581009:87751008:11:1840:20270115",
+          "start_time": "12:08:00",
+          "start_date": "20261224"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798110480
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87581009"
+          },
+          {
+            "arrival": {
+              "delay": 300,
+              "time": 1798115220
+            },
+            "departure": {
+              "delay": 300,
+              "time": 1798115340
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87586008"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798117200
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798117320
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87611244"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798119540
+            },
+            "departure": {
+              "delay": 1500,
+              "time": 1798121400
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87611004"
+          },
+          {
+            "arrival": {
+              "delay": 1200,
+              "time": 1798123620
+            },
+            "departure": {
+              "delay": 1200,
+              "time": 1798123740
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87615286"
+          },
+          {
+            "arrival": {
+              "delay": 1200,
+              "time": 1798125480
+            },
+            "departure": {
+              "delay": 1200,
+              "time": 1798125660
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87781104"
+          },
+          {
+            "arrival": {
+              "delay": 1200,
+              "time": 1798126440
+            },
+            "departure": {
+              "delay": 1200,
+              "time": 1798126620
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87781005"
+          },
+          {
+            "arrival": {
+              "delay": 1500,
+              "time": 1798129140
+            },
+            "departure": {
+              "delay": 2100,
+              "time": 1798129980
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87773002"
+          },
+          {
+            "arrival": {
+              "delay": 2700,
+              "time": 1798132020
+            },
+            "departure": {
+              "delay": 2700,
+              "time": 1798132260
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87775007"
+          },
+          {
+            "arrival": {
+              "delay": 3000,
+              "time": 1798133820
+            },
+            "departure": {
+              "delay": 3000,
+              "time": 1798133940
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87753657"
+          },
+          {
+            "arrival": {
+              "delay": 3000,
+              "time": 1798137000
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87751008"
+          }
+        ]
+      }
+    ],
+    "intestazione": {
+      "1": "1.0",
+      "2": 0,
+      "3": 1798136689
+    }
+  },
+  "sncf-avvisi": {
+    "byteInRete": 162270,
+    "byte": 949924,
+    "corse": 0,
+    "avvisi": 481,
+    "esempi": [
+      {
+        "corse": [
+          {
+            "trip_id": "OCESN862444F"
+          },
+          {
+            "trip_id": "OCESN862443F"
+          },
+          {
+            "trip_id": "OCESN862440F"
+          }
+        ],
+        "quante": 102,
+        "cause": 9,
+        "header": [
+          {
+            "text": "Travaux entre les gares de Nogent Le Rotrou et Le Mans les nuits du 14 au 18 décembre 2026 et du 04 au 15 janvier 2027.",
+            "language": "fr"
+          }
+        ],
+        "description": [
+          {
+            "text": " p Travaux de nuit, en semaine, du 14 au 18 décembre 2026 et du 04 au 15 janvier 2027 entre les gares de Nogent Le Rotrou et Le Mans. Certains trains REMI sont modifiés et remplacés par un service de substitution routière entre ces deux gares. Programme en ligne en cliquant  a href  https://ter-fich",
+            "language": "fr"
+          }
+        ]
+      },
+      {
+        "corse": [
+          {
+            "trip_id": "OCESN865051F"
+          },
+          {
+            "trip_id": "OCESN453307R"
+          },
+          {
+            "trip_id": "OCESN866244F"
+          }
+        ],
+        "quante": 51,
+        "cause": 9,
+        "header": [
+          {
+            "text": "Travaux en cours sur la ligne 41 .",
+            "language": "fr"
+          }
+        ],
+        "description": [
+          {
+            "text": " p Des travaux ont lieu actuellement  sur la ligne 41 . /p  p Vérifiez la circulation de votre train sur les affiches disponibles sur le site TER Nouvelle-Aquitaine téléchargeables  a href  https://www.ter.sncf.com/nouvelle-aquitaine/se-deplacer/fiches-horaires  ICI /a , et en gare. /p  p Nous vous ",
+            "language": "fr"
+          }
+        ]
+      },
+      {
+        "corse": [
+          {
+            "trip_id": "OCESN862482F"
+          }
+        ],
+        "quante": 1,
+        "effect": 8,
+        "header": [
+          {
+            "text": "Der hintere Teil des Zugs ist für Reisende gesperrt",
+            "language": "de"
+          },
+          {
+            "text": "Queue du train fermée aux voyageurs",
+            "language": "fr"
+          },
+          {
+            "text": "La parte trasera del tren está cerrada a los pasajeros",
+            "language": "es"
+          },
+          {
+            "text": "Rear section of the train closed to passengers",
+            "language": "en"
+          },
+          {
+            "text": "Coda del treno chiusa ai viaggiatori",
+            "language": "it"
+          },
+          {
+            "text": "Het achterste deel van de trein is gesloten voor reizigers",
+            "language": "nl"
+          }
+        ],
+        "description": [
+          {
+            "text": " p Langzug vom Typ REGIO 2N mit einer Kapazität von 1.170 Plätzen. Der hintere Teil des Zuges ist bis zum Bahnhof Chartres für den Fahrgastverkehr gesperrt. Bitte begeben Sie sich zum vorderen Teil des Zuges.  /p ",
+            "language": "de"
+          },
+          {
+            "text": " p Train long de type REGIO 2N d'une capacité de 1170 places. La partie arrière du train est fermée au service commercial, jusqu'à la gare de Chartres. Merci de vous diriger vers la tête du train.  /p ",
+            "language": "fr"
+          },
+          {
+            "text": " p Tren largo del tipo REGIO 2N con una capacidad de 1.170 plazas. La parte trasera del tren está cerrada al servicio comercial hasta la estación de Chartres. Por favor, diríjanse a la parte delantera del tren.  /p ",
+            "language": "es"
+          },
+          {
+            "text": " p A long REGIO 2N-type train with a capacity of 1,170 seats. The rear section of the train is closed to passengers until Chartres Station. Please proceed to the front of the train.  /p ",
+            "language": "en"
+          },
+          {
+            "text": " p Treno lungo del tipo REGIO 2N con una capienza di 1.170 posti. La parte dietro del treno è chiusa al pubblico fino alla stazione di Chartres. Si prega di recarsi verso la testa del treno.  /p ",
+            "language": "it"
+          },
+          {
+            "text": " p Lange trein van het type REGIO 2N met een capaciteit van 1170 zitplaatsen. Het achteraan gelegen deel van de trein is tot aan het station van Chartres gesloten voor commerciële diensten. Gelieve naar de kop van de trein te gaan.  /p ",
+            "language": "nl"
+          }
+        ]
+      },
+      {
+        "corse": [
+          {
+            "trip_id": "OCESN7375F"
+          },
+          {
+            "trip_id": "OCESN7377F"
+          },
+          {
+            "trip_id": "OCESN7534F"
+          }
+        ],
+        "quante": 90,
+        "effect": 8,
+        "header": [
+          {
+            "text": "Conditions particulières pour l'embarquement des vélos",
+            "language": "fr"
+          }
+        ],
+        "description": [
+          {
+            "text": " p Pour embarquer, vélo plié, démonté, rangé dans une housse. /p ",
+            "language": "fr"
+          }
+        ]
+      }
+    ],
+    "intestazione": {
+      "1": "1.0",
+      "2": 0,
+      "3": 1798136720
+    }
+  },
+  "trenitalia-france": {
+    "byteInRete": 2525,
+    "byte": 7120,
+    "corse": 38,
+    "avvisi": 0,
+    "esempi": [
+      {
+        "trip": {
+          "trip_id": "74969",
+          "start_time": "16:30:00",
+          "start_date": "20261225",
+          "route_id": "6657"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 0,
+            "arrival": {
+              "delay": 0,
+              "time": 1798216200
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798216200
+            },
+            "stop_id": "10007"
+          },
+          {
+            "stop_sequence": 51,
+            "arrival": {
+              "delay": 0,
+              "time": 1798223160
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798223160
+            },
+            "stop_id": "10006"
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "74971",
+          "start_time": "09:25:00",
+          "start_date": "20261225",
+          "route_id": "6104"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 0,
+            "arrival": {
+              "delay": 0,
+              "time": 1798190700
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798190700
+            },
+            "stop_id": "10014"
+          },
+          {
+            "stop_sequence": 10,
+            "arrival": {
+              "delay": 0,
+              "time": 1798191390
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798191570
+            },
+            "stop_id": "10015"
+          },
+          {
+            "stop_sequence": 15,
+            "arrival": {
+              "delay": 0,
+              "time": 1798192740
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798192920
+            },
+            "stop_id": "10016"
+          },
+          {
+            "stop_sequence": 42,
+            "arrival": {
+              "delay": 0,
+              "time": 1798196100
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798196460
+            },
+            "stop_id": "10010"
+          },
+          {
+            "stop_sequence": 88,
+            "arrival": {
+              "delay": 0,
+              "time": 1798203240
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798203240
+            },
+            "stop_id": "10007"
+          }
+        ]
+      }
+    ],
+    "intestazione": {
+      "1": "2.0",
+      "2": 0,
+      "3": 1798136760
+    }
+  }
+}
