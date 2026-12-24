@@ -31,7 +31,7 @@ class Italo(private val client: HttpClient) {
 
     private val base = "https://italoinviaggio.italotreno.com"
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun tabellone(tipo: TipoTabellone, codiceViaggiaTreno: String): List<RigaTabellone> {
         val codice = CodiciItalo.perTabellone(codiceViaggiaTreno) ?: return emptyList()
         val testo = scarica("/api/RicercaStazioneService?CodiceStazione=$codice")
@@ -39,7 +39,7 @@ class Italo(private val client: HttpClient) {
     }
 
     /** Lo stato di un treno Italo per numero; null se Italo non lo conosce. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun andamento(numero: Int): Andamento? =
         InterpreteItalo.andamento(scarica("/api/RicercaTrenoService?TrainNumber=$numero"), numero, adessoMs())
 

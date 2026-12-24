@@ -11,7 +11,6 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
-import kotlinx.coroutines.CancellationException
 
 // «Sveglia che segue il treno», uguale su Android e iPhone.
 
@@ -95,7 +94,7 @@ object SchedaSveglia {
     }
 
     /** I treni della tratta di domani mattina, dopo l'ora della sveglia. */
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun treni(leFrecce: LeFrecce, tratta: Tratta, imp: ImpostazioniSveglia, adessoMs: Long): List<Soluzione> {
         val domani = OraRoma.daEpoch(OraRoma.mezzanotte(adessoMs) + 30 * 3_600_000L)
         val da = OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, imp.ora, imp.minuto) + 20 * 60_000L

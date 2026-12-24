@@ -241,7 +241,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
      * ([dalTelefono]: Italo, regionali, cambi fra imprese); senza rete restano quelle del telefono.
      * Restituisce false se non risponde nessuno.
      */
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cerca(
         da: Stazione, a: Stazione, partenzaMs: Long, dalTelefono: List<Soluzione>, statistiche: StatistichePuntualita?,
     ): Boolean {
@@ -268,7 +268,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     }
 
     /** Aggiunge le soluzioni dopo l'ultima (al massimo [MASSIMO_PAGINE] volte). */
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun altre(dalTelefono: List<Soluzione>, statistiche: StatistichePuntualita?) {
         val dopo = prossimaPartenzaMs
         if (fine || dopo == null || pagine >= MASSIMO_PAGINE) return

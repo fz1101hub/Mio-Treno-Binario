@@ -27,6 +27,8 @@ import it.miotreno.core.orari.OrariSalvati
 import it.miotreno.core.viaggi.DiarioViaggi
 import it.miotreno.core.viaggi.Viaggio
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tratte.CalcoloSulTelefono
+import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.CopieSicurezza
 import it.miotreno.core.sincro.Registro
@@ -154,10 +156,15 @@ class MioTrenoApp : Application() {
 
     /** Le soluzioni calcolate sul telefono (vuota senza orario); il calcolo è uno alla volta. */
     suspend fun soluzioniDalTelefono(da: String, a: String, partenzaMs: Long): List<Soluzione> =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            val p = pianificatore ?: return@withContext emptyList()
-            synchronized(p) { runCatching { p.soluzioni(da, a, partenzaMs, quante = 8) }.getOrDefault(emptyList()) }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { calcolo.soluzioni(da, a, partenzaMs) }
+
+    /** Il calcolo dei viaggi, uno alla volta: blocca chi lo chiama, quindi mai dal main. */
+    private val calcolo = object : CalcoloSulTelefono {
+        override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> {
+            val p = pianificatore ?: return emptyList()
+            return synchronized(p) { runCatching { p.soluzioni(da, a, partenzaMs, quante = 8) }.getOrDefault(emptyList()) }
         }
+    }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
     val meteo: it.miotreno.core.fonti.Meteo by lazy { it.miotreno.core.fonti.Meteo() }
@@ -229,6 +236,7 @@ class MioTrenoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        ProssimiTreni.calcolo = calcolo
         aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
         dati = DatiUtente(registro)

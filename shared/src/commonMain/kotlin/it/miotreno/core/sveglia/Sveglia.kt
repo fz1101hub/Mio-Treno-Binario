@@ -1,7 +1,6 @@
 package it.miotreno.core.sveglia
 
 import it.miotreno.core.fonti.AvvisoRfi
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.risultati.Risultati
@@ -115,7 +114,7 @@ object Sveglia {
      * Il controllo: avvisi RFI (sciopero, se il treno non è in fascia garantita); la mattina stessa anche il treno
      * della prima tratta (soppresso, o con il ritardo previsto perde la coincidenza). Senza rete: nessun anticipo.
      */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun valuta(
         viaggiaTreno: ViaggiaTreno,
         leFrecce: LeFrecce,

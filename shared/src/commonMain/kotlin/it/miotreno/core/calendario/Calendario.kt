@@ -1,6 +1,5 @@
 package it.miotreno.core.calendario
 
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.LocalitaLeFrecce
 import it.miotreno.core.fonti.Soluzione
@@ -8,7 +7,6 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
-import kotlinx.coroutines.CancellationException
 
 /** Un appuntamento del calendario del telefono (letto sul dispositivo, non esce dal telefono). */
 data class Appuntamento(val titolo: String, val luogo: String, val inizioMs: Long)
@@ -64,7 +62,7 @@ object Calendario {
     private val PAESI = setOf("italia", "italy", "italie", "italien")
 
     /** La località lefrecce della città, se il nome torna bene. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun citta(leFrecce: LeFrecce, luogo: String): LocalitaLeFrecce? {
         for (candidato in candidati(luogo)) {
             val trovate = leFrecce.cercaLocalita(candidato)
@@ -88,7 +86,7 @@ object Calendario {
     fun scegli(soluzioni: List<Soluzione>, inizioMs: Long): Soluzione? =
         soluzioni.filter { it.arrivoMs <= inizioMs - MARGINE_MINUTI * 60_000L }.maxByOrNull { it.partenzaMs }
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun proponi(leFrecce: LeFrecce, casa: Stazione, appuntamento: Appuntamento): Proposta? {
         val citta = citta(leFrecce, appuntamento.luogo) ?: return null
         if (stessaCitta(casa, citta)) return null

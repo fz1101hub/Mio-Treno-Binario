@@ -37,11 +37,11 @@ data class AvvisoRfi(
 class AvvisiRfi(private val client: HttpClient) {
     constructor() : this(creaClientHttp())
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun avvisi(): List<AvvisoRfi> = scarica(FEED)
 
     /** Gli aggiornamenti in tempo reale (guasti, rallentamenti, circolazione ripresa). */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun aggiornamenti(): List<AvvisoRfi> = scarica(FEED_AGGIORNAMENTI)
 
     private suspend fun scarica(feed: String): List<AvvisoRfi> {

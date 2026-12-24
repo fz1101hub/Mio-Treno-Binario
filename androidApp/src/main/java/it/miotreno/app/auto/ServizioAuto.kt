@@ -219,6 +219,7 @@ class SchermoPartenze(
     /** «Naviga» apre l'app di mappe dell'auto; «Segui» accende gli avvisi per il prossimo treno della tratta. */
     private fun azioni(): ActionStrip? {
         val azioni = ActionStrip.Builder()
+        val dove = dove
         if (dove != null) {
             val icona = CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_naviga)).build()
             azioni.addAction(

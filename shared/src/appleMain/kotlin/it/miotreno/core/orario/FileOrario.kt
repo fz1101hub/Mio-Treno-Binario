@@ -43,6 +43,7 @@ class AggiornamentoSuFile(private val percorso: String) {
     var nuovo: Orario? = null
         private set
 
+    @Throws(Exception::class)
     suspend fun controlla(attuale: Orario?): Int = when (val esito = AggiornamentoOrario().controlla(attuale)) {
         AggiornamentoOrario.Esito.NonRaggiungibile -> 0
         is AggiornamentoOrario.Esito.Nuovo -> if (FileOrario.salva(esito.dati, percorso)) {

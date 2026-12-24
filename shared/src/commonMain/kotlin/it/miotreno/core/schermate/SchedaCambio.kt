@@ -15,7 +15,6 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
-import kotlinx.coroutines.CancellationException
 
 // «Cambio orario», uguale su Android e iPhone.
 
@@ -74,7 +73,7 @@ object CambioDeiTuoi {
         }
     }
 
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun controlla(leFrecce: LeFrecce, treni: List<TuoTreno>, cambioMs: Long): CambioTuoi = CambioOrario.tuoi(leFrecce, treni, cambioMs)
 
     fun pagina(r: CambioTuoi?, treni: List<TuoTreno>, sveglia: String, controllatoMs: Long?, cambioMs: Long, adessoMs: Long): PaginaCambio {

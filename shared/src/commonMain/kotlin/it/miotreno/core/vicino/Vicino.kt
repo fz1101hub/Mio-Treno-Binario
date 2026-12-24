@@ -1,6 +1,5 @@
 package it.miotreno.core.vicino
 
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
@@ -36,7 +35,7 @@ object ArrivoInStazione {
             .minByOrNull { it.second }
             ?.first
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cerca(viaggiaTreno: ViaggiaTreno, stazioni: List<Stazione>, tu: Posizione): Stazione? {
         val coordinate = mutableMapOf<Stazione, Posizione>()
         for (s in stazioni) {
@@ -91,7 +90,7 @@ object UltimoTreno {
     }
 
     /** Scarica le soluzioni fino alla fine del servizio (al massimo 5 pagine da 10). */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cerca(leFrecce: LeFrecce, tratta: Tratta, adessoMs: Long, quanti: Int): List<Soluzione> {
         val idDa = leFrecce.idDi(tratta.da) ?: return emptyList()
         val idA = leFrecce.idDi(tratta.a) ?: return emptyList()

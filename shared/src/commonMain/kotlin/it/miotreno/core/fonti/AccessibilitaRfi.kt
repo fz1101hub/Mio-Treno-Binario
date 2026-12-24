@@ -32,11 +32,11 @@ data class SchedaAccessibilita(
 class AccessibilitaRfi(private val client: HttpClient) {
     constructor() : this(creaClientHttp())
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun guasti(): List<GuastoRfi> = InterpreteAccessibilita.guasti(scarica(SERVIZIO, json = true))
 
     /** La scheda della stazione, o null se la pagina non c'è o non si legge. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun scheda(stazione: Stazione): SchedaAccessibilita? =
         runCatching { InterpreteAccessibilita.scheda(scarica(InterpreteAccessibilita.indirizzo(stazione.nome), json = false)) }
             .getOrElse { if (it is CancellationException) throw it else null }

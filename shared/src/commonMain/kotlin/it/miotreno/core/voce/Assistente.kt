@@ -1,6 +1,5 @@
 package it.miotreno.core.voce
 
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Scioperi
 import it.miotreno.core.fonti.Sciopero
@@ -243,6 +242,7 @@ class Assistente(
     private val scioperi: Scioperi,
 ) {
     /** I minuti a piedi da [tu] alla stazione di partenza; null se non si sanno. */
+    @Throws(Exception::class)
     suspend fun piedi(tratta: Tratta, tu: Posizione?, metriAlMinuto: Int): Int? {
         if (tu == null) return null
         return try {
@@ -254,23 +254,23 @@ class Assistente(
         }
     }
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun prossimo(tratta: Tratta, piedi: Int?): RispostaVoce =
         conTreni(tratta) { FrasiVoce.prossimo(tratta, it, adessoMs(), piedi) }
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun ritardo(tratta: Tratta, piedi: Int?): RispostaVoce =
         conTreni(tratta) { FrasiVoce.ritardo(tratta, it, adessoMs(), piedi) }
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun binario(tratta: Tratta, piedi: Int?): RispostaVoce =
         conTreni(tratta) { FrasiVoce.binario(tratta, it, adessoMs(), piedi) }
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun quandoUscire(tratta: Tratta, piedi: Int?): RispostaVoce =
         conTreni(tratta) { FrasiVoce.quandoUscire(tratta, it, adessoMs(), piedi) }
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun primoDomani(tratta: Tratta): RispostaVoce = protetta {
         val da = leFrecce.idDi(tratta.da) ?: return@protetta FrasiVoce.primoDomani(tratta, null)
         val a = leFrecce.idDi(tratta.a) ?: return@protetta FrasiVoce.primoDomani(tratta, null)
@@ -278,11 +278,11 @@ class Assistente(
         FrasiVoce.primoDomani(tratta, PrimoUltimo.primo(leFrecce, da, a, domani))
     }
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun scioperi(): RispostaVoce = protetta { FrasiVoce.scioperi(scioperi.ferroviari(), adessoMs()) }
 
     /** L'andamento del treno detto, per poi seguirlo; null se non c'è. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun treno(numero: Int): Andamento? = viaggiaTreno.andamentoDiOggi(numero)
 
     private suspend fun conTreni(tratta: Tratta, risposta: (List<ProssimoTreno>) -> RispostaVoce): RispostaVoce =

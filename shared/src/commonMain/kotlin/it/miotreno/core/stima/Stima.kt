@@ -1,12 +1,10 @@
 package it.miotreno.core.stima
 
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
-import kotlinx.coroutines.CancellationException
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
@@ -70,7 +68,7 @@ object Stima {
     }
 
     /** Tutto insieme: coordinate delle due fermate da ViaggiaTreno, poi la stima. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun stima(viaggiaTreno: ViaggiaTreno, a: Andamento, tu: Posizione, adessoMs: Long): Int? {
         val (precedente, prossima) = tratto(a) ?: return null
         val da = viaggiaTreno.posizioneStazione(precedente.codice) ?: return null

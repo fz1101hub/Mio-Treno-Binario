@@ -29,7 +29,7 @@ data class Sciopero(
 class Scioperi(private val client: HttpClient) {
     constructor() : this(creaClientHttp())
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun ferroviari(): List<Sciopero> {
         val testo = try {
             val risposta = client.get(FEED) { header("Accept", "application/rss+xml, application/xml, text/xml") }

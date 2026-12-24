@@ -96,7 +96,7 @@ class LeFrecce(
 
     private val base = "https://www.lefrecce.it/Channels.Website.BFF.WEB/website"
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cercaLocalita(nome: String): List<LocalitaLeFrecce> {
         if (nome.trim().length < 2) return emptyList()
         val testo = richiesta("/locations/search?name=" + ViaggiaTreno.codificaPercorso(nome.trim()) + "&limit=10", null)
@@ -107,7 +107,7 @@ class LeFrecce(
      * L'id lefrecce di una stazione ViaggiaTreno: "S08409" → 830008409, verificato con la ricerca per nome;
      * se il codice non torna, la stazione con il nome più simile.
      */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun idDi(stazione: Stazione): Long? {
         val daCodice = idDaCodice(stazione.codice)
         val trovate = runCatching { cercaLocalita(stazione.nomeBello) }.getOrDefault(emptyList())
@@ -118,7 +118,7 @@ class LeFrecce(
         return daCodice
     }
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun soluzioni(idDa: Long, idA: Long, quandoMs: Long): List<Soluzione> {
         val d = OraRoma.daEpoch(quandoMs)
         val due = { n: Int -> if (n < 10) "0$n" else n.toString() }

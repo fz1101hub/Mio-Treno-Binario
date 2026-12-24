@@ -43,12 +43,20 @@ final class OrarioSulTelefono: @unchecked Sendable {
 
     /// Le soluzioni calcolate sul telefono (vuota senza orario o se una stazione non c'è).
     func soluzioni(da: String, a: String, partenzaMs: Int64) async -> [Soluzione] {
-        await esegui {
-            self.carica()
-            guard let orario = self.orario else { return [] }
-            if self.pianificatore == nil { self.pianificatore = Pianificatore(orario: orario) }
-            return self.pianificatore?.soluzioni(da: da, a: a, partenzaMs: partenzaMs, quante: 8, finestraOre: 12) ?? []
-        }
+        await esegui { self.calcola(da: da, a: a, partenzaMs: partenzaMs) }
+    }
+
+    /// Lo stesso calcolo per il core, che lo chiede da un suo thread e aspetta il risultato.
+    func soluzioniAspettando(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
+        coda.sync { self.calcola(da: da, a: a, partenzaMs: partenzaMs) }
+    }
+
+    /// Da chiamare sulla coda.
+    private func calcola(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
+        carica()
+        guard let orario else { return [] }
+        if pianificatore == nil { pianificatore = Pianificatore(orario: orario) }
+        return pianificatore?.soluzioni(da: da, a: a, partenzaMs: partenzaMs, quante: 8, finestraOre: 12) ?? []
     }
 
     /// Le stazioni dell'orario che [testo] indica, anche quelle fuori da ViaggiaTreno («Napoli P. Garibaldi»).
@@ -130,5 +138,12 @@ final class OrarioSulTelefono: @unchecked Sendable {
                 continuazione.resume(returning: true)
             }
         }
+    }
+}
+
+/// Dà ai «prossimi treni» del core i viaggi che lefrecce.it non vende (Italo, ferrovie regionali), come su Android.
+final class CalcoloIphone: NSObject, CalcoloSulTelefono {
+    func soluzioni(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
+        OrarioSulTelefono.shared.soluzioniAspettando(da: da, a: a, partenzaMs: partenzaMs)
     }
 }

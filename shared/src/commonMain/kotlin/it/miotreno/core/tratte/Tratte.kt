@@ -6,15 +6,18 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.orario.UnisciSoluzioni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
+import kotlin.concurrent.Volatile
 
 /** Una tratta salvata, es. Casa → Lavoro. Si sincronizza con gli altri dispositivi. */
 @Serializable
@@ -61,50 +64,83 @@ data class ProssimoTreno(
     val codiceStazione: String? = null,
 )
 
+/** I viaggi calcolati con l'orario sul telefono: servono per i treni che lefrecce.it non vende. */
+interface CalcoloSulTelefono {
+    /** Le soluzioni da [da] ad [a] (codici delle stazioni) da [partenzaMs] in poi; vuota se l'orario non le ha. */
+    fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione>
+}
+
 object ProssimiTreni {
+    /** Lo mettono le app all'avvio; senza (widget dell'iPhone, orologi) resta solo lefrecce.it. */
+    @Volatile
+    var calcolo: CalcoloSulTelefono? = null
+
     /**
-     * Le prossime soluzioni della tratta da lefrecce.it, con il ritardo del primo treno da ViaggiaTreno.
+     * Le prossime soluzioni della tratta, con ritardo e binario del primo treno. Come in Pianifica: quelle di
+     * lefrecce.it più quelle dell'orario sul telefono (Italo, ferrovie regionali); se lefrecce.it non risponde
+     * bastano le seconde.
      */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cerca(
         leFrecce: LeFrecce,
         viaggiaTreno: ViaggiaTreno,
         tratta: Tratta,
         quanti: Int,
     ): List<ProssimoTreno> = coroutineScope {
+        val adesso = adessoMs()
+        val calcolate = async(Dispatchers.Default) {
+            calcolo?.soluzioni(tratta.da.codice, tratta.a.codice, adesso).orEmpty()
+        }
+        var errore: Exception? = null
+        val vendute = try {
+            dalSito(leFrecce, tratta, adesso)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            errore = e
+            emptyList()
+        }
+        val soluzioni = unisci(vendute, calcolate.await()).take(quanti)
+        if (soluzioni.isEmpty()) errore?.let { throw it }
+        soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s, adesso) } }.awaitAll()
+    }
+
+    /** Quelle di lefrecce.it più i treni diretti che non vende; tutte quelle calcolate se lefrecce.it non ne ha. */
+    internal fun unisci(vendute: List<Soluzione>, calcolate: List<Soluzione>): List<Soluzione> =
+        UnisciSoluzioni.unisci(vendute, if (vendute.isEmpty()) calcolate else calcolate.filter { it.cambi == 0 })
+
+    private suspend fun dalSito(leFrecce: LeFrecce, tratta: Tratta, adesso: Long): List<Soluzione> = coroutineScope {
+        // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce.it non le vende.
+        if (!tratta.da.codice.startsWith("S") || !tratta.a.codice.startsWith("S")) return@coroutineScope emptyList()
         val idDa = async { leFrecce.idDi(tratta.da) }
         val idA = async { leFrecce.idDi(tratta.a) }
         val da = idDa.await() ?: return@coroutineScope emptyList()
         val a = idA.await() ?: return@coroutineScope emptyList()
-        val soluzioni = leFrecce.soluzioni(da, a, adessoMs()).take(quanti)
-        soluzioni.map { s ->
-            async {
-                val numero = s.tratte.firstOrNull()?.numero
-                val andamento = if (numero == null) null else try {
-                    viaggiaTreno.andamentoDiOggi(numero)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-                val fermata = andamento?.fermate?.firstOrNull { f ->
-                    LeFrecce.somiglianza(f.nome, tratta.da.nome) > 0.85
-                }
-                ProssimoTreno(
-                    soluzione = s,
-                    ritardo = andamento?.let { if (it.nonPartito && it.ritardo == 0) null else it.ritardo },
-                    soppresso = andamento?.soppresso == true || fermata?.soppressa == true,
-                    binario = fermata?.binario,
-                    binarioPrima = fermata?.let { f ->
-                        val effettivo = f.binarioEffettivo
-                        val programmato = f.binarioProgrammato
-                        if (effettivo != null && programmato != null && effettivo != programmato) programmato else null
-                    },
-                    binarioConfermato = fermata?.binarioEffettivo != null,
-                    codiceStazione = fermata?.codice ?: tratta.da.codice,
-                )
-            }
-        }.awaitAll()
+        leFrecce.soluzioni(da, a, adesso)
+    }
+
+    private suspend fun prossimo(viaggiaTreno: ViaggiaTreno, tratta: Tratta, s: Soluzione, adesso: Long): ProssimoTreno {
+        val andamento = try {
+            s.tratte.firstOrNull()?.let { viaggiaTreno.andamentoDellaTappa(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        val fermata = andamento?.fermate?.firstOrNull { f -> LeFrecce.somiglianza(f.nome, tratta.da.nome) > 0.85 }
+        // La sera i prossimi treni sono quelli di domani: ritardi e soppressioni di oggi non li riguardano.
+        val vivo = andamento?.takeIf { OraRoma.stessoGiorno(s.partenzaMs, adesso) }
+        val effettivo = if (vivo == null) null else fermata?.binarioEffettivo
+        val programmato = fermata?.binarioProgrammato
+        return ProssimoTreno(
+            soluzione = s,
+            ritardo = vivo?.let { if (it.nonPartito && it.ritardo == 0) null else it.ritardo },
+            soppresso = vivo != null && (vivo.soppresso || fermata?.soppressa == true),
+            binario = effettivo ?: programmato,
+            binarioPrima = programmato?.takeIf { effettivo != null && effettivo != it },
+            binarioConfermato = effettivo != null,
+            codiceStazione = fermata?.codice ?: tratta.da.codice,
+        )
     }
 }
 

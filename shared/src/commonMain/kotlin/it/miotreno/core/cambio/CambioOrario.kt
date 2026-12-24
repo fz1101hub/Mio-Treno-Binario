@@ -1,6 +1,5 @@
 package it.miotreno.core.cambio
 
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Stazione
@@ -8,7 +7,6 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
-import kotlinx.coroutines.CancellationException
 import kotlin.math.abs
 
 /** Un treno che cambia orario: "7:42" → "7:45". */
@@ -66,7 +64,7 @@ object CambioOrario {
         OraRoma.mezzanotte(cambioMs - 5 * MS_GIORNO + 3_600_000L) to OraRoma.mezzanotte(cambioMs + 2 * MS_GIORNO + 3_600_000L)
 
     /** Scarica e confronta gli orari di punta della tratta (andata la mattina, ritorno il pomeriggio). */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun confronta(leFrecce: LeFrecce, tratta: Tratta, cambioMs: Long): Confronto? {
         val idDa = leFrecce.idDi(tratta.da) ?: return null
         val idA = leFrecce.idDi(tratta.a) ?: return null
@@ -118,7 +116,7 @@ object CambioOrario {
     }
 
     /** Scarica l'orario nuovo (il martedì dopo il cambio) intorno all'ora di ciascun tuo treno. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun tuoi(leFrecce: LeFrecce, treni: List<TuoTreno>, cambioMs: Long): CambioTuoi {
         val dopo = giorniConfronto(cambioMs).second
         var pronto = false

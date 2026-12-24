@@ -54,7 +54,7 @@ object SchedePrimoUltimo {
     }
 
     /** L'ultimo treno del giorno [tra] giorni e il primo di quello dopo; vuota se non ce ne sono. */
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun carica(
         leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, da: Stazione, a: Stazione, tra: Int, adessoMs: Long,
     ): List<SchedaEstremo> {

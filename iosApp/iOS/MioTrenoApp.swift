@@ -8,7 +8,10 @@ struct MioTrenoApp: App {
     /// «Aspetto» in Impostazioni: come il telefono, chiaro o scuro.
     @AppStorage("aspetto") private var aspetto = "sistema"
 
-    init() { Tocchi.shared.avvia() }
+    init() {
+        Tocchi.shared.avvia()
+        ProssimiTreni.shared.calcolo = CalcoloIphone()
+    }
 
     var body: some Scene {
         WindowGroup {

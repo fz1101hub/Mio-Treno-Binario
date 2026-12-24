@@ -48,7 +48,7 @@ object ViaggioConCambio {
     /** Senza dati: solo l'orario. */
     fun soloOrario(s: Soluzione): SoluzioneViva = SoluzioneViva(s, s.tratte.map { Risultati.tratto(it, null, false, null) }, emptyList())
 
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun scarica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, s: Soluzione): ViaggioScaricato? {
         val andamenti = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
         val oggi = adessoMs()

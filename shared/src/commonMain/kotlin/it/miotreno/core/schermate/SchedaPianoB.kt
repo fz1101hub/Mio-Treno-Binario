@@ -20,7 +20,6 @@ import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
-import kotlinx.coroutines.CancellationException
 
 // «Piano B» quando il treno salta, uguale su Android e iPhone.
 
@@ -92,7 +91,7 @@ object SchedaPianoB {
      * I treni per il Piano B: prima quello con il problema, poi gli altri. [numero] è il treno che seguivi (dalla
      * notifica): se lefrecce non lo elenca più perché è soppresso, si ricostruisce da ViaggiaTreno.
      */
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun carica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta, numero: Int?): List<ProssimoTreno> {
         val treni = ProssimiTreni.cerca(leFrecce, viaggiaTreno, tratta, 6)
         if (numero == null) return treni

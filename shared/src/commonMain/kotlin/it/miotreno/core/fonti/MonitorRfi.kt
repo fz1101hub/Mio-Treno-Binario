@@ -40,7 +40,7 @@ class MonitorRfi(private val client: HttpClient) {
     private var luoghi: Map<String, Int>? = null
 
     /** Il numero della stazione nel monitor, dal nome (l'elenco si scarica una volta). */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun luogo(nome: String): Int? {
         val elenco = mutex.withLock {
             luoghi ?: InterpreteMonitor.luoghi(scarica("$BASE/Home")).also { if (it.isNotEmpty()) luoghi = it }
@@ -48,7 +48,7 @@ class MonitorRfi(private val client: HttpClient) {
         return elenco[InterpreteAccessibilita.chiave(nome)]
     }
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun righe(tipo: TipoTabellone, nomeStazione: String): List<RigaMonitor> {
         val id = luogo(nomeStazione) ?: return emptyList()
         val arrivi = if (tipo == TipoTabellone.ARRIVI) "True" else "False"
@@ -160,7 +160,7 @@ object InterpreteMonitor {
 
 /** Il tabellone di ViaggiaTreno (con Italo) più i treni delle altre imprese presi dal monitor di RFI. */
 object TabelloneCompleto {
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun carica(
         viaggiaTreno: ViaggiaTreno,
         monitor: MonitorRfi,

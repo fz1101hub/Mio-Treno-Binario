@@ -29,7 +29,7 @@ data class PrevisioneMeteo(
 class Meteo(private val client: HttpClient) {
     constructor() : this(creaClientHttp())
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun previsione(stazione: Posizione, adessoMs: Long): PrevisioneMeteo {
         val url = "https://api.open-meteo.com/v1/forecast?latitude=${stazione.lat}&longitude=${stazione.lon}" +
             "&minutely_15=temperature_2m,precipitation&forecast_minutely_15=${ORE * 4 + 4}&past_minutely_15=1&timeformat=unixtime"

@@ -55,7 +55,7 @@ object SchedaPuntualita {
     }
 
     /** Non lancia errori di rete: li dice in [EsitoPuntualita.messaggio]. */
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun carica(leFrecce: LeFrecce, statistiche: StatistichePuntualita?, scelta: SceltaPuntualita?): EsitoPuntualita {
         if (scelta == null) return EsitoPuntualita(null, Testi.t(Chiave.PUNTUALITA_SENZA_TRATTE))
         return try {

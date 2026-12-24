@@ -50,14 +50,14 @@ class ViaggiaTreno(
         "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
     )
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cercaStazioni(testo: String): List<Stazione> {
         val pulito = testo.trim()
         if (pulito.length < 2) return emptyList()
         return InterpreteViaggiaTreno.stazioni(scarica("autocompletaStazione/" + codificaPercorso(pulito)))
     }
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun tabellone(tipo: TipoTabellone, codiceStazione: String, quandoMs: Long): List<RigaTabellone> {
         val percorso = if (tipo == TipoTabellone.PARTENZE) "partenze" else "arrivi"
         val alMinuto = quandoMs - quandoMs % 60_000L
@@ -69,7 +69,7 @@ class ViaggiaTreno(
      * Il tabellone di adesso più i treni di due ore fa ancora da partire o arrivare: ViaggiaTreno parte
      * dall'ora chiesta e non elencherebbe un treno delle 18 che alle 18:20 ha ancora 40 minuti di ritardo.
      */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun tabelloneConRitardatari(tipo: TipoTabellone, codiceStazione: String): List<RigaTabellone> =
         coroutineScope {
             val adesso = adessoMs()
@@ -90,11 +90,11 @@ class ViaggiaTreno(
             (ritardatari + ora + italoUtili).sortedBy { it.orarioMs }
         }
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun cercaTreno(numero: Int): List<CorsaTrovata> =
         InterpreteViaggiaTreno.corseTrovate(scarica("cercaNumeroTrenoTrenoAutocomplete/$numero"))
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun andamento(codiceOrigine: String, numero: Int, dataPartenzaMs: Long): Andamento {
         if (codiceOrigine == Italo.ORIGINE) {
             return italo?.andamento(numero) ?: throw ErroreFonte("Italo non conosce il treno $numero")
@@ -108,13 +108,12 @@ class ViaggiaTreno(
         }
     }
 
-    /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */
-    @Throws(ErroreFonte::class, CancellationException::class)
     /**
      * L'andamento di oggi del treno di numero [numero] e sigla [sigla]: i treni Italo (sigla [Italo.SIGLA], dall'orario
      * sul telefono) si chiedono a Italo; quelli delle ferrovie che ViaggiaTreno non segue ([SENZA_VIAGGIATRENO]) non si
      * chiedono, perché lo stesso numero sarebbe un altro treno; gli altri come [andamentoDiOggi].
      */
+    @Throws(Exception::class)
     suspend fun andamentoPerSigla(sigla: String, numero: Int): Andamento? = when {
         sigla == Italo.SIGLA -> italo?.andamento(numero)
         sigla in SENZA_VIAGGIATRENO -> null
@@ -122,11 +121,14 @@ class ViaggiaTreno(
     }
 
     /** L'andamento del treno di [tappa], solo se è proprio quel treno ([corrisponde]). */
+    @Throws(Exception::class)
     suspend fun andamentoDellaTappa(tappa: Tappa): Andamento? {
         val numero = tappa.numero ?: return null
         return andamentoPerSigla(tappa.sigla, numero)?.takeIf { corrisponde(it, tappa) }
     }
 
+    /** Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. */
+    @Throws(Exception::class)
     suspend fun andamentoDiOggi(numero: Int): Andamento? {
         val corse = cercaTreno(numero)
         if (corse.isEmpty()) return italo?.let { runCatching { it.andamento(numero) }.getOrNull() }
@@ -138,7 +140,7 @@ class ViaggiaTreno(
     private val posizioni = mutableMapOf<String, Posizione>()
 
     /** Le coordinate di una stazione (servono per la stima dalla posizione); restano in memoria. */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun posizioneStazione(codice: String): Posizione? {
         posizioni[codice]?.let { return it }
         val regione = scarica("regione/" + codificaPercorso(codice)).trim().toIntOrNull() ?: return null
@@ -153,7 +155,7 @@ class ViaggiaTreno(
      * La stazione più vicina a una posizione, fra tutte quelle di ViaggiaTreno. L'elenco delle regioni
      * si scarica una volta e resta in memoria; la posizione non esce dal telefono.
      */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun stazionePiuVicina(tu: Posizione): Stazione? {
         val tutte = elenco ?: coroutineScope {
             (0..22).map { regione ->

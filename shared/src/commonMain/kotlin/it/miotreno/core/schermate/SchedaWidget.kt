@@ -62,7 +62,7 @@ object SchedaWidget {
     }
 
     /** I prossimi [quanti] treni del widget. Senza rete [PaginaPolso.errore]; senza tratte salvate il titolo è null. */
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun pagina(
         leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, o: OpzioniWidget, tratte: List<Tratta>, girare: Boolean, quanti: Int, adessoMs: Long,
     ): PaginaPolso {

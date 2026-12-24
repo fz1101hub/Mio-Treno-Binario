@@ -36,7 +36,7 @@ data class TabelloneSvizzero(val stazione: String, val partenze: List<PartenzaSv
 class Svizzera(private val client: HttpClient) {
     constructor() : this(creaClientHttp())
 
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun partenze(stazione: String, quante: Int): TabelloneSvizzero {
         val testo = try {
             val risposta = client.get("https://transport.opendata.ch/v1/stationboard") {

@@ -162,7 +162,7 @@ object DettaglioCorsa {
     private const val CO2_AUTO_KM = 0.16
 
     /** Senza ViaggiaTreno il dettaglio mostra l'orario: l'andamento resta null. */
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun scarica(viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, tappa: Tappa): DettaglioScaricato {
         val numero = tappa.numero ?: return DettaglioScaricato(null, adessoMs(), null, null)
         val a = provaONull { viaggiaTreno.andamentoDellaTappa(tappa) }

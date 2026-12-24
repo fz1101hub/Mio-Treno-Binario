@@ -1,10 +1,8 @@
 package it.miotreno.core.puntualita
 
-import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
-import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
 
 /**
@@ -169,7 +167,7 @@ object PuntualitaTratta {
      * I treni diretti da [da] ad [a] tra le ore di [finestra] di un martedì prossimo (giorno feriale tipico), da
      * lefrecce: al massimo tre pagine.
      */
-    @Throws(ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun treni(leFrecce: LeFrecce, da: Stazione, a: Stazione, finestra: Pair<Int, Int>, adessoMs: Long): List<TrenoTratta> {
         val idDa = leFrecce.idDi(da) ?: return emptyList()
         val idA = leFrecce.idDi(a) ?: return emptyList()

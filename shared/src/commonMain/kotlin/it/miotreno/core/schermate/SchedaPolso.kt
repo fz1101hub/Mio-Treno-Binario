@@ -119,14 +119,14 @@ object Polso {
     )
 
     /** I prossimi treni di [tratta], già nel verso giusto; [nascosti]: i tipi da non mostrare. */
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun treni(
         leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta, quanti: Int, nascosti: Set<TipoPreferenza> = emptySet(),
     ): List<ProssimoTreno> = ProssimiTreni.cerca(leFrecce, viaggiaTreno, tratta, if (nascosti.isEmpty()) quanti else quanti * 2)
         .filter { p -> p.soluzione.tratte.none { PreferenzeViaggio.tipoDi(it) in nascosti } }.take(quanti)
 
     /** I prossimi treni della tratta o, senza tratte, le prossime partenze della stazione. Non lancia errori di rete. */
-    @Throws(CancellationException::class)
+    @Throws(Exception::class)
     suspend fun carica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta?, stazione: Stazione?, quanti: Int): PaginaPolso {
         val titolo = tratta?.nomeBreve ?: stazione?.nomeBello ?: return PaginaPolso(null, emptyList(), false)
         return try {
@@ -148,7 +148,7 @@ object Polso {
     }
 
     /** Com'è adesso il treno seguito, per i widget; null se il viaggio è finito. */
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun seguito(viaggiaTreno: ViaggiaTreno, treno: TrenoSeguito): SeguitoBreve? {
         val a = viaggiaTreno.andamento(treno.codiceOrigine, treno.numero, treno.dataPartenzaMs)
         val v = Seguito.statoViaggio(treno, a)
@@ -164,7 +164,7 @@ object Polso {
     }
 
     /** «Segui» dall'orologio: il treno con le scelte di partenza, pronto da mandare al telefono; null se non si trova. */
-    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    @Throws(Exception::class)
     suspend fun daSeguire(viaggiaTreno: ViaggiaTreno, p: ProssimoTreno, tratta: Tratta?): TrenoSeguito? {
         val numero = p.soluzione.tratte.firstOrNull()?.numero ?: return null
         val a = viaggiaTreno.andamentoDiOggi(numero) ?: return null
