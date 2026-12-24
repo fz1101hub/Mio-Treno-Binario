@@ -102,7 +102,7 @@ final class SchermateTest: XCTestCase {
                         TappaDettaglio(ora: "19:55", nome: "Bologna Centrale", nota: "", avviso: false, estremo: false),
                         TappaDettaglio(ora: "22:05", nome: "Torino Porta Nuova", nota: "", avviso: false, estremo: true),
                     ],
-                    durata: "4h 25m", binario: "12", servizi: [.wifi, .bar, .sedia, .prese], affidabilita: t(.affidabilitaTesto, "24", "30", "4"), co2: t(.co2Testo, "20", "107"),
+                    durata: "4h 25m", binario: "12", servizi: [.wifi, .bar, .sedia, .prese], affidabilita: "in orario 24 volte su 30 nell'ultimo mese, ritardo medio 4 min (statistiche non ufficiali)", co2: t(.co2Testo, "20", "107"),
                     stazionePartenza: "Roma Termini", seguito: false
                 ),
                 tappa: Tappa(
