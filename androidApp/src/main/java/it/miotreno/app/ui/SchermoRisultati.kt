@@ -1,6 +1,5 @@
 package it.miotreno.app.ui
 
-import it.miotreno.core.orario.UnisciSoluzioni
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,59 +55,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.NomiStazioni
-import it.miotreno.core.preferenze.Ordine
-import it.miotreno.core.preferenze.PreferenzeViaggio
-import it.miotreno.core.preferenze.TipoPreferenza
-import it.miotreno.core.risultati.Coincidenza
 import it.miotreno.core.risultati.FiltroSoluzioni
+import it.miotreno.core.schermate.RicercaSoluzioni
+import it.miotreno.core.schermate.SceltaSoluzioni
+import it.miotreno.core.schermate.chiaveSoluzione
+import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
-import it.miotreno.core.risultati.TrattoVivo
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
-import kotlinx.coroutines.CancellationException
-
-/** La fascia del cambio sopra un tratto (coincidenza che regge, a rischio, persa, in orario). */
-data class FasciaCambio(val stato: StatoCoincidenza, val titolo: String, val sotto: String, val storico: String?)
-
-/** Un treno dentro una scheda dei risultati. */
-data class TrattoScheda(
-    val treno: String,
-    val parte: String,
-    val da: String,
-    val binarioDa: String?,
-    val statoBinarioDa: StatoBinario,
-    val binarioDaPrima: String?,
-    val arriva: String,
-    val a: String,
-    val binarioA: String?,
-    val ritardo: Int?,
-    val storico: Boolean,
-    val soppresso: Boolean,
-    val nota: String?,
-    val cambio: FasciaCambio? = null,
-    /** Preferenza «Viaggio con la bici»: sui regionali la bici sale (con la regola del treno). */
-    val bici: Boolean = false,
-)
-
-/** Una scheda dei risultati: i treni, durata e cambi, prezzo. */
-data class SchedaRisultato(
-    val chiave: String,
-    val tratti: List<TrattoScheda>,
-    val durata: String,
-    val cambi: String,
-    val statoCambi: StatoCoincidenza?,
-    val prezzo: String?,
-    val preferita: Boolean = false,
-)
 
 class AzioniRisultati(
     val onIndietro: () -> Unit = {},
@@ -120,14 +81,6 @@ class AzioniRisultati(
     val onPreferita: (String) -> Unit = {},
     val onAltre: () -> Unit = {},
     val onRiprova: () -> Unit = {},
-)
-
-private val FILTRI = listOf(
-    FiltroSoluzioni.TUTTI to Chiave.FILTRO_TUTTI,
-    FiltroSoluzioni.DIRETTI to Chiave.FILTRO_DIRETTI,
-    FiltroSoluzioni.PIU_VELOCI to Chiave.FILTRO_VELOCI,
-    FiltroSoluzioni.MENO_CAMBI to Chiave.FILTRO_CAMBI,
-    FiltroSoluzioni.PIU_AFFIDABILI to Chiave.FILTRO_AFFIDABILI,
 )
 
 /** I risultati come nella tavola M3-Risultati. */
@@ -182,7 +135,7 @@ fun ContenutoRisultati(
                     .semantics { contentDescription = Testi.t(Chiave.FILTRA_SOLUZIONI) },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                for ((f, chiave) in FILTRI) ChipScelta(Testi.t(chiave), f == filtro) { azioni.onFiltro(f) }
+                for ((f, chiave) in SceltaSoluzioni.FILTRI) ChipScelta(Testi.t(chiave), f == filtro) { azioni.onFiltro(f) }
             }
             when {
                 schede.isNotEmpty() -> LazyColumn(
@@ -374,96 +327,6 @@ private fun FasciaCambioVista(c: FasciaCambio) {
 
 // --- Dai dati alla scheda --------------------------------------------------------------------
 
-private fun nomeLungo(t: TrattoVivo): String {
-    val numero = t.tappa.numero
-    val nome = t.tappa.categoria.ifBlank { t.tappa.sigla }
-    return if (numero != null) "$nome $numero" else nome
-}
-
-private fun fascia(c: Coincidenza): FasciaCambio {
-    val stazione = NomiStazioni.bello(c.stazione)
-    val storico = c.riesce?.let { (volte, campioni) -> Testi.t(Chiave.RIESCE_VOLTE, volte.toString(), campioni.toString()) }
-    return when (c.stato) {
-        StatoCoincidenza.REGGE -> FasciaCambio(
-            c.stato, Testi.t(Chiave.COINCIDENZA_REGGE, stazione),
-            Testi.t(Chiave.COINCIDENZA_REGGE_SOTTO, c.arriviAlle ?: "", c.restano.toString()), storico,
-        )
-        StatoCoincidenza.RISCHIO -> FasciaCambio(
-            c.stato, Testi.t(Chiave.COINCIDENZA_RISCHIO, stazione),
-            Testi.t(Chiave.COINCIDENZA_RISCHIO_SOTTO, c.arriviAlle ?: "", c.restano.toString(), c.servono.toString()), storico,
-        )
-        StatoCoincidenza.PERSA -> FasciaCambio(
-            c.stato, Testi.t(Chiave.COINCIDENZA_PERSA, stazione),
-            c.arriviAlle?.let { Testi.t(Chiave.COINCIDENZA_PERSA_SOTTO, it, c.parteAlle) } ?: Testi.t(Chiave.COINCIDENZA_SOPPRESSA),
-            null,
-        )
-        StatoCoincidenza.ORARIO -> FasciaCambio(
-            c.stato, Testi.t(Chiave.CAMBIO_A, stazione), Testi.t(Chiave.COINCIDENZA_MINUTI, c.restano.toString()), storico,
-        )
-    }
-}
-
-/** Da una soluzione con i dati di adesso alla scheda della tavola. */
-fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): SchedaRisultato {
-    val s = v.soluzione
-    val tratti = v.tratti.mapIndexed { i, t ->
-        val vivo = t.ritardoPartenza
-        val solito = t.statistichePartenza?.ritardoSolito
-        val inOrario = t.volteInOrarioArrivo()
-        TrattoScheda(
-            treno = nomeLungo(t),
-            parte = t.tappa.partenza,
-            da = NomiStazioni.bello(t.tappa.origine),
-            binarioDa = t.binarioPartenza,
-            statoBinarioDa = when {
-                t.binarioPartenzaPrima != null -> StatoBinario.CAMBIATO
-                t.binarioPartenzaConfermato -> StatoBinario.CONFERMATO
-                else -> StatoBinario.PREVISTO
-            },
-            binarioDaPrima = t.binarioPartenzaPrima,
-            arriva = t.tappa.arrivo,
-            a = NomiStazioni.bello(t.tappa.destinazione),
-            binarioA = t.binarioArrivo,
-            ritardo = vivo ?: solito,
-            storico = vivo == null && solito != null,
-            soppresso = t.soppresso,
-            nota = listOfNotNull(
-                // Il tratto a piedi verso la stazione accanto (la ferrovia del posto), dall'orario sul telefono.
-                t.tappa.piediPrimaMinuti?.let { m ->
-                    val daDove = if (i == 0) s.origine else v.tratti[i - 1].tappa.destinazione
-                    Testi.t(Chiave.A_PIEDI_DA, m.toString(), NomiStazioni.bello(daDove))
-                },
-                when {
-                    vivo != null -> Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(t.tappa.partenzaMs + vivo * 60_000L))
-                    inOrario != null -> Testi.t(Chiave.IN_ORARIO_VOLTE, inOrario.first.toString(), inOrario.second.toString())
-                    else -> null
-                },
-                t.tappa.piediDopoMinuti?.let { m -> Testi.t(Chiave.A_PIEDI_FINO, m.toString(), NomiStazioni.bello(s.destinazione)) },
-            ).joinToString(" · ").ifEmpty { null },
-            cambio = if (i > 0) v.coincidenze.getOrNull(i - 1)?.let { fascia(it) } else null,
-            bici = bici && PreferenzeViaggio.tipoDi(t.tappa) == TipoPreferenza.REGIONALI,
-        )
-    }
-    val peggiore = v.coincidenzaPeggiore
-    val cambi = when {
-        peggiore?.stato == StatoCoincidenza.PERSA -> Formati.cambi(s.cambi) + " · " + Testi.t(Chiave.COINCIDENZA_PERSA_BREVE)
-        peggiore?.stato == StatoCoincidenza.RISCHIO && s.cambi == 1 -> Testi.t(Chiave.UN_CAMBIO_RISCHIO)
-        peggiore?.stato == StatoCoincidenza.RISCHIO -> Testi.t(Chiave.CAMBI_UNO_RISCHIO, s.cambi.toString())
-        else -> Formati.cambi(s.cambi)
-    }
-    return SchedaRisultato(
-        chiave = chiaveSoluzione(s),
-        tratti = tratti,
-        durata = Formati.durata(s.durataMinuti),
-        cambi = cambi,
-        statoCambi = peggiore?.stato,
-        prezzo = s.prezzoCentesimi?.let { Testi.t(Chiave.PREZZO_DA, Formati.euro(it)) },
-        preferita = preferita,
-    )
-}
-
-fun chiaveSoluzione(s: Soluzione): String = "${s.partenzaMs}-${s.arrivoMs}-${s.tratte.joinToString("+") { (it.numero ?: 0).toString() }}"
-
 /** I risultati collegati ai dati: lefrecce.it per le soluzioni, ViaggiaTreno e Binario per ritardi e statistiche. */
 @Composable
 fun SchermataRisultati(
@@ -475,112 +338,46 @@ fun SchermataRisultati(
     val contesto = LocalContext.current
     val da = piano.da
     val a = piano.a
+    val ricerca = remember { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) }
     var soluzioni by remember { mutableStateOf<List<SoluzioneViva>>(emptyList()) }
     var caricamento by remember { mutableStateOf(true) }
     var errore by remember { mutableStateOf(false) }
     var quando by remember { mutableStateOf<Long?>(null) }
     var giro by remember { mutableIntStateOf(0) }
     var ancora by remember { mutableIntStateOf(0) }
-    var fine by remember { mutableStateOf(false) }
     var filtro by rememberSaveable { mutableStateOf(FiltroSoluzioni.TUTTI) }
-    var ids by remember { mutableStateOf<Pair<Long, Long>?>(null) }
 
     LaunchedEffect(da?.codice, a?.codice, giro) {
         if (da == null || a == null) return@LaunchedEffect
         caricamento = true
         errore = false
-        // Come Binario: le soluzioni di lefrecce (Trenitalia, con il prezzo) più quelle calcolate sul telefono
-        // dall'orario ufficiale (Italo, cambi fra imprese); senza rete restano quelle del telefono.
-        val dalTelefono = app.soluzioniDalTelefono(da.codice, a.codice, piano.quandoMs())
-        val daLefrecce = try {
-            // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce non le vende: solo il telefono.
-            val vendute = da.codice.startsWith("S") && a.codice.startsWith("S")
-            val idDa = if (vendute) app.leFrecce.idDi(da) else null
-            val idA = if (vendute) app.leFrecce.idDi(a) else null
-            if (idDa == null || idA == null) {
-                null
-            } else {
-                ids = idDa to idA
-                app.leFrecce.soluzioni(idDa, idA, piano.quandoMs())
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
-        val trovate = UnisciSoluzioni.unisci(daLefrecce.orEmpty(), dalTelefono)
-        if (trovate.isEmpty() && daLefrecce == null) {
-            errore = true
-        } else {
-            try {
-                soluzioni = Risultati.arricchisci(app.viaggiaTreno, app.puntualita(), trovate)
-                quando = adessoMs()
-                fine = trovate.isEmpty()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errore = true
-            }
+        val partenza = piano.quandoMs()
+        val riuscita = ricerca.cerca(da, a, partenza, app.soluzioniDalTelefono(da.codice, a.codice, partenza), app.puntualita())
+        errore = !riuscita
+        if (riuscita) {
+            soluzioni = ricerca.soluzioni
+            quando = ricerca.quandoMs
         }
         caricamento = false
     }
     LaunchedEffect(ancora) {
-        val coppia = ids
-        val ultima = soluzioni.lastOrNull()?.soluzione
-        if (ancora == 0 || ultima == null || fine) return@LaunchedEffect
-        try {
-            val telefono = app.soluzioniDalTelefono(da?.codice.orEmpty(), a?.codice.orEmpty(), ultima.partenzaMs + 60_000L)
-            val dalSito = coppia?.let {
-                try {
-                    app.leFrecce.soluzioni(it.first, it.second, ultima.partenzaMs + 60_000L)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-            }
-            val nuove = UnisciSoluzioni.unisci(dalSito.orEmpty(), telefono)
-            val viste = soluzioni.map { chiaveSoluzione(it.soluzione) }.toSet()
-            val davvero = nuove.filter { chiaveSoluzione(it) !in viste }
-            if (davvero.isEmpty()) fine = true
-            soluzioni = soluzioni + Risultati.arricchisci(app.viaggiaTreno, app.puntualita(), davvero)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            fine = true
-        }
+        val dopo = ricerca.prossimaPartenzaMs
+        if (ancora == 0 || dopo == null || da == null || a == null) return@LaunchedEffect
+        ricerca.altre(app.soluzioniDalTelefono(da.codice, a.codice, dopo), app.puntualita())
+        soluzioni = ricerca.soluzioni
     }
 
     val stato by app.stato.collectAsStateWithLifecycle()
-    val preferiti = remember(stato) { app.dati.treniPreferitiDa(stato).map { it.numero }.toSet() }
     val preferenze = remember(stato) { app.dati.preferenzeViaggioDa(stato) }
     val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) } || preferenze.sedia
-    // Preferenze di viaggio: tipi evitati via, preferiti prima; in «Tutti» l'ordine scelto («Metti prima»).
-    val conPreferenze = PreferenzeViaggio.applica(soluzioni.map { it.soluzione }, preferenze)
-        .mapNotNull { s -> soluzioni.firstOrNull { it.soluzione === s } }
-    // Abbonamento › «Solo i treni validi»: sulla tratta dell'abbonamento niente Frecce e Italo.
-    val abbonamento = remember(stato) { app.dati.abbonamentoAttuale(adessoMs()) }
-    val soloValidi = remember(stato) { app.dati.soloTreniValidi } && abbonamento != null &&
-        setOf(piano.da?.codice, piano.a?.codice) == setOf(abbonamento.da.codice, abbonamento.a.codice)
-    val valide = if (!soloValidi) conPreferenze else conPreferenze.filter { s ->
-        s.soluzione.tratte.none { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.FRECCE || PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO }
-    }
-    val ordinate = if (filtro != FiltroSoluzioni.TUTTI) valide else when (preferenze.ordine) {
-        Ordine.VELOCI -> valide.sortedBy { it.soluzione.durataMinuti }
-        Ordine.CAMBI -> valide.sortedBy { it.soluzione.cambi }
-        Ordine.PIEDI -> valide
-    }
-    val mostrate = Risultati.filtra(ordinate, filtro)
+    val mostrate = remember(stato, soluzioni, filtro) { SceltaSoluzioni.mostrate(soluzioni, app.dati, da, a, filtro) }
 
     ContenutoRisultati(
         titolo = if (da != null && a != null) NomiStazioni.tratta(da.nomeBello, a.nomeBello) else "",
         sottotitolo = piano.testoGiorno() + " · " + Testi.t(Chiave.SOLO_ANDATA),
         aggiornato = quando?.let { Testi.t(Chiave.TEMPO_REALE_BREVE, OraRoma.oraMinuti(it)) },
         filtro = filtro,
-        schede = mostrate.map { v ->
-            val numeri = v.soluzione.tratte.mapNotNull { it.numero }
-            schedaDa(v, numeri.isNotEmpty() && numeri.all { it in preferiti }, preferenze.bici)
-        },
+        schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici) },
         caricamento = caricamento,
         errore = errore,
         avviso = if (salaBlu) Testi.t(Chiave.SALA_BLU_PROMEMORIA) else null,
@@ -601,28 +398,13 @@ fun SchermataRisultati(
             onFiltro = { filtro = it },
             onDettagli = { chiave -> soluzioni.firstOrNull { chiaveSoluzione(it.soluzione) == chiave }?.let { onDettagli(it.soluzione) } },
             onPreferita = { chiave ->
-                val tappe = soluzioni.firstOrNull { chiaveSoluzione(it.soluzione) == chiave }?.soluzione?.tratte.orEmpty()
-                    .filter { it.numero != null }
-                if (tappe.isEmpty()) {
-                    Unit
-                } else if (tappe.all { it.numero in preferiti }) {
-                    tappe.forEach { t -> t.numero?.let { app.dati.togliTrenoPreferito(it) } }
-                } else {
-                    for (t in tappe) {
-                        val numero = t.numero ?: continue
-                        val ok = app.dati.aggiungiTrenoPreferito(TrenoPreferito(numero, t.nomeTreno, t.partenza, da, a))
-                        if (!ok) {
-                            Toast.makeText(contesto, Testi.t(Chiave.PREFERITI_PIENI), Toast.LENGTH_SHORT).show()
-                            break
-                        }
-                    }
+                val scelta = soluzioni.firstOrNull { chiaveSoluzione(it.soluzione) == chiave }?.soluzione
+                if (scelta != null && !SceltaSoluzioni.commutaPreferita(scelta, app.dati, da, a)) {
+                    Toast.makeText(contesto, Testi.t(Chiave.PREFERITI_PIENI), Toast.LENGTH_SHORT).show()
                 }
             },
-            onAltre = { if (!fine && !caricamento && ancora < MASSIMO_PAGINE) ancora++ },
+            onAltre = { if (!ricerca.fine && !caricamento) ancora++ },
             onRiprova = { giro++ },
         ),
     )
 }
-
-/** Quante volte al massimo si caricano altre soluzioni scorrendo. */
-private const val MASSIMO_PAGINE = 4

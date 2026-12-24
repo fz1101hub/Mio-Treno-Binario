@@ -59,65 +59,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.fonti.Soluzione
-import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.modello.Andamento
-import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
-import it.miotreno.core.stima.Stima
 import it.miotreno.core.seguito.TrenoSeguito
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.schermate.DettaglioCorsa
+import it.miotreno.core.schermate.datiDettaglio
+import it.miotreno.core.schermate.trovaFermata
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
-import it.miotreno.core.fonti.LeFrecce
-import kotlinx.coroutines.CancellationException
-import kotlin.math.roundToInt
-
-/** Una fermata nella linea del Dettaglio. */
-data class TappaDettaglio(
-    val ora: String,
-    val nome: String,
-    val nota: String,
-    val avviso: Boolean,
-    /** Partenza o arrivo del tuo viaggio: pallino pieno. */
-    val estremo: Boolean,
-)
-
-/** I servizi a bordo noti per categoria (Frecce di Trenitalia): per gli altri treni non sono pubblicati. */
-enum class Servizio(val testo: Chiave, val icona: ImageVector?) {
-    WIFI(Chiave.SERVIZIO_WIFI, Icone.Wifi),
-    BAR(Chiave.SERVIZIO_BAR, Icone.Tazza),
-    SEDIA(Chiave.SERVIZIO_SEDIA, Icone.Sedia),
-    PRESE(Chiave.SERVIZIO_PRESE, null),
-    BICI(Chiave.SERVIZIO_BICI_PIEGHEVOLE, null),
-    ;
-
-    companion object {
-        fun per(sigla: String): List<Servizio> = when (sigla.trim().uppercase()) {
-            "FR", "FA", "FB" -> entries.toList()
-            else -> emptyList()
-        }
-    }
-}
-
-data class DatiDettaglio(
-    val ritardo: Int?,
-    val soppresso: Boolean,
-    /** «parte alle 17:45 · dati delle 17:28». */
-    val sottoRitardo: String?,
-    val treno: String,
-    val tratta: String,
-    val panoramica: List<TappaDettaglio>,
-    val fermate: List<TappaDettaglio>,
-    val durata: String,
-    val binario: String?,
-    val servizi: List<Servizio>,
-    val affidabilita: String?,
-    val co2: String?,
-    val stazionePartenza: String,
-    val seguito: Boolean,
-)
 
 class AzioniDettaglio(
     val onIndietro: () -> Unit = {},
@@ -129,6 +79,15 @@ class AzioniDettaglio(
 )
 
 /** Il dettaglio di una corsa come nella tavola M3-Dettaglio. */
+/** Le icone dei servizi che nella tavola ce l'hanno. */
+val Servizio.icona: ImageVector?
+    get() = when (this) {
+        Servizio.WIFI -> Icone.Wifi
+        Servizio.BAR -> Icone.Tazza
+        Servizio.SEDIA -> Icone.Sedia
+        else -> null
+    }
+
 @Composable
 fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, azioni: AzioniDettaglio) {
     val p = colori
@@ -319,88 +278,6 @@ private fun RigaTappa(t: TappaDettaglio, ultima: Boolean) {
 
 // --- Dai dati al dettaglio --------------------------------------------------------------------
 
-private fun trova(fermate: List<Fermata>, nome: String): Int =
-    fermate.indices.maxByOrNull { LeFrecce.somiglianza(fermate[it].nome, nome) }
-        ?.takeIf { LeFrecce.somiglianza(fermate[it].nome, nome) > 0.85 } ?: -1
-
-/** Costruisce il dettaglio di un treno della soluzione con l'andamento di ViaggiaTreno (se c'è). */
-fun datiDettaglio(
-    tappa: Tappa,
-    andamento: Andamento?,
-    quandoMs: Long,
-    affidabilita: String?,
-    co2: String?,
-    seguito: Boolean,
-): DatiDettaglio {
-    val fermate = andamento?.fermate.orEmpty()
-    val iDa = trova(fermate, tappa.origine)
-    val iA = trova(fermate, tappa.destinazione)
-    val vivo = andamento != null && !andamento.nonPartito && OraRoma.stessoGiorno(tappa.partenzaMs, adessoMs())
-    val ritardo = if (vivo) andamento?.ritardo else null
-    val parte = ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.partenzaMs + it * 60_000L) }
-    val arriva = ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.arrivoMs + it * 60_000L) }
-    val binario = if (iDa >= 0) fermate[iDa].binario else null
-    val da = NomiStazioni.bello(tappa.origine)
-    val a = NomiStazioni.bello(tappa.destinazione)
-
-    val tutte = if (iDa >= 0 && iA > iDa) {
-        fermate.subList(iDa, iA + 1).mapIndexed { i, f ->
-            val primo = i == 0
-            val ultimo = i == iA - iDa
-            val ora = f.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) } ?: ""
-            TappaDettaglio(
-                ora = ora,
-                nome = f.nomeBello,
-                nota = when {
-                    primo -> binario?.let { Testi.t(Chiave.NOTA_SALI, it) } ?: Testi.t(Chiave.NOTA_SALI_SENZA_BINARIO)
-                    ultimo -> arriva?.let { Testi.t(Chiave.NOTA_SCENDI_PREVISTO, it) } ?: Testi.t(Chiave.NOTA_SCENDI)
-                    else -> ""
-                },
-                avviso = ultimo && arriva != null,
-                estremo = primo || ultimo,
-            )
-        }
-    } else {
-        listOf(
-            TappaDettaglio(tappa.partenza, da, Testi.t(Chiave.NOTA_SALI_SENZA_BINARIO), false, true),
-            TappaDettaglio(tappa.arrivo, a, Testi.t(Chiave.NOTA_SCENDI), false, true),
-        )
-    }
-    // Panoramica: partenza, una fermata in mezzo (la prossima se il treno viaggia), arrivo.
-    val mezzo = if (tutte.size > 2) {
-        val prossima = andamento?.prossimaFermata?.let { f -> tutte.drop(1).dropLast(1).firstOrNull { it.nome == f.nomeBello } }
-        prossima ?: tutte[tutte.size / 2]
-    } else {
-        null
-    }
-    val panoramica = listOfNotNull(
-        TappaDettaglio(tappa.partenza, da, parte?.let { Testi.t(Chiave.NOTA_PARTENZA_RITARDO, it) } ?: Testi.t(Chiave.NOTA_PARTENZA), parte != null, true),
-        mezzo?.copy(nota = Testi.t(Chiave.NOTA_INTERMEDIA), avviso = false, estremo = false),
-        TappaDettaglio(tappa.arrivo, a, arriva?.let { Testi.t(Chiave.NOTA_ARRIVO_PREVISTO, it) } ?: Testi.t(Chiave.NOTA_ARRIVO), arriva != null, true),
-    )
-    val numero = tappa.numero
-    return DatiDettaglio(
-        ritardo = ritardo,
-        soppresso = vivo && andamento?.soppresso == true,
-        sottoRitardo = when {
-            parte != null -> Testi.t(Chiave.PARTE_ALLE_DATI, parte, OraRoma.oraMinuti(quandoMs))
-            vivo -> Testi.t(Chiave.DATI_DELLE, OraRoma.oraMinuti(quandoMs))
-            else -> null
-        },
-        treno = if (numero != null) "${tappa.categoria.ifBlank { tappa.sigla }} $numero" else tappa.categoria.ifBlank { tappa.sigla },
-        tratta = NomiStazioni.tratta(da, a),
-        panoramica = panoramica,
-        fermate = tutte,
-        durata = Formati.durata(((tappa.arrivoMs - tappa.partenzaMs) / 60_000L).toInt()),
-        binario = binario,
-        servizi = Servizio.per(tappa.sigla),
-        affidabilita = affidabilita,
-        co2 = co2,
-        stazionePartenza = da,
-        seguito = seguito,
-    )
-}
-
 /** Il dettaglio di una corsa collegato ai dati: andamento, statistiche, CO₂, Segui, calendario e condivisione. */
 @Composable
 fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (TrenoSeguito) -> Unit, onIndietro: () -> Unit) {
@@ -415,34 +292,11 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     val seguito = remember(stato) { app.dati.trenoSeguito(adessoMs()) }
 
     LaunchedEffect(tappa.numero) {
-        val numero = tappa.numero ?: return@LaunchedEffect
-        try {
-            val a = app.viaggiaTreno.andamentoDellaTappa(tappa)
-            andamento = a
-            quando = adessoMs()
-            val fermate = a?.fermate.orEmpty()
-            val da = fermate.getOrNull(trova(fermate, tappa.origine))
-            val arrivo = fermate.getOrNull(trova(fermate, tappa.destinazione))
-            app.puntualita()?.let { s ->
-                arrivo?.let { f -> s.fermata(numero, f.codice) }?.let { (treno, f) ->
-                    affidabilita = Testi.t(
-                        Chiave.AFFIDABILITA_TESTO, f.volteInOrario(treno.categoria).toString(), f.campioni.toString(), f.ritardoSolito.toString(),
-                    )
-                }
-            }
-            if (da != null && arrivo != null) {
-                val pa = app.viaggiaTreno.posizioneStazione(da.codice)
-                val pb = app.viaggiaTreno.posizioneStazione(arrivo.codice)
-                if (pa != null && pb != null) {
-                    val km = Stima.distanzaKm(pa, pb) * FATTORE_PERCORSO
-                    co2 = Testi.t(Chiave.CO2_TESTO, (km * CO2_TRENO_KM).roundToInt().toString(), (km * CO2_AUTO_KM).roundToInt().toString())
-                }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Senza ViaggiaTreno il dettaglio mostra l'orario di lefrecce.it.
-        }
+        val d = DettaglioCorsa.scarica(app.viaggiaTreno, app.puntualita(), tappa)
+        andamento = d.andamento
+        quando = d.quandoMs
+        affidabilita = d.affidabilita
+        co2 = d.co2
     }
 
     val a = andamento
@@ -465,7 +319,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
                 val intent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
                     .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, tappa.partenzaMs)
                     .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, tappa.arrivoMs)
-                    .putExtra(CalendarContract.Events.TITLE, "${tappa.nomeTreno} · ${NomiStazioni.tratta(NomiStazioni.bello(tappa.origine), NomiStazioni.bello(tappa.destinazione))}")
+                    .putExtra(CalendarContract.Events.TITLE, DettaglioCorsa.titoloEvento(tappa))
                     .putExtra(CalendarContract.Events.EVENT_LOCATION, NomiStazioni.bello(tappa.origine))
                 runCatching { contesto.startActivity(intent) }
             },
@@ -482,12 +336,12 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
                     else -> {
                         val fermate = a.fermate
                         val nome = "${tappa.categoria.ifBlank { tappa.sigla }} ${tappa.numero ?: ""}".trim()
-                        val arrivo = fermate.getOrNull(trova(fermate, tappa.destinazione))?.codice
+                        val arrivo = fermate.getOrNull(trovaFermata(fermate, tappa.destinazione))?.codice
                         richiesta = RichiestaSegui(
                             titolo = Testi.t(Chiave.SEGUI_IL_TRENO, nome),
                             sottotitolo = "${NomiStazioni.bello(tappa.origine)} ${tappa.partenza} → ${NomiStazioni.bello(tappa.destinazione)} ${tappa.arrivo}",
                             andamento = a,
-                            sali = fermate.getOrNull(trova(fermate, tappa.origine))?.codice,
+                            sali = fermate.getOrNull(trovaFermata(fermate, tappa.origine))?.codice,
                             scendi = arrivo,
                             attesoA = arrivo,
                         )
@@ -503,20 +357,10 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
                 }
             },
             onCondividi = {
-                val arrivo = a?.ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.arrivoMs + it * 60_000L) } ?: tappa.arrivo
-                val testo = Testi.t(
-                    Chiave.TESTO_CONDIVISIONE, tappa.nomeTreno, arrivo, NomiStazioni.bello(tappa.destinazione), (tappa.numero ?: 0).toString(),
-                )
+                val testo = DettaglioCorsa.testoCondivisione(tappa, a)
                 val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
                 runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
             },
         ),
     )
 }
-
-/** Il percorso in treno è più lungo della linea d'aria: una stima. */
-private const val FATTORE_PERCORSO = 1.2
-
-/** kg di CO₂ per km a persona: treno e auto (stime, come nella tavola: ~20 kg contro ~107 su Roma–Torino). */
-private const val CO2_TRENO_KM = 0.03
-private const val CO2_AUTO_KM = 0.16

@@ -2,6 +2,7 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.Risultati
 import androidx.compose.foundation.clickable

@@ -560,8 +560,6 @@ fun ChipTonale(testo: String, onClick: () -> Unit) {
 }
 
 /** Stato del binario come nelle tavole: confermato (pieno), cambiato (arancione col vecchio barrato), previsto (solo bordo). */
-enum class StatoBinario { CONFERMATO, CAMBIATO, PREVISTO }
-
 /** Il riquadro piccolo del binario (20 dp), con il vecchio barrato accanto se è cambiato. */
 @Composable
 fun RiquadroBinarioPiccolo(numero: String, stato: StatoBinario, prima: String? = null) {

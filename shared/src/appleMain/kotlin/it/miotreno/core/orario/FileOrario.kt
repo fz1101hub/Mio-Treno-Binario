@@ -3,6 +3,7 @@ package it.miotreno.core.orario
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
 import platform.Foundation.dataWithBytes
@@ -21,14 +22,14 @@ object FileOrario {
         val n = dati.length.toInt()
         if (n <= 0) return null
         val byte = ByteArray(n)
-        byte.usePinned { memcpy(it.addressOf(0), dati.bytes, dati.length) }
+        byte.usePinned { memcpy(it.addressOf(0), dati.bytes, n.convert()) }
         return Orario.leggi(byte)
     }
 
     /** Salva [dati] in [percorso] (scrive prima una copia e poi la sposta). */
     fun salva(dati: ByteArray, percorso: String): Boolean {
         if (dati.isEmpty()) return false
-        val nsdata = dati.usePinned { NSData.dataWithBytes(it.addressOf(0), dati.size.toULong()) }
+        val nsdata = dati.usePinned { NSData.dataWithBytes(it.addressOf(0), dati.size.convert()) }
         return nsdata.writeToFile(percorso, atomically = true)
     }
 }

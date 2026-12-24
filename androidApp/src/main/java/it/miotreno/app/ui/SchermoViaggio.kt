@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.fonti.Tappa
 import android.content.Intent
 import android.net.Uri
