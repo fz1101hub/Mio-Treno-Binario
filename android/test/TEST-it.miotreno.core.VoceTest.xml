@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="VoceTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:24:58.188Z" hostname="runnervmee2he" time="0.028">
+<testsuite name="VoceTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:36:21.465Z" hostname="runnervmee2he" time="0.049">
   <properties/>
-  <testcase name="allUna[jvm]" classname="it.miotreno.core.VoceTest" time="0.003"/>
+  <testcase name="allUna[jvm]" classname="it.miotreno.core.VoceTest" time="0.014"/>
   <testcase name="quandoUscire[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
   <testcase name="comeNellaTavola[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
-  <testcase name="versi[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
+  <testcase name="versi[jvm]" classname="it.miotreno.core.VoceTest" time="0.008"/>
   <testcase name="soppressoProponeQuelloDopo[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
-  <testcase name="primoDiDomaniEScioperi[jvm]" classname="it.miotreno.core.VoceTest" time="0.007"/>
-  <testcase name="tutteLeLingue[jvm]" classname="it.miotreno.core.VoceTest" time="0.004"/>
-  <testcase name="ritardoDiUnMinutoEInOrario[jvm]" classname="it.miotreno.core.VoceTest" time="0.003"/>
+  <testcase name="primoDiDomaniEScioperi[jvm]" classname="it.miotreno.core.VoceTest" time="0.015"/>
+  <testcase name="tutteLeLingue[jvm]" classname="it.miotreno.core.VoceTest" time="0.005"/>
+  <testcase name="ritardoDiUnMinutoEInOrario[jvm]" classname="it.miotreno.core.VoceTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

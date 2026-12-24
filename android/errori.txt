@@ -1,6 +1,1 @@
-145:> Task :androidApp:compileDebugKotlin FAILED
-146:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoAvvisi.kt:100:73 Smart cast to 'String' is impossible, because 'vuoto' is a public API property declared in different module.
-153:* What went wrong:
-226:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-345:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Smart cast to 'String' is impossible, because 'vuoto' is a public API property declared in different module.
-388:BUILD FAILED in 1m 9s
+174:BUILD SUCCESSFUL in 1m 58s
