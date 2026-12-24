@@ -1,10 +1,14 @@
 package it.miotreno.core
 
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.sincro.ArchivioInMemoria
+import it.miotreno.core.sincro.CopieSicurezza
 import it.miotreno.core.sincro.Marca
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.sincro.Voce
+import it.miotreno.core.sveglia.ImpostazioniSveglia
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -142,5 +146,91 @@ class SincroTest {
         r.imposta("x", "1")
         r.imposta("x", "1") // uguale: niente avviso
         assertEquals(2, volte)
+    }
+
+    private val giorno = 86_400_000L
+
+    @Test
+    fun leFunzioniSoloDiQuestoTelefonoNonPassano() {
+        val a = Registro(ArchivioInMemoria(), "a") { 10L }
+        val b = Registro(ArchivioInMemoria(), "b") { 20L }
+        DatiUtente(a).impostaFunzione(Funzione.SVEGLIA, true)
+        DatiUtente(a).sveglia = ImpostazioniSveglia(6, 45)
+        DatiUtente(a).impostaFunzione(Funzione.PIANO_B, true)
+        b.unisciDa(a.esporta())
+        assertFalse(DatiUtente(b).attiva(Funzione.SVEGLIA))
+        assertTrue(DatiUtente(b).attiva(Funzione.PIANO_B))
+        // Nemmeno da una versione vecchia, che le mandava.
+        assertFalse(b.unisciDa(Registro.formato.encodeToString(StatoSincronizzato.serializer(), a.stato)))
+        assertFalse(DatiUtente(b).attiva(Funzione.SVEGLIA))
+        // Sul telefono che le ha accese restano, e nella copia di sicurezza ci sono.
+        assertTrue(DatiUtente(a).attiva(Funzione.SVEGLIA))
+    }
+
+    @Test
+    fun leCancellazioniVecchieSpariscono() {
+        var ora = 1_000 * giorno
+        val r = Registro(ArchivioInMemoria(), "a") { ora }
+        r.imposta("tratte/1", "x")
+        r.imposta("agenda/1", "x")
+        r.imposta("tratte/2", "resta")
+        r.cancella("tratte/1")
+        r.cancella("agenda/1")
+        val vuoto = Registro(ArchivioInMemoria(), "b") { ora }.esporta()
+        ora += 31 * giorno
+        r.unisciDa(vuoto)
+        assertEquals(setOf("tratte/1", "tratte/2"), r.stato.voci.keys)
+        ora += 60 * giorno
+        r.unisciDa(vuoto)
+        assertEquals(setOf("tratte/2"), r.stato.voci.keys)
+    }
+
+    @Test
+    fun siRispondeSoloSeManca() {
+        val a = Registro(ArchivioInMemoria(), "a") { 10L }
+        val b = Registro(ArchivioInMemoria(), "b") { 20L }
+        a.imposta("x", "1")
+        b.imposta("y", "2")
+        val daA = a.esporta()
+        b.unisciDa(daA)
+        assertTrue(b.haQualcosaPer(daA))
+        val daB = b.esporta()
+        a.unisciDa(daB)
+        assertFalse(a.haQualcosaPer(daB)) // e la conversazione finisce
+    }
+
+    @Test
+    fun cancellareTuttoNonLasciaTracce() {
+        val archivio = ArchivioInMemoria()
+        val r = Registro(archivio, "a") { 10L }
+        r.imposta("preferiti/stazioni/S08409", "Roma Termini")
+        r.imposta("x", "1")
+        var volte = -1
+        r.osserva { volte++ }
+        r.cancellaTutto()
+        assertEquals(1, volte)
+        assertTrue(r.stato.chiavi("").isEmpty())
+        // Chi riceve cancella anche lui.
+        val altro = Registro(ArchivioInMemoria(), "b") { 5L }
+        altro.imposta("x", "vecchio")
+        altro.unisciDa(r.esporta())
+        assertNull(altro.valore("x"))
+        r.dimentica()
+        assertFalse(archivio.leggi()!!.contains("S08409"))
+    }
+
+    @Test
+    fun unFileRovinatoSiRecuperaDallaCopia() {
+        val dati = ArchivioInMemoria()
+        val copie = ArchivioInMemoria()
+        val r = Registro(dati, "a") { giorno }
+        r.imposta("x", "1")
+        CopieSicurezza(copie, r).diOggi(giorno)
+        dati.scrivi("{\"voci\":{\"x\"")
+        val dopo = Registro(dati, "a") { 2 * giorno }
+        assertTrue(dopo.rovinato)
+        CopieSicurezza(copie, dopo)
+        assertEquals("1", dopo.valore("x"))
+        assertFalse(Registro(dati, "a") { 2 * giorno }.rovinato)
     }
 }

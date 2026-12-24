@@ -19,10 +19,14 @@ import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 import kotlin.coroutines.resume
 
@@ -82,7 +86,10 @@ class ArchivioFile(private val file: File) : Archivio {
 
     override fun scrivi(testo: String) {
         val temporaneo = File(file.parentFile, file.name + ".tmp")
-        temporaneo.writeText(testo)
+        FileOutputStream(temporaneo).use { f ->
+            f.write(testo.toByteArray())
+            f.fd.sync()
+        }
         if (!temporaneo.renameTo(file)) {
             file.writeText(testo)
             temporaneo.delete()
@@ -99,7 +106,8 @@ class RicevitoreDati : WearableListenerService() {
             val elemento = evento.dataItem
             if (elemento.uri.path != "/registro") continue
             val json = DataMapItem.fromDataItem(elemento).dataMap.getString("json") ?: continue
-            app.dati.registro.unisciDa(json)
+            // I dati si cambiano solo dal thread principale, come quando li tocca l'utente.
+            runBlocking { withContext(Dispatchers.Main) { app.dati.registro.unisciDa(json) } }
             // Tile e complicazione mostrano la tratta o la stazione appena arrivate.
             TileService.getUpdater(this).requestUpdate(TilePartenze::class.java)
             ComplicationDataSourceUpdateRequester.create(this, ComponentName(this, ComplicazionePartenza::class.java)).requestUpdateAll()

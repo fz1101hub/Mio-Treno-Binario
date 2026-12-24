@@ -20,8 +20,9 @@ object CodiceAllinea {
 
     /** null se i dati sono troppi per un codice: si usa il file. */
     fun crea(stato: StatoSincronizzato): CodiceQr? {
-        val dispositivi = stato.voci.values.map { it.marca.dispositivo }.distinct()
-        val righe = stato.voci.entries.sortedBy { it.key }.map { (chiave, v) ->
+        val voci = stato.daCondividere().voci
+        val dispositivi = voci.values.map { it.marca.dispositivo }.distinct()
+        val righe = voci.entries.sortedBy { it.key }.map { (chiave, v) ->
             listOf(
                 scudo(chiave), v.valore?.let { "=" + scudo(it) }.orEmpty(), v.marca.ms.toString(36), v.marca.contatore.toString(36),
                 dispositivi.indexOf(v.marca.dispositivo).toString(36),

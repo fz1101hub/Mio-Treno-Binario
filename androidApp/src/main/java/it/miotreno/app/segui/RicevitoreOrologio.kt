@@ -6,6 +6,9 @@ import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.WearableListenerService
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.tempo.adessoMs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 /** «Segui» toccato sull'orologio Wear OS: il telefono unisce i dati e comincia a seguire quel treno. */
 class RicevitoreOrologio : WearableListenerService() {
@@ -14,10 +17,15 @@ class RicevitoreOrologio : WearableListenerService() {
         for (evento in eventi) {
             if (evento.type != DataEvent.TYPE_CHANGED || evento.dataItem.uri.path != PERCORSO) continue
             val json = DataMapItem.fromDataItem(evento.dataItem).dataMap.getString("json") ?: continue
-            val prima = app.dati.trenoSeguito(adessoMs())
-            app.dati.registro.unisciDa(json)
-            val dopo = app.dati.trenoSeguito(adessoMs()) ?: continue
-            if (dopo != prima) ServizioSegui.programmaDaLontano(this, dopo)
+            // Questo servizio gira su un thread suo: i dati si cambiano solo da quello principale, come quando li tocca l'utente.
+            runBlocking {
+                withContext(Dispatchers.Main) {
+                    val prima = app.dati.trenoSeguito(adessoMs())
+                    app.dati.registro.unisciDa(json)
+                    val dopo = app.dati.trenoSeguito(adessoMs())
+                    if (dopo != null && dopo != prima) ServizioSegui.programmaDaLontano(this@RicevitoreOrologio, dopo)
+                }
+            }
         }
     }
 

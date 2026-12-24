@@ -20,6 +20,11 @@ class CopieSicurezza(private val archivio: Archivio, private val registro: Regis
     private var copie: List<CopiaSicurezza> = archivio.leggi()
         ?.let { t -> runCatching { Registro.formato.decodeFromString<List<CopiaSicurezza>>(t) }.getOrNull() }.orEmpty()
 
+    init {
+        // Il file dei dati non si leggeva (telefono spento a metà di una scrittura): si riparte dall'ultima copia.
+        if (registro.rovinato) copie.firstOrNull()?.let { registro.recupera(it.stato) }
+    }
+
     /** Dalla più recente. */
     fun tutte(): List<CopiaSicurezza> = copie
 

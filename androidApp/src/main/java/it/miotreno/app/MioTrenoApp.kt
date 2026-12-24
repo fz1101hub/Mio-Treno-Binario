@@ -12,6 +12,8 @@ import it.miotreno.core.orario.Orario
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
+import it.miotreno.app.segui.ServizioSegui
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.calendario.Proposta
@@ -56,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 
 /** Gli oggetti condivisi da tutta l'app: dati dell'utente e accesso alle fonti. */
@@ -328,6 +331,26 @@ class MioTrenoApp : Application() {
         }
     }
 
+    /** «Cancella tutto» (Privacy e dati): dati, copie, file, impostazioni del telefono e promemoria già programmati. */
+    fun cancellaTutto() {
+        ServizioSegui.ferma(this)
+        // Prima agli altri: l'orologio riceve le cancellazioni, e ogni funzione toglie le sue sveglie.
+        dati.registro.cancellaTutto()
+        copie.cancellaTutte()
+        orariSalvati.value.forEach { orari.togli(it.id) }
+        viaggi.value.forEach { diario.togli(it.id) }
+        ControlloRegistro.annulla(this)
+        ControlloRegistro.cancellaTutto(this)
+        Promemoria.annullaTutti(this)
+        locali.azzera()
+        for (nome in listOf("agenda", "lavori", "segui", "sveglia", "sveglie", "widget_tratta")) {
+            getSharedPreferences(nome, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+        File(cacheDir, "condivisi").deleteRecursively()
+        NotificationManagerCompat.from(this).cancelAll()
+        dati.registro.dimentica()
+    }
+
     /** Il processo in cui gira questa istanza: la sveglia dopo un riavvio ne ha uno suo. */
     private fun nomeProcesso(): String =
         if (Build.VERSION.SDK_INT >= 28) getProcessName()
@@ -381,7 +404,11 @@ class ArchivioFile(private val file: File) : Archivio {
 
     override fun scrivi(testo: String) {
         val temporaneo = File(file.parentFile, file.name + ".tmp")
-        temporaneo.writeText(testo)
+        // Scritto davvero sul disco prima di prendere il posto di quello buono: vale anche se il telefono si spegne.
+        FileOutputStream(temporaneo).use { f ->
+            f.write(testo.toByteArray())
+            f.fd.sync()
+        }
         if (!temporaneo.renameTo(file)) {
             file.writeText(testo)
             temporaneo.delete()

@@ -1,5 +1,7 @@
 package it.miotreno.core.sincro
 
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.schermate.PaginaFunzioni
 import it.miotreno.core.tempo.adessoMs
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -55,10 +57,31 @@ data class StatoSincronizzato(
         return StatoSincronizzato(risultato)
     }
 
+    /** Senza le voci che valgono solo su un dispositivo: è quello che si manda agli altri, e che si accetta da loro. */
+    fun daCondividere(): StatoSincronizzato = StatoSincronizzato(voci.filterKeys { it !in SOLO_QUI })
+
+    /** C'è qualcosa di nuovo per chi ha [altro]? Allora conviene rimandargli questo stato. */
+    fun haQualcosaPer(altro: StatoSincronizzato): Boolean =
+        daCondividere().voci.any { (chiave, voce) -> altro.voci[chiave].let { it == null || vince(voce, it) } }
+
+    /**
+     * Senza le cancellazioni ormai arrivate ovunque: servono solo a dire agli altri dispositivi che una voce non c'è più, e
+     * dopo tre mesi non servono; quelle dei viaggi in programma, che scadono da soli, dopo uno.
+     */
+    fun senzaLapidiVecchie(adessoMs: Long): StatoSincronizzato {
+        val tenute = voci.filterNot { (chiave, voce) ->
+            voce.valore == null && voce.marca.ms < adessoMs - (if (chiave.startsWith(DatiUtente.AGENDA)) 30 else 90) * 86_400_000L
+        }
+        return if (tenute.size == voci.size) this else StatoSincronizzato(tenute)
+    }
+
     /** La marca più recente: serve all'orologio per non restare indietro dopo un'unione. */
     fun marcaMassima(): Marca? = voci.values.maxOfOrNull { it.marca }
 
     companion object {
+        /** Le voci «Solo su questo dispositivo»: la Sveglia e le altre funzioni che usano permessi e servizi del telefono. */
+        private val SOLO_QUI: Set<String> by lazy { PaginaFunzioni.SOLO_QUI.map { DatiUtente.FUNZIONE + it.chiave }.toSet() + DatiUtente.SVEGLIA }
+
         /** [a] batte [b]? A parità di marca (non dovrebbe succedere) decide il valore, per restare deterministici. */
         fun vince(a: Voce, b: Voce): Boolean {
             val confronto = a.marca.compareTo(b.marca)
@@ -118,13 +141,17 @@ class ArchivioInMemoria(private var contenuto: String? = null) : Archivio {
 class Registro(
     private val archivio: Archivio,
     dispositivo: String,
-    muro: () -> Long,
+    private val muro: () -> Long,
 ) {
     /** Con l'orologio del dispositivo (e per Swift, che non vede i valori predefiniti). */
     constructor(archivio: Archivio, dispositivo: String) : this(archivio, dispositivo, { adessoMs() })
 
     private val orologio = OrologioIbrido(dispositivo, muro)
     private val ascoltatori = mutableListOf<(StatoSincronizzato) -> Unit>()
+
+    /** Il file dei dati c'era ma non si leggeva: [CopieSicurezza] rimette l'ultima copia buona. */
+    var rovinato: Boolean = false
+        private set
 
     var stato: StatoSincronizzato = carica()
         private set
@@ -148,7 +175,25 @@ class Registro(
 
     /** «Cancella tutto» (Privacy e dati): ogni voce diventa cancellata, così anche gli altri dispositivi lo sanno. */
     fun cancellaTutto() {
-        for (chiave in stato.chiavi("")) cancella(chiave)
+        val vive = stato.voci.filterValues { it.valore != null }.keys
+        if (vive.isEmpty()) return
+        aggiorna(StatoSincronizzato(stato.voci.mapValues { (chiave, voce) -> if (chiave in vive) Voce(null, orologio.prossima()) else voce }))
+    }
+
+    /**
+     * Dopo [cancellaTutto], quando gli altri dispositivi sono stati avvisati: sul telefono non resta nemmeno l'elenco di
+     * quello che c'era. Non avvisa nessuno, perché per l'utente non cambia niente.
+     */
+    fun dimentica() {
+        stato = StatoSincronizzato()
+        archivio.scrivi(formato.encodeToString(stato))
+    }
+
+    /** I dati di una copia al posto di un file che non si leggeva più. */
+    internal fun recupera(copia: StatoSincronizzato) {
+        rovinato = false
+        copia.marcaMassima()?.let { orologio.osserva(it) }
+        aggiorna(copia)
     }
 
     /** Unisce i dati di un altro dispositivo (JSON di [esporta]). Restituisce true se è cambiato qualcosa. */
@@ -157,10 +202,15 @@ class Registro(
         return unisci(altro) == EsitoUnione.UNITI
     }
 
-    fun esporta(): String = formato.encodeToString(stato)
+    /** Quello che si manda agli altri dispositivi (iCloud, orologio). */
+    fun esporta(): String = formato.encodeToString(stato.daCondividere())
+
+    /** Dopo aver unito [json], c'è qualcosa che chi l'ha mandato non ha ancora? Allora conviene rispondere con [esporta]. */
+    fun haQualcosaPer(json: String): Boolean =
+        runCatching { formato.decodeFromString<StatoSincronizzato>(json) }.getOrNull()?.let { stato.haQualcosaPer(it) } ?: true
 
     /** Il file da passare a mano a un altro telefono (Allinea), riconoscibile come file di Mio Treno. */
-    fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato))
+    fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.daCondividere()))
 
     /** Unisce un file creato da [esportaFile], anche da un'altra piattaforma. */
     fun unisciDaFile(testo: String): EsitoUnione {
@@ -184,9 +234,9 @@ class Registro(
 
     private fun unisci(ricevuto: StatoSincronizzato): EsitoUnione {
         // Una marca senza senso (un file rovinato) non deve bloccare per sempre le modifiche di questo telefono.
-        val altro = StatoSincronizzato(ricevuto.voci.filterValues { it.marca.ms in 0..MASSIMO_MS && it.marca.contatore in 0..MASSIMO_CONTATORE })
+        val altro = StatoSincronizzato(ricevuto.daCondividere().voci.filterValues { it.marca.ms in 0..MASSIMO_MS && it.marca.contatore in 0..MASSIMO_CONTATORE })
         altro.marcaMassima()?.let { orologio.osserva(it) }
-        val unito = stato.unisci(altro)
+        val unito = stato.unisci(altro).senzaLapidiVecchie(muro())
         if (unito == stato) return EsitoUnione.UGUALI
         aggiorna(unito)
         return EsitoUnione.UNITI
@@ -210,7 +260,9 @@ class Registro(
 
     private fun carica(): StatoSincronizzato {
         val testo = archivio.leggi() ?: return StatoSincronizzato()
-        return runCatching { formato.decodeFromString<StatoSincronizzato>(testo) }.getOrDefault(StatoSincronizzato())
+        val letto = runCatching { formato.decodeFromString<StatoSincronizzato>(testo) }.getOrNull()
+        rovinato = letto == null
+        return (letto ?: StatoSincronizzato()).senzaLapidiVecchie(muro())
     }
 
     companion object {

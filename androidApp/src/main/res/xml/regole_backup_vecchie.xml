@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Come regole_backup.xml, per Android 11 e precedenti. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="dispositivo.xml" />
+    <exclude domain="sharedpref" path="segui.xml" />
+    <exclude domain="sharedpref" path="sveglia.xml" />
+    <exclude domain="sharedpref" path="sveglie.xml" />
+    <exclude domain="sharedpref" path="widget_tratta.xml" />
+    <exclude domain="sharedpref" path="orario.xml" />
+</full-backup-content>

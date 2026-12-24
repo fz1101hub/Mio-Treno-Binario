@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * Le impostazioni della funzione «Sveglia»: l'ora, i giorni (1 = lunedì … 7 = domenica) e il treno della
- * mattina sulla prima tratta. Si sincronizzano con gli altri dispositivi.
+ * mattina sulla prima tratta. Restano su questo dispositivo: suona solo dove l'hai accesa.
  */
 @Serializable
 data class ImpostazioniSveglia(

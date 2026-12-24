@@ -54,8 +54,17 @@ final class SincroICloud {
     }
 
     private func ricevi() {
-        guard attiva, let json = negozio.string(forKey: chiave) else { return }
-        _ = registro?.unisciDa(json: json)
+        guard attiva, let registro, let json = negozio.string(forKey: chiave) else { return }
+        _ = registro.unisciDa(json: json)
         segna()
+        // Se su iCloud mancava qualcosa di questo iPhone (due modifiche insieme), si rimanda.
+        if registro.haQualcosaPer(json: json) { invia() }
+    }
+
+    /// «Cancella tutto»: con la sincronizzazione accesa gli altri dispositivi ricevono le cancellazioni; spenta, i dati di
+    /// quando era accesa si tolgono da iCloud.
+    func svuota() {
+        if attiva { invia() } else { negozio.removeObject(forKey: chiave) }
+        negozio.synchronize()
     }
 }

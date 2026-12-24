@@ -54,6 +54,12 @@ class ImpostazioniLocali(context: Context) {
         get() = preferenze.getBoolean(SILENZIO, true)
         set(valore) = preferenze.edit().putBoolean(SILENZIO, valore).apply()
 
+    /** Come appena installata. */
+    fun azzera() {
+        preferenze.edit().clear().apply()
+        _chiaroScuro.value = ChiaroScuro.SISTEMA
+    }
+
     /** Adesso è nelle ore di silenzio (e sono accese). */
     fun inSilenzio(adessoMs: Long): Boolean {
         if (!silenzio) return false

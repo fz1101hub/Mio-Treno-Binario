@@ -11,6 +11,16 @@ enum Locali {
     static var avvisi: Bool { UserDefaults.standard.object(forKey: chiaveAvvisi) as? Bool ?? true }
     static var silenzio: Bool { UserDefaults.standard.object(forKey: chiaveSilenzio) as? Bool ?? true }
 
+    /// «Cancella tutto»: le impostazioni di questo iPhone tornano come appena installate.
+    static func azzera() {
+        for chiave in [
+            chiaveAvvisi, chiaveSilenzio, "aspetto", "mappe.google", "ferrovie.linea", "ferrovie.svizzera", "puntualita.binario", "segui.avvisi",
+            "lavori.giorni", "lavori.visti", "registro.preferiti", "sincroUltima",
+        ] {
+            UserDefaults.standard.removeObject(forKey: chiave)
+        }
+    }
+
     static func inSilenzio(_ ms: Int64) -> Bool {
         guard silenzio else { return false }
         let ora = OraRoma.shared.daEpoch(epochMs: ms).ora

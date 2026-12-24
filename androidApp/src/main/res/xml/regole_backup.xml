@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Su un telefono nuovo passano i dati, non quello che vale solo per questo: identificativo, sveglie già programmate,
+     avvisi già dati, scelte dei widget. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="dispositivo.xml" />
+        <exclude domain="sharedpref" path="segui.xml" />
+        <exclude domain="sharedpref" path="sveglia.xml" />
+        <exclude domain="sharedpref" path="sveglie.xml" />
+        <exclude domain="sharedpref" path="widget_tratta.xml" />
+        <exclude domain="sharedpref" path="orario.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="dispositivo.xml" />
+        <exclude domain="sharedpref" path="segui.xml" />
+        <exclude domain="sharedpref" path="sveglia.xml" />
+        <exclude domain="sharedpref" path="sveglie.xml" />
+        <exclude domain="sharedpref" path="widget_tratta.xml" />
+        <exclude domain="sharedpref" path="orario.xml" />
+    </device-transfer>
+</data-extraction-rules>

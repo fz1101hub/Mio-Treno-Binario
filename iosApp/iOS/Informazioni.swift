@@ -1,6 +1,7 @@
 import Shared
 import SwiftUI
 import UniformTypeIdentifiers
+import UserNotifications
 
 private let indirizzoCodice = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
@@ -179,6 +180,13 @@ struct VistaPrivacy: View {
         ambiente.copie.cancellaTutte()
         for o in ambiente.orariSalvati { ambiente.orari.togli(id: o.id) }
         for v in ambiente.viaggi { ambiente.diario.togli(id: v.id) }
+        GestoreRegistro.shared.cancellaTutto()
+        SincroICloud.shared.svuota()
+        Locali.azzera()
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        // Gli altri dispositivi sono avvisati: qui non resta nemmeno l'elenco di quello che c'era.
+        ambiente.registro.dimentica()
         messaggio = t(.cancellato)
     }
 }

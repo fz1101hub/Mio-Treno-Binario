@@ -272,10 +272,7 @@ fun SchermataPrivacy(app: MioTrenoApp, onFonti: () -> Unit, onIndietro: () -> Un
         onFonti = onFonti,
         onEsporta = { esporta.launch("mio-treno.json") },
         onCancella = {
-            app.dati.registro.cancellaTutto()
-            app.copie.cancellaTutte()
-            app.orariSalvati.value.forEach { app.orari.togli(it.id) }
-            app.viaggi.value.forEach { app.diario.togli(it.id) }
+            app.cancellaTutto()
             messaggio = Testi.t(Chiave.CANCELLATO)
         },
         onIndietro = onIndietro,

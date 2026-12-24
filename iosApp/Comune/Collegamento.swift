@@ -51,11 +51,19 @@ final class Collegamento: NSObject, WCSessionDelegate {
     private func unisci(_ dati: [String: Any]) {
         guard let json = dati["json"] as? String else { return }
         DispatchQueue.main.async {
-            _ = self.registro?.unisciDa(json: json)
+            guard let registro = self.registro else { return }
+            _ = registro.unisciDa(json: json)
+            // Se all'altro mancava qualcosa, si risponde: così l'orologio appena installato si riempie subito.
+            if registro.haQualcosaPer(json: json) { self.invia() }
         }
     }
 
     #if os(iOS)
+    /// L'app è appena stata installata sull'orologio (o l'orologio abbinato): i dati partono subito.
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        DispatchQueue.main.async { self.invia() }
+    }
+
     func sessionDidBecomeInactive(_ session: WCSession) {}
 
     func sessionDidDeactivate(_ session: WCSession) {
