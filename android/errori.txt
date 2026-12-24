@@ -1,1 +1,7 @@
-179:BUILD SUCCESSFUL in 2m 1s
+151:> Task :androidApp:compileDebugKotlin FAILED
+152:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/auto/ServizioAuto.kt:226:114 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Posizione?'.
+153:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/auto/ServizioAuto.kt:226:126 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Posizione?'.
+160:* What went wrong:
+203:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+322:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Posizione?'.
+365:BUILD FAILED in 1m 10s
