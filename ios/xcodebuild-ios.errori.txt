@@ -1,3 +1,1 @@
-784:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Widget/ControlloTreno.swift:25:24: error: argument passed to call that takes no arguments
-788:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Widget/ControlloTreno.swift:26:71: error: 'nil' requires a contextual type
-832:** BUILD FAILED **
+1853:** BUILD SUCCEEDED **

@@ -1,3 +1,1 @@
-566:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift:20:25: error: argument passed to call that takes no arguments
-575:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift:20:25: error: argument passed to call that takes no arguments
-590:** BUILD FAILED **
+690:** BUILD SUCCEEDED **
