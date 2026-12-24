@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FranciaTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:02:02.021Z" hostname="runnervmee2he" time="0.09">
+  <properties/>
+  <testcase name="ilBinarioDaVentimigliaVieneDalMonitor[jvm]" classname="it.miotreno.core.FranciaTest" time="0.008"/>
+  <testcase name="gliAvvisiCheCambianoIlViaggio[jvm]" classname="it.miotreno.core.FranciaTest" time="0.014"/>
+  <testcase name="leStazioniFrancesiConIlNomeItaliano[jvm]" classname="it.miotreno.core.FranciaTest" time="0.01"/>
+  <testcase name="ilFrecciarossaDaParigiSiTrovaDagliOrari[jvm]" classname="it.miotreno.core.FranciaTest" time="0.013"/>
+  <testcase name="iTreniCheAttraversanoIlConfine[jvm]" classname="it.miotreno.core.FranciaTest" time="0.005"/>
+  <testcase name="iRitardiDiSncfSulTrenoDellOrario[jvm]" classname="it.miotreno.core.FranciaTest" time="0.016"/>
+  <testcase name="leSchedeDellaTavola[jvm]" classname="it.miotreno.core.FranciaTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
