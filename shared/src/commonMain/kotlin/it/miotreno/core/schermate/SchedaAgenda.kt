@@ -1,0 +1,114 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.agenda.ViaggioInProgramma
+import it.miotreno.core.fonti.Sciopero
+import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Tratta
+
+// «Viaggi in programma», uguale su Android e iPhone.
+
+data class RigaAgenda(
+    val id: String,
+    val parte: String,
+    val arriva: String,
+    val treno: String,
+    val tratta: String,
+    /** «Promemoria 1 ora prima», «Nessun promemoria». */
+    val promemoria: String,
+    val minuti: Int,
+    /** Il numero, se il treno è di oggi: si può aprire dal vivo. */
+    val numeroOggi: Int?,
+)
+
+data class GruppoAgenda(
+    /** «Venerdì 4 dicembre». */
+    val giorno: String,
+    val scioperoTitolo: String?,
+    val scioperoTesto: String?,
+    val viaggi: List<RigaAgenda>,
+)
+
+object SchedaAgenda {
+    private val REGIONALI = setOf("REG", "RV", "RE", "R", "")
+
+    fun gruppi(viaggi: List<ViaggioInProgramma>, scioperi: List<Sciopero>, ricordaScioperi: Boolean, adessoMs: Long): List<GruppoAgenda> =
+        viaggi.filter { it.arrivoMs > adessoMs }.sortedBy { it.partenzaMs }.groupBy { OraRoma.mezzanotte(it.partenzaMs) }.map { (_, delGiorno) ->
+            val primo = delGiorno.first()
+            val (v, s) = delGiorno.firstNotNullOfOrNull { v -> sciopero(v, scioperi)?.let { v to it } } ?: (null to null)
+            GruppoAgenda(
+                giorno = Formati.giornoEsteso(primo.partenzaMs, conAnno = false).replaceFirstChar { it.uppercase() },
+                scioperoTitolo = s?.let { titolo(it) },
+                scioperoTesto = if (v == null || s == null) null else testo(v, s, ricordaScioperi, adessoMs),
+                viaggi = delGiorno.map { riga(it, adessoMs) },
+            )
+        }
+
+    private fun riga(v: ViaggioInProgramma, adessoMs: Long) = RigaAgenda(
+        id = v.id, parte = OraRoma.oraMinuti(v.partenzaMs), arriva = OraRoma.oraMinuti(v.arrivoMs), treno = v.treno,
+        tratta = listOf(v.da, v.a).filter { it.isNotEmpty() }.joinToString(" → "), promemoria = promemoria(v.promemoria), minuti = v.promemoria,
+        numeroOggi = v.numero.takeIf { OraRoma.stessoGiorno(v.partenzaMs, adessoMs) },
+    )
+
+    /** «Promemoria 1 ora prima». */
+    fun promemoria(minuti: Int): String = when {
+        minuti <= 0 -> Testi.t(Chiave.AGENDA_SENZA_PROMEMORIA)
+        minuti == 60 -> Testi.t(Chiave.AGENDA_PROMEMORIA_ORA)
+        minuti % 60 == 0 -> Testi.t(Chiave.AGENDA_PROMEMORIA_ORE, (minuti / 60).toString())
+        else -> Testi.t(Chiave.AGENDA_PROMEMORIA_MINUTI, minuti.toString())
+    }
+
+    /** Lo sciopero che tocca il viaggio, dall'inizio alla fine. */
+    private fun sciopero(v: ViaggioInProgramma, scioperi: List<Sciopero>): Sciopero? {
+        val tratta = Tratta("agenda", Stazione("", v.da), Stazione("", v.a))
+        return scioperi.firstOrNull { s ->
+            val inizio = s.inizioMs ?: return@firstOrNull false
+            val fine = s.fineMs?.takeIf { it > inizio } ?: (OraRoma.mezzanotte(inizio) + 86_400_000L)
+            v.partenzaMs < fine && v.arrivoMs > inizio && Avvisi.toccaLeTratte(s, listOf(tratta))
+        }
+    }
+
+    /** «Sciopero dalle 21 di giovedì alle 21 di venerdì». */
+    private fun titolo(s: Sciopero): String {
+        val inizio = s.inizioMs
+        val fine = s.fineMs
+        if (inizio == null || fine == null || fine <= inizio) return s.titolo
+        fun ora(ms: Long) = OraRoma.daEpoch(ms).let { if (it.minuto == 0) it.ora.toString() else OraRoma.oraMinuti(ms) }
+        fun giorno(ms: Long) = Formati.nomeGiorno(OraRoma.daEpoch(ms).giornoSettimana)
+        return Testi.t(Chiave.AGENDA_SCIOPERO, ora(inizio), giorno(inizio), ora(fine), giorno(fine))
+    }
+
+    private fun testo(v: ViaggioInProgramma, s: Sciopero, ricorda: Boolean, adessoMs: Long): String {
+        val regionale = v.sigla.uppercase() in REGIONALI
+        val base = if (regionale) Testi.t(Chiave.AGENDA_SCIOPERO_REGIONALE) else Testi.t(Chiave.AGENDA_SCIOPERO_FRECCE, v.treno)
+        val quando = if (ricorda) Avvisi.promemoria(listOf(s.copy(titolo = s.titolo + " nazionale")), emptyList(), adessoMs).firstOrNull()?.quandoMs else null
+        return if (quando == null) base else base + " " + Testi.t(Chiave.AGENDA_SCIOPERO_RICORDO, Formati.nomeGiorno(OraRoma.daEpoch(quando).giornoSettimana))
+    }
+
+    /** «Trovato: Frecciarossa 9530, venerdì 4 dicembre, 8:10 → 9:46». */
+    fun trovato(v: ViaggioInProgramma): String = Testi.t(
+        Chiave.AGENDA_TROVATO, "${NomiTreni.lungo(v.sigla)} ${v.numero}".trim(), Formati.giornoEsteso(v.partenzaMs, conAnno = false),
+        OraRoma.oraMinuti(v.partenzaMs), OraRoma.oraMinuti(v.arrivoMs),
+    )
+
+    /** La riga in Per te: «2 viaggi · il prossimo venerdì 4 dicembre». */
+    fun sotto(viaggi: List<ViaggioInProgramma>, adessoMs: Long): String {
+        val futuri = viaggi.filter { it.arrivoMs > adessoMs }.sortedBy { it.partenzaMs }
+        val primo = futuri.firstOrNull() ?: return Testi.t(Chiave.AGENDA_NESSUNO_BREVE)
+        val giorno = Formati.giornoEsteso(primo.partenzaMs, conAnno = false)
+        return if (futuri.size == 1) Testi.t(Chiave.AGENDA_UN_VIAGGIO, giorno) else Testi.t(Chiave.AGENDA_VIAGGI, futuri.size.toString(), giorno)
+    }
+
+    /** Il promemoria: «FR 9530 alle 8:10», «Roma Termini → Firenze S.M.N.». */
+    fun notificaTitolo(v: ViaggioInProgramma): String = Testi.t(Chiave.AGENDA_NOTIFICA, v.treno, OraRoma.oraMinuti(v.partenzaMs))
+
+    /** Con il ritardo e il binario se si sanno già: «Roma Termini → Firenze S.M.N. · +5′ · bin. 8». */
+    fun notificaTesto(v: ViaggioInProgramma, ritardo: Int?, binario: String?): String = listOfNotNull(
+        listOf(v.da, v.a).filter { it.isNotEmpty() }.joinToString(" → ").ifEmpty { null },
+        ritardo?.let { if (it > 0) "+$it′" else Testi.t(Chiave.IN_ORARIO) }, binario?.let { Testi.t(Chiave.BINARIO, it) },
+    ).joinToString(" · ")
+}

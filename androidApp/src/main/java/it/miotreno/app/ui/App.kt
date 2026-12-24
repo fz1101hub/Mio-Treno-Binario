@@ -124,6 +124,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                 trenoPianoB = dove.numero
                 nav.navigate("pianoB") { launchSingleTop = true }
             }
+            richiesta.startsWith(MainActivity.APRI_TRENO) -> {
+                richiesta.substringAfter(':').toIntOrNull()?.let { nav.navigate("trenoNumero/$it") { launchSingleTop = true } }
+            }
             richiesta.startsWith(MainActivity.APRI_PARTENZE) -> {
                 trattaAttiva = richiesta.substringAfter(':').ifEmpty { null }
                 vaiAScheda(nav, Scheda.PARTENZE.rotta)
@@ -359,6 +362,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onCambioOrario = { nav.navigate("cambioOrario") },
                     onSveglia = { nav.navigate("sveglia") },
                     onImpostazioni = { nav.navigate("impostazioni") },
+                    onAgenda = { nav.navigate("agenda") },
+                    onAltreFerrovie = { nav.navigate("estero") },
                 )
             }
             composable("preferenze") {
@@ -388,6 +393,18 @@ fun AppMioTreno(app: MioTrenoApp) {
                 } else {
                     SchermataMese(app = app, onIndietro = { nav.popBackStack() }, onRitardo = { id -> nav.navigate("riepilogoRitardo?id=" + android.net.Uri.encode(id)) })
                 }
+            }
+            composable("agenda") {
+                SchermataAgenda(
+                    app, onAggiungiViaggio = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) }, onApri = { n -> nav.navigate("trenoNumero/$n") },
+                    onIndietro = { nav.popBackStack() },
+                )
+            }
+            composable("estero") {
+                SchermataEstero(onRegionali = { nav.navigate("regionali") }, onIndietro = { nav.popBackStack() })
+            }
+            composable("regionali") {
+                SchermataRegionali(app, onIndietro = { nav.popBackStack() })
             }
             composable("widget") {
                 SchermataWidget(app, ScelteWidget.MODELLO, onIndietro = { nav.popBackStack() })

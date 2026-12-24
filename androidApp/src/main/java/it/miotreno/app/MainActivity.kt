@@ -36,6 +36,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun apri(intent: Intent?) {
+        // La mail del biglietto condivisa con Mio Treno.
+        val biglietto = intent?.takeIf { it.action == Intent.ACTION_SEND && it.type == "text/plain" }?.getStringExtra(Intent.EXTRA_TEXT)
+        if (biglietto != null) {
+            (application as MioTrenoApp).testoBiglietto.value = biglietto.take(20_000)
+            (application as MioTrenoApp).daAprire.value = "agenda"
+            return
+        }
         // Un file di Mio Treno aperto o mandato da un'altra app: si unisce solo dopo la conferma.
         val file = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
@@ -72,7 +79,7 @@ class MainActivity : ComponentActivity() {
         const val APRI_MATTINO = "mattino"
 
         /** Le schermate che una notifica può aprire col loro nome. */
-        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia", "allinea")
+        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia", "allinea", "agenda")
 
         /** Seguite dall'id della tratta, o da «codice|nome» della stazione. */
         const val APRI_TRATTA = "tratta:"
@@ -81,6 +88,9 @@ class MainActivity : ComponentActivity() {
 
         /** Dal widget: «Le tue partenze» su quella tratta (vuoto = la prima). */
         const val APRI_PARTENZE = "partenze:"
+
+        /** Il treno di oggi con quel numero, dal promemoria di un viaggio. */
+        const val APRI_TRENO = "treno:"
 
         /** «codice|nome|codice|nome|numero»: da dove, a dove e il treno che seguivi. */
         const val APRI_PIANO_B = "pianoB:"

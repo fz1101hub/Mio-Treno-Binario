@@ -151,9 +151,16 @@ struct Radice: View {
         }
         let semplici: [String: DestinazionePerTe] = [
             "inViaggio": .inViaggio, "mattino": .mattino, "avvisi": .avvisi, "lavori": .lavori, "abbonamento": .abbonamento, "bonus": .bonus,
-            "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia, "allinea": .allinea,
+            "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia, "allinea": .allinea, "agenda": .agenda,
         ]
-        let dove = richiesta.hasPrefix("pianoB:") ? DestinazionePerTe.pianoB(String(richiesta.dropFirst(7))) : semplici[richiesta]
+        let dove: DestinazionePerTe?
+        if richiesta.hasPrefix("pianoB:") {
+            dove = .pianoB(String(richiesta.dropFirst(7)))
+        } else if richiesta.hasPrefix("treno:") {
+            dove = Int32(richiesta.dropFirst(6)).map { .trenoNumero($0) }
+        } else {
+            dove = semplici[richiesta]
+        }
         guard let dove else { return }
         scheda = .perTe
         percorsoPerTe = [dove]

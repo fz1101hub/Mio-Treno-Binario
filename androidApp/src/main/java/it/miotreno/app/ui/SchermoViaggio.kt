@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.agenda.Agenda
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
@@ -63,6 +64,7 @@ fun ContenutoViaggio(
     tratti: List<TrattoScheda>,
     cambi: List<CambioViaggio>,
     azioni: AzioniViaggio,
+    futuro: Boolean = false,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -100,7 +102,7 @@ fun ContenutoViaggio(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(Testi.t(Chiave.SEGUI_IL_VIAGGIO), style = stile(15, FontWeight.Medium, p.suPrimario))
+                    Text(Testi.t(if (futuro) Chiave.AGENDA_AGGIUNGI_VIAGGIO else Chiave.SEGUI_IL_VIAGGIO), style = stile(15, FontWeight.Medium, p.suPrimario))
                 }
                 PulsanteContorno(Testi.t(Chiave.SALVA_ORARIO), null, azioni.onSalva, Modifier.weight(1f))
             }
@@ -186,11 +188,13 @@ fun SchermataViaggio(
         }
     }
 
+    val futuro = Agenda.futuro(soluzione.partenzaMs, adessoMs())
     ContenutoViaggio(
         titolo = scheda.titolo,
         sottotitolo = scheda.sottotitolo,
         tratti = scheda.tratti,
         cambi = scheda.cambi,
+        futuro = futuro,
         azioni = AzioniViaggio(
             onIndietro = onIndietro,
             onCondividi = {
@@ -203,7 +207,10 @@ fun SchermataViaggio(
                 apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
             },
             onSegui = {
-                if (primo == null) {
+                if (futuro) {
+                    val fatto = Agenda.aggiungi(app.dati, soluzione, adessoMs())
+                    Toast.makeText(contesto, Testi.t(if (fatto) Chiave.AGENDA_AGGIUNTO else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                } else if (primo == null) {
                     Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
                 } else {
                     // Si segue il primo treno; sceso al cambio, il servizio passa da solo a quello dopo.

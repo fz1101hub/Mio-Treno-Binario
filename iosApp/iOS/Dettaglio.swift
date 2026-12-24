@@ -63,6 +63,8 @@ struct ContenutoDettaglio: View {
     let d: DatiDettaglio
     let tappa: Tappa
     @Binding var scheda: Int
+    /// Un treno di un altro giorno: non si segue ancora, va nei viaggi in programma.
+    var futuro = false
     var onMappe: () -> Void = {}
     var onSegui: () -> Void = {}
     var onSalva: () -> Void = {}
@@ -110,7 +112,7 @@ struct ContenutoDettaglio: View {
                     d.affidabilita.map { t(.affidabilitaEtichetta) + " " + $0 }, d.co2.map { t(.co2Etichetta) + " " + $0 },
                 ].compactMap { $0 }.joined(separator: " "))
             }
-            PulsantePrimario(testo: t(d.seguito ? .smettiDiSeguire : .seguiViaggio), azione: onSegui)
+            PulsantePrimario(testo: t(d.seguito ? .smettiDiSeguire : futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
             PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)
         }
     }
@@ -161,15 +163,18 @@ struct VistaDettaglio: View {
     var body: some View {
         if let tappa = soluzione.tratte.first {
             let a = dati?.andamento
-            let seguito = Seguiti.questo(a, ambiente)
+            let futuro = Agenda.shared.futuro(partenzaMs: tappa.partenzaMs, adessoMs: adesso())
+            let seguito = !futuro && Seguiti.questo(a, ambiente)
             ContenutoDettaglio(
                 d: SchedaDettaglioKt.datiDettaglio(
                     tappa: tappa, andamento: a, quandoMs: dati?.quandoMs ?? adesso(), affidabilita: dati?.affidabilita, co2: dati?.co2, seguito: seguito
                 ),
-                tappa: tappa, scheda: $scheda,
+                tappa: tappa, scheda: $scheda, futuro: futuro,
                 onMappe: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: tappa.origine)) },
                 onSegui: {
-                    if seguito {
+                    if futuro {
+                        messaggio = t(Agenda.shared.aggiungi(dati: ambiente.dati, s: soluzione, adessoMs: adesso()) ? .agendaAggiunto : .trenoNonTrovato)
+                    } else if seguito {
                         GestoreSegui.shared.smetti(ambiente: ambiente)
                     } else if let a {
                         richiesta = RichiestaSegui.companion.perTappa(tappa: tappa, a: a)
@@ -258,6 +263,7 @@ struct NuovoEvento: UIViewControllerRepresentable {
 /// Un viaggio con cambio: ogni treno con i suoi orari, i cambi in mezzo con l'alternativa se la coincidenza non regge.
 struct ContenutoViaggio: View {
     let scheda: SchedaViaggio
+    var futuro = false
     var onSeLaPerdi: (Int) -> Void = { _ in }
     var onPoi: () -> Void = {}
     var onSegui: () -> Void = {}
@@ -282,7 +288,7 @@ struct ContenutoViaggio: View {
                 }
                 .buttonStyle(.plain)
             }
-            PulsantePrimario(testo: t(.seguiViaggio), azione: onSegui)
+            PulsantePrimario(testo: t(futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
             PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)
         }
     }
@@ -352,14 +358,18 @@ struct VistaViaggio: View {
 
     var body: some View {
         let viva = dati?.viva ?? ViaggioConCambio.shared.soloOrario(s: soluzione)
+        let futuro = Agenda.shared.futuro(partenzaMs: soluzione.partenzaMs, adessoMs: adesso())
         ContenutoViaggio(
             scheda: ViaggioConCambio.shared.scheda(
                 v: viva, alternative: dati?.alternative ?? [:], co2: dati?.co2, bici: ambiente.dati.preferenzeViaggio.bici, adessoMs: adesso()
             ),
+            futuro: futuro,
             onSeLaPerdi: { i in alternativa = dati?.alternative[KotlinInt(int: Int32(i))] },
             onPoi: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: soluzione.destinazione), partendo: true) },
             onSegui: {
-                if let primo = dati?.andamenti.first as? Andamento {
+                if futuro {
+                    messaggio = t(Agenda.shared.aggiungi(dati: ambiente.dati, s: soluzione, adessoMs: adesso()) ? .agendaAggiunto : .trenoNonTrovato)
+                } else if let primo = dati?.andamenti.first as? Andamento {
                     richiesta = ViaggioConCambio.shared.richiesta(v: viva, primo: primo)
                 } else {
                     messaggio = t(.trenoNonTrovato)

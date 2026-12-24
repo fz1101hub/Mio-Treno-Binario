@@ -6,7 +6,9 @@ import SwiftUI
 enum DestinazionePerTe: Hashable {
     case preferiti, treno, inViaggio, mattino, puntualita, mese, anno, lavori, cambio, accessibilita, orari
     case impostazioni, funzioni, informazioni, fonti, privacy, sincronizzazione, siri
-    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo, allinea, copie
+    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo, allinea, copie, agenda, estero, regionali
+    /// Il treno di oggi con quel numero, dal promemoria di un viaggio.
+    case trenoNumero(Int32)
     /// «codice|nome|codice|nome|numero», dalla notifica del treno seguito.
     case pianoB(String)
 }
@@ -49,12 +51,13 @@ struct ContenutoPerTe<Altro: View>: View {
         }
     }
 
-    /// Verde le stazioni, verde scuro le tratte, arancio i treni di ogni giorno, viola il resto.
+    /// Verde le stazioni, verde scuro le tratte, arancio i treni di ogni giorno, petrolio agenda e orari, viola il resto.
     private static func colore(_ chiave: String) -> Color {
         if chiave.hasPrefix(PerTe.shared.STAZIONE) { return Binario.verde }
         if chiave.hasPrefix(PerTe.shared.TRATTA) { return Binario.verdeTratte }
-        let ogniGiorno = [PerTe.shared.PREFERITI, PerTe.shared.SEGUITO, PerTe.shared.MATTINO]
+        let ogniGiorno = [PerTe.shared.PREFERITI, PerTe.shared.SEGUITO, PerTe.shared.MATTINO, PerTe.shared.LAVORI, PerTe.shared.CAMBIO]
         if ogniGiorno.contains(chiave) { return Binario.arancio }
+        if [PerTe.shared.AGENDA, PerTe.shared.ORARI, PerTe.shared.ALTRE_FERROVIE].contains(chiave) { return Color(esadecimale: 0x0E7490) }
         return chiave == PerTe.shared.IMPOSTAZIONI ? Color(esadecimale: 0x6C6C70) : Binario.viola
     }
 }
@@ -149,6 +152,10 @@ struct VistaPerTe: View {
         case .sincronizzazione: VistaSincronizzazione(percorso: $percorso)
         case .allinea: VistaAllinea()
         case .copie: VistaCopie()
+        case .agenda: VistaAgenda(onCerca: onCerca)
+        case .estero: VistaEstero(onRegionali: { percorso.append(.regionali) })
+        case .regionali: VistaRegionali()
+        case .trenoNumero(let n): VistaTrenoNumero(numero: n)
         case .siri: VistaSiri()
         case .abbonamento: VistaAbbonamento(percorso: $percorso, onCerca: onCerca)
         case .bonus: VistaBonus()
@@ -176,6 +183,7 @@ struct VistaPerTe: View {
         let dove: [String: DestinazionePerTe] = [
             p.PREFERITI: .preferiti, p.SEGUITO: .inViaggio, p.MATTINO: .mattino, p.PUNTUALITA: .puntualita, p.MESE: .mese, p.ANNO: .anno,
             p.LAVORI: .lavori, p.CAMBIO: .cambio, p.ACCESSIBILITA: .accessibilita, p.ORARI: .orari, p.IMPOSTAZIONI: .impostazioni,
+            p.AGENDA: .agenda, p.ALTRE_FERROVIE: .estero,
         ]
         guard let d = dove[chiave] else { return }
         // Senza un treno seguito si va a cercarne uno.

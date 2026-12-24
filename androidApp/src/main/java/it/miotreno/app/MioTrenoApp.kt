@@ -1,6 +1,8 @@
 package it.miotreno.app
 
 import android.net.ConnectivityManager
+import it.miotreno.app.agenda.PromemoriaAgenda
+import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.orario.AggiornamentoOrario
 import it.miotreno.core.modello.Stazione
@@ -222,6 +224,9 @@ class MioTrenoApp : Application() {
     /** Il file di Mio Treno arrivato da un'altra app, in attesa della conferma nella schermata Allinea. */
     val fileDaUnire = MutableStateFlow<String?>(null)
 
+    /** Il testo della mail del biglietto condiviso da un'altra app, da leggere in «Viaggi in programma». */
+    val testoBiglietto = MutableStateFlow<String?>(null)
+
     override fun onCreate() {
         super.onCreate()
         aggiornaOrarioSeServe()
@@ -281,6 +286,12 @@ class MioTrenoApp : Application() {
                 if (scioperi) PromemoriaScioperi.programma(this) else if (promemoriaScioperi == true) PromemoriaScioperi.cancella(this)
                 promemoriaScioperi = scioperi
             }
+            // I promemoria dei viaggi in programma.
+            val agenda = dati.viaggiInProgrammaDa(it, adessoMs())
+            if (agenda != viaggiInAgenda) {
+                viaggiInAgenda = agenda
+                PromemoriaAgenda.aggiorna(this, agenda)
+            }
             // Promemoria per il rinnovo dell'abbonamento: si sposta quando cambia l'abbonamento o l'anticipo.
             val rinnovo = dati.prossimoPromemoriaRinnovo(adessoMs())
             if (rinnovo != promemoriaRinnovo) {
@@ -291,6 +302,7 @@ class MioTrenoApp : Application() {
     }
 
     private var riepilogoAcceso: Boolean? = null
+    private var viaggiInAgenda: List<ViaggioInProgramma>? = null
     private var lavoriAcceso: Boolean? = null
     private var promemoriaScioperi: Boolean? = null
     private var ultimaFirmaSveglia: String? = null

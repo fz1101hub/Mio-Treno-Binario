@@ -67,6 +67,17 @@ import it.miotreno.app.ui.AzioniAllinea
 import it.miotreno.app.ui.ContenutoAllinea
 import it.miotreno.app.ui.ContenutoCopie
 import it.miotreno.app.ui.ContenutoPianoB
+import it.miotreno.app.ui.AzioniAgenda
+import it.miotreno.app.ui.ContenutoAgenda
+import it.miotreno.app.ui.ContenutoEstero
+import it.miotreno.app.ui.ContenutoRegionali
+import it.miotreno.core.orario.LineeRegionali
+import it.miotreno.core.schermate.CorsaRegionale
+import it.miotreno.core.schermate.GruppoAgenda
+import it.miotreno.core.schermate.PaginaRegionale
+import it.miotreno.core.schermate.RigaAgenda
+import it.miotreno.core.schermate.RigaEstero
+import it.miotreno.core.schermate.SchedaEstero
 import it.miotreno.app.ui.ContenutoSincronizzazione
 import it.miotreno.core.schermate.RigaCopia
 import it.miotreno.core.schermate.SchedaCopie
@@ -676,6 +687,50 @@ class SchermateTest {
                 RigaCopia("8", "Mercoledì 25 novembre", "alle 7:00 · 5 tratte, 7 preferiti"),
             ),
             "3", null, {}, {}, {},
+        )
+    }
+
+    @Test
+    fun agenda() = foto("M3-Agenda", null) {
+        ContenutoAgenda(
+            listOf(
+                GruppoAgenda(
+                    "Venerdì 4 dicembre", "Sciopero dalle 21 di giovedì alle 21 di venerdì",
+                    "Le fasce 6–9 e 18–21 valgono per i regionali: per il FR 9530 conta l'elenco dei treni garantiti. Te lo ricordo giovedì alle 18.",
+                    listOf(RigaAgenda("1", "8:10", "9:46", "FR 9530", "Roma Termini → Firenze S.M.N.", "Promemoria 1 ora prima", 60, null)),
+                ),
+                GruppoAgenda(
+                    "Domenica 6 dicembre", null, null,
+                    listOf(RigaAgenda("2", "18:15", "19:51", "FR 9545", "Firenze S.M.N. → Roma Termini", "Promemoria 30 minuti prima", 30, null)),
+                ),
+            ),
+            testo = null, trovato = null, aperto = null, onApriRiga = {}, azioni = AzioniAgenda(),
+        )
+    }
+
+    @Test
+    fun regionali() = foto("M3-Regionali", null) {
+        ContenutoRegionali(
+            linee = LineeRegionali.TUTTE.take(5), scelta = "circumvesuviana",
+            v = PaginaRegionale(
+                "Circumvesuviana", "Napoli P. Garibaldi → Sorrento · EAV", "arriva a Sorrento alle",
+                listOf("17:39" to "18:46", "18:09" to "19:16", "18:39" to "19:46", "19:09" to "20:16", "19:39" to "20:46", "20:09" to "21:16", "20:39" to "21:46")
+                    .map { CorsaRegionale(it.first, it.second) },
+                true, "Primo 6:09 · ultimo 21:39", "Da Napoli P. Garibaldi, oggi",
+            ),
+            caricamento = false, onLinea = {}, onGira = {}, onAltri = {}, onIndietro = {},
+        )
+    }
+
+    @Test
+    fun estero() = foto("M3-Estero", null) {
+        ContenutoEstero(
+            stazione = "Lugano", stazioni = SchedaEstero.STAZIONI, fonte = "Dati FFS via transport.opendata.ch · 17:28",
+            righe = listOf(
+                RigaEstero("1", "17:32", "Milano Centrale", "EuroCity 317 · arriva alle 18:45", "3", null, 4), RigaEstero("2", "17:38", "Chiasso", "S10", "2", "1", 0),
+                RigaEstero("3", "17:45", "Zürich HB", "InterCity 2", "1", null, 0), RigaEstero("4", "17:59", "Bellinzona", "RE80", "2", null, 2),
+            ),
+            caricamento = false, errore = false, onStazione = {}, onRiprova = {}, onRegionali = {}, onIndietro = {},
         )
     }
 

@@ -524,4 +524,49 @@ final class SchermateTest: XCTestCase {
             )
         }
     }
+
+    // MARK: - Agenda e altre ferrovie
+
+    func testAgenda() {
+        dentro("iOS-Agenda", t(.agendaTitolo)) {
+            ContenutoAgenda(gruppi: [
+                GruppoAgenda(
+                    giorno: "Venerdì 4 dicembre", scioperoTitolo: "Sciopero dalle 21 di giovedì alle 21 di venerdì",
+                    scioperoTesto: "Le fasce 6–9 e 18–21 valgono per i regionali: per il FR 9530 conta l'elenco dei treni garantiti. Te lo ricordo giovedì alle 18.",
+                    viaggi: [RigaAgenda(id: "1", parte: "8:10", arriva: "9:46", treno: "FR 9530", tratta: "Roma Termini → Firenze S.M.N.", promemoria: "Promemoria 1 ora prima", minuti: 60, numeroOggi: nil)]
+                ),
+                GruppoAgenda(
+                    giorno: "Domenica 6 dicembre", scioperoTitolo: nil, scioperoTesto: nil,
+                    viaggi: [RigaAgenda(id: "2", parte: "18:15", arriva: "19:51", treno: "FR 9545", tratta: "Firenze S.M.N. → Roma Termini", promemoria: "Promemoria 30 minuti prima", minuti: 30, numeroOggi: nil)]
+                ),
+            ])
+        }
+    }
+
+    func testRegionali() {
+        let corse = [("17:39", "18:46"), ("18:09", "19:16"), ("18:39", "19:46"), ("19:09", "20:16"), ("19:39", "20:46"), ("20:09", "21:16"), ("20:39", "21:46")]
+        dentro("iOS-Regionali", "Circumvesuviana") {
+            ContenutoRegionali(
+                linee: Array(LineeRegionali.shared.TUTTE.prefix(5)), scelta: "circumvesuviana",
+                p: PaginaRegionale(
+                    nome: "Circumvesuviana", sotto: "Napoli P. Garibaldi → Sorrento · EAV", arrivaA: "arriva a Sorrento alle", corse: corse.map { CorsaRegionale(parte: $0.0, arriva: $0.1) },
+                    altre: true, primoUltimo: "Primo 6:09 · ultimo 21:39", daDove: "Da Napoli P. Garibaldi, oggi"
+                )
+            )
+        }
+    }
+
+    func testEstero() {
+        dentro("iOS-Estero", "Lugano") {
+            ContenutoEstero(
+                stazione: "Lugano", stazioni: SchedaEstero.shared.STAZIONI, fonte: "Dati FFS via transport.opendata.ch · 17:28",
+                righe: [
+                    RigaEstero(chiave: "1", ora: "17:32", luogo: "Milano Centrale", treno: "EuroCity 317 · arriva alle 18:45", binario: "3", binarioPrima: nil, ritardo: 4),
+                    RigaEstero(chiave: "2", ora: "17:38", luogo: "Chiasso", treno: "S10", binario: "2", binarioPrima: "1", ritardo: 0),
+                    RigaEstero(chiave: "3", ora: "17:45", luogo: "Zürich HB", treno: "InterCity 2", binario: "1", binarioPrima: nil, ritardo: 0),
+                    RigaEstero(chiave: "4", ora: "17:59", luogo: "Bellinzona", treno: "RE80", binario: "2", binarioPrima: nil, ritardo: 2),
+                ]
+            )
+        }
+    }
 }

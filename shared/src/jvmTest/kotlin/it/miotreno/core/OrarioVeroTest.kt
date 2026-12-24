@@ -1,7 +1,12 @@
 package it.miotreno.core
 
+import it.miotreno.core.fonti.ErroreFonte
+import it.miotreno.core.fonti.Svizzera
+import it.miotreno.core.orario.LineeRegionali
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.orario.Pianificatore
+import it.miotreno.core.schermate.SchedaEstero
+import it.miotreno.core.schermate.SchedaRegionali
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import java.io.File
@@ -67,5 +72,35 @@ class OrarioVeroTest {
         assertTrue(romaMilano.isNotEmpty(), "nessuna soluzione Roma–Milano")
         if (romaMilano.none { v -> v.tratte.any { it.sigla == "ITA" } }) println("ATTENZIONE: Roma–Milano senza Italo, orario Italo da aggiornare")
         println("stazioni «Sorr»: " + orario.cercaStazioni("Sorr", 5).joinToString { "${it.nome} (${it.codice})" })
+    }
+
+    /** Le ferrovie regionali: ogni linea del catalogo con i treni di oggi, da controllare a occhio nel rapporto. */
+    @Test
+    fun lineeRegionali() {
+        val f = file ?: return
+        val orario = assertNotNull(Orario.leggi(f.readBytes()))
+        val adesso = adessoMs()
+        val attive = LineeRegionali.attive(orario, adesso)
+        for (l in LineeRegionali.TUTTE) {
+            if (l !in attive) println("${l.nome}: NESSUN TRENO (nodi ${orario.nodo(l.da)} ${orario.nodo(l.a)})")
+            else SchedaRegionali.pagina(orario, l, false, 7, adesso).let { p ->
+                println("${p.nome}: ${p.sotto} · ${p.primoUltimo} · ${p.daDove} · " + p.corse.joinToString { "${it.parte}–${it.arriva}" })
+            }
+        }
+        assertTrue(attive.size >= LineeRegionali.TUTTE.size / 2, "troppe linee regionali senza treni")
+    }
+
+    /** Il tabellone svizzero vero, se la rete c'è: il formato deve essere quello che l'app sa leggere. */
+    @Test
+    fun svizzeraVera() = kotlinx.coroutines.runBlocking {
+        val t = try {
+            Svizzera().partenze("Lugano", 10)
+        } catch (e: ErroreFonte) {
+            println("Svizzera: ${e.message}")
+            return@runBlocking
+        }
+        println("Svizzera: ${t.stazione}, ${t.partenze.size} treni")
+        SchedaEstero.righe(t, adessoMs()).forEach { println("   $it") }
+        assertTrue(t.partenze.isNotEmpty())
     }
 }

@@ -157,7 +157,7 @@ fun ContenutoStazione(
 }
 
 @Composable
-internal fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
+internal fun RigaTabelloneVista(r: RigaStazione, onClick: (() -> Unit)?) {
     val binarioOra = r.binario
     val binarioPrimaOra = r.binarioPrima
     val ritardoOra = r.ritardo
@@ -172,10 +172,10 @@ internal fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 62.dp).height(IntrinsicSize.Min)
             .drawBehind { drawLine(linea, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = descrizione
-                role = Role.Button
+                if (onClick != null) role = Role.Button
             },
     ) {
         Row(Modifier.weight(1f).padding(top = 8.dp, bottom = 8.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

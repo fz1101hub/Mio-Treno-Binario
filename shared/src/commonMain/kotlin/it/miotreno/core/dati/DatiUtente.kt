@@ -1,6 +1,7 @@
 package it.miotreno.core.dati
 
 import it.miotreno.core.abbonamento.Abbonamento
+import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.preferenze.PreferenzeViaggio
@@ -205,6 +206,28 @@ class DatiUtente(val registro: Registro) {
         stato.valore(SVEGLIA)?.let { runCatching { json.decodeFromString<ImpostazioniSveglia>(it) }.getOrNull() }
             ?: ImpostazioniSveglia()
 
+    // --- Viaggi in programma ------------------------------------------------------------------
+
+    /** I viaggi non ancora finiti, dal più vicino. */
+    fun viaggiInProgramma(adessoMs: Long): List<ViaggioInProgramma> = viaggiInProgrammaDa(registro.stato, adessoMs)
+
+    fun viaggiInProgrammaDa(stato: StatoSincronizzato, adessoMs: Long): List<ViaggioInProgramma> =
+        stato.chiavi(AGENDA).mapNotNull { chiave ->
+            stato.valore(chiave)?.let { runCatching { json.decodeFromString<ViaggioInProgramma>(it) }.getOrNull() }
+        }.filter { it.arrivoMs > adessoMs }.sortedBy { it.partenzaMs }
+
+    /** Aggiunge o cambia un viaggio; toglie quelli finiti da più di un giorno. */
+    fun salvaViaggio(viaggio: ViaggioInProgramma, adessoMs: Long) {
+        val ieri = adessoMs - 86_400_000L
+        for (chiave in registro.stato.chiavi(AGENDA)) {
+            val v = registro.valore(chiave)?.let { runCatching { json.decodeFromString<ViaggioInProgramma>(it) }.getOrNull() }
+            if (v == null || v.arrivoMs < ieri) registro.cancella(chiave)
+        }
+        registro.imposta(AGENDA + viaggio.id, json.encodeToString(viaggio))
+    }
+
+    fun togliViaggio(id: String) = registro.cancella(AGENDA + id)
+
     // --- Treno seguito -----------------------------------------------------------------------
 
     /** Il treno seguito, se c'è e non è scaduto. */
@@ -239,6 +262,7 @@ class DatiUtente(val registro: Registro) {
 
         const val TRATTA = "tratte/"
         const val TRENO_PREFERITO = "preferiti/treni/"
+        const val AGENDA = "agenda/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
         const val PREFERENZE_VIAGGIO = "preferenze/viaggio"
         const val RITORNO = "impostazioni/ritornoDalle13"

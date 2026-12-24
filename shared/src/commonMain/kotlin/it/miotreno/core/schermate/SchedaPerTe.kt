@@ -33,6 +33,8 @@ object PerTe {
     const val ACCESSIBILITA = "accessibilita"
     const val ORARI = "orari"
     const val IMPOSTAZIONI = "impostazioni"
+    const val AGENDA = "agenda"
+    const val ALTRE_FERROVIE = "altreFerrovie"
 
     /** Oltre questi minuti a piedi non si scrive (la stazione è lontana da dove sei adesso). */
     const val MASSIMO_A_PIEDI = 45
@@ -79,7 +81,9 @@ object PerTe {
             add(VocePerTe(CAMBIO, Testi.t(Chiave.CAMBIO_TITOLO, Formati.giornoBreve(cambio)), null))
         }
         if (dati.attiva(Funzione.SALA_BLU)) add(VocePerTe(ACCESSIBILITA, Testi.t(Chiave.SALA_BLU_TITOLO), Testi.t(Chiave.SALA_BLU_LINK)))
+        add(VocePerTe(AGENDA, Testi.t(Chiave.AGENDA_TITOLO), SchedaAgenda.sotto(dati.viaggiInProgramma(adessoMs), adessoMs)))
         add(VocePerTe(ORARI, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orariSalvati.toString())))
+        add(VocePerTe(ALTRE_FERROVIE, Testi.t(Chiave.ALTRE_FERROVIE), Testi.t(Chiave.ALTRE_FERROVIE_NOTA)))
         add(VocePerTe(IMPOSTAZIONI, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
     }
 
@@ -147,6 +151,7 @@ object Fonti {
         "Ministero dei Trasporti" to Chiave.FONTE_SCIOPERI,
         "Statistiche Binario" to Chiave.FONTE_BINARIO,
         "Open-Meteo" to Chiave.FONTE_METEO,
+        "transport.opendata.ch" to Chiave.FONTE_SVIZZERA,
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
         FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty())

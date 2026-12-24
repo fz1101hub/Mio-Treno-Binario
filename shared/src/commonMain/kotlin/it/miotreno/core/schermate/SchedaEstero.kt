@@ -1,0 +1,50 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.fonti.PartenzaSvizzera
+import it.miotreno.core.fonti.TabelloneSvizzero
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
+
+// «Treni all'estero»: per ora la Svizzera, uguale su Android e iPhone.
+
+data class RigaEstero(
+    val chiave: String,
+    val ora: String,
+    val luogo: String,
+    /** «EuroCity 317 · arriva alle 18:45». */
+    val treno: String,
+    val binario: String?,
+    val binarioPrima: String?,
+    val ritardo: Int,
+)
+
+object SchedaEstero {
+    /** Le stazioni svizzere più usate da chi parte dall'Italia, dal confine in su. */
+    val STAZIONI = listOf(
+        "Lugano", "Chiasso", "Mendrisio", "Bellinzona", "Locarno", "Brig", "Domodossola", "Tirano", "St. Moritz", "Zürich HB", "Luzern", "Bern", "Basel SBB", "Genève",
+    )
+
+    private val NOMI = mapOf(
+        "EC" to "EuroCity", "IC" to "InterCity", "IR" to "InterRegio", "RE" to "RegioExpress", "R" to "Regio", "ICE" to "ICE", "TGV" to "TGV", "NJ" to "Nightjet",
+        "PE" to "Panorama Express",
+    )
+
+    fun righe(t: TabelloneSvizzero, adessoMs: Long): List<RigaEstero> =
+        t.partenze.filter { it.partenzaMs + it.ritardo * 60_000L >= adessoMs - 60_000L }.map(::riga)
+
+    private fun riga(p: PartenzaSvizzera): RigaEstero {
+        // «S10» si scrive attaccato; i numeri di servizio lunghi (000123) non servono a chi viaggia.
+        val numero = p.numero.trimStart('0').takeIf { it.length <= 4 }.orEmpty()
+        val nome = NOMI[p.categoria]
+        val treno = if (nome == null) p.categoria + numero else "$nome $numero".trim()
+        return RigaEstero(
+            chiave = "${p.partenzaMs}-${p.categoria}${p.numero}-${p.verso}", ora = OraRoma.oraMinuti(p.partenzaMs), luogo = p.verso,
+            treno = listOfNotNull(treno, p.arrivoMs?.let { Testi.t(Chiave.ESTERO_ARRIVA, OraRoma.oraMinuti(it)) }).joinToString(" · "),
+            binario = p.binario, binarioPrima = p.binarioPrima, ritardo = p.ritardo,
+        )
+    }
+
+    /** «Dati FFS via transport.opendata.ch · 17:28». */
+    fun fonte(quandoMs: Long): String = Testi.t(Chiave.ESTERO_FONTE, OraRoma.oraMinuti(quandoMs))
+}

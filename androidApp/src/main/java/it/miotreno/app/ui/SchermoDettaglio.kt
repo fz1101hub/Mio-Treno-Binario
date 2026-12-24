@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.segui.ServizioSegui
+import it.miotreno.core.agenda.Agenda
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiStazioni
@@ -86,7 +87,7 @@ val Servizio.icona: ImageVector?
     }
 
 @Composable
-fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, azioni: AzioniDettaglio) {
+fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, azioni: AzioniDettaglio, futuro: Boolean = false) {
     val ritardoOra = d.ritardo
     val sottoRitardoOra = d.sottoRitardo
     val affidabilitaOra = d.affidabilita
@@ -206,7 +207,7 @@ fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, a
         }
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PulsantePieno(
-                Testi.t(if (d.seguito) Chiave.SMETTI_DI_SEGUIRE else Chiave.SEGUI_VIAGGIO),
+                Testi.t(if (d.seguito) Chiave.SMETTI_DI_SEGUIRE else if (futuro) Chiave.AGENDA_METTI else Chiave.SEGUI_VIAGGIO),
                 azioni.onSegui,
                 icona = null,
             )
@@ -301,6 +302,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     }
 
     val a = andamento
+    val futuro = Agenda.futuro(tappa.partenzaMs, adessoMs())
     val questo = seguito != null && a != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
     richiesta?.let { r ->
@@ -311,7 +313,8 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     }
 
     ContenutoDettaglio(
-        d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo),
+        d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo && !futuro),
+        futuro = futuro,
         scheda = scheda,
         onScheda = { scheda = it },
         azioni = AzioniDettaglio(
@@ -329,6 +332,11 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
             },
             onSegui = {
                 when {
+                    // Un treno di un altro giorno non si segue ancora: va nei viaggi in programma.
+                    futuro -> {
+                        val fatto = Agenda.aggiungi(app.dati, soluzione, adessoMs())
+                        Toast.makeText(contesto, Testi.t(if (fatto) Chiave.AGENDA_AGGIUNTO else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                    }
                     questo -> {
                         app.dati.smettiDiSeguire()
                         ServizioSegui.ferma(contesto)

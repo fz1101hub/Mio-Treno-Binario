@@ -59,6 +59,23 @@ final class OrarioSulTelefono: @unchecked Sendable {
         }
     }
 
+    /// Le ferrovie regionali con treni in questa settimana; quella usata per ultima viene per prima.
+    func lineeRegionali(prima: String) async -> [LineaRegionale] {
+        await esegui {
+            self.carica()
+            guard let orario = self.orario else { return [] }
+            let linee = LineeRegionali.shared.attive(o: orario, adessoMs: adesso())
+            return linee.filter { $0.id == prima } + linee.filter { $0.id != prima }
+        }
+    }
+
+    func regionale(_ linea: LineaRegionale, inversa: Bool, quante: Int32) async -> PaginaRegionale? {
+        await esegui {
+            self.carica()
+            return self.orario.map { SchedaRegionali.shared.pagina(o: $0, linea: linea, inversa: inversa, quante: quante, adessoMs: adesso()) }
+        }
+    }
+
     /// Il giorno dell'orario in uso («24 dicembre 2026»), per le fonti dei dati.
     func data() async -> String? {
         await esegui {
