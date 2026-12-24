@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RisultatiTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:04:48.779Z" hostname="runnervmee2he" time="0.005">
+<testsuite name="RisultatiTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:17:20.442Z" hostname="runnervmee2he" time="0.004">
   <properties/>
-  <testcase name="senzaRitardiResterebbeInOrario[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.005"/>
+  <testcase name="senzaRitardiResterebbeInOrario[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.002"/>
   <testcase name="coincidenzaPersaERegge[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.0"/>
   <testcase name="coincidenzaARischioComeNellaTavola[jvm]" classname="it.miotreno.core.RisultatiTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

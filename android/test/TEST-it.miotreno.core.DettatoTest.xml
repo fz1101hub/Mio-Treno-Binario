@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="DettatoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:04:42.198Z" hostname="runnervmee2he" time="0.022">
+<testsuite name="DettatoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:17:14.496Z" hostname="runnervmee2he" time="0.026">
   <properties/>
-  <testcase name="tedesco[jvm]" classname="it.miotreno.core.DettatoTest" time="0.008"/>
+  <testcase name="tedesco[jvm]" classname="it.miotreno.core.DettatoTest" time="0.012"/>
   <testcase name="ordineInverso[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
   <testcase name="dopodomaniSenzaOra[jvm]" classname="it.miotreno.core.DettatoTest" time="0.0"/>
-  <testcase name="fraseCompletaInItaliano[jvm]" classname="it.miotreno.core.DettatoTest" time="0.005"/>
+  <testcase name="fraseCompletaInItaliano[jvm]" classname="it.miotreno.core.DettatoTest" time="0.007"/>
   <testcase name="soloArrivo[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
-  <testcase name="inglese[jvm]" classname="it.miotreno.core.DettatoTest" time="0.0"/>
+  <testcase name="inglese[jvm]" classname="it.miotreno.core.DettatoTest" time="0.005"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
