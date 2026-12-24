@@ -2,6 +2,7 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.datiTreno
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role

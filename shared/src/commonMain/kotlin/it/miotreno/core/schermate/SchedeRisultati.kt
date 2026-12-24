@@ -154,6 +154,63 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): Sched
 
 fun chiaveSoluzione(s: Soluzione): String = "${s.partenzaMs}-${s.arrivoMs}-${s.tratte.joinToString("+") { (it.numero ?: 0).toString() }}"
 
+/** Una soluzione in una scheda sola, come nella tavola iOS-Risultati: orari, treni, binario, ritardo e un avviso. */
+data class RigaRisultato(
+    val chiave: String,
+    val parte: String,
+    val arriva: String,
+    /** «Frecciarossa 9542 + Regionale veloce 2013». */
+    val treni: String,
+    val binario: String?,
+    val statoBinario: StatoBinario,
+    val binarioPrima: String?,
+    val ritardo: Int?,
+    val storico: Boolean,
+    val soppresso: Boolean,
+    val durata: String,
+    val cambi: String,
+    val statoCambi: StatoCoincidenza?,
+    /** «parte alle 17:45», «27/30 in orario», «arrivo domani», minuti a piedi. */
+    val nota: String?,
+    val prezzo: String?,
+    val preferita: Boolean,
+    /** La coincidenza a rischio o persa. */
+    val avviso: FasciaCambio?,
+)
+
+fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
+    val scheda = schedaDa(v, preferita)
+    val primo = scheda.tratti.first()
+    val s = v.soluzione
+    val note = listOfNotNull(
+        primo.nota,
+        scheda.tratti.drop(1).lastOrNull()?.nota?.takeIf { s.tratte.last().piediDopoMinuti != null },
+        Testi.t(Chiave.ARRIVO_DOMANI).takeIf { !OraRoma.stessoGiorno(s.partenzaMs, s.arrivoMs) },
+    )
+    val avviso = scheda.tratti.mapNotNull { it.cambio }
+        .filter { it.stato == StatoCoincidenza.PERSA || it.stato == StatoCoincidenza.RISCHIO }
+        .maxByOrNull { if (it.stato == StatoCoincidenza.PERSA) 1 else 0 }
+    return RigaRisultato(
+        chiave = scheda.chiave,
+        parte = s.partenza,
+        arriva = s.arrivo,
+        treni = scheda.tratti.joinToString(" + ") { it.treno },
+        binario = primo.binarioDa,
+        statoBinario = primo.statoBinarioDa,
+        binarioPrima = primo.binarioDaPrima,
+        ritardo = primo.ritardo,
+        storico = primo.storico,
+        soppresso = scheda.tratti.any { it.soppresso },
+        durata = scheda.durata,
+        cambi = scheda.cambi,
+        statoCambi = scheda.statoCambi,
+        nota = note.joinToString(" · ").ifEmpty { null },
+        prezzo = scheda.prezzo,
+        preferita = preferita,
+        avviso = avviso,
+    )
+}
+
 /** La ricerca collegata alle fonti: lefrecce.it per orari e prezzi, l'orario sul telefono, ViaggiaTreno per i ritardi. */
 class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno: ViaggiaTreno) {
     private val trovate = mutableListOf<SoluzioneViva>()

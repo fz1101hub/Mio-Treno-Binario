@@ -45,40 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import it.miotreno.core.modello.Andamento
-import it.miotreno.core.modello.NomiStazioni
-import it.miotreno.core.modello.NomiTreni
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
-
-data class FermataTreno(
-    val ora: String,
-    /** Ora prevista col ritardo, per le fermate non ancora passate. */
-    val prevista: String?,
-    val nome: String,
-    val nota: String,
-    val passata: Boolean,
-    val soppressa: Boolean,
-    val binario: String?,
-    val binarioConfermato: Boolean,
-)
-
-data class DatiTreno(
-    val titolo: String,
-    val sotto: String,
-    /** «Roma Tiburtina alle 8:05», o lo stato del treno se non è partito o è arrivato. */
-    val ultimo: String?,
-    val prossimaNome: String?,
-    val prossimaPrevista: String?,
-    val prossimaOrario: String?,
-    val ritardo: Int?,
-    val soppresso: Boolean,
-    val dati: String,
-    val fermate: List<FermataTreno>,
-    val preferito: Boolean,
-    val seguito: Boolean,
-)
 
 class AzioniTreno(
     val onIndietro: () -> Unit = {},
@@ -234,53 +202,3 @@ internal fun RigaFermataTreno(f: FermataTreno, ultima: Boolean) {
     }
 }
 
-/** Dall'andamento di ViaggiaTreno ai dati della tavola. */
-fun datiTreno(a: Andamento, quandoMs: Long, preferito: Boolean, seguito: Boolean): DatiTreno {
-    val prossima = a.prossimaFermata
-    val ritardo = if (a.nonPartito && a.ritardo == 0) null else a.ritardo
-    val luogo = a.ultimoRilevamentoLuogo
-    val ora = a.ultimoRilevamentoMs
-    val ultimaPassata = a.fermate.lastOrNull { it.passata }
-    val ultimo = when {
-        a.arrivato -> ultimaPassata?.let { f -> (f.arrivoRealeMs ?: f.partenzaRealeMs)?.let { Testi.t(Chiave.ARRIVATO_ALLE, OraRoma.oraMinuti(it)) } }
-            ?: Testi.t(Chiave.ARRIVATO)
-        a.nonPartito -> Testi.t(Chiave.NON_PARTITO)
-        luogo != null && ora != null && ora > 0 -> Testi.t(Chiave.LUOGO_ALLE, NomiStazioni.bello(luogo), OraRoma.oraMinuti(ora))
-        else -> null
-    }
-    val primo = a.fermate.firstOrNull()
-    val fermate = a.fermate.map { f ->
-        val programmato = f.orarioProgrammatoMs
-        val reale = f.partenzaRealeMs ?: f.arrivoRealeMs
-        val prevista = if (!f.passata && programmato != null) OraRoma.oraMinuti(programmato + (ritardo ?: 0) * 60_000L) else null
-        FermataTreno(
-            ora = programmato?.let { OraRoma.oraMinuti(it) } ?: "–",
-            prevista = prevista,
-            nome = f.nomeBello,
-            nota = when {
-                f.soppressa -> Testi.t(Chiave.FERMATA_SOPPRESSA_BREVE)
-                f.passata && reale != null -> Testi.t(if (f == primo) Chiave.PARTITO_ALLE else Chiave.PASSATO_ALLE, OraRoma.oraMinuti(reale))
-                prevista != null && (ritardo ?: 0) > 0 -> Testi.t(Chiave.STIMATO_ALLE, prevista)
-                else -> ""
-            },
-            passata = f.passata,
-            soppressa = f.soppressa,
-            binario = if (f.passata) null else f.binario,
-            binarioConfermato = f.binarioEffettivo != null,
-        )
-    }
-    return DatiTreno(
-        titolo = "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim(),
-        sotto = "${a.origineBella} → ${a.destinazioneBella}",
-        ultimo = ultimo,
-        prossimaNome = prossima?.nomeBello,
-        prossimaPrevista = prossima?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it + (ritardo ?: 0) * 60_000L) },
-        prossimaOrario = prossima?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) },
-        ritardo = ritardo,
-        soppresso = a.soppresso,
-        dati = Testi.t(Chiave.DATI_ORA, OraRoma.oraMinuti(quandoMs)),
-        fermate = fermate,
-        preferito = preferito,
-        seguito = seguito,
-    )
-}

@@ -63,14 +63,13 @@ import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.ricerca.Dettato
+import it.miotreno.core.schermate.SchedaPianifica
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
-import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -98,35 +97,14 @@ class PianoViaggio {
     }
 
     /** L'istante da cercare. */
-    fun quandoMs(): Long {
-        val adesso = adessoMs()
-        val scelta = ora ?: return adesso + giorno * 86_400_000L
-        val d = OraRoma.daEpoch(adesso + giorno * 86_400_000L)
-        return OraRoma.aEpoch(d.anno, d.mese, d.giorno, scelta.first, scelta.second)
-    }
+    fun quandoMs(): Long = SchedaPianifica.quandoMs(giorno, ora?.first, ora?.second, adessoMs())
 
     /** «Oggi», «Domani» o «7 dicembre». */
-    fun testoGiorno(): String = when (giorno) {
-        0 -> Testi.t(Chiave.OGGI)
-        1 -> Testi.t(Chiave.DOMANI)
-        else -> OraRoma.daEpoch(adessoMs() + giorno * 86_400_000L).let { "${it.giorno} ${Formati.nomeMese(it.mese)}" }
-    }
+    fun testoGiorno(): String = SchedaPianifica.testoGiorno(giorno, adessoMs())
 
     /** «Adesso» o «8:30». */
-    fun testoOra(): String = ora?.let { "${it.first}:${it.second.toString().padStart(2, '0')}" } ?: Testi.t(Chiave.ADESSO)
+    fun testoOra(): String = SchedaPianifica.testoOra(ora?.first, ora?.second)
 }
-
-/** Una riga di «Le tue tratte» in Pianifica: nome corto, prossimo treno e colonna del ritardo. */
-data class RigaTrattaBreve(
-    val id: String,
-    val nome: String,
-    val sotto: String,
-    /** null = il ritardo non c'è ancora (treno non partito o dato non arrivato). */
-    val ritardo: Int?,
-    val storico: Boolean = false,
-    val preferita: Boolean = false,
-    val soppresso: Boolean = false,
-)
 
 /** Le azioni di Pianifica, tutte facoltative così le anteprime e i test non devono passarle. */
 class AzioniPianifica(
@@ -320,11 +298,10 @@ fun SchermataPianifica(
     val prossimi = remember { mutableStateMapOf<String, ProssimoTreno?>() }
     // Abbonamento › «Parti dalla tratta dell'abbonamento»: se Pianifica è vuota, propone le sue stazioni.
     LaunchedEffect(Unit) {
-        if (piano.da == null && piano.a == null && app.dati.partiDaAbbonamento) {
-            app.dati.abbonamentoAttuale(adessoMs())?.let { a ->
-                val ritorno = app.dati.ritornoDalle13 && OraRoma.daEpoch(adessoMs()).ora >= 13
-                piano.da = if (ritorno) a.a else a.da
-                piano.a = if (ritorno) a.da else a.a
+        if (piano.da == null && piano.a == null) {
+            SchedaPianifica.stazioniAbbonamento(app.dati)?.let { (da, a) ->
+                piano.da = da
+                piano.a = a
             }
         }
     }
@@ -341,20 +318,7 @@ fun SchermataPianifica(
         }
     }
     val righe = tratte.take(MASSIMO_TRATTE).mapIndexed { i, t ->
-        val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
-        val prossimo = prossimi[t.id]
-        RigaTrattaBreve(
-            id = t.id,
-            nome = verso.nomeBreve,
-            sotto = prossimo?.let { pr ->
-                val bin = pr.binario
-                if (bin.isNullOrBlank()) Testi.t(Chiave.PROSSIMO_SENZA_BINARIO, pr.soluzione.partenza)
-                else Testi.t(Chiave.PROSSIMO_BINARIO, pr.soluzione.partenza, bin)
-            } ?: "",
-            ritardo = prossimo?.ritardo,
-            preferita = i == 0,
-            soppresso = prossimo?.soppresso == true,
-        )
+        SchedaPianifica.riga(t, t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13), prossimi[t.id], i == 0)
     }
 
     val scioperi = scioperiInArrivo(app)
@@ -472,4 +436,4 @@ fun SchermataPianifica(
     }
 }
 
-private const val MASSIMO_TRATTE = 5
+private const val MASSIMO_TRATTE = SchedaPianifica.MASSIMO_TRATTE

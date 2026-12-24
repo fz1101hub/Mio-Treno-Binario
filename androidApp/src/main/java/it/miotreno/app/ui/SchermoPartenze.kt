@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.LeTuePartenze
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.dati.TrenoPreferito
-import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -55,23 +55,6 @@ import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
-
-/** Una corsa in «Le tue partenze»: quello che si vede, già pronto. */
-data class CorsaPartenza(
-    val chiave: String,
-    val ora: String,
-    val treno: String,
-    val destinazione: String,
-    val binario: String?,
-    val binarioPrima: String? = null,
-    val ritardo: Int?,
-    val storico: Boolean = false,
-    val soppresso: Boolean = false,
-    /** «parte 17:45»: l'ora reale col ritardo. */
-    val parteAlle: String? = null,
-    val ultimo: Boolean = false,
-    val preferito: Boolean = false,
-)
 
 class AzioniPartenze(
     val onAvvisi: () -> Unit = {},
@@ -296,11 +279,7 @@ fun SchermataLeTuePartenze(
             treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, quanti + 1)
             quando = adessoMs()
             val statistiche = app.puntualita()
-            diSolito = if (statistiche == null) emptyMap() else treni.mapNotNull { t ->
-                val numero = t.soluzione.tratte.firstOrNull()?.numero ?: return@mapNotNull null
-                val stazione = t.codiceStazione ?: tratta.da.codice
-                statistiche.fermata(numero, stazione)?.let { numero to it.second.ritardoSolito }
-            }.toMap()
+            diSolito = LeTuePartenze.diSolito(treni, tratta, statistiche)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -309,32 +288,10 @@ fun SchermataLeTuePartenze(
         caricamento = false
     }
 
-    fun corsa(t: ProssimoTreno, successivo: ProssimoTreno?): CorsaPartenza {
-        val tappa = t.soluzione.tratte.firstOrNull()
-        val numero = tappa?.numero
-        val solito = numero?.let { diSolito[it] }
-        val storico = t.ritardo == null && solito != null
-        val ritardo = t.ritardo ?: solito
-        return CorsaPartenza(
-            chiave = "${t.soluzione.partenzaMs}-${numero ?: 0}",
-            ora = t.soluzione.partenza,
-            treno = tappa?.nomeTreno ?: "",
-            destinazione = NomiStazioni.bello(t.soluzione.destinazione),
-            binario = t.binario,
-            binarioPrima = t.binarioPrima,
-            ritardo = ritardo,
-            storico = storico,
-            soppresso = t.soppresso,
-            parteAlle = t.ritardo?.takeIf { it > 0 }?.let { Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(t.soluzione.partenzaMs + it * 60_000L)) },
-            ultimo = successivo != null && !OraRoma.stessoGiorno(t.soluzione.partenzaMs, successivo.soluzione.partenzaMs),
-            preferito = numero != null && numero in preferiti,
-        )
-    }
-
     val scioperi = scioperiInArrivo(app)
     val mostrati = treni.take(quanti)
-    val prossima = mostrati.firstOrNull()?.let { corsa(it, treni.getOrNull(1)) }
-    val altre = mostrati.drop(1).mapIndexed { i, t -> corsa(t, treni.getOrNull(i + 2)) }
+    val prossima = mostrati.firstOrNull()?.let { LeTuePartenze.corsa(it, treni.getOrNull(1), diSolito, preferiti) }
+    val altre = mostrati.drop(1).mapIndexed { i, t -> LeTuePartenze.corsa(t, treni.getOrNull(i + 2), diSolito, preferiti) }
 
     ContenutoPartenze(
         da = tratta?.da?.nomeBello,
@@ -350,10 +307,10 @@ fun SchermataLeTuePartenze(
             onAvvisi = onAvvisi,
             onCambiaDirezione = { girata = !girata },
             onCorsa = { chiave ->
-                mostrati.firstOrNull { "${it.soluzione.partenzaMs}-${it.soluzione.tratte.firstOrNull()?.numero ?: 0}" == chiave }?.let(onCorsa)
+                mostrati.firstOrNull { LeTuePartenze.chiave(it) == chiave }?.let(onCorsa)
             },
             onPreferito = { chiave ->
-                val t = mostrati.firstOrNull { "${it.soluzione.partenzaMs}-${it.soluzione.tratte.firstOrNull()?.numero ?: 0}" == chiave }
+                val t = mostrati.firstOrNull { LeTuePartenze.chiave(it) == chiave }
                 val tappa = t?.soluzione?.tratte?.firstOrNull()
                 val numero = tappa?.numero
                 if (t != null && tappa != null && numero != null && tratta != null) {

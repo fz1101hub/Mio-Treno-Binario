@@ -1,0 +1,137 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.puntualita.StatistichePuntualita
+import it.miotreno.core.risultati.Risultati
+import it.miotreno.core.risultati.SoluzioneViva
+import it.miotreno.core.risultati.StatoCoincidenza
+import it.miotreno.core.seguito.TrattoSeguente
+import it.miotreno.core.stima.Stima
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.CancellationException
+import kotlin.math.roundToInt
+
+// Il viaggio con cambio, uguale su Android e iPhone.
+
+/** Il riquadro tra due treni, con l'alternativa se la coincidenza è a rischio o persa. */
+data class CambioViaggio(val fascia: FasciaCambio, val seLaPerdi: String?)
+
+data class SchedaViaggio(
+    val titolo: String,
+    val sottotitolo: String,
+    val tratti: List<TrattoScheda>,
+    /** Il cambio tra il treno i e il treno i + 1. */
+    val cambi: List<CambioViaggio>,
+)
+
+/** Il viaggio con i dati di adesso; [alternative]: per ogni cambio a rischio, il primo treno dopo. */
+data class ViaggioScaricato(
+    val viva: SoluzioneViva,
+    val andamenti: List<Andamento?>,
+    val alternative: Map<Int, Soluzione>,
+    val co2: String?,
+)
+
+object ViaggioConCambio {
+    private const val FATTORE_PERCORSO = 1.2
+    private const val CO2_TRENO_KM = 0.03
+    private const val CO2_AUTO_KM = 0.16
+
+    /** Senza dati: solo l'orario. */
+    fun soloOrario(s: Soluzione): SoluzioneViva = SoluzioneViva(s, s.tratte.map { Risultati.tratto(it, null, false, null) }, emptyList())
+
+    @Throws(CancellationException::class)
+    suspend fun scarica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, s: Soluzione): ViaggioScaricato? {
+        val andamenti = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
+        val oggi = adessoMs()
+        val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, andamenti[i], OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche) }
+        val v = SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
+        val co2 = provaONull {
+            val pa = tratti.first().codicePartenza?.let { viaggiaTreno.posizioneStazione(it) }
+            val pb = tratti.last().codiceArrivo?.let { viaggiaTreno.posizioneStazione(it) }
+            if (pa == null || pb == null) null else {
+                val km = Stima.distanzaKm(pa, pb) * FATTORE_PERCORSO
+                Testi.t(Chiave.CO2_BREVE, (km * CO2_TRENO_KM).roundToInt().toString(), (km * CO2_AUTO_KM).roundToInt().toString())
+            }
+        }
+        // «Se la perdi»: il primo treno dopo quello del cambio, dalla stazione del cambio alla destinazione.
+        val alternative = mutableMapOf<Int, Soluzione>()
+        v.coincidenze.forEachIndexed { i, c ->
+            if (c.stato == StatoCoincidenza.RISCHIO || c.stato == StatoCoincidenza.PERSA) {
+                val dopo = s.tratte[i + 1].partenzaMs
+                provaONull {
+                    val idDa = leFrecce.cercaLocalita(c.stazione).firstOrNull()?.id
+                    val idA = leFrecce.cercaLocalita(s.destinazione).firstOrNull()?.id
+                    if (idDa == null || idA == null) null
+                    else leFrecce.soluzioni(idDa, idA, dopo + 60_000L).firstOrNull { it.partenzaMs > dopo }
+                }?.let { alternative[i] = it }
+            }
+        }
+        return ViaggioScaricato(v, andamenti, alternative, co2)
+    }
+
+    fun scheda(v: SoluzioneViva, alternative: Map<Int, Soluzione>, co2: String?, bici: Boolean, adessoMs: Long): SchedaViaggio {
+        val s = v.soluzione
+        val tratti = schedaDa(v, false, bici).tratti
+        val giorno = if (OraRoma.stessoGiorno(s.partenzaMs, adessoMs)) Testi.t(Chiave.OGGI) else OraRoma.data(s.partenzaMs)
+        return SchedaViaggio(
+            titolo = "${NomiStazioni.bello(s.origine)} → ${NomiStazioni.bello(s.destinazione)}",
+            sottotitolo = listOfNotNull(giorno, Formati.durata(s.durataMinuti), Formati.cambi(s.cambi), co2).joinToString(" · "),
+            tratti = tratti.map { it.copy(cambio = null) },
+            cambi = tratti.drop(1).mapIndexed { i, t ->
+                CambioViaggio(
+                    t.cambio ?: FasciaCambio(StatoCoincidenza.ORARIO, Testi.t(Chiave.CAMBIO_A, NomiStazioni.bello(s.tratte[i].destinazione)), "", null),
+                    alternative[i]?.let { alt -> Testi.t(Chiave.SE_LA_PERDI, nomeTreno(alt), alt.partenza) },
+                )
+            },
+        )
+    }
+
+    fun testoCondivisione(s: Soluzione): String {
+        val ultima = s.tratte.lastOrNull()
+        return Testi.t(
+            Chiave.TESTO_CONDIVISIONE, ultima?.nomeTreno ?: "", s.arrivo, NomiStazioni.bello(s.destinazione), (ultima?.numero ?: 0).toString(),
+        )
+    }
+
+    /** Si segue il primo treno ([primo]); sceso al cambio, l'app passa da sola a quello dopo. */
+    fun richiesta(v: SoluzioneViva, primo: Andamento): RichiestaSegui {
+        val s = v.soluzione
+        val tratti = v.tratti
+        return RichiestaSegui(
+            titolo = Testi.t(Chiave.SEGUI_IL_VIAGGIO),
+            sottotitolo = "${NomiStazioni.bello(s.origine)} ${s.partenza} → ${NomiStazioni.bello(s.destinazione)} ${s.arrivo}",
+            andamento = primo,
+            sali = tratti.first().codicePartenza,
+            scendi = tratti.first().codiceArrivo,
+            attesoA = tratti.first().codiceArrivo,
+            seguenti = tratti.drop(1).mapNotNull { t ->
+                val n = t.tappa.numero ?: return@mapNotNull null
+                TrattoSeguente(n, t.tappa.nomeTreno, t.tappa.partenzaMs, t.codicePartenza, t.codiceArrivo)
+            },
+        )
+    }
+
+    /** «Regionale veloce 2029»: il primo treno di una soluzione, per esteso. */
+    private fun nomeTreno(s: Soluzione): String {
+        val t = s.tratte.firstOrNull() ?: return ""
+        val nome = t.categoria.ifBlank { t.sigla }
+        return if (t.numero != null) "$nome ${t.numero}" else nome
+    }
+
+    private suspend fun <T> provaONull(blocco: suspend () -> T?): T? = try {
+        blocco()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+}

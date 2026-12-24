@@ -2,6 +2,8 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.datiTreno
+import it.miotreno.core.schermate.rigaStazione
 import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.Risultati

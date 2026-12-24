@@ -65,7 +65,6 @@ import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.schermate.DettaglioCorsa
 import it.miotreno.core.schermate.datiDettaglio
-import it.miotreno.core.schermate.trovaFermata
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -334,17 +333,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
                     }
                     a == null -> Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
                     else -> {
-                        val fermate = a.fermate
-                        val nome = "${tappa.categoria.ifBlank { tappa.sigla }} ${tappa.numero ?: ""}".trim()
-                        val arrivo = fermate.getOrNull(trovaFermata(fermate, tappa.destinazione))?.codice
-                        richiesta = RichiestaSegui(
-                            titolo = Testi.t(Chiave.SEGUI_IL_TRENO, nome),
-                            sottotitolo = "${NomiStazioni.bello(tappa.origine)} ${tappa.partenza} → ${NomiStazioni.bello(tappa.destinazione)} ${tappa.arrivo}",
-                            andamento = a,
-                            sali = fermate.getOrNull(trovaFermata(fermate, tappa.origine))?.codice,
-                            scendi = arrivo,
-                            attesoA = arrivo,
-                        )
+                        richiesta = RichiestaSegui.perTappa(tappa, a)
                     }
                 }
             },

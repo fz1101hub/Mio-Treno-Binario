@@ -1,7 +1,6 @@
 package it.miotreno.app.ui
 
-import it.miotreno.core.schermate.schedaDa
-import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.schermate.ViaggioConCambio
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -43,19 +42,10 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
-import it.miotreno.core.seguito.TrattoSeguente
-import it.miotreno.core.stima.Stima
 import it.miotreno.core.seguito.TrenoSeguito
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
-import kotlinx.coroutines.CancellationException
-import kotlin.math.roundToInt
-
-/** Il riquadro tra due treni, con l'alternativa se la coincidenza è a rischio o persa. */
-data class CambioViaggio(val fascia: FasciaCambio, val seLaPerdi: String?)
 
 class AzioniViaggio(
     val onIndietro: () -> Unit = {},
@@ -173,42 +163,12 @@ fun SchermataViaggio(
     var co2 by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(soluzione) {
-        try {
-            val statistiche = app.puntualita()
-            val oggi = adessoMs()
-            val trovati = soluzione.tratte.map { t -> t.numero?.let { andamentoOppureNiente(app, t) } }
-            andamenti = trovati
-            val tratti = soluzione.tratte.mapIndexed { i, t -> Risultati.tratto(t, trovati[i], OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche) }
-            val v = SoluzioneViva(soluzione, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
-            viva = v
-            val primo = tratti.first().codicePartenza
-            val ultimo = tratti.last().codiceArrivo
-            if (primo != null && ultimo != null) {
-                val pa = app.viaggiaTreno.posizioneStazione(primo)
-                val pb = app.viaggiaTreno.posizioneStazione(ultimo)
-                if (pa != null && pb != null) {
-                    val km = Stima.distanzaKm(pa, pb) * FATTORE_PERCORSO_VIAGGIO
-                    co2 = Testi.t(Chiave.CO2_BREVE, (km * CO2_TRENO).roundToInt().toString(), (km * CO2_AUTO).roundToInt().toString())
-                }
-            }
-            // «Se la perdi»: il primo treno dopo quello del cambio, dalla stazione del cambio alla destinazione.
-            val nuove = mutableMapOf<Int, Soluzione>()
-            v.coincidenze.forEachIndexed { i, c ->
-                if (c.stato == StatoCoincidenza.RISCHIO || c.stato == StatoCoincidenza.PERSA) {
-                    val idDa = app.leFrecce.cercaLocalita(c.stazione).firstOrNull()?.id
-                    val idA = app.leFrecce.cercaLocalita(soluzione.destinazione).firstOrNull()?.id
-                    val dopo = soluzione.tratte[i + 1].partenzaMs
-                    if (idDa != null && idA != null) {
-                        app.leFrecce.soluzioni(idDa, idA, dopo + 60_000L).firstOrNull { it.partenzaMs > dopo }?.let { nuove[i] = it }
-                    }
-                }
-            }
-            alternative = nuove
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Senza ViaggiaTreno o lefrecce.it si vede l'orario della soluzione.
-        }
+        // Senza ViaggiaTreno o lefrecce.it si vede l'orario della soluzione.
+        val d = ViaggioConCambio.scarica(app.leFrecce, app.viaggiaTreno, app.puntualita(), soluzione) ?: return@LaunchedEffect
+        viva = d.viva
+        andamenti = d.andamenti
+        alternative = d.alternative
+        co2 = d.co2
     }
 
     val v = viva ?: SoluzioneViva(
@@ -216,8 +176,7 @@ fun SchermataViaggio(
         soluzione.tratte.map { Risultati.tratto(it, null, false, null) },
         emptyList(),
     )
-    val scheda = schedaDa(v, false, app.dati.preferenzeViaggio.bici)
-    val giorno = if (OraRoma.stessoGiorno(soluzione.partenzaMs, adessoMs())) Testi.t(Chiave.OGGI) else OraRoma.data(soluzione.partenzaMs)
+    val scheda = ViaggioConCambio.scheda(v, alternative, co2, app.dati.preferenzeViaggio.bici, adessoMs())
     val primo = andamenti.firstOrNull()
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
     richiesta?.let { r ->
@@ -228,23 +187,14 @@ fun SchermataViaggio(
     }
 
     ContenutoViaggio(
-        titolo = "${NomiStazioni.bello(soluzione.origine)} → ${NomiStazioni.bello(soluzione.destinazione)}",
-        sottotitolo = listOfNotNull(giorno, Formati.durata(soluzione.durataMinuti), Formati.cambi(soluzione.cambi), co2).joinToString(" · "),
-        tratti = scheda.tratti.map { it.copy(cambio = null) },
-        cambi = scheda.tratti.drop(1).mapIndexed { i, t ->
-            CambioViaggio(
-                t.cambio ?: FasciaCambio(StatoCoincidenza.ORARIO, Testi.t(Chiave.CAMBIO_A, NomiStazioni.bello(soluzione.tratte[i].destinazione)), "", null),
-                alternative[i]?.let { alt -> Testi.t(Chiave.SE_LA_PERDI, nomeTrenoLungo(alt), alt.partenza) },
-            )
-        },
+        titolo = scheda.titolo,
+        sottotitolo = scheda.sottotitolo,
+        tratti = scheda.tratti,
+        cambi = scheda.cambi,
         azioni = AzioniViaggio(
             onIndietro = onIndietro,
             onCondividi = {
-                val ultima = soluzione.tratte.lastOrNull()
-                val testo = Testi.t(
-                    Chiave.TESTO_CONDIVISIONE, ultima?.nomeTreno ?: "", soluzione.arrivo,
-                    NomiStazioni.bello(soluzione.destinazione), (ultima?.numero ?: 0).toString(),
-                )
+                val testo = ViaggioConCambio.testoCondivisione(soluzione)
                 val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
                 runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
             },
@@ -253,24 +203,11 @@ fun SchermataViaggio(
                 apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
             },
             onSegui = {
-                val tratti = v.tratti
                 if (primo == null) {
                     Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
                 } else {
                     // Si segue il primo treno; sceso al cambio, il servizio passa da solo a quello dopo.
-                    richiesta = RichiestaSegui(
-                        titolo = Testi.t(Chiave.SEGUI_IL_VIAGGIO),
-                        sottotitolo = "${NomiStazioni.bello(soluzione.origine)} ${soluzione.partenza} → " +
-                            "${NomiStazioni.bello(soluzione.destinazione)} ${soluzione.arrivo}",
-                        andamento = primo,
-                        sali = tratti.first().codicePartenza,
-                        scendi = tratti.first().codiceArrivo,
-                        attesoA = tratti.first().codiceArrivo,
-                        seguenti = tratti.drop(1).mapNotNull { t ->
-                            val n = t.tappa.numero ?: return@mapNotNull null
-                            TrattoSeguente(n, t.tappa.nomeTreno, t.tappa.partenzaMs, t.codicePartenza, t.codiceArrivo)
-                        },
-                    )
+                    richiesta = ViaggioConCambio.richiesta(v, primo)
                 }
             },
             onSalva = {
@@ -282,22 +219,3 @@ fun SchermataViaggio(
         ),
     )
 }
-
-private suspend fun andamentoOppureNiente(app: MioTrenoApp, tappa: Tappa): Andamento? = try {
-    app.viaggiaTreno.andamentoDellaTappa(tappa)
-} catch (e: CancellationException) {
-    throw e
-} catch (e: Exception) {
-    null
-}
-
-/** «Regionale veloce 2029»: il primo treno di una soluzione, per esteso. */
-private fun nomeTrenoLungo(s: Soluzione): String {
-    val t = s.tratte.firstOrNull() ?: return ""
-    val nome = t.categoria.ifBlank { t.sigla }
-    return if (t.numero != null) "$nome ${t.numero}" else nome
-}
-
-private const val FATTORE_PERCORSO_VIAGGIO = 1.2
-private const val CO2_TRENO = 0.03
-private const val CO2_AUTO = 0.16

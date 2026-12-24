@@ -1,5 +1,9 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.TipoTreno
+import it.miotreno.core.schermate.fermateMonitor
+import it.miotreno.core.schermate.impresaBella
+import it.miotreno.core.schermate.rigaStazione
 import androidx.compose.ui.unit.sp
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.fonti.TabelloneCompleto
@@ -63,39 +67,6 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-
-/** I tipi di treno del tabellone (filtri della tavola M3-Stazione). */
-enum class TipoTreno(val nome: Chiave) {
-    TUTTI(Chiave.FILTRO_TUTTI), FRECCE(Chiave.FILTRO_FRECCE), INTERCITY(Chiave.FILTRO_INTERCITY),
-    REGIONALI(Chiave.FILTRO_REGIONALI), ITALO(Chiave.FILTRO_ITALO);
-
-    companion object {
-        fun di(categoria: String, sigla: String): TipoTreno {
-            val c = categoria.trim().uppercase()
-            return when {
-                c.startsWith("IT") || sigla.uppercase().startsWith("ITALO") -> ITALO
-                c in setOf("FR", "FA", "FB", "ES", "ESC", "AV") || c.startsWith("FRECCIA") -> FRECCE
-                c in setOf("IC", "ICN", "EC", "EN", "EXP") || c.startsWith("INTERCITY") -> INTERCITY
-                else -> REGIONALI
-            }
-        }
-    }
-}
-
-data class RigaStazione(
-    val chiave: String,
-    val ora: String,
-    val luogo: String,
-    val treno: String,
-    val binario: String?,
-    val statoBinario: StatoBinario,
-    val binarioPrima: String?,
-    val ritardo: Int?,
-    val storico: Boolean,
-    val soppresso: Boolean,
-    val nota: String? = null,
-    val tipo: TipoTreno,
-)
 
 class AzioniStazione(
     val onIndietro: () -> Unit = {},
@@ -230,32 +201,6 @@ internal fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
     }
 }
 
-/** Da una riga di ViaggiaTreno (o Italo) alla riga della tavola; «di solito» per i treni non ancora partiti. */
-fun rigaStazione(r: RigaTabellone, diSolito: Int?): RigaStazione {
-    val effettivo = r.binarioEffettivo
-    val programmato = r.binarioProgrammato
-    val cambiato = effettivo != null && programmato != null && effettivo != programmato
-    val lontano = r.orarioMs > adessoMs() + MINUTI_DI_SOLITO * 60_000L
-    val storico = r.ritardo == 0 && !r.inStazione && effettivo == null && lontano && diSolito != null
-    return RigaStazione(
-        chiave = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}",
-        ora = r.orario,
-        luogo = NomiStazioni.bello(r.luogo),
-        treno = r.impresa?.let { "${impresaBella(it)} · ${r.sigla}" } ?: r.sigla,
-        binario = effettivo ?: programmato,
-        statoBinario = when {
-            cambiato -> StatoBinario.CAMBIATO
-            effettivo != null -> StatoBinario.CONFERMATO
-            else -> StatoBinario.PREVISTO
-        },
-        binarioPrima = if (cambiato) programmato else null,
-        ritardo = if (storico) diSolito else r.ritardo,
-        storico = storico,
-        soppresso = r.soppresso,
-        tipo = TipoTreno.di(r.categoria, r.sigla),
-    )
-}
-
 /** Il tabellone collegato ai dati: si aggiorna da solo ogni minuto. */
 @Composable
 fun SchermataStazione(
@@ -332,19 +277,6 @@ fun SchermataStazione(
 
 private const val AGGIORNA_TABELLONE_MS = 60_000L
 
-/** «ARENAWAYS» → «Arenaways». */
-internal fun impresaBella(impresa: String): String =
-    impresa.lowercase().split(' ').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
-
-/** Le fermate del monitor: «FERMA A: MANTA (09:38) - VERZUOLO (09:42)» → «Manta 9:38», «Verzuolo 9:42». */
-internal fun fermateMonitor(testo: String?): List<Pair<String, String>> {
-    val corpo = testo?.substringAfter(':', "")?.trim().orEmpty()
-    val voce = Regex("""(.+?)\s*\((\d{1,2}):(\d{2})\)""")
-    return corpo.split(" - ").mapNotNull { pezzo ->
-        voce.find(pezzo.trim())?.let { m -> NomiStazioni.bello(m.groupValues[1].trim()) to "${m.groupValues[2].toInt()}:${m.groupValues[3]}" }
-    }
-}
-
 /** Un treno preso dal monitor di RFI: orario, ritardo, binario e fermate viste da questa stazione. */
 @Composable
 internal fun FoglioCorsaMonitor(r: RigaTabellone, tipo: TipoTabellone, onChiudi: () -> Unit) {
@@ -390,5 +322,3 @@ internal fun FoglioCorsaMonitor(r: RigaTabellone, tipo: TipoTabellone, onChiudi:
     )
 }
 
-/** Oltre quanti minuti da adesso un treno con ritardo zero mostra «di solito». */
-private const val MINUTI_DI_SOLITO = 10
