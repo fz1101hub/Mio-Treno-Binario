@@ -1,4 +1,4 @@
-kmp: failure
+kmp: cancelled
 xcodegen: skipped
 ios: skipped
 watch: skipped
