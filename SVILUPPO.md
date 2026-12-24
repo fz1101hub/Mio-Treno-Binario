@@ -7,7 +7,7 @@ Repository: `fz1101hub/Mio-Treno-Binario`, push diretto su `main`.
 
 - Progetto grafico (canvas): https://claude.ai/artifact/VJMXu7aewWMjsRGtkJLMrq (pagine «M3» = Android, «iPhone» = iOS)
 - Piano di lavoro: https://claude.ai/artifact/TR4uRxP1V5ddMhAriSkfEF
-- Skill Alexa v20.2: progetto separato, già pronto
+- Skill Alexa v20.3: progetto separato, già pronto
 
 ## Come si compila e come si leggono gli esiti
 
@@ -38,7 +38,7 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 - Tutte le 19 funzioni spente al primo avvio; si scelgono nel primo avvio o in Impostazioni › Funzioni.
 - Temi: c'è la voce Tema con «Binario»; gli altri 7 si sviluppano dopo.
 - Sincronizzazione: motore LWW per voce con orologio ibrido (`shared/.../sincro`). Telefono → orologio:
-  Data Layer su Wear OS, WatchConnectivity su Apple Watch. Tra telefoni (iCloud / Google Drive): da fare.
+  Data Layer su Wear OS, WatchConnectivity su Apple Watch. Tra dispositivi Apple: iCloud. Tra telefoni qualsiasi: Allinea.
 - Cotral: si usa anche senza licenza pubblicata, citando la fonte.
 - Android Auto: resta (categoria POI). CarPlay: widget small e Live Activity, niente app completa.
 - Google Cloud rimandato.
@@ -117,39 +117,41 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 - [x] Orologi: «Le tue tratte» su Wear OS e Apple Watch, con i prossimi tre treni nel verso giusto per l'ora
 - [x] Icona dell'app su iPhone e Apple Watch (asset catalog, 1024 px, stesso treno bianco su verde dell'icona Android)
 
-## Prossimi passi (in ordine)
+## Com'è fatta l'app (dicembre 2026)
 
-0. **Rifare tutto come nelle tavole** (richiesta di Francesca del 4/12): ogni schermata Android si rifà dalla sua tavola
-   M3-*, con una prova Roborazzi in `SchermateTest.kt` e il confronto con la tavola (`schermate-android/` nel ramo
-   `ci-risultati`). Le cose che non si possono fare come disegnate sono nel documento di confronto, sezione «Dati che
-   le fonti non danno»; lì ci sono anche le decisioni che aspettano Francesca.
-   - Fatte: Pianifica, Partenze, Risultati, Dettaglio, Viaggio con cambio, Segui il treno (Avvisami), In viaggio,
-     Per te, Treni preferiti, Stazione, Treno per numero, Avvisi e scioperi, Preferenze, Primo e ultimo,
-     Il tuo mattino, Orari salvati (anche il dettaglio), Impostazioni, Funzioni, Primo avvio, Il tuo mese, Il tuo anno,
-     Abbonamento, Bonus, Spese730, Sveglia (fascia garantita, coincidenza, controllo la sera prima), Viaggi di lavoro
-     (CSV e PDF), Informazioni, Fonti, Privacy, Allinea, Lavori, Cambio orario, Puntualità (con «Registra i miei
-     preferiti», ogni sera alle 23:40, un anno nel file `registro_preferiti.tsv`), Accessibilità e Sala Blu (servizio
-     JSON della pagina RFI «Stato ascensori e rampe» e scheda Infoaccessibilità della pagina stazione).
-   - Tabellone, widget e Android Auto: ai treni di ViaggiaTreno (e Italo) si aggiungono quelli delle imprese che
-     ViaggiaTreno non ha (Arenaways) presi dal Monitor Arrivi e Partenze di RFI (`MonitorRfi.kt`); toccandoli si
-     vedono orario, ritardo, binario e fermate successive. Su iPhone ancora no.
-   - Prova dell'app vera: `PercorsoTest.kt` apre MainActivity e attraversa primo avvio, schede e schermate (foto Vero-*).
-   - Da fare: Indennizzo, RiepilogoRitardo, Temi, PianoB, InStazione, VistaSemplice, Convalida,
-     Agenda, Widget, Orologio, Assistente, ControlliRapidi, LiveUpdate, AndroidAuto, Regionali, Estero, Condividi;
-     in Per te mancano ancora Viaggi in programma e Altre ferrovie; restano le schede vecchie di Ultimo treno e
-     Calendario; in Accessibilità manca l'avviso quando l'ascensore riparte; poi Tablet e Pieghevole; poi iOS
-     dalle tavole iOS-*.
-   - Nelle tavole ma non nei dati (scritto anche nel documento di confronto): in Lavori l'ora dei lavori e il treno
-     che cambia (il feed RFI dà titolo, data e regione); in Cambio orario il treno di riserva della sveglia e gli
-     orari salvati; in Viaggi di lavoro «dal biglietto» (aspetta i biglietti) e l'agenda (al suo posto «Altri viaggi
-     del mese»).
-1. Restano 3 funzioni in attesa:
-   - **Biglietto** e **Convalida**: Francesca manda alcuni biglietti veri (PDF o email Trenitalia/Italo).
-   - **Porta** (Transitous): da valutare insieme (regole d'uso: contatto sopra 720 ricerche al giorno in tutto).
-   - Arrivo in stazione e Ultimo treno restano senza posizione in background (decisione del 2/12).
-2. Il riepilogo dell'anno potrà aggiungere chilometri e CO₂ stimati (servono le distanze tra stazioni).
-3. Schermate per gli store (si possono fare in CI con i simulatori); icona in formato Icon Composer per Liquid Glass.
-4. Sincronizzazione tra telefoni Android via Google Drive: rimandata con Google Cloud.
+Ogni schermata ha due parti: la logica e i testi già pronti nel core, il disegno nativo su ogni piattaforma. Così Android,
+iPhone, orologi e widget dicono le stesse cose.
+
+- `shared/.../core/schermate/Scheda*.kt`: per ogni schermata un `object` con le funzioni che preparano una «Pagina…»
+  (stringhe pronte, colori come stato). Una funzione nuova si comincia sempre da qui, con la sua prova in `commonTest`.
+- Android: `androidApp/.../ui/Schermo*.kt`, con `Contenuto…` (senza rete, dati fissi: serve alle prove) e `Schermata…`
+  (collegata ai dati). Una prova per tavola in `SchermateTest.kt` (foto M3-* su `ci-risultati/schermate-android/`).
+- iPhone: `iosApp/iOS/*.swift`, stesso schema (`Contenuto…` e `Vista…`), una prova per tavola in
+  `iosApp/Schermate/SchermateTest.swift` (foto iOS-* su `ci-risultati/schermate-ios/`).
+- Orologi, widget, complicazioni e tile usano `Polso` (`SchedaPolso.kt`) e `SchedaWidget`; Siri e l'assistente `core/voce`.
+- Notifiche: ognuna apre la sua schermata. Android `MainActivity.APRI` + `APRIBILI`, iPhone `Tocchi.dove` + `Radice.apriRichiesta`:
+  gli stessi nomi («mattino», «avvisi», «lavori», «abbonamento», «bonus», «spese730», «indennizzo», «agenda», «pianoB:…», «treno:…»).
+- Testi dell'app in `shared/testi/testi.tsv`; quelli che iOS legge da file (frasi di Siri, permessi, opzioni dei widget) in
+  `iosApp/lingue.tsv`, poi `python3 -I tools/ios/lingue.py`.
+
+Schermate fatte su entrambe dalle loro tavole, oltre a quelle elencate sopra: Piano B, Indennizzo e Riepilogo del ritardo
+(immagine da condividere o salvare), Widget della tratta con le sue scelte (ogni widget le sue), Sincronizzazione, Allinea
+(codice QR o file, con conferma se il file arriva da un'altra app), Copie di sicurezza (una al giorno per 7 giorni e una prima di
+ogni importazione), Viaggi in programma (importazione dal testo della mail, scioperi del giorno, promemoria), Ferrovie regionali
+(dall'orario sul telefono, `LineeRegionali.kt`), Treni all'estero (Svizzera, transport.opendata.ch), Vista semplice, Siri e
+controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`NotificationCompat.ProgressStyle`).
+
+## Prossimi passi
+
+1. Aspettano Francesca:
+   - **Biglietto** e **Convalida**: alcuni biglietti veri (PDF o email Trenitalia/Italo).
+   - **Porta a porta** (Transitous): da valutare insieme (regole d'uso: contatto sopra 720 ricerche al giorno in tutto).
+   - **Google Drive** (sincronizzazione tra telefoni Android): serve un progetto Google Cloud.
+   - **Temi** oltre Binario; **Arrivo in stazione** e **Ultimo treno** con la posizione in background (per ora no).
+2. Nelle tavole ma non nelle fonti: in Lavori l'ora dei lavori e il treno che cambia (il feed RFI dà titolo, data e regione);
+   in Treni all'estero la Francia (nessuna fonte aperta senza registrazione); in Ferrovie regionali Roma–Lido e Roma–Viterbo
+   (Cotral non pubblica un GTFS); in Piano B bus e metro con gli orari (oggi si aprono nelle mappe).
+3. Schermate per gli store; icona in formato Icon Composer per Liquid Glass.
 
 ## Note tecniche
 
