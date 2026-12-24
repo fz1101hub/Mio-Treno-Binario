@@ -1,2 +1,2 @@
-1594:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSegui.swift:196:24: error: value of optional type 'Bool?' must be unwrapped to a value of type 'Bool'
-1762:** BUILD FAILED **
+1804:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:109:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
+2029:** BUILD SUCCEEDED **

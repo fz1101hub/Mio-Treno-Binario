@@ -1,0 +1,2 @@
+193:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Schermate/SchermateTest.swift:107:18: error: missing argument for parameter 'scheda' in call
+317:** TEST FAILED **
