@@ -1,5 +1,6 @@
 package it.miotreno.core.regole
 
+import it.miotreno.core.fonti.Francia
 import it.miotreno.core.puntualita.StatistichePuntualita
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.testi.Chiave
@@ -17,8 +18,12 @@ object Indennizzo {
         else -> 0
     }
 
-    /** Come [percentualeUe], più il bonus del 25% che Trenitalia dà sulle Frecce da 30 a 59 minuti. */
+    /**
+     * Come [percentualeUe], più il bonus del 25% che Trenitalia dà sulle Frecce da 30 a 59 minuti. Per i treni di SNCF 0:
+     * hanno regole loro e non si chiede niente a Trenitalia.
+     */
     fun percentuale(ritardoMinuti: Int, categoria: String): Int {
+        if (categoria.trim().uppercase() in Francia.SIGLE) return 0
         val ue = percentualeUe(ritardoMinuti)
         if (ue > 0) return ue
         return if (Puntualita.freccia(categoria) && ritardoMinuti >= 30) 25 else 0

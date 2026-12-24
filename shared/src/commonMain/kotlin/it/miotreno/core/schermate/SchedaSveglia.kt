@@ -10,6 +10,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.OrarioTratta
 import it.miotreno.core.tratte.Tratta
 
 // «Sveglia che segue il treno», uguale su Android e iPhone.
@@ -101,8 +102,6 @@ object SchedaSveglia {
     suspend fun treni(leFrecce: LeFrecce, tratta: Tratta, imp: ImpostazioniSveglia, adessoMs: Long): List<Soluzione> {
         val domani = OraRoma.daEpoch(OraRoma.mezzanotte(adessoMs) + 30 * 3_600_000L)
         val da = OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, imp.ora, imp.minuto) + 20 * 60_000L
-        val idDa = leFrecce.idDi(tratta.da) ?: return emptyList()
-        val idA = leFrecce.idDi(tratta.a) ?: return emptyList()
-        return leFrecce.soluzioni(idDa, idA, da).take(6)
+        return OrarioTratta.fra(leFrecce, tratta.da, tratta.a)?.soluzioni(da).orEmpty().take(6)
     }
 }

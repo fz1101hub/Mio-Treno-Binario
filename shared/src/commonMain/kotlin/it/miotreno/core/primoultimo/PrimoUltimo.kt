@@ -1,7 +1,7 @@
 package it.miotreno.core.primoultimo
 
-import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.tratte.OrarioTratta
 import kotlinx.coroutines.CancellationException
 
 /** Un treno estremo della giornata e quello vicino (penultimo o secondo). */
@@ -9,7 +9,7 @@ data class Estremo(val soluzione: Soluzione, val vicino: Soluzione?)
 
 /**
  * «Primo e ultimo treno» (tavola M3-PrimoUltimo): l'ultimo treno di un giorno e il primo del giorno dopo,
- * dall'orario di lefrecce.it. Come per le ferrovie, la giornata va dalle 3 alle 3: il treno delle 0:20 è l'ultimo di
+ * dall'orario della tratta ([OrarioTratta]). Come per le ferrovie, la giornata va dalle 3 alle 3: il treno delle 0:20 è l'ultimo di
  * stasera, non il primo di domani.
  */
 object PrimoUltimo {
@@ -42,23 +42,24 @@ object PrimoUltimo {
     }
 
     /** L'ultimo treno del giorno: si scorre l'orario dalla sera fino alle 3 di notte. */
-    suspend fun ultimo(leFrecce: LeFrecce, idDa: Long, idA: Long, mezzanotteMs: Long): Estremo? {
+    @Throws(Exception::class)
+    suspend fun ultimo(orario: OrarioTratta, mezzanotteMs: Long): Estremo? {
         for (inizio in listOf(20 * ORA, 14 * ORA, 5 * ORA)) {
-            val trovate = scorri(leFrecce, idDa, idA, mezzanotteMs + inizio, mezzanotteMs + INIZIO + GIORNO)
+            val trovate = scorri(orario, mezzanotteMs + inizio, mezzanotteMs + INIZIO + GIORNO)
             ultimi(trovate, mezzanotteMs)?.let { return it }
         }
         return null
     }
 
-    suspend fun primo(leFrecce: LeFrecce, idDa: Long, idA: Long, mezzanotteMs: Long): Estremo? =
-        primi(leFrecce.soluzioni(idDa, idA, mezzanotteMs + INIZIO), mezzanotteMs)
+    @Throws(Exception::class)
+    suspend fun primo(orario: OrarioTratta, mezzanotteMs: Long): Estremo? = primi(orario.soluzioni(mezzanotteMs + INIZIO), mezzanotteMs)
 
-    private suspend fun scorri(leFrecce: LeFrecce, idDa: Long, idA: Long, daMs: Long, fineMs: Long): List<Soluzione> {
+    private suspend fun scorri(orario: OrarioTratta, daMs: Long, fineMs: Long): List<Soluzione> {
         val tutte = mutableListOf<Soluzione>()
         var da = daMs
         repeat(PAGINE) {
             val pagina = try {
-                leFrecce.soluzioni(idDa, idA, da)
+                orario.soluzioni(da)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

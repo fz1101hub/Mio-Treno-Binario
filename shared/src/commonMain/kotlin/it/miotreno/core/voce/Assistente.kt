@@ -18,6 +18,7 @@ import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.PianoB
+import it.miotreno.core.tratte.OrarioTratta
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
@@ -269,10 +270,9 @@ class Assistente(
 
     @Throws(Exception::class)
     suspend fun primoDomani(tratta: Tratta): RispostaVoce = protetta {
-        val da = leFrecce.idDi(tratta.da) ?: return@protetta FrasiVoce.primoDomani(tratta, null)
-        val a = leFrecce.idDi(tratta.a) ?: return@protetta FrasiVoce.primoDomani(tratta, null)
+        val orario = OrarioTratta.fra(leFrecce, tratta.da, tratta.a) ?: return@protetta FrasiVoce.primoDomani(tratta, null)
         val domani = OraRoma.mezzanotte(OraRoma.mezzanotte(adessoMs()) + 30 * 3_600_000L)
-        FrasiVoce.primoDomani(tratta, PrimoUltimo.primo(leFrecce, da, a, domani))
+        FrasiVoce.primoDomani(tratta, PrimoUltimo.primo(orario, domani))
     }
 
     @Throws(Exception::class)

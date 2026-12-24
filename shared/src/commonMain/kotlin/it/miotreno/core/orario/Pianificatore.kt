@@ -292,13 +292,7 @@ class Pianificatore(private val orario: Orario) {
         )
     }
 
-    /** Minuti dalla mezzanotte di [giorno] (anche oltre 24:00 o negativi) in millisecondi, con l'ora legale giusta. */
-    private fun istante(giorno: Int, minuti: Int): Long {
-        val g = giorno + minuti.floorDiv(1440)
-        val m = minuti.mod(1440)
-        val (anno, mese, giornoMese) = OraRoma.daGiorni(g.toLong())
-        return OraRoma.aEpoch(anno, mese, giornoMese, m / 60, m % 60)
-    }
+    private fun istante(giorno: Int, minuti: Int): Long = Orario.istante(giorno, minuti)
 
     /** Un elenco di interi che cresce, senza scatole. */
     private class Interi {

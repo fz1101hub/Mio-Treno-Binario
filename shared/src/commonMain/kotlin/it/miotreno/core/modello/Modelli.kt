@@ -124,8 +124,8 @@ data class CorsaTrovata(
 
 /** Nomi di stazione in maiuscolo da ViaggiaTreno → forma leggibile. */
 object NomiStazioni {
-    private val MINUSCOLE = setOf("di", "del", "della", "dei", "delle", "da", "in", "al", "alla", "e", "sul", "sulla")
-    private val SIGLE = setOf("FS", "FF", "SS", "AV", "FN", "RFI", "FL", "FM", "FR", "IC")
+    private val MINUSCOLE = setOf("di", "del", "della", "dei", "delle", "da", "in", "al", "alla", "e", "sul", "sulla", "de", "des", "du", "les", "sur", "en")
+    private val SIGLE = setOf("FS", "FF", "SS", "AV", "FN", "RFI", "FL", "FM", "FR", "IC", "TGV")
 
     fun bello(nome: String): String {
         val parole = nome.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -207,6 +207,9 @@ object NomiTreni {
         // Le ferrovie regionali dell'orario sul telefono, con il nome dell'impresa.
         "EAV" to "EAV", "FAL" to "Ferrovie Appulo Lucane", "FDG" to "Ferrovie del Gargano", "FNB" to "Ferrotramviaria",
         "FUC" to "Mi.Co.Tra.", "FTM" to "Trento-Malè", "TFT" to "TFT", "ARST" to "ARST", "FGC" to "Genova-Casella",
+        "COTRAL" to "Cotral",
+        // I treni francesi.
+        "TER" to "TER", "TGV" to "TGV INOUI", "OUIGO" to "Ouigo", "INT" to "Intercités",
     )
 
     fun lungo(categoria: String): String = NOMI[categoria.trim().uppercase()] ?: categoria.trim()

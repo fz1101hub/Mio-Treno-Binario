@@ -568,8 +568,54 @@ final class SchermateTest: XCTestCase {
                     RigaEstero(chiave: "2", ora: "17:38", luogo: "Chiasso", treno: "S10", binario: "2", binarioPrima: "1", ritardo: 0),
                     RigaEstero(chiave: "3", ora: "17:45", luogo: "Zürich HB", treno: "InterCity 2", binario: "1", binarioPrima: nil, ritardo: 0),
                     RigaEstero(chiave: "4", ora: "17:59", luogo: "Bellinzona", treno: "RE80", binario: "2", binarioPrima: nil, ritardo: 2),
-                ]
+                ],
+                francia: self.treniFrancesi, altriFrancia: true
             )
+        }
+    }
+
+    private var treniFrancesi: [RigaFrancia] {
+        func soluzione(_ da: String, _ a: String) -> Soluzione {
+            Soluzione(origine: da, destinazione: a, partenzaMs: 0, arrivoMs: 0, partenza: "", arrivo: "", durata: "", tratte: [], prezzoCentesimi: nil, stato: "")
+        }
+        return [
+            RigaFrancia(
+                chiave: "1", treno: "Frecciarossa 9296", binario: nil, tragitto: "Milano Centrale 16:25 → Paris Gare de Lyon 23:33",
+                nota: "Trenitalia France · prima fermata in Francia: Modane", avviso: nil, ritardo: k(7), soppresso: false, soluzione: soluzione("Milano Centrale", "Paris Gare de Lyon")
+            ),
+            RigaFrancia(
+                chiave: "2", treno: "TER 86014", binario: "2", tragitto: "Ventimiglia 17:41 → Monaco Monte Carlo 18:07",
+                nota: "Nice Ville 18:31 · Grasse 19:26", avviso: "Avviso SNCF: Bus entre Menton et Monaco après 21h", ritardo: k(0), soppresso: false,
+                soluzione: soluzione("Ventimiglia", "Monaco Monte Carlo")
+            ),
+        ]
+    }
+
+    /// La parte sotto di «Treni all'estero», che nella foto intera resta fuori dallo schermo.
+    func testFrancia() {
+        dentro("iOS-Francia", "Lugano") {
+            Schermata(spazio: 10) {
+                TitoloGruppo(testo: t(.esteroFrancia))
+                ForEach(self.treniFrancesi, id: \.chiave) { r in SchedaFranciaVista(r: r) }
+            }
+        }
+    }
+
+    func testAndataRitorno() {
+        scheda("iOS-AndataRitorno", .pianifica, t(.schedaPianifica)) {
+            ContenutoPianifica(da: "Roma Termini", a: "Torino Porta Nuova", giorno: "Oggi", ora: "Adesso", tratte: self.tratte, ritorno: ("Domani", "18:00"))
+        }
+    }
+
+    func testRisultatiRitorno() {
+        dentro("iOS-RisultatiRitorno", "Torino → Roma") {
+            ContenutoRisultati(aggiornato: "Tempo reale · 17:28", filtro: .constant(.tutti), ritorno: .constant(true), righe: [
+                RigaRisultato(
+                    chiave: "1", parte: "18:00", arriva: "22:20", treni: "Frecciarossa 9551", binario: "17", statoBinario: .previsto, binarioPrima: nil,
+                    ritardo: self.k(3), storico: true, soppresso: false, durata: "4h 20m", cambi: "diretto", statoCambi: nil, nota: "26/30 in orario",
+                    prezzo: "da 49 €", preferita: false, avviso: nil
+                ),
+            ])
         }
     }
 }

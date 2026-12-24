@@ -237,7 +237,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                         },
                     ),
                     onIndietro = { nav.popBackStack() },
-                    ancheOrario = campo == "da" || campo == "a",
+                    // Il tabellone della stazione viene da ViaggiaTreno; per un viaggio vanno bene anche Nizza o Ostia.
+                    ancheOrario = campo != "stazione",
                     onScelta = { s ->
                         when (campo) {
                             "a" -> piano.a = s
@@ -320,8 +321,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     SchermataViaggio(
                         app = app,
                         soluzione = s,
-                        da = piano.da,
-                        a = piano.a,
+                        da = piano.verso.da,
+                        a = piano.verso.a,
                         onAlternativa = { alt -> apriDettaglio(alt) },
                         onAnteprima = anteprima,
                         onIndietro = { nav.popBackStack() },
@@ -408,7 +409,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("estero") {
-                SchermataEstero(onRegionali = { nav.navigate("regionali") }, onIndietro = { nav.popBackStack() })
+                SchermataEstero(app, onTreno = apriDettaglio, onRegionali = { nav.navigate("regionali") }, onIndietro = { nav.popBackStack() })
             }
             composable("regionali") {
                 SchermataRegionali(app, onIndietro = { nav.popBackStack() })

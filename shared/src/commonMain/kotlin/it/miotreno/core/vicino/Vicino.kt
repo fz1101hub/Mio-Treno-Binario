@@ -9,6 +9,7 @@ import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.OrarioTratta
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
 
@@ -92,15 +93,14 @@ object UltimoTreno {
     /** Scarica le soluzioni fino alla fine del servizio (al massimo 5 pagine da 10). */
     @Throws(Exception::class)
     suspend fun cerca(leFrecce: LeFrecce, tratta: Tratta, adessoMs: Long, quanti: Int): List<Soluzione> {
-        val idDa = leFrecce.idDi(tratta.da) ?: return emptyList()
-        val idA = leFrecce.idDi(tratta.a) ?: return emptyList()
+        val orario = OrarioTratta.fra(leFrecce, tratta.da, tratta.a) ?: return emptyList()
         val fine = fineServizio(adessoMs)
         val d = OraRoma.daEpoch(adessoMs)
         // Si parte dalle 20 (o da adesso, se è più tardi): gli ultimi treni non sono prima.
         var da = maxOf(adessoMs, if (d.ora >= DALLE) OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0) else adessoMs)
         val tutte = mutableListOf<Soluzione>()
         for (pagina in 0 until 5) {
-            val trovate = leFrecce.soluzioni(idDa, idA, da)
+            val trovate = orario.soluzioni(da)
             if (trovate.isEmpty()) break
             tutte += trovate
             val ultima = trovate.maxOf { it.partenzaMs }

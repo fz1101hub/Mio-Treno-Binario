@@ -1,5 +1,7 @@
 package it.miotreno.core.orario
 
+import it.miotreno.core.tempo.OraRoma
+
 /**
  * L'orario ufficiale sul telefono, come in Binario: i pack GTFS (Italo, Trenitalia, le ferrovie regionali) convertiti
  * in CI da tools/orari/costruisci_orari.py in un indice binario compatto, letto da questo stesso codice su Android e
@@ -70,6 +72,30 @@ class Orario private constructor(
     fun bus(corsa: Int): Boolean = corsaModo[corsa].toInt() == 1
     fun packDi(corsa: Int): PackOrario = pack[corsaPack[corsa].toInt() and 0xFF]
 
+    /** La corsa numero [numero] del pack [pack] che parte nel giorno [giorno] (giorni dal 1970-01-01), o null. */
+    fun corsa(pack: String, numero: Int, giorno: Int): CorsaOrario? {
+        for (k in 0 until corse) if (corsaNumero[k] == numero && attiva(k, giorno) && packDi(k).id == pack) return corsaIntera(k, giorno)
+        return null
+    }
+
+    /** Tutte le fermate della corsa [corsa] che parte nel giorno [giorno]. */
+    internal fun corsaIntera(corsa: Int, giorno: Int): CorsaOrario {
+        val prima = corsaPrima[corsa]
+        val quante = corsaFermate[corsa]
+        return CorsaOrario(
+            sigla = sigla(corsa), numero = corsaNumero[corsa], pack = packDi(corsa).id, giornoMs = istante(giorno, 0),
+            fermate = List(quante) { n ->
+                val i = prima + n
+                val nodo = nodi[fermataNodo[i]]
+                FermataOrario(
+                    codice = nodo.codice, nome = nodo.nome,
+                    arrivoMs = if (n == 0) null else istante(giorno, fermataArrivo[i]),
+                    partenzaMs = if (n == quante - 1) null else istante(giorno, fermataPartenza[i]),
+                )
+            },
+        )
+    }
+
     /** I minuti a piedi da [da] ad [a], o null se non sono vicini. */
     fun minutiAPiedi(da: Int, a: Int): Int? {
         for (i in piediInizio[da] until piediInizio[da + 1]) if (piediVerso[i] == a) return piediMinuti[i]
@@ -78,14 +104,16 @@ class Orario private constructor(
 
     /**
      * Le stazioni dell'orario che il nome [testo] indica (ogni parola scritta è l'inizio di una parola del nome),
-     * prima quelle il cui nome comincia con il testo; al massimo [quante].
+     * prima quelle il cui nome comincia con il testo; al massimo [quante]. «Nizza» trova anche «Nice Ville».
      */
     fun cercaStazioni(testo: String, quante: Int): List<NodoOrario> {
-        val parole = parole(testo)
+        // Ogni parola con i nomi francesi delle città che in Italia si chiamano così.
+        val parole = parole(testo).map { p -> listOf(p) + if (p.length < 4) emptyList() else IN_ITALIANO.filterKeys { it.startsWith(p) }.values }
         if (parole.isEmpty()) return emptyList()
+        fun comincia(sua: String, cercate: List<String>) = cercate.any { sua.startsWith(it) }
         return nodi.asSequence()
-            .filter { n -> val sue = parole(n.nome); parole.all { p -> sue.any { it.startsWith(p) } } }
-            .sortedWith(compareBy<NodoOrario> { if (parole(it.nome).firstOrNull()?.startsWith(parole[0]) == true) 0 else 1 }.thenBy { it.nome.length })
+            .filter { n -> val sue = parole(n.nome); parole.all { p -> sue.any { comincia(it, p) } } }
+            .sortedWith(compareBy<NodoOrario> { if (parole(it.nome).firstOrNull()?.let { s -> comincia(s, parole[0]) } == true) 0 else 1 }.thenBy { it.nome.length })
             .take(quante)
             .toList()
     }
@@ -101,7 +129,20 @@ class Orario private constructor(
          */
         fun leggi(dati: ByteArray): Orario? = runCatching { Lettore(dati).orario() }.getOrNull()
 
+        /** Minuti dalla mezzanotte di [giorno] (anche oltre 24:00 o negativi) in millisecondi, con l'ora legale giusta. */
+        internal fun istante(giorno: Int, minuti: Int): Long {
+            val (anno, mese, giornoMese) = OraRoma.daGiorni((giorno + minuti.floorDiv(1440)).toLong())
+            val m = minuti.mod(1440)
+            return OraRoma.aEpoch(anno, mese, giornoMese, m / 60, m % 60)
+        }
+
         private val SEPARATORI = Regex("[^\\p{L}\\p{N}]+")
+
+        /** Le città della Francia come si chiamano in Italia, e Ventimiglia come si chiama in Francia. */
+        private val IN_ITALIANO = mapOf(
+            "nizza" to "nice", "mentone" to "menton", "parigi" to "paris", "marsiglia" to "marseille", "lione" to "lyon", "tolone" to "toulon", "antibo" to "antibes",
+            "montecarlo" to "monaco", "avignone" to "avignon", "vintimille" to "ventimiglia",
+        )
 
         private fun parole(testo: String): List<String> =
             testo.lowercase().map { SENZA_ACCENTI[it] ?: it }.joinToString("").split(SEPARATORI).filter { it.isNotEmpty() }
@@ -191,6 +232,12 @@ class Orario private constructor(
         }
     }
 }
+
+/** Una fermata di [CorsaOrario]: null l'arrivo alla prima e la partenza all'ultima. */
+data class FermataOrario(val codice: String, val nome: String, val arrivoMs: Long?, val partenzaMs: Long?)
+
+/** Una corsa dell'orario sul telefono in un giorno, con tutte le fermate. [giornoMs]: la mezzanotte del giorno di servizio. */
+data class CorsaOrario(val sigla: String, val numero: Int, val pack: String, val giornoMs: Long, val fermate: List<FermataOrario>)
 
 data class PackOrario(val id: String, val nome: String, val attribuzione: String, val ultimoGiorno: Int, val locale: Boolean)
 

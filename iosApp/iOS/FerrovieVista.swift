@@ -108,7 +108,40 @@ struct VistaRegionali: View {
 
 // MARK: - Treni all'estero
 
-/// «Lugano · Svizzera» come nella tavola iOS-Estero; per la Francia non c'è ancora una fonte aperta.
+/// Una scheda di «Francia e Riviera»: «TER 86014 · bin. 2», «Ventimiglia 17:41 → Monaco 18:07», il ritardo.
+struct SchedaFranciaVista: View {
+    let r: RigaFrancia
+
+    var body: some View {
+        let tono = Tono.ritardo(r.ritardo?.int32Value, soppresso: r.soppresso)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(r.binario.map { r.treno + " · " + t(.binario, $0) } ?? r.treno).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+                Text(r.tragitto).font(.subheadline).foregroundStyle(Binario.testo)
+                if !r.nota.isEmpty { Text(r.nota).font(.footnote).foregroundStyle(Binario.testo2) }
+                if let avviso = r.avviso { Text(avviso).font(.footnote).foregroundStyle(Binario.avviso).lineLimit(3) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 2) {
+                if r.soppresso {
+                    Text(t(.soppresso)).font(.footnote.weight(.bold)).foregroundStyle(tono.colore)
+                } else if let minuti = r.ritardo?.int32Value {
+                    Text(minuti > 0 ? "+\(minuti)′" : "0′").font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(tono.colore)
+                    Text(minuti > 0 ? t(.voceRitardo).lowercased() : t(.inOrario)).font(.caption2).foregroundStyle(Binario.testo2)
+                } else {
+                    Text("–").font(.title3.weight(.bold)).foregroundStyle(Binario.testo2)
+                }
+            }
+            .frame(minWidth: 56)
+        }
+        .padding(16)
+        .scheda()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// «Lugano · Svizzera» e «Francia e Riviera» come nella tavola iOS-Estero.
 struct ContenutoEstero: View {
     let stazione: String
     let stazioni: [String]
@@ -116,10 +149,19 @@ struct ContenutoEstero: View {
     let righe: [RigaEstero]
     var caricamento = false
     var errore = false
+    /// Le schede di «Francia e Riviera»; nil finché l'orario si legge.
+    var francia: [RigaFrancia]?
+    /// Ci sono altri treni dopo quelli mostrati.
+    var altriFrancia = false
     var onStazione: (String) -> Void = { _ in }
     var onRegionali: () -> Void = {}
     var onRiprova: () -> Void = {}
+    var onGira: () -> Void = {}
+    var onAltri: () -> Void = {}
+    var onTreno: (RigaFrancia) -> Void = { _ in }
     @State private var cerca = ""
+    /// La stazione di cui si vedono tutte le partenze, non solo le prime.
+    @State private var tutte: String?
 
     var body: some View {
         Schermata(spazio: 10) {
@@ -141,9 +183,11 @@ struct ContenutoEstero: View {
             if righe.isEmpty {
                 StatoVuoto(caso: errore ? .errore(onRiprova) : caricamento ? .attesa : .testo(t(.nessunTreno)))
             } else {
+                let prime = Int(SchedaEstero.shared.PRIME)
                 GruppoRighe {
-                    ForEach(righe, id: \.chiave) { r in riga(r) }
+                    ForEach(tutte == stazione ? righe : Array(righe.prefix(prime)), id: \.chiave) { r in riga(r) }
                 }
+                if tutte != stazione && righe.count > prime { PulsanteSecondario(testo: t(.successivi)) { tutte = stazione } }
             }
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Binario.testo2).accessibilityHidden(true)
@@ -155,11 +199,36 @@ struct ContenutoEstero: View {
                     }
             }
             .padding(.horizontal, 16).frame(minHeight: 52).scheda()
-            Nota(testo: t(.esteroNota)).padding(.horizontal, 12)
+            sezioneFrancia
+            Text(t(.esteroNota)).font(.subheadline).foregroundStyle(Binario.verdeTesto)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .background(Binario.tonale, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             GruppoRighe {
                 Button(action: onRegionali) { RigaMenu(titolo: t(.regionaliTitolo), sotto: t(.regionaliNota)) }.buttonStyle(.plain)
             }
         }
+    }
+
+    @ViewBuilder
+    private var sezioneFrancia: some View {
+        HStack(alignment: .bottom) {
+            TitoloGruppo(testo: t(.esteroFrancia))
+            Button(action: onGira) {
+                Image(systemName: "arrow.up.arrow.down").font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto).frame(width: 44, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(t(.cambiaDirezione))
+        }
+        if let francia {
+            if francia.isEmpty { StatoVuoto(caso: .testo(t(.nessunTreno))) }
+            ForEach(francia, id: \.chiave) { r in
+                Button { onTreno(r) } label: { SchedaFranciaVista(r: r) }.buttonStyle(.plain)
+            }
+        } else {
+            StatoVuoto(caso: .attesa)
+        }
+        if altriFrancia { PulsanteSecondario(testo: t(.successivi), azione: onAltri) }
     }
 
     private func riga(_ r: RigaEstero) -> some View {
@@ -182,7 +251,12 @@ struct ContenutoEstero: View {
 }
 
 struct VistaEstero: View {
+    @EnvironmentObject private var ambiente: Ambiente
     var onRegionali: () -> Void = {}
+    @AppStorage("ferrovie.versoItalia") private var versoItalia = false
+    @State private var francia: [RigaFrancia]?
+    @State private var quante: Int32 = 1
+    @State private var aperto: Soluzione?
     @AppStorage("ferrovie.svizzera") private var stazione = "Lugano"
     @State private var tabellone: TabelloneSvizzero?
     @State private var quando: Int64?
@@ -196,23 +270,48 @@ struct VistaEstero: View {
         ContenutoEstero(
             stazione: nome, stazioni: note, fonte: quando.map { SchedaEstero.shared.fonte(quandoMs: $0) },
             righe: tabellone.map { SchedaEstero.shared.righe(t: $0, adessoMs: adesso()) } ?? [], caricamento: quando == nil, errore: errore,
+            francia: francia, altriFrancia: quante < 4 && (francia?.count ?? 0) >= Int(quante * SchedaFrancia.shared.PER_VOLTA),
             onStazione: { s in
                 guard s != stazione else { return }
                 stazione = s
                 tabellone = nil
                 quando = nil
             },
-            onRegionali: onRegionali, onRiprova: { giro += 1 }
+            onRegionali: onRegionali, onRiprova: { giro += 1 },
+            onGira: {
+                versoItalia.toggle()
+                quante = 1
+                francia = nil
+            },
+            onAltri: { quante += 1 }, onTreno: { aperto = $0.soluzione }
         )
+        .navigationDestination(item: $aperto) { VistaDettaglio(soluzione: $0) }
         .refreshable { await carica() }
         .navigationTitle(nome)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { TitoloBarra(titolo: nome, sotto: t(.esteroSvizzera)) }
+        .task(id: "\(versoItalia)-\(quante)") { await caricaFrancia() }
         .task(id: "\(stazione)-\(giro)") {
             while !Task.isCancelled {
                 await carica()
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
+        }
+    }
+
+    /// Prima l'orario, che c'è subito; poi ritardi, binari e avvisi, ogni minuto.
+    private func caricaFrancia() async {
+        let italia = versoItalia
+        let scheda = SchedaFrancia.shared
+        if (francia?.count ?? 0) < Int(quante * scheda.PER_VOLTA),
+           let orario = try? await scheda.programmate(versoItalia: italia, quante: quante, prima: francia ?? [], adessoMs: adesso()), !Task.isCancelled {
+            francia = orario
+        }
+        while !Task.isCancelled {
+            if let nuove = try? await scheda.carica(viaggiaTreno: ambiente.viaggiaTreno, versoItalia: italia, quante: quante, adessoMs: adesso()), !Task.isCancelled {
+                francia = nuove
+            }
+            try? await Task.sleep(nanoseconds: 60_000_000_000)
         }
     }
 

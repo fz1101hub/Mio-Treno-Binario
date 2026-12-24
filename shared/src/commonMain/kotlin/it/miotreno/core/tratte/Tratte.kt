@@ -11,6 +11,7 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.orario.Orario
 import it.miotreno.core.orario.UnisciSoluzioni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -73,6 +74,9 @@ data class ProssimoTreno(
 interface CalcoloSulTelefono {
     /** Le soluzioni da [da] ad [a] (codici delle stazioni) da [partenzaMs] in poi; vuota se l'orario non le ha. */
     fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione>
+
+    /** L'orario intero, per i treni di cui la fonte dà solo i ritardi (quelli francesi); null se non c'è. Può leggere un file: mai dal main. */
+    val orario: Orario? get() = null
 }
 
 /**

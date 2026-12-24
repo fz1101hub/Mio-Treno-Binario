@@ -64,6 +64,7 @@ import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.ricerca.Dettato
+import it.miotreno.core.schermate.QuandoTorno
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SchedaPianifica
 import it.miotreno.core.tempo.OraRoma
@@ -74,6 +75,12 @@ import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+/** Un verso del viaggio: da dove, per dove, il giorno (da oggi) e l'ora scelta (null = adesso). */
+class VersoViaggio(val da: Stazione?, val a: Stazione?, val giorno: Int, val ora: Pair<Int, Int>?) {
+    /** L'istante da cercare. */
+    fun quandoMs(): Long = SchedaPianifica.quandoMs(giorno, ora?.first, ora?.second, adessoMs())
+}
 
 /** La ricerca in corso nella sezione Pianifica: resta mentre si va avanti e indietro tra le schermate. */
 class PianoViaggio {
@@ -86,20 +93,38 @@ class PianoViaggio {
     /** Ora e minuti scelti; null = adesso. */
     var ora by mutableStateOf<Pair<Int, Int>?>(null)
 
+    /** «Andata e ritorno» invece di «Solo andata». */
+    var andataRitorno by mutableStateOf(false)
+
+    /** Il giorno e l'ora scelti per il ritorno; null = quelli proposti. */
+    var tornaScelto by mutableStateOf<QuandoTorno?>(null)
+
+    /** Nei risultati di un'andata e ritorno si guarda il ritorno. */
+    var alRitorno by mutableStateOf(false)
+
+    /** Quando si torna: mai prima dell'andata; null con «Solo andata». */
+    val ritorno: QuandoTorno? get() = if (andataRitorno) SchedaPianifica.ritorno(tornaScelto, giorno, ora?.first, ora?.second, adessoMs()) else null
+
+    /** Il verso da cercare adesso: l'andata, o il ritorno se nei risultati si guarda quello. */
+    val verso: VersoViaggio
+        get() {
+            val r = ritorno
+            return if (r != null && alRitorno) VersoViaggio(a, da, r.giorno, r.ora to r.minuto) else VersoViaggio(da, a, giorno, ora)
+        }
+
     fun scambia() {
         val x = da
         da = a
         a = x
     }
 
-    /** Da adesso, oggi (dalle scorciatoie dell'icona). */
+    /** Da adesso, oggi, solo andata (dalle scorciatoie dell'icona). */
     fun adesso() {
         giorno = 0
         ora = null
+        andataRitorno = false
+        alRitorno = false
     }
-
-    /** L'istante da cercare. */
-    fun quandoMs(): Long = SchedaPianifica.quandoMs(giorno, ora?.first, ora?.second, adessoMs())
 
     /** «Oggi», «Domani» o «7 dicembre». */
     fun testoGiorno(): String = SchedaPianifica.testoGiorno(giorno, adessoMs())
@@ -107,18 +132,27 @@ class PianoViaggio {
     /** «Adesso» o «8:30». */
     fun testoOra(): String = SchedaPianifica.testoOra(ora?.first, ora?.second)
 
-    private var ultima: Pair<String, RicercaSoluzioni>? = null
+    /** Le ultime due: l'andata e il ritorno. */
+    private val ricerche = LinkedHashMap<String, RicercaSoluzioni>()
 
-    /** La ricerca di queste stazioni, giorno e ora: tornando dal dettaglio i risultati (e quelli dopo) ci sono ancora. */
-    fun ricerca(nuova: () -> RicercaSoluzioni): RicercaSoluzioni {
-        val chiave = listOf(da?.codice, a?.codice, giorno, ora).joinToString("|")
-        return ultima?.takeIf { it.first == chiave }?.second ?: nuova().also { ultima = chiave to it }
+    /** La ricerca del [verso]: tornando dal dettaglio o passando al ritorno i risultati (e quelli dopo) ci sono ancora. */
+    fun ricerca(verso: VersoViaggio, nuova: () -> RicercaSoluzioni): RicercaSoluzioni {
+        val chiave = listOf(verso.da?.codice, verso.a?.codice, verso.giorno, verso.ora).joinToString("|")
+        val questa = ricerche.remove(chiave) ?: nuova()
+        ricerche[chiave] = questa
+        while (ricerche.size > 2) ricerche.remove(ricerche.keys.first())
+        return questa
     }
 
     companion object {
         /** Stazioni, giorno e ora restano anche se Android ricrea la schermata o chiude l'app in background. */
         val Ricordo: Saver<PianoViaggio, Any> = listSaver(
-            save = { p -> listOf(p.da?.codice.orEmpty(), p.da?.nome.orEmpty(), p.a?.codice.orEmpty(), p.a?.nome.orEmpty(), p.giorno, p.ora?.first ?: -1, p.ora?.second ?: -1) },
+            save = { p ->
+                listOf(
+                    p.da?.codice.orEmpty(), p.da?.nome.orEmpty(), p.a?.codice.orEmpty(), p.a?.nome.orEmpty(), p.giorno, p.ora?.first ?: -1, p.ora?.second ?: -1,
+                    p.andataRitorno, p.alRitorno, p.tornaScelto?.giorno ?: -1, p.tornaScelto?.ora ?: 0, p.tornaScelto?.minuto ?: 0,
+                )
+            },
             restore = { v ->
                 PianoViaggio().apply {
                     fun stazione(i: Int) = (v[i] as String).ifEmpty { null }?.let { Stazione(it, v[i + 1] as String) }
@@ -126,6 +160,9 @@ class PianoViaggio {
                     a = stazione(2)
                     giorno = v[4] as Int
                     ora = (v[5] as Int).takeIf { it >= 0 }?.let { it to v[6] as Int }
+                    andataRitorno = v[7] as Boolean
+                    alRitorno = v[8] as Boolean
+                    tornaScelto = (v[9] as Int).takeIf { it >= 0 }?.let { QuandoTorno(it, v[10] as Int, v[11] as Int) }
                 }
             },
         )
@@ -143,6 +180,9 @@ class AzioniPianifica(
     val onVicina: () -> Unit = {},
     val onData: () -> Unit = {},
     val onOra: () -> Unit = {},
+    val onAndataRitorno: () -> Unit = {},
+    val onDataRitorno: () -> Unit = {},
+    val onOraRitorno: () -> Unit = {},
     val onPreferenze: () -> Unit = {},
     val onCerca: () -> Unit = {},
     val onVediTutte: () -> Unit = {},
@@ -160,6 +200,8 @@ fun ContenutoPianifica(
     avvisiNuovi: Boolean,
     azioni: AzioniPianifica,
     scioperi: Int = 0,
+    /** Il giorno e l'ora del ritorno; null = «Solo andata». */
+    ritorno: Pair<String, String>? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -217,10 +259,16 @@ fun ContenutoPianifica(
                 CampoTendina(Testi.t(Chiave.CAMPO_DATA), data, azioni.onData, Modifier.weight(1f))
                 CampoTendina(Testi.t(Chiave.CAMPO_ORA), ora, azioni.onOra, Modifier.weight(1f))
             }
+            if (ritorno != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CampoTendina(Testi.t(Chiave.RITORNO), ritorno.first, azioni.onDataRitorno, Modifier.weight(1f))
+                    CampoTendina(Testi.t(Chiave.RITORNO_ORA), ritorno.second, azioni.onOraRitorno, Modifier.weight(1f))
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillolaContorno(Modifier.weight(1f), onClick = null) {
+                PillolaContorno(Modifier.weight(1f), onClick = azioni.onAndataRitorno) {
                     Pallino(scelto = true)
-                    Text(Testi.t(Chiave.SOLO_ANDATA), style = stile(14, colore = p.testo), maxLines = 1)
+                    Text(Testi.t(if (ritorno == null) Chiave.SOLO_ANDATA else Chiave.ANDATA_RITORNO), style = stile(14, colore = p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 PillolaContorno(Modifier.weight(1f), onClick = azioni.onPreferenze) {
                     Icon(Icone.Filtri, contentDescription = null, tint = p.testo, modifier = Modifier.size(18.dp))
@@ -301,6 +349,8 @@ fun ColonnaRitardoTratta(ritardo: Int?, storico: Boolean, soppresso: Boolean) {
     }
 }
 
+private enum class Campo { ANDATA, RITORNO }
+
 /** Pianifica collegata ai dati: tratte salvate con il prossimo treno, Detta, stazione vicina, data e ora. */
 @Composable
 fun SchermataPianifica(
@@ -347,8 +397,8 @@ fun SchermataPianifica(
     }
 
     val scioperi = scioperiInArrivo(app)
-    var mostraData by remember { mutableStateOf(false) }
-    var mostraOra by remember { mutableStateOf(false) }
+    var mostraData by remember { mutableStateOf<Campo?>(null) }
+    var mostraOra by remember { mutableStateOf<Campo?>(null) }
 
     // Come nella ricerca: prima ViaggiaTreno, poi le stazioni delle ferrovie regionali, dall'orario sul telefono.
     suspend fun cercaDettata(nome: String): Stazione? =
@@ -399,6 +449,7 @@ fun SchermataPianifica(
         tratte = righe,
         avvisiNuovi = scioperi > 0,
         scioperi = scioperi,
+        ritorno = piano.ritorno?.let { SchedaPianifica.testoGiorno(it.giorno, adessoMs()) to SchedaPianifica.testoOra(it.ora, it.minuto) },
         azioni = AzioniPianifica(
             onAvvisi = onAvvisi,
             onDetta = {
@@ -415,53 +466,64 @@ fun SchermataPianifica(
                 if (PosizioneTelefono.permesso(contesto)) cercaVicina()
                 else permessoPosizione.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
             },
-            onData = { mostraData = true },
-            onOra = { mostraOra = true },
+            onData = { mostraData = Campo.ANDATA },
+            onOra = { mostraOra = Campo.ANDATA },
+            onAndataRitorno = { piano.andataRitorno = !piano.andataRitorno },
+            onDataRitorno = { mostraData = Campo.RITORNO },
+            onOraRitorno = { mostraOra = Campo.RITORNO },
             onPreferenze = onPreferenze,
-            onCerca = onCerca,
+            onCerca = {
+                piano.alRitorno = false
+                onCerca()
+            },
             onVediTutte = onVediTutte,
             onTratta = onTratta,
         ),
     )
 
-    if (mostraData) {
+    mostraData?.let { campo ->
+        val torna = piano.ritorno.takeIf { campo == Campo.RITORNO }
         // Il DatePicker lavora in UTC: si passa la mezzanotte UTC dello stesso giorno di calendario.
         val oggiUtc = OraRoma.daEpoch(adessoMs()).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) * 86_400_000L }
-        val statoData = rememberDatePickerState(initialSelectedDateMillis = oggiUtc + piano.giorno * 86_400_000L)
+        val statoData = rememberDatePickerState(initialSelectedDateMillis = oggiUtc + (torna?.giorno ?: piano.giorno) * 86_400_000L)
         DatePickerDialog(
-            onDismissRequest = { mostraData = false },
+            onDismissRequest = { mostraData = null },
             confirmButton = {
                 TextButton(onClick = {
                     statoData.selectedDateMillis?.let { scelta ->
-                        piano.giorno = ((scelta - oggiUtc) / 86_400_000L).toInt().coerceAtLeast(0)
+                        val giorno = ((scelta - oggiUtc) / 86_400_000L).toInt().coerceAtLeast(0)
+                        if (torna == null) piano.giorno = giorno else piano.tornaScelto = torna.copy(giorno = giorno)
                     }
-                    mostraData = false
+                    mostraData = null
                 }) { Text(Testi.t(Chiave.OK)) }
             },
-            dismissButton = { TextButton(onClick = { mostraData = false }) { Text(Testi.t(Chiave.ANNULLA)) } },
+            dismissButton = { TextButton(onClick = { mostraData = null }) { Text(Testi.t(Chiave.ANNULLA)) } },
         ) {
             DatePicker(state = statoData)
         }
     }
 
-    if (mostraOra) {
-        val iniziale = piano.ora ?: OraRoma.daEpoch(adessoMs()).let { it.ora to it.minuto }
+    mostraOra?.let { campo ->
+        val torna = piano.ritorno.takeIf { campo == Campo.RITORNO }
+        val iniziale = torna?.let { it.ora to it.minuto } ?: piano.ora ?: OraRoma.daEpoch(adessoMs()).let { it.ora to it.minuto }
         val statoOra = rememberTimePickerState(initialHour = iniziale.first, initialMinute = iniziale.second, is24Hour = true)
         AlertDialog(
-            onDismissRequest = { mostraOra = false },
-            title = { Text(Testi.t(Chiave.SCEGLI_ORA)) },
+            onDismissRequest = { mostraOra = null },
+            title = { Text(Testi.t(if (torna == null) Chiave.SCEGLI_ORA else Chiave.RITORNO_ORA)) },
             text = { TimePicker(state = statoOra) },
             confirmButton = {
                 TextButton(onClick = {
-                    piano.ora = statoOra.hour to statoOra.minute
-                    mostraOra = false
+                    if (torna == null) piano.ora = statoOra.hour to statoOra.minute
+                    else piano.tornaScelto = torna.copy(ora = statoOra.hour, minuto = statoOra.minute)
+                    mostraOra = null
                 }) { Text(Testi.t(Chiave.OK)) }
             },
             dismissButton = {
+                // «Adesso» è solo per l'andata.
                 TextButton(onClick = {
-                    piano.ora = null
-                    mostraOra = false
-                }) { Text(Testi.t(Chiave.ADESSO)) }
+                    if (torna == null) piano.ora = null
+                    mostraOra = null
+                }) { Text(Testi.t(if (torna == null) Chiave.ADESSO else Chiave.ANNULLA)) }
             },
         )
     }

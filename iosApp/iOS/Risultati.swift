@@ -56,6 +56,8 @@ struct SchedaRisultatoVista: View {
 struct ContenutoRisultati: View {
     let aggiornato: String?
     @Binding var filtro: FiltroSoluzioni
+    /// Con «Andata e ritorno», quale dei due si guarda (true = ritorno); nil = solo andata.
+    var ritorno: Binding<Bool>?
     let righe: [RigaRisultato]
     var avviso: String?
     var caricamento = false
@@ -77,6 +79,7 @@ struct ContenutoRisultati: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
+                if let ritorno { Selettore(voci: [VoceScelta(false, t(.andata)), VoceScelta(true, t(.ritorno))], scelta: ritorno) }
                 Selettore(voci: Self.filtri, scelta: $filtro)
                 if let aggiornato { Nota(testo: aggiornato) }
                 if let avviso { Riquadro(titolo: avviso, tono: .avviso) }
@@ -112,69 +115,89 @@ struct ContenutoRisultati: View {
     }
 }
 
+/// I risultati di un verso: l'andata e il ritorno tengono ciascuno i suoi.
+@MainActor
+final class RicercaVerso: ObservableObject {
+    @Published var soluzioni: [SoluzioneViva] = []
+    @Published var quando: Int64?
+    @Published var caricamento = true
+    @Published var errore = false
+    @Published var finite = false
+    /// Aumenta quando si chiede di aggiornare.
+    @Published var giro = 0
+    var cercata: String?
+    var ricerca: RicercaSoluzioni?
+}
+
 /// I risultati collegati ai dati: lefrecce.it e l'orario sul telefono, con ritardi e statistiche.
 struct VistaRisultati: View {
     @EnvironmentObject private var ambiente: Ambiente
     @ObservedObject var piano: PianoViaggio
-    @State private var ricerca: RicercaSoluzioni?
-    @State private var soluzioni: [SoluzioneViva] = []
-    @State private var quando: Int64?
+    @StateObject private var andata = RicercaVerso()
+    @StateObject private var ritorno = RicercaVerso()
     @State private var filtro: FiltroSoluzioni = .tutti
-    @State private var caricamento = true
-    @State private var errore = false
-    @State private var finite = false
-    @State private var giro = 0
-    @State private var cercata: String?
     @State private var aperta: Soluzione?
     @State private var messaggio: String?
 
     var body: some View {
         let _ = ambiente.stato
-        let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: soluzioni, dati: ambiente.dati, da: piano.da, a: piano.a, filtro: filtro)
+        let verso = piano.verso
+        let r = questa
+        let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a, filtro: filtro)
         ContenutoRisultati(
-            aggiornato: quando.map { t(.tempoRealeBreve, oraMinuti($0)) },
+            aggiornato: r.quando.map { t(.tempoRealeBreve, oraMinuti($0)) },
             filtro: $filtro,
+            ritorno: piano.andataRitorno ? $piano.alRitorno : nil,
             righe: mostrate.map { SchedeRisultatiKt.rigaDa(v: $0, preferita: SceltaSoluzioni.shared.preferita(s: $0.soluzione, dati: ambiente.dati)) },
             avviso: ambiente.dati.attiva(funzione: .salaBlu) || ambiente.dati.preferenzeViaggio.sedia ? t(.salaBluPromemoria) : nil,
-            caricamento: caricamento, errore: errore, finite: finite,
+            caricamento: r.caricamento, errore: r.errore, finite: r.finite,
             onRiga: { chiave in aperta = trova(chiave) },
             onPreferita: { chiave in
                 guard let s = trova(chiave) else { return }
-                if !SceltaSoluzioni.shared.commutaPreferita(s: s, dati: ambiente.dati, da: piano.da, a: piano.a) { messaggio = t(.preferitiPieni) }
+                if !SceltaSoluzioni.shared.commutaPreferita(s: s, dati: ambiente.dati, da: verso.da, a: verso.a) { messaggio = t(.preferitiPieni) }
             },
             onAltre: { Task { await altre() } },
-            onRiprova: { giro += 1 }
+            onRiprova: { r.giro += 1 }
         )
         .refreshable { await cerca() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            TitoloBarra(titolo: titolo, sotto: piano.testoGiorno + (piano.ora == nil ? "" : " · " + piano.testoOra))
+            TitoloBarra(titolo: titolo, sotto: verso.sotto(andataRitorno: piano.andataRitorno))
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { giro += 1 } label: { Image(systemName: "arrow.clockwise") }.accessibilityLabel(t(.aggiorna))
+                Button { r.giro += 1 } label: { Image(systemName: "arrow.clockwise") }.accessibilityLabel(t(.aggiorna))
                 menu
             }
         }
         .navigationDestination(item: $aperta) { s in
-            if s.cambi > 0 { VistaViaggio(soluzione: s, da: piano.da, a: piano.a) } else { VistaDettaglio(soluzione: s) }
+            if s.cambi > 0 { VistaViaggio(soluzione: s, da: verso.da, a: verso.a) } else { VistaDettaglio(soluzione: s) }
         }
         .avvisino($messaggio)
         .task(id: chiave) {
-            // Tornando dal dettaglio i risultati di poco fa vanno ancora bene (anche quelli caricati scorrendo).
-            if cercata == chiave, let quando, adesso() - quando < 2 * 60_000, !soluzioni.isEmpty { return }
+            // Tornando dal dettaglio o dall'altro verso i risultati di poco fa vanno ancora bene (anche quelli caricati scorrendo).
+            let r = questa
+            if r.cercata == chiave, let quando = r.quando, adesso() - quando < 2 * 60_000, !r.soluzioni.isEmpty { return }
             await cerca()
         }
     }
 
-    private var chiave: String { "\(piano.da?.codice ?? "")-\(piano.a?.codice ?? "")-\(giro)" }
+    /// La ricerca del verso che si guarda.
+    private var questa: RicercaVerso { piano.andataRitorno && piano.alRitorno ? ritorno : andata }
+
+    private var chiave: String {
+        let v = piano.verso
+        let quando = "\(v.giorno) \(v.ora.map { "\($0.ora):\($0.minuto)" } ?? "")"
+        return "\(v.da?.codice ?? "")-\(v.a?.codice ?? "")-\(quando)-\(questa.giro)-\(piano.andataRitorno && piano.alRitorno)"
+    }
 
     private var titolo: String {
-        guard let da = piano.da, let a = piano.a else { return "" }
+        guard let da = piano.verso.da, let a = piano.verso.a else { return "" }
         return NomiStazioni.shared.tratta(da: da.nomeBello, a: a.nomeBello)
     }
 
     private var menu: some View {
         Menu {
-            if let da = piano.da, let a = piano.a {
+            let soluzioni = questa.soluzioni
+            if let da = piano.verso.da, let a = piano.verso.a {
                 let salvata = ambiente.dati.haTratta(da: da, a: a)
                 Button {
                     if salvata, let tr = ambiente.dati.tratte().first(where: { $0.da.codice == da.codice && $0.a.codice == a.codice }) {
@@ -205,38 +228,42 @@ struct VistaRisultati: View {
     }
 
     private func trova(_ chiave: String) -> Soluzione? {
-        soluzioni.first { SchedeRisultatiKt.chiaveSoluzione(s: $0.soluzione) == chiave }?.soluzione
+        questa.soluzioni.first { SchedeRisultatiKt.chiaveSoluzione(s: $0.soluzione) == chiave }?.soluzione
     }
 
     private func cerca() async {
-        guard let da = piano.da, let a = piano.a else { return }
-        let r = ricerca ?? RicercaSoluzioni(leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno)
-        ricerca = r
-        let questa = chiave
-        if cercata?.hasPrefix("\(da.codice)-\(a.codice)-") == false { soluzioni = [] }
-        caricamento = true
-        errore = false
-        let partenza = piano.quandoMs()
+        let verso = piano.verso
+        guard let da = verso.da, let a = verso.a else { return }
+        let q = questa
+        let r = q.ricerca ?? RicercaSoluzioni(leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno)
+        q.ricerca = r
+        let chiesta = chiave
+        if q.cercata?.hasPrefix("\(da.codice)-\(a.codice)-") == false { q.soluzioni = [] }
+        q.caricamento = true
+        q.errore = false
+        let partenza = verso.quandoMs()
         let telefono = await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: partenza)
         let riuscita = try? await r.cerca(da: da, a: a, partenzaMs: partenza, dalTelefono: telefono, statistiche: await ArchivioPuntualita.shared.carica())
         if Task.isCancelled { return }
-        errore = riuscita?.boolValue != true
-        if !errore {
-            soluzioni = r.soluzioni
-            quando = r.quandoMs?.int64Value
-            finite = r.fine
-            cercata = questa
+        q.errore = riuscita?.boolValue != true
+        if !q.errore {
+            q.soluzioni = r.soluzioni
+            q.quando = r.quandoMs?.int64Value
+            q.finite = r.fine
+            q.cercata = chiesta
         }
-        caricamento = false
+        q.caricamento = false
     }
 
     private func altre() async {
-        guard let r = ricerca, let da = piano.da, let a = piano.a, let dopo = r.prossimaPartenzaMs, !finite, !caricamento else { return }
-        caricamento = true
-        defer { caricamento = false }
+        let verso = piano.verso
+        let q = questa
+        guard let r = q.ricerca, let da = verso.da, let a = verso.a, let dopo = r.prossimaPartenzaMs, !q.finite, !q.caricamento else { return }
+        q.caricamento = true
+        defer { q.caricamento = false }
         let telefono = await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: dopo.int64Value)
         try? await r.altre(dalTelefono: telefono, statistiche: await ArchivioPuntualita.shared.carica())
-        soluzioni = r.soluzioni
-        finite = r.fine
+        q.soluzioni = r.soluzioni
+        q.finite = r.fine
     }
 }

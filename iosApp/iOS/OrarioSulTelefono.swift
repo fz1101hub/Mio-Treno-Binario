@@ -51,6 +51,14 @@ final class OrarioSulTelefono: @unchecked Sendable {
         coda.sync { self.calcola(da: da, a: a, partenzaMs: partenzaMs) }
     }
 
+    /// L'orario intero per il core, letto se serve; non cambia più, quindi si può usare da ogni thread.
+    func orarioAspettando() -> Orario? {
+        coda.sync {
+            self.carica()
+            return self.orario
+        }
+    }
+
     /// Da chiamare sulla coda.
     private func calcola(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
         carica()
@@ -172,6 +180,8 @@ final class OrarioSulTelefono: @unchecked Sendable {
 
 /// Dà ai «prossimi treni» del core i viaggi che lefrecce.it non vende (Italo, ferrovie regionali), come su Android.
 final class CalcoloIphone: NSObject, CalcoloSulTelefono {
+    var orario: Orario? { OrarioSulTelefono.shared.orarioAspettando() }
+
     func soluzioni(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
         OrarioSulTelefono.shared.soluzioniAspettando(da: da, a: a, partenzaMs: partenzaMs)
     }

@@ -6,7 +6,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
-// «Treni all'estero»: per ora la Svizzera, uguale su Android e iPhone.
+// «Treni all'estero»: la Svizzera, uguale su Android e iPhone. La Francia è in SchedaFrancia.
 
 data class RigaEstero(
     val chiave: String,
@@ -20,6 +20,9 @@ data class RigaEstero(
 )
 
 object SchedaEstero {
+    /** Le partenze svizzere che si vedono subito, come nella tavola: sotto c'è «Francia e Riviera». */
+    const val PRIME = 4
+
     /** Le stazioni svizzere più usate da chi parte dall'Italia, dal confine in su. */
     val STAZIONI = listOf(
         "Lugano", "Chiasso", "Mendrisio", "Bellinzona", "Locarno", "Brig", "Domodossola", "Tirano", "St. Moritz", "Zürich HB", "Luzern", "Bern", "Basel SBB", "Genève",

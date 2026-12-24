@@ -1,6 +1,7 @@
 package it.miotreno.core.schermate
 
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -21,6 +22,9 @@ data class RigaTrattaBreve(
     val preferita: Boolean = false,
     val soppresso: Boolean = false,
 )
+
+/** Il giorno (da oggi: 0 = oggi) e l'ora del ritorno, in «Andata e ritorno». */
+data class QuandoTorno(val giorno: Int, val ora: Int, val minuto: Int)
 
 /** Pianifica, uguale su Android e iPhone: le tratte, il giorno e l'ora scelti, da dove si parte. */
 object SchedaPianifica {
@@ -48,6 +52,29 @@ object SchedaPianifica {
         return OraRoma.aEpoch(d.anno, d.mese, d.giorno, ora ?: adesso.ora, if (ora == null) adesso.minuto else minuto ?: 0)
     }
 
+    /**
+     * Il ritorno da mostrare: quello scelto, se non è prima dell'andata; altrimenti (o appena si passa ad «Andata e
+     * ritorno») le 18 dello stesso giorno, o del giorno dopo se si parte dalle 15 in poi. Con l'andata «Adesso» un
+     * ritorno appena passato resta: il tempo corre mentre si guardano i treni.
+     */
+    fun ritorno(scelto: QuandoTorno?, giorno: Int, ora: Int?, minuto: Int?, adessoMs: Long): QuandoTorno {
+        val andata = OraRoma.daEpoch(quandoMs(giorno, ora, minuto, adessoMs)).let { giorno * 1440 + it.ora * 60 + it.minuto }
+        val tolleranza = if (ora == null) 60 else 0
+        if (scelto != null && scelto.giorno * 1440 + scelto.ora * 60 + scelto.minuto >= andata - tolleranza) return scelto
+        val stessoGiorno = andata - giorno * 1440 < ANDATA_FINO_A * 60
+        return QuandoTorno(if (stessoGiorno) giorno else giorno + 1, ORA_RITORNO, 0)
+    }
+
+    /** L'ora proposta per il ritorno, e fino a che ora dell'andata si torna in giornata. */
+    private const val ORA_RITORNO = 18
+    private const val ANDATA_FINO_A = 15
+
+    /** «Oggi · Solo andata»; per il ritorno «Domani 18:00 · Andata e ritorno», con l'ora se è stata scelta. */
+    fun sottoRisultati(giorno: Int, ora: Int?, minuto: Int?, andataRitorno: Boolean, adessoMs: Long): String {
+        val quando = testoGiorno(giorno, adessoMs) + if (ora == null) "" else " " + testoOra(ora, minuto)
+        return quando + " · " + Testi.t(if (andataRitorno) Chiave.ANDATA_RITORNO else Chiave.SOLO_ANDATA)
+    }
+
     /** Mezzogiorno del giorno: così il cambio dell'ora legale non sposta la data. */
     fun giornoMs(giorno: Int, adessoMs: Long): Long {
         val d = OraRoma.daEpoch(adessoMs)
@@ -71,6 +98,16 @@ object SchedaPianifica {
         val a = dati.abbonamentoAttuale(adessoMs()) ?: return null
         val ritorno = dati.ritornoDalle13 && OraRoma.daEpoch(adessoMs()).ora >= Tratta.ORA_RITORNO
         return if (ritorno) a.a to a.da else a.da to a.a
+    }
+
+    /**
+     * I risultati della ricerca per un viaggio: le stazioni di ViaggiaTreno e, dall'orario sul telefono, quelle che non ha
+     * (ferrovie regionali, Riviera francese). Quelle con un codice di ViaggiaTreno le trova già lui, se la rete c'è e il
+     * nome è quello: servono solo se non ha trovato niente («Mentone»).
+     */
+    fun stazioniTrovate(daViaggiaTreno: List<Stazione>, dalTelefono: List<Stazione>): List<Stazione> {
+        val codici = daViaggiaTreno.map { it.codice }.toSet()
+        return daViaggiaTreno + dalTelefono.filter { it.codice !in codici && (daViaggiaTreno.isEmpty() || !ViaggiaTreno.conosce(it.codice)) }.take(6)
     }
 
     /** Le partenze suggerite nella ricerca: le preferite e le stazioni delle tratte, senza doppioni. */

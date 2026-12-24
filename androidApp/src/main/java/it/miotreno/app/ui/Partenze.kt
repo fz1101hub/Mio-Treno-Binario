@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
+import it.miotreno.core.schermate.SchedaPianifica
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
@@ -67,9 +68,7 @@ fun RicercaStazione(
         delay(250)
         val dalTelefono = if (ancheOrario) app.stazioniDalTelefono(testo, 12) else emptyList()
         try {
-            val trovate = app.viaggiaTreno.cercaStazioni(testo)
-            val codici = trovate.map { it.codice }.toSet()
-            risultati = trovate + dalTelefono.filter { it.codice !in codici && !it.codice.startsWith("S") }.take(6)
+            risultati = SchedaPianifica.stazioniTrovate(app.viaggiaTreno.cercaStazioni(testo), dalTelefono)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

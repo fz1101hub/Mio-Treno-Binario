@@ -9,16 +9,21 @@ data class LineaRegionale(val id: String, val nome: String, val operatore: Strin
 data class CorsaLinea(val parte: Int, val arriva: Int)
 
 /**
- * Le ferrovie regionali con l'orario ufficiale: EAV, TFT, Trento–Malè, Alto Adige, ARST, Appulo Lucane, Ferrotramviaria,
- * Gargano, Genova–Casella. Trenord e Trenitalia si trovano già in Pianifica e nei tabelloni.
+ * Le ferrovie regionali con l'orario ufficiale: Cotral, EAV, TFT, Trento–Malè, Alto Adige, ARST, Appulo Lucane,
+ * Ferrotramviaria, Gargano, Genova–Casella. Trenord e Trenitalia si trovano già in Pianifica e nei tabelloni. La
+ * Roma–Viterbo è a pezzi, come l'orario di Cotral: fra Montebello e Morlupo ci sono i lavori e girano gli autobus.
  */
 object LineeRegionali {
     val TUTTE = listOf(
+        LineaRegionale("lido", "Roma–Lido", "Cotral", "cotral:RL_PORTASPAOLO", "cotral:RL_COLOMBO"),
+        LineaRegionale("viterbo", "Roma–Viterbo", "Cotral", "cotral:RN_FLAMINIO", "cotral:RN_MONTEBELLO"),
         LineaRegionale("circumvesuviana", "Circumvesuviana", "EAV", "eav:6003", "S09986"),
         LineaRegionale("cumana", "Cumana", "EAV", "S09107", "NC001599"),
         LineaRegionale("circumflegrea", "Circumflegrea", "EAV", "S09107", "NC001513"),
         LineaRegionale("sarno", "Napoli–Sarno", "EAV", "eav:6003", "S09702"),
         LineaRegionale("poggiomarino", "Napoli–Poggiomarino", "EAV", "eav:6003", "NC001439"),
+        LineaRegionale("catalano", "Catalano–Viterbo", "Cotral", "cotral:RN_CATALANO", "cotral:RN_VITERBO"),
+        LineaRegionale("morlupo", "Morlupo–Catalano", "Cotral", "cotral:RN_MORLUPO", "cotral:RN_CATALANO"),
         LineaRegionale("aversa", "Piscinola–Aversa", "EAV", "eav:6711", "S09006"),
         LineaRegionale("piedimonte", "Napoli–Piedimonte", "EAV", "eav:6701", "S09999"),
         LineaRegionale("stia", "Arezzo–Stia", "TFT", "tft:AR-RFI_22", "tft:STIA_22"),

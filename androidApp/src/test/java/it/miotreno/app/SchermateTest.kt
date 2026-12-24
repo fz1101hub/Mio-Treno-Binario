@@ -25,6 +25,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
 import it.miotreno.app.ui.ContenutoPreferenze
+import it.miotreno.app.ui.SezioneFrancia
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.app.ui.AvvisoVista
 import it.miotreno.app.ui.ContenutoAvvisi
@@ -57,6 +59,7 @@ import it.miotreno.app.ui.AvvisoAscensore
 import it.miotreno.app.ui.ContenutoAccessibilita
 import it.miotreno.app.ui.RigaAccesso
 import it.miotreno.app.ui.StazioneAccessibile
+import it.miotreno.core.schermate.RigaFrancia
 import it.miotreno.core.schermate.StatoAccesso
 import it.miotreno.core.schermate.TonoSemplice
 import it.miotreno.core.schermate.VistaSempliceDati
@@ -730,7 +733,50 @@ class SchermateTest {
                 RigaEstero("1", "17:32", "Milano Centrale", "EuroCity 317 · arriva alle 18:45", "3", null, 4), RigaEstero("2", "17:38", "Chiasso", "S10", "2", "1", 0),
                 RigaEstero("3", "17:45", "Zürich HB", "InterCity 2", "1", null, 0), RigaEstero("4", "17:59", "Bellinzona", "RE80", "2", null, 2),
             ),
-            caricamento = false, errore = false, onStazione = {}, onRiprova = {}, onRegionali = {}, onIndietro = {},
+            caricamento = false, errore = false, francia = SezioneFrancia(treniFrancesi, altri = true),
+            onStazione = {}, onRiprova = {}, onRegionali = {}, onIndietro = {},
+        )
+    }
+
+    private val treniFrancesi: List<RigaFrancia>
+        get() {
+            fun soluzione(da: String, a: String) = Soluzione(da, a, 0, 0, "", "", "", emptyList(), null, "")
+            return listOf(
+                RigaFrancia(
+                    "1", "Frecciarossa 9296", null, "Milano Centrale 16:25 → Paris Gare de Lyon 23:33", "Trenitalia France · prima fermata in Francia: Modane", null, 7, false,
+                    soluzione("Milano Centrale", "Paris Gare de Lyon"),
+                ),
+                RigaFrancia(
+                    "2", "TER 86014", "2", "Ventimiglia 17:41 → Monaco Monte Carlo 18:07", "Nice Ville 18:31 · Grasse 19:26", "Avviso SNCF: Bus entre Menton et Monaco après 21h", 0, false,
+                    soluzione("Ventimiglia", "Monaco Monte Carlo"),
+                ),
+            )
+        }
+
+    /** Andata e ritorno: le due righe del ritorno in Pianifica e i due versi nei risultati. */
+    @Test
+    fun andataRitorno() = foto("AndataRitorno", 0) {
+        ContenutoPianifica(
+            da = "Roma Termini", a = "Torino Porta Nuova", data = "Oggi", ora = "Adesso",
+            tratte = listOf(RigaTrattaBreve("1", "Roma → Torino", "Prossimo 17:40 · bin. 12", 5, preferita = true)),
+            avvisiNuovi = false, azioni = AzioniPianifica(), ritorno = "Domani" to "18:00",
+        )
+    }
+
+    @Test
+    fun risultatiRitorno() = foto("RisultatiRitorno", 0) {
+        ContenutoRisultati(
+            titolo = "Torino → Roma", sottotitolo = "Domani 18:00 · Andata e ritorno", aggiornato = "Tempo reale · aggiornati alle 17:28", filtro = FiltroSoluzioni.TUTTI,
+            schede = listOf(
+                SchedaRisultato(
+                    "1",
+                    listOf(
+                        TrattoScheda("Frecciarossa 9551", "18:00", "Torino Porta Nuova", "17", StatoBinario.PREVISTO, null, "22:20", "Roma Termini", null, 3, true, false, "26/30 in orario"),
+                    ),
+                    "4h 20m", "Diretto", null, "da 49 €",
+                ),
+            ),
+            caricamento = false, errore = false, avviso = null, nota = null, azioni = AzioniRisultati(), ritorno = true,
         )
     }
 

@@ -152,6 +152,7 @@ object Fonti {
         "Statistiche Binario" to Chiave.FONTE_BINARIO,
         "Open-Meteo" to Chiave.FONTE_METEO,
         "transport.opendata.ch" to Chiave.FONTE_SVIZZERA,
+        "SNCF, Trenitalia France" to Chiave.FONTE_FRANCIA,
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
         FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty())

@@ -14,6 +14,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.OrarioTratta
 import kotlinx.coroutines.CancellationException
 
 // «Primo e ultimo treno», uguale su Android e iPhone.
@@ -61,13 +62,12 @@ object SchedePrimoUltimo {
     suspend fun carica(
         leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, da: Stazione, a: Stazione, tra: Int, adessoMs: Long,
     ): List<SchedaEstremo> {
-        val idDa = leFrecce.idDi(da) ?: return emptyList()
-        val idA = leFrecce.idDi(a) ?: return emptyList()
+        val orario = OrarioTratta.fra(leFrecce, da, a) ?: return emptyList()
         // Da mezzogiorno: il cambio dell'ora legale non sposta il giorno.
         val mezzanotte = OraRoma.mezzanotte(OraRoma.mezzanotte(diServizio(adessoMs)) + 12 * 3_600_000L + tra * 86_400_000L)
         val dopo = OraRoma.mezzanotte(mezzanotte + 36 * 3_600_000L)
-        val ultimo = PrimoUltimo.ultimo(leFrecce, idDa, idA, mezzanotte)
-        val primo = PrimoUltimo.primo(leFrecce, idDa, idA, dopo)
+        val ultimo = PrimoUltimo.ultimo(orario, mezzanotte)
+        val primo = PrimoUltimo.primo(orario, dopo)
         val titoloUltimo = when (tra) {
             0 -> Testi.t(Chiave.ULTIMO_STASERA)
             1 -> Testi.t(Chiave.ULTIMO_DOMANI)
@@ -101,9 +101,9 @@ object SchedePrimoUltimo {
         var ritardo = solito?.ritardoSolito
         var nota = if (solito != null) Testi.t(Chiave.ULTIMO_MESE) else null
         val mancano = s.partenzaMs - adessoMs()
-        if (dalVivo && numero != null && mancano in -2 * 3_600_000L..3 * 3_600_000L) {
+        if (dalVivo && tappa != null && numero != null && mancano in -2 * 3_600_000L..3 * 3_600_000L) {
             val a: Andamento? = try {
-                viaggiaTreno.andamentoDiOggi(numero)
+                viaggiaTreno.andamentoDellaTappa(tappa)
             } catch (ex: CancellationException) {
                 throw ex
             } catch (ex: Exception) {

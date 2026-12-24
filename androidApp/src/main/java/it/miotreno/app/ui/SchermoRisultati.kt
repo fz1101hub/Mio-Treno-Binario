@@ -57,6 +57,7 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.risultati.FiltroSoluzioni
 import it.miotreno.core.schermate.RicercaSoluzioni
+import it.miotreno.core.schermate.SchedaPianifica
 import it.miotreno.core.schermate.SceltaSoluzioni
 import it.miotreno.core.schermate.chiaveSoluzione
 import it.miotreno.core.schermate.schedaDa
@@ -77,6 +78,8 @@ class AzioniRisultati(
     val onPreferita: (String) -> Unit = {},
     val onAltre: () -> Unit = {},
     val onRiprova: () -> Unit = {},
+    /** Andata e ritorno: true = guarda il ritorno. */
+    val onVerso: (Boolean) -> Unit = {},
 )
 
 /** I risultati come nella tavola M3-Risultati. */
@@ -92,6 +95,8 @@ fun ContenutoRisultati(
     avviso: String?,
     nota: String?,
     azioni: AzioniRisultati,
+    /** Con «Andata e ritorno», quale dei due si guarda (true = ritorno); null = solo andata. */
+    ritorno: Boolean? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -109,6 +114,14 @@ fun ContenutoRisultati(
             PulsanteIcona(Icone.Inverti, Testi.t(Chiave.INVERTI_DIREZIONE), azioni.onInverti)
         }
         Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (ritorno != null) {
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    Segmentato(
+                        voci = listOf(Testi.t(Chiave.ANDATA), Testi.t(Chiave.RITORNO)), scelta = if (ritorno) 1 else 0,
+                        descrizione = Testi.t(Chiave.ANDATA_RITORNO), onScegli = { azioni.onVerso(it == 1) },
+                    )
+                }
+            }
             Row(
                 Modifier.padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -336,14 +349,16 @@ fun SchermataRisultati(
     onIndietro: () -> Unit,
 ) {
     val contesto = LocalContext.current
-    val da = piano.da
-    val a = piano.a
-    val ricerca = remember(da?.codice, a?.codice, piano.giorno, piano.ora) { piano.ricerca { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
+    val verso = piano.verso
+    val da = verso.da
+    val a = verso.a
+    val ricerca = remember(da?.codice, a?.codice, verso.giorno, verso.ora) { piano.ricerca(verso) { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
     var soluzioni by remember(ricerca) { mutableStateOf(ricerca.soluzioni) }
     var caricamento by remember(ricerca) { mutableStateOf(ricerca.soluzioni.isEmpty()) }
     var errore by remember { mutableStateOf(false) }
     var quando by remember(ricerca) { mutableStateOf(ricerca.quandoMs) }
     var giro by remember { mutableIntStateOf(0) }
+    var giroFatto by remember { mutableIntStateOf(0) }
     var ancora by remember { mutableIntStateOf(0) }
     var filtro by rememberSaveable { mutableStateOf(FiltroSoluzioni.TUTTI) }
 
@@ -352,12 +367,14 @@ fun SchermataRisultati(
             caricamento = false
             return@LaunchedEffect
         }
-        // Di ritorno dal dettaglio: quelli di poco fa vanno ancora bene.
-        val alle = ricerca.quandoMs
-        if (giro == 0 && alle != null && ricerca.soluzioni.isNotEmpty() && adessoMs() - alle < 2 * 60_000L) return@LaunchedEffect
-        caricamento = true
         errore = false
-        val partenza = piano.quandoMs()
+        // Di ritorno dal dettaglio o dall'altro verso: quelli di poco fa vanno ancora bene.
+        val alle = ricerca.quandoMs
+        val chiesto = giro != giroFatto
+        giroFatto = giro
+        if (!chiesto && alle != null && ricerca.soluzioni.isNotEmpty() && adessoMs() - alle < 2 * 60_000L) return@LaunchedEffect
+        caricamento = true
+        val partenza = verso.quandoMs()
         val riuscita = ricerca.cerca(da, a, partenza, app.soluzioniDalTelefono(da.codice, a.codice, partenza), app.puntualita())
         errore = !riuscita
         if (riuscita) {
@@ -380,7 +397,7 @@ fun SchermataRisultati(
 
     ContenutoRisultati(
         titolo = if (da != null && a != null) NomiStazioni.tratta(da.nomeBello, a.nomeBello) else "",
-        sottotitolo = piano.testoGiorno() + " · " + Testi.t(Chiave.SOLO_ANDATA),
+        sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, piano.andataRitorno, adessoMs()),
         aggiornato = quando?.let { Testi.t(Chiave.TEMPO_REALE_BREVE, OraRoma.oraMinuti(it)) },
         filtro = filtro,
         schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici) },
@@ -388,6 +405,7 @@ fun SchermataRisultati(
         errore = errore,
         avviso = if (salaBlu) Testi.t(Chiave.SALA_BLU_PROMEMORIA) else null,
         nota = Testi.t(Chiave.FONTE_LE_FRECCE),
+        ritorno = if (piano.andataRitorno) piano.alRitorno else null,
         azioni = AzioniRisultati(
             onIndietro = onIndietro,
             onSalvaOrari = {
@@ -411,6 +429,7 @@ fun SchermataRisultati(
             },
             onAltre = { if (!ricerca.fine && !caricamento) ancora++ },
             onRiprova = { giro++ },
+            onVerso = { piano.alRitorno = it },
         ),
     )
 }

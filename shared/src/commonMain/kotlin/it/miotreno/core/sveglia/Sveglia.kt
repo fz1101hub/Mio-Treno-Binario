@@ -10,10 +10,9 @@ import it.miotreno.core.schermate.Avvisi
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.OrarioTratta
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
 
 /**
@@ -163,13 +162,7 @@ object Sveglia {
             val partenza = OraRoma.aEpoch(d.anno, d.mese, d.giorno, partenzaMinuti / 60, partenzaMinuti % 60)
             // Le soluzioni da un'ora e mezza prima: c'è quella del treno di sempre (per la coincidenza) e quelle prima.
             val soluzioni = if (soppresso || (andamento != null && andamento.ritardo > 0)) {
-                seRisponde {
-                    coroutineScope {
-                        val idDa = async { leFrecce.idDi(tratta.da) }
-                        val idA = async { leFrecce.idDi(tratta.a) }
-                        idDa.await()?.let { da -> idA.await()?.let { a -> leFrecce.soluzioni(da, a, partenza - 90 * 60_000L) } }
-                    }
-                }.orEmpty()
+                seRisponde { OrarioTratta.fra(leFrecce, tratta.da, tratta.a)?.soluzioni(partenza - 90 * 60_000L) }.orEmpty()
             } else {
                 emptyList()
             }

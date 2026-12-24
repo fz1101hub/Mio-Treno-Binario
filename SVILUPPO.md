@@ -138,7 +138,7 @@ Schermate fatte su entrambe dalle loro tavole, oltre a quelle elencate sopra: Pi
 (immagine da condividere o salvare), Widget della tratta con le sue scelte (ogni widget le sue), Sincronizzazione, Allinea
 (codice QR o file, con conferma se il file arriva da un'altra app), Copie di sicurezza (una al giorno per 7 giorni e una prima di
 ogni importazione), Viaggi in programma (importazione dal testo della mail, scioperi del giorno, promemoria), Ferrovie regionali
-(dall'orario sul telefono, `LineeRegionali.kt`), Treni all'estero (Svizzera, transport.opendata.ch), Vista semplice, Siri e
+(dall'orario sul telefono, `LineeRegionali.kt`), Treni all'estero (Svizzera da transport.opendata.ch; Francia e Riviera, sotto), Vista semplice, Siri e
 controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`NotificationCompat.ProgressStyle`).
 
 ### Avvisi, sveglie e lavoro in background
@@ -160,6 +160,22 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
 - **Prossimi treni** (`ProssimiTreni.cerca`): prima quelli in ritardo che devono ancora partire (dal tabellone), poi lefrecce.it e
   l'orario sul telefono.
 
+### Francia, Cotral, andata e ritorno
+
+- **Francia e Riviera**: gli orari vengono da Open Data SNCF (ODbL) e stanno nell'indice sul telefono, solo le corse che toccano la
+  Riviera o il Fréjus (`zona` in `tools/orari/pack.json`). `core/fonti/Francia.kt` legge i flussi GTFS-Realtime di
+  transport.data.gouv.fr senza registrazione (ritardi SNCF: circa 220 KB, al massimo ogni due minuti e solo se si guarda un treno
+  francese in viaggio o in partenza entro 75 minuti; avvisi: circa 160 KB, ogni quarto d'ora e solo in «Francia e Riviera»;
+  Trenitalia France: 3 KB) con un lettore protobuf di poche righe, e li unisce alle fermate dell'orario. Il binario da Ventimiglia,
+  Milano Porta Garibaldi e Torino Porta Susa viene dal monitor di RFI. `ViaggiaTreno.andamento…` li serve come gli altri treni
+  (`codiceOrigine` «FRANCIA»), quindi dettaglio, segui e tratte funzionano; widget e orologi, senza orario, no.
+  Il workflow «Orari ufficiali» scrive in `tempo-reale.json` quanto pesano i flussi e un esempio, per accorgersi se cambiano.
+- **OrarioTratta**: l'orario di una tratta per primo e ultimo treno, sveglia e assistente: lefrecce.it più l'orario sul telefono.
+- **Cotral**: Roma–Lido e Roma–Viterbo dal GTFS di Cotral (solo http, senza licenza dichiarata: si cita la fonte). Fra Montebello e
+  Morlupo ci sono i lavori e il GTFS non ha i bus: la linea è divisa in tre, com'è davvero. Nessuna fonte per i ritardi.
+- **Andata e ritorno**: la pillola di Pianifica aggiunge giorno e ora del ritorno (`SchedaPianifica.ritorno`: le 18, mai prima
+  dell'andata); nei risultati «Andata» e «Ritorno» tengono ciascuno la sua ricerca (`PianoViaggio.verso`).
+
 ### Audit del 24 dicembre 2026
 
 Tre revisioni indipendenti (core, Android e Wear OS, iPhone e Apple Watch), un centinaio di segnalazioni, corrette in sei gruppi:
@@ -175,8 +191,7 @@ APK di prova (serve un secret, vedi PUBBLICARE.md) e le condizioni che dipendono
    - **Google Drive** (sincronizzazione tra telefoni Android): serve un progetto Google Cloud.
    - **Temi** oltre Binario; **Arrivo in stazione** e **Ultimo treno** con la posizione in background (per ora no).
 2. Nelle tavole ma non nelle fonti: in Lavori l'ora dei lavori e il treno che cambia (il feed RFI dà titolo, data e regione);
-   in Treni all'estero la Francia (nessuna fonte aperta senza registrazione); in Ferrovie regionali Roma–Lido e Roma–Viterbo
-   (Cotral non pubblica un GTFS); in Piano B bus e metro con gli orari (oggi si aprono nelle mappe).
+   in Piano B bus e metro con gli orari (oggi si aprono nelle mappe).
 3. Schermate per gli store; icona in formato Icon Composer per Liquid Glass.
 
 ## Note tecniche
@@ -190,7 +205,7 @@ APK di prova (serve un secret, vedi PUBBLICARE.md) e le condizioni che dipendono
 - Orario sul telefono: il workflow «Orari ufficiali» (`.github/workflows/orari.yml`, ogni lunedì e a mano) scarica
   le fonti di `tools/orari/pack.json` direttamente da chi le pubblica (`tools/orari/aggiorna_orari.py`): Trenord
   (Regione Lombardia), Alto Adige (Open Data Hub), EAV, TFT (Regione Toscana), Trento–Malè (Trentino Trasporti),
-  ARST, Genova–Casella (AMT, copia https di MobilityData), FAL, Ferrotramviaria, Ferrovie del Gargano e Mi.Co.Tra.
+  ARST, Genova–Casella (AMT, copia https di MobilityData), Cotral, SNCF (solo le corse vicine all'Italia), FAL, Ferrotramviaria, Ferrovie del Gargano e Mi.Co.Tra.
   (NeTEx del NAP CCISS, convertiti con `tools/orari/netex_gtfs.py`); Italo e Trenitalia dalla conversione GTFS di
   Clément Desouche, all'ultimo commit. Ogni file si controlla (tabelle GTFS, corse ferroviarie nei prossimi 14
   giorni); se non va resta quello della settimana prima (cache della CI). `tools/orari/costruisci_orari.py` fa

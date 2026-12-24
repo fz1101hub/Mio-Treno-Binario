@@ -170,6 +170,8 @@ class MioTrenoApp : Application() {
 
     /** Il calcolo dei viaggi, uno alla volta: blocca chi lo chiama, quindi mai dal main. */
     private val calcolo = object : CalcoloSulTelefono {
+        override val orario: Orario? get() = this@MioTrenoApp.orario
+
         override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> {
             val p = pianificatore ?: return emptyList()
             return synchronized(p) { runCatching { p.soluzioni(da, a, partenzaMs, quante = 8) }.getOrDefault(emptyList()) }

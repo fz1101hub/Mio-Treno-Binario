@@ -1,5 +1,6 @@
 package it.miotreno.core.risultati
 
+import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
@@ -138,7 +139,7 @@ object Risultati {
 
     /** Le sigle che si chiedono allo stesso modo diventano una sola chiave (tutto ViaggiaTreno: ""). */
     private fun chiaveTreno(sigla: String): String =
-        if (sigla == Italo.SIGLA || sigla in ViaggiaTreno.SENZA_VIAGGIATRENO) sigla else ""
+        if (sigla == Italo.SIGLA || sigla in Francia.SIGLE || sigla in ViaggiaTreno.SENZA_VIAGGIATRENO) sigla else ""
 
     fun tratto(t: Tappa, andamento: Andamento?, diOggi: Boolean, statistiche: StatistichePuntualita?): TrattoVivo {
         val da = andamento?.fermate?.let { trova(it, t.origine) }

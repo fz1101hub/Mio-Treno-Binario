@@ -10,6 +10,49 @@ final class PianoViaggio: ObservableObject {
     @Published var giorno: Int32 = 0
     /// nil = adesso.
     @Published var ora: (ora: Int32, minuto: Int32)?
+    /// «Andata e ritorno» invece di «Solo andata».
+    @Published var andataRitorno = false
+    /// Nei risultati di un'andata e ritorno si guarda il ritorno.
+    @Published var alRitorno = false
+    /// Il giorno e l'ora scelti per il ritorno; nil = quelli proposti.
+    @Published private var tornaScelto: QuandoTorno?
+
+    /// Da dove, per dove e quando: l'andata, o il ritorno.
+    struct Verso {
+        let da: Stazione?
+        let a: Stazione?
+        let giorno: Int32
+        let ora: (ora: Int32, minuto: Int32)?
+
+        fileprivate var h: KotlinInt? { ora.map { KotlinInt(int: $0.ora) } }
+        fileprivate var m: KotlinInt? { ora.map { KotlinInt(int: $0.minuto) } }
+
+        func quandoMs() -> Int64 { SchedaPianifica.shared.quandoMs(giorno: giorno, ora: h, minuto: m, adessoMs: adesso()) }
+        func sotto(andataRitorno: Bool) -> String {
+            SchedaPianifica.shared.sottoRisultati(giorno: giorno, ora: h, minuto: m, andataRitorno: andataRitorno, adessoMs: adesso())
+        }
+    }
+
+    private var andata: Verso { Verso(da: da, a: a, giorno: giorno, ora: ora) }
+
+    /// Quando si torna, mai prima dell'andata; nil con «Solo andata».
+    var ritorno: QuandoTorno? {
+        andataRitorno ? SchedaPianifica.shared.ritorno(scelto: tornaScelto, giorno: giorno, ora: andata.h, minuto: andata.m, adessoMs: adesso()) : nil
+    }
+
+    /// Il verso da cercare adesso: l'andata, o il ritorno se nei risultati si guarda quello.
+    var verso: Verso {
+        guard alRitorno, let r = ritorno else { return andata }
+        return Verso(da: a, a: da, giorno: r.giorno, ora: (r.ora, r.minuto))
+    }
+
+    func torna(giorno: Int32) {
+        if let r = ritorno { tornaScelto = QuandoTorno(giorno: giorno, ora: r.ora, minuto: r.minuto) }
+    }
+
+    func torna(ora: Int32, minuto: Int32) {
+        if let r = ritorno { tornaScelto = QuandoTorno(giorno: r.giorno, ora: ora, minuto: minuto) }
+    }
 
     func scambia() {
         let x = da
@@ -20,10 +63,8 @@ final class PianoViaggio: ObservableObject {
     func subito() {
         giorno = 0
         ora = nil
-    }
-
-    func quandoMs() -> Int64 {
-        SchedaPianifica.shared.quandoMs(giorno: giorno, ora: ora.map { KotlinInt(int: $0.ora) }, minuto: ora.map { KotlinInt(int: $0.minuto) }, adessoMs: adesso())
+        andataRitorno = false
+        alRitorno = false
     }
 
     var testoGiorno: String { SchedaPianifica.shared.testoGiorno(giorno: giorno, adessoMs: adesso()) }
@@ -38,7 +79,7 @@ enum DestinazionePianifica: Hashable {
 }
 
 private enum Foglio: String, Identifiable {
-    case da, a, stazione, giorno, ora
+    case da, a, stazione, giorno, ora, giornoRitorno, oraRitorno
     var id: String { rawValue }
 }
 
@@ -49,11 +90,16 @@ struct ContenutoPianifica: View {
     let giorno: String
     let ora: String
     let tratte: [RigaTrattaBreve]
+    /// Il giorno e l'ora del ritorno; nil = «Solo andata».
+    var ritorno: (giorno: String, ora: String)?
     var onDa: () -> Void = {}
     var onA: () -> Void = {}
     var onScambia: () -> Void = {}
     var onGiorno: () -> Void = {}
     var onOra: () -> Void = {}
+    var onAndataRitorno: () -> Void = {}
+    var onGiornoRitorno: () -> Void = {}
+    var onOraRitorno: () -> Void = {}
     var onPreferenze: () -> Void = {}
     var onDetta: () -> Void = {}
     var onCerca: () -> Void = {}
@@ -80,8 +126,11 @@ struct ContenutoPianifica: View {
                 Flusso {
                     Pillola(testo: giorno, azione: onGiorno)
                     Pillola(testo: ora, azione: onOra)
-                    Text(t(.soloAndata)).font(.subheadline).foregroundStyle(Binario.testo)
-                        .padding(.horizontal, 12).frame(minHeight: 34).background(Binario.riempimento, in: Capsule())
+                    Pillola(testo: t(ritorno == nil ? .soloAndata : .andataRitorno), scelta: ritorno != nil, azione: onAndataRitorno)
+                    if let ritorno {
+                        Pillola(testo: t(.ritorno) + ": " + ritorno.giorno, azione: onGiornoRitorno)
+                        Pillola(testo: ritorno.ora, azione: onOraRitorno).accessibilityLabel(t(.ritornoOra) + ": " + ritorno.ora)
+                    }
                     Pillola(testo: t(.preferenze), azione: onPreferenze)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,9 +208,12 @@ struct VistaPianifica: View {
         NavigationStack(path: $percorso) {
             ContenutoPianifica(
                 da: piano.da?.nomeBello, a: piano.a?.nomeBello, giorno: piano.testoGiorno, ora: piano.testoOra, tratte: righe,
+                ritorno: ritorno,
                 onDa: { foglio = .da }, onA: { foglio = .a }, onScambia: { withAnimation(.snappy) { piano.scambia() } },
-                onGiorno: { foglio = .giorno }, onOra: { foglio = .ora }, onPreferenze: { percorso.append(.preferenze) },
-                onDetta: detta, onCerca: { percorso.append(.risultati) }, onTratta: onTratta
+                onGiorno: { foglio = .giorno }, onOra: { foglio = .ora },
+                onAndataRitorno: { withAnimation(.snappy) { piano.andataRitorno.toggle() } }, onGiornoRitorno: { foglio = .giornoRitorno }, onOraRitorno: { foglio = .oraRitorno },
+                onPreferenze: { percorso.append(.preferenze) },
+                onDetta: detta, onCerca: { piano.alRitorno = false; percorso.append(.risultati) }, onTratta: onTratta
             )
             .navigationTitle(t(.schedaPianifica))
             .toolbar {
@@ -208,6 +260,10 @@ struct VistaPianifica: View {
                 }
             case .giorno: FoglioGiorno(giorno: $piano.giorno)
             case .ora: FoglioOra(ora: $piano.ora)
+            case .giornoRitorno:
+                FoglioGiorno(giorno: Binding(get: { piano.ritorno?.giorno ?? 0 }, set: { piano.torna(giorno: $0) }), ritornoDal: piano.giorno)
+            case .oraRitorno:
+                FoglioOra(ora: Binding(get: { piano.ritorno.map { ($0.ora, $0.minuto) } }, set: { o in if let o { piano.torna(ora: o.ora, minuto: o.minuto) } }), ritorno: true)
             }
         }
         .sheet(isPresented: $mostraDettatura, onDismiss: { dettatura.chiudi(usa: false) }) { FoglioDettatura(dettatura: dettatura) }
@@ -221,6 +277,13 @@ struct VistaPianifica: View {
         }
         .task { await ambiente.aggiornaScioperi() }
         .task(id: tratte.map(\.id).joined()) { await caricaProssimi() }
+    }
+
+    /// «Domani», «18:00»: il ritorno nelle pillole.
+    private var ritorno: (giorno: String, ora: String)? {
+        guard let r = piano.ritorno else { return nil }
+        let p = SchedaPianifica.shared
+        return (p.testoGiorno(giorno: r.giorno, adessoMs: adesso()), p.testoOra(ora: KotlinInt(int: r.ora), minuto: KotlinInt(int: r.minuto)))
     }
 
     private var scioperi: Int32 { Avvisi.shared.scioperiInArrivo(scioperi: ambiente.scioperi, adessoMs: adesso()) }
@@ -283,19 +346,23 @@ struct VistaPianifica: View {
 /// Il calendario per il giorno del viaggio.
 private struct FoglioGiorno: View {
     @Binding var giorno: Int32
+    /// Per il ritorno: il giorno dell'andata, il primo che si può scegliere.
+    var ritornoDal: Int32?
     @Environment(\.dismiss) private var chiudi
     @State private var scelta = Date()
 
     var body: some View {
         NavigationStack {
-            DatePicker("", selection: $scelta, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
+            DatePicker("", selection: $scelta, in: dal..., displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .padding(.horizontal, 16)
-                .navigationTitle(t(.scegliGiorno))
+                .navigationTitle(t(ritornoDal == nil ? .scegliGiorno : .ritorno))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(t(.oggi)) { giorno = 0; chiudi() } }
+                    ToolbarItem(placement: .cancellationAction) {
+                        if ritornoDal == nil { Button(t(.oggi)) { giorno = 0; chiudi() } } else { Button(t(.annulla)) { chiudi() } }
+                    }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(t(.fatto)) {
                             let c = Calendar.current
@@ -308,10 +375,17 @@ private struct FoglioGiorno: View {
         .presentationDetents([.height(460)])
         .onAppear { scelta = Calendar.current.date(byAdding: .day, value: Int(giorno), to: Date()) ?? Date() }
     }
+
+    private var dal: Date {
+        let oggi = Calendar.current.startOfDay(for: Date())
+        return Calendar.current.date(byAdding: .day, value: Int(ritornoDal ?? 0), to: oggi) ?? oggi
+    }
 }
 
 private struct FoglioOra: View {
     @Binding var ora: (ora: Int32, minuto: Int32)?
+    /// Il ritorno ha sempre un'ora: «Adesso» è solo per l'andata.
+    var ritorno = false
     @Environment(\.dismiss) private var chiudi
     @State private var scelta = Date()
 
@@ -321,10 +395,12 @@ private struct FoglioOra: View {
                 .datePickerStyle(.wheel)
                 .labelsHidden()
                 .environment(\.locale, Locale(identifier: "it_IT"))
-                .navigationTitle(t(.scegliOra))
+                .navigationTitle(t(ritorno ? .ritornoOra : .scegliOra))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(t(.adesso)) { ora = nil; chiudi() } }
+                    ToolbarItem(placement: .cancellationAction) {
+                        if ritorno { Button(t(.annulla)) { chiudi() } } else { Button(t(.adesso)) { ora = nil; chiudi() } }
+                    }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(t(.fatto)) {
                             let p = Calendar.current.dateComponents([.hour, .minute], from: scelta)
@@ -411,8 +487,7 @@ struct RicercaStazione: View {
         let dalTelefono = ancheOrario ? await OrarioSulTelefono.shared.stazioni(testo: testo, quante: 12) : []
         do {
             let trovate = try await ambiente.viaggiaTreno.cercaStazioni(testo: testo)
-            let codici = Set(trovate.map(\.codice))
-            risultati = trovate + dalTelefono.filter { !codici.contains($0.codice) && !$0.codice.hasPrefix("S") }.prefix(6)
+            risultati = SchedaPianifica.shared.stazioniTrovate(daViaggiaTreno: trovate, dalTelefono: dalTelefono)
         } catch {
             if Task.isCancelled { return }
             // Senza rete restano le stazioni dell'orario sul telefono.

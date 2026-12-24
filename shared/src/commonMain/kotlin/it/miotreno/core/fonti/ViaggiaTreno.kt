@@ -46,11 +46,15 @@ class ViaggiaTreno(
     private val client: HttpClient,
     /** Se c'è, i tabelloni includono anche i treni Italo e le corse Italo si possono aprire. */
     private val italo: Italo?,
+    /** Se c'è, si possono aprire anche i treni francesi dell'orario sul telefono, con i ritardi di SNCF. */
+    val francia: Francia?,
 ) {
-    constructor(client: HttpClient) : this(client, null)
+    constructor(client: HttpClient) : this(client, null, null)
 
-    /** Con Italo; per Swift, che non vede i valori predefiniti dei parametri. */
-    constructor() : this(creaClientHttp(), Italo())
+    constructor(client: HttpClient, italo: Italo?) : this(client, italo, null)
+
+    /** Con Italo e i treni francesi; per Swift, che non vede i valori predefiniti dei parametri. */
+    constructor() : this(creaClientHttp(), Italo(), Francia(creaClientHttp(), MonitorRfi()))
 
     private val basi = listOf(
         "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
@@ -113,6 +117,9 @@ class ViaggiaTreno(
         if (codiceOrigine == Italo.ORIGINE) {
             return italo?.andamento(numero) ?: throw ErroreFonte("Italo non conosce il treno $numero")
         }
+        if (codiceOrigine == Francia.ORIGINE) {
+            return francia?.andamento(numero) ?: throw ErroreFonte("SNCF non parla del treno $numero")
+        }
         val testo = scarica("andamentoTreno/$codiceOrigine/$numero/$dataPartenzaMs")
         val a = InterpreteViaggiaTreno.andamento(testo) ?: throw ErroreFonte("andamento vuoto per $numero")
         return if (a.codiceOrigine.isEmpty() || a.dataPartenzaMs == 0L) {
@@ -124,12 +131,14 @@ class ViaggiaTreno(
 
     /**
      * L'andamento di oggi del treno di numero [numero] e sigla [sigla]: i treni Italo (sigla [Italo.SIGLA], dall'orario
-     * sul telefono) si chiedono a Italo; quelli delle ferrovie che ViaggiaTreno non segue ([SENZA_VIAGGIATRENO]) non si
-     * chiedono, perché lo stesso numero sarebbe un altro treno; gli altri come [andamentoDiOggi].
+     * sul telefono) si chiedono a Italo, quelli di SNCF alle fonti francesi; quelli delle ferrovie che ViaggiaTreno non
+     * segue ([SENZA_VIAGGIATRENO]) non si chiedono, perché lo stesso numero sarebbe un altro treno; gli altri come
+     * [andamentoDiOggi].
      */
     @Throws(Exception::class)
     suspend fun andamentoPerSigla(sigla: String, numero: Int): Andamento? = when {
         sigla == Italo.SIGLA -> italo?.andamento(numero)
+        sigla in Francia.SIGLE -> francia?.andamento(numero)
         sigla in SENZA_VIAGGIATRENO -> null
         else -> andamentoDiOggi(numero)
     }
@@ -143,12 +152,16 @@ class ViaggiaTreno(
 
     /**
      * Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. Di notte vale quello di ieri finché è in
-     * viaggio: un treno partito alle 23 alle 0:30 è ancora lui.
+     * viaggio: un treno partito alle 23 alle 0:30 è ancora lui. I treni che ViaggiaTreno non ha si chiedono a Italo e alle
+     * fonti francesi; anche il Frecciarossa da Parigi finché è in Francia, dove per ViaggiaTreno non è ancora partito.
      */
     @Throws(Exception::class)
     suspend fun andamentoDiOggi(numero: Int): Andamento? {
         val corse = cercaTreno(numero)
-        if (corse.isEmpty()) return italo?.let { runCatching { it.andamento(numero) }.getOrNull() }
+        if (corse.isEmpty()) {
+            return italo?.let { runCatching { it.andamento(numero) }.getOrElse { e -> if (e is CancellationException) throw e else null } }
+                ?: francia?.andamento(numero)
+        }
         val adesso = adessoMs()
         if (OraRoma.daEpoch(adesso).ora < 6) {
             val ieri = OraRoma.mezzanotte(adesso) - 3_600_000L
@@ -162,7 +175,8 @@ class ViaggiaTreno(
                 ?.let { return it }
         }
         val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()
-        return andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
+        val trovato = andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
+        return trovato.takeUnless { it.nonPartito && numero in Francia.INTERNAZIONALI } ?: francia?.stato(numero, adesso)?.takeIf { it.vivo }?.andamento ?: trovato
     }
 
     /** Le schermate chiedono più cose insieme: la memoria si tocca una alla volta. */
@@ -242,7 +256,7 @@ class ViaggiaTreno(
         fun conosce(codice: String): Boolean = codice.startsWith("S")
 
         /** Le sigle delle ferrovie regionali dell'orario sul telefono che ViaggiaTreno non segue. */
-        val SENZA_VIAGGIATRENO = setOf("EAV", "FAL", "FDG", "FNB", "ARST", "TFT", "FTM", "FGC", "FUC")
+        val SENZA_VIAGGIATRENO = setOf("EAV", "FAL", "FDG", "FNB", "ARST", "TFT", "FTM", "FGC", "FUC", "COTRAL")
 
         /**
          * Il treno [a] trovato per numero è quello della [tappa]? Una sua fermata ha l'orario programmato della
