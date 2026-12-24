@@ -16,9 +16,9 @@ Lingue: italiano, inglese, francese, spagnolo, tedesco, portoghese.
 
 ## Principi
 
-- **Nessun server.** L'app parla direttamente con le fonti pubbliche (ViaggiaTreno, avvisi RFI, orari Cotral…). I tuoi dati restano sui tuoi dispositivi e si sincronizzano solo tramite il tuo iCloud o il tuo Google Drive, se lo vuoi.
+- **Nessun server.** L'app parla direttamente con le fonti pubbliche (ViaggiaTreno, lefrecce.it, Italo, avvisi RFI, orari ufficiali…). I tuoi dati restano sui tuoi dispositivi; tra dispositivi Apple si sincronizzano con il tuo iCloud se lo accendi, con gli altri telefoni si allineano con un codice QR o un file.
 - **Tutto spento al primo avvio.** Scegli tu le funzioni che ti servono.
-- **Fonti dichiarate.** Ogni dato dice da dove viene e quando è stato letto. Mio Treno non è un'app ufficiale di Trenitalia, RFI, Italo o Cotral.
+- **Fonti dichiarate.** Ogni dato dice da dove viene e quando è stato letto. Mio Treno non è un'app ufficiale di Trenitalia, RFI, Italo o di altre aziende di trasporto.
 
 ## Provare l'app
 
