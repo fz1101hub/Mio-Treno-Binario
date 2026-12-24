@@ -76,6 +76,20 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "AlarmKit"]
+  # Le immagini delle schermate (in CI): ogni vista con dati fissi, da confrontare con le tavole «iOS-*».
+  MioTrenoSchermate:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Schermate
+    dependencies:
+      - target: MioTreno
+      - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
+        embed: false
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.schermate
   MioTrenoWidget:
     type: app-extension
     platform: iOS
@@ -189,3 +203,7 @@ schemes:
       targets:
         MioTreno: all
         MioTrenoWatch: all
+    test:
+      config: Debug
+      targets:
+        - MioTrenoSchermate

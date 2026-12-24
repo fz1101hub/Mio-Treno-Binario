@@ -78,6 +78,26 @@ jobs:
             exit 1
           fi
           tail -3 ../esito/xcodebuild-watch.log
+      - name: Schermate iPhone
+        # Le viste con dati fissi fotografate nel simulatore (iPhone Pro, 402 × 874 punti), da confrontare con le
+        # tavole «iOS-*»: vanno sul ramo ci-risultati, cartella schermate-ios/.
+        id: schermate
+        if: always() && steps.ios.outcome == 'success'
+        run: |
+          cd iosApp
+          DISPOSITIVO="$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ Pro \(' | tail -1 | sed -E 's/^ +(iPhone [0-9]+ Pro) \(.*/\1/')"
+          echo "simulatore: $DISPOSITIVO" | tee -a ../esito/xcode.txt
+          mkdir -p ../schermate-ios
+          if ! TEST_RUNNER_SCHERMATE="$PWD/../schermate-ios" xcodebuild test -project MioTreno.xcodeproj -scheme MioTreno \
+               -destination "platform=iOS Simulator,name=$DISPOSITIVO" -only-testing:MioTrenoSchermate \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > ../esito/xcodebuild-schermate.log 2>&1; then
+            grep -E "error:|failed|FAILED|Test Case.*failed" ../esito/xcodebuild-schermate.log | head -60
+            exit 1
+          fi
+          ls -la ../schermate-ios
+      - name: Pubblica le schermate
+        if: always() && steps.schermate.outcome == 'success'
+        run: bash .github/scripts/pubblica-esito.sh schermate-ios schermate-ios
       - name: Riassunto
         if: always()
         run: |
@@ -86,6 +106,7 @@ jobs:
             echo "xcodegen: ${{ steps.gen.outcome }}"
             echo "ios: ${{ steps.ios.outcome }}"
             echo "watch: ${{ steps.watch.outcome }}"
+            echo "schermate: ${{ steps.schermate.outcome }}"
           } > esito/ESITO.txt
           for f in esito/*.log; do
             [ -f "$f" ] || continue
