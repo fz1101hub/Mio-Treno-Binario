@@ -1,392 +1,234 @@
 {
   "sncf": {
-    "byteInRete": 220663,
-    "byte": 1200062,
-    "corse": 1718,
+    "byteInRete": 186092,
+    "byte": 1005263,
+    "corse": 1444,
     "avvisi": 0,
     "esempi": [
       {
         "trip": {
-          "trip_id": "OCESN86989F1187_F:TER:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5::87765008:71793150:26:1944:20270531",
-          "start_time": "15:34:00",
+          "trip_id": "OCESN9255F1187_F:OUI:FR:Line::2FFF7F96-0EBC-4AA1-B417-38EBD492057E::87686006:83016451:7:2150:20270531",
+          "start_time": "14:48:00",
           "start_date": "20261224"
         },
         "stop_time_update": [
           {
             "departure": {
               "delay": 0,
-              "time": 1798122840
+              "time": 1798120080
             },
-            "stop_id": "StopPoint:OCETrain TER-87765008"
+            "stop_id": "StopPoint:OCETGV INOUI-87686006"
           },
           {
             "arrival": {
-              "delay": 0,
-              "time": 1798123680
+              "delay": 600,
+              "time": 1798130760
             },
             "departure": {
-              "delay": 0,
-              "time": 1798123740
+              "delay": 600,
+              "time": 1798131240
             },
-            "stop_id": "StopPoint:OCETrain TER-87765354"
+            "stop_id": "StopPoint:OCETGV INOUI-87741009"
           },
           {
             "arrival": {
-              "delay": 0,
-              "time": 1798123860
+              "delay": 300,
+              "time": 1798133280
             },
             "departure": {
-              "delay": 0,
-              "time": 1798123920
+              "delay": 300,
+              "time": 1798133460
             },
-            "stop_id": "StopPoint:OCETrain TER-87775023"
+            "stop_id": "StopPoint:OCETGV INOUI-87742320"
           },
           {
             "arrival": {
-              "delay": 0,
-              "time": 1798124340
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798124460
-            },
-            "stop_id": "StopPoint:OCETrain TER-87703975"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798125000
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798125180
-            },
-            "stop_id": "StopPoint:OCETrain TER-87775007"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798125720
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798125780
-            },
-            "stop_id": "StopPoint:OCETrain TER-87775114"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798126140
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798126260
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773408"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798126620
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798126680
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773457"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798127220
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798127460
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773002"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798128120
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798128180
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773556"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798128480
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798128600
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773200"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798129380
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798129500
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781278"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798130160
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798130280
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781005"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798131180
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798132020
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781104"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798132740
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798132800
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781062"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798133160
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798133220
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781088"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798133760
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798133820
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784157"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798134180
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798134240
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784173"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798134600
-            },
-            "departure": {
-              "delay": 0,
+              "delay": 300,
               "time": 1798134900
             },
-            "stop_id": "StopPoint:OCETrain TER-87784009"
+            "departure": {
+              "delay": 300,
+              "time": 1798135200
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87742007"
           },
           {
             "arrival": {
-              "delay": 600,
-              "time": 1798135980
+              "delay": 300,
+              "time": 1798136760
             },
             "departure": {
-              "delay": 600,
-              "time": 1798136040
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784207"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798136340
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798136400
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784231"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798136640
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798136700
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784256"
-          },
-          {
-            "arrival": {
-              "delay": 600,
+              "delay": 300,
               "time": 1798136880
             },
-            "departure": {
-              "delay": 600,
-              "time": 1798136940
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784264"
+            "stop_id": "StopPoint:OCETGV INOUI-83002048"
           },
           {
             "arrival": {
-              "delay": 600,
-              "time": 1798137180
+              "delay": 300,
+              "time": 1798140480
             },
             "departure": {
-              "delay": 600,
-              "time": 1798137240
+              "delay": 300,
+              "time": 1798140600
             },
-            "stop_id": "StopPoint:OCETrain TER-87784298"
+            "stop_id": "StopPoint:OCETGV INOUI-83000356"
           },
           {
             "arrival": {
-              "delay": 600,
-              "time": 1798137600
+              "delay": 300,
+              "time": 1798145700
             },
-            "stop_id": "StopPoint:OCETrain TER-87785006"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798137840
-            },
-            "stop_id": "StopPoint:OCETrain TER-71793150",
-            "schedule_relationship": 1
+            "stop_id": "StopPoint:OCETGV INOUI-83016451"
           }
         ]
       },
       {
         "trip": {
-          "trip_id": "OCESN86994F1187_F:TER:FR:Line::C51AD929-0AAF-4A21-8B81-C1C0102525F5::71793150:87765008:26:2024:20270531",
-          "start_time": "16:02:00",
+          "trip_id": "OCESN9250F1187_F:OUI:FR:Line::2FFF7F96-0EBC-4AA1-B417-38EBD492057E::83016451:87686006:7:2316:20270530",
+          "start_time": "16:10:00",
           "start_date": "20261224"
         },
         "stop_time_update": [
           {
             "departure": {
               "delay": 0,
-              "time": 1798124520
+              "time": 1798125000
             },
-            "stop_id": "StopPoint:OCETrain TER-71793150",
-            "schedule_relationship": 1
-          },
-          {
-            "departure": {
-              "delay": 0,
-              "time": 1798125780
-            },
-            "stop_id": "StopPoint:OCETrain TER-87785006"
+            "stop_id": "StopPoint:OCETGV INOUI-83016451"
           },
           {
             "arrival": {
               "delay": 0,
-              "time": 1798126140
+              "time": 1798130280
             },
             "departure": {
               "delay": 0,
-              "time": 1798126200
+              "time": 1798130400
             },
-            "stop_id": "StopPoint:OCETrain TER-87784298"
+            "stop_id": "StopPoint:OCETGV INOUI-83000356"
           },
           {
             "arrival": {
               "delay": 0,
-              "time": 1798126500
+              "time": 1798133520
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798133640
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-83002048"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798135380
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798136220
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87742007"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798139940
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798140240
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87741009"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798144620
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798144800
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87725705"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798150560
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87686006"
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "OCESN4762F1187_F:IC:FR:Line::3418b67d-a81f-4dde-b3b0-60cc96ed86f4::87751008:87581009:10:1957:20270123",
+          "start_time": "13:25:00",
+          "start_date": "20261224"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798115100
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87751008"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798119060
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798119300
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87775007"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798120740
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798120980
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87773002"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798123380
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798123560
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87781005"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798124400
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798124640
+            },
+            "stop_id": "StopPoint:OCEINTERCITES-87781104"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798126380
             },
             "departure": {
               "delay": 0,
               "time": 1798126560
             },
-            "stop_id": "StopPoint:OCETrain TER-87784264"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798126740
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798126800
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784256"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798127100
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798127160
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784231"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798127520
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798127580
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784207"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798128180
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798128480
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784009"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798128840
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798128900
-            },
-            "stop_id": "StopPoint:OCETrain TER-87784173"
+            "stop_id": "StopPoint:OCEINTERCITES-87615286"
           },
           {
             "arrival": {
@@ -395,429 +237,210 @@
             },
             "departure": {
               "delay": 0,
-              "time": 1798129320
+              "time": 1798129620
             },
-            "stop_id": "StopPoint:OCETrain TER-87784157"
+            "stop_id": "StopPoint:OCEINTERCITES-87611004"
           },
           {
             "arrival": {
               "delay": 0,
-              "time": 1798129860
+              "time": 1798131720
             },
             "departure": {
               "delay": 0,
-              "time": 1798129920
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781088"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798130280
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798130340
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781062"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798131180
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798132020
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781104"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798133520
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798133640
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781005"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798134240
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798134360
-            },
-            "stop_id": "StopPoint:OCETrain TER-87781278"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798135140
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798135260
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773200"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798135560
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798135620
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773556"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798136340
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798136580
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773002"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798137000
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798137060
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773457"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798137480
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798137600
-            },
-            "stop_id": "StopPoint:OCETrain TER-87773408"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798137960
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798138020
-            },
-            "stop_id": "StopPoint:OCETrain TER-87775114"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798138560
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798138740
-            },
-            "stop_id": "StopPoint:OCETrain TER-87775007"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798139220
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798139340
-            },
-            "stop_id": "StopPoint:OCETrain TER-87703975"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798139820
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798139880
-            },
-            "stop_id": "StopPoint:OCETrain TER-87775023"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798139940
-            },
-            "departure": {
-              "delay": 600,
-              "time": 1798140000
-            },
-            "stop_id": "StopPoint:OCETrain TER-87765354"
-          },
-          {
-            "arrival": {
-              "delay": 600,
-              "time": 1798140840
-            },
-            "stop_id": "StopPoint:OCETrain TER-87765008"
-          }
-        ]
-      },
-      {
-        "trip": {
-          "trip_id": "OCESN9591F1187_F:ICE:FR:Line::B51875E3-EFE6-4B17-ABCB-659C9BC47E5D::87113001:80077990:10:1902:20270531",
-          "start_time": "11:07:00",
-          "start_date": "20261224"
-        },
-        "stop_time_update": [
-          {
-            "departure": {
-              "delay": 0,
-              "time": 1798106820
-            },
-            "stop_id": "StopPoint:OCEICE-87113001"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798113780
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798114140
-            },
-            "stop_id": "StopPoint:OCEICE-87212027"
-          },
-          {
-            "arrival": {
-              "delay": 900,
-              "time": 1798117500
-            },
-            "departure": {
-              "delay": 900,
-              "time": 1798117680
-            },
-            "stop_id": "StopPoint:OCEICE-80142281"
-          },
-          {
-            "arrival": {
-              "delay": 900,
-              "time": 1798119120
-            },
-            "departure": {
-              "delay": 900,
-              "time": 1798119300
-            },
-            "stop_id": "StopPoint:OCEICE-80140087"
-          },
-          {
-            "arrival": {
-              "delay": 900,
-              "time": 1798121460
-            },
-            "departure": {
-              "delay": 900,
-              "time": 1798121820
-            },
-            "stop_id": "StopPoint:OCEICE-80110684"
-          },
-          {
-            "arrival": {
-              "delay": 1800,
-              "time": 1798130280
-            },
-            "departure": {
-              "delay": 1800,
-              "time": 1798130400
-            },
-            "stop_id": "StopPoint:OCEICE-80160432"
-          },
-          {
-            "arrival": {
-              "delay": 1800,
-              "time": 1798132260
-            },
-            "departure": {
-              "delay": 1800,
-              "time": 1798132380
-            },
-            "stop_id": "StopPoint:OCEICE-80230029"
-          },
-          {
-            "arrival": {
-              "delay": 1500,
-              "time": 1798135860
-            },
-            "departure": {
-              "delay": 1500,
-              "time": 1798135980
-            },
-            "stop_id": "StopPoint:OCEICE-80659714"
-          },
-          {
-            "arrival": {
-              "delay": 1500,
-              "time": 1798136340
-            },
-            "departure": {
-              "delay": 1500,
-              "time": 1798136580
-            },
-            "stop_id": "StopPoint:OCEICE-80659698"
-          },
-          {
-            "arrival": {
-              "delay": 1500,
-              "time": 1798136820
-            },
-            "stop_id": "StopPoint:OCEICE-80077990"
-          }
-        ]
-      },
-      {
-        "trip": {
-          "trip_id": "OCESN4661F1187_F:IC:FR:Line::3418b67d-a81f-4dde-b3b0-60cc96ed86f4::87581009:87751008:11:1840:20270115",
-          "start_time": "12:08:00",
-          "start_date": "20261224"
-        },
-        "stop_time_update": [
-          {
-            "departure": {
-              "delay": 0,
-              "time": 1798110480
-            },
-            "stop_id": "StopPoint:OCEINTERCITES-87581009"
-          },
-          {
-            "arrival": {
-              "delay": 300,
-              "time": 1798115220
-            },
-            "departure": {
-              "delay": 300,
-              "time": 1798115340
-            },
-            "stop_id": "StopPoint:OCEINTERCITES-87586008"
-          },
-          {
-            "arrival": {
-              "delay": 0,
-              "time": 1798117200
-            },
-            "departure": {
-              "delay": 0,
-              "time": 1798117320
+              "time": 1798131840
             },
             "stop_id": "StopPoint:OCEINTERCITES-87611244"
           },
           {
             "arrival": {
               "delay": 0,
-              "time": 1798119540
+              "time": 1798134000
             },
             "departure": {
-              "delay": 1500,
-              "time": 1798121400
+              "delay": 0,
+              "time": 1798134120
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87611004"
+            "stop_id": "StopPoint:OCEINTERCITES-87586008"
           },
           {
             "arrival": {
-              "delay": 1200,
-              "time": 1798123620
+              "delay": 300,
+              "time": 1798138920
             },
+            "stop_id": "StopPoint:OCEINTERCITES-87581009"
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "OCESN7701F1187_F:OGO:FR:Line::1742229F-2537-44C3-AECF-56329802E847::87212027:87751008:10:1950:20270530",
+          "start_time": "13:37:00",
+          "start_date": "20261224"
+        },
+        "stop_time_update": [
+          {
             "departure": {
-              "delay": 1200,
-              "time": 1798123740
+              "delay": 0,
+              "time": 1798115820
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87615286"
+            "stop_id": "StopPoint:OCEOUIGO-87212027"
           },
           {
             "arrival": {
-              "delay": 1200,
-              "time": 1798125480
+              "delay": 0,
+              "time": 1798117380
             },
             "departure": {
-              "delay": 1200,
-              "time": 1798125660
+              "delay": 0,
+              "time": 1798117560
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87781104"
+            "stop_id": "StopPoint:OCEOUIGO-87182014"
           },
           {
             "arrival": {
-              "delay": 1200,
-              "time": 1798126440
+              "delay": 0,
+              "time": 1798119180
             },
             "departure": {
-              "delay": 1200,
-              "time": 1798126620
+              "delay": 0,
+              "time": 1798119420
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87781005"
+            "stop_id": "StopPoint:OCEOUIGO-87182063"
           },
           {
             "arrival": {
-              "delay": 1500,
-              "time": 1798129140
+              "delay": 0,
+              "time": 1798120800
             },
             "departure": {
-              "delay": 2100,
-              "time": 1798129980
+              "delay": 0,
+              "time": 1798120980
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87773002"
+            "stop_id": "StopPoint:OCEOUIGO-87300822"
           },
           {
             "arrival": {
-              "delay": 2700,
-              "time": 1798132020
+              "delay": 0,
+              "time": 1798122240
             },
             "departure": {
-              "delay": 2700,
-              "time": 1798132260
+              "delay": 0,
+              "time": 1798122420
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87775007"
+            "stop_id": "StopPoint:OCEOUIGO-87300863"
           },
           {
             "arrival": {
-              "delay": 3000,
-              "time": 1798133820
+              "delay": 0,
+              "time": 1798124040
             },
             "departure": {
-              "delay": 3000,
-              "time": 1798133940
+              "delay": 0,
+              "time": 1798125180
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87753657"
+            "stop_id": "StopPoint:OCEOUIGO-87713040"
           },
           {
             "arrival": {
-              "delay": 3000,
-              "time": 1798137000
+              "delay": 0,
+              "time": 1798131420
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87751008"
+            "departure": {
+              "delay": 0,
+              "time": 1798131960
+            },
+            "stop_id": "StopPoint:OCEOUIGO-87723197"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798136280
+            },
+            "departure": {
+              "delay": 600,
+              "time": 1798136460
+            },
+            "stop_id": "StopPoint:OCEOUIGO-87318964"
+          },
+          {
+            "arrival": {
+              "delay": 900,
+              "time": 1798137900
+            },
+            "departure": {
+              "delay": 900,
+              "time": 1798138080
+            },
+            "stop_id": "StopPoint:OCEOUIGO-87319012"
+          },
+          {
+            "arrival": {
+              "delay": 600,
+              "time": 1798138800
+            },
+            "stop_id": "StopPoint:OCEOUIGO-87751008"
           }
         ]
       }
     ],
+    "campione": [
+      [
+        "OCESN9255F1187_F:O",
+        "20261224",
+        [
+          1798120080,
+          1798130640,
+          1798133160,
+          1798134900,
+          1798136580,
+          1798140300,
+          1798145400
+        ],
+        [
+          0,
+          600,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      ],
+      [
+        "OCESN9250F1187_F:O",
+        "20261224",
+        [
+          1798125000,
+          1798130400,
+          1798133640,
+          1798136220,
+          1798140240,
+          1798144800,
+          1798150560
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798136689
+      "3": 1798138558
     }
   },
   "sncf-avvisi": {
-    "byteInRete": 162270,
-    "byte": 949924,
+    "byteInRete": 159039,
+    "byte": 929861,
     "corse": 0,
-    "avvisi": 481,
+    "avvisi": 461,
     "esempi": [
       {
         "corse": [
@@ -962,15 +585,16 @@
         ]
       }
     ],
+    "campione": [],
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798136720
+      "3": 1798138596
     }
   },
   "trenitalia-france": {
-    "byteInRete": 2525,
-    "byte": 7120,
+    "byteInRete": 2537,
+    "byte": 7124,
     "corse": 38,
     "avvisi": 0,
     "esempi": [
@@ -1079,10 +703,608 @@
         ]
       }
     ],
+    "campione": [
+      [
+        "74969",
+        "20261225",
+        [
+          1798216200,
+          1798223160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "74971",
+        "20261225",
+        [
+          1798190700,
+          1798191570,
+          1798192920,
+          1798196460,
+          1798203240
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "74972",
+        "20261224",
+        [
+          1798089464,
+          1798090344,
+          1798091692,
+          1798096516,
+          1798103685
+        ],
+        [
+          16,
+          156,
+          158,
+          44,
+          -105
+        ]
+      ],
+      [
+        "74973",
+        "20261225",
+        [
+          1798175280,
+          1798182120,
+          1798185420,
+          1798186800,
+          1798187520
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "74988",
+        "20261225",
+        [
+          1798187400,
+          1798195020,
+          1798195500
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75004",
+        "20261225",
+        [
+          1798208520,
+          1798209360,
+          1798210710,
+          1798213980,
+          1798220820
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75006",
+        "20261224",
+        [
+          1798104296,
+          1798105119,
+          1798106506,
+          1798110076,
+          1798116973
+        ],
+        [
+          4,
+          51,
+          14,
+          -16,
+          -133
+        ]
+      ],
+      [
+        "75011",
+        "20261224",
+        [
+          1798129801,
+          1798136821
+        ],
+        [
+          -1,
+          -61
+        ]
+      ],
+      [
+        "75020",
+        "20261224",
+        [
+          1798122068,
+          1798122886,
+          1798124264,
+          1798127584,
+          1798131927
+        ],
+        [
+          52,
+          74,
+          46,
+          -4,
+          2493
+        ]
+      ],
+      [
+        "75023",
+        "20261224",
+        [
+          1798138920,
+          1798146000
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "75028",
+        "20261224",
+        [
+          1798111552,
+          1798118867,
+          1798119292
+        ],
+        [
+          8,
+          13,
+          68
+        ]
+      ],
+      [
+        "75039",
+        "20261224",
+        [
+          1798087774,
+          1798095983,
+          1798096491
+        ],
+        [
+          626,
+          37,
+          9
+        ]
+      ],
+      [
+        "75048",
+        "20261224",
+        [
+          1798106882,
+          1798114573,
+          1798117947,
+          1798119304,
+          1798120013
+        ],
+        [
+          -2,
+          -13,
+          -27,
+          -34,
+          -53
+        ]
+      ],
+      [
+        "75055",
+        "20261225",
+        [
+          1798197960,
+          1798205280,
+          1798205760
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75063",
+        "20261224",
+        [
+          1798100991,
+          1798108604,
+          1798109125
+        ],
+        [
+          9,
+          16,
+          -25
+        ]
+      ],
+      [
+        "75067",
+        "20261225",
+        [
+          1798188000,
+          1798188840,
+          1798195860
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75070",
+        "20261225",
+        [
+          1798208760,
+          1798215780,
+          1798219980,
+          1798220760,
+          1798223580,
+          1798225680
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75072",
+        "20261224",
+        [
+          1798093802,
+          1798101041,
+          1798104483,
+          1798106060,
+          1798108673,
+          1798110540
+        ],
+        [
+          -2,
+          19,
+          237,
+          40,
+          7,
+          60
+        ]
+      ],
+      [
+        "75073",
+        "20261225",
+        [
+          1798175880,
+          1798176900,
+          1798178250,
+          1798182960,
+          1798189980
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75076",
+        "20261224",
+        [
+          1798101543,
+          1798102439,
+          1798109492
+        ],
+        [
+          57,
+          1,
+          -32
+        ]
+      ],
+      [
+        "75086",
+        "20261225",
+        [
+          1798225320,
+          1798232400
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "75090",
+        "20261225",
+        [
+          1798180200,
+          1798187460,
+          1798191120,
+          1798192500,
+          1798195080,
+          1798197000
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75092",
+        "20261224",
+        [
+          1798128455,
+          1798129292,
+          1798136506
+        ],
+        [
+          25,
+          28,
+          -226
+        ]
+      ],
+      [
+        "75096",
+        "20261225",
+        [
+          1798193280,
+          1798200960,
+          1798204320,
+          1798205670,
+          1798206360
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75100",
+        "20261224",
+        [
+          1798133416,
+          1798142040,
+          1798146360,
+          1798147770,
+          1798148520
+        ],
+        [
+          -16,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75114",
+        "20261224",
+        [
+          1798118007,
+          1798125369,
+          1798126056
+        ],
+        [
+          33,
+          -9,
+          -96
+        ]
+      ],
+      [
+        "75125",
+        "20261224",
+        [
+          1798138800,
+          1798145820,
+          1798146300
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75128",
+        "20261225",
+        [
+          1798207680,
+          1798208640,
+          1798215480
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75131",
+        "20261224",
+        [
+          1798088233,
+          1798095137,
+          1798098702,
+          1798100215,
+          1798100962
+        ],
+        [
+          647,
+          583,
+          318,
+          185,
+          158
+        ]
+      ],
+      [
+        "75133",
+        "20261224",
+        [
+          1798122389,
+          1798129152,
+          1798133580,
+          1798133614,
+          1798136836,
+          1798139280
+        ],
+        [
+          -29,
+          228,
+          0,
+          746,
+          344,
+          0
+        ]
+      ],
+      [
+        "75136",
+        "20261225",
+        [
+          1798204440,
+          1798211760,
+          1798212360
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75145",
+        "20261225",
+        [
+          1798225200,
+          1798232220,
+          1798232700
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75149",
+        "20261225",
+        [
+          1798198920,
+          1798200000,
+          1798206960
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75150",
+        "20261225",
+        [
+          1798214880,
+          1798215720,
+          1798222680
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75151",
+        "20261225",
+        [
+          1798219800,
+          1798228440,
+          1798232760,
+          1798234170,
+          1798234920
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "75152",
+        "20261224",
+        [
+          1798089810,
+          1798090682,
+          1798097634
+        ],
+        [
+          30,
+          -2,
+          6
+        ]
+      ],
+      [
+        "75153",
+        "20261224",
+        [
+          1798112511,
+          1798113610,
+          1798120757
+        ],
+        [
+          9,
+          -10,
+          -197
+        ]
+      ],
+      [
+        "75156",
+        "20261224",
+        [
+          1798121262,
+          1798122230,
+          1798129125
+        ],
+        [
+          18,
+          10,
+          -45
+        ]
+      ]
+    ],
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798136760
+      "3": 1798138620
     }
   }
 }

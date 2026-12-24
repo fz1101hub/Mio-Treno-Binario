@@ -7,8 +7,8 @@
     "attive": 243,
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
-    "esito": "nuovo",
-    "secondi": 0,
+    "esito": "uguale",
+    "secondi": 1,
     "byte": 5956353
   },
   "trenitalia": {
@@ -19,8 +19,8 @@
     "attive": 10665,
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
-    "esito": "nuovo",
-    "secondi": 3,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 5313507
   },
   "sta": {
@@ -31,8 +31,8 @@
     "attive": 520,
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
-    "esito": "nuovo",
-    "secondi": 2,
+    "esito": "uguale",
+    "secondi": 3,
     "byte": 41649432
   },
   "arst": {
@@ -43,7 +43,7 @@
     "attive": 109,
     "primo": "2026-01-01",
     "ultimo": "2027-12-31",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 3,
     "byte": 20659423
   },
@@ -55,7 +55,7 @@
     "attive": 902,
     "primo": "2026-12-24",
     "ultimo": "2027-12-31",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 2,
     "byte": 5051211
   },
@@ -67,7 +67,7 @@
     "attive": 2285,
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 3,
     "byte": 2836756
   },
@@ -79,8 +79,8 @@
     "attive": 56,
     "primo": "2026-12-21",
     "ultimo": "2027-06-10",
-    "esito": "nuovo",
-    "secondi": 3,
+    "esito": "uguale",
+    "secondi": 1,
     "byte": 15030
   },
   "trentino": {
@@ -91,8 +91,8 @@
     "attive": 64,
     "primo": "2026-09-10",
     "ultimo": "2027-06-25",
-    "esito": "nuovo",
-    "secondi": 1,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 11108124
   },
   "fal": {
@@ -103,8 +103,8 @@
     "attive": 240,
     "primo": "2026-09-07",
     "ultimo": "2026-12-31",
-    "esito": "nuovo",
-    "secondi": 1,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 40068
   },
   "fnb": {
@@ -115,8 +115,8 @@
     "attive": 240,
     "primo": "2026-12-16",
     "ultimo": "2027-12-31",
-    "esito": "nuovo",
-    "secondi": 1,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 26995
   },
   "fdg": {
@@ -127,8 +127,8 @@
     "attive": 125,
     "primo": "2026-12-14",
     "ultimo": "2027-12-31",
-    "esito": "nuovo",
-    "secondi": 1,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 7829
   },
   "micotra": {
@@ -139,8 +139,8 @@
     "attive": 0,
     "primo": "2025-12-14",
     "ultimo": "2026-12-12",
-    "esito": "nuovo",
-    "secondi": 1,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 3557
   },
   "casella": {
@@ -151,7 +151,7 @@
     "attive": 89,
     "primo": "2026-12-17",
     "ultimo": "2027-02-05",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 1,
     "byte": 8374462
   },
@@ -163,8 +163,8 @@
     "attive": 968,
     "primo": "2026-12-10",
     "ultimo": "2027-01-10",
-    "esito": "nuovo",
-    "secondi": 1,
+    "esito": "uguale",
+    "secondi": 2,
     "byte": 263725
   },
   "sncf": {
@@ -175,7 +175,7 @@
     "attive": 17387,
     "primo": "2026-12-23",
     "ultimo": "2027-05-31",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 2,
     "byte": 4829349
   }
