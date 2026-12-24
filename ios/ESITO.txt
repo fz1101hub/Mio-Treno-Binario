@@ -1,5 +1,5 @@
 kmp: success
 xcodegen: success
-ios: cancelled
+ios: success
 watch: success
-schermate: skipped
+schermate: success
