@@ -552,8 +552,8 @@ final class SchermateTest: XCTestCase {
             ContenutoRegionali(
                 linee: Array(LineeRegionali.shared.TUTTE.prefix(5)), scelta: "lido",
                 p: PaginaRegionale(
-                    nome: "Roma–Lido", sotto: "Roma Porta San Paolo → Ostia Cristoforo Colombo · Cotral", arrivaA: "arriva a Ostia Cristoforo Colombo alle", corse: corse.map { CorsaRegionale(parte: $0.0, arriva: $0.1) },
-                    altre: true, primoUltimo: "Primo 5:20 · ultimo 23:30", daDove: "Da Roma Porta San Paolo, oggi"
+                    nome: "Roma–Lido", sotto: "Porta San Paolo → Cristoforo Colombo · Cotral", arrivaA: "arriva a Cristoforo Colombo alle", corse: corse.map { CorsaRegionale(parte: $0.0, arriva: $0.1) },
+                    altre: true, primoUltimo: "Primo 5:20 · ultimo 23:30", daDove: "Da Porta San Paolo, oggi"
                 )
             )
         }

@@ -55,7 +55,11 @@ object SchedaRegionali {
         )
     }
 
-    private fun nome(o: Orario, codice: String): String = o.nodo(codice)?.let { NomiStazioni.bello(pulito(o.nodi[it].nome)) } ?: codice
+    private fun nome(o: Orario, codice: String): String {
+        val nome = o.nodo(codice)?.let { NomiStazioni.bello(pulito(o.nodi[it].nome)) } ?: return codice
+        // «Roma» e «Ostia» servono nella ricerca; sulla linea bastano «Porta San Paolo» e «Cristoforo Colombo».
+        return if (codice.startsWith("cotral:")) nome.removePrefix("Roma ").removePrefix("Ostia ") else nome
+    }
 
     /** «Arezzo Rfi», «Male' Ferrovia»: senza la coda che serve solo a chi gestisce i dati. */
     private fun pulito(nome: String): String = nome.substringBefore('/').replace(Regex("\\s+(RFI|Rfi|FAL|Ftm|Ferrovia)$"), "").trim()

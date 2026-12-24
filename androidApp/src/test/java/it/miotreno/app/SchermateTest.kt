@@ -716,10 +716,10 @@ class SchermateTest {
         ContenutoRegionali(
             linee = LineeRegionali.TUTTE.take(5), scelta = "lido",
             v = PaginaRegionale(
-                "Roma–Lido", "Roma Porta San Paolo → Ostia Cristoforo Colombo · Cotral", "arriva a Ostia Cristoforo Colombo alle",
+                "Roma–Lido", "Porta San Paolo → Cristoforo Colombo · Cotral", "arriva a Cristoforo Colombo alle",
                 listOf("17:31" to "18:08", "17:41" to "18:18", "17:51" to "18:28", "18:01" to "18:38", "18:11" to "18:48", "18:21" to "18:58", "18:31" to "19:08")
                     .map { CorsaRegionale(it.first, it.second) },
-                true, "Primo 5:20 · ultimo 23:30", "Da Roma Porta San Paolo, oggi",
+                true, "Primo 5:20 · ultimo 23:30", "Da Porta San Paolo, oggi",
             ),
             caricamento = false, onLinea = {}, onGira = {}, onAltri = {}, onIndietro = {},
         )
