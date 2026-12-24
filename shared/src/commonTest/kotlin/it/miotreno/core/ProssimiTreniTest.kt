@@ -9,6 +9,7 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tratte.CalcoloSulTelefono
 import it.miotreno.core.tratte.ProssimiTreni
@@ -16,6 +17,7 @@ import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
+import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.schermate.Polso
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
@@ -25,6 +27,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertTrue
 
 class ProssimiTreniTest {
     private val roma = Stazione("S08409", "ROMA TERMINI")
@@ -94,9 +97,19 @@ class ProssimiTreniTest {
 
     @Test
     fun iViaggiLasciatiAiWidget() {
-        val treni = listOf(soluzione(0, "EAV" to 7), soluzione(20, "EAV" to 9), soluzione(40, "EAV" to 11))
-        val salvato = CalcoloSalvato(CalcoloSalvato.testo(mapOf(CalcoloSalvato.chiave("eav:1", "eav:2") to treni)))
+        val treni = listOf(soluzione(0, "EAV" to 7), soluzione(20, "EAV" to 9, "REG" to 3214), soluzione(40, "EAV" to 11))
+        val testo = CalcoloSalvato.testo(mapOf(("eav:1" to "eav:2") to treni), emptyList())
+        val salvato = CalcoloSalvato(testo)
         assertEquals(listOf(9, 11), salvato.soluzioni("eav:1", "eav:2", treni[1].partenzaMs).map { it.tratte.first().numero })
+        // Torna tutto uguale, cambi e minuti a piedi compresi.
+        val conPiedi = treni.mapIndexed { i, s ->
+            val tratte = s.tratte.mapIndexed { n, t -> if (i == 0) t.copy(piediPrimaMinuti = 4, piediDopoMinuti = 6) else if (n == 1) t.copy(piediPrimaMinuti = 3) else t }
+            CalcoloSalvato.viaggio(s.origine, s.destinazione, s.partenzaMs - if (i == 0) 240_000 else 0, s.arrivoMs + if (i == 0) 360_000 else 0, tratte.map { it.copy(partenza = OraRoma.oraMinuti(it.partenzaMs), arrivo = OraRoma.oraMinuti(it.arrivoMs), categoria = NomiTreni.lungo(it.sigla)) })
+        }
+        assertEquals(conPiedi, CalcoloSalvato(CalcoloSalvato.testo(mapOf(("eav:1" to "eav:2") to conPiedi), emptyList())).soluzioni("eav:1", "eav:2", 0L))
+        // Pesa poco, e un file tagliato a metà non ferma il widget.
+        assertTrue(testo.length < 160, testo)
+        CalcoloSalvato(testo.dropLast(9)).soluzioni("eav:1", "eav:2", 0L)
         assertEquals(emptyList(), salvato.soluzioni("eav:2", "eav:1", 0L))
         assertEquals(emptyList(), CalcoloSalvato("rovinato").soluzioni("eav:1", "eav:2", 0L))
         assertEquals(emptyList(), CalcoloSalvato(null).soluzioni("eav:1", "eav:2", 0L))

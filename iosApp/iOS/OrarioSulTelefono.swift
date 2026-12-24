@@ -1,6 +1,7 @@
 import Foundation
 import Network
 import Shared
+import WidgetKit
 
 /// L'orario ufficiale sull'iPhone, come su Android: il più nuovo fra quello dentro l'app (costruito in CI dalle fonti
 /// ufficiali) e quello scaricato con l'aggiornamento settimanale; il calcolo dei viaggi (Italo, ferrovie regionali,
@@ -68,33 +69,33 @@ final class OrarioSulTelefono: @unchecked Sendable {
         return pianificatore?.soluzioni(da: da, a: a, partenzaMs: partenzaMs, quante: 8, finestraOre: 12) ?? []
     }
 
-    /// Prepara per i widget i viaggi dei prossimi due giorni sulle tratte salvate, nei due versi: il loro orario non lo
-    /// possono aprire. Al massimo ogni sei ore, o quando cambiano le tratte.
-    func preparaWidget(_ tratte: [Tratta]) async {
-        let scelte = Array(tratte.prefix(4))
-        let firma = scelte.map { $0.da.codice + "|" + $0.a.codice }.joined(separator: ",")
+    /// Prepara per i widget e per l'Apple Watch i viaggi dei prossimi tre giorni sulle tratte salvate, nei due versi, e il treno
+    /// seguito: il loro orario non lo possono aprire. Al massimo ogni sei ore, o quando cambiano le tratte.
+    @MainActor
+    func preparaWidget(_ tratte: [Tratta], seguito: TrenoSeguito?) async {
+        // Il «2» è il formato: dopo un aggiornamento dell'app quelli vecchi si rifanno subito.
+        let firma = "2|" + tratte.prefix(4).map { $0.da.codice + "|" + $0.a.codice }.joined(separator: ",") + "|\(seguito?.numero ?? 0)"
         let archivio = UserDefaults.standard
         let ora = adesso()
-        let passati = ora - Int64(archivio.double(forKey: "widget.soluzioni.alle"))
-        guard passati > 6 * 3_600_000 || archivio.string(forKey: "widget.soluzioni.tratte") != firma else { return }
-        var tutte: [String: [Soluzione]] = [:]
-        for t in scelte {
-            for (da, a) in [(t.da.codice, t.a.codice), (t.a.codice, t.da.codice)] {
-                var trovate: [Soluzione] = []
-                var inizio = ora
-                // Un pezzo alla volta: fra uno e l'altro l'app può usare l'orario.
-                while inizio < ora + 40 * 3_600_000, trovate.count < 60, !Task.isCancelled {
-                    let pezzo = await soluzioni(da: da, a: a, partenzaMs: inizio)
-                    trovate += pezzo
-                    inizio = pezzo.last.map { $0.partenzaMs + 60_000 } ?? inizio + 12 * 3_600_000
-                }
-                tutte[CalcoloSalvato.companion.chiave(da: da, a: a)] = trovate
-            }
-        }
-        if Task.isCancelled { return }
-        DatiWidget.salvaSoluzioni(CalcoloSalvato.companion.testo(soluzioni: tutte))
+        let stessa = archivio.string(forKey: "widget.soluzioni.tratte") == firma
+        guard !stessa || ora - Int64(archivio.double(forKey: "widget.soluzioni.alle")) > 6 * 3_600_000 else { return }
         archivio.set(Double(ora), forKey: "widget.soluzioni.alle")
         archivio.set(firma, forKey: "widget.soluzioni.tratte")
+        let testo = await esegui { () -> String? in
+            self.carica()
+            guard let orario = self.orario else { return nil }
+            if self.pianificatore == nil { self.pianificatore = Pianificatore(orario: orario) }
+            return self.pianificatore.map { CalcoloSalvato.companion.prepara(orario: orario, pianificatore: $0, tratte: tratte, seguito: seguito, adessoMs: ora) }
+        }
+        guard let testo else {
+            archivio.set(0, forKey: "widget.soluzioni.alle")
+            return
+        }
+        DatiWidget.salvaSoluzioni(testo)
+        Collegamento.shared.invia()
+        if !tratte.isEmpty { Sfondo.chiedi(.viaggi, quandoMs: ora + 20 * 3_600_000) }
+        // Una tratta nuova: i widget l'hanno già disegnata senza questi viaggi.
+        if !stessa { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     /// Le stazioni dell'orario che [testo] indica, anche quelle fuori da ViaggiaTreno («Napoli P. Garibaldi»).

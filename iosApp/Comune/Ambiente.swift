@@ -70,6 +70,7 @@ final class Ambiente: ObservableObject {
             GestoreSveglia.shared.aggiorna(ambiente: self)
             GestoreScioperi.shared.aggiorna(ambiente: self)
             GestoreAgenda.shared.aggiorna(ambiente: self)
+            Task { await OrarioSulTelefono.shared.preparaWidget(self.dati.tratte(), seguito: self.dati.trenoSeguito(adessoMs: adesso())) }
             #endif
             self.aggiornaWidget()
         }

@@ -276,10 +276,10 @@
   ],
   "monitor": {
     "url": "https://iechub.rfi.it/ArriviPartenze/ArrivalsDepartures",
-    "stazioni": [
-      "VENTIMIGLIA",
-      "MILANO PORTA GARIBALDI",
-      "TORINO PORTA SUSA"
-    ]
+    "stazioni": {
+      "VENTIMIGLIA": 339,
+      "MILANO PORTA GARIBALDI": 1715,
+      "TORINO PORTA SUSA": 3163
+    }
   }
 }

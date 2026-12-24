@@ -50,9 +50,14 @@ class MonitorRfi(private val client: HttpClient) {
 
     @Throws(Exception::class)
     suspend fun righe(tipo: TipoTabellone, nomeStazione: String): List<RigaMonitor> {
-        val id = luogo(nomeStazione) ?: return emptyList()
+        return righe(tipo, luogo(nomeStazione) ?: return emptyList())
+    }
+
+    /** Come [righe] per nome, con il numero della stazione nel monitor: senza scaricare l'elenco (115 KB). */
+    @Throws(Exception::class)
+    suspend fun righe(tipo: TipoTabellone, luogo: Int): List<RigaMonitor> {
         val arrivi = if (tipo == TipoTabellone.ARRIVI) "True" else "False"
-        return InterpreteMonitor.righe(scarica("$BASE/Monitor?placeId=$id&arrivals=$arrivi"))
+        return InterpreteMonitor.righe(scarica("$BASE/Monitor?placeId=$luogo&arrivals=$arrivi"))
     }
 
     private suspend fun scarica(url: String): String {

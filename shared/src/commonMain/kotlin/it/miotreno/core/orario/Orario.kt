@@ -1,6 +1,10 @@
 package it.miotreno.core.orario
 
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tratte.CalcoloSalvato
 
 /**
  * L'orario ufficiale sul telefono, come in Binario: i pack GTFS (Italo, Trenitalia, le ferrovie regionali) convertiti
@@ -76,6 +80,43 @@ class Orario private constructor(
     fun corsa(pack: String, numero: Int, giorno: Int): CorsaOrario? {
         for (k in 0 until corse) if (corsaNumero[k] == numero && attiva(k, giorno) && packDi(k).id == pack) return corsaIntera(k, giorno)
         return null
+    }
+
+    /**
+     * I treni diretti da [da] ad [a] (codici dei nodi) che partono fra [daMs] e [aMs], in ordine: un solo passaggio
+     * dell'orario, senza calcolare i cambi. Lo stesso treno in due pack è quello della ferrovia del posto.
+     */
+    fun diretti(da: String, a: String, daMs: Long, aMs: Long): List<Soluzione> {
+        val origine = nodo(da) ?: return emptyList()
+        val arrivo = nodo(a) ?: return emptyList()
+        fun giorno(ms: Long) = OraRoma.daEpoch(ms).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) }.toInt()
+        // Dopo mezzanotte girano ancora i treni di ieri.
+        val giorni = giorno(daMs) - 1..giorno(aMs)
+        val trovati = HashMap<Pair<Int, Long>, Pair<Boolean, Soluzione>>()
+        for (k in 0 until corse) {
+            var sale = -1
+            var scende = -1
+            for (i in corsaPrima[k] until corsaPrima[k] + corsaFermate[k]) {
+                val n = fermataNodo[i]
+                if (n == origine && fermataVincoli[i].toInt() and 1 == 0) sale = i
+                else if (n == arrivo && sale >= 0 && fermataVincoli[i].toInt() and 2 == 0) { scende = i; break }
+            }
+            if (scende < 0) continue
+            val locale = packDi(k).locale
+            for (g in giorni) {
+                if (!attiva(k, g)) continue
+                val parte = istante(g, fermataPartenza[sale])
+                if (parte !in daMs..aMs) continue
+                val chiave = (corsaNumero[k].takeIf { it >= 0 } ?: -scende) to parte
+                if (trovati[chiave]?.first == true || trovati.containsKey(chiave) && !locale) continue
+                val arriva = istante(g, fermataArrivo[scende])
+                val tappa = Tappa(
+                    nodi[origine].nome, nodi[arrivo].nome, parte, arriva, OraRoma.oraMinuti(parte), OraRoma.oraMinuti(arriva), sigla(k), NomiTreni.lungo(sigla(k)), numero(k),
+                )
+                trovati[chiave] = locale to CalcoloSalvato.viaggio(tappa.origine, tappa.destinazione, parte, arriva, listOf(tappa))
+            }
+        }
+        return trovati.values.map { it.second }.sortedWith(compareBy({ it.partenzaMs }, { it.arrivoMs }))
     }
 
     /** Tutte le fermate della corsa [corsa] che parte nel giorno [giorno]. */

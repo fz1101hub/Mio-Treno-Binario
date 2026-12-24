@@ -42,7 +42,7 @@ data class DatiTreno(
 /** Dall'andamento di ViaggiaTreno ai dati della tavola. */
 fun datiTreno(a: Andamento, quandoMs: Long, preferito: Boolean, seguito: Boolean): DatiTreno {
     val prossima = a.prossimaFermata
-    val ritardo = if (a.nonPartito && a.ritardo == 0) null else a.ritardo
+    val ritardo = if (a.ritardoNoto) a.ritardo else null
     val luogo = a.ultimoRilevamentoLuogo
     val ora = a.ultimoRilevamentoMs
     val ultimaPassata = a.fermate.lastOrNull { it.passata }

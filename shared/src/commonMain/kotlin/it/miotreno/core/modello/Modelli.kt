@@ -1,5 +1,6 @@
 package it.miotreno.core.modello
 
+import it.miotreno.core.fonti.Francia
 import kotlinx.serialization.Serializable
 
 /** Una stazione di ViaggiaTreno, es. codice "S08409", nome "ROMA TERMINI". */
@@ -104,6 +105,9 @@ data class Andamento(
     val codiceOrigine: String = "",
     val dataPartenzaMs: Long = 0L,
 ) {
+    /** Il ritardo è quello di adesso: prima della partenza ViaggiaTreno dice zero anche quando non lo sa, SNCF invece lo sa già. */
+    val ritardoNoto: Boolean get() = !nonPartito || ritardo != 0 || codiceOrigine == Francia.ORIGINE && ultimoRilevamentoMs != null
+
     val origineBella: String get() = NomiStazioni.bello(origine)
     val destinazioneBella: String get() = NomiStazioni.bello(destinazione)
 

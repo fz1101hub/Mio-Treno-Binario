@@ -36,6 +36,8 @@ struct FornitoreSeguito: TimelineProvider {
     private func carica() async -> (VoceSeguito, Bool) {
         impostaLingua()
         guard let treno = DatiWidget.seguito() else { return (VoceSeguito(date: Date(), treno: nil), false) }
+        // Per un treno francese servono le sue fermate, che l'app lascia insieme ai viaggi.
+        DatiWidget.usaSoluzioni()
         do {
             let stato = try await Polso.shared.seguito(viaggiaTreno: ViaggiaTreno(), treno: treno)
             return (VoceSeguito(date: Date(), treno: stato), stato != nil)

@@ -57,7 +57,7 @@ class ViaggiaTreno(
     constructor(client: HttpClient, italo: Italo?) : this(client, italo, null)
 
     /** Con Italo e i treni francesi; per Swift, che non vede i valori predefiniti dei parametri. */
-    constructor() : this(creaClientHttp(), Italo(), Francia(creaClientHttp(), MonitorRfi()))
+    constructor() : this(creaClientHttp(), Italo(), Francia.condivisa)
 
     private val basi = listOf(
         "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
@@ -150,6 +150,7 @@ class ViaggiaTreno(
     @Throws(Exception::class)
     suspend fun andamentoDellaTappa(tappa: Tappa): Andamento? {
         val numero = tappa.numero ?: return null
+        if (tappa.sigla in Francia.SIGLE) return francia?.stato(tappa, adessoMs())?.andamento?.takeIf { corrisponde(it, tappa) }
         return andamentoPerSigla(tappa.sigla, numero)?.takeIf { corrisponde(it, tappa) }
     }
 

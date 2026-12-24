@@ -5,6 +5,8 @@ import Shared
 struct MioTrenoWatchApp: App {
     @StateObject private var ambiente = Ambiente()
 
+    init() { DatiWidget.usaSoluzioni() }
+
     var body: some Scene {
         WindowGroup {
             NavigationStack {
@@ -142,9 +144,13 @@ struct VistaTrattaOrologio: View {
         .task(id: verso.id) {
             while !Task.isCancelled {
                 do {
-                    treni = try await Polso.shared.treni(
-                        leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: verso, quanti: 3, nascosti: []
-                    )
+                    if let dalTelefono = await Collegamento.shared.treni(verso, quanti: 3) {
+                        treni = dalTelefono
+                    } else {
+                        treni = try await Polso.shared.treni(
+                            leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: verso, quanti: 3, nascosti: []
+                        )
+                    }
                     errore = false
                 } catch {
                     if treni == nil && !Task.isCancelled { errore = true }

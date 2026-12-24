@@ -144,7 +144,7 @@ object Risultati {
     fun tratto(t: Tappa, andamento: Andamento?, diOggi: Boolean, statistiche: StatistichePuntualita?): TrattoVivo {
         val da = andamento?.fermate?.let { trova(it, t.origine) }
         val a = andamento?.fermate?.let { trova(it, t.destinazione) }
-        val vivo = diOggi && andamento != null && !andamento.nonPartito
+        val vivo = diOggi && andamento != null && (!andamento.nonPartito || andamento.codiceOrigine == Francia.ORIGINE && andamento.ritardoNoto)
         val numero = t.numero
         val statDa = if (numero != null && da != null) statistiche?.fermata(numero, da.codice)?.second else null
         val statA = if (numero != null && a != null) statistiche?.fermata(numero, a.codice)?.second else null

@@ -1,6 +1,7 @@
 import Foundation
 import Shared
 import WatchConnectivity
+import WidgetKit
 
 /// Scambia i dati tra iPhone e Apple Watch con WatchConnectivity.
 /// Ognuno manda il proprio registro; chi riceve lo unisce (vince la modifica più recente).
@@ -22,8 +23,44 @@ final class Collegamento: NSObject, WCSessionDelegate {
         guard sessione.activationState == .activated else { return }
         #if os(iOS)
         guard sessione.isPaired, sessione.isWatchAppInstalled else { return }
-        #endif
+        var dati = ["json": registro.esporta()]
+        // Pochi KB: i viaggi delle tratte, così l'orologio non deve avere l'orario intero.
+        if let viaggi = DatiWidget.soluzioni() { dati["viaggi"] = viaggi }
+        try? sessione.updateApplicationContext(dati)
+        #else
         try? sessione.updateApplicationContext(["json": registro.esporta()])
+        #endif
+    }
+
+    /// I prossimi treni cercati dall'iPhone per l'orologio: ha l'orario intero e i ritardi francesi, che pesano 200 KB. Meno di
+    /// 2 KB fra andata e ritorno. nil se l'iPhone non è vicino o non risponde: l'orologio fa da solo.
+    func treni(_ tratta: Tratta, quanti: Int32) async -> [ProssimoTreno]? {
+        guard Polso.shared.serveIlTelefono(tratta: tratta, adessoMs: adesso()), WCSession.isSupported() else { return nil }
+        let sessione = WCSession.default
+        guard sessione.activationState == .activated, sessione.isReachable else { return nil }
+        let domanda = Polso.shared.domanda(tratta: tratta, quanti: quanti)
+        let risposta: String? = await withCheckedContinuation { continuazione in
+            let una = UnaVolta { continuazione.resume(returning: $0) }
+            sessione.sendMessage(["domanda": domanda], replyHandler: { una.chiudi($0["risposta"] as? String) }, errorHandler: { _ in una.chiudi(nil) })
+            DispatchQueue.global().asyncAfter(deadline: .now() + 9) { una.chiudi(nil) }
+        }
+        return Polso.shared.daRisposta(risposta: risposta)
+    }
+
+    /// La prima risposta che arriva (o il tempo finito) chiude l'attesa; le altre non contano.
+    private final class UnaVolta: @unchecked Sendable {
+        private let blocco = NSLock()
+        private var fatto: ((String?) -> Void)?
+
+        init(_ fatto: @escaping (String?) -> Void) { self.fatto = fatto }
+
+        func chiudi(_ testo: String?) {
+            blocco.lock()
+            let f = fatto
+            fatto = nil
+            blocco.unlock()
+            f?(testo)
+        }
     }
 
     /// «Segui» dall'orologio: con un messaggio l'iPhone si sveglia subito; se non è raggiungibile, i dati arrivano appena può.
@@ -48,7 +85,30 @@ final class Collegamento: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) { unisci(userInfo) }
 
+    #if os(iOS)
+    /// La domanda dell'orologio: iOS sveglia l'app per rispondere.
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        guard let domanda = message["domanda"] as? String else {
+            unisci(message)
+            replyHandler([:])
+            return
+        }
+        Task { @MainActor in
+            let ambiente = Ambiente.condiviso
+            let risposta = try? await Polso.shared.rispondi(leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, domanda: domanda)
+            replyHandler(risposta.map { ["risposta": $0] } ?? [:])
+        }
+    }
+    #endif
+
     private func unisci(_ dati: [String: Any]) {
+        #if os(watchOS)
+        if let viaggi = dati["viaggi"] as? String, viaggi != DatiWidget.soluzioni() {
+            DatiWidget.salvaSoluzioni(viaggi)
+            DatiWidget.usaSoluzioni()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        #endif
         guard let json = dati["json"] as? String else { return }
         DispatchQueue.main.async {
             guard let registro = self.registro else { return }

@@ -7,9 +7,11 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.orario.CorsaOrario
+import it.miotreno.core.orario.FermataOrario
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tratte.CalcoloSalvato
 import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -39,15 +41,15 @@ class StatoFrancia(val andamento: Andamento, val vivo: Boolean)
 /**
  * I treni francesi dell'orario sul telefono (la Riviera, il Fréjus, Milano–Parigi) con i ritardi di SNCF e di Trenitalia
  * France, dai flussi GTFS-Realtime del punto di accesso nazionale francese (transport.data.gouv.fr, licenza ODbL). Le
- * fermate e gli orari vengono dall'orario sul telefono: senza (widget, orologi) non si chiede niente. Il binario di
- * partenza dall'Italia viene dal monitor di RFI.
+ * fermate e gli orari vengono dall'orario sul telefono; dove non c'è (widget, orologi) bastano la salita e la discesa del
+ * viaggio che si mostra. Il binario di partenza dall'Italia viene dal monitor di RFI.
  */
 class Francia(private val client: HttpClient, private val monitor: MonitorRfi?) {
     private val memoria = Mutex()
     private var sncf: Pair<Long, FlussoFrancia>? = null
     private var trenitalia: Pair<Long, FlussoFrancia>? = null
     private var notizie: Pair<Long, Map<Int, AvvisoFrancia>>? = null
-    private val monitorati = mutableMapOf<String, Pair<Long, List<RigaMonitor>>>()
+    private val monitorati = mutableMapOf<Int, Pair<Long, List<RigaMonitor>>>()
 
     /** Quando un indirizzo non ha risposto: per mezzo minuto non si riprova, o ogni treno dell'elenco aspetterebbe da capo. */
     private val falliti = mutableMapOf<String, Long>()
@@ -57,8 +59,22 @@ class Francia(private val client: HttpClient, private val monitor: MonitorRfi?) 
     suspend fun andamento(numero: Int): Andamento? = stato(numero, adessoMs())?.andamento
 
     suspend fun stato(numero: Int, adessoMs: Long): StatoFrancia? {
-        val corsa = withContext(Dispatchers.Default) { corsaDiOggi(ProssimiTreni.calcolo?.orario ?: return@withContext null, numero, adessoMs) } ?: return null
-        return stato(corsa, adessoMs)
+        return stato(corsaIntera(numero, adessoMs) ?: return null, adessoMs)
+    }
+
+    /** Il treno della [tappa]: con tutte le fermate dove c'è l'orario, altrimenti solo dove si sale e dove si scende. */
+    suspend fun stato(tappa: Tappa, adessoMs: Long): StatoFrancia? {
+        val numero = tappa.numero ?: return null
+        val corsa = corsaIntera(numero, adessoMs)
+        if (corsa != null) return stato(corsa, adessoMs)
+        return if (ProssimiTreni.calcolo?.orario != null) null else stato(corsaDi(tappa, numero), adessoMs)
+    }
+
+    private suspend fun corsaIntera(numero: Int, adessoMs: Long): CorsaOrario? = withContext(Dispatchers.Default) {
+        when (val calcolo = ProssimiTreni.calcolo) {
+            is CalcoloSalvato -> calcolo.corsa(numero, adessoMs)
+            else -> calcolo?.orario?.let { corsaDiOggi(it, numero, adessoMs) }
+        }
     }
 
     /** Lo stato di [corsa]; null se dovrebbe essere in viaggio e nessuna fonte ne parla. */
@@ -91,13 +107,18 @@ class Francia(private val client: HttpClient, private val monitor: MonitorRfi?) 
     /** Il binario (e il ritardo) alla partenza dall'Italia, dal monitor della stazione: la posizione della fermata e la riga. */
     private suspend fun rigaMonitor(corsa: CorsaOrario, adessoMs: Long): Pair<Int, RigaMonitor>? {
         val m = monitor ?: return null
-        val posto = corsa.fermate.indexOfFirst { f -> f.codice in MONITOR && f.partenzaMs.let { it != null && it in adessoMs - 40 * 60_000L..adessoMs + 90 * 60_000L } }
-        val nome = MONITOR[corsa.fermate.getOrNull(posto)?.codice] ?: return null
-        val righe = memoria.withLock {
-            monitorati[nome]?.takeIf { fresca(it.first, 60_000L) }?.second
-                ?: provaONull { m.righe(TipoTabellone.PARTENZE, nome) }.orEmpty().also { monitorati[nome] = adessoMs() to it }
+        val posto = corsa.fermate.indexOfFirst { f ->
+            val parte = f.partenzaMs
+            val stazione = stazioneMonitor(f)
+            parte != null && stazione != null && adessoMs in parte - stazione.anticipoMs..parte + 40 * 60_000L
         }
-        return righe.firstOrNull { it.numero == corsa.numero }?.let { posto to it }
+        val fermata = corsa.fermate.getOrNull(posto) ?: return null
+        val luogo = stazioneMonitor(fermata)?.luogo ?: return null
+        val righe = memoria.withLock {
+            monitorati[luogo]?.takeIf { fresca(it.first, 60_000L) }?.second
+                ?: provaONull { m.righe(TipoTabellone.PARTENZE, luogo) }.orEmpty().also { monitorati[luogo] = adessoMs() to it }
+        }
+        return InterpreteFrancia.nelMonitor(righe, corsa, fermata)?.let { posto to it }
     }
 
     /** Lavori e modifiche annunciati da SNCF, per numero di treno; vuoto se il servizio non risponde. */
@@ -150,11 +171,32 @@ class Francia(private val client: HttpClient, private val monitor: MonitorRfi?) 
 
         /** I flussi si aggiornano ogni due minuti. */
         private const val FRESCO_MS = 110_000L
-        private const val ANTICIPO_MS = 75 * 60_000L
+        const val ANTICIPO_MS = 75 * 60_000L
         private const val CODA_MS = 90 * 60_000L
 
-        /** Le stazioni italiane da cui partono i treni francesi, come si chiamano nel monitor di RFI. */
-        private val MONITOR = mapOf("S04501" to "VENTIMIGLIA", "S01645" to "MILANO PORTA GARIBALDI", "S00035" to "TORINO PORTA SUSA")
+        /** Una stazione nel monitor di RFI: il suo numero e quanto prima della partenza vale la pena di scaricarlo. */
+        private class StazioneMonitor(val codice: String, val nome: String, val luogo: Int, val anticipoMs: Long)
+
+        /**
+         * Le stazioni italiane da cui partono i treni francesi. Il monitor di Ventimiglia pesa 60 KB, quelli di Milano e
+         * Torino 300: lì si guarda solo poco prima. I numeri li ricontrolla ogni settimana «Orari ufficiali».
+         */
+        private val MONITOR = listOf(
+            StazioneMonitor("S04501", "Ventimiglia", 339, 60 * 60_000L), StazioneMonitor("S01645", "Milano Porta Garibaldi", 1715, 20 * 60_000L),
+            StazioneMonitor("S00035", "Torino Porta Susa", 3163, 20 * 60_000L),
+        )
+
+        private fun stazioneMonitor(f: FermataOrario): StazioneMonitor? =
+            MONITOR.firstOrNull { it.codice == f.codice || f.codice.isEmpty() && it.nome.equals(f.nome, ignoreCase = true) }
+
+        /** La stessa per tutta l'app (o tutto il widget): i flussi si scaricano una volta sola, anche con più schermate o widget. */
+        val condivisa: Francia by lazy { Francia(creaClientHttp(), MonitorRfi()) }
+
+        /** Il treno della [tappa] con le sole fermate che si sanno. */
+        internal fun corsaDi(tappa: Tappa, numero: Int) = CorsaOrario(
+            sigla = tappa.sigla, numero = numero, pack = PACK, giornoMs = OraRoma.mezzanotte(tappa.partenzaMs),
+            fermate = listOf(FermataOrario("", tappa.origine, null, tappa.partenzaMs), FermataOrario("", tappa.destinazione, tappa.arrivoMs, null)),
+        )
 
         /** I numeri dei treni fra l'Italia e la Francia: Trenitalia usa per i Frecciarossa di Parigi quelli da 9200. */
         val INTERNAZIONALI = 9200..9299
@@ -176,8 +218,11 @@ class Francia(private val client: HttpClient, private val monitor: MonitorRfi?) 
 class FlussoFrancia internal constructor(private val perNumero: Map<Int, List<LettoreProtobuf>>, private val tutte: List<LettoreProtobuf>) {
     val corse: Int get() = tutte.size
 
+    /** Quella con gli stessi orari (anche se il viaggio comincia dopo mezzanotte, con la data di ieri), poi quella dello stesso giorno. */
     fun corsa(c: CorsaOrario): CorsaViva? {
         val trovate = perNumero[c.numero].orEmpty().mapNotNull(InterpreteFrancia::corsa)
+        val orari = c.fermate.flatMap { listOfNotNull(it.arrivoMs, it.partenzaMs) }.toSet()
+        trovate.firstOrNull { v -> v.fermate.any { f -> InterpreteFrancia.programmati(f).any { it in orari } } }?.let { return it }
         val data = OraRoma.daEpoch(c.giornoMs + 12 * 3_600_000L).let { d -> "${d.anno}${due(d.mese)}${due(d.giorno)}" }
         return trovate.firstOrNull { it.data == data } ?: trovate.singleOrNull { it.data == null }
     }
@@ -283,6 +328,17 @@ object InterpreteFrancia {
         return quando to ritardo
     }
 
+    /**
+     * La riga di [corsa] nel monitor della stazione di [fermata]. RFI a volte dà ai TER un numero suo (87078 per l'86078):
+     * se il numero non c'è vale il treno di SNCF che parte alla stessa ora.
+     */
+    fun nelMonitor(righe: List<RigaMonitor>, corsa: CorsaOrario, fermata: FermataOrario): RigaMonitor? {
+        righe.firstOrNull { it.numero == corsa.numero }?.let { return it }
+        if (corsa.pack != Francia.PACK) return null
+        val ora = fermata.partenzaMs?.let(OraRoma::oraMinuti)?.padStart(5, '0') ?: return null
+        return righe.singleOrNull { "SNCF" in it.impresa.uppercase() && it.orario.padStart(5, '0') == ora }
+    }
+
     /** Gli orari programmati di [f]: quelli previsti senza il ritardo. */
     internal fun programmati(f: FermataViva): List<Long> =
         listOfNotNull(f.arrivoMs?.let { it - f.ritardoArrivo * 1000L }, f.partenzaMs?.let { it - f.ritardoPartenza * 1000L })
@@ -322,7 +378,9 @@ object InterpreteFrancia {
             numero = corsa.numero, categoria = corsa.sigla, origine = corsa.fermate.first().nome, destinazione = corsa.fermate.last().nome,
             ritardo = prossima.ritardo, soppresso = viva?.soppressa == true || riga?.soppresso == true, variato = fermate.any { it.soppressa },
             arrivato = fermate.last().passata, nonPartito = passate < 0,
-            ultimoRilevamentoLuogo = fatta?.nome, ultimoRilevamentoMs = fatta?.let { it.partenzaRealeMs ?: it.arrivoRealeMs },
+            ultimoRilevamentoLuogo = fatta?.nome,
+            // Prima della partenza dice quando si è saputo che è in orario ([Andamento.ritardoNoto]).
+            ultimoRilevamentoMs = if (fatta != null) fatta.partenzaRealeMs ?: fatta.arrivoRealeMs else if (viva != null) adessoMs else null,
             fermate = fermate, codiceOrigine = Francia.ORIGINE, dataPartenzaMs = corsa.giornoMs,
         )
     }

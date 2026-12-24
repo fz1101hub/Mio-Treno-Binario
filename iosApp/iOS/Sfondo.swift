@@ -11,7 +11,7 @@ enum Sfondo {
 
     /// In ordine di importanza: il tempo che iOS concede è poco.
     enum Controllo: String, CaseIterable {
-        case segui, sveglia, riepilogo, scioperi, lavori, registro
+        case segui, sveglia, riepilogo, scioperi, lavori, registro, viaggi
     }
 
     private static var scadenze: [String: Double] {
@@ -60,6 +60,7 @@ enum Sfondo {
             case .scioperi: await GestoreScioperi.shared.controlla(ambiente: ambiente)
             case .lavori: await GestoreLavori.shared.controlla(ambiente: ambiente)
             case .registro: await GestoreRegistro.shared.controlla(ambiente: ambiente)
+            case .viaggi: await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte(), seguito: ambiente.dati.trenoSeguito(adessoMs: adesso()))
             }
         }
         chiediAIos()

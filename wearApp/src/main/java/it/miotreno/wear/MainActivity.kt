@@ -242,7 +242,7 @@ private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Bool
     MentreSiVede(tratta.id) {
         while (true) {
             try {
-                val trovati = Polso.treni(app.leFrecce, app.viaggiaTreno, tratta, 3)
+                val trovati = app.treni(tratta, 3)
                 treni = trovati
                 errore = false
                 if (daFare) {

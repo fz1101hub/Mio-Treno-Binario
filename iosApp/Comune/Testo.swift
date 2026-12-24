@@ -88,7 +88,8 @@ enum DatiWidget {
         return true
     }
 
-    /// I viaggi già calcolati dall'app per le tratte salvate (Italo, ferrovie regionali): i widget non aprono l'orario intero.
+    /// I viaggi già calcolati dall'app dell'iPhone per le tratte salvate (Italo, ferrovie regionali, treni francesi): widget e
+    /// Apple Watch non hanno l'orario intero. All'orologio arrivano con Collegamento.
     private static var fileSoluzioni: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gruppo)?.appendingPathComponent("soluzioni.json")
     }
@@ -98,10 +99,10 @@ enum DatiWidget {
         try? testo.write(to: file, atomically: true, encoding: .utf8)
     }
 
-    /// Da chiamare nei widget prima di cercare i treni.
-    static func usaSoluzioni() {
-        ProssimiTreni.shared.calcolo = CalcoloSalvato(testo: fileSoluzioni.flatMap { try? String(contentsOf: $0, encoding: .utf8) })
-    }
+    static func soluzioni() -> String? { fileSoluzioni.flatMap { try? String(contentsOf: $0, encoding: .utf8) } }
+
+    /// Da chiamare nei widget e sull'orologio prima di cercare i treni.
+    static func usaSoluzioni() { ProssimiTreni.shared.calcolo = CalcoloSalvato(testo: soluzioni()) }
 
     /// Salva la stazione del widget; restituisce true se è cambiata.
     static func salva(_ stazione: Stazione?) -> Bool {

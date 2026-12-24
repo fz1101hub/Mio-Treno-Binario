@@ -302,7 +302,10 @@ def main():
     rfi = json.load(open(os.path.join(QUI, "pack.json"), encoding="utf-8")).get("monitor")
     if rfi:
         try:
-            vivi["monitor"] = tempo_reale.monitor(rfi["url"], rfi["stazioni"], AGENTE)
+            vivi["monitor"] = m = tempo_reale.monitor(rfi["url"], list(rfi["stazioni"]), AGENTE)
+            for nome, numero in rfi["stazioni"].items():
+                if m[nome].get("numero") != numero:
+                    avvisi.append(f"monitor RFI: {nome} non è più {numero} ma {m[nome].get('numero')}: va cambiato in Francia.kt e in pack.json")
         except Exception as e:  # noqa: BLE001 - è solo un controllo
             vivi["monitor"] = {"errore": pulito(f"{type(e).__name__}: {e}")}
             avvisi.append(f"monitor RFI: {vivi['monitor']['errore']}")

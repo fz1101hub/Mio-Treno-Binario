@@ -105,7 +105,7 @@ struct Radice: View {
                     GestoreSegui.shared.riprendi(ambiente: ambiente)
                     Task {
                         await Sfondo.esegui()
-                        await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte())
+                        await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte(), seguito: ambiente.dati.trenoSeguito(adessoMs: adesso()))
                     }
                     Task { await controllaStazioneVicina() }
                     Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }

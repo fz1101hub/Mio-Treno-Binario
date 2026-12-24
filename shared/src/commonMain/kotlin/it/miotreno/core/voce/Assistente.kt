@@ -156,14 +156,14 @@ object FrasiVoce {
         if (a.soppresso) return RispostaVoce("$nome: ${Testi.t(Chiave.SOPPRESSO)}.", titolo = nome, soppresso = true)
         if (a.arrivato) return RispostaVoce(Testi.t(Chiave.VOCE_GIA_ARRIVATO, nome), titolo = nome, ritardo = a.ritardo)
         val stato = when {
-            a.nonPartito && a.ritardo == 0 -> null
+            !a.ritardoNoto -> null
             a.ritardo <= 0 -> Testi.t(Chiave.VOCE_IN_ORARIO)
             else -> Testi.t(Chiave.RITARDO_MIN_PILL, a.ritardo.toString()) + "."
         }
         return RispostaVoce(
             listOfNotNull(Testi.t(Chiave.VOCE_SEGUO, nome, a.destinazioneBella), stato).joinToString(" "),
             titolo = nome,
-            ritardo = if (a.nonPartito && a.ritardo == 0) null else a.ritardo,
+            ritardo = if (a.ritardoNoto) a.ritardo else null,
         )
     }
 

@@ -155,8 +155,8 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
   altri dispositivi. «Cancella tutto» passa da `MioTrenoApp.cancellaTutto()` e dal suo gemello su iPhone. Resta
   solo una marca (`StatoSincronizzato.azzerato`): le voci più vecchie non valgono più su nessun dispositivo. Un file o un codice
   importato a mano riporta invece i dati.
-- **Widget dell'iPhone**: non aprono l'orario intero; l'app lascia loro i viaggi dei prossimi due giorni
-  (`OrarioSulTelefono.preparaWidget` → `CalcoloSalvato`). Orologi e widget senza dati dicono di aprire l'app (`Polso.vuoto`).
+- **Widget dell'iPhone e orologi**: non aprono l'orario intero; l'app lascia loro i viaggi dei prossimi tre giorni
+  (`OrarioSulTelefono.preparaWidget`, `MioTrenoApp.preparaViaggi` → `CalcoloSalvato`). Senza viaggi dicono di aprire l'app (`Polso.vuoto`).
 - **Prossimi treni** (`ProssimiTreni.cerca`): prima quelli in ritardo che devono ancora partire (dal tabellone), poi lefrecce.it e
   l'orario sul telefono.
 
@@ -167,9 +167,16 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
   transport.data.gouv.fr senza registrazione (ritardi SNCF: circa 220 KB, al massimo ogni due minuti e solo se si guarda un treno
   francese in viaggio o in partenza entro 75 minuti; avvisi: circa 160 KB, ogni quarto d'ora e solo in «Francia e Riviera»;
   Trenitalia France: 3 KB) con un lettore protobuf di poche righe, e li unisce alle fermate dell'orario. Il binario da Ventimiglia,
-  Milano Porta Garibaldi e Torino Porta Susa viene dal monitor di RFI. `ViaggiaTreno.andamento…` li serve come gli altri treni
-  (`codiceOrigine` «FRANCIA»), quindi dettaglio, segui e tratte funzionano; widget e orologi, senza orario, no.
-  Il workflow «Orari ufficiali» scrive in `tempo-reale.json` quanto pesano i flussi e un esempio, per accorgersi se cambiano.
+  Milano Porta Garibaldi e Torino Porta Susa viene dal monitor di RFI (60 KB la prima, 300 le altre: lì solo negli ultimi 20 minuti),
+  che ai TER a volte dà un numero suo: vale anche l'ora. `ViaggiaTreno.andamento…` li serve come gli altri treni (`codiceOrigine`
+  «FRANCIA»), quindi dettaglio, segui e tratte funzionano.
+  Il workflow «Orari ufficiali» scrive in `tempo-reale.json` quanto pesano i flussi e il monitor e un esempio, per accorgersi se cambiano.
+- **Widget dell'iPhone e orologi** non hanno l'orario intero (3 MB). Il telefono lascia loro i viaggi delle tratte salvate per tre
+  giorni (`CalcoloSalvato.prepara`, una ventina di byte per treno): all'Apple Watch con `Collegamento` (application context), a Wear OS
+  con il Data Layer (`/viaggi`). Per i ritardi francesi bastano la salita e la discesa (`Francia.stato(tappa)`). L'orologio li chiede
+  prima al telefono, che risponde in meno di 2 KB (`Polso.serveIlTelefono`, `domanda`, `rispondi`: `sendMessage` su Apple,
+  `sendRequest` su Wear OS); se non è vicino scarica il flusso da solo. Le complicazioni dell'Apple Watch non possono parlare con
+  l'iPhone e scaricano sempre da sole.
 - **OrarioTratta**: l'orario di una tratta per primo e ultimo treno, sveglia e assistente: lefrecce.it più l'orario sul telefono.
 - **Cotral**: Roma–Lido e Roma–Viterbo dal GTFS di Cotral (solo http, senza licenza dichiarata: si cita la fonte). Fra Montebello e
   Morlupo ci sono i lavori e il GTFS non ha i bus: la linea è divisa in tre, com'è davvero. Nessuna fonte per i ritardi.

@@ -3,12 +3,21 @@ package it.miotreno.core
 import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.InterpreteFrancia
 import it.miotreno.core.fonti.RigaMonitor
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.orario.Orario
+import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.orario.TreniFrancia
+import it.miotreno.core.schermate.Polso
 import it.miotreno.core.schermate.SchedaFrancia
+import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.CalcoloSalvato
+import it.miotreno.core.tratte.ProssimiTreni
+import it.miotreno.core.tratte.ProssimoTreno
+import it.miotreno.core.tratte.Tratta
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -38,6 +47,11 @@ private class Messaggio {
 }
 
 class FranciaTest {
+    @AfterTest
+    fun pulisci() {
+        ProssimiTreni.calcolo = null
+    }
+
     private val giorno = OraRoma.giorniDaData(2026, 12, 9).toInt()
 
     private fun ms(ora: Int, minuto: Int, giornoMese: Int = 9) = OraRoma.aEpoch(2026, 12, giornoMese, ora, minuto)
@@ -121,9 +135,9 @@ class FranciaTest {
         val dopo = InterpreteFrancia.andamento(ter, f.corsa(ter), null, ms(19, 40))
         assertTrue(dopo.arrivato)
         assertEquals(ms(19, 33), dopo.fermate.last().arrivoRealeMs)
-        // Un anticipo non è un ritardo; e il flusso di un altro giorno non vale.
+        // Un anticipo non è un ritardo; e il treno di domani non è questo.
         assertEquals(0, InterpreteFrancia.andamento(ter, InterpreteFrancia.flusso(flusso(-60)).corsa(ter), null, ms(17, 50)).ritardo)
-        assertNull(InterpreteFrancia.flusso(flusso(420, "20261208")).corsa(ter))
+        assertNull(f.corsa(Francia.corsaDiOggi(orario, 86014, ms(17, 0, 10))!!))
         assertFails { InterpreteFrancia.flusso(flusso(420).dropLast(3).toByteArray()) }
     }
 
@@ -134,6 +148,72 @@ class FranciaTest {
         assertEquals("2", a.fermate.first().binario)
         assertEquals(10, a.ritardo)
         assertTrue(a.nonPartito)
+    }
+
+    /** Com'era davvero il 24 dicembre 2026: per RFI l'86078 è l'87078. */
+    @Test
+    fun ilNumeroDiRfiPuoEssereUnAltro() {
+        fun riga(impresa: String, numero: Int, orario: String) = RigaMonitor(impresa, "REG", numero, "CANNES", orario, null, "3", false, false, null)
+        val ventimiglia = ter.fermate.first()
+        assertEquals(87014, InterpreteFrancia.nelMonitor(listOf(riga("TRENITALIA", 12299, "17:41"), riga("SNCF", 87014, "17:41")), ter, ventimiglia)?.numero)
+        assertEquals(86014, InterpreteFrancia.nelMonitor(listOf(riga("SNCF", 87014, "17:41"), riga("SNCF", 86014, "17:41")), ter, ventimiglia)?.numero)
+        assertNull(InterpreteFrancia.nelMonitor(listOf(riga("SNCF", 87016, "18:11")), ter, ventimiglia))
+    }
+
+    /** I widget dell'iPhone e gli orologi non hanno l'orario: bastano la salita e la discesa del viaggio. */
+    @Test
+    fun ilRitardoSenzaLOrarioIntero() {
+        val tappa = orario.diretti("S04501", "NC000551", ms(17, 0), ms(18, 0)).single().tratte.single()
+        val corsa = Francia.corsaDi(tappa, 86014)
+        val viva = InterpreteFrancia.flusso(flusso(420, "20261208")).corsa(corsa)
+        // Prima della partenza si sa già che è in orario; poi conta il ritardo a Monaco.
+        val prima = InterpreteFrancia.andamento(corsa, viva, null, ms(17, 30))
+        assertTrue(prima.nonPartito && prima.ritardoNoto)
+        assertEquals(0, prima.ritardo)
+        val dopo = InterpreteFrancia.andamento(corsa, viva, null, ms(17, 50))
+        assertEquals(listOf("Ventimiglia", "Monaco Monte Carlo"), dopo.fermate.map { it.nome })
+        assertEquals(7, dopo.ritardo)
+        assertTrue(!InterpreteFrancia.andamento(corsa, null, null, ms(17, 30)).ritardoNoto)
+    }
+
+    /** Quello che l'app lascia a widget e orologi: gli stessi viaggi, in poco spazio, e la corsa del treno seguito. */
+    @Test
+    fun iViaggiDaPortareVia() {
+        val monaco = Tratta("m", Stazione("S04501", "Ventimiglia"), Stazione("NC000551", "Monaco Monte Carlo"))
+        val torino = Tratta("t", Stazione("S01700", "Milano Centrale"), Stazione("S00035", "Torino Porta Susa"))
+        val seguito = Seguito.daAndamento(InterpreteFrancia.andamento(ter, null, null, ms(17, 0)))
+        val testo = CalcoloSalvato.prepara(orario, Pianificatore(orario), listOf(monaco, torino), seguito, ms(17, 0))
+        val salvato = CalcoloSalvato(testo)
+        for ((da, a) in listOf("S04501" to "NC000551", "NC000551" to "S04501", "S01700" to "S00035", "S00035" to "S01700")) {
+            val diretti = orario.diretti(da, a, ms(17, 0), ms(17, 0, 12))
+            assertTrue(diretti.isNotEmpty(), "$da $a")
+            assertEquals(diretti, salvato.soluzioni(da, a, ms(17, 0)))
+        }
+        assertEquals(listOf(ms(17, 41, 10)), salvato.soluzioni("S04501", "NC000551", ms(18, 0)).map { it.partenzaMs }.take(1))
+        assertEquals(ter, salvato.corsa(86014, ms(17, 50)))
+        assertNull(salvato.corsa(86031, ms(17, 50)))
+        assertTrue(testo.length < 800, "${testo.length}")
+    }
+
+    @Test
+    fun quandoLOrologioChiedeAlTelefono() {
+        val monaco = Tratta("m", Stazione("S04501", "Ventimiglia"), Stazione("NC000551", "Monaco Monte Carlo"))
+        val ostia = Tratta("o", Stazione("cotral:1", "Roma Porta San Paolo"), Stazione("cotral:2", "Ostia"))
+        val treni = CalcoloSalvato(CalcoloSalvato.prepara(orario, Pianificatore(orario), listOf(monaco), null, ms(9, 0)))
+        ProssimiTreni.calcolo = treni
+        // Il TER delle 17:41: a un'ora dalla partenza il ritardo si sa, la mattina no.
+        assertTrue(Polso.serveIlTelefono(monaco, ms(17, 0)))
+        assertTrue(!Polso.serveIlTelefono(monaco, ms(9, 30)))
+        // Senza viaggi salvati si chiede; per una tratta di ViaggiaTreno fa da solo.
+        assertTrue(Polso.serveIlTelefono(ostia, ms(9, 30)))
+        assertTrue(!Polso.serveIlTelefono(Tratta("r", Stazione("S08409", "ROMA TERMINI"), Stazione("S01700", "MILANO CENTRALE")), ms(9, 30)))
+        // La risposta del telefono torna com'era.
+        val s = treni.soluzioni("S04501", "NC000551", ms(17, 0)).first()
+        val treno = ProssimoTreno(s, 7, soppresso = false, binario = "3", codiceStazione = "S04501")
+        assertEquals(listOf(treno), Polso.daRisposta(kotlinx.serialization.json.Json.encodeToString(listOf(treno))))
+        assertNull(Polso.daRisposta(null))
+        assertNull(Polso.daRisposta("rotta"))
+        assertEquals("+7′", Polso.pagina(monaco, listOf(treno)).corse.single().ritardoTesto)
     }
 
     /** Trenitalia France usa codici suoi: il treno si riconosce dagli orari. */

@@ -1,8 +1,10 @@
 package it.miotreno.core.schermate
 
 import it.miotreno.core.tratte.CalcoloSalvato
+import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.RigaTabellone
@@ -20,6 +22,9 @@ import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 // Widget, orologi, complicazioni e tile: gli stessi treni con le stesse parole.
 
@@ -165,6 +170,44 @@ object Polso {
     ): List<ProssimoTreno> = ProssimiTreni.cerca(leFrecce, viaggiaTreno, tratta, if (nascosti.isEmpty()) quanti else quanti * 2)
         .filter { p -> p.soluzione.tratte.none { PreferenzeViaggio.tipoDi(it) in nascosti } }.take(quanti)
 
+    // --- L'orologio chiede al telefono
+
+    /**
+     * Conviene chiedere i treni di [tratta] al telefono: è una tratta che lefrecce.it non vende e il ritardo è in un flusso
+     * di 200 KB (i treni francesi fra poco), o l'orologio non ha più viaggi. Per le altre ferrovie regionali, che di ritardi
+     * non ne danno, bastano quelli che ha già.
+     */
+    fun serveIlTelefono(tratta: Tratta, adessoMs: Long): Boolean {
+        if (ViaggiaTreno.conosce(tratta.da.codice) && ViaggiaTreno.conosce(tratta.a.codice)) return false
+        val prossimi = ProssimiTreni.calcolo?.soluzioni(tratta.da.codice, tratta.a.codice, adessoMs).orEmpty().take(3)
+        return prossimi.isEmpty() || prossimi.any { it.tratte.first().sigla in Francia.SIGLE && it.partenzaMs - adessoMs < Francia.ANTICIPO_MS }
+    }
+
+    @Serializable
+    private data class Domanda(val tratta: Tratta, val quanti: Int)
+
+    /** Il testo da mandare al telefono. */
+    fun domanda(tratta: Tratta, quanti: Int): String = json.encodeToString(Domanda(tratta, quanti))
+
+    /** Sul telefono: i treni chiesti dall'orologio, con l'orario intero e i ritardi; null se la domanda non si capisce o manca la rete. */
+    @Throws(Exception::class)
+    suspend fun rispondi(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, domanda: String): String? = try {
+        val d = json.decodeFromString<Domanda>(domanda)
+        json.encodeToString(ProssimiTreni.cerca(leFrecce, viaggiaTreno, d.tratta, d.quanti.coerceIn(1, 10)))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    /** Sull'orologio: i treni della [risposta] del telefono; null se non è arrivata o non si legge. */
+    fun daRisposta(risposta: String?): List<ProssimoTreno>? = risposta?.let { runCatching { json.decodeFromString<List<ProssimoTreno>>(it) }.getOrNull() }
+
+    /** La pagina di tile e complicazioni con i treni già avuti dal telefono. */
+    fun pagina(tratta: Tratta, treni: List<ProssimoTreno>): PaginaPolso = PaginaPolso(tratta.nomeBreve, treni.map(::corsa), false).per(tratta)
+
+    private val json = Json { ignoreUnknownKeys = true }
+
     /** I prossimi treni della tratta o, senza tratte, le prossime partenze della stazione. Non lancia errori di rete. */
     @Throws(Exception::class)
     suspend fun carica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta?, stazione: Stazione?, quanti: Int): PaginaPolso {
@@ -206,9 +249,16 @@ object Polso {
     /** «Segui» dall'orologio: il treno con le scelte di partenza, pronto da mandare al telefono; null se non si trova. */
     @Throws(Exception::class)
     suspend fun daSeguire(viaggiaTreno: ViaggiaTreno, p: ProssimoTreno, tratta: Tratta?): TrenoSeguito? {
-        val numero = p.soluzione.tratte.firstOrNull()?.numero ?: return null
-        val a = viaggiaTreno.andamentoDiOggi(numero) ?: return null
+        val a = p.soluzione.tratte.firstOrNull()?.let { viaggiaTreno.andamentoDellaTappa(it) }?.let { conCodici(it, tratta) } ?: return null
         val r = Mattino.richiesta(p, tratta, a)
         return r.treno(r.opzioniIniziali(), 10, null)
+    }
+
+    /** Senza l'orario intero di un treno francese si sanno solo i nomi di dove sali e scendi: i codici, per il telefono, sono quelli della tratta. */
+    private fun conCodici(a: Andamento, tratta: Tratta?): Andamento {
+        if (tratta == null || a.fermate.none { it.codice.isEmpty() }) return a
+        return a.copy(fermate = a.fermate.map { f ->
+            if (f.codice.isNotEmpty()) f else f.copy(codice = listOf(tratta.da, tratta.a).firstOrNull { it.nomeBello == f.nomeBello }?.codice.orEmpty())
+        })
     }
 }

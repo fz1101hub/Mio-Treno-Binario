@@ -53,6 +53,7 @@ struct FornitorePolso: TimelineProvider {
     @MainActor
     private func carica() async -> PaginaPolso {
         impostaLingua()
+        DatiWidget.usaSoluzioni()
         let tratta = DatiWidget.tratta()?.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
         let pagina = try? await Polso.shared.carica(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, stazione: DatiWidget.stazione(), quanti: 2)
         return pagina ?? PaginaPolso(titolo: tratta?.nomeBreve, corse: [], errore: true)

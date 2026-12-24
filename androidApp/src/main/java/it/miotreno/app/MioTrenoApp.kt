@@ -32,8 +32,10 @@ import it.miotreno.core.orari.OrariSalvati
 import it.miotreno.core.viaggi.DiarioViaggi
 import it.miotreno.core.viaggi.Viaggio
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tratte.CalcoloSalvato
 import it.miotreno.core.tratte.CalcoloSulTelefono
 import it.miotreno.core.tratte.ProssimiTreni
+import it.miotreno.core.schermate.Polso
 import it.miotreno.core.sincro.Archivio
 import it.miotreno.core.sincro.CopieSicurezza
 import it.miotreno.core.sincro.Registro
@@ -55,6 +57,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import it.miotreno.core.puntualita.StatistichePuntualita
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -270,6 +273,7 @@ class MioTrenoApp : Application() {
         registro.osserva {
             _stato.value = it
             inviaAllOrologio(registro.esporta())
+            preparaViaggi()
             // Il widget mostra la stazione aperta per ultima: si aggiorna quando cambia.
             val perWidget = it.valore(DatiUtente.ULTIMA_STAZIONE) + "|" + it.chiavi(DatiUtente.STAZIONE).firstOrNull()
             if (perWidget != ultimaPerWidget) {
@@ -382,8 +386,53 @@ class MioTrenoApp : Application() {
         }
     }
 
+    /** I prossimi treni chiesti dall'orologio ([Polso.domanda]); [fatto] riceve la risposta, o null se non ce n'è una. */
+    fun rispondiAllOrologio(domanda: String, fatto: (String?) -> Unit) {
+        ambito.launch(Dispatchers.Default) {
+            fatto(runCatching { withTimeoutOrNull(8_000) { Polso.rispondi(leFrecce, viaggiaTreno, domanda) } }.getOrNull())
+        }
+        // L'orologio è vicino: è il momento buono per dargli i viaggi dei prossimi giorni.
+        ambito.launch { preparaViaggi() }
+    }
+
+    private var firmaViaggi: String? = null
+    private var viaggiMs = 0L
+
+    /**
+     * Lascia all'orologio, se c'è, i viaggi delle tratte salvate (Italo, ferrovie regionali, treni francesi): pochi KB, così
+     * non deve avere l'orario intero. Quando cambiano le tratte, o se quelli di prima hanno più di sei ore.
+     */
+    private fun preparaViaggi() {
+        val tratte = dati.tratte()
+        val seguito = dati.trenoSeguito(adessoMs())
+        val firma = tratte.joinToString(",") { it.da.codice + "|" + it.a.codice } + "|" + seguito?.numero
+        if (firma == firmaViaggi && adessoMs() - viaggiMs < 6 * 3_600_000L) return
+        firmaViaggi = firma
+        viaggiMs = adessoMs()
+        if (tratte.isEmpty()) return
+        runCatching {
+            Wearable.getNodeClient(this).connectedNodes.addOnSuccessListener { nodi ->
+                if (nodi.isEmpty()) {
+                    viaggiMs = 0L
+                    return@addOnSuccessListener
+                }
+                ambito.launch(Dispatchers.Default) {
+                    val o = orario ?: return@launch
+                    val p = pianificatore ?: return@launch
+                    runCatching {
+                        val testo = synchronized(p) { CalcoloSalvato.prepara(o, p, tratte, seguito, adessoMs()) }
+                        Wearable.getDataClient(this@MioTrenoApp).putDataItem(
+                            PutDataMapRequest.create(PERCORSO_VIAGGI).apply { dataMap.putString("testo", testo) }.asPutDataRequest().setUrgent(),
+                        )
+                    }
+                }
+            }.addOnFailureListener { viaggiMs = 0L }
+        }
+    }
+
     companion object {
         const val PERCORSO_REGISTRO = "/registro"
+        const val PERCORSO_VIAGGI = "/viaggi"
 
         private const val SETTIMANA_MS = 7L * 24 * 60 * 60 * 1000
 

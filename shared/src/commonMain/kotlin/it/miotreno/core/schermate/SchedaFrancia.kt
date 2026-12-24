@@ -75,7 +75,7 @@ object SchedaFrancia {
                 } else {
                     val a = daViaggiaTreno(viaggiaTreno, t)
                     // Prima della partenza ViaggiaTreno dice zero anche quando non lo sa.
-                    t to riga(t, a, a != null && !(a.nonPartito && a.ritardo == 0), null, adessoMs)
+                    t to riga(t, a, a?.ritardoNoto == true, null, adessoMs)
                 }
             }
         }.awaitAll()
