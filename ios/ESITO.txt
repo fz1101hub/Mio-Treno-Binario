@@ -1,5 +1,5 @@
-kmp: cancelled
-xcodegen: skipped
-ios: skipped
-watch: skipped
+kmp: success
+xcodegen: success
+ios: failure
+watch: success
 schermate: skipped
