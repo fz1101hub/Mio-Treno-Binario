@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ProssimiTreniTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:10:46.406Z" hostname="runnervmee2he" time="0.156">
+<testsuite name="ProssimiTreniTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:19:44.178Z" hostname="runnervmee2he" time="0.11">
   <properties/>
-  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.081"/>
-  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.052"/>
+  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.06"/>
+  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.03"/>
   <testcase name="unTrenoInRitardoSullaTratta[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
   <testcase name="aQuelleDelSitoSiAggiungonoIDirettiCheNonVende[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.008"/>
-  <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.007"/>
+  <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.004"/>
   <testcase name="senzaIlSitoBastanoQuelleDelTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="ilTrenoInRitardoSiPrendeAncora[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="ilTrenoInRitardoSiPrendeAncora[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

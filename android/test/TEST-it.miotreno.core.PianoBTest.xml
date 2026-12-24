@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PianoBTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:10:46.353Z" hostname="runnervmee2he" time="0.012">
+<testsuite name="PianoBTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:19:44.148Z" hostname="runnervmee2he" time="0.006">
   <properties/>
-  <testcase name="soloSeServe[jvm]" classname="it.miotreno.core.PianoBTest" time="0.002"/>
+  <testcase name="soloSeServe[jvm]" classname="it.miotreno.core.PianoBTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
