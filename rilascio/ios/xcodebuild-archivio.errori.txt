@@ -1,1 +1,2 @@
-1951:** ARCHIVE SUCCEEDED **
+1294:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift:38:35: error: cannot find type 'Confronto' in scope
+1341:** ARCHIVE FAILED **
