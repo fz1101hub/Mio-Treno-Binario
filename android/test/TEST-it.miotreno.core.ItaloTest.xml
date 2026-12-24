@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ItaloTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:19:40.893Z" hostname="runnervmee2he" time="0.017">
+<testsuite name="ItaloTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:43:54.982Z" hostname="ip-10-0-139-230" time="0.01">
   <properties/>
-  <testcase name="ritardoVecchioNonVale[jvm]" classname="it.miotreno.core.ItaloTest" time="0.01"/>
+  <testcase name="ritardoVecchioNonVale[jvm]" classname="it.miotreno.core.ItaloTest" time="0.008"/>
   <testcase name="tabelloneFresco[jvm]" classname="it.miotreno.core.ItaloTest" time="0.001"/>
   <testcase name="treno[jvm]" classname="it.miotreno.core.ItaloTest" time="0.001"/>
   <testcase name="codiciEOrari[jvm]" classname="it.miotreno.core.ItaloTest" time="0.0"/>

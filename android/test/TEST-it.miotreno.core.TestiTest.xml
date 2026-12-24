@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="TestiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:19:44.631Z" hostname="runnervmee2he" time="0.022">
+<testsuite name="TestiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:44:00.028Z" hostname="ip-10-0-139-230" time="0.025">
   <properties/>
-  <testcase name="ogniTestoInOgniLingua[jvm]" classname="it.miotreno.core.TestiTest" time="0.021"/>
+  <testcase name="ogniTestoInOgniLingua[jvm]" classname="it.miotreno.core.TestiTest" time="0.025"/>
   <testcase name="segnaposto[jvm]" classname="it.miotreno.core.TestiTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
