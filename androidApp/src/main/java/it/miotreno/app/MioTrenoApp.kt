@@ -26,6 +26,7 @@ import it.miotreno.core.viaggi.DiarioViaggi
 import it.miotreno.core.viaggi.Viaggio
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.sincro.Archivio
+import it.miotreno.core.sincro.CopieSicurezza
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.app.abbonamento.PromemoriaRinnovo
@@ -214,11 +215,20 @@ class MioTrenoApp : Application() {
     /** Cambia a ogni modifica dei dati: le schermate lo osservano per aggiornarsi. */
     val stato: StateFlow<StatoSincronizzato> get() = _stato
 
+    /** Le copie di sicurezza dei dati, solo su questo telefono. */
+    lateinit var copie: CopieSicurezza
+        private set
+
+    /** Il file di Mio Treno arrivato da un'altra app, in attesa della conferma nella schermata Allinea. */
+    val fileDaUnire = MutableStateFlow<String?>(null)
+
     override fun onCreate() {
         super.onCreate()
         aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
         dati = DatiUtente(registro)
+        copie = CopieSicurezza(ArchivioFile(File(filesDir, "copie.json")), registro)
+        copie.diOggi(adessoMs())
         orari = OrariSalvati(ArchivioFile(File(filesDir, "orari.json")))
         _orariSalvati.value = orari.tutti()
         orari.osserva { _orariSalvati.value = it }

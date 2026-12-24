@@ -498,4 +498,29 @@ final class SchermateTest: XCTestCase {
             ))
         }
     }
+
+    // MARK: - Sincronizzazione
+
+    func testSincronizzazione() {
+        dentro("iOS-Sincronizzazione", t(.sezSincro)) { ContenutoSincronizzazione(icloud: .constant(true), quando: t(.sincroMinutiFa, "2")) }
+    }
+
+    func testAllinea() {
+        dentro("iOS-Allinea", t(.allineaTitolo)) {
+            ContenutoAllinea(modo: .constant(.mostra), codice: "MT1:" + String(repeating: "0123456789ABCDEF", count: 6), contiene: SchedaCopie.shared.contieneCodice(byte: 2150)) { EmptyView() }
+        }
+    }
+
+    func testCopie() {
+        let giorni = [("Martedì 1 dicembre", 8), ("Lunedì 30 novembre", 8), ("Domenica 29 novembre", 8), ("Sabato 28 novembre", 7), ("Venerdì 27 novembre", 7), ("Giovedì 26 novembre", 7)]
+        dentro("iOS-Copie", t(.copieTitolo)) {
+            ContenutoCopie(
+                righe: [
+                    RigaCopia(id: "0", nome: "Oggi, mercoledì 2 dicembre", nota: "alle 7:00 · 6 tratte, 9 preferiti"),
+                    RigaCopia(id: "p", nome: "Prima dell'importazione da codice", nota: "martedì 1 dicembre, 21:14 · 6 tratte, 8 preferiti"),
+                ] + giorni.map { RigaCopia(id: $0.0, nome: $0.0, nota: "alle 7:00 · 5 tratte, \($0.1) preferiti") },
+                scelta: "Martedì 1 dicembre"
+            )
+        }
+    }
 }

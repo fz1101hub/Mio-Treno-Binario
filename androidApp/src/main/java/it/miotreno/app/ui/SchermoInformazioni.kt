@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.sp
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.schermate.Fonti
-import it.miotreno.core.sincro.EsitoUnione
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -274,81 +273,11 @@ fun SchermataPrivacy(app: MioTrenoApp, onFonti: () -> Unit, onIndietro: () -> Un
         onEsporta = { esporta.launch("mio-treno.json") },
         onCancella = {
             app.dati.registro.cancellaTutto()
+            app.copie.cancellaTutte()
             app.orariSalvati.value.forEach { app.orari.togli(it.id) }
             app.viaggi.value.forEach { app.diario.togli(it.id) }
             messaggio = Testi.t(Chiave.CANCELLATO)
         },
         onIndietro = onIndietro,
     )
-}
-
-// --- Sincronizzazione (per ora: allineare con un file) ---------------------------------------------------
-
-@Composable
-fun SchermataAllinea(app: MioTrenoApp, onIndietro: () -> Unit) {
-    val p = colori
-    val contesto = LocalContext.current
-    var messaggio by remember { mutableStateOf<String?>(null) }
-    val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) {
-            messaggio = runCatching {
-                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(app.dati.registro.esportaFile().toByteArray()) }
-                Testi.t(Chiave.FILE_SALVATO)
-            }.getOrElse { Testi.t(Chiave.ERRORE_RETE) }
-        }
-    }
-    val importa = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            val testo = runCatching { contesto.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
-            messaggio = when (if (testo == null) EsitoUnione.NON_VALIDO else app.dati.registro.unisciDaFile(testo)) {
-                EsitoUnione.UNITI -> Testi.t(Chiave.DATI_UNITI)
-                EsitoUnione.UGUALI -> Testi.t(Chiave.DATI_GIA_UGUALI)
-                EsitoUnione.NON_VALIDO -> Testi.t(Chiave.FILE_NON_VALIDO)
-            }
-        }
-    }
-    Column(Modifier.fillMaxSize().background(p.sfondo)) {
-        TestataIndietro(Testi.t(Chiave.SEZ_SINCRO), onIndietro, altezza = 60.dp)
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(
-                Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(32.dp).background(p.tonale, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icone.Ricarica, contentDescription = null, tint = p.suTonale, modifier = Modifier.size(18.dp))
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(Testi.t(Chiave.SINCRO_SOLO_QUI), style = stile(15, FontWeight.Medium, p.testo))
-                    Text(Testi.t(Chiave.GOOGLE_DRIVE) + ": " + Testi.t(Chiave.IN_ARRIVO).lowercase(), style = stile(12, colore = p.testo2))
-                }
-            }
-            TitoloGruppo(Testi.t(Chiave.ALLINEA_TITOLO), sopra = 4)
-            Column(
-                Modifier.fillMaxWidth().scheda(p, 16.dp).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(Testi.t(Chiave.ALLINEA_NOTA), style = stile(14, colore = p.testo).copy(lineHeight = 19.6.sp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PulsanteContorno(Testi.t(Chiave.ESPORTA_FILE), null, { esporta.launch("mio-treno.json") }, Modifier.weight(1f))
-                    PulsanteContorno(
-                        Testi.t(Chiave.IMPORTA_FILE), null,
-                        { importa.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, Modifier.weight(1f),
-                    )
-                }
-                messaggio?.let { Text(it, style = stile(14, FontWeight.Medium, p.suTonale)) }
-            }
-            Row(
-                Modifier.fillMaxWidth().background(p.avvisoSfondo, RoundedCornerShape(16.dp)).border(1.dp, p.avvisoBordo, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(Icone.Avviso, contentDescription = null, tint = p.avviso, modifier = Modifier.size(20.dp))
-                Text(Testi.t(Chiave.FILE_AVVISO), style = stile(13, colore = p.avviso).copy(lineHeight = 18.2.sp))
-            }
-        }
-    }
 }

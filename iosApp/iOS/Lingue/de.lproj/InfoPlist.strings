@@ -5,3 +5,4 @@
 "NSSpeechRecognitionUsageDescription" = "Mio Treno wandelt deine gesprochene Suche in Text um, zum Beispiel „von Rom nach Mailand morgen um 8“.";
 "NSMicrophoneUsageDescription" = "Mio Treno nutzt das Mikrofon nur, während du eine Suche diktierst.";
 "NSPhotoLibraryAddUsageDescription" = "Mio Treno sichert das Bild des Verspätungsnachweises nur auf deinen Wunsch in Fotos.";
+"NSCameraUsageDescription" = "Mio Treno nutzt die Kamera nur, um den Code eines anderen Telefons zu scannen, wenn du Abgleichen wählst.";

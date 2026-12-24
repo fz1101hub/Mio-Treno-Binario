@@ -7,6 +7,10 @@ import WidgetKit
 final class Ambiente: ObservableObject {
     let registro: Registro
     let dati: DatiUtente
+    /// Le copie di sicurezza dei dati, solo su questo dispositivo.
+    let copie: CopieSicurezza
+    /// Il file di Mio Treno arrivato da un'altra app, in attesa della conferma in «Allinea».
+    @Published var fileDaUnire: String?
     let viaggiaTreno = ViaggiaTreno()
     let leFrecce = LeFrecce()
     let monitorRfi = MonitorRfi()
@@ -44,6 +48,8 @@ final class Ambiente: ObservableObject {
         let archivio = ArchivioFile(nome: "dati.json")
         registro = Registro(archivio: archivio, dispositivo: Ambiente.idDispositivo())
         dati = DatiUtente(registro: registro)
+        copie = CopieSicurezza(archivio: ArchivioFile(nome: "copie.json"), registro: registro)
+        copie.diOggi(adessoMs: Int64(Date().timeIntervalSince1970 * 1000))
         stato = registro.stato
         orari = OrariSalvati(archivio: ArchivioFile(nome: "orari.json"))
         orariSalvati = orari.tutti()

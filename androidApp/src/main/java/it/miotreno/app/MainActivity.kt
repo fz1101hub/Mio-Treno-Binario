@@ -1,6 +1,8 @@
 package it.miotreno.app
 
 import android.content.Intent
+import androidx.core.content.IntentCompat
+import android.net.Uri
 import android.os.Bundle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,16 +36,43 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun apri(intent: Intent?) {
+        // Un file di Mio Treno aperto o mandato da un'altra app: si unisce solo dopo la conferma.
+        val file = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            else -> null
+        }
+        if (file != null && file.scheme == "content") {
+            (application as MioTrenoApp).fileDaUnire.value = runCatching {
+                contentResolver.openInputStream(file)?.use { f -> f.leggiFinoA(MASSIMO_FILE).decodeToString() }
+            }.getOrNull() ?: return
+            (application as MioTrenoApp).daAprire.value = "allinea"
+            return
+        }
         intent?.getStringExtra(APRI)?.let { (application as MioTrenoApp).daAprire.value = it }
     }
 
+    /** Al massimo [quanti] byte: un file più grande non è di Mio Treno. */
+    private fun java.io.InputStream.leggiFinoA(quanti: Int): ByteArray {
+        val fuori = java.io.ByteArrayOutputStream()
+        val pezzo = ByteArray(16_384)
+        while (fuori.size() < quanti) {
+            val letti = read(pezzo)
+            if (letti < 0) break
+            fuori.write(pezzo, 0, letti)
+        }
+        return fuori.toByteArray()
+    }
+
     companion object {
+        private const val MASSIMO_FILE = 4_000_000
+
         const val APRI = "it.miotreno.app.APRI"
         const val APRI_IN_VIAGGIO = "inViaggio"
         const val APRI_MATTINO = "mattino"
 
         /** Le schermate che una notifica può aprire col loro nome. */
-        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia")
+        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia", "allinea")
 
         /** Seguite dall'id della tratta, o da «codice|nome» della stazione. */
         const val APRI_TRATTA = "tratta:"

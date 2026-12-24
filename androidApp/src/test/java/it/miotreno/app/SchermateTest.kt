@@ -63,7 +63,13 @@ import it.miotreno.core.schermate.VistaSempliceDati
 import it.miotreno.app.ui.ContenutoSemplice
 import it.miotreno.app.ui.AzioniPianoB
 import it.miotreno.app.ui.ContenutoIndennizzo
+import it.miotreno.app.ui.AzioniAllinea
+import it.miotreno.app.ui.ContenutoAllinea
+import it.miotreno.app.ui.ContenutoCopie
 import it.miotreno.app.ui.ContenutoPianoB
+import it.miotreno.app.ui.ContenutoSincronizzazione
+import it.miotreno.core.schermate.RigaCopia
+import it.miotreno.core.schermate.SchedaCopie
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.preferenze.TipoPreferenza
@@ -645,6 +651,31 @@ class SchermateTest {
                 i to GiornoTreno("2026-11-%02d".format(i + 1), 3214, "REG", "S1", "S2", r, false, null, 0)
             },
             registra = true, binario = true,
+        )
+    }
+
+    @Test
+    fun sincronizzazione() = foto("M3-Sincronizzazione", null) { ContenutoSincronizzazione({}, {}, {}) }
+
+    @Test
+    fun allinea() = foto("M3-Allinea", null) {
+        ContenutoAllinea(0, "MT1:" + "0123456789ABCDEF".repeat(6), SchedaCopie.contieneCodice(2_150), null, false, AzioniAllinea())
+    }
+
+    @Test
+    fun copie() = foto("M3-Copie", null) {
+        ContenutoCopie(
+            listOf(
+                RigaCopia("1", "Oggi, martedì 1 dicembre", "alle 7:00 · 6 tratte, 9 preferiti"),
+                RigaCopia("2", "Prima dell'importazione da codice", "lunedì 30 novembre, 21:14 · 6 tratte, 8 preferiti"),
+                RigaCopia("3", "Lunedì 30 novembre", "alle 7:00 · 5 tratte, 8 preferiti"),
+                RigaCopia("4", "Domenica 29 novembre", "alle 7:00 · 5 tratte, 8 preferiti"),
+                RigaCopia("5", "Sabato 28 novembre", "alle 7:00 · 5 tratte, 8 preferiti"),
+                RigaCopia("6", "Venerdì 27 novembre", "alle 7:00 · 5 tratte, 7 preferiti"),
+                RigaCopia("7", "Giovedì 26 novembre", "alle 7:00 · 5 tratte, 7 preferiti"),
+                RigaCopia("8", "Mercoledì 25 novembre", "alle 7:00 · 5 tratte, 7 preferiti"),
+            ),
+            "3", null, {}, {}, {},
         )
     }
 

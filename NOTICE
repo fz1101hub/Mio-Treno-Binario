@@ -8,3 +8,7 @@ Apache License, Version 2.0.
 Train data comes from public sources (ViaggiaTreno / RFI, Trenitalia,
 Cotral and other operators). Mio Treno is not affiliated with Trenitalia,
 RFI, Italo, Cotral or any other operator.
+
+The Android app includes ZXing (https://github.com/zxing/zxing) and ZXing
+Android Embedded (https://github.com/journeyapps/zxing-android-embedded),
+both licensed under the Apache License, Version 2.0.

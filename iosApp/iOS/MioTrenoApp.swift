@@ -75,6 +75,12 @@ struct Radice: View {
         contenuto
             // Un tocco sulla Live Activity o su un widget.
             .onOpenURL { url in
+                // Il file di Mio Treno mandato dall'altro telefono: si unisce solo dopo la conferma.
+                if url.isFileURL {
+                    ambiente.fileDaUnire = VistaAllinea.leggi(url)
+                    if ambiente.fileDaUnire != nil { ambiente.daAprire = "allinea" }
+                    return
+                }
                 guard url.scheme == "miotreno" else { return }
                 if url.host() == "viaggio" { ambiente.daAprire = "inViaggio" }
                 let dove = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "dove" }?.value
@@ -118,6 +124,7 @@ struct Radice: View {
             .onChange(of: fase) { _, nuova in
                 // Al ritorno in primo piano la Live Activity del treno seguito si aggiorna subito.
                 if nuova == .active {
+                    ambiente.copie.diOggi(adessoMs: adesso())
                     GestoreSegui.shared.riprendi(ambiente: ambiente)
                     Task { await controllaStazioneVicina() }
                     Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }
@@ -144,7 +151,7 @@ struct Radice: View {
         }
         let semplici: [String: DestinazionePerTe] = [
             "inViaggio": .inViaggio, "mattino": .mattino, "avvisi": .avvisi, "lavori": .lavori, "abbonamento": .abbonamento, "bonus": .bonus,
-            "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia,
+            "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia, "allinea": .allinea,
         ]
         let dove = richiesta.hasPrefix("pianoB:") ? DestinazionePerTe.pianoB(String(richiesta.dropFirst(7))) : semplici[richiesta]
         guard let dove else { return }

@@ -1,5 +1,6 @@
 import Shared
 import SwiftUI
+import UniformTypeIdentifiers
 
 private let indirizzoCodice = "https://github.com/fz1101hub/Mio-Treno-Binario"
 
@@ -175,80 +176,31 @@ struct VistaPrivacy: View {
     private func cancella() {
         GestoreSegui.shared.smetti(ambiente: ambiente)
         ambiente.registro.cancellaTutto()
+        ambiente.copie.cancellaTutte()
         for o in ambiente.orariSalvati { ambiente.orari.togli(id: o.id) }
         for v in ambiente.viaggi { ambiente.diario.togli(id: v.id) }
         messaggio = t(.cancellato)
     }
 }
 
-/// «Sincronizzazione»: iCloud e il file da passare a un altro telefono (anche Android).
-struct VistaSincronizzazione: View {
-    @EnvironmentObject private var ambiente: Ambiente
-    @State private var icloud = SincroICloud.shared.attiva
-    @State private var esporta = false
-    @State private var importa = false
-    @State private var documento = DocumentoMioTreno(testo: "")
-    @State private var messaggio: String?
+/// Il file di Mio Treno da salvare con «Esporta tutto».
+struct DocumentoMioTreno: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
 
-    var body: some View {
-        Schermata {
-            VStack(spacing: 8) {
-                Image(systemName: icloud ? "checkmark" : "iphone").font(.title2.weight(.semibold)).foregroundStyle(.white)
-                    .frame(width: 52, height: 52).background(Binario.verde, in: Circle()).accessibilityHidden(true)
-                Text(t(icloud ? .sincroIcloudAccesa : .sincroSoloQuiIphone)).font(.title3.weight(.semibold)).foregroundStyle(Binario.testo).multilineTextAlignment(.center)
-                Text(t(icloud ? .sincroIcloudNota : .sincroSoloQuiNota)).font(.footnote).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity).padding(16).scheda()
-            TitoloGruppo(testo: t(.doveSalvano))
-            GruppoRighe { RigaInterruttore(titolo: t(.icloud), sotto: t(.sincroIcloudNota), acceso: $icloud) }
-            TitoloGruppo(testo: t(.allineaTitolo))
-            VStack(alignment: .leading, spacing: 12) {
-                Text(t(.allineaNota)).font(.subheadline).foregroundStyle(Binario.testo)
-                HStack(spacing: 8) {
-                    bottone(t(.esportaFile)) {
-                        documento = DocumentoMioTreno(testo: ambiente.registro.esportaFile())
-                        esporta = true
-                    }
-                    bottone(t(.importaFile)) { importa = true }
-                }
-                Text(t(.fileAvviso)).font(.footnote).foregroundStyle(Binario.avviso)
-            }
-            .padding(16)
-            .scheda()
-            Nota(testo: t(.sincroVocePerVoce)).padding(.horizontal, 12)
-        }
-        .onChange(of: icloud) { _, nuovo in SincroICloud.shared.imposta(nuovo) }
-        .navigationTitle(t(.sezSincro))
-        .navigationBarTitleDisplayMode(.inline)
-        .fileExporter(isPresented: $esporta, document: documento, contentType: .json, defaultFilename: "mio-treno") { esito in
-            if case .success = esito { messaggio = t(.fileSalvato) }
-        }
-        .fileImporter(isPresented: $importa, allowedContentTypes: [.json, .plainText, .data]) { esito in
-            guard case .success(let url) = esito else { return }
-            leggi(url)
-        }
-        .avvisino($messaggio)
+    var testo: String
+
+    init(testo: String) {
+        self.testo = testo
     }
 
-    private func bottone(_ testo: String, azione: @escaping () -> Void) -> some View {
-        Button(action: azione) {
-            Text(testo).font(.callout.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
-                .frame(maxWidth: .infinity, minHeight: 46).background(Binario.riempimento, in: Capsule())
+    init(configuration: ReadConfiguration) throws {
+        guard let dati = configuration.file.regularFileContents, let testo = String(data: dati, encoding: .utf8) else {
+            throw CocoaError(.fileReadCorruptFile)
         }
-        .buttonStyle(.plain)
+        self.testo = testo
     }
 
-    private func leggi(_ url: URL) {
-        let accesso = url.startAccessingSecurityScopedResource()
-        defer { if accesso { url.stopAccessingSecurityScopedResource() } }
-        guard let testo = try? String(contentsOf: url, encoding: .utf8) else {
-            messaggio = t(.fileNonValido)
-            return
-        }
-        switch ambiente.registro.unisciDaFile(testo: testo) {
-        case .uniti: messaggio = t(.datiUniti)
-        case .uguali: messaggio = t(.datiGiaUguali)
-        default: messaggio = t(.fileNonValido)
-        }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(testo.utf8))
     }
 }

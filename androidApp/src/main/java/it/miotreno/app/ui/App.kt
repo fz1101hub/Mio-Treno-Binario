@@ -467,7 +467,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataImpostazioni(
                     app = app,
                     stato = stato,
-                    onSincro = { nav.navigate("allinea") },
+                    onSincro = { nav.navigate("sincronizzazione") },
                     onFunzioni = { nav.navigate("funzioni") },
                     onAbbonamento = { nav.navigate("abbonamento") },
                     onMese = { nav.navigate("riepilogo/mese") },
@@ -494,6 +494,12 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable("lavori") {
                 SchermataLavori(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+            }
+            composable("sincronizzazione") {
+                ContenutoSincronizzazione(onAllinea = { nav.navigate("allinea") }, onCopie = { nav.navigate("copie") }, onIndietro = { nav.popBackStack() })
+            }
+            composable("copie") {
+                SchermataCopie(app = app, onIndietro = { nav.popBackStack() })
             }
             composable("allinea") {
                 SchermataAllinea(app = app, onIndietro = { nav.popBackStack() })

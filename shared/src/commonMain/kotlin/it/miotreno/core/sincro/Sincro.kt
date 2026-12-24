@@ -169,6 +169,19 @@ class Registro(
         return unisci(file.stato)
     }
 
+    /** Unisce i dati di un codice QR di «Allinea». */
+    fun unisciDaCodice(codice: String): EsitoUnione = CodiceAllinea.leggi(codice)?.let { unisci(it) } ?: EsitoUnione.NON_VALIDO
+
+    /** Riporta tutto a com'era in [copia]: ogni differenza è una modifica nuova, così arriva anche agli altri dispositivi. */
+    fun riporta(copia: StatoSincronizzato) {
+        val nuovo = stato.voci.toMutableMap()
+        for (chiave in stato.voci.keys + copia.voci.keys) {
+            val valore = copia.valore(chiave)
+            if (stato.valore(chiave) != valore) nuovo[chiave] = Voce(valore, orologio.prossima())
+        }
+        if (nuovo != stato.voci) aggiorna(StatoSincronizzato(nuovo))
+    }
+
     private fun unisci(altro: StatoSincronizzato): EsitoUnione {
         altro.marcaMassima()?.let { orologio.osserva(it) }
         val unito = stato.unisci(altro)

@@ -6,7 +6,7 @@ import SwiftUI
 enum DestinazionePerTe: Hashable {
     case preferiti, treno, inViaggio, mattino, puntualita, mese, anno, lavori, cambio, accessibilita, orari
     case impostazioni, funzioni, informazioni, fonti, privacy, sincronizzazione, siri
-    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo
+    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo, allinea, copie
     /// «codice|nome|codice|nome|numero», dalla notifica del treno seguito.
     case pianoB(String)
 }
@@ -146,7 +146,9 @@ struct VistaPerTe: View {
         case .informazioni: VistaInformazioni(percorso: $percorso)
         case .fonti: VistaFonti()
         case .privacy: VistaPrivacy(percorso: $percorso)
-        case .sincronizzazione: VistaSincronizzazione()
+        case .sincronizzazione: VistaSincronizzazione(percorso: $percorso)
+        case .allinea: VistaAllinea()
+        case .copie: VistaCopie()
         case .siri: VistaSiri()
         case .abbonamento: VistaAbbonamento(percorso: $percorso, onCerca: onCerca)
         case .bonus: VistaBonus()

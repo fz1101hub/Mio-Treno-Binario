@@ -86,6 +86,9 @@ dependencies {
     implementation(libs.play.services.wearable)
     implementation(libs.glance.appwidget)
     implementation(libs.car.app)
+    // Il codice QR di «Allinea»: disegnarlo e inquadrarlo (Apache 2.0).
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.android)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

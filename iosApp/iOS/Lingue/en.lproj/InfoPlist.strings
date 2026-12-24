@@ -5,3 +5,4 @@
 "NSSpeechRecognitionUsageDescription" = "Mio Treno turns the search you dictate into text, for example \"from Rome to Milan tomorrow at 8\".";
 "NSMicrophoneUsageDescription" = "Mio Treno uses the microphone only while you dictate a search.";
 "NSPhotoLibraryAddUsageDescription" = "Mio Treno saves the delay summary image to Photos, only when you ask.";
+"NSCameraUsageDescription" = "Mio Treno uses the camera only to scan another phone's code, when you choose Align.";
