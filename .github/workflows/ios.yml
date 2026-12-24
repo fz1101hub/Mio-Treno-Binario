@@ -109,8 +109,9 @@ jobs:
           fi
           ls -la ../schermate-ios
       - name: Pubblica le schermate
-        if: always() && steps.schermate.outcome == 'success'
-        run: bash .github/scripts/pubblica-esito.sh schermate-ios schermate-ios
+        # Anche se una prova non passa: le immagini già fatte servono a capire che cosa non va.
+        if: always() && steps.ios.outcome == 'success'
+        run: if ls schermate-ios/*.png >/dev/null 2>&1; then bash .github/scripts/pubblica-esito.sh schermate-ios schermate-ios; fi
       - name: Riassunto
         if: always()
         run: |

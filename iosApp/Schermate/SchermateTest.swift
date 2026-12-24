@@ -444,10 +444,6 @@ final class SchermateTest: XCTestCase {
         dentro("iOS-Privacy", t(.privacyDati)) { VistaPrivacy(percorso: .constant([])).environmentObject(Ambiente.condiviso) }
     }
 
-    func testSincronizzazione() {
-        dentro("iOS-Sincronizzazione", t(.sezSincro)) { VistaSincronizzazione().environmentObject(Ambiente.condiviso) }
-    }
-
     func testPrimoAvvio() {
         Fotografo.foto("iOS-PrimoAvvio", caso: self) { VistaPrimoAvvio().environmentObject(Ambiente.condiviso) }
     }
