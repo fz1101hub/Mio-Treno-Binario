@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AggiornamentoOrarioTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:40:51.262Z" hostname="ip-10-0-135-217" time="0.445">
+<testsuite name="AggiornamentoOrarioTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:53:08.481Z" hostname="runnervmee2he" time="0.222">
   <properties/>
-  <testcase name="rifiutatoOAltroFormato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.414"/>
-  <testcase name="nuovoSeVaBene[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.022"/>
-  <testcase name="fileRovinato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.001"/>
+  <testcase name="rifiutatoOAltroFormato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.213"/>
+  <testcase name="nuovoSeVaBene[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.008"/>
+  <testcase name="fileRovinato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.0"/>
   <testcase name="impronte[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.

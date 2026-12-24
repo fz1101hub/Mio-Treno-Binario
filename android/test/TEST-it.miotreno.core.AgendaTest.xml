@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AgendaTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:40:51.010Z" hostname="ip-10-0-135-217" time="0.247">
+<testsuite name="AgendaTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:53:08.350Z" hostname="runnervmee2he" time="0.125">
   <properties/>
-  <testcase name="orariConIPuntiNonSonoUnaData[jvm]" classname="it.miotreno.core.AgendaTest" time="0.06"/>
-  <testcase name="laRigaDellaTavola[jvm]" classname="it.miotreno.core.AgendaTest" time="0.04"/>
-  <testcase name="salvataggioEGruppi[jvm]" classname="it.miotreno.core.AgendaTest" time="0.031"/>
-  <testcase name="senzaLArrivoNonSiInventa[jvm]" classname="it.miotreno.core.AgendaTest" time="0.004"/>
+  <testcase name="orariConIPuntiNonSonoUnaData[jvm]" classname="it.miotreno.core.AgendaTest" time="0.035"/>
+  <testcase name="laRigaDellaTavola[jvm]" classname="it.miotreno.core.AgendaTest" time="0.011"/>
+  <testcase name="salvataggioEGruppi[jvm]" classname="it.miotreno.core.AgendaTest" time="0.012"/>
+  <testcase name="senzaLArrivoNonSiInventa[jvm]" classname="it.miotreno.core.AgendaTest" time="0.001"/>
   <testcase name="laMailInRighe[jvm]" classname="it.miotreno.core.AgendaTest" time="0.02"/>
-  <testcase name="ingleseItaloEdErrori[jvm]" classname="it.miotreno.core.AgendaTest" time="0.003"/>
-  <testcase name="righeVuoteAMontagne[jvm]" classname="it.miotreno.core.AgendaTest" time="0.007"/>
-  <testcase name="ilTabelloneSvizzero[jvm]" classname="it.miotreno.core.AgendaTest" time="0.075"/>
+  <testcase name="ingleseItaloEdErrori[jvm]" classname="it.miotreno.core.AgendaTest" time="0.008"/>
+  <testcase name="righeVuoteAMontagne[jvm]" classname="it.miotreno.core.AgendaTest" time="0.002"/>
+  <testcase name="ilTabelloneSvizzero[jvm]" classname="it.miotreno.core.AgendaTest" time="0.034"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

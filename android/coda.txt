@@ -15,12 +15,12 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
 Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
 
-> Task :wearApp:preBuild UP-TO-DATE
-> Task :wearApp:preDebugBuild UP-TO-DATE
 > Task :androidApp:preBuild UP-TO-DATE
 > Task :androidApp:preDebugBuild UP-TO-DATE
-> Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :wearApp:preBuild UP-TO-DATE
+> Task :wearApp:preDebugBuild UP-TO-DATE
 > Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :wearApp:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :wearApp:generateDebugResources FROM-CACHE
 > Task :androidApp:generateDebugBuildConfig FROM-CACHE
 > Task :androidApp:generateDebugResources FROM-CACHE
@@ -32,19 +32,11 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 > Task :androidApp:generateDebugAssets UP-TO-DATE
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:generaTesti
 > Task :wearApp:mergeDebugAssets
 > Task :wearApp:compressDebugAssets FROM-CACHE
 > Task :androidApp:mergeDebugAssets
-> Task :shared:generaTesti
 > Task :androidApp:compressDebugAssets FROM-CACHE
-> Task :wearApp:generateDebugGlobalSynthetics FROM-CACHE
-> Task :androidApp:generateDebugGlobalSynthetics FROM-CACHE
-> Task :androidApp:desugarDebugFileDependencies FROM-CACHE
-> Task :androidApp:mapDebugSourceSetPaths
-> Task :wearApp:checkDebugDuplicateClasses
-> Task :androidApp:checkDebugDuplicateClasses
-> Task :androidApp:createDebugCompatibleScreenManifests
-> Task :wearApp:desugarDebugFileDependencies FROM-CACHE
 > Task :shared:jvmProcessResources NO-SOURCE
 > Task :shared:processJvmMainResources SKIPPED
 > Task :shared:jvmTestProcessResources NO-SOURCE
@@ -52,33 +44,41 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 > Task :shared:androidPreBuild UP-TO-DATE
 > Task :shared:preAndroidMainBuild UP-TO-DATE
 > Task :shared:generateAndroidMainEmptyResourceFiles
-> Task :androidApp:mergeExtDexDebug FROM-CACHE
-> Task :wearApp:mergeExtDexDebug FROM-CACHE
+> Task :androidApp:generateDebugGlobalSynthetics FROM-CACHE
+> Task :wearApp:generateDebugGlobalSynthetics FROM-CACHE
 > Task :androidApp:processDebugNavigationResources FROM-CACHE
 > Task :wearApp:processDebugNavigationResources FROM-CACHE
-> Task :wearApp:parseDebugLocalResources FROM-CACHE
 > Task :androidApp:parseDebugLocalResources FROM-CACHE
 > Task :androidApp:generateDebugRFile FROM-CACHE
+> Task :wearApp:parseDebugLocalResources FROM-CACHE
 > Task :shared:writeAndroidMainAarMetadata
-> Task :androidApp:compileDebugNavigationResources FROM-CACHE
 > Task :shared:processAndroidMainManifest FROM-CACHE
 > Task :shared:mergeAndroidMainJniLibFolders
 > Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :androidApp:desugarDebugFileDependencies FROM-CACHE
+> Task :androidApp:checkDebugDuplicateClasses
 > Task :shared:copyAndroidMainJniLibsProjectOnly
-> Task :androidApp:checkDebugAarMetadata
 > Task :wearApp:generateDebugRFile FROM-CACHE
+> Task :androidApp:checkDebugAarMetadata
+> Task :wearApp:checkDebugDuplicateClasses
+> Task :wearApp:desugarDebugFileDependencies FROM-CACHE
+> Task :androidApp:mergeExtDexDebug FROM-CACHE
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:compileDebugNavigationResources FROM-CACHE
+> Task :wearApp:mergeExtDexDebug FROM-CACHE
 > Task :wearApp:checkDebugAarMetadata
 > Task :wearApp:mapDebugSourceSetPaths
 > Task :wearApp:compileDebugNavigationResources FROM-CACHE
 > Task :androidApp:mergeDebugResources FROM-CACHE
+> Task :androidApp:createDebugCompatibleScreenManifests
 > Task :androidApp:extractDeepLinksDebug FROM-CACHE
 > Task :wearApp:mergeDebugResources FROM-CACHE
 > Task :wearApp:createDebugCompatibleScreenManifests
 > Task :wearApp:extractDeepLinksDebug FROM-CACHE
-> Task :androidApp:processDebugMainManifest FROM-CACHE
 > Task :wearApp:processDebugMainManifest FROM-CACHE
-> Task :androidApp:processDebugManifest FROM-CACHE
+> Task :androidApp:processDebugMainManifest FROM-CACHE
 > Task :wearApp:processDebugManifest FROM-CACHE
+> Task :androidApp:processDebugManifest FROM-CACHE
 > Task :wearApp:processDebugManifestForPackage FROM-CACHE
 > Task :androidApp:processDebugManifestForPackage FROM-CACHE
 > Task :wearApp:processDebugResources FROM-CACHE
@@ -93,20 +93,30 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 
 > Task :androidApp:validateSigningDebug
 > Task :wearApp:validateSigningDebug
-> Task :wearApp:writeDebugAppMetadata
+> Task :androidApp:writeDebugAppMetadata
 
 > Task :androidApp:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :androidApp:writeDebugAppMetadata
+> Task :wearApp:writeDebugAppMetadata
+> Task :wearApp:writeDebugSigningConfigVersions
 > Task :androidApp:writeDebugSigningConfigVersions
 > Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
-> Task :wearApp:writeDebugSigningConfigVersions
 > Task :androidApp:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :androidApp:packageDebugUnitTestForUnitTest
 > Task :androidApp:mergeDebugUnitTestManifest
 > Task :androidApp:processDebugUnitTestManifest
+
 > Task :shared:compileKotlinJvm
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+
 > Task :shared:compileAndroidMain
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
@@ -117,56 +127,46 @@ w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commo
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
-> Task :shared:compileKotlinJvm
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
-
+> Task :shared:compressAndroidMainJavaRes FROM-CACHE
 > Task :shared:compileJvmMainJava NO-SOURCE
 > Task :shared:jvmMainClasses
 > Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:jvmJar
-> Task :shared:compressAndroidMainJavaRes FROM-CACHE
-> Task :shared:bundleLibRuntimeToDirAndroidMain
-> Task :wearApp:compileDebugKotlin
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :wearApp:compileDebugKotlin FROM-CACHE
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :shared:compileTestKotlinJvm FROM-CACHE
 > Task :wearApp:compressDebugJavaRes FROM-CACHE
-> Task :wearApp:mergeDebugJavaResource
-> Task :shared:compileTestKotlinJvm
 > Task :shared:compileJvmTestJava NO-SOURCE
-> Task :shared:jvmTestClasses
-> Task :shared:jvmTest
-> Task :androidApp:mergeLibDexDebug
-> Task :wearApp:dexBuilderDebug
-> Task :wearApp:mergeProjectDexDebug
-> Task :wearApp:mergeLibDexDebug
-> Task :wearApp:packageDebug
-> Task :wearApp:createDebugApkListingFileRedirect
-> Task :wearApp:assembleDebug
-> Task :androidApp:compileDebugKotlin
-> Task :androidApp:compileDebugJavaWithJavac
-> Task :androidApp:compressDebugJavaRes
+> Task :shared:jvmTestClasses UP-TO-DATE
+> Task :androidApp:compileDebugKotlin FROM-CACHE
+> Task :wearApp:dexBuilderDebug FROM-CACHE
+> Task :wearApp:mergeProjectDexDebug FROM-CACHE
+> Task :wearApp:mergeDebugJavaResource
+> Task :androidApp:compileDebugJavaWithJavac FROM-CACHE
+> Task :androidApp:compressDebugJavaRes FROM-CACHE
 > Task :androidApp:mergeDebugJavaResource
-> Task :androidApp:dexBuilderDebug
+> Task :androidApp:dexBuilderDebug FROM-CACHE
+> Task :androidApp:mergeProjectDexDebug FROM-CACHE
 > Task :androidApp:bundleDebugClassesToRuntimeJar
 > Task :androidApp:bundleDebugClassesToCompileJar
-> Task :androidApp:mergeProjectDexDebug
-> Task :androidApp:packageDebug
-> Task :androidApp:createDebugApkListingFileRedirect
-> Task :androidApp:assembleDebug
-> Task :androidApp:compileDebugUnitTestKotlin
+> Task :androidApp:compileDebugUnitTestKotlin FROM-CACHE
 > Task :androidApp:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :androidApp:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :androidApp:extractDebugUnitTestJavaRes
 > Task :androidApp:generateDebugUnitTestConfig
+> Task :shared:jvmTest
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :wearApp:mergeLibDexDebug
+> Task :wearApp:packageDebug
+> Task :wearApp:createDebugApkListingFileRedirect
+> Task :wearApp:assembleDebug
 > Task :androidApp:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798130391782.json
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect
+> Task :androidApp:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798131149830.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -176,6 +176,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 57s
-105 actionable tasks: 64 executed, 41 from cache
+BUILD SUCCESSFUL in 1m 7s
+105 actionable tasks: 54 executed, 51 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
