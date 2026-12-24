@@ -68,7 +68,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 4,
     "byte": 2836756
   },
   "tft": {
@@ -116,7 +116,7 @@
     "primo": "2026-12-16",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 1,
     "byte": 26995
   },
   "fdg": {
@@ -152,7 +152,7 @@
     "primo": "2026-12-17",
     "ultimo": "2027-02-05",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 0,
     "byte": 8374462
   },
   "cotral": {
