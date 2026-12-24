@@ -37,7 +37,7 @@ struct ContenutoIndennizzo: View {
                     }
                     .foregroundStyle(f.tua ? Binario.ok : Binario.testo)
                     .padding(.horizontal, 16).padding(.vertical, 12)
-                    .background(f.tua ? Binario.tonale : Color.clear)
+                    .background { if f.tua { Rectangle().fill(Binario.tonale) } }
                     .accessibilityElement(children: .combine)
                 }
             }

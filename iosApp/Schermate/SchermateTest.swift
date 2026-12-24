@@ -6,6 +6,9 @@ import Shared
 /// Una prova per tavola: la schermata iPhone con dati fissi, da confrontare con la tavola «iOS-*» dello stesso nome.
 @MainActor
 final class SchermateTest: XCTestCase {
+    /// In italiano dall'inizio: anche i titoli scritti nelle prove.
+    override func setUp() async throws { Fotografo.prepara() }
+
     private func k(_ n: Int) -> KotlinInt { KotlinInt(int: Int32(n)) }
 
     /// Una schermata aperta da un'altra: con la freccia per tornare indietro e il titolo piccolo al centro.
@@ -102,7 +105,7 @@ final class SchermateTest: XCTestCase {
                     stazionePartenza: "Roma Termini", seguito: false
                 ),
                 tappa: Tappa(
-                    origine: "Roma Termini", destinazione: "Torino Porta Nuova", partenzaMs: 0, arrivoMs: 15_900_000, partenza: "17:40", arrivo: "22:05",
+                    origine: "Roma Termini", destinazione: "Torino Porta Nuova", partenzaMs: 1_796_143_200_000, arrivoMs: 1_796_159_100_000, partenza: "17:40", arrivo: "22:05",
                     sigla: "FR", categoria: "Frecciarossa", numero: self.k(9518), piediPrimaMinuti: nil, piediDopoMinuti: nil
                 ),
                 scheda: .constant(0)

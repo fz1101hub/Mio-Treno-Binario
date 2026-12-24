@@ -131,7 +131,7 @@ struct VistaPrivacy: View {
                 Image(systemName: "checkmark.shield").font(.title2).foregroundStyle(Binario.ok).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(t(.privacyTitolo)).font(.body.weight(.semibold))
-                    Text(t(.privacyTesto)).font(.subheadline)
+                    Text(t(.privacyTestoIphone)).font(.subheadline)
                 }
                 .foregroundStyle(Binario.ok)
             }
@@ -144,7 +144,7 @@ struct VistaPrivacy: View {
                 RigaMenu(titolo: t(.nelIcloud), sotto: t(.nelIcloudNota), freccia: false)
             }
             TitoloGruppo(testo: t(.posizione))
-            Text(t(.posizioneTesto)).font(.subheadline).foregroundStyle(Binario.testo)
+            Text(t(.posizioneTestoIphone)).font(.subheadline).foregroundStyle(Binario.testo)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(16).scheda()
             TitoloGruppo(testo: t(.richiesteFonti))
             GruppoRighe {
@@ -159,14 +159,14 @@ struct VistaPrivacy: View {
                 .buttonStyle(.plain)
                 Button { conferma = true } label: { RigaMenu(titolo: t(.cancellaTutto), freccia: false, coloreTitolo: Binario.errore) }.buttonStyle(.plain)
             }
-            Nota(testo: t(.cancellaNota)).padding(.horizontal, 12)
+            Nota(testo: t(.cancellaNotaIphone)).padding(.horizontal, 12)
         }
         .navigationTitle(t(.privacyDati))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(t(.cancellaTutto), isPresented: $conferma, titleVisibility: .visible) {
             Button(t(.cancellaTutto), role: .destructive, action: cancella)
             Button(t(.annulla), role: .cancel) {}
-        } message: { Text(t(.cancellaNota)) }
+        } message: { Text(t(.cancellaNotaIphone)) }
         .fileExporter(isPresented: $esporta, document: documento, contentType: .json, defaultFilename: "mio-treno") { esito in
             if case .success = esito { messaggio = t(.fileSalvato) }
         }

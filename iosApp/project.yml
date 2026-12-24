@@ -223,5 +223,7 @@ schemes:
         MioTrenoWatch: all
     test:
       config: Debug
+      language: it
+      region: IT
       targets:
         - MioTrenoSchermate
