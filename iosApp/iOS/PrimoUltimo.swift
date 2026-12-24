@@ -91,7 +91,7 @@ struct VistaPrimoUltimo: View {
         let tratte = ambiente.dati.tratteDa(stato: ambiente.stato)
         let offset = SchedePrimoUltimo.shared.giorni(adesso: aperta).map(\.int32Value)
         Group {
-            if let base = tratte.first(where: { trattaId == $0.id || trattaId == $0.id + "-girata" }) ?? tratte.first {
+            if let base = tratte.first(where: { $0.id == trattaId.map { Tratta.companion.idSalvata(id: $0) } }) ?? tratte.first {
                 let da = verso == 0 ? base.da : base.a
                 let a = verso == 0 ? base.a : base.da
                 ContenutoPrimoUltimo(

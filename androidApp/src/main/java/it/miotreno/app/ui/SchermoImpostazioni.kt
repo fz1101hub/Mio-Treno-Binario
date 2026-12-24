@@ -51,7 +51,6 @@ import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.schermate.PaginaFunzioni
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
-import it.miotreno.core.regole.IndennizzoTreno
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -303,6 +302,7 @@ fun SchermataImpostazioni(
     onSpese: () -> Unit,
     onInformazioni: () -> Unit,
     onAssistente: () -> Unit,
+    onIndennizzo: () -> Unit,
     onIndietro: () -> Unit,
 ) {
     val contesto = LocalContext.current
@@ -324,7 +324,6 @@ fun SchermataImpostazioni(
         if (app.dati.attiva(Funzione.SPESE)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_SPESE), Testi.t(Chiave.FUNZIONE_SPESE_NOTA), onClick = onSpese))
         if (app.dati.attiva(Funzione.MESE)) add(VoceImpostazione(Testi.t(Chiave.FUNZIONE_MESE), Testi.t(Chiave.FUNZIONE_MESE_NOTA), onClick = onMese))
     }
-    val apri: (String) -> Unit = { link -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } }
     ContenutoImpostazioni(
         StatoImpostazioni(
             funzioniAttive = remember(stato) { app.dati.numeroFunzioniAttive() },
@@ -342,7 +341,7 @@ fun SchermataImpostazioni(
                 VoceImpostazione(Testi.t(Chiave.ASSISTENTE_TITOLO), Testi.t(Chiave.ASSISTENTE_STATO), onClick = onAssistente),
             ),
             altro = listOf(
-                VoceImpostazione(Testi.t(Chiave.INDENNIZZI_ASSISTENZA), Testi.t(Chiave.INDENNIZZI_NOTA)) { apri(IndennizzoTreno.TRENITALIA) },
+                VoceImpostazione(Testi.t(Chiave.INDENNIZZI_ASSISTENZA), Testi.t(Chiave.INDENNIZZI_NOTA), onClick = onIndennizzo),
                 VoceImpostazione(Testi.t(Chiave.INFORMAZIONI_CONTRIBUISCI), Testi.t(Chiave.INFORMAZIONI_NOTA), onClick = onInformazioni),
             ),
         ),

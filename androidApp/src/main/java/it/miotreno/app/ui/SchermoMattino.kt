@@ -237,6 +237,7 @@ fun SchermataMattino(
     onPartenze: () -> Unit,
     onAvvisi: () -> Unit,
     onAnteprima: (it.miotreno.core.seguito.TrenoSeguito) -> Unit,
+    onIndennizzo: () -> Unit = {},
 ) {
     val contesto = LocalContext.current
     val ambito = rememberCoroutineScope()
@@ -340,9 +341,7 @@ fun SchermataMattino(
             },
             onSeLoPerdi = onPartenze,
             onAvviso = onAvvisi,
-            onIndennizzo = {
-                indennizzo?.let { runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.link))) } }
-            },
+            onIndennizzo = onIndennizzo,
         ),
     )
 }

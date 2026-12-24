@@ -95,6 +95,9 @@ fun AppMioTreno(app: MioTrenoApp) {
         trenoAnteprima = t
         nav.navigate("inViaggio")
     }
+    // Il Piano B aperto: la tratta e, dalla notifica, il numero del treno che seguivi.
+    var trattaPianoB by remember { mutableStateOf<it.miotreno.core.tratte.Tratta?>(null) }
+    var trenoPianoB by remember { mutableStateOf<Int?>(null) }
     // Tocco sulla notifica del treno seguito: In viaggio.
     val daAprire by app.daAprire.collectAsStateWithLifecycle()
     LaunchedEffect(daAprire) {
@@ -115,6 +118,13 @@ fun AppMioTreno(app: MioTrenoApp) {
                 piano.a = verso.a
                 piano.adesso()
                 nav.navigate("risultati") { launchSingleTop = true }
+            }
+            // Dalla notifica «soppresso» o «molto in ritardo» del treno seguito.
+            richiesta.startsWith(MainActivity.APRI_PIANO_B) -> {
+                val c = richiesta.substringAfter(':').split('|').takeIf { it.size == 5 } ?: return@LaunchedEffect
+                trattaPianoB = it.miotreno.core.tratte.Tratta("seguito", Stazione(c[0], c[1]), Stazione(c[2], c[3]))
+                trenoPianoB = c[4].toIntOrNull()
+                nav.navigate("pianoB") { launchSingleTop = true }
             }
             richiesta.startsWith(MainActivity.APRI_STAZIONE) -> {
                 val (codice, nome) = richiesta.substringAfter(':').split('|', limit = 2).takeIf { it.size == 2 } ?: return@LaunchedEffect
@@ -256,6 +266,11 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onPrimoUltimo = { t -> nav.navigate("primoUltimo/${t.id}") },
                     onMioMattino = { nav.navigate("mattino") },
                     onCercaTratta = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) },
+                    onPianoB = { t ->
+                        trattaPianoB = t
+                        trenoPianoB = null
+                        nav.navigate("pianoB")
+                    },
                 )
             }
             composable("dettaglio") {
@@ -273,6 +288,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onPartenze = { nav.popBackStack() },
                     onAvvisi = { nav.navigate("avvisi") },
                     onAnteprima = anteprima,
+                    onIndennizzo = { nav.navigate("indennizzo") },
                 )
             }
             composable("inViaggio") {
@@ -361,8 +377,25 @@ fun AppMioTreno(app: MioTrenoApp) {
                 if (voceRiepilogo.arguments?.getString("periodo") == "anno") {
                     SchermataAnno(app = app, onIndietro = { nav.popBackStack() })
                 } else {
-                    SchermataMese(app = app, onIndietro = { nav.popBackStack() })
+                    SchermataMese(app = app, onIndietro = { nav.popBackStack() }, onRitardo = { id -> nav.navigate("riepilogoRitardo?id=" + android.net.Uri.encode(id)) })
                 }
+            }
+            composable("pianoB") {
+                SchermataPianoB(
+                    app, trattaPianoB, trenoPianoB,
+                    onIndietro = { nav.popBackStack() },
+                    onRiepilogo = { n -> nav.navigate("riepilogoRitardo?numero=$n") },
+                    onAnteprima = anteprima,
+                )
+            }
+            composable("indennizzo?numero={numero}", arguments = listOf(facoltativo("numero"))) { v ->
+                SchermataIndennizzo(app, v.arguments?.getString("numero")?.toIntOrNull(), onIndietro = { nav.popBackStack() })
+            }
+            composable("riepilogoRitardo?id={id}&numero={numero}", arguments = listOf(facoltativo("id"), facoltativo("numero"))) { v ->
+                SchermataRiepilogoRitardo(
+                    app, v.arguments?.getString("id"), v.arguments?.getString("numero")?.toIntOrNull(),
+                    onRimborsi = { nav.navigate("indennizzo") }, onIndietro = { nav.popBackStack() },
+                )
             }
             composable("sveglia") {
                 SchermataSveglia(app = app, stato = stato, onIndietro = { nav.popBackStack() })
@@ -413,7 +446,10 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable("trenoNumero/{numero}") { voceTreno ->
                 val numero = voceTreno.arguments?.getString("numero")?.toIntOrNull() ?: 0
-                SchermataTrenoNumero(app = app, numero = numero, onIndietro = { nav.popBackStack() })
+                SchermataTrenoNumero(
+                    app = app, numero = numero, onIndietro = { nav.popBackStack() },
+                    onIndennizzo = { n -> nav.navigate("indennizzo?numero=$n") }, onRiepilogo = { n -> nav.navigate("riepilogoRitardo?numero=$n") },
+                )
             }
             composable("impostazioni") {
                 SchermataImpostazioni(
@@ -425,6 +461,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onMese = { nav.navigate("riepilogo/mese") },
                     onBonus = { nav.navigate("bonus") },
                     onSpese = { nav.navigate("spese730") },
+                    onIndennizzo = { nav.navigate("indennizzo") },
                     onInformazioni = { nav.navigate("informazioni") },
                     onAssistente = { nav.navigate("assistente") },
                     onIndietro = { nav.popBackStack() },
@@ -494,6 +531,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     numero = argomenti?.getString("numero")?.toIntOrNull() ?: 0,
                     dataPartenzaMs = argomenti?.getString("data")?.toLongOrNull() ?: 0L,
                     onIndietro = { nav.popBackStack() },
+                    onIndennizzo = { n -> nav.navigate("indennizzo?numero=$n") },
+                    onRiepilogo = { n -> nav.navigate("riepilogoRitardo?numero=$n") },
                 )
             }
         }
@@ -506,4 +545,11 @@ private fun vaiAScheda(nav: NavHostController, rotta: String) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/** Un argomento che può mancare nella rotta. */
+private fun facoltativo(nome: String) = androidx.navigation.navArgument(nome) {
+    type = androidx.navigation.NavType.StringType
+    nullable = true
+    defaultValue = null
 }

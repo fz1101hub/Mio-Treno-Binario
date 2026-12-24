@@ -1,5 +1,12 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.schermate.SchedaPianoB
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import it.miotreno.core.schermate.LeTuePartenze
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -66,6 +73,7 @@ class AzioniPartenze(
     val onMioMattino: () -> Unit = {},
     val onRiprova: () -> Unit = {},
     val onCercaTratta: () -> Unit = {},
+    val onPianoB: () -> Unit = {},
 )
 
 /** «Le tue partenze» come nella tavola M3-Partenze. [da] null = nessuna tratta salvata. */
@@ -81,6 +89,8 @@ fun ContenutoPartenze(
     avvisiNuovi: Boolean,
     azioni: AzioniPartenze,
     scioperi: Int = 0,
+    /** «Regionale 3214 soppresso»: con il Piano B acceso, l'invito a vedere le alternative. */
+    pianoB: String? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -110,6 +120,21 @@ fun ContenutoPartenze(
                 caricamento -> Attesa()
                 errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA), azioni.onRiprova)
                 else -> Text(Testi.t(Chiave.NESSUN_TRENO), style = stile(15, colore = p.testo2))
+            }
+            if (pianoB != null) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.avvisoSfondo).border(1.dp, p.avvisoBordo, RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button, onClick = azioni.onPianoB).padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icone.Allarme, contentDescription = null, tint = p.avviso, modifier = Modifier.size(22.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(pianoB, style = stile(14, FontWeight.Bold, p.avviso))
+                        Text(Testi.t(Chiave.PIANO_APRI), style = stile(13, FontWeight.Medium, p.testo))
+                    }
+                    Icon(Icone.Avanti, contentDescription = null, tint = p.avviso, modifier = Modifier.size(18.dp))
+                }
             }
             if (altre.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -256,6 +281,7 @@ fun SchermataLeTuePartenze(
     onPrimoUltimo: (Tratta) -> Unit,
     onMioMattino: () -> Unit,
     onCercaTratta: () -> Unit,
+    onPianoB: (Tratta) -> Unit = {},
 ) {
     val contesto = LocalContext.current
     val stato by app.stato.collectAsStateWithLifecycle()
@@ -272,22 +298,29 @@ fun SchermataLeTuePartenze(
     var caricamento by remember { mutableStateOf(true) }
     var errore by remember { mutableStateOf(false) }
     var quando by remember { mutableStateOf<Long?>(null) }
+    var trattaMostrata by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(tratta?.id, quanti, giro) {
         if (tratta == null) return@LaunchedEffect
-        caricamento = true
-        errore = false
-        try {
-            treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, quanti + 1)
-            quando = adessoMs()
-            val statistiche = app.puntualita()
-            diSolito = LeTuePartenze.diSolito(treni, tratta, statistiche)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            errore = true
+        // Un'altra tratta: via i treni di quella di prima.
+        if (trattaMostrata != tratta.id) treni = emptyList()
+        trattaMostrata = tratta.id
+        while (true) {
+            caricamento = true
+            errore = false
+            try {
+                treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, quanti + 1)
+                quando = adessoMs()
+                val statistiche = app.puntualita()
+                diSolito = LeTuePartenze.diSolito(treni, tratta, statistiche)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errore = true
+            }
+            caricamento = false
+            delay(60_000)
         }
-        caricamento = false
     }
 
     val scioperi = scioperiInArrivo(app)
@@ -305,6 +338,7 @@ fun SchermataLeTuePartenze(
         errore = errore,
         avvisiNuovi = scioperi > 0,
         scioperi = scioperi,
+        pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treni) else null,
         azioni = AzioniPartenze(
             onAvvisi = onAvvisi,
             onCambiaDirezione = { girata = !girata },
@@ -328,6 +362,7 @@ fun SchermataLeTuePartenze(
             onMioMattino = onMioMattino,
             onRiprova = { giro++ },
             onCercaTratta = onCercaTratta,
+            onPianoB = { tratta?.let(onPianoB) },
         ),
     )
 }

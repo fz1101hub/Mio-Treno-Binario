@@ -61,6 +61,16 @@ import it.miotreno.core.schermate.StatoAccesso
 import it.miotreno.core.schermate.TonoSemplice
 import it.miotreno.core.schermate.VistaSempliceDati
 import it.miotreno.app.ui.ContenutoSemplice
+import it.miotreno.app.ui.AzioniPianoB
+import it.miotreno.app.ui.ContenutoIndennizzo
+import it.miotreno.app.ui.ContenutoPianoB
+import it.miotreno.app.ui.ContenutoRiepilogoRitardo
+import it.miotreno.core.schermate.FasciaIndennizzo
+import it.miotreno.core.schermate.OpzionePianoB
+import it.miotreno.core.schermate.PaginaIndennizzo
+import it.miotreno.core.schermate.PaginaPianoB
+import it.miotreno.core.schermate.RiepilogoRitardo
+import it.miotreno.core.schermate.TrenoInRitardo
 import it.miotreno.app.ui.ContenutoPuntualita
 import it.miotreno.core.puntualita.FasciaOraria
 import it.miotreno.core.puntualita.GiornoTreno
@@ -628,6 +638,48 @@ class SchermateTest {
                 i to GiornoTreno("2026-11-%02d".format(i + 1), 3214, "REG", "S1", "S2", r, false, null, 0)
             },
             registra = true, binario = true,
+        )
+    }
+
+    @Test
+    fun pianoB() = foto("M3-PianoB", null) {
+        ContenutoPianoB(
+            PaginaPianoB(
+                "Regionale 3214 soppresso", "Partenza delle 8:12 · giovedì 10 dicembre", true, "Per arrivare a Roma Tiburtina",
+                listOf(
+                    OpzionePianoB("1", "8:27 → 8:44", "+15 min sul previsto", "Regionale 3216 · binario 5 · in orario", "Vale il tuo abbonamento", true, 0),
+                    OpzionePianoB("2", "8:42 → 8:59", "+30 min sul previsto", "Regionale 3220 · binario 5 · in orario", "Vale il tuo abbonamento", true, 0),
+                ),
+                "",
+            ),
+            scelta = "1", caricamento = false, errore = false, segui = "Segui il Regionale 3216", azioni = AzioniPianoB(),
+        )
+    }
+
+    @Test
+    fun indennizzo() = foto("M3-Indennizzo", null) {
+        ContenutoIndennizzo(
+            PaginaIndennizzo(
+                TrenoInRitardo("Ieri, lunedì 30 novembre", "Frecciarossa 9518", "Roma Termini → Torino Porta Nuova", "22:05", "23:13", "+68′"),
+                "Ti spetta il 25% del biglietto", "se il tuo viaggio finiva a Torino Porta Nuova.",
+                listOf(
+                    FasciaIndennizzo("30–59 min", "Bonus del 25%, solo sulle Frecce, offerto da Trenitalia", false),
+                    FasciaIndennizzo("60–119 min", "25% del biglietto · il tuo caso", true), FasciaIndennizzo("da 120 min", "50% del biglietto", false),
+                ),
+                "Chiedilo a Trenitalia", "", "",
+            ),
+            ricordato = false, onChiedi = {}, onRicorda = {}, onIndietro = {},
+        )
+    }
+
+    @Test
+    fun riepilogoRitardo() = foto("M3-RiepilogoRitardo", null) {
+        ContenutoRiepilogoRitardo(
+            RiepilogoRitardo(
+                "Regionale 3218", "Venerdì 27 novembre 2026", "Roma Ostiense 7:57", "Roma Tiburtina 8:14", "8:37", "+23 min", false,
+                "Fonte: ViaggiaTreno, rilevato alle 8:37 a Roma Tiburtina. Non è un documento ufficiale.", "",
+            ),
+            caricamento = false, messaggio = null, onCondividi = {}, onSalva = {}, onRimborsi = {}, onIndietro = {},
         )
     }
 

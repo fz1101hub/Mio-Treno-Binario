@@ -155,6 +155,7 @@ fun ContenutoMese(
     ritardo: Pair<String, String>?,
     vuoto: Boolean,
     onIndietro: () -> Unit,
+    onRitardo: (() -> Unit)? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -180,11 +181,15 @@ fun ContenutoMese(
                 if (ritardo != null) {
                     Titoletto(Testi.t(Chiave.STAT_RITARDO_PIU_LUNGO))
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp).scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth().heightIn(min = 64.dp).scheda(p, 16.dp)
+                            .clickable(enabled = onRitardo != null, role = Role.Button) { onRitardo?.invoke() }.padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(ritardo.first, style = stile(15, FontWeight.Medium, p.testo), modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(ritardo.first, style = stile(15, FontWeight.Medium, p.testo))
+                            if (onRitardo != null) Text(Testi.t(Chiave.RITARDO_APRI), style = stile(12, colore = p.suTonale))
+                        }
                         Box(Modifier.height(26.dp).background(p.erroreSfondo, RoundedCornerShape(13.dp)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
                             Text(ritardo.second, style = stile(13, FontWeight.Bold, p.errore))
                         }
@@ -263,7 +268,7 @@ fun ContenutoAnno(
 }
 
 @Composable
-fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit) {
+fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit, onRitardo: (String) -> Unit = {}) {
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val tratta = remember { app.dati.tratte().firstOrNull() }
@@ -279,6 +284,7 @@ fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit) {
         ritardo = if (lungo != null) lungo to v.minutiPiuLungo.orEmpty() else null,
         vuoto = v.vuoto,
         onIndietro = onIndietro,
+        onRitardo = v.idPiuLungo?.let { id -> { onRitardo(id) } },
     )
 }
 

@@ -28,3 +28,10 @@ fun apriMappe(contesto: Context, luogo: String, percorso: Percorso) {
         contesto.startActivity(if (contesto.app.locali.googleMaps) intento else Intent.createChooser(intento, null))
     }
 }
+
+/** Il percorso tra due stazioni con bus e metro (Google Maps), o la stazione d'arrivo nella app di mappe scelta. */
+fun apriPercorso(contesto: Context, da: String, a: String) {
+    if (!contesto.app.locali.googleMaps) return apriMappe(contesto, "$a stazione", Percorso.CERCA)
+    val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&origin=${Uri.encode("$da stazione")}&destination=${Uri.encode("$a stazione")}&travelmode=transit")
+    runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+}

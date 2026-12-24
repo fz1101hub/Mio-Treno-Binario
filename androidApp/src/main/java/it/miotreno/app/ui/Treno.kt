@@ -121,15 +121,21 @@ fun SchermataCorsa(
     numero: Int,
     dataPartenzaMs: Long,
     onIndietro: () -> Unit,
-) = SchermataAndamento(app, numero, onIndietro) { app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs) }
+    onIndennizzo: (Int) -> Unit = {},
+    onRiepilogo: (Int) -> Unit = {},
+) = SchermataAndamento(app, numero, onIndietro, onIndennizzo, onRiepilogo) { app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs) }
 
 /** Un treno aperto da una soluzione di viaggio: la corsa di oggi con quel numero. */
 @Composable
-fun SchermataTrenoNumero(app: MioTrenoApp, numero: Int, onIndietro: () -> Unit) =
-    SchermataAndamento(app, numero, onIndietro) { app.viaggiaTreno.andamentoDiOggi(numero) }
+fun SchermataTrenoNumero(
+    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit = {}, onRiepilogo: (Int) -> Unit = {},
+) =
+    SchermataAndamento(app, numero, onIndietro, onIndennizzo, onRiepilogo) { app.viaggiaTreno.andamentoDiOggi(numero) }
 
 @Composable
-private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, carica: suspend () -> Andamento?) {
+private fun SchermataAndamento(
+    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit, onRiepilogo: (Int) -> Unit, carica: suspend () -> Andamento?,
+) {
     var giro by remember { mutableIntStateOf(0) }
     var caricamento by remember { mutableStateOf<Caricamento<Andamento?>>(Caricamento.InCorso) }
     val stato by app.stato.collectAsStateWithLifecycle()
@@ -191,8 +197,16 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
                     extra = {
                         // Funzione «Stima»: solo se il treno è tra due fermate.
                         if (stimaAttiva && Stima.tratto(a) != null) RigaStima(app, a)
-                        // Treno arrivato in ritardo: che cosa spetta con un biglietto singolo.
-                        IndennizzoTreno.esito(a)?.let { SchedaIndennizzo(it, a) }
+                        // Treno arrivato in ritardo (o soppresso): il riepilogo da mostrare e che cosa spetta con un biglietto singolo.
+                        val spetta = IndennizzoTreno.esito(a)
+                        if (spetta != null || a.soppresso || (a.arrivato && a.ritardo >= 5)) {
+                            Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                                GruppoRighe {
+                                    if (spetta != null) RigaVoce(spetta.titolo, spetta.condizione, true, coloreNota = p.testo2) { onIndennizzo(a.numero) }
+                                    RigaVoce(Testi.t(Chiave.RITARDO_TITOLO), Testi.t(Chiave.RITARDO_APRI), spetta == null) { onRiepilogo(a.numero) }
+                                }
+                            }
+                        }
                     },
                 )
             }
@@ -255,53 +269,5 @@ private fun RigaStima(app: MioTrenoApp, a: Andamento) {
             Text(Testi.t(if (testo != null) Chiave.STIMA_NOTA else Chiave.STIMA_SPENTA_SOTTO), style = stile(12, colore = p.testo2))
         }
         if (testo == null) Icon(Icone.Avanti, contentDescription = null, tint = p.testo2, modifier = Modifier.size(20.dp))
-    }
-}
-
-@Composable
-private fun SchedaIndennizzo(e: EsitoIndennizzo, a: Andamento) {
-    val p = colori
-    val contesto = LocalContext.current
-    var ricordato by remember(a.numero) { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).scheda(p, 20.dp).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(Testi.t(Chiave.INDENNIZZO_TITOLO).uppercase(), style = stile(12, FontWeight.Bold, p.testo2).copy(letterSpacing = 1.sp))
-        Text(e.titolo, style = stile(20, FontWeight.Bold, p.suTonale))
-        Text(e.condizione, style = stile(14, colore = p.testo))
-        IndennizzoTreno.fasce().forEachIndexed { i, (minuti, testo) ->
-            val tuo = i == e.fascia
-            Row(Modifier.fillMaxWidth()) {
-                Text(minuti, style = stile(14, if (tuo) FontWeight.Bold else FontWeight.Normal, p.testo), modifier = Modifier.width(96.dp))
-                Text(
-                    testo + if (tuo) " · " + Testi.t(Chiave.INDENNIZZO_TUO_CASO) else "",
-                    style = stile(14, if (tuo) FontWeight.Bold else FontWeight.Normal, if (tuo) p.suTonale else p.testo2),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        Text(Testi.t(Chiave.INDENNIZZO_REGOLA), style = stile(12, colore = p.testo2))
-        Text(Testi.t(Chiave.INDENNIZZO_NOTA), style = stile(12, colore = p.testo2))
-        PulsantePieno(
-            Testi.t(if (e.italo) Chiave.INDENNIZZO_VERIFICA_ITALO else Chiave.INDENNIZZO_CHIEDI_TRENITALIA),
-            onClick = { runCatching { contesto.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.link))) } },
-            icona = Icone.Esterno,
-        )
-        if (ricordato) {
-            Text(Testi.t(Chiave.INDENNIZZO_RICORDATO), style = stile(14, FontWeight.Medium, p.suTonale))
-        } else {
-            PulsanteContorno(Testi.t(Chiave.INDENNIZZO_RICORDA), null, {
-                val d = OraRoma.daEpoch(adessoMs())
-                val stasera = OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0)
-                val quando = if (stasera > adessoMs()) stasera else adessoMs() + 3_600_000L
-                Promemoria.programma(
-                    contesto, quando, a.numero,
-                    Testi.t(Chiave.INDENNIZZO_PROMEMORIA, "${a.categoria} ${a.numero}".trim()),
-                    e.titolo + " " + e.condizione,
-                )
-                ricordato = true
-            }, Modifier.fillMaxWidth())
-        }
     }
 }

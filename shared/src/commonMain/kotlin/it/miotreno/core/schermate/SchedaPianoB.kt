@@ -1,6 +1,11 @@
 package it.miotreno.core.schermate
 
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.preferenze.TipoPreferenza
@@ -9,8 +14,10 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.PianoB
+import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
+import kotlinx.coroutines.CancellationException
 
 // «Piano B» quando il treno salta, uguale su Android e iPhone.
 
@@ -50,6 +57,34 @@ object SchedaPianoB {
     }
 
     private fun arrivo(t: ProssimoTreno) = t.soluzione.arrivoMs + (t.ritardo ?: 0) * MINUTO
+
+    /**
+     * I treni per il Piano B: prima quello con il problema, poi gli altri. [numero] è il treno che seguivi (dalla
+     * notifica): se lefrecce non lo elenca più perché è soppresso, si ricostruisce da ViaggiaTreno.
+     */
+    @Throws(it.miotreno.core.fonti.ErroreFonte::class, CancellationException::class)
+    suspend fun carica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta, numero: Int?): List<ProssimoTreno> {
+        val treni = ProssimiTreni.cerca(leFrecce, viaggiaTreno, tratta, 6)
+        if (numero == null) return treni
+        val problema = treni.firstOrNull { it.soluzione.tratte.firstOrNull()?.numero == numero }
+            ?: viaggiaTreno.andamentoDiOggi(numero)?.let { daAndamento(it, tratta) } ?: return treni
+        return listOf(problema) + treni.filter { it !== problema && it.soluzione.partenzaMs >= problema.soluzione.partenzaMs - 30 * MINUTO }
+    }
+
+    private fun daAndamento(a: Andamento, tratta: Tratta): ProssimoTreno? {
+        val da = a.fermate.firstOrNull { it.codice == tratta.da.codice } ?: a.fermate.firstOrNull() ?: return null
+        val fine = a.fermate.firstOrNull { it.codice == tratta.a.codice } ?: a.fermate.lastOrNull() ?: return null
+        val parte = da.partenzaProgrammataMs ?: return null
+        val arriva = fine.arrivoProgrammatoMs ?: return null
+        val tappa = Tappa(
+            origine = da.nome, destinazione = fine.nome, partenzaMs = parte, arrivoMs = arriva, partenza = OraRoma.oraMinuti(parte), arrivo = OraRoma.oraMinuti(arriva),
+            sigla = a.categoria, categoria = NomiTreni.lungo(a.categoria), numero = a.numero,
+        )
+        return ProssimoTreno(
+            soluzione = Soluzione(da.nome, fine.nome, parte, arriva, tappa.partenza, tappa.arrivo, "", listOf(tappa), null, ""),
+            ritardo = a.ritardo, soppresso = a.soppresso || da.soppressa || fine.soppressa, binario = da.binario, codiceStazione = da.codice,
+        )
+    }
 
     /** Serve un Piano B: il primo treno è soppresso o ha almeno mezz'ora di ritardo. */
     fun serve(treni: List<ProssimoTreno>): Boolean = treni.firstOrNull()?.let { it.soppresso || (it.ritardo ?: 0) >= PianoB.SOGLIA_MINUTI } == true

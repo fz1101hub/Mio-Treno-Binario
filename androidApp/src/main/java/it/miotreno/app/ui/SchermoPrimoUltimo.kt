@@ -36,6 +36,7 @@ import it.miotreno.core.primoultimo.PrimoUltimo
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
 
 /** «Primo e ultimo treno» come nella tavola M3-PrimoUltimo. */
@@ -125,7 +126,7 @@ private fun SchedaEstremoVista(s: SchedaEstremo) {
 @Composable
 fun SchermataPrimoUltimo(app: MioTrenoApp, trattaId: String?, onIndietro: () -> Unit) {
     val tratte = remember { app.dati.tratte() }
-    val tratta = tratte.firstOrNull { it.id == trattaId } ?: tratte.firstOrNull()
+    val tratta = tratte.firstOrNull { it.id == trattaId?.let { id -> Tratta.idSalvata(id) } } ?: tratte.firstOrNull()
     var verso by rememberSaveable { mutableIntStateOf(1) }
     var giorno by rememberSaveable { mutableIntStateOf(0) }
     val adesso = remember { adessoMs() }

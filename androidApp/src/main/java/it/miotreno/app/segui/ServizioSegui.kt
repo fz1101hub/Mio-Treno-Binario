@@ -22,6 +22,9 @@ import it.miotreno.core.seguito.AvvisoSeguito
 import it.miotreno.core.seguito.ControlloAvvisi
 import it.miotreno.core.seguito.Riassunto
 import it.miotreno.core.seguito.StatoViaggio
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TipoAvvisoSeguito
 import it.miotreno.core.seguito.TrenoSeguito
@@ -79,7 +82,7 @@ class ServizioSegui : Service() {
                     val a = app.viaggiaTreno.andamento(attuale.codiceOrigine, attuale.numero, attuale.dataPartenzaMs)
                     val r = Seguito.riassunto(a, attuale.sigla)
                     val adesso = adessoMs()
-                    controllo.controllaTutto(r, a, attuale, adesso).forEachIndexed { i, avviso -> avvisa(avviso, i) }
+                    controllo.controllaTutto(r, a, attuale, adesso).forEachIndexed { i, avviso -> avvisa(avviso, i, pianoB(avviso, attuale, a)) }
                     // Viaggio con cambio: sceso dal primo treno, si segue il seguente con le stesse scelte.
                     val dopo = Seguito.trenoDopo(attuale, a)
                     if (dopo != null) {
@@ -128,7 +131,7 @@ class ServizioSegui : Service() {
     }
 
     /** Un avviso che suona una volta: cambio di binario, ritardo che cresce, soppressione. */
-    private fun avvisa(avviso: AvvisoSeguito, indice: Int) {
+    private fun avvisa(avviso: AvvisoSeguito, indice: Int, pianoB: String?) {
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
         val locali = (application as MioTrenoApp).locali
         // «Avvisi su questo dispositivo» spento: nessun avviso qui (la notifica fissa resta).
@@ -139,7 +142,9 @@ class ServizioSegui : Service() {
             return
         }
         val apri = PendingIntent.getActivity(
-            this, 2, Intent(this, MainActivity::class.java),
+            this, if (pianoB == null) 2 else 4,
+            Intent(this, MainActivity::class.java).putExtra(MainActivity.APRI, pianoB ?: MainActivity.APRI_IN_VIAGGIO)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(this, CANALE_AVVISI)
@@ -155,6 +160,16 @@ class ServizioSegui : Service() {
             .setContentIntent(apri)
             .build()
         runCatching { NotificationManagerCompat.from(this).notify(ID_AVVISO + indice, n) }
+    }
+
+    /** Con «Piano B» acceso, l'avviso di un treno soppresso o molto in ritardo apre le alternative. */
+    private fun pianoB(avviso: AvvisoSeguito, treno: TrenoSeguito, a: Andamento): String? {
+        if (!(application as MioTrenoApp).dati.attiva(Funzione.PIANO_B)) return null
+        val grave = avviso.tipo == TipoAvvisoSeguito.SOPPRESSO || (avviso.tipo == TipoAvvisoSeguito.RITARDO && a.ritardo >= PianoB.SOGLIA_MINUTI)
+        if (!grave) return null
+        val da = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
+        val fine = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull() ?: return null
+        return MainActivity.APRI_PIANO_B + listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()).joinToString("|")
     }
 
     private fun mostra(n: android.app.Notification) {

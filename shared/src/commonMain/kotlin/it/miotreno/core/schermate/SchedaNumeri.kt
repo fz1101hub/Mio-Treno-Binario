@@ -33,6 +33,8 @@ data class PaginaMese(
     /** «Venerdì 27 novembre · Regionale 3218» e «+23 min». */
     val ritardoPiuLungo: String?,
     val minutiPiuLungo: String?,
+    /** Il viaggio di [ritardoPiuLungo], per il riepilogo da mostrare al lavoro; null se non ha gli orari. */
+    val idPiuLungo: String?,
     val vuoto: Boolean,
 )
 
@@ -111,6 +113,7 @@ object Numeri {
                 Testi.t(Chiave.STAT_RITARDO_GIORNO, Formati.giornoEsteso(v.partenzaMs, conAnno = false).replaceFirstChar { it.uppercase() }, nomeTreno(v))
             },
             minutiPiuLungo = lungo?.let { "+${it.ritardo} min" },
+            idPiuLungo = lungo?.takeIf { it.arrivoMs != null }?.id,
             vuoto = r.viaggi == 0,
         )
     }

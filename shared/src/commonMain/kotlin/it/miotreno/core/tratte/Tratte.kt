@@ -40,6 +40,9 @@ data class Tratta(
 
     companion object {
         const val ORA_RITORNO = 13
+
+        /** L'id della tratta salvata da cui viene [id], anche se è stata girata per il ritorno. */
+        fun idSalvata(id: String): String = id.removeSuffix("-girata").removeSuffix("-ritorno")
     }
 }
 
