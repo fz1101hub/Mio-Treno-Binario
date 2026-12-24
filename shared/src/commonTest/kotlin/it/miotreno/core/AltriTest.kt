@@ -204,6 +204,21 @@ class IndennizzoTrenoTest {
     }
 
     @Test
+    fun lApostrofoDavantiAOttoEUndici() {
+        val testi = it.miotreno.core.testi.Testi
+        testi.lingua = it.miotreno.core.testi.Lingua.IT
+        fun riempi(modello: String, a: String) = testi.riempi(modello, listOf(a))
+        kotlin.test.assertEquals("Ricordamelo l'8 dicembre", riempi("Ricordamelo il {0}", "8 dicembre"))
+        kotlin.test.assertEquals("Valido fino all'11/01/2027", riempi("Valido fino al {0}", "11/01/2027"))
+        kotlin.test.assertEquals("dall'8 dicembre", riempi("dal {0}", "8 dicembre"))
+        kotlin.test.assertEquals("Il 18 dicembre", riempi("Il {0}", "18 dicembre"))
+        kotlin.test.assertEquals("il 8524 per Roma", riempi("il {0} per Roma", "8524"))
+        testi.lingua = it.miotreno.core.testi.Lingua.ES
+        kotlin.test.assertEquals("del 8 de diciembre", riempi("del {0}", "8 de diciembre"))
+        testi.lingua = it.miotreno.core.testi.Lingua.IT
+    }
+
+    @Test
     fun cancellaTutto() {
         val registro = it.miotreno.core.sincro.Registro(it.miotreno.core.sincro.ArchivioInMemoria(), "a")
         val dati = it.miotreno.core.dati.DatiUtente(registro)

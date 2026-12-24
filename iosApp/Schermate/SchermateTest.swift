@@ -294,7 +294,7 @@ final class SchermateTest: XCTestCase {
                     etichetta: "Annuale · Ostiense ↔ Tiburtina", titolo: "Probabilmente ti spetta il 10%", righe: ["Circa 25 € sui 250 € che hai pagato", "Puoi chiederlo da martedì 8 dicembre, entro 12 mesi"],
                     percentuale: "11,4%", suViaggi: "446 su 3.912 treni della tratta controllati da Mio Treno",
                     mesi: zip("DGFMAMGLASON", [9, 11, 18, 13, 9, 10, 12, 15, 8, 14, 11, 15]).map { MeseIndennizzo(iniziale: String($0.0), nome: String($0.0), percentuale: Int32($0.1), oltreSoglia: $0.1 >= 10) },
-                    massimo: 20, spetta: true, conDati: true, ricorda: "Ricordamelo il 8 dicembre", chiedibileDaMs: 0
+                    massimo: 20, spetta: true, conDati: true, ricorda: "Ricordamelo l'8 dicembre", chiedibileDaMs: 0
                 ),
                 ricorda: .constant(true)
             )
