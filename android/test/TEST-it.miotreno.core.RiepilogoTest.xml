@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RiepilogoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:09:40.776Z" hostname="runnervmee2he" time="0.005">
+<testsuite name="RiepilogoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:44:55.603Z" hostname="runnervmee2he" time="0.001">
   <properties/>
   <testcase name="prossimoGiornoFeriale[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.0"/>
   <testcase name="testoConTreni[jvm]" classname="it.miotreno.core.RiepilogoTest" time="0.001"/>
