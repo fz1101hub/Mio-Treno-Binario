@@ -1,314 +1,393 @@
-import SwiftUI
+import AlarmKit
 import Shared
+import SwiftUI
+import UserNotifications
 
-/// Dove si può andare dalla scheda Per te.
-enum DestinazionePerTe: Hashable {
-    case impostazioni, funzioni, informazioni, siri, treno, abbonamento, orari, mese, anno, lavoro, sveglia
-}
-
-/// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
-struct VistaPerTe: View {
-    @EnvironmentObject private var ambiente: Ambiente
-    @Binding var percorso: [DestinazionePerTe]
-    let onApri: (Stazione) -> Void
+/// «Impostazioni» come nella tavola iOS-Impostazioni.
+struct ContenutoImpostazioni: View {
+    let attive: Int32
+    let totali: Int32
+    let sincro: (titolo: String, nota: String)
+    @Binding var ritorno: Bool
+    @Binding var meteo: Bool
+    let abbonamento: (nota: String, avviso: Bool)
+    @Binding var aspetto: String
+    @Binding var googleMaps: Bool
+    @Binding var avvisi: Bool
+    @Binding var silenzio: Bool
+    /// Le voci dei soldi e del mese, solo con la loro funzione accesa.
+    var altre: [(titolo: String, dove: DestinazionePerTe)] = []
+    var onVai: (DestinazionePerTe) -> Void = { _ in }
+    var onLingua: () -> Void = {}
+    var onIndennizzi: () -> Void = {}
 
     var body: some View {
-        let preferite = ambiente.dati.stazioniPreferiteDa(stato: ambiente.stato)
-        let tratte = ambiente.dati.tratteDa(stato: ambiente.stato)
-        NavigationStack(path: $percorso) {
-            List {
-                Section(t(.leTueTratte)) {
-                    if tratte.isEmpty {
-                        Text(t(.nessunaTratta)).foregroundStyle(.secondary)
-                    }
-                    ForEach(tratte, id: \.id) { tratta in
-                        SchedaTratta(tratta: tratta)
-                    }
-                    .onDelete { posizioni in
-                        for i in posizioni { ambiente.dati.togliTratta(id: tratte[i].id) }
-                    }
-                }
-                if ambiente.dati.attiva(funzione: .lavori) && !tratte.isEmpty {
-                    Section {
-                        SchedaLavori(tratte: tratte)
-                    } header: {
-                        Text(t(.lavoriTitolo))
-                    } footer: {
-                        Text(t(.lavoriNota))
-                    }
-                }
-                if ambiente.dati.attiva(funzione: .ultimo), let prima = tratte.first,
-                   UltimoTreno.shared.daMostrare(adessoMs: adesso()) {
-                    Section {
-                        SchedaUltimo(tratta: prima)
-                    } header: {
-                        Text(t(.ultimoTitolo))
-                    } footer: {
-                        Text(t(.ultimoNota))
-                    }
-                }
-                if ambiente.dati.attiva(funzione: .salaBlu) {
-                    Section(t(.salaBluTitolo)) {
-                        SchedaSalaBlu()
-                    }
-                }
-                if ambiente.dati.attiva(funzione: .calendario) {
-                    Section {
-                        SchedaCalendario(casa: tratte.first?.da)
-                    } header: {
-                        Text(t(.calendarioTitolo))
-                    } footer: {
-                        Text(t(.calendarioNota))
-                    }
-                }
-                if let cambio = cambioInEvidenza, !tratte.isEmpty {
-                    Section {
-                        ForEach(tratte, id: \.id) { tratta in
-                            SchedaCambio(tratta: tratta, cambioMs: cambio)
-                        }
-                    } header: {
-                        Text(t(.cambioTitolo, CambioOrario.shared.dataScritta(cambioMs: cambio)))
-                    } footer: {
-                        Text(t(.cambioNota))
-                    }
-                }
-                Section(t(.stazioniPreferite)) {
-                    if preferite.isEmpty {
-                        Text(t(.nessunaPreferita)).foregroundStyle(.secondary)
-                    }
-                    ForEach(preferite, id: \.codice) { s in
-                        Button(s.nomeBello) { onApri(s) }
-                            .foregroundStyle(.primary)
-                    }
-                    .onDelete { posizioni in
-                        for i in posizioni { ambiente.dati.togliPreferita(codice: preferite[i].codice) }
-                    }
-                }
-                Section {
-                    NavigationLink(value: DestinazionePerTe.abbonamento) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t(.abbonamentoTitolo))
-                            Text(riassuntoAbbonamento)
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
-                    }
-                    if ambiente.dati.attiva(funzione: .mese) {
-                        NavigationLink(t(.meseInTreno, Formati.shared.nomeMese(mese: oggi.mese)), value: DestinazionePerTe.mese)
-                    }
-                    if ambiente.dati.attiva(funzione: .anno) {
-                        NavigationLink(t(.annoInTreno, String(oggi.anno)), value: DestinazionePerTe.anno)
-                    }
-                    if ambiente.dati.attiva(funzione: .sveglia) {
-                        let imp = ambiente.dati.svegliaDa(stato: ambiente.stato)
-                        NavigationLink(value: DestinazionePerTe.sveglia) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(t(.svegliaTitolo))
-                                Text(imp.orario + (imp.treno.map { " · \($0)" } ?? ""))
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    if ambiente.dati.attiva(funzione: .notaSpese) {
-                        NavigationLink(t(.funzioneNotaSpese), value: DestinazionePerTe.lavoro)
-                    }
-                    NavigationLink(value: DestinazionePerTe.orari) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(t(.orariSalvati))
-                                if let ultimo = ambiente.orariSalvati.first {
-                                    Text(ultimo.nome).font(.subheadline).foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer()
-                            if !ambiente.orariSalvati.isEmpty {
-                                Text(String(ambiente.orariSalvati.count)).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    NavigationLink(t(.cercaTrenoNumero), value: DestinazionePerTe.treno)
-                }
+        Schermata(spazio: 10) {
+            scheda(icona: "checkmark", titolo: sincro.titolo, nota: sincro.nota) { onVai(.sincronizzazione) }
+            scheda(icona: "switch.2", titolo: t(.funzioniTitolo), nota: t(.funzioniScegli, String(attive), String(totali))) { onVai(.funzioni) }
+            TitoloGruppo(testo: t(.sezTutti))
+            GruppoRighe {
+                RigaInterruttore(titolo: t(.ritornoTitolo), sotto: t(.ritornoNota), acceso: $ritorno)
+                RigaInterruttore(titolo: t(.meteoTitolo), sotto: t(.meteoNota), acceso: $meteo)
+                voce(t(.abbonamentoTitolo), sotto: abbonamento.nota, colore: abbonamento.avviso ? Binario.avviso : Binario.testo2) { onVai(.abbonamento) }
+                ForEach(altre.indices, id: \.self) { i in voce(altre[i].titolo) { onVai(altre[i].dove) } }
+                voce(t(.preferenzeViaggio)) { onVai(.preferenze) }
             }
-            .navigationTitle(t(.schedaPerTe))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: DestinazionePerTe.impostazioni) {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel(t(.schedaImpostazioni))
+            TitoloGruppo(testo: t(.sezQuiIphone))
+            GruppoRighe {
+                RigaMenu(titolo: t(.tema), sotto: t(.temiInArrivoBreve), valore: t(.temaBinario), freccia: false)
+                HStack(spacing: 12) {
+                    Text(t(.aspetto)).font(.callout)
+                    Selettore(voci: [VoceScelta("sistema", t(.sistema)), VoceScelta("chiaro", t(.chiaro)), VoceScelta("scuro", t(.scuro))], scelta: $aspetto)
                 }
+                .padding(.horizontal, 16).frame(minHeight: 56)
+                voce(t(.lingua), valore: t(.linguaValore), azione: onLingua)
+                Button { googleMaps.toggle() } label: {
+                    RigaMenu(
+                        titolo: t(.comeArrivoStazione), sotto: t(googleMaps ? .mappeGoogleNota : .mappeAppleNota),
+                        valore: googleMaps ? t(.googleMaps) : t(.mappeApple), freccia: false
+                    )
+                }
+                .buttonStyle(.plain)
+                RigaInterruttore(titolo: t(.avvisiQuiIphone), sotto: t(.avvisiQuiNota), acceso: $avvisi)
+                RigaInterruttore(titolo: t(.silenzioTitolo), sotto: t(.silenzioNota), acceso: $silenzio)
             }
-            .navigationDestination(for: DestinazionePerTe.self) { destinazione in
-                switch destinazione {
-                case .impostazioni: VistaImpostazioni()
-                case .funzioni: VistaFunzioni()
-                case .informazioni: VistaInformazioni()
-                case .siri: VistaSiri()
-                case .treno: VistaTreno()
-                case .abbonamento: VistaAbbonamento()
-                case .orari: VistaOrariSalvati()
-                case .mese: VistaRiepilogoViaggi(annuale: false)
-                case .anno: VistaRiepilogoViaggi(annuale: true)
-                case .lavoro: VistaViaggiLavoro()
-                case .sveglia: VistaSveglia()
-                }
+            TitoloGruppo(testo: t(.sezFuoriApp))
+            GruppoRighe {
+                voce(t(.siriTitolo), sotto: t(.siriStato)) { onVai(.siri) }
+                RigaMenu(titolo: t(.widgetVoce), sotto: t(.widgetNotaIphone), freccia: false)
+                RigaMenu(titolo: t(.controlloCentro), sotto: t(.controlloCentroNota), freccia: false)
+                RigaMenu(titolo: t(.orologioApple), sotto: t(.orologioAppleNota), freccia: false)
+            }
+            TitoloGruppo(testo: t(.gruppoAltro))
+            GruppoRighe {
+                voce(t(.avvisiScioperi)) { onVai(.avvisi) }
+                Button(action: onIndennizzi) { RigaMenu(titolo: t(.indennizziAssistenza), sotto: t(.indennizziNota), esterno: true) }.buttonStyle(.plain)
+                voce(t(.privacyDati)) { onVai(.privacy) }
+                voce(t(.fontiDati)) { onVai(.fonti) }
+                voce(t(.informazioniContribuisci), sotto: t(.informazioniNota)) { onVai(.informazioni) }
             }
         }
     }
 
-    private var oggi: DataOra { OraRoma.shared.daEpoch(epochMs: adesso()) }
-
-    /// Funzione «Cambio orario»: la data del cambio, dal mese prima a una settimana dopo.
-    private var cambioInEvidenza: Int64? {
-        guard ambiente.dati.attiva(funzione: .cambioOrario) else { return nil }
-        return CambioOrario.shared.inEvidenza(adessoMs: adesso())?.int64Value
+    private func voce(
+        _ titolo: String, sotto: String? = nil, valore: String? = nil, colore: Color = Binario.testo2, azione: @escaping () -> Void
+    ) -> some View {
+        Button(action: azione) { RigaMenu(titolo: titolo, sotto: sotto, valore: valore, coloreSotto: colore) }.buttonStyle(.plain)
     }
 
-    /// "Roma Ostiense ↔ Roma Tiburtina · Scade tra 6 giorni", o "Nessun abbonamento salvato."
-    private var riassuntoAbbonamento: String {
-        let tutti = ambiente.dati.abbonamentiDa(stato: ambiente.stato)
-        let ora = adesso()
-        guard let a = tutti.first(where: { $0.valido(adessoMs: ora) }) ?? tutti.first else {
-            return t(.abbonamentoNessuno)
+    private func scheda(icona: String, titolo: String, nota: String, azione: @escaping () -> Void) -> some View {
+        Button(action: azione) {
+            HStack(spacing: 12) {
+                Image(systemName: icona).font(.callout.weight(.semibold)).foregroundStyle(Binario.ok)
+                    .frame(width: 40, height: 40).background(Binario.okSfondo, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titolo).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+                    Text(nota).font(.footnote).foregroundStyle(Binario.testo2).multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Freccia()
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .scheda()
         }
-        return "\(a.nome) · \(a.stato(adessoMs: ora))"
+        .buttonStyle(.plain)
     }
 }
 
 struct VistaImpostazioni: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @Binding var percorso: [DestinazionePerTe]
+    @AppStorage("aspetto") private var aspetto = "sistema"
+    @AppStorage(Locali.chiaveAvvisi) private var avvisi = true
+    @AppStorage(Locali.chiaveSilenzio) private var silenzio = true
+    @State private var google = Apri.googleMaps
 
     var body: some View {
-        let attive = ambiente.dati.numeroFunzioniAttive()
-        List {
-            Section {
-                NavigationLink(value: DestinazionePerTe.funzioni) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(t(.funzioniTitolo))
-                        Text(t(.funzioniAttive, String(attive), String(Funzione.companion.quante)))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(t(.tema))
-                    Text(t(.temaBinario) + " · " + t(.temiInArrivo)).font(.subheadline).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(t(.lingua))
-                    Text(t(.linguaSistema)).font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
-            SezioneSincronizzazione()
-            Section {
-                NavigationLink(value: DestinazionePerTe.siri) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(t(.siriTitolo))
-                        Text(t(.siriStato)).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            Section {
-                NavigationLink(t(.informazioni), value: DestinazionePerTe.informazioni)
-            }
-        }
+        let dati = ambiente.dati
+        let icloud = SincroICloud.shared.attiva
+        ContenutoImpostazioni(
+            attive: dati.numeroFunzioniAttive(), totali: Funzione.companion.quante,
+            sincro: (icloud ? t(.sincroIcloudAccesa) : t(.sincroSoloQuiIphone), icloud ? t(.sincroIcloudNota) : t(.sincroSoloQuiNota)),
+            ritorno: Binding(get: { dati.ritornoDalle13Da(stato: ambiente.stato) }, set: { dati.ritornoDalle13 = $0 }),
+            meteo: Binding(get: { dati.meteoRiepilogoDa(stato: ambiente.stato) }, set: { dati.meteoRiepilogo = $0 }),
+            abbonamento: abbonamento, aspetto: $aspetto, googleMaps: $google, avvisi: $avvisi, silenzio: $silenzio, altre: altre,
+            onVai: { percorso.append($0) },
+            onLingua: { Apri.link(UIApplication.openSettingsURLString) },
+            onIndennizzi: { Apri.link(IndennizzoTreno.shared.TRENITALIA) }
+        )
+        .onChange(of: google) { _, nuovo in Apri.googleMaps = nuovo }
+        .onChange(of: avvisi) { _, _ in GestoreSegui.shared.riprendi(ambiente: ambiente) }
+        .onChange(of: silenzio) { _, _ in GestoreSegui.shared.riprendi(ambiente: ambiente) }
         .navigationTitle(t(.schedaImpostazioni))
     }
+
+    private var altre: [(titolo: String, dove: DestinazionePerTe)] {
+        let voci: [(Funzione, DestinazionePerTe)] = [(.bonus, .bonus), (.spese, .spese), (.mese, .mese)]
+        return voci.filter { ambiente.dati.attiva(funzione: $0.0) }.map { (t($0.0.nome), $0.1) }
+    }
+
+    private var abbonamento: (nota: String, avviso: Bool) {
+        let ora = adesso()
+        guard let a = ambiente.dati.abbonamentoAttuale(adessoMs: ora) ?? ambiente.dati.ultimoAbbonamento() else { return (t(.nessunAbbonamento), false) }
+        let stato = a.stato(adessoMs: ora)
+        return ("\(a.da.nomeBello) ↔ \(a.a.nomeBello) · \(stato.prefix(1).lowercased() + stato.dropFirst())", a.giorniAllaScadenza(adessoMs: ora) <= 7)
+    }
 }
 
+/// «Funzioni» come nella tavola iOS-Funzioni: ognuna si accende quando serve.
 struct VistaFunzioni: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @Binding var percorso: [DestinazionePerTe]
 
     var body: some View {
-        List {
-            Section {
-                Text(t(.funzioniSpiegazione)).font(.subheadline).foregroundStyle(.secondary)
-            }
+        let _ = ambiente.stato
+        Schermata {
+            Text(t(.funzioniSpiegazioneIphone)).font(.subheadline).foregroundStyle(Binario.testo2).padding(.horizontal, 4)
             ForEach(GruppoFunzioni.companion.tutti, id: \.name) { gruppo in
-                Section(t(gruppo.titolo)) {
-                    ForEach(Funzione.companion.perGruppo(gruppo: gruppo), id: \.chiave) { funzione in
-                        Toggle(isOn: Binding(
-                            get: { funzione.disponibile && ambiente.dati.attiva(funzione: funzione) },
-                            set: { accesa in
-                                ambiente.dati.impostaFunzione(funzione: funzione, accesa: accesa)
-                                // Il calendario chiede il permesso solo quando si accende la funzione.
-                                if accesa && funzione == .calendario && !LettoreCalendario.permesso {
-                                    Task { _ = await LettoreCalendario.chiedi() }
-                                }
-                                // «Arrivo in stazione» chiede la posizione «mentre usi l'app» quando si accende.
-                                if accesa && funzione == .stazione {
-                                    Task { _ = await PosizioneTelefono.shared.attuale() }
-                                }
-                            }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(t(funzione.nome))
-                                Text(funzione.disponibile ? t(funzione.nota) : t(.inArrivo) + " · " + t(funzione.nota))
-                                    .font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }
-                        .disabled(!funzione.disponibile)
+                TitoloGruppo(testo: t(gruppo.titolo))
+                GruppoRighe {
+                    ForEach(PaginaFunzioni.shared.funzioni(g: gruppo), id: \.chiave) { f in riga(f) }
+                }
+            }
+            if let sveglia = PaginaFunzioni.shared.sveglia(dati: ambiente.dati) {
+                GruppoRighe {
+                    Button { percorso.append(.sveglia) } label: {
+                        RigaMenu(titolo: t(.impostaSveglia), sotto: sveglia, coloreTitolo: Binario.verdeTesto)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.top, 8)
+            }
+            Nota(testo: t(.funzioniNota)).padding(.top, 6)
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            TitoloBarra(
+                titolo: t(.funzioniTitolo),
+                sotto: t(.funzioniAttive, String(ambiente.dati.numeroFunzioniAttive()), String(Funzione.companion.quante))
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func riga(_ f: Funzione) -> some View {
+        let dove = t(PaginaFunzioni.shared.soloQui(f: f) ? .doveQuiIphone : .doveTuttiIphone)
+        if f.disponibile {
+            VStack(alignment: .leading, spacing: 0) {
+                RigaInterruttore(titolo: t(f.nome), sotto: t(f.nota), coda: dove, acceso: acceso(f))
+                if PaginaFunzioni.shared.conSchermata(f: f), let d = Self.schermata(f) {
+                    Button(t(.vediCome)) { percorso.append(d) }
+                        .font(.footnote.weight(.semibold)).tint(Binario.verdeTesto)
+                        .padding(.horizontal, 16).padding(.bottom, 10)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(t(f.nome)).font(.callout).foregroundStyle(Binario.testo2)
+                Text(t(f.nota)).font(.footnote).foregroundStyle(Binario.testo2)
+                Text(t(.inArrivo)).font(.caption.weight(.semibold)).foregroundStyle(Binario.testo2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private static func schermata(_ f: Funzione) -> DestinazionePerTe? {
+        switch f {
+        case .riepilogo: .mattino
+        case .bonus: .bonus
+        case .spese: .spese
+        case .notaSpese: .lavoro
+        case .mese: .mese
+        case .anno: .anno
+        case .lavori: .lavori
+        case .cambioOrario: .cambio
+        case .salaBlu: .accessibilita
+        default: nil
+        }
+    }
+
+    private func acceso(_ f: Funzione) -> Binding<Bool> {
+        Binding(get: { ambiente.dati.attiva(funzione: f) }, set: { nuovo in
+            ambiente.dati.impostaFunzione(funzione: f, accesa: nuovo)
+            if nuovo { Task { await Permessi.chiedi(per: f) } }
+        })
+    }
+}
+
+/// I permessi si chiedono solo quando si accende la funzione che li usa.
+@MainActor
+enum Permessi {
+    static func notifiche() async {
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+    }
+
+    static func chiedi(per f: Funzione) async {
+        if f == .calendario, !LettoreCalendario.permesso { _ = await LettoreCalendario.chiedi() }
+        if f == .stazione || f == .stima { _ = await PosizioneTelefono.shared.attuale() }
+        if PaginaFunzioni.shared.conNotifiche(f: f) {
+            await notifiche()
+        }
+        if f == .sveglia, #available(iOS 26.0, *) { _ = try? await AlarmManager.shared.requestAuthorization() }
+    }
+}
+
+/// Primo avvio in quattro passi (tavola iOS-PrimoAvvio): promesse, casa e lavoro, funzioni, dove stanno i dati.
+struct VistaPrimoAvvio: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    @State private var passo = 0
+    @State private var casa: Stazione?
+    @State private var lavoro: Stazione?
+    @State private var scelta: Campo?
+    @State private var icloud = false
+
+    enum Campo: String, Identifiable {
+        case casa, lavoro
+        var id: String { rawValue }
+    }
+
+    private static let funzioni: [Funzione] = [.sveglia, .pianoB, .cambioOrario, .riepilogo, .stazione]
+
+    var body: some View {
+        let _ = ambiente.stato
+        VStack(spacing: 0) {
+            ZStack {
+                HStack(spacing: 8) {
+                    ForEach(0..<4, id: \.self) { i in
+                        Capsule().fill(i <= passo ? Binario.verde : Color(esadecimale: 0xC7C7CC)).frame(width: i == passo ? 24 : 8, height: 8)
                     }
                 }
+                .accessibilityElement()
+                .accessibilityLabel(t(.passoDi, String(passo + 1), "4"))
+                HStack {
+                    if passo > 0 {
+                        Button { withAnimation { passo -= 1 } } label: { Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44) }
+                            .accessibilityLabel(t(.indietro))
+                    }
+                    Spacer()
+                    if passo == 1 || passo == 2 {
+                        Button(t(.salta)) { withAnimation { passo += 1 } }.font(.body.weight(.semibold)).frame(minHeight: 44)
+                    }
+                }
+                .tint(Binario.verdeTesto)
+            }
+            .padding(.horizontal, 16).frame(height: 56)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) { contenuto }.padding(.horizontal, 16).padding(.bottom, 16)
+            }
+            PulsantePrimario(testo: t(passo == 0 ? .iniziamo : passo == 3 ? .fatto : .avanti), azione: avanti)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+        }
+        .sfondoBinario()
+        .sheet(item: $scelta) { c in
+            NavigationStack {
+                RicercaStazione(titolo: t(c == .casa ? .casa : .lavoro), ancheOrario: true) { s in
+                    if c == .casa { casa = s } else { lavoro = s }
+                    scelta = nil
+                }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { scelta = nil } } }
             }
         }
-        .navigationTitle(t(.funzioniTitolo))
-        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private var contenuto: some View {
+        switch passo {
+        case 0:
+            VStack(spacing: 10) {
+                Marchio(lato: 96)
+                Text(t(.appNome)).font(.largeTitle.weight(.bold)).foregroundStyle(Binario.testo).accessibilityAddTraits(.isHeader)
+                Text(t(.primoSottotitolo)).font(.body).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity).padding(.top, 40).padding(.bottom, 12)
+            GruppoRighe {
+                ForEach([Chiave.primoPromessaPubblicita, .primoPromessaCodice, .primoPromessaDati], id: \.name) { k in
+                    HStack(spacing: 14) {
+                        Image(systemName: "checkmark").font(.callout.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
+                        Text(t(k)).font(.callout).foregroundStyle(Binario.testo)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 52)
+                }
+            }
+            Nota(testo: t(.primoLinguaIphone) + " " + t(.primoNonUfficiale)).padding(.horizontal, 12)
+        case 1:
+            titolo(t(.primoDoveVai), t(.primoDoveVaiNota))
+            GruppoRighe {
+                Button { scelta = .casa } label: { RigaMenu(titolo: t(.casa), valore: casa?.nomeBello ?? t(.scegliStazione)) }.buttonStyle(.plain)
+                Button { scelta = .lavoro } label: { RigaMenu(titolo: t(.lavoro), valore: lavoro?.nomeBello ?? t(.scegliStazione)) }.buttonStyle(.plain)
+            }
+            Nota(testo: t(.primoOrariImpara)).padding(.horizontal, 12)
+        case 2:
+            titolo(t(.primoCosaFaccia), t(.primoTuttoSpento))
+            GruppoRighe {
+                ForEach(Self.funzioni, id: \.chiave) { f in
+                    RigaInterruttore(titolo: t(f.nome), sotto: t(f.nota), acceso: Binding(
+                        get: { ambiente.dati.attiva(funzione: f) },
+                        set: { nuovo in
+                            ambiente.dati.impostaFunzione(funzione: f, accesa: nuovo)
+                            if nuovo { Task { await Permessi.chiedi(per: f) } }
+                        }
+                    ))
+                }
+            }
+            Nota(testo: t(.primoAltre, String(Int(Funzione.companion.quante) - Self.funzioni.count))).padding(.horizontal, 12)
+        default:
+            titolo(t(.primoDati), t(.primoDatiNota))
+            GruppoRighe {
+                scelta(t(.icloud), t(.sincroIcloudNota), icloud) { icloud = true }
+                scelta(t(.soloIphone), t(.soloIphoneNota), !icloud) { icloud = false }
+            }
+            Nota(testo: t(.primoCambiaSincro)).padding(.horizontal, 12)
+        }
+    }
+
+    private func titolo(_ testo: String, _ nota: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(testo).font(.title.weight(.bold)).foregroundStyle(Binario.testo).accessibilityAddTraits(.isHeader)
+            Text(nota).font(.callout).foregroundStyle(Binario.testo2)
+        }
+        .padding(.horizontal, 4).padding(.top, 12)
+    }
+
+    private func scelta(_ nome: String, _ nota: String, _ scelto: Bool, _ azione: @escaping () -> Void) -> some View {
+        Button(action: azione) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(nome).font(.callout).foregroundStyle(Binario.testo)
+                    Text(nota).font(.footnote).foregroundStyle(Binario.testo2).multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto).opacity(scelto ? 1 : 0)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(scelto ? .isSelected : [])
+    }
+
+    private func avanti() {
+        guard passo == 3 else {
+            withAnimation { passo += 1 }
+            return
+        }
+        if let casa, let lavoro, casa.codice != lavoro.codice { _ = ambiente.dati.aggiungiTratta(da: casa, a: lavoro) }
+        if icloud { SincroICloud.shared.imposta(true) }
+        ambiente.dati.segnaPrimoAvvioFatto()
     }
 }
 
-struct VistaInformazioni: View {
-    private var versione: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-    }
+/// Il treno bianco sul quadrato verde.
+struct Marchio: View {
+    let lato: CGFloat
 
     var body: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(t(.appNome)).font(.title.weight(.bold))
-                    Text(t(.versione, versione)).foregroundStyle(.secondary)
-                }
-                Text(t(.licenza))
-                Text(t(.fonteDati))
-            }
-            Section {
-                if let url = URL(string: "https://github.com/fz1101hub/Mio-Treno-Binario") {
-                    Link(t(.codiceSorgente), destination: url)
-                }
-            }
-        }
-        .navigationTitle(t(.informazioni))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-struct VistaPrimoAvvio: View {
-    let onInizia: () -> Void
-    let onScegli: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Spacer(minLength: 60)
-                Image(systemName: "tram.fill")
-                    .font(.system(size: 56))
-                    .foregroundStyle(Binario.verde)
-                    .accessibilityHidden(true)
-                Text(t(.primoAvvioTitolo)).font(.largeTitle.weight(.bold))
-                Text(t(.primoAvvioTesto)).font(.body)
-                Text(t(.primoAvvioFunzioni)).font(.body)
-                Spacer(minLength: 24)
-                Button(action: onInizia) {
-                    Text(t(.primoAvvioInizia)).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                Button(action: onScegli) {
-                    Text(t(.primoAvvioScegli)).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-            }
-            .padding(24)
-        }
+        RoundedRectangle(cornerRadius: lato * 0.25, style: .continuous)
+            .fill(LinearGradient(colors: [Color(esadecimale: 0x119A5B), Binario.verde], startPoint: .topLeading, endPoint: .bottom))
+            .frame(width: lato, height: lato)
+            .overlay(Image(systemName: "tram.fill").font(.system(size: lato * 0.42)).foregroundStyle(.white))
+            .accessibilityHidden(true)
     }
 }

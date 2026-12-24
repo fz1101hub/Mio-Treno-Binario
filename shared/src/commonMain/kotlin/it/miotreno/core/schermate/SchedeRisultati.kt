@@ -211,6 +211,12 @@ fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
     )
 }
 
+/** Le soluzioni di un orario salvato, senza ritardi né statistiche. */
+fun righeSalvate(soluzioni: List<Soluzione>): List<RigaRisultato> = soluzioni.map { s ->
+    val tratti = s.tratte.map { Risultati.tratto(it, null, false, null) }
+    rigaDa(SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) }), preferita = false)
+}
+
 /** La ricerca collegata alle fonti: lefrecce.it per orari e prezzi, l'orario sul telefono, ViaggiaTreno per i ritardi. */
 class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno: ViaggiaTreno) {
     private val trovate = mutableListOf<SoluzioneViva>()

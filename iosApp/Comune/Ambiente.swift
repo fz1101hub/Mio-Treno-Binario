@@ -17,8 +17,13 @@ final class Ambiente: ObservableObject {
     let diario: DiarioViaggi
     @Published private(set) var viaggi: [Viaggio]
     let avvisiRfi = AvvisiRfi()
+    let accessibilitaRfi = AccessibilitaRfi()
     /// Le risposte di Siri e dei controlli.
-    lazy var voce = Assistente(leFrecce: leFrecce, viaggiaTreno: viaggiaTreno, scioperi: Scioperi())
+    lazy var voce = Assistente(leFrecce: leFrecce, viaggiaTreno: viaggiaTreno, scioperi: calendarioScioperi)
+    let calendarioScioperi = Scioperi()
+    /// Gli scioperi dei treni dal calendario del Ministero (si riscaricano dopo sei ore).
+    @Published private(set) var scioperi: [Sciopero] = []
+    private var scioperiAlle: Int64 = 0
     /// Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora).
     var ultimiAvvisi: (Int64, [AvvisoRfi])?
     /// Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora).
@@ -56,6 +61,7 @@ final class Ambiente: ObservableObject {
             GestoreRinnovo.shared.aggiorna(ambiente: self)
             GestoreLavori.shared.aggiorna(ambiente: self)
             GestoreSveglia.shared.aggiorna(ambiente: self)
+            GestoreScioperi.shared.aggiorna(ambiente: self)
             #endif
             self.aggiornaWidget()
         }
@@ -65,6 +71,25 @@ final class Ambiente: ObservableObject {
         diario.osserva { [weak self] elenco in
             self?.viaggi = elenco
         }
+    }
+
+    /// Avvisi e aggiornamenti di RFI, scaricati al massimo ogni mezz'ora; vuoto senza rete.
+    func avvisi() async -> [AvvisoRfi] {
+        let ora = Int64(Date().timeIntervalSince1970 * 1000)
+        if let memoria = ultimiAvvisi, ora - memoria.0 < 30 * 60_000 { return memoria.1 }
+        let aggiornamenti = (try? await avvisiRfi.aggiornamenti()) ?? []
+        let avvisi = (try? await avvisiRfi.avvisi()) ?? []
+        var visti = Set<String>()
+        let tutti = (aggiornamenti + avvisi).filter { visti.insert($0.link).inserted }
+        if !tutti.isEmpty { ultimiAvvisi = (ora, tutti) }
+        return tutti
+    }
+
+    func aggiornaScioperi() async {
+        let ora = Int64(Date().timeIntervalSince1970 * 1000)
+        guard ora - scioperiAlle > 6 * 3_600_000, let nuovi = try? await calendarioScioperi.ferroviari() else { return }
+        scioperi = nuovi
+        scioperiAlle = ora
     }
 
     /// Widget e complicazioni mostrano la stazione aperta per ultima, o la prima preferita.

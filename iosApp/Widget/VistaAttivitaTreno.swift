@@ -2,76 +2,151 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// Live Activity del treno seguito: schermata di blocco e Dynamic Island. Ritardo prima di tutto.
+/// Live Activity del treno seguito (tavole iOS-LiveActivity, iOS-Home e iOS-CarPlay): schermata di blocco, Dynamic
+/// Island, e in piccolo su Apple Watch e CarPlay. Ritardo prima di tutto.
 struct AttivitaTrenoWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: AttributiTreno.self) { contesto in
-            BloccoAttivita(attributi: contesto.attributes, stato: contesto.state)
-                .padding(16)
-                .activityBackgroundTint(Color.black.opacity(0.55))
+            VistaAttivita(attributi: contesto.attributes, stato: contesto.state, vecchia: contesto.isStale)
+                .widgetURL(URL(string: "miotreno://viaggio"))
+                .activityBackgroundTint(Color(esadecimale: 0x06241A).opacity(0.92))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { contesto in
             let s = contesto.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Text(contesto.attributes.sigla).font(.headline)
+                    Text("\(contesto.attributes.sigla) · \(contesto.attributes.destinazione)").font(.subheadline.weight(.semibold)).lineLimit(1)
+                        .minimumScaleFactor(0.7).padding(.leading, 4)
                 }
-                DynamicIslandExpandedRegion(.trailing) {
-                    Text(testoRitardo(s)).font(.headline).foregroundStyle(coloreRitardo(s))
-                }
+                DynamicIslandExpandedRegion(.trailing) { PillolaRitardo(stato: s) }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let p = s.prossima {
-                            Text(t(.prossimaFermata, p, s.orarioProssima ?? ""))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(s.titolo).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                        HStack {
+                            if let prossima = s.prossima, !s.arrivato { Text(t(.attivitaProssima, prossima, s.orarioProssima ?? "")).lineLimit(1) }
+                            Spacer(minLength: 8)
+                            Text(arrivo(s))
                         }
-                        Text(t(.arrivoPrevisto, s.arrivo) + (s.binario.map { " · " + t(.binario, $0) } ?? ""))
-                            .foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(chiaro)
+                        Avanzamento(stato: s)
                     }
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                Image(systemName: "tram.fill")
+                Image(systemName: "tram.fill").foregroundStyle(menta)
             } compactTrailing: {
-                Text(testoRitardo(s)).foregroundStyle(coloreRitardo(s))
+                Text(numero(s)).fontWeight(.semibold).foregroundStyle(coloreRitardo(s))
             } minimal: {
-                Text(testoRitardo(s)).font(.caption2).foregroundStyle(coloreRitardo(s))
+                Text(numero(s)).font(.caption2.weight(.semibold)).foregroundStyle(coloreRitardo(s))
             }
+            .widgetURL(URL(string: "miotreno://viaggio"))
         }
+        .supplementalActivityFamilies([.small])
     }
 }
 
-private struct BloccoAttivita: View {
+private struct VistaAttivita: View {
+    @Environment(\.activityFamily) private var famiglia
     let attributi: AttributiTreno
+    let stato: AttributiTreno.ContentState
+    let vecchia: Bool
+
+    var body: some View {
+        switch famiglia {
+        case .small: piccola
+        default: grande
+        }
+    }
+
+    private var grande: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "tram.fill").font(.footnote).foregroundStyle(Color(esadecimale: 0x003A28))
+                    .frame(width: 28, height: 28).background(menta, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(attributi.treno).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 8)
+                PillolaRitardo(stato: stato)
+            }
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                Text(stato.titolo).font(.title2.weight(.bold)).lineLimit(2).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Text(stato.arrivo).font(.title2.weight(.bold)).monospacedDigit()
+            }
+            HStack(alignment: .firstTextBaseline) {
+                if let prossima = stato.prossima, !stato.arrivato { Text(t(.attivitaProssima, prossima, stato.orarioProssima ?? "")) }
+                Spacer(minLength: 8)
+                Text([attributi.destinazione, stato.binario.map { t(.binario, $0) }].compactMap { $0 }.joined(separator: " · "))
+            }
+            .font(.footnote).foregroundStyle(chiaro).lineLimit(1).minimumScaleFactor(0.8)
+            Avanzamento(stato: stato).padding(.top, 2)
+        }
+        .foregroundStyle(.white)
+        .padding(16)
+        .opacity(vecchia ? 0.75 : 1)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Una sola informazione, testo grande: Apple Watch (Smart Stack) e CarPlay.
+    private var piccola: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(attributi.sigla) · \(attributi.destinazione)").font(.caption).foregroundStyle(chiaro).lineLimit(1)
+            Text(numero(stato)).font(.title2.weight(.bold)).foregroundStyle(coloreRitardo(stato)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(stato.binario.map { t(.binario, $0) + " · " + stato.titolo } ?? stato.titolo).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// «+6′» in arancio, «0′» in verde, «Soppresso» in rosso.
+private struct PillolaRitardo: View {
     let stato: AttributiTreno.ContentState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("\(attributi.sigla) → \(attributi.destinazione)")
-                    .font(.headline)
-                    .lineLimit(1)
-                Spacer()
-                Text(testoRitardo(stato))
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(coloreRitardo(stato))
-            }
-            if stato.arrivato {
-                Text(t(.arrivatoA, attributi.destinazione))
-            } else if let p = stato.prossima {
-                Text(t(.prossimaFermata, p, stato.orarioProssima ?? ""))
-            }
-            Text(t(.arrivoPrevisto, stato.arrivo) + (stato.binario.map { " · " + t(.binario, $0) } ?? ""))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .foregroundStyle(.white)
+        let colori: (Color, Color) = stato.soppresso || stato.ritardo >= 10
+            ? (Color(esadecimale: 0xB3261E), Color(esadecimale: 0xFCE8E6))
+            : stato.ritardo > 0 ? (Color(esadecimale: 0x8F4F14), Color(esadecimale: 0xFFF1E2)) : (Color(esadecimale: 0x00513A), Color(esadecimale: 0xD8F4EA))
+        Text(numero(stato)).font(.footnote.weight(.bold)).foregroundStyle(colori.0)
+            .padding(.horizontal, 10).padding(.vertical, 4).background(colori.1, in: Capsule())
+            .accessibilityLabel(stato.soppresso ? t(.soppresso) : stato.ritardo > 0 ? t(.ritardoLungo, String(stato.ritardo)) : t(.inOrario))
     }
 }
 
-private func testoRitardo(_ s: AttributiTreno.ContentState) -> String {
+/// La linea con le fermate: piena fin dove sei, il treno in mezzo, dove scendi in fondo.
+private struct Avanzamento: View {
+    let stato: AttributiTreno.ContentState
+
+    var body: some View {
+        let quota = stato.arrivato ? 1 : stato.totali > 0 ? min(1, max(0, CGFloat(stato.fatte) / CGFloat(stato.totali))) : 0
+        GeometryReader { spazio in
+            let lungo = spazio.size.width - 24
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.28)).frame(height: 5)
+                Capsule().fill(menta).frame(width: max(5, 12 + lungo * quota), height: 5)
+                RoundedRectangle(cornerRadius: 4).strokeBorder(.white, lineWidth: 3).frame(width: 14, height: 14)
+                    .background(Color(esadecimale: 0x06241A), in: RoundedRectangle(cornerRadius: 4)).offset(x: spazio.size.width - 14)
+                Image(systemName: "tram.fill").font(.system(size: 10)).foregroundStyle(Color(esadecimale: 0x003A28))
+                    .frame(width: 22, height: 22).background(.white, in: Circle()).offset(x: lungo * quota)
+            }
+            .frame(height: 22)
+        }
+        .frame(height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+private let menta = Color(esadecimale: 0x7FDBB5)
+private let chiaro = Color(esadecimale: 0xC9F2E1)
+
+private func numero(_ s: AttributiTreno.ContentState) -> String {
     if s.soppresso { return t(.soppresso) }
-    return s.ritardo > 0 ? t(.ritardoMinuti, String(s.ritardo)) : t(.inOrario)
+    return s.ritardo > 0 ? "+\(s.ritardo)′" : "0′"
+}
+
+private func arrivo(_ s: AttributiTreno.ContentState) -> String {
+    t(.attivitaArrivo, s.arrivo) + (s.binario.map { " · " + t(.binario, $0) } ?? "")
 }
 
 private func coloreRitardo(_ s: AttributiTreno.ContentState) -> Color {

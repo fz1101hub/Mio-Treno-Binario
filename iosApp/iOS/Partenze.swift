@@ -1,5 +1,5 @@
-import SwiftUI
 import Shared
+import SwiftUI
 
 /// Stato di un caricamento dalla rete.
 enum Caricamento<T> {
@@ -8,153 +8,233 @@ enum Caricamento<T> {
     case errore
 }
 
+/// «Partenze» come nella tavola iOS-Partenze: la prossima corsa della tratta e le altre, senza rete.
+struct ContenutoPartenze: View {
+    let da: String?
+    let a: String?
+    let aggiornato: String?
+    let prossima: CorsaPartenza?
+    let altre: [CorsaPartenza]
+    var caricamento = false
+    var errore = false
+    var onCorsa: (String) -> Void = { _ in }
+    var onPreferito: (String) -> Void = { _ in }
+    var onSuccessivi: () -> Void = {}
+    var onPrimoUltimo: () -> Void = {}
+    var onMattino: () -> Void = {}
+    var onRiprova: () -> Void = {}
+    var onCercaTratta: () -> Void = {}
+
+    var body: some View {
+        Schermata(spazio: 10) {
+            if let da, let a {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(da) → \(a)").font(.callout).foregroundStyle(Binario.testo)
+                    if let aggiornato { Text(aggiornato).font(.footnote).foregroundStyle(Binario.testo2) }
+                }
+                .padding(.horizontal, 4)
+                if let prossima {
+                    schedaProssima(prossima)
+                } else if caricamento {
+                    StatoVuoto(caso: .attesa)
+                } else if errore {
+                    StatoVuoto(caso: .errore(onRiprova))
+                } else {
+                    StatoVuoto(caso: .testo(t(.nessunTreno)))
+                }
+                if !altre.isEmpty {
+                    TitoloSezione(testo: t(.altreCorse))
+                    GruppoRighe {
+                        ForEach(altre, id: \.chiave) { c in
+                            Button { onCorsa(c.chiave) } label: { rigaCorsa(c) }
+                                .buttonStyle(.plain)
+                                .contextMenu { azionePreferito(c) }
+                        }
+                    }
+                }
+                Flusso {
+                    if prossima != nil { Pillola(testo: t(.successivi), icona: "chevron.down", scelta: true, azione: onSuccessivi) }
+                    Pillola(testo: t(.primoUltimo), icona: "sunrise", scelta: true, azione: onPrimoUltimo)
+                    Pillola(testo: t(.ilMioMattino), icona: "sun.max", scelta: true, azione: onMattino)
+                }
+                .padding(.top, 4)
+            } else {
+                StatoVuoto(caso: .testo(t(.nessunaTratta)))
+                PulsantePrimario(testo: t(.cercaUnaTratta), azione: onCercaTratta)
+            }
+        }
+    }
+
+    private func azionePreferito(_ c: CorsaPartenza) -> some View {
+        Button { onPreferito(c.chiave) } label: {
+            Label(t(c.preferito ? .togliPreferiti : .aggiungiPreferiti), systemImage: c.preferito ? "heart.slash" : "heart")
+        }
+    }
+
+    private func schedaProssima(_ c: CorsaPartenza) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(t(.prossimaCorsa)).font(.footnote.weight(.semibold)).foregroundStyle(Binario.testo2)
+            HStack(alignment: .bottom, spacing: 10) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(c.ora).font(.system(size: 44, weight: .bold)).monospacedDigit().strikethrough(c.soppresso)
+                        .foregroundStyle(Binario.testo).minimumScaleFactor(0.7).lineLimit(1)
+                    Text(c.treno).font(.subheadline).foregroundStyle(Binario.testo)
+                    Text(t(.perLuogo, c.destinazione)).font(.footnote).foregroundStyle(Binario.testo2)
+                }
+                Spacer(minLength: 4)
+                if let binario = c.binario {
+                    quadro(t(.binarioParola), binario, .white, Binario.scuro, sotto: c.binarioPrima)
+                }
+                if c.soppresso || c.ritardo != nil {
+                    let tono = Tono.ritardo(c.ritardo?.int32Value, soppresso: c.soppresso)
+                    let minuti = c.ritardo?.int32Value ?? 0
+                    quadro(
+                        t(c.storico ? .voceDiSolito : .voceRitardo), c.soppresso ? "×" : (minuti > 0 ? "+\(minuti)′" : "0′"),
+                        c.storico ? Binario.testo3 : tono.colore, c.storico ? Binario.riempimento : tono.sfondo
+                    )
+                }
+            }
+            if c.soppresso {
+                Text(t(.soppresso)).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.errore)
+            } else if let parte = c.parteAlle {
+                Text(parte.prefix(1).uppercased() + parte.dropFirst()).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.avviso)
+            }
+            PulsantePrimario(testo: t(.dettagli)) { onCorsa(c.chiave) }
+        }
+        .padding(16)
+        .scheda()
+        .contextMenu { azionePreferito(c) }
+    }
+
+    /// «BINARIO 12», «RITARDO +5′»: il valore in un riquadro con la voce sopra.
+    private func quadro(_ voce: String, _ valore: String, _ colore: Color, _ sfondo: Color, sotto: String? = nil) -> some View {
+        VStack(spacing: 5) {
+            Text(voce.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(Binario.testo2)
+            VStack(spacing: 0) {
+                Text(valore).font(.title2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
+                if let sotto { Text(sotto).font(.caption2).strikethrough() }
+            }
+            .foregroundStyle(colore)
+            .frame(minWidth: 56, minHeight: 54)
+            .padding(.horizontal, 4)
+            .background(sfondo, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rigaCorsa(_ c: CorsaPartenza) -> some View {
+        HStack(spacing: 14) {
+            Text(c.ora).font(.title3.weight(.semibold)).monospacedDigit().strikethrough(c.soppresso).foregroundStyle(Binario.testo)
+                .frame(minWidth: 54, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(c.treno).font(.subheadline).foregroundStyle(Binario.testo).lineLimit(1)
+                    if c.preferito { Image(systemName: "heart.fill").font(.caption2).foregroundStyle(Binario.verdeTesto).accessibilityLabel(t(.schedaPreferiti)) }
+                }
+                if let binario = c.binario {
+                    if let prima = c.binarioPrima {
+                        Text(t(.binarioEra, binario, prima)).font(.footnote.weight(.semibold)).foregroundStyle(Binario.avviso)
+                    } else {
+                        Text(t(.binario, binario)).font(.footnote).foregroundStyle(Binario.testo2)
+                    }
+                }
+                if c.ultimo { Text(t(.ultimoDiOggi).prefix(1) + t(.ultimoDiOggi).dropFirst().lowercased()).font(.footnote.weight(.semibold)).foregroundStyle(Binario.testo2) }
+            }
+            Spacer(minLength: 8)
+            if c.soppresso || c.ritardo != nil {
+                EtichettaMinuti.ritardo(c.ritardo?.int32Value, soppresso: c.soppresso, storico: c.storico)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .frame(minHeight: 66)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+enum DestinazionePartenze: Hashable {
+    case primoUltimo(String), mattino, stazione, avvisi
+}
+
+/// La scheda Partenze: i prossimi treni di una tratta salvata, nel verso del momento.
 struct VistaPartenze: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @Binding var tratta: String?
+    @Binding var percorso: [DestinazionePartenze]
     @Binding var stazione: Stazione?
-
-    var body: some View {
-        NavigationStack {
-            if let s = stazione {
-                VistaTabellone(stazione: s, onCambia: { stazione = nil })
-                    .id(s.codice)
-            } else {
-                RicercaStazione(titolo: t(.schedaPartenze), onScelta: { s in
-                    stazione = s
-                    ambiente.dati.ultimaStazione = s
-                })
-            }
-        }
-    }
-}
-
-/// Cerca una stazione per nome; senza testo propone le preferite.
-struct RicercaStazione: View {
-    @EnvironmentObject private var ambiente: Ambiente
-    let titolo: String
-    let onScelta: (Stazione) -> Void
-    @State private var testo = ""
-    @State private var risultati: [Stazione] = []
-    @State private var errore = false
-
-    var body: some View {
-        let preferite = ambiente.dati.stazioniPreferiteDa(stato: ambiente.stato)
-        let corto = testo.trimmingCharacters(in: .whitespaces).count < 2
-        List {
-            if errore {
-                Text(t(.erroreRete)).foregroundStyle(.secondary)
-            } else if corto {
-                if !preferite.isEmpty {
-                    Section(t(.schedaPreferiti)) {
-                        ForEach(preferite, id: \.codice) { s in
-                            Button(s.nomeBello) { onScelta(s) }
-                        }
-                    }
-                }
-            } else if risultati.isEmpty {
-                Text(t(.nessunRisultato)).foregroundStyle(.secondary)
-            } else {
-                ForEach(risultati, id: \.codice) { s in
-                    Button(s.nomeBello) { onScelta(s) }
-                }
-            }
-        }
-        .foregroundStyle(.primary)
-        .navigationTitle(titolo)
-        .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(.cercaStazione))
-        .task(id: testo) {
-            errore = false
-            guard testo.trimmingCharacters(in: .whitespaces).count >= 2 else {
-                risultati = []
-                return
-            }
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            if Task.isCancelled { return }
-            do {
-                risultati = try await ambiente.viaggiaTreno.cercaStazioni(testo: testo)
-            } catch {
-                if !Task.isCancelled { errore = true }
-            }
-        }
-    }
-}
-
-private struct VistaTabellone: View {
-    @EnvironmentObject private var ambiente: Ambiente
-    let stazione: Stazione
-    let onCambia: () -> Void
-    @State private var tipo: TipoTabellone = .partenze
-    @State private var caricamento: Caricamento<[RigaTabellone]> = .inCorso
+    var onCercaTratta: () -> Void = {}
+    @State private var girata = false
+    @State private var quanti = 4
     @State private var giro = 0
-    @State private var salvato = false
+    @State private var treni: [ProssimoTreno] = []
+    @State private var diSolito: [KotlinInt: KotlinInt] = [:]
+    @State private var quando: Int64?
+    @State private var caricamento = true
+    @State private var errore = false
+    @State private var aperta: Soluzione?
+    @State private var messaggio: String?
+
+    private var tratte: [Tratta] { ambiente.dati.tratteDa(stato: ambiente.stato) }
+
+    private var mostrata: Tratta? {
+        guard let base = tratte.first(where: { $0.id == tratta }) ?? tratte.first else { return nil }
+        let verso = base.versoDelMomento(adessoMs: adesso(), girare: ambiente.dati.ritornoDalle13)
+        return girata ? Tratta(id: verso.id + "-girata", da: verso.a, a: verso.da) : verso
+    }
 
     var body: some View {
-        let preferita = ambiente.dati.preferita(codice: stazione.codice)
-        List {
-            Picker("", selection: $tipo) {
-                Text(t(.schedaPartenze)).tag(TipoTabellone.partenze)
-                Text(t(.schedaArrivi)).tag(TipoTabellone.arrivi)
-            }
-            .pickerStyle(.segmented)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-
-            switch caricamento {
-            case .inCorso:
-                HStack { Spacer(); ProgressView(); Spacer() }
-                    .listRowBackground(Color.clear)
-            case .errore:
-                VStack(spacing: 12) {
-                    Text(t(.erroreRete)).multilineTextAlignment(.center).foregroundStyle(.secondary)
-                    Button(t(.riprova)) { giro += 1 }.buttonStyle(.borderedProminent)
-                }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-            case .pronto(let righe, let quando):
-                Section {
-                    if righe.isEmpty {
-                        Text(t(.nessunTreno)).foregroundStyle(.secondary)
-                    }
-                    ForEach(righe, id: \.idCorsa) { riga in
-                        NavigationLink {
-                            VistaCorsa(codiceOrigine: riga.codiceOrigine, numero: riga.numero, dataPartenzaMs: riga.dataPartenzaMs)
+        NavigationStack(path: $percorso) {
+            let preferiti = Set(ambiente.dati.treniPreferitiDa(stato: ambiente.stato).map { KotlinInt(int: $0.numero) })
+            let visti = Array(treni.prefix(quanti))
+            ContenutoPartenze(
+                da: mostrata?.da.nomeBello, a: mostrata?.a.nomeBello,
+                aggiornato: quando.map { t(.tempoRealeBreve, oraMinuti($0)) },
+                prossima: visti.first.map { corsa($0, 0, preferiti) },
+                altre: visti.dropFirst().enumerated().map { corsa($1, $0 + 1, preferiti) },
+                caricamento: caricamento, errore: errore,
+                onCorsa: { c in aperta = visti.first { LeTuePartenze.shared.chiave(t: $0) == c }?.soluzione },
+                onPreferito: { c in if let p = visti.first(where: { LeTuePartenze.shared.chiave(t: $0) == c }) { commuta(p) } },
+                onSuccessivi: { quanti += 4 },
+                onPrimoUltimo: { if let id = mostrata?.id { percorso.append(.primoUltimo(id)) } },
+                onMattino: { percorso.append(.mattino) },
+                onRiprova: { giro += 1 },
+                onCercaTratta: onCercaTratta
+            )
+            .refreshable { await carica() }
+            .navigationTitle(t(.schedaPartenze))
+            .toolbar {
+                if mostrata != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Button { girata.toggle() } label: { Label(t(.cambiaDirezione), systemImage: "arrow.left.arrow.right") }
+                            Section(t(.leTueTratte)) {
+                                ForEach(tratte, id: \.id) { x in
+                                    Button { tratta = x.id; girata = false } label: {
+                                        if x.id == (tratta ?? tratte.first?.id) { Label(x.nomeBreve, systemImage: "checkmark") } else { Text(x.nomeBreve) }
+                                    }
+                                }
+                            }
+                            Button { percorso.append(.avvisi) } label: { Label(t(.avvisiScioperi), systemImage: "exclamationmark.triangle") }
                         } label: {
-                            RigaTreno(riga: riga, tipo: tipo)
+                            Text(t(.cambiaTratta)).font(.subheadline.weight(.semibold))
                         }
                     }
-                } footer: {
-                    Text(t(.aggiornatoAlle, oraMinuti(quando)))
                 }
             }
-        }
-        .navigationTitle(stazione.nomeBello)
-        .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await carica() }
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    if preferita {
-                        ambiente.dati.togliPreferita(codice: stazione.codice)
-                    } else {
-                        ambiente.dati.aggiungiPreferita(stazione: stazione)
-                    }
-                } label: {
-                    Image(systemName: preferita ? "heart.fill" : "heart")
-                }
-                .accessibilityLabel(t(preferita ? .togliPreferiti : .aggiungiPreferiti))
-                Button(action: onCambia) {
-                    Image(systemName: "magnifyingglass")
-                }
-                .accessibilityLabel(t(.cercaStazione))
-                if let righe = righePronte, !righe.isEmpty {
-                    PulsanteSalvaOrario(conferma: $salvato) {
-                        _ = ambiente.orari.salvaTabellone(stazione: stazione, tipo: tipo, righe: righe, adessoMs: adesso())
-                    }
+            .navigationDestination(for: DestinazionePartenze.self) { d in
+                switch d {
+                case .primoUltimo(let id): VistaPrimoUltimo(trattaId: id)
+                case .mattino: VistaMattino(trattaId: tratta)
+                case .stazione: if let stazione { VistaTabellone(stazione: stazione) }
+                case .avvisi: VistaAvvisi()
                 }
             }
+            .navigationDestination(item: $aperta) { s in
+                if s.cambi > 0 { VistaViaggio(soluzione: s, da: mostrata?.da, a: mostrata?.a) } else { VistaDettaglio(soluzione: s) }
+            }
         }
-        .confermaOrarioSalvato($salvato)
-        .task(id: "\(tipo.name)-\(giro)") {
-            caricamento = .inCorso
+        .avvisino($messaggio)
+        .task(id: "\(mostrata?.id ?? "")-\(quanti)-\(giro)") {
             while !Task.isCancelled {
                 await carica()
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
@@ -162,53 +242,29 @@ private struct VistaTabellone: View {
         }
     }
 
-    private var righePronte: [RigaTabellone]? {
-        if case .pronto(let righe, _) = caricamento { return righe }
-        return nil
+    private func corsa(_ p: ProssimoTreno, _ i: Int, _ preferiti: Set<KotlinInt>) -> CorsaPartenza {
+        LeTuePartenze.shared.corsa(t: p, successivo: i + 1 < treni.count ? treni[i + 1] : nil, diSolito: diSolito, preferiti: preferiti)
+    }
+
+    private func commuta(_ p: ProssimoTreno) {
+        guard let tr = mostrata else { return }
+        if !SceltaSoluzioni.shared.commutaPrimo(s: p.soluzione, dati: ambiente.dati, da: tr.da, a: tr.a) { messaggio = t(.preferitiPieni) }
     }
 
     private func carica() async {
+        guard let tr = mostrata else { return }
+        caricamento = true
+        errore = false
         do {
-            let righe = try await ambiente.viaggiaTreno.tabelloneConRitardatari(tipo: tipo, codiceStazione: stazione.codice)
-            caricamento = .pronto(righe, adesso())
-        } catch {
-            if case .pronto = caricamento { return }
-            if !Task.isCancelled { caricamento = .errore }
-        }
-    }
-}
-
-struct RigaTreno: View {
-    let riga: RigaTabellone
-    let tipo: TipoTabellone
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(riga.orario)
-                    .font(.title3.weight(.bold))
-                    .strikethrough(riga.soppresso)
-                EtichettaRitardo(ritardo: riga.ritardo, soppresso: riga.soppresso)
-            }
-            .frame(width: 84, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(riga.luogoBello).font(.headline).lineLimit(1)
-                Text(riga.sigla).font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            VStack(spacing: 0) {
-                Text(t(.binarioBreve)).font(.caption2)
-                Text(riga.binario ?? "–").font(.title3.weight(.bold))
-            }
-            .foregroundStyle(riga.binarioCambiato ? Binario.avviso : Color.primary)
-            .frame(minWidth: 44)
-            .padding(.vertical, 4)
-            .background(
-                riga.binarioCambiato ? Binario.avvisoSfondo : Color.secondary.opacity(0.12),
-                in: RoundedRectangle(cornerRadius: 10)
+            let trovati = try await ProssimiTreni.shared.cerca(
+                leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: tr, quanti: Int32(quanti + 1)
             )
+            treni = trovati
+            quando = adesso()
+            diSolito = LeTuePartenze.shared.diSolito(treni: trovati, tratta: tr, statistiche: await ArchivioPuntualita.shared.carica())
+        } catch {
+            if !Task.isCancelled { errore = true }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(riga.descrizione(tipo: tipo))
+        caricamento = false
     }
 }

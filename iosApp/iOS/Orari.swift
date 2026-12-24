@@ -1,158 +1,152 @@
 import Shared
 import SwiftUI
 
-/// Pulsante «⋯» con «Salva orario», per la barra in alto di risultati, tabellone e corsa.
-struct PulsanteSalvaOrario: View {
-    @Binding var conferma: Bool
-    let salva: () -> Void
+/// Una voce di «Orari salvati».
+struct VoceOrario: Identifiable {
+    let id: String
+    let nome: String
+    let cosa: String
+    let quando: String
+    let testo: String
+}
+
+/// «Orari salvati» come nella tavola iOS-OrariSalvati: fotografie dell'orario, che si aprono anche senza rete.
+struct ContenutoOrariSalvati: View {
+    let voci: [VoceOrario]
+    var onApri: (String) -> Void = { _ in }
+    var onRinomina: (String) -> Void = { _ in }
+    var onElimina: (String) -> Void = { _ in }
 
     var body: some View {
-        Menu {
-            Button {
-                salva()
-                conferma = true
-                AccessibilityNotification.Announcement(t(.orarioSalvato)).post()
-            } label: {
-                Label(t(.salvaOrario), systemImage: "square.and.arrow.down")
+        Schermata(spazio: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.circle").font(.body.weight(.medium)).foregroundStyle(Binario.avviso).accessibilityHidden(true)
+                Text(t(.fotografiaOrario)).font(.subheadline).foregroundStyle(Binario.testo)
             }
-        } label: {
-            Image(systemName: "ellipsis.circle")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            ForEach(voci) { v in scheda(v) }
+            Nota(testo: t(.orariSalvatiVuoto)).padding(.horizontal, 12)
         }
-        .accessibilityLabel(t(.altreAzioni))
     }
-}
 
-extension View {
-    /// Mostra per due secondi «Orario salvato in Per te» in basso.
-    func confermaOrarioSalvato(_ mostra: Binding<Bool>) -> some View {
-        overlay(alignment: .bottom) {
-            if mostra.wrappedValue {
-                Text(t(.orarioSalvato))
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(.regularMaterial, in: Capsule())
-                    .padding(.bottom, 24)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .task {
-                        try? await Task.sleep(nanoseconds: 2_000_000_000)
-                        mostra.wrappedValue = false
+    private func scheda(_ v: VoceOrario) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button { onApri(v.id) } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(v.nome).font(.body.weight(.semibold)).foregroundStyle(Binario.testo).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Etichetta(testo: t(.nonSiAggiornaFrase), colore: Binario.testo3, sfondo: Binario.riempimento)
                     }
+                    Text(v.cosa).font(.callout).foregroundStyle(Binario.testo).multilineTextAlignment(.leading)
+                    Text(v.quando).font(.footnote).foregroundStyle(Binario.testo2)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            HStack(spacing: 8) {
+                tondo("pencil", t(.rinomina) + " " + v.nome) { onRinomina(v.id) }
+                ShareLink(item: v.testo) { icona("square.and.arrow.up", Binario.testo) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(t(.condividi) + " " + v.nome)
+                tondo("trash", t(.elimina) + " " + v.nome, colore: Binario.errore) { onElimina(v.id) }
+            }
+            .padding(.top, 4)
         }
-        .animation(.default, value: mostra.wrappedValue)
+        .padding(16)
+        .scheda()
+    }
+
+    private func icona(_ nome: String, _ colore: Color) -> some View {
+        Image(systemName: nome).font(.callout.weight(.medium)).foregroundStyle(colore)
+            .frame(width: 44, height: 44).background(Binario.riempimento, in: Circle())
+    }
+
+    private func tondo(_ nome: String, _ descrizione: String, colore: Color = Binario.testo, azione: @escaping () -> Void) -> some View {
+        Button(action: azione) { icona(nome, colore) }.buttonStyle(.plain).accessibilityLabel(descrizione)
     }
 }
 
-/// Per te › Orari salvati: le fotografie dell'orario, dal più recente.
 struct VistaOrariSalvati: View {
     @EnvironmentObject private var ambiente: Ambiente
     @State private var daRinominare: OrarioSalvato?
     @State private var nome = ""
+    @State private var aperto: String?
 
     var body: some View {
         let ora = adesso()
-        List {
-            Section {
-                ForEach(ambiente.orariSalvati, id: \.id) { o in
-                    NavigationLink {
-                        VistaOrarioSalvato(id: o.id)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(t(.nonSiAggiorna).uppercased())
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(Binario.avviso)
-                            Text(o.nome).font(.headline)
-                            Text(o.cosa).font(.subheadline)
-                            Text(o.quando(adessoMs: ora)).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .swipeActions {
-                        Button(t(.elimina), role: .destructive) { ambiente.orari.togli(id: o.id) }
-                        Button(t(.rinomina)) {
-                            nome = o.nome
-                            daRinominare = o
-                        }
-                    }
-                    .contextMenu {
-                        Button(t(.rinomina)) {
-                            nome = o.nome
-                            daRinominare = o
-                        }
-                        Button(t(.elimina), role: .destructive) { ambiente.orari.togli(id: o.id) }
-                    }
-                }
-            } header: {
-                Text(t(.orariSalvatiNota)).textCase(nil)
-            } footer: {
-                Text(t(.orariSalvatiVuoto))
-            }
-        }
+        ContenutoOrariSalvati(
+            voci: ambiente.orariSalvati.map { VoceOrario(id: $0.id, nome: $0.nome, cosa: $0.cosa, quando: $0.quandoCompleto(adessoMs: ora), testo: $0.testo()) },
+            onApri: { aperto = $0 },
+            onRinomina: { id in
+                guard let o = ambiente.orariSalvati.first(where: { $0.id == id }) else { return }
+                nome = o.nome
+                daRinominare = o
+            },
+            onElimina: { ambiente.orari.togli(id: $0) }
+        )
         .navigationTitle(t(.orariSalvati))
-        .alert(t(.rinomina), isPresented: rinominaAperta) {
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $aperto) { VistaOrarioSalvato(id: $0) }
+        .alert(t(.rinomina), isPresented: Binding(get: { daRinominare != nil }, set: { if !$0 { daRinominare = nil } })) {
             TextField(t(.nome), text: $nome)
             Button(t(.annulla), role: .cancel) { daRinominare = nil }
             Button(t(.salva)) {
-                if let o = daRinominare { ambiente.orari.rinomina(id: o.id, nome: nome) }
+                if let o = daRinominare { ambiente.orari.rinomina(id: o.id, nome: String(nome.prefix(60))) }
                 daRinominare = nil
             }
         }
     }
-
-    private var rinominaAperta: Binding<Bool> {
-        Binding(get: { daRinominare != nil }, set: { if !$0 { daRinominare = nil } })
-    }
 }
 
-/// Un orario salvato, senza rete. I treni si possono aprire: quella vista invece è dal vivo.
+/// Un orario salvato, senza rete: le stesse schede di risultati, tabellone e treno. Un tocco apre la corsa dal vivo.
 struct VistaOrarioSalvato: View {
     @EnvironmentObject private var ambiente: Ambiente
     let id: String
+    @State private var soluzione: Soluzione?
+    @State private var corsa: RigaTabellone?
 
     var body: some View {
         let orario = ambiente.orariSalvati.first { $0.id == id }
-        List {
+        Schermata(spazio: 10) {
             if let o = orario {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(t(.nonSiAggiorna).uppercased() + " · " + o.quando(adessoMs: adesso()))
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Binario.avviso)
-                        Text(o.cosa).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .listRowBackground(Binario.avvisoSfondo)
+                HStack(spacing: 8) {
+                    Etichetta(testo: t(.nonSiAggiornaFrase), colore: Binario.testo3, sfondo: Binario.neutroSfondo)
+                    Text(o.cosa).font(.footnote).foregroundStyle(Binario.testo2)
                 }
+                .padding(.horizontal, 4)
                 contenuto(o)
             } else {
-                Text(t(.orariSalvatiVuoto)).foregroundStyle(.secondary)
+                StatoVuoto(caso: .testo(t(.orariSalvatiVuoto)))
             }
         }
-        .navigationTitle(orario?.nome ?? "")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { TitoloBarra(titolo: orario?.nome ?? "", sotto: orario?.quandoCompleto(adessoMs: adesso())) }
+        .navigationDestination(item: $soluzione) { s in
+            if s.cambi > 0 { VistaViaggio(soluzione: s, da: orario?.da, a: orario?.a) } else { VistaDettaglio(soluzione: s) }
+        }
+        .navigationDestination(item: $corsa) { r in VistaCorsa(codiceOrigine: r.codiceOrigine, numero: r.numero, dataPartenzaMs: r.dataPartenzaMs) }
     }
 
     @ViewBuilder
     private func contenuto(_ o: OrarioSalvato) -> some View {
         switch o.tipo {
         case .soluzioni:
-            ForEach(Array(o.soluzioni.enumerated()), id: \.offset) { _, s in
-                DisclosureGroup {
-                    DettaglioSoluzione(soluzione: s)
-                } label: {
-                    RigaSoluzione(soluzione: s)
-                }
+            let righe = SchedeRisultatiKt.righeSalvate(soluzioni: o.soluzioni)
+            ForEach(righe.indices, id: \.self) { i in
+                Button { soluzione = o.soluzioni[i] } label: { SchedaRisultatoVista(r: righe[i]) }.buttonStyle(.plain)
             }
         case .tabellone:
-            ForEach(o.righe, id: \.idCorsa) { riga in
-                NavigationLink {
-                    VistaCorsa(codiceOrigine: riga.codiceOrigine, numero: riga.numero, dataPartenzaMs: riga.dataPartenzaMs)
-                } label: {
-                    RigaTreno(riga: riga, tipo: o.tipoTabellone ?? .partenze)
+            GruppoRighe {
+                ForEach(o.righe, id: \.idCorsa) { r in
+                    Button { corsa = r } label: { RigaTabelloneVista(r: SchedaStazioneKt.rigaStazione(r: r, diSolito: nil)) }.buttonStyle(.plain)
                 }
             }
         default:
             if let a = o.andamento {
-                ContenutoAndamento(andamento: a, quando: o.salvatoMs)
+                FermateTreno(fermate: SchedaTrenoKt.datiTreno(a: a, quandoMs: o.salvatoMs, preferito: false, seguito: false).fermate)
             }
         }
     }

@@ -9,7 +9,7 @@ mkdir -p "$(dirname "$DEST")"
 if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/orari/orario.bin?ref=ci-risultati" > "$DEST.tmp" 2>/dev/null \
    && [ "$(head -c 4 "$DEST.tmp")" = "$ATTESO" ]; then
   mv "$DEST.tmp" "$DEST"
-  echo "Orario sul telefono: $(stat -c %s "$DEST") byte, formato $ATTESO"
+  echo "Orario sul telefono: $(wc -c < "$DEST" | tr -d ' ') byte, formato $ATTESO"
 else
   rm -f "$DEST.tmp" "$DEST"
   echo "::warning::Orario sul telefono non disponibile nel formato $ATTESO: lancia il workflow «Orari ufficiali»"

@@ -38,6 +38,8 @@ targets:
         com.apple.security.application-groups:
           - group.it.miotreno.app
         com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
+        # La sveglia di fermata e «esci adesso» passano anche con una Full Immersion.
+        com.apple.developer.usernotifications.time-sensitive: true
     info:
       path: iOS/Info.plist
       properties:
@@ -55,6 +57,8 @@ targets:
           - it.miotreno.app.riepilogo
           - it.miotreno.app.lavori
           - it.miotreno.app.sveglia
+          - it.miotreno.app.registro
+          - it.miotreno.app.scioperi
         UIBackgroundModes:
           - fetch
         UILaunchScreen: {}

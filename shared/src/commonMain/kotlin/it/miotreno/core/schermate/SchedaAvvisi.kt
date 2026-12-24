@@ -23,7 +23,26 @@ data class GruppoAvvisi(val titolo: String, val avvisi: List<AvvisoVista>, val v
 /** I nomi dei filtri e i gruppi da mostrare con quello scelto. */
 data class PaginaAvvisi(val filtri: List<String>, val gruppi: List<GruppoAvvisi>)
 
+/** «Ricordami gli scioperi»: la notifica delle 18 del giorno prima. */
+data class PromemoriaSciopero(val quandoMs: Long, val titolo: String, val testo: String)
+
 object Avvisi {
+    /** Lo sciopero è nazionale o nomina una stazione delle tue tratte. */
+    fun toccaLeTratte(s: Sciopero, tratte: List<Tratta>): Boolean {
+        if (s.nazionale) return true
+        val parole = Lavori.parole(tratte)
+        return (s.titolo + " " + s.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole }
+    }
+
+    /** Una notifica per giorno, alle 18 del giorno prima, per gli scioperi in arrivo che toccano le tue tratte. */
+    fun promemoria(scioperi: List<Sciopero>, tratte: List<Tratta>, adessoMs: Long): List<PromemoriaSciopero> =
+        Scioperi.prossimi(scioperi, adessoMs).filter { toccaLeTratte(it, tratte) }.mapNotNull { s ->
+            val inizio = s.inizioMs ?: return@mapNotNull null
+            val prima = OraRoma.daEpoch(OraRoma.mezzanotte(inizio) - 12 * 3_600_000L)
+            val quando = OraRoma.aEpoch(prima.anno, prima.mese, prima.giorno, 18, 0)
+            if (quando <= adessoMs) null else PromemoriaSciopero(quando, Testi.t(Chiave.SCIOPERO_DOMANI), listOfNotNull(Scioperi.periodo(s), s.titolo).joinToString(" · "))
+        }.distinctBy { it.quandoMs }
+
     /** La pagina di Trenitalia con i treni garantiti durante gli scioperi (Infomobilità). */
     const val TRENI_GARANTITI = "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.html"
 

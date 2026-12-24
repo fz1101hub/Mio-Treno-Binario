@@ -68,6 +68,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.schermate.ViaggiLavoro
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -76,9 +77,6 @@ import it.miotreno.core.testi.Testi
 import it.miotreno.core.viaggi.RiepilogoViaggi
 import it.miotreno.core.viaggi.Statistiche
 import it.miotreno.core.viaggi.Viaggio
-
-/** Un viaggio della lista: «Giovedì 12 novembre · Roma Termini → Milano Centrale · Frecciarossa 9524 · 7:10». */
-data class VoceLavoro(val id: String, val data: String, val tratta: String, val treno: String, val prezzo: String?)
 
 class AzioniLavoro(
     val onIndietro: () -> Unit = {},
@@ -190,13 +188,14 @@ private fun RigaLavoro(v: VoceLavoro, primo: Boolean, azioni: AzioniLavoro) {
             TestoTratta(v.tratta, stile(15, FontWeight.Medium, p.testo), righe = 2)
             TestoTratta(v.treno, stile(12, colore = p.testo2))
         }
-        if (v.prezzo != null) {
+        val prezzoOra = v.prezzo
+        if (prezzoOra != null) {
             Column(
                 Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { azioni.onPrezzo(v.id) },
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(v.prezzo, style = stile(15, FontWeight.Bold, p.testo, cifreUguali = true))
+                Text(prezzoOra, style = stile(15, FontWeight.Bold, p.testo, cifreUguali = true))
                 Text(Testi.t(Chiave.SCRITTO_DA_TE), style = stile(11, colore = p.testo2))
             }
         } else {
@@ -209,13 +208,6 @@ private fun RigaLavoro(v: VoceLavoro, primo: Boolean, azioni: AzioniLavoro) {
     }
 }
 
-private fun voceLavoro(v: Viaggio): VoceLavoro {
-    val d = OraRoma.daEpoch(v.partenzaMs)
-    val giorno = "${Formati.nomeGiorno(d.giornoSettimana)} ${d.giorno} ${Formati.nomeMese(d.mese)}"
-    val nome = "${NomiTreni.lungo(v.categoria)} ${v.sigla.substringAfterLast(' ')}".trim()
-    return VoceLavoro(v.id, giorno, "${v.da} → ${v.a}", "$nome · ${OraRoma.oraMinuti(v.partenzaMs)}", v.prezzoCentesimi?.let { Formati.euro(it) })
-}
-
 /** Funzioni › Viaggi di lavoro: i viaggi del mese segnati come lavoro, con il prezzo, da esportare. */
 @Composable
 fun SchermataViaggiLavoro(app: MioTrenoApp, onIndietro: () -> Unit) {
@@ -225,35 +217,31 @@ fun SchermataViaggiLavoro(app: MioTrenoApp, onIndietro: () -> Unit) {
     var periodo by remember { mutableIntStateOf(oggi.anno * 12 + oggi.mese - 1) }
     val anno = periodo / 12
     val mese = periodo % 12 + 1
-    val lavoro = remember(viaggi, periodo) { NotaSpese.delMese(viaggi, anno, mese) }
-    val altri = remember(viaggi, periodo) {
-        viaggi.filter { val d = OraRoma.daEpoch(it.partenzaMs); !it.lavoro && d.anno == anno && d.mese == mese }.sortedBy { it.partenzaMs }
-    }
+    val v = remember(viaggi, periodo) { ViaggiLavoro.pagina(viaggi, anno, mese) }
     var daPrezzare by remember { mutableStateOf<Viaggio?>(null) }
     var file by remember { mutableStateOf<String?>(null) }
-    val nomeMese = "${Formati.nomeMese(mese).replaceFirstChar { it.uppercase() }} $anno"
     val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) {
             file = runCatching {
-                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(NotaSpese.csv(lavoro).toByteArray()) }
+                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(NotaSpese.csv(v.viaggi).toByteArray()) }
                 Testi.t(Chiave.FILE_SALVATO)
-            }.getOrElse { Testi.t(Chiave.ERRORE_RETE) }
+            }.getOrElse { Testi.t(Chiave.FILE_NON_SALVATO) }
         }
     }
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
             file = runCatching {
-                contesto.contentResolver.openOutputStream(uri, "wt")?.use { scriviPdf(it, nomeMese, lavoro) }
+                contesto.contentResolver.openOutputStream(uri, "wt")?.use { scriviPdf(it, v.mese, v.viaggi) }
                 Testi.t(Chiave.FILE_SALVATO)
-            }.getOrElse { Testi.t(Chiave.ERRORE_RETE) }
+            }.getOrElse { Testi.t(Chiave.FILE_NON_SALVATO) }
         }
     }
     ContenutoViaggiLavoro(
-        etichetta = Testi.t(Chiave.NOTA_SPESE_ETICHETTA, nomeMese, lavoro.size.toString()),
-        totale = Formati.euro(NotaSpese.totale(lavoro)),
-        daCompletare = lavoro.count { it.prezzoCentesimi == null },
-        voci = lavoro.map(::voceLavoro),
-        altri = altri.map(::voceLavoro),
+        etichetta = v.etichetta,
+        totale = v.totale,
+        daCompletare = v.daCompletare,
+        voci = v.voci,
+        altri = v.altri,
         file = file,
         azioni = AzioniLavoro(
             onIndietro = onIndietro,
@@ -266,8 +254,8 @@ fun SchermataViaggiLavoro(app: MioTrenoApp, onIndietro: () -> Unit) {
         ),
     )
 
-    daPrezzare?.let { v ->
-        var prezzo by remember(v.id) { mutableStateOf(v.prezzoCentesimi?.let { Formati.euro(it).filter { c -> c.isDigit() || c == ',' || c == '.' } } ?: "") }
+    daPrezzare?.let { scelto ->
+        var prezzo by remember(scelto.id) { mutableStateOf(ViaggiLavoro.prezzoDaScrivere(scelto.prezzoCentesimi)) }
         AlertDialog(
             onDismissRequest = { daPrezzare = null },
             containerColor = colori.superficie,
@@ -283,15 +271,15 @@ fun SchermataViaggiLavoro(app: MioTrenoApp, onIndietro: () -> Unit) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    app.diario.segnaLavoro(v.id, true, centesimiDa(prezzo))
+                    app.diario.segnaLavoro(scelto.id, true, ViaggiLavoro.centesimi(prezzo))
                     daPrezzare = null
                 }) { Text(Testi.t(Chiave.SALVA), style = stile(14, FontWeight.Medium, colori.primario)) }
             },
             dismissButton = {
                 Row {
-                    if (v.lavoro) {
+                    if (scelto.lavoro) {
                         TextButton(onClick = {
-                            app.diario.segnaLavoro(v.id, false, v.prezzoCentesimi)
+                            app.diario.segnaLavoro(scelto.id, false, scelto.prezzoCentesimi)
                             daPrezzare = null
                         }) { Text(Testi.t(Chiave.RIMUOVI), style = stile(14, FontWeight.Medium, colori.errore)) }
                     }
@@ -344,10 +332,4 @@ private fun scriviPdf(uscita: java.io.OutputStream, mese: String, viaggi: List<V
     documento.finishPage(pagina)
     documento.writeTo(uscita)
     documento.close()
-}
-
-/** "35", "35,50", "35.5" → centesimi; vuoto o non valido → null. */
-internal fun centesimiDa(testo: String): Int? {
-    val valore = testo.trim().replace(',', '.').toDoubleOrNull() ?: return null
-    return (valore * 100 + 0.5).toInt().takeIf { it > 0 }
 }

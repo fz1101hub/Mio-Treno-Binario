@@ -5,12 +5,16 @@ import Shared
 @main
 struct MioTrenoApp: App {
     @StateObject private var ambiente = Ambiente.condiviso
+    /// «Aspetto» in Impostazioni: come il telefono, chiaro o scuro.
+    @AppStorage("aspetto") private var aspetto = "sistema"
 
     var body: some Scene {
         WindowGroup {
             Radice()
                 .environmentObject(ambiente)
-                .tint(Binario.verde)
+                .tint(Binario.verdeTesto)
+                .preferredColorScheme(aspetto == "chiaro" ? .light : aspetto == "scuro" ? .dark : nil)
+                .task { OrarioSulTelefono.shared.aggiornaSeServe() }
         }
         // Treno seguito: quando iOS lo concede, aggiorna la Live Activity anche ad app chiusa.
         // Riepilogo del mattino: verso le 7:15 mette i treni veri nella notifica delle 7:30.
@@ -27,6 +31,15 @@ struct MioTrenoApp: App {
         .backgroundTask(.appRefresh(GestoreLavori.idAggiornamento)) {
             let ambiente = await Ambiente.condiviso
             await GestoreLavori.shared.controlla(ambiente: ambiente)
+        }
+        // «Registra i miei preferiti»: la sera scrive com'è andata la corsa di oggi.
+        .backgroundTask(.appRefresh(GestoreRegistro.idAggiornamento)) {
+            let ambiente = await Ambiente.condiviso
+            await GestoreRegistro.shared.controlla(ambiente: ambiente)
+        }
+        .backgroundTask(.appRefresh(GestoreScioperi.idAggiornamento)) {
+            let ambiente = await Ambiente.condiviso
+            await GestoreScioperi.shared.controlla(ambiente: ambiente)
         }
         .backgroundTask(.appRefresh(GestoreSegui.idAggiornamento)) {
             let ambiente = await Ambiente.condiviso
@@ -45,55 +58,74 @@ enum Scheda: Hashable {
 
 struct Radice: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @StateObject private var piano = PianoViaggio()
     @State private var scheda: Scheda = .pianifica
     @State private var stazione: Stazione?
+    @State private var tratta: String?
+    @State private var percorsoPianifica: [DestinazionePianifica] = []
+    @State private var percorsoPartenze: [DestinazionePartenze] = []
     @State private var percorsoPerTe: [DestinazionePerTe] = []
+    @Environment(\.scenePhase) private var fase
+    @State private var completa = false
+    @State private var ultimoControllo: Int64 = 0
 
     var body: some View {
         if let tratta = trattaSemplice, !completa {
             VistaSemplice(tratta: tratta, onEsci: { completa = true })
         } else if !ambiente.dati.primoAvvioFatto {
-            VistaPrimoAvvio(
-                onInizia: { ambiente.dati.segnaPrimoAvvioFatto() },
-                onScegli: {
-                    ambiente.dati.segnaPrimoAvvioFatto()
-                    scheda = .perTe
-                    percorsoPerTe = [.impostazioni, .funzioni]
-                }
-            )
+            VistaPrimoAvvio()
         } else {
             TabView(selection: $scheda) {
-                VistaPianifica()
-                    .tabItem { Label(t(.schedaPianifica), systemImage: "magnifyingglass") }
-                    .tag(Scheda.pianifica)
-                VistaPartenze(stazione: $stazione)
-                    .tabItem { Label(t(.schedaPartenze), systemImage: "tram.fill") }
-                    .tag(Scheda.partenze)
-                VistaPerTe(percorso: $percorsoPerTe, onApri: { s in
-                    stazione = s
-                    ambiente.dati.ultimaStazione = s
+                VistaPianifica(percorso: $percorsoPianifica) { id in
+                    tratta = id
+                    percorsoPartenze = []
                     scheda = .partenze
-                })
-                .tabItem { Label(t(.schedaPerTe), systemImage: "person.crop.circle") }
+                }
+                .tabItem { Label(t(.schedaPianifica), systemImage: "magnifyingglass") }
+                .tag(Scheda.pianifica)
+                VistaPartenze(tratta: $tratta, percorso: $percorsoPartenze, stazione: $stazione) { scheda = .pianifica }
+                    .tabItem { Label(t(.schedaPartenze), systemImage: "clock") }
+                    .tag(Scheda.partenze)
+                VistaPerTe(
+                    percorso: $percorsoPerTe,
+                    onStazione: apri,
+                    onTratta: { id in
+                        tratta = id
+                        percorsoPartenze = []
+                        scheda = .partenze
+                    },
+                    onCerca: { scheda = .pianifica }
+                )
+                .tabItem { Label(t(.schedaPerTe), systemImage: "person") }
                 .tag(Scheda.perTe)
             }
-            .onAppear {
-                if stazione == nil { stazione = ambiente.dati.ultimaStazione }
-            }
+            .environmentObject(piano)
             .onChange(of: fase) { _, nuova in
                 // Al ritorno in primo piano la Live Activity del treno seguito si aggiorna subito.
                 if nuova == .active {
                     GestoreSegui.shared.riprendi(ambiente: ambiente)
                     Task { await controllaStazioneVicina() }
+                    Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }
+                    GestoreScioperi.shared.aggiorna(ambiente: ambiente)
                 }
             }
             .task { await controllaStazioneVicina() }
+            // Un tocco sulla Live Activity apre «In viaggio».
+            .onOpenURL { url in
+                guard url.scheme == "miotreno", url.host() == "viaggio" else { return }
+                scheda = .perTe
+                percorsoPerTe = [.inViaggio]
+            }
         }
     }
 
-    @Environment(\.scenePhase) private var fase
-    @State private var completa = false
-    @State private var ultimoControllo: Int64 = 0
+    /// Apre il tabellone di una stazione nella scheda Partenze.
+    private func apri(_ s: Stazione) {
+        stazione = s
+        ambiente.dati.ultimaStazione = s
+        percorsoPartenze = [.stazione]
+        scheda = .partenze
+    }
 
     /// Funzione «Arrivo in stazione»: tornando nell'app vicino a una tua stazione, Partenze si apre su quella.
     private func controllaStazioneVicina() async {
@@ -111,10 +143,8 @@ struct Radice: View {
             viaggiaTreno: ambiente.viaggiaTreno, stazioni: stazioni, tu: tu
         ) else { return }
         // Solo dalle schede principali: non si interrompe una ricerca o una corsa aperta.
-        guard percorsoPerTe.isEmpty else { return }
-        stazione = vicina
-        ambiente.dati.ultimaStazione = vicina
-        scheda = .partenze
+        guard percorsoPerTe.isEmpty, percorsoPianifica.isEmpty, percorsoPartenze.isEmpty else { return }
+        apri(vicina)
         AccessibilityNotification.Announcement(ArrivoInStazione.shared.messaggio(stazione: vicina)).post()
     }
 

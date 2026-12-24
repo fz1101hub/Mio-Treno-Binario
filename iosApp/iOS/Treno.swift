@@ -2,63 +2,36 @@ import SwiftUI
 import UserNotifications
 import Shared
 
-/// Cerca un treno per numero e ne mostra l'andamento. Si apre da Pianifica e da Per te.
+/// Cerca un treno per numero. Si apre da Pianifica e da Per te.
 struct VistaTreno: View {
-    @EnvironmentObject private var ambiente: Ambiente
     @State private var testo = ""
     @State private var cercato: Int32?
-    @State private var giro = 0
-    @State private var caricamento: Caricamento<Andamento?>?
+    @FocusState private var attivo: Bool
 
     var body: some View {
-        List {
-            Section {
-                HStack {
+        Schermata(spazio: 12) {
+            GruppoRighe {
+                HStack(spacing: 10) {
+                    Image(systemName: "tram").foregroundStyle(Binario.testo2).accessibilityHidden(true)
                     TextField(t(.cercaTreno), text: $testo)
                         .keyboardType(.numberPad)
-                        .onSubmit(cerca)
-                    Button(t(.cerca), action: cerca)
-                        .buttonStyle(.borderedProminent)
+                        .focused($attivo)
+                        .onChange(of: testo) { _, nuovo in
+                            let cifre = String(nuovo.filter(\.isNumber).prefix(6))
+                            if cifre != nuovo { testo = cifre }
+                        }
                 }
+                .padding(.horizontal, 16).frame(minHeight: 56)
             }
-            switch caricamento {
-            case .none:
-                EmptyView()
-            case .some(.inCorso):
-                HStack { Spacer(); ProgressView(); Spacer() }
-                    .listRowBackground(Color.clear)
-            case .some(.errore):
-                Text(t(.erroreRete)).foregroundStyle(.secondary)
-            case .some(.pronto(let andamento, let quando)):
-                if let a = andamento {
-                    ContenutoAndamento(andamento: a, quando: quando)
-                } else {
-                    Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
-                }
+            PulsantePrimario(testo: t(.cerca), abilitato: Int32(testo) != nil) {
+                attivo = false
+                cercato = Int32(testo)
             }
         }
         .navigationTitle(t(.cercaTrenoNumero))
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(cercato ?? 0)-\(giro)") {
-            guard let numero = cercato else { return }
-            caricamento = .inCorso
-            while !Task.isCancelled {
-                do {
-                    let a = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
-                    caricamento = .pronto(a, adesso())
-                } catch {
-                    if case .some(.pronto) = caricamento {} else if !Task.isCancelled { caricamento = .errore }
-                }
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
-            }
-        }
-    }
-
-    private func cerca() {
-        let cifre = testo.filter(\.isNumber)
-        guard let numero = Int32(cifre) else { return }
-        cercato = numero
-        giro += 1
+        .navigationDestination(item: $cercato) { n in VistaTrenoNumero(numero: n) }
+        .onAppear { attivo = cercato == nil }
     }
 }
 
@@ -80,9 +53,109 @@ struct VistaTrenoNumero: View {
     let numero: Int32
 
     var body: some View {
-        VistaAndamento(numero: numero) { vt in
-            try await vt.andamentoDiOggi(numero: numero)
+        VistaAndamento(numero: numero) { vt in try await vt.andamentoDiOggi(numero: numero) }
+    }
+}
+
+/// Le fermate di un treno sulla linea, con orari, ritardi e binari.
+struct FermateTreno: View {
+    let fermate: [FermataTreno]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(fermate.enumerated()), id: \.offset) { i, f in
+                RigaLinea(
+                    ora: f.ora, nome: f.nome, nota: f.nota,
+                    coloreNota: f.soppressa ? Binario.errore : (f.passata ? Binario.testo2 : Binario.avviso),
+                    pieno: i == 0 || i == fermate.count - 1, prima: i == 0, ultima: i == fermate.count - 1, passata: f.passata || f.soppressa,
+                    coda: f.binario.map { AnyView(ChipBinario(numero: $0, confermato: f.binarioConfermato)) }
+                )
+            }
         }
+        .padding(16)
+        .scheda()
+    }
+}
+
+/// Un treno con tutte le sue fermate, senza rete.
+struct ContenutoTreno<Extra: View>: View {
+    let d: DatiTreno
+    var onSegui: () -> Void = {}
+    @ViewBuilder let extra: Extra
+    @State private var scelta: String?
+
+    var body: some View {
+        Schermata(spazio: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(t(.ultimoRilevamentoTitolo)).font(.footnote).foregroundStyle(Binario.testo2)
+                    Text(d.ultimo ?? "–").font(.callout.weight(.medium)).foregroundStyle(Binario.testo)
+                    if let nome = d.prossimaNome {
+                        Text(t(.prossimaFermataTitolo)).font(.footnote).foregroundStyle(Binario.testo2).padding(.top, 6)
+                        prossima(nome).font(.callout.weight(.medium)).foregroundStyle(Binario.testo)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                ritardo
+            }
+            .padding(16)
+            .scheda()
+            let future = d.fermate.filter { !$0.passata && !$0.soppressa && $0.prevista != nil }
+            if !future.isEmpty { aCheOra(future) }
+            FermateTreno(fermate: d.fermate)
+            PulsantePrimario(testo: t(d.seguito ? .smettiDiSeguire : .avvisami), azione: onSegui)
+            extra
+        }
+    }
+
+    private func prossima(_ nome: String) -> Text {
+        let ora = d.prossimaOrario ?? ""
+        guard let prevista = d.prossimaPrevista, prevista != ora else { return Text(t(.luogoAlle, nome, ora)) }
+        return Text(t(.luogoAlle, nome, "").trimmingCharacters(in: .whitespaces) + " ") + Text(prevista).fontWeight(.bold).foregroundColor(Binario.avviso)
+            + Text(" ") + Text(ora).font(.footnote).strikethrough().foregroundColor(Binario.testo2)
+    }
+
+    private var ritardo: some View {
+        let minuti = d.ritardo?.int32Value
+        let tono = Tono.ritardo(minuti, soppresso: d.soppresso)
+        return VStack(spacing: 2) {
+            if !d.soppresso { Text(t(.voceRitardo)).font(.caption2.weight(.bold)) }
+            Text(d.soppresso ? t(.soppresso) : minuti.map { $0 > 0 ? "+\($0)′" : "0′" } ?? "–")
+                .font(d.soppresso ? .footnote.weight(.bold) : .title2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(d.dati).font(.caption2)
+        }
+        .foregroundStyle(tono.colore)
+        .padding(10)
+        .frame(minWidth: 88)
+        .background(tono.sfondo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// «A che ora arriva a…»: si sceglie la fermata.
+    private func aCheOra(_ future: [FermataTreno]) -> some View {
+        let f = future.first { $0.nome == scelta } ?? future[future.count - 1]
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t(.aCheOraArriva)).font(.footnote).foregroundStyle(Binario.testo2)
+                Menu {
+                    ForEach(future, id: \.nome) { x in Button(x.nome) { scelta = x.nome } }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(f.nome).font(.callout.weight(.medium)).lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down").font(.caption)
+                    }
+                    .foregroundStyle(Binario.verdeTesto)
+                }
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 0) {
+                let prevista = f.prevista ?? f.ora
+                Text(prevista).font(.title2.weight(.bold)).monospacedDigit().foregroundStyle(prevista != f.ora ? Binario.avviso : Binario.testo)
+                Text(t(.previstaAlle, f.ora)).font(.caption).foregroundStyle(Binario.testo2)
+            }
+        }
+        .padding(16)
+        .scheda()
     }
 }
 
@@ -92,145 +165,85 @@ private struct VistaAndamento: View {
     let carica: (ViaggiaTreno) async throws -> Andamento?
     @State private var caricamento: Caricamento<Andamento?> = .inCorso
     @State private var giro = 0
-    @State private var salvato = false
+    @State private var richiesta: RichiestaSegui?
+    @State private var messaggio: String?
 
     var body: some View {
-        List {
+        let _ = ambiente.stato
+        Group {
             switch caricamento {
-            case .inCorso:
-                HStack { Spacer(); ProgressView(); Spacer() }
-                    .listRowBackground(Color.clear)
-            case .errore:
-                VStack(spacing: 12) {
-                    Text(t(.erroreRete)).foregroundStyle(.secondary)
-                    Button(t(.riprova)) { giro += 1 }.buttonStyle(.borderedProminent)
-                }
-                .frame(maxWidth: .infinity)
-            case .pronto(let andamento, let quando):
-                if let a = andamento {
-                    // Funzione «Stima»: solo se il treno è tra due fermate.
-                    if ambiente.dati.attiva(funzione: .stima) && Stima.shared.tratto(a: a) != nil {
-                        RigaStima(andamento: a)
+            case .inCorso: vuoto(.attesa)
+            case .errore: vuoto(.errore { giro += 1 })
+            case .pronto(nil, _): vuoto(.testo(t(.trenoNonTrovato)))
+            case .pronto(let a?, let quando):
+                let seguito = Seguiti.questo(a, ambiente)
+                ContenutoTreno(
+                    d: SchedaTrenoKt.datiTreno(a: a, quandoMs: quando, preferito: ambiente.dati.trenoPreferito(numero: a.numero), seguito: seguito),
+                    onSegui: {
+                        if seguito { GestoreSegui.shared.smetti(ambiente: ambiente) }
+                        else if !a.soppresso, !a.arrivato { richiesta = RichiestaSegui.companion.perTreno(a: a) }
                     }
-                    ContenutoAndamento(andamento: a, quando: quando)
-                } else {
-                    Text(t(.trenoNonTrovato)).foregroundStyle(.secondary)
+                ) {
+                    // Funzione «Stima»: solo se il treno è tra due fermate.
+                    if ambiente.dati.attiva(funzione: .stima), Stima.shared.tratto(a: a) != nil { RigaStima(andamento: a) }
+                    // Treno arrivato in ritardo: che cosa spetta con un biglietto singolo.
+                    if let e = IndennizzoTreno.shared.esito(a: a) { SchedaIndennizzo(esito: e, andamento: a) }
                 }
             }
         }
+        .refreshable { await aggiorna() }
         .navigationTitle(titolo)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let a = caricato, !a.soppresso, !a.arrivato {
-                ToolbarItem(placement: .topBarTrailing) {
-                    let seguito = ambiente.dati.trenoSeguito(adessoMs: adesso())
-                    let questo = seguito != nil && seguito?.numero == a.numero && seguito?.dataPartenzaMs == a.dataPartenzaMs
-                    Button {
-                        if questo {
-                            GestoreSegui.shared.smetti(ambiente: ambiente)
-                        } else {
-                            GestoreSegui.shared.segui(a, ambiente: ambiente)
-                        }
-                    } label: {
-                        Image(systemName: questo ? "bell.fill" : "bell")
-                    }
-                    .accessibilityLabel(t(questo ? .smettiDiSeguire : .segui))
-                }
-            }
             if let a = caricato {
-                ToolbarItem(placement: .topBarTrailing) {
-                    PulsanteSalvaOrario(conferma: $salvato) {
+                TitoloBarra(titolo: titolo, sotto: "\(a.origineBella) → \(a.destinazioneBella)")
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    let preferito = ambiente.dati.trenoPreferito(numero: a.numero)
+                    Button {
+                        if preferito {
+                            ambiente.dati.togliTrenoPreferito(numero: a.numero)
+                        } else if !ambiente.dati.aggiungiTrenoPreferito(treno: SchedaTrenoKt.trenoPreferitoDa(a: a)) {
+                            messaggio = t(.preferitiPieni)
+                        }
+                    } label: { Image(systemName: preferito ? "heart.fill" : "heart") }
+                    .accessibilityLabel(t(preferito ? .togliPreferiti : .aggiungiPreferiti))
+                    Button {
                         _ = ambiente.orari.salvaCorsa(andamento: a, adessoMs: adesso())
-                    }
+                        messaggio = t(.orarioSalvato)
+                    } label: { Image(systemName: "square.and.arrow.down") }
+                    .accessibilityLabel(t(.salvaOrario))
                 }
             }
         }
-        .confermaOrarioSalvato($salvato)
+        .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
+        .avvisino($messaggio)
         .task(id: giro) {
             while !Task.isCancelled {
-                do {
-                    let a = try await carica(ambiente.viaggiaTreno)
-                    caricamento = .pronto(a, adesso())
-                } catch {
-                    if case .pronto = caricamento {} else if !Task.isCancelled { caricamento = .errore }
-                }
+                await aggiorna()
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         }
     }
 
+    private func vuoto(_ caso: StatoVuoto.Caso) -> some View {
+        StatoVuoto(caso: caso).frame(maxHeight: .infinity).sfondoBinario()
+    }
+
+    private func aggiorna() async {
+        do {
+            caricamento = .pronto(try await carica(ambiente.viaggiaTreno), adesso())
+        } catch {
+            if case .pronto = caricamento {} else if !Task.isCancelled { caricamento = .errore }
+        }
+    }
+
     private var titolo: String {
-        if let a = caricato { return "\(a.categoria) \(numero)" }
-        return String(numero)
+        caricato.map { "\(NomiTreni.shared.lungo(categoria: $0.categoria)) \($0.numero)" } ?? String(numero)
     }
 
     private var caricato: Andamento? {
         if case .pronto(let a, _) = caricamento { return a }
         return nil
-    }
-}
-
-/// Riepilogo e fermate di un treno, da mettere dentro una List.
-struct ContenutoAndamento: View {
-    let andamento: Andamento
-    let quando: Int64
-
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("\(andamento.categoria) \(andamento.numero)").font(.subheadline).foregroundStyle(.secondary)
-                Text("\(andamento.origineBella) → \(andamento.destinazioneBella)").font(.title3.weight(.bold))
-                HStack {
-                    EtichettaRitardo(ritardo: andamento.ritardo, soppresso: andamento.soppresso)
-                    if andamento.arrivato {
-                        Text(t(.arrivato)).foregroundStyle(.secondary)
-                    } else if andamento.nonPartito {
-                        Text(t(.nonPartito)).foregroundStyle(.secondary)
-                    }
-                }
-                if let luogo = andamento.ultimoRilevamentoLuogo, let ora = andamento.ultimoRilevamentoMs, ora.int64Value > 0 {
-                    Text(t(.ultimoRilevamento, NomiStazioni.shared.bello(nome: luogo), oraMinuti(ora.int64Value)))
-                        .font(.subheadline)
-                }
-                Text(t(.aggiornatoAlle, oraMinuti(quando))).font(.caption).foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 4)
-        }
-        // Treno arrivato in ritardo: che cosa spetta con un biglietto singolo.
-        if let e = IndennizzoTreno.shared.esito(a: andamento) {
-            SchedaIndennizzo(esito: e, andamento: andamento)
-        }
-        Section(t(.fermate)) {
-            ForEach(Array(andamento.fermate.enumerated()), id: \.offset) { _, fermata in
-                RigaFermata(fermata: fermata)
-            }
-        }
-    }
-}
-
-private struct RigaFermata: View {
-    let fermata: Fermata
-
-    var body: some View {
-        let orario = fermata.orarioProgrammatoMs.map { oraMinuti($0.int64Value) } ?? "–"
-        let attenuata = fermata.passata || fermata.soppressa
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(orario).font(.headline).frame(width: 52, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(fermata.nomeBello).strikethrough(fermata.soppressa)
-                if fermata.soppressa {
-                    Text(t(.fermataSoppressa)).font(.caption).foregroundStyle(Binario.errore)
-                } else if fermata.ritardo > 0 {
-                    Text(t(.ritardoMinuti, String(fermata.ritardo))).font(.caption).foregroundStyle(Binario.avviso)
-                }
-            }
-            Spacer()
-            if let b = fermata.binario {
-                Text(t(.binario, b)).font(.subheadline)
-            }
-        }
-        .foregroundStyle(attenuata ? .secondary : .primary)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -242,20 +255,22 @@ private struct RigaStima: View {
     @State private var inCorso = false
 
     var body: some View {
-        Section {
+        VStack(alignment: .leading, spacing: 8) {
             if let testo {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(testo).font(.headline)
-                    Text(t(.stimaNota)).font(.caption).foregroundStyle(.secondary)
-                }
+                Text(testo).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+                Text(t(.stimaNota)).font(.footnote).foregroundStyle(Binario.testo2)
             }
             Button {
                 Task { await calcola() }
             } label: {
-                Label(t(.stimaCalcola), systemImage: "location")
+                Label(t(.stimaCalcola), systemImage: "location").font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
             }
+            .buttonStyle(.plain)
             .disabled(inCorso)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .scheda()
     }
 
     private func calcola() async {
@@ -285,33 +300,40 @@ private struct SchedaIndennizzo: View {
     var body: some View {
         let minuti = IndennizzoTreno.shared.fasceMinuti()
         let testi = IndennizzoTreno.shared.fasceTesti()
-        Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(esito.titolo).font(.title3.weight(.bold)).foregroundStyle(Binario.ok)
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(esito.titolo).font(.title3.weight(.bold))
                 Text(esito.condizione).font(.subheadline)
             }
-            ForEach(0..<minuti.count, id: \.self) { i in
-                let tuo = i == Int(esito.fascia)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(minuti[i]).frame(width: 88, alignment: .leading)
-                    Text(testi[i] + (tuo ? " · " + t(.indennizzoTuoCaso) : ""))
-                        .foregroundStyle(tuo ? Binario.ok : Color.secondary)
+            .foregroundStyle(Binario.ok)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Binario.okSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            TitoloGruppo(testo: t(.indennizzoTitolo))
+            VStack(spacing: 0) {
+                ForEach(0..<minuti.count, id: \.self) { i in
+                    let tuo = i == Int(esito.fascia)
+                    if i > 0 { Divisore() }
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(minuti[i]).font(.subheadline.weight(.semibold)).frame(width: 96, alignment: .leading)
+                        Text(testi[i] + (tuo ? " · " + t(.indennizzoTuoCaso) : "")).font(tuo ? .subheadline.weight(.semibold) : .subheadline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .foregroundStyle(tuo ? Binario.ok : Binario.testo)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .background(tuo ? Binario.tonale : Color.clear)
+                    .accessibilityElement(children: .combine)
                 }
-                .font(tuo ? .subheadline.weight(.semibold) : .subheadline)
-                .accessibilityElement(children: .combine)
             }
-            if let url = URL(string: esito.link) {
-                Link(t(esito.italo ? .indennizzoVerificaItalo : .indennizzoChiediTrenitalia), destination: url)
-            }
+            .scheda()
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            Nota(testo: t(.indennizzoRegola) + " " + t(.indennizzoNota)).padding(.horizontal, 12)
+            PulsantePrimario(testo: t(esito.italo ? .indennizzoVerificaItalo : .indennizzoChiediTrenitalia)) { Apri.link(esito.link) }
             if ricordato {
-                Text(t(.indennizzoRicordato)).foregroundStyle(Binario.ok)
+                Text(t(.indennizzoRicordato)).font(.subheadline).foregroundStyle(Binario.ok).frame(maxWidth: .infinity)
             } else {
-                Button(t(.indennizzoRicorda)) { ricorda() }
+                Button(t(.indennizzoRicorda)) { ricorda() }.font(.body.weight(.semibold)).tint(Binario.verdeTesto).frame(maxWidth: .infinity, minHeight: 44)
             }
-        } header: {
-            Text(t(.indennizzoTitolo))
-        } footer: {
-            Text(t(.indennizzoRegola) + " " + t(.indennizzoNota))
         }
     }
 

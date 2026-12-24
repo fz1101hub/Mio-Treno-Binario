@@ -40,4 +40,5 @@ typealias StazioneAccessibile = it.miotreno.core.schermate.StazioneAccessibile
 typealias AvvisoAscensore = it.miotreno.core.schermate.AvvisoAscensore
 typealias RigaAccesso = it.miotreno.core.schermate.RigaAccesso
 typealias RigaCambio = it.miotreno.core.schermate.RigaCambio
+typealias VoceLavoro = it.miotreno.core.schermate.VoceLavoro
 typealias GiornoSveglia = it.miotreno.core.schermate.GiornoSveglia

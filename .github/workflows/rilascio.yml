@@ -135,6 +135,19 @@ jobs:
           rm -rf shared/build/XCFrameworks/debug
           mkdir -p shared/build/XCFrameworks/debug
           cp -R shared/build/XCFrameworks/release/Shared.xcframework shared/build/XCFrameworks/debug/
+      - name: Statistiche e orario sul telefono
+        # Gli stessi due file dell'app Android: la puntualità calcolata da Binario e l'indice degli orari ufficiali.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p iosApp/iOS/Risorse
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/stats_v1.json.gz" \
+              https://raw.githubusercontent.com/fz1101hub/binario/main/app/src/main/assets/punctuality/stats_v1.json.gz; then
+            python3 -I .github/scripts/statistiche-binario.py "$RUNNER_TEMP/stats_v1.json.gz" iosApp/iOS/Risorse/puntualita.tsv
+          else
+            echo "::warning::Statistiche di Binario non scaricate"
+          fi
+          bash .github/scripts/orario-pubblicato.sh iosApp/iOS/Risorse/orario.bin
       - name: Progetto Xcode (XcodeGen)
         id: gen
         run: |

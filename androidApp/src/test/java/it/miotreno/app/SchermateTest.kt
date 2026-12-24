@@ -58,6 +58,9 @@ import it.miotreno.app.ui.ContenutoAccessibilita
 import it.miotreno.app.ui.RigaAccesso
 import it.miotreno.app.ui.StazioneAccessibile
 import it.miotreno.core.schermate.StatoAccesso
+import it.miotreno.core.schermate.TonoSemplice
+import it.miotreno.core.schermate.VistaSempliceDati
+import it.miotreno.app.ui.ContenutoSemplice
 import it.miotreno.app.ui.ContenutoPuntualita
 import it.miotreno.core.puntualita.FasciaOraria
 import it.miotreno.core.puntualita.GiornoTreno
@@ -625,6 +628,17 @@ class SchermateTest {
                 i to GiornoTreno("2026-11-%02d".format(i + 1), 3214, "REG", "S1", "S2", r, false, null, 0)
             },
             registra = true, binario = true,
+        )
+    }
+
+    @Test
+    fun vistaSemplice() = foto("M3-VistaSemplice", null) {
+        ContenutoSemplice(
+            VistaSempliceDati(
+                "Per tornare a casa", "Da Roma Tiburtina a Roma Ostiense", "17:42", "Binario 9", "È in orario", TonoSemplice.OK,
+                "Esci tra 10 minuti: arrivi con calma.", "Voglio andare al lavoro", "Sto arrivando",
+            ),
+            stato = 1, onAvvisa = {}, onAltro = {}, onEsci = {},
         )
     }
 

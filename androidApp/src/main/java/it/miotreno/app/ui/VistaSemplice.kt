@@ -1,23 +1,24 @@
 package it.miotreno.app.ui
 
+import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,17 +26,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.schermate.Semplice
+import it.miotreno.core.schermate.TonoSemplice
+import it.miotreno.core.schermate.VistaSempliceDati
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -46,17 +57,98 @@ import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
+/** «Vista semplice» come nella tavola M3-VistaSemplice, senza rete. [stato]: 0 carica, 1 pronto, 2 errore. */
+@Composable
+fun ContenutoSemplice(v: VistaSempliceDati, stato: Int, onAvvisa: () -> Unit, onAltro: () -> Unit, onEsci: () -> Unit) {
+    val p = colori
+    BoxWithConstraints(Modifier.fillMaxSize().background(p.sfondo).safeDrawingPadding()) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(v.titolo, style = stile(28, FontWeight.Bold, p.testo).copy(lineHeight = 34.sp), modifier = Modifier.semantics { heading() })
+                Text(v.tratta, style = stile(20, colore = p.testo2).copy(lineHeight = 26.sp))
+                val oraTreno = v.ora
+                when {
+                    oraTreno != null -> Riquadro(v, oraTreno)
+                    stato == 0 -> Attesa()
+                    else -> Text(Testi.t(if (stato == 2) Chiave.ERRORE_RETE else Chiave.NESSUN_TRENO), style = stile(22, colore = p.testo).copy(lineHeight = 30.sp))
+                }
+                val consiglio = v.consiglio
+                if (consiglio != null) Text(consiglio, style = stile(22, colore = p.testo).copy(lineHeight = 30.sp))
+            }
+            Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (v.messaggio != null) {
+                    PulsanteGrande(Testi.t(Chiave.VS_AVVISA), p.suPrimario, Modifier.background(p.primario, RoundedCornerShape(32.dp)), onAvvisa)
+                }
+                PulsanteGrande(v.altroViaggio, p.primario, Modifier.border(2.dp, p.primario, RoundedCornerShape(32.dp)), onAltro)
+                Text(
+                    Testi.t(Chiave.VS_ESCI), style = stile(14, colore = p.testo2).copy(lineHeight = 20.sp), textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                        .pointerInput(Unit) {
+                            // Tre secondi senza alzare il dito: così non ci si esce per sbaglio.
+                            awaitEachGesture {
+                                awaitFirstDown()
+                                val lasciato = withTimeoutOrNull(3_000) {
+                                    waitForUpOrCancellation()
+                                    true
+                                }
+                                if (lasciato == null) onEsci()
+                            }
+                        }
+                        .semantics { onClick(Testi.t(Chiave.VS_APRI_APP)) { onEsci(); true } },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PulsanteGrande(testo: String, colore: Color, forma: Modifier, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).then(forma).heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(testo, style = stile(20, FontWeight.Medium, colore).copy(lineHeight = 26.sp), textAlign = TextAlign.Center) }
+}
+
+@Composable
+private fun Riquadro(v: VistaSempliceDati, ora: String) {
+    val p = colori
+    val (sfondo, colore) = when (v.tono) {
+        TonoSemplice.OK -> p.tonale to p.suTonale
+        TonoSemplice.AVVISO -> p.avvisoSfondo to p.avviso
+        TonoSemplice.ERRORE -> p.erroreSfondo to p.errore
+    }
+    val binario = v.binario
+    val stato = v.stato
+    Column(
+        Modifier.fillMaxWidth().background(sfondo, RoundedCornerShape(28.dp)).padding(20.dp).clearAndSetSemantics {
+            contentDescription = listOfNotNull(Testi.t(Chiave.VS_PARTE_ALLE) + " " + ora, binario, stato).joinToString(". ")
+        },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(Testi.t(Chiave.VS_PARTE_ALLE), style = stile(20, FontWeight.Medium, colore))
+        Text(ora, style = stile(72, FontWeight.Bold, colore, cifreUguali = true).copy(lineHeight = 74.sp))
+        if (binario != null) Text(binario, style = stile(24, FontWeight.Bold, colore))
+        if (stato != null) Text(stato, style = stile(22, FontWeight.Medium, colore).copy(lineHeight = 28.sp), modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
 /**
- * Funzione «Vista semplice»: testo grande e una cosa sola, il prossimo treno della prima tratta salvata
- * (dopo le 13 quello del ritorno). Si torna all'app completa tenendo premuto 3 secondi in fondo.
+ * Funzione «Vista semplice» collegata ai dati: il prossimo treno della prima tratta salvata, dopo le 13 quello per
+ * tornare a casa. Si torna all'app completa tenendo premuto 3 secondi in fondo.
  */
 @Composable
 fun VistaSemplice(app: MioTrenoApp, tratta: Tratta, onEsci: () -> Unit) {
-    val pomeriggio = remember { OraRoma.daEpoch(adessoMs()).ora >= 13 }
-    var alContrario by remember { mutableStateOf(pomeriggio) }
-    val mostrata = if (alContrario) tratta.ritorno() else tratta
+    val contesto = LocalContext.current
+    var ritorno by remember { mutableStateOf(OraRoma.daEpoch(adessoMs()).ora >= Tratta.ORA_RITORNO) }
+    val mostrata = if (ritorno) tratta.ritorno() else tratta
     var prossimo by remember(mostrata.id) { mutableStateOf<ProssimoTreno?>(null) }
-    var stato by remember(mostrata.id) { mutableStateOf(0) } // 0 carica, 1 pronto, 2 errore
+    var stato by remember(mostrata.id) { mutableStateOf(0) }
+    var piedi by remember(mostrata.id) { mutableStateOf<Int?>(null) }
+    var adesso by remember { mutableStateOf(adessoMs()) }
 
     LaunchedEffect(mostrata.id) {
         while (true) {
@@ -68,89 +160,30 @@ fun VistaSemplice(app: MioTrenoApp, tratta: Tratta, onEsci: () -> Unit) {
             } catch (e: Exception) {
                 if (prossimo == null) stato = 2
             }
+            adesso = adessoMs()
             delay(60_000)
         }
     }
-
-    val c = LocalColoriStato.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            Testi.t(Chiave.VS_TITOLO),
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            Testi.t(Chiave.VS_TRATTA, mostrata.da.nomeBello, mostrata.a.nomeBello),
-            fontSize = 22.sp,
-        )
-        val p = prossimo
-        when {
-            stato == 0 -> CircularProgressIndicator()
-            stato == 2 && p == null -> Text(Testi.t(Chiave.ERRORE_RETE), fontSize = 22.sp)
-            p == null -> Text(Testi.t(Chiave.NESSUN_TRENO), fontSize = 22.sp)
-            else -> {
-                val ritardo = p.ritardo
-                val (testoStato, colore, sfondo) = when {
-                    p.soppresso -> Triple(Testi.t(Chiave.VS_SOPPRESSO), c.errore, c.erroreSfondo)
-                    ritardo != null && ritardo > 0 -> Triple(Testi.t(Chiave.VS_RITARDO, ritardo.toString()), c.avviso, c.avvisoSfondo)
-                    else -> Triple(Testi.t(Chiave.VS_IN_ORARIO), c.ok, c.okSfondo)
-                }
-                val binario = p.binario
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(sfondo, RoundedCornerShape(28.dp))
-                        .padding(24.dp)
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = listOfNotNull(
-                                Testi.t(Chiave.VS_PARTE_ALLE) + " " + p.soluzione.partenza,
-                                binario?.let { Testi.t(Chiave.VS_BINARIO, it) },
-                                testoStato,
-                            ).joinToString(". ")
-                        },
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(Testi.t(Chiave.VS_PARTE_ALLE), fontSize = 22.sp, color = colore)
-                    Text(p.soluzione.partenza, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = colore)
-                    if (binario != null) {
-                        Text(Testi.t(Chiave.VS_BINARIO, binario), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = colore)
-                    }
-                    Text(testoStato, fontSize = 22.sp, color = colore)
-                }
-            }
+    LaunchedEffect(mostrata.id) {
+        if (!PosizioneTelefono.permesso(contesto)) return@LaunchedEffect
+        try {
+            val stazione = app.viaggiaTreno.posizioneStazione(mostrata.da.codice) ?: return@LaunchedEffect
+            val tu = PosizioneTelefono.attuale(contesto) ?: return@LaunchedEffect
+            piedi = minutiAPiedi(tu, stazione, app.dati.preferenzeViaggio.passo.metriAlMinuto)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Senza posizione non si dice quando uscire.
         }
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = { alContrario = !alContrario }, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-            Text(Testi.t(Chiave.VS_AL_CONTRARIO), fontSize = 20.sp)
-        }
-        Text(
-            Testi.t(Chiave.VS_ESCI),
-            fontSize = 16.sp,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp)
-                .semantics { onLongClick(label = Testi.t(Chiave.VS_APRI_APP)) { onEsci(); true } }
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown()
-                        // true se il dito si alza (o scivola via) prima di 3 secondi; null se resta giù.
-                        val lasciato = withTimeoutOrNull(3_000) {
-                            waitForUpOrCancellation()
-                            true
-                        }
-                        if (lasciato == null) onEsci()
-                    }
-                },
-        )
     }
+    val v = Semplice.vista(tratta, ritorno, prossimo, piedi, adesso)
+    ContenutoSemplice(
+        v, stato,
+        onAvvisa = {
+            val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, v.messaggio.orEmpty())
+            runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
+        },
+        onAltro = { ritorno = !ritorno },
+        onEsci = onEsci,
+    )
 }

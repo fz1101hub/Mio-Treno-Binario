@@ -11,6 +11,9 @@ final class GestoreLavori {
     static let shared = GestoreLavori()
     static let idAggiornamento = "it.miotreno.app.lavori"
 
+    /// «Avvisami prima di»: 1, 3 o 7 giorni (di partenza 3).
+    static let chiaveGiorni = "lavori.giorni"
+
     private let chiaveVisti = "lavori.visti"
     private var acceso: Bool?
 
@@ -44,11 +47,14 @@ final class GestoreLavori {
         guard ambiente.dati.attiva(funzione: .lavori) else { return }
         let tratte = ambiente.dati.tratte()
         guard !tratte.isEmpty, let tutti = try? await ambiente.avvisiRfi.avvisi() else { return }
-        let perTratte = Lavori.shared.perTratte(avvisi: tutti, tratte: tratte, adessoMs: adesso())
+        let ora = adesso()
+        let perTratte = Lavori.shared.perTratte(avvisi: tutti, tratte: tratte, adessoMs: ora)
         let visti = UserDefaults.standard.stringArray(forKey: chiaveVisti)
-        UserDefaults.standard.set(Array(Set(perTratte.map(\.link)).union(visti ?? [])), forKey: chiaveVisti)
-        guard let visti else { return }
-        let nuovi = Lavori.shared.nuovi(avvisi: perTratte, visti: Set(visti))
+        let giorni = UserDefaults.standard.object(forKey: GestoreLavori.chiaveGiorni) as? Int ?? 3
+        // La prima volta non si avvisa: quelli di adesso si vedono già nella schermata.
+        let nuovi = visti.map { Lavori.shared.daAvvisare(avvisi: perTratte, visti: Set($0), giorniPrima: Int32(giorni), adessoMs: ora) } ?? []
+        let segnati = visti == nil ? perTratte.filter { $0.dataMs <= ora + Int64(giorni) * 86_400_000 } : nuovi
+        UserDefaults.standard.set(Array(Set(segnati.map(\.link)).union(visti ?? [])), forKey: chiaveVisti)
         guard !nuovi.isEmpty else { return }
         let testo = Lavori.shared.notifica(nuovi: nuovi)
         let contenuto = UNMutableNotificationContent()

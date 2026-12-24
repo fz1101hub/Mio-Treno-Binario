@@ -1,5 +1,6 @@
-import SwiftUI
 import Shared
+import SwiftUI
+import UserNotifications
 
 // Gli elementi comuni delle tavole iPhone (iOS-*): sfondo raggruppato, schede bianche con raggio 24, testo
 // secondario 6C6C70, verde 00703E, pillole, etichette dei minuti, binari, pulsanti pieni e in vetro (Liquid Glass
@@ -307,5 +308,341 @@ struct Casella: View {
         .padding(.vertical, 8)
         .background(Binario.riempimento, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension Binario {
+    /// Le schede scure («In viaggio», «Quando uscire», abbonamento).
+    static let scuro = Color(light: 0x003A28, dark: 0x06382A)
+    static let scuroTesto2 = Color(esadecimale: 0xC9F2E1)
+    static let ambra = Color(esadecimale: 0xFFD8A8)
+    static let viola = Color(esadecimale: 0x4F4DC9)
+    static let arancio = Color(esadecimale: 0xB25000)
+    static let verdeTratte = Color(esadecimale: 0x2D6A55)
+    /// Le barre dei grafici.
+    static let barraVerde = Color(light: 0x147A56, dark: 0x4CC38A)
+    static let barraAvviso = Color(light: 0x8F4F14, dark: 0xFFB86B)
+}
+
+/// «Per tutti i tuoi dispositivi»: il titolo piccolo sopra un gruppo (13 punti).
+struct TitoloGruppo: View {
+    let testo: String
+
+    var body: some View {
+        Text(testo).font(.footnote.weight(.semibold)).foregroundStyle(Binario.testo2)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Il contenuto di una riga di menu: icona o lettera, titolo, nota, valore e freccia.
+struct RigaMenu: View {
+    let titolo: String
+    var sotto: String?
+    var valore: String?
+    var lettera: (String, Color)?
+    var icona: (String, Color)?
+    var freccia = true
+    var coloreSotto: Color = Binario.testo2
+    var coloreTitolo: Color = Binario.testo
+    var esterno = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let lettera {
+                Text(lettera.0).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(lettera.1, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            if let icona {
+                Image(systemName: icona.0).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(icona.1, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(titolo).font(.callout).foregroundStyle(coloreTitolo)
+                if let sotto, !sotto.isEmpty { Text(sotto).font(.footnote).foregroundStyle(coloreSotto) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            if let valore { Text(valore).font(.callout).foregroundStyle(Binario.testo2) }
+            if esterno {
+                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(Binario.testo2).accessibilityHidden(true)
+            } else if freccia {
+                Freccia()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+    }
+}
+
+struct Freccia: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+            .foregroundStyle(Color(light: 0xB9B9BE, dark: 0x636366))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Una riga con l'interruttore di iOS e, se serve, una nota in piccolo in fondo («Solo su questo iPhone»).
+struct RigaInterruttore: View {
+    let titolo: String
+    var sotto: String?
+    var coda: String?
+    @Binding var acceso: Bool
+
+    var body: some View {
+        Toggle(isOn: $acceso) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(titolo).font(.callout).foregroundStyle(Binario.testo)
+                if let sotto, !sotto.isEmpty { Text(sotto).font(.footnote).foregroundStyle(Binario.testo2) }
+                if let coda { Text(coda).font(.caption.weight(.semibold)).foregroundStyle(Binario.testo2).padding(.top, 1) }
+            }
+        }
+        .tint(Binario.verde)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
+    }
+}
+
+/// La scheda verde scura in cima a molte schermate.
+struct SchedaScura<Contenuto: View>: View {
+    @ViewBuilder let contenuto: Contenuto
+
+    var body: some View {
+        contenuto
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .foregroundStyle(.white)
+            .background(Binario.scuro, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// «Scade tra 6 giorni», «Tocca un tuo treno»: un'etichetta con sfondo pieno.
+struct Etichetta: View {
+    let testo: String
+    var colore: Color = Binario.avviso
+    var sfondo: Color = Binario.avvisoSfondo
+
+    var body: some View {
+        Text(testo).font(.caption.weight(.bold)).foregroundStyle(colore)
+            .padding(.horizontal, 10).frame(minHeight: 24)
+            .background(sfondo, in: Capsule())
+    }
+}
+
+/// Una voce di un selettore.
+struct VoceScelta<Valore: Hashable>: Identifiable {
+    let id: Valore
+    let nome: String
+
+    init(_ id: Valore, _ nome: String) {
+        self.id = id
+        self.nome = nome
+    }
+}
+
+/// Una scelta tra poche voci, con il controllo segmentato di iOS.
+struct Selettore<Valore: Hashable>: View {
+    let voci: [VoceScelta<Valore>]
+    @Binding var scelta: Valore
+
+    var body: some View {
+        Picker("", selection: $scelta) {
+            ForEach(voci) { v in Text(v.nome).tag(v.id) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+}
+
+/// Le pillole che vanno a capo da sole quando non ci stanno.
+struct Flusso: Layout {
+    var spazio: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        disponi(proposal.width ?? .infinity, subviews).misura
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (i, punto) in disponi(bounds.width, subviews).punti.enumerated() {
+            subviews[i].place(at: CGPoint(x: bounds.minX + punto.x, y: bounds.minY + punto.y), proposal: .unspecified)
+        }
+    }
+
+    private func disponi(_ larghezza: CGFloat, _ viste: Subviews) -> (misura: CGSize, punti: [CGPoint]) {
+        var x: CGFloat = 0, y: CGFloat = 0, alta: CGFloat = 0, massima: CGFloat = 0
+        var punti: [CGPoint] = []
+        for v in viste {
+            let m = v.sizeThatFits(.unspecified)
+            if x > 0, x + m.width > larghezza {
+                x = 0
+                y += alta + spazio
+                alta = 0
+            }
+            punti.append(CGPoint(x: x, y: y))
+            x += m.width + spazio
+            alta = max(alta, m.height)
+            massima = max(massima, x - spazio)
+        }
+        return (CGSize(width: massima, height: y + alta), punti)
+    }
+}
+
+/// Lo schema delle schermate: contenuto che scorre, margini di 16 punti e sfondo raggruppato.
+struct Schermata<Contenuto: View>: View {
+    var spazio: CGFloat = 8
+    @ViewBuilder let contenuto: Contenuto
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: spazio) { contenuto }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+        }
+        .sfondoBinario()
+    }
+}
+
+/// Titolo e sottotitolo al centro della barra, come nelle tavole («Roma → Torino», «Oggi · Solo andata»).
+struct TitoloBarra: ToolbarContent {
+    let titolo: String
+    var sotto: String?
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            VStack(spacing: 0) {
+                Text(titolo).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                if let sotto { Text(sotto).font(.caption).foregroundStyle(Binario.testo2).lineLimit(1) }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+/// Attesa, errore con «Riprova», o un messaggio al centro.
+struct StatoVuoto: View {
+    enum Caso { case attesa, errore(() -> Void), testo(String) }
+    let caso: Caso
+
+    var body: some View {
+        VStack(spacing: 12) {
+            switch caso {
+            case .attesa:
+                ProgressView()
+            case .errore(let riprova):
+                Text(t(.erroreRete)).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
+                Button(t(.riprova), action: riprova).buttonStyle(.borderedProminent)
+            case .testo(let testo):
+                Text(testo).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 40)
+        .padding(.horizontal, 24)
+    }
+}
+
+/// Un messaggio breve che compare in basso e se ne va («Orario salvato»).
+struct Avvisino: ViewModifier {
+    @Binding var testo: String?
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .bottom) {
+            if let testo {
+                Text(testo).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.testo)
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .vetro(in: Capsule(), interattivo: false)
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .task(id: testo) {
+                        AccessibilityNotification.Announcement(testo).post()
+                        try? await Task.sleep(nanoseconds: 2_200_000_000)
+                        withAnimation { self.testo = nil }
+                    }
+            }
+        }
+        .animation(.snappy, value: testo)
+    }
+}
+
+extension View {
+    func avvisino(_ testo: Binding<String?>) -> some View { modifier(Avvisino(testo: testo)) }
+}
+
+/// Apre un indirizzo o un luogo in un'altra app.
+@MainActor
+enum Apri {
+    static func link(_ indirizzo: String) {
+        guard let url = URL(string: indirizzo) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    /// «Google Maps» scelto in Impostazioni; altrimenti Mappe di Apple.
+    static var googleMaps: Bool {
+        get { UserDefaults.standard.object(forKey: "mappe.google") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "mappe.google") }
+    }
+
+    /// Come arrivare in stazione (o ripartire) con bus e metro.
+    static func percorso(verso stazione: String, partendo: Bool = false) {
+        let nome = (stazione + " stazione").addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        if googleMaps {
+            link("https://www.google.com/maps/dir/?api=1&\(partendo ? "origin" : "destination")=\(nome)&travelmode=transit")
+        } else {
+            link("https://maps.apple.com/?\(partendo ? "saddr" : "daddr")=\(nome)&dirflg=r")
+        }
+    }
+
+    static func cerca(_ luogo: String) {
+        let nome = luogo.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        link(googleMaps ? "https://www.google.com/maps/search/?api=1&query=\(nome)" : "https://maps.apple.com/?q=\(nome)")
+    }
+}
+
+/// Le statistiche di puntualità dentro l'app (costruite in CI da quelle di Binario); nil se la build non le ha.
+actor ArchivioPuntualita {
+    static let shared = ArchivioPuntualita()
+    private var lette = false
+    private var dati: StatistichePuntualita?
+
+    func carica() -> StatistichePuntualita? {
+        if !lette {
+            lette = true
+            if let url = Bundle.main.url(forResource: "puntualita", withExtension: "tsv"),
+               let testo = try? String(contentsOf: url, encoding: .utf8) {
+                dati = StatistichePuntualita(testo: testo)
+            }
+        }
+        return dati
+    }
+}
+
+/// Un promemoria a un'ora precisa, con un nome fisso: programmarlo di nuovo lo sostituisce.
+@MainActor
+enum Promemoria {
+    static func imposta(_ nome: String, acceso: Bool, quandoMs: Int64?, titolo: String, testo: String) async {
+        let centro = UNUserNotificationCenter.current()
+        let id = "promemoria-" + nome
+        guard acceso, let quandoMs, quandoMs > adesso() else {
+            centro.removePendingNotificationRequests(withIdentifiers: [id])
+            return
+        }
+        await Permessi.notifiche()
+        let contenuto = UNMutableNotificationContent()
+        contenuto.title = titolo
+        contenuto.body = testo
+        contenuto.sound = .default
+        let parti = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(quandoMs) / 1000))
+        try? await centro.add(UNNotificationRequest(identifier: id, content: contenuto, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false)))
     }
 }

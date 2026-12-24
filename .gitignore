@@ -17,7 +17,7 @@ captures/
 androidApp/src/main/assets/puntualita.tsv
 # Orario sul telefono: lo costruisce la CI dai pack ufficiali (tools/orari)
 androidApp/src/main/assets/orario/
-iosApp/iOS/Risorse/puntualita.tsv
+iosApp/iOS/Risorse/
 
 # IDE
 .idea/

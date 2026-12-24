@@ -2,17 +2,29 @@ import ActivityKit
 import BackgroundTasks
 import Foundation
 import Shared
+import UserNotifications
 
-/// Segue un treno: aggiorna la Live Activity ogni minuto finché l'app è aperta, e appena la si riapre.
-/// Nessun server: senza notifiche push, con l'app chiusa la Live Activity mostra l'ultimo dato (e lo segnala come vecchio).
+/// Segue un treno: aggiorna la Live Activity ogni minuto finché l'app è aperta, e appena la si riapre. Gli avvisi che
+/// dipendono dall'ora (partenza, quando uscire, sveglia prima di scendere) sono notifiche programmate, che si spostano
+/// a ogni aggiornamento del ritardo. Nessun server: con l'app chiusa la Live Activity mostra l'ultimo dato, e lo dice.
 @MainActor
 final class GestoreSegui {
     static let shared = GestoreSegui()
+    static let idAggiornamento = "it.miotreno.app.segui"
 
     private var compito: Task<Void, Never>?
+    private var controllo = ControlloAvvisi()
+    private var controlloDi: String?
 
+    /// Dal tabellone, da Siri: tutto il treno, con le scelte di partenza.
     func segui(_ andamento: Andamento, ambiente: Ambiente) {
-        ambiente.dati.segui(treno: Seguito.shared.daAndamento(a: andamento))
+        segui(Seguito.shared.daAndamento(a: andamento), ambiente: ambiente)
+    }
+
+    /// Dal foglio «Segui il treno», con le scelte fatte.
+    func segui(_ treno: TrenoSeguito, ambiente: Ambiente) {
+        if let prima = ambiente.dati.trenoSeguito(adessoMs: adesso()), prima.sigla != treno.sigla { finisci() }
+        ambiente.dati.segui(treno: treno)
         riprendi(ambiente: ambiente)
     }
 
@@ -20,16 +32,15 @@ final class GestoreSegui {
         ambiente.dati.smettiDiSeguire()
         compito?.cancel()
         compito = nil
-        Task {
-            for attivita in Activity<AttributiTreno>.activities {
-                await attivita.end(nil, dismissalPolicy: .immediate)
-            }
-        }
+        finisci()
     }
 
     /// Da chiamare all'avvio e quando l'app torna in primo piano.
     func riprendi(ambiente: Ambiente) {
-        guard ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil else { return }
+        guard ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil else {
+            if compito == nil { finisci() }
+            return
+        }
         compito?.cancel()
         compito = Task { @MainActor in
             while !Task.isCancelled {
@@ -47,20 +58,30 @@ final class GestoreSegui {
             let a = try await ambiente.viaggiaTreno.andamento(
                 codiceOrigine: treno.codiceOrigine, numero: treno.numero, dataPartenzaMs: treno.dataPartenzaMs
             )
+            // Viaggi con cambio: sceso dal primo treno si passa da soli al seguente.
+            if let dopo = Seguito.shared.trenoDopo(treno: treno, a: a),
+               let altro = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: dopo.numero) {
+                ambiente.diario.registra(andamento: a, sigla: treno.sigla)
+                await chiudi(treno, a)
+                ambiente.dati.segui(treno: Seguito.shared.seguente(treno: treno, prossimo: dopo, a: altro))
+                return await aggiornaUnaVolta(ambiente: ambiente)
+            }
             let r = Seguito.shared.riassunto(a: a, sigla: treno.sigla)
             if controlloDi != treno.sigla {
                 controllo = ControlloAvvisi()
                 controlloDi = treno.sigla
             }
-            let avviso = controllo.controlla(r: r).first
-            await aggiorna(treno: treno, riassunto: r, avviso: avviso)
-            if r.concluso {
+            let subito: [TipoAvvisoSeguito] = [.soppresso, .binario, .ritardo, .coincidenza]
+            let avviso = controllo.controllaTutto(r: r, a: a, treno: treno, adessoMs: adesso()).first { subito.contains($0.tipo) }
+            await aggiorna(treno: treno, andamento: a, avviso: avviso, ambiente: ambiente)
+            await programmaAvvisi(treno: treno, andamento: a)
+            if Seguito.shared.statoViaggio(treno: treno, a: a).concluso {
                 ambiente.diario.registra(andamento: a, sigla: treno.sigla)
                 ambiente.dati.smettiDiSeguire()
                 return false
             }
         } catch {
-            // rete assente: si riprova al giro dopo
+            // Rete assente: si riprova al giro dopo.
         }
         return true
     }
@@ -72,27 +93,77 @@ final class GestoreSegui {
         try? BGTaskScheduler.shared.submit(richiesta)
     }
 
-    static let idAggiornamento = "it.miotreno.app.segui"
+    // MARK: - Notifiche programmate
 
-    private var controllo = ControlloAvvisi()
-    private var controlloDi: String?
+    private static func idNotifica(_ id: String) -> String { "segui-" + id }
 
-    private func aggiorna(treno: TrenoSeguito, riassunto r: Riassunto, avviso: AvvisoSeguito?) async {
-        let stato = AttributiTreno.ContentState(
-            ritardo: Int(r.ritardo),
-            soppresso: r.soppresso,
-            arrivato: r.arrivato,
-            prossima: r.prossima,
-            orarioProssima: r.orarioProssima,
-            arrivo: r.arrivo,
-            binario: r.binarioArrivo,
-            fermateMancanti: Int(r.fermateMancanti)
+    private func programmaAvvisi(treno: TrenoSeguito, andamento a: Andamento) async {
+        let centro = UNUserNotificationCenter.current()
+        // «Avvisi su questo iPhone» spento: qui non arriva niente.
+        let avvisi = Locali.avvisi ? AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()) : []
+        let servono = Set(avvisi.map(\.id))
+        centro.removePendingNotificationRequests(
+            withIdentifiers: AvvisiProgrammati.shared.TUTTI.filter { !servono.contains($0) }.map(Self.idNotifica)
         )
-        let contenuto = ActivityContent(state: stato, staleDate: Date().addingTimeInterval(5 * 60))
+        let permesso = await centro.notificationSettings().authorizationStatus
+        guard permesso == .authorized || permesso == .provisional else { return }
+        for avviso in avvisi {
+            let contenuto = UNMutableNotificationContent()
+            contenuto.title = avviso.titolo
+            contenuto.body = avviso.testo
+            // Ore di silenzio: l'avviso arriva senza suono, tranne la sveglia di fermata.
+            contenuto.sound = avviso.tipo != .sveglia && Locali.inSilenzio(avviso.quandoMs) ? nil : .default
+            // La sveglia di fermata e «esci adesso» passano anche con Full Immersion.
+            if avviso.tipo == .sveglia || avviso.tipo == .uscire { contenuto.interruptionLevel = .timeSensitive }
+            let tra = max(1, Double(avviso.quandoMs - adesso()) / 1000)
+            try? await centro.add(UNNotificationRequest(
+                identifier: Self.idNotifica(avviso.id), content: contenuto,
+                trigger: UNTimeIntervalNotificationTrigger(timeInterval: tra, repeats: false)
+            ))
+        }
+    }
+
+    // MARK: - Live Activity
+
+    private func finisci() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: AvvisiProgrammati.shared.TUTTI.map(Self.idNotifica)
+        )
+        controlloDi = nil
+        Task {
+            for attivita in Activity<AttributiTreno>.activities { await attivita.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+
+    private func chiudi(_ treno: TrenoSeguito, _ a: Andamento) async {
+        for attivita in Activity<AttributiTreno>.activities where attivita.attributes.sigla == treno.sigla {
+            await attivita.end(contenuto(treno, a), dismissalPolicy: .immediate)
+        }
+    }
+
+    private func contenuto(_ treno: TrenoSeguito, _ a: Andamento) -> ActivityContent<AttributiTreno.ContentState> {
+        let v = Seguito.shared.statoViaggio(treno: treno, a: a)
+        let passi = Seguito.shared.avanzamento(treno: treno, a: a)
+        let scendi = Seguito.shared.fermata(a: a, codice: treno.scendi) ?? a.fermate.last { !$0.soppressa }
+        let sali = Seguito.shared.fermata(a: a, codice: treno.sali) ?? a.fermate.first
+        let partito = sali?.passata ?? !a.nonPartito
+        let stato = AttributiTreno.ContentState(
+            ritardo: Int(a.ritardo), soppresso: a.soppresso, arrivato: v.concluso && !a.soppresso, titolo: v.titolo,
+            prossima: v.prossima.map { NomiStazioni.shared.corto(nomeBello: $0) }, orarioProssima: v.prossimaPrevista,
+            arrivo: Seguito.shared.arrivoStimato(a: a, codice: treno.scendi).map { oraMinuti($0.int64Value) } ?? "",
+            binario: partito ? scendi?.binario : sali?.binario,
+            fatte: passi.first?.intValue ?? 0, totali: max(1, passi.second?.intValue ?? 1), partito: partito
+        )
+        return ActivityContent(state: stato, staleDate: Date().addingTimeInterval(5 * 60))
+    }
+
+    private func aggiorna(treno: TrenoSeguito, andamento a: Andamento, avviso: AvvisoSeguito?, ambiente: Ambiente) async {
+        let contenuto = contenuto(treno, a)
+        let concluso = Seguito.shared.statoViaggio(treno: treno, a: a).concluso
         if let attivita = Activity<AttributiTreno>.activities.first(where: { $0.attributes.sigla == treno.sigla }) {
-            if r.concluso {
-                await attivita.end(contenuto, dismissalPolicy: .after(Date().addingTimeInterval(15 * 60)))
-            } else if let avviso {
+            if concluso {
+                await attivita.end(contenuto, dismissalPolicy: .after(Date().addingTimeInterval(30 * 60)))
+            } else if let avviso, Locali.avvisi, !Locali.inSilenzio(adesso()) {
                 // Cambio di binario, ritardo che cresce: l'attività si illumina e suona una volta.
                 await attivita.update(contenuto, alertConfiguration: AlertConfiguration(
                     title: LocalizedStringResource(stringLiteral: avviso.titolo),
@@ -102,12 +173,41 @@ final class GestoreSegui {
             } else {
                 await attivita.update(contenuto)
             }
-        } else if !r.concluso, ActivityAuthorizationInfo().areActivitiesEnabled {
+            return
+        }
+        // La Live Activity comincia 30 minuti prima della partenza (o subito, se il treno è già in viaggio).
+        let presto = (treno.partenzaMs?.int64Value).map { $0 + Int64(a.ritardo) * 60_000 - adesso() > 30 * 60_000 } ?? false
+        if !concluso, !presto, treno.opzioni.inEvidenza, ActivityAuthorizationInfo().areActivitiesEnabled {
+            let scendi = Seguito.shared.fermata(a: a, codice: treno.scendi)?.nomeBello ?? treno.destinazione
             _ = try? Activity.request(
-                attributes: AttributiTreno(sigla: treno.sigla, destinazione: treno.destinazione),
+                attributes: AttributiTreno(
+                    treno: "\(NomiTreni.shared.lungo(categoria: a.categoria)) \(a.numero)", sigla: treno.sigla,
+                    destinazione: NomiStazioni.shared.corto(nomeBello: scendi)
+                ),
                 content: contenuto,
                 pushType: nil
             )
+        } else if let avviso {
+            // Senza Live Activity gli avvisi arrivano come notifiche normali.
+            await notifica(avviso)
         }
+    }
+
+    private func notifica(_ avviso: AvvisoSeguito) async {
+        guard Locali.avvisi else { return }
+        let c = UNMutableNotificationContent()
+        c.title = avviso.titolo
+        c.body = avviso.testo
+        c.sound = Locali.inSilenzio(adesso()) ? nil : .default
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "segui-avviso", content: c, trigger: nil))
+    }
+}
+
+/// Il treno mostrato è quello che stai seguendo?
+@MainActor
+enum Seguiti {
+    static func questo(_ a: Andamento?, _ ambiente: Ambiente) -> Bool {
+        guard let a, let s = ambiente.dati.trenoSeguito(adessoMs: adesso()) else { return false }
+        return s.numero == a.numero && s.dataPartenzaMs == a.dataPartenzaMs
     }
 }

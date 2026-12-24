@@ -1,15 +1,15 @@
-import SwiftUI
 import Shared
+import SwiftUI
 
 /// La ricerca in corso nella scheda Pianifica.
 @MainActor
 final class PianoViaggio: ObservableObject {
     @Published var da: Stazione?
     @Published var a: Stazione?
-    /// 0 = oggi, 1 = domani.
-    @Published var giorno = 0
+    /// Giorni da oggi: 0 = oggi, 1 = domani…
+    @Published var giorno: Int32 = 0
     /// nil = adesso.
-    @Published var ora: Date?
+    @Published var ora: (ora: Int32, minuto: Int32)?
 
     func scambia() {
         let x = da
@@ -17,281 +17,410 @@ final class PianoViaggio: ObservableObject {
         a = x
     }
 
+    func subito() {
+        giorno = 0
+        ora = nil
+    }
+
     func quandoMs() -> Int64 {
-        var base = Date().addingTimeInterval(Double(giorno) * 86_400)
-        if let ora {
-            let calendario = Calendar.current
-            let parti = calendario.dateComponents([.hour, .minute], from: ora)
-            base = calendario.date(bySettingHour: parti.hour ?? 0, minute: parti.minute ?? 0, second: 0, of: base) ?? base
-        }
-        return Int64(base.timeIntervalSince1970 * 1000)
+        SchedaPianifica.shared.quandoMs(giorno: giorno, ora: ora.map { KotlinInt(int: $0.ora) }, minuto: ora.map { KotlinInt(int: $0.minuto) }, adessoMs: adesso())
+    }
+
+    var testoGiorno: String { SchedaPianifica.shared.testoGiorno(giorno: giorno, adessoMs: adesso()) }
+    var testoOra: String {
+        SchedaPianifica.shared.testoOra(ora: ora.map { KotlinInt(int: $0.ora) }, minuto: ora.map { KotlinInt(int: $0.minuto) })
     }
 }
 
-private enum Campo: String, Identifiable {
-    case da, a
+/// Dove si va da Pianifica.
+enum DestinazionePianifica: Hashable {
+    case risultati, treno, stazione, avvisi, preferenze
+}
+
+private enum Foglio: String, Identifiable {
+    case da, a, stazione, giorno, ora
     var id: String { rawValue }
 }
 
-struct VistaPianifica: View {
-    @StateObject private var piano = PianoViaggio()
-    @State private var scelta: Campo?
+/// Le righe e le azioni di Pianifica, senza rete: così le schermate si possono fotografare con dati fissi.
+struct ContenutoPianifica: View {
+    let da: String?
+    let a: String?
+    let giorno: String
+    let ora: String
+    let tratte: [RigaTrattaBreve]
+    var onDa: () -> Void = {}
+    var onA: () -> Void = {}
+    var onScambia: () -> Void = {}
+    var onGiorno: () -> Void = {}
+    var onOra: () -> Void = {}
+    var onPreferenze: () -> Void = {}
+    var onDetta: () -> Void = {}
+    var onCerca: () -> Void = {}
+    var onTratta: (String) -> Void = { _ in }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Button { scelta = .da } label: {
-                        CampoStazione(etichetta: t(.partenzaDa), stazione: piano.da)
+        Schermata(spazio: 12) {
+            VStack(spacing: 0) {
+                ZStack(alignment: .trailing) {
+                    VStack(spacing: 0) {
+                        campo(t(.partenzaDa), da, onDa)
+                        Divisore(inizio: 52)
+                        campo(t(.arrivoA), a, onA)
                     }
-                    Button { scelta = .a } label: {
-                        CampoStazione(etichetta: t(.arrivoA), stazione: piano.a)
+                    Button(action: onScambia) {
+                        Image(systemName: "arrow.up.arrow.down").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
+                            .frame(width: 44, height: 44).background(Binario.riempimento, in: Circle())
                     }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 12)
+                    .accessibilityLabel(t(.scambia))
                 }
-                Section {
-                    Picker(t(.oggi), selection: $piano.giorno) {
-                        Text(t(.oggi)).tag(0)
-                        Text(t(.domani)).tag(1)
-                    }
-                    .pickerStyle(.segmented)
-                    Toggle(t(.adesso), isOn: Binding(
-                        get: { piano.ora == nil },
-                        set: { piano.ora = $0 ? nil : Date() }
-                    ))
-                    if piano.ora != nil {
-                        DatePicker(
-                            t(.scegliOra),
-                            selection: Binding(get: { piano.ora ?? Date() }, set: { piano.ora = $0 }),
-                            displayedComponents: .hourAndMinute
-                        )
-                    }
+                Divisore()
+                Flusso {
+                    Pillola(testo: giorno, azione: onGiorno)
+                    Pillola(testo: ora, azione: onOra)
+                    Text(t(.soloAndata)).font(.subheadline).foregroundStyle(Binario.testo)
+                        .padding(.horizontal, 12).frame(minHeight: 34).background(Binario.riempimento, in: Capsule())
+                    Pillola(testo: t(.preferenze), azione: onPreferenze)
                 }
-                Section {
-                    NavigationLink {
-                        VistaRisultati(
-                            da: piano.da, a: piano.a, quandoMs: piano.quandoMs()
-                        )
-                    } label: {
-                        Text(t(.cercaSoluzioni)).font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+            .scheda()
+            HStack(spacing: 10) {
+                BottoneVetro(icona: "mic", descrizione: t(.dettaDescrizione), dimensione: 52, tinta: Binario.verdeTesto, azione: onDetta)
+                PulsantePrimario(testo: t(.cercaSoluzioni), abilitato: da != nil && a != nil, azione: onCerca)
+            }
+            if da == nil || a == nil { Nota(testo: t(.scegliPartenzaArrivo)) }
+            if !tratte.isEmpty {
+                TitoloSezione(testo: t(.leTueTratte))
+                GruppoRighe {
+                    ForEach(tratte, id: \.id) { r in
+                        Button { onTratta(r.id) } label: { RigaTrattaVista(riga: r) }.buttonStyle(.plain)
                     }
-                    .disabled(piano.da == nil || piano.a == nil)
-                } footer: {
-                    if piano.da == nil || piano.a == nil {
-                        Text(t(.scegliPartenzaArrivo))
-                    }
-                }
-                Section {
-                    NavigationLink(t(.cercaTrenoNumero)) { VistaTreno() }
                 }
             }
+        }
+    }
+
+    private func campo(_ etichetta: String, _ nome: String?, _ azione: @escaping () -> Void) -> some View {
+        Button(action: azione) {
+            HStack(spacing: 0) {
+                Text(etichetta).font(.footnote).foregroundStyle(Binario.testo2).frame(width: 38, alignment: .leading)
+                Text(nome ?? t(.scegliStazione)).font(.body).foregroundStyle(nome == nil ? Binario.testo2 : Binario.testo).lineLimit(1)
+                Spacer(minLength: 60)
+            }
+            .padding(.leading, 16)
+            .frame(minHeight: 57)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(etichetta): \(nome ?? t(.scegliStazione))")
+    }
+}
+
+/// «Roma → Torino», «Prossimo 17:40 · bin. 12», «+5′».
+struct RigaTrattaVista: View {
+    let riga: RigaTrattaBreve
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(riga.nome).font(.body.weight(.semibold)).foregroundStyle(Binario.testo).lineLimit(1)
+                if !riga.sotto.isEmpty { Text(riga.sotto).font(.subheadline).foregroundStyle(Binario.testo2) }
+            }
+            Spacer(minLength: 8)
+            if riga.soppresso || riga.ritardo != nil {
+                EtichettaMinuti.ritardo(riga.ritardo?.int32Value, soppresso: riga.soppresso, storico: riga.storico)
+            }
+            Freccia()
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .frame(minHeight: 64)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct VistaPianifica: View {
+    @EnvironmentObject private var ambiente: Ambiente
+    @EnvironmentObject private var piano: PianoViaggio
+    @Binding var percorso: [DestinazionePianifica]
+    var onTratta: (String) -> Void = { _ in }
+    @StateObject private var dettatura = Dettatura()
+    @State private var mostraDettatura = false
+    @State private var foglio: Foglio?
+    @State private var stazione: Stazione?
+    @State private var prossimi: [String: ProssimoTreno] = [:]
+    @State private var messaggio: String?
+
+    var body: some View {
+        NavigationStack(path: $percorso) {
+            ContenutoPianifica(
+                da: piano.da?.nomeBello, a: piano.a?.nomeBello, giorno: piano.testoGiorno, ora: piano.testoOra, tratte: righe,
+                onDa: { foglio = .da }, onA: { foglio = .a }, onScambia: { withAnimation(.snappy) { piano.scambia() } },
+                onGiorno: { foglio = .giorno }, onOra: { foglio = .ora }, onPreferenze: { percorso.append(.preferenze) },
+                onDetta: detta, onCerca: { percorso.append(.risultati) }, onTratta: onTratta
+            )
             .navigationTitle(t(.schedaPianifica))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { piano.scambia() } label: {
-                        Image(systemName: "arrow.up.arrow.down")
+                    Menu {
+                        Button { percorso.append(.avvisi) } label: { Label(t(.avvisiScioperi), systemImage: "exclamationmark.triangle") }
+                        Button { percorso.append(.treno) } label: { Label(t(.cercaTrenoNumero), systemImage: "number") }
+                        Button { foglio = .stazione } label: { Label(t(.cercaStazione), systemImage: "building.columns") }
+                    } label: {
+                        Image(systemName: "ellipsis")
                     }
-                    .accessibilityLabel(t(.scambia))
+                    .accessibilityLabel(t(.altro))
                 }
             }
-            .sheet(item: $scelta) { campo in
+            .navigationDestination(for: DestinazionePianifica.self) { d in
+                switch d {
+                case .risultati: VistaRisultati(piano: piano)
+                case .treno: VistaTreno()
+                case .stazione: if let stazione { VistaTabellone(stazione: stazione) }
+                case .avvisi: VistaAvvisi()
+                case .preferenze: VistaPreferenze { percorso.removeAll(); if piano.da != nil && piano.a != nil { percorso = [.risultati] } }
+                }
+            }
+        }
+        .sheet(item: $foglio) { f in
+            switch f {
+            case .da, .a, .stazione:
                 NavigationStack {
-                    RicercaStazione(titolo: t(campo == .da ? .partenzaDa : .arrivoA)) { s in
-                        if campo == .da { piano.da = s } else { piano.a = s }
-                        scelta = nil
-                    }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(t(.annulla)) { scelta = nil }
+                    RicercaStazione(titolo: t(f == .da ? .partenzaDa : f == .a ? .arrivoA : .cercaStazione), ancheOrario: f != .stazione) { s in
+                        foglio = nil
+                        switch f {
+                        case .da: piano.da = s
+                        case .a: piano.a = s
+                        default:
+                            stazione = s
+                            ambiente.dati.ultimaStazione = s
+                            percorso = [.stazione]
                         }
                     }
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { foglio = nil } } }
                 }
+            case .giorno: FoglioGiorno(giorno: $piano.giorno)
+            case .ora: FoglioOra(ora: $piano.ora)
+            }
+        }
+        .sheet(isPresented: $mostraDettatura, onDismiss: { dettatura.chiudi(usa: false) }) { FoglioDettatura(dettatura: dettatura) }
+        .avvisino($messaggio)
+        .task {
+            // «Parti dalla tratta dell'abbonamento»: se Pianifica è vuota, propone le sue stazioni.
+            if piano.da == nil, piano.a == nil, let coppia = SchedaPianifica.shared.stazioniAbbonamento(dati: ambiente.dati) {
+                piano.da = coppia.first
+                piano.a = coppia.second
+            }
+        }
+        .task(id: tratte.map(\.id).joined()) { await caricaProssimi() }
+    }
+
+    private var tratte: [Tratta] { Array(ambiente.dati.tratteDa(stato: ambiente.stato).prefix(Int(SchedaPianifica.shared.MASSIMO_TRATTE))) }
+
+    private var righe: [RigaTrattaBreve] {
+        tratte.enumerated().map { i, tratta in
+            SchedaPianifica.shared.riga(tratta: tratta, verso: verso(tratta), prossimo: prossimi[tratta.id], prima: i == 0)
+        }
+    }
+
+    private func verso(_ tratta: Tratta) -> Tratta { tratta.versoDelMomento(adessoMs: adesso(), girare: ambiente.dati.ritornoDalle13) }
+
+    private func caricaProssimi() async {
+        while !Task.isCancelled {
+            for tratta in tratte {
+                let trovati = try? await ProssimiTreni.shared.cerca(
+                    leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: verso(tratta), quanti: 1
+                )
+                if let primo = trovati?.first { prossimi[tratta.id] = primo }
+            }
+            try? await Task.sleep(nanoseconds: 120_000_000_000)
+        }
+    }
+
+    private func detta() {
+        mostraDettatura = true
+        Task {
+            await dettatura.comincia { frase in
+                mostraDettatura = false
+                Task { await usa(frase) }
             }
         }
     }
-}
 
-private struct CampoStazione: View {
-    let etichetta: String
-    let stazione: Stazione?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(etichetta).font(.caption).foregroundStyle(.secondary)
-            Text(stazione?.nomeBello ?? t(.scegliStazione))
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(stazione == nil ? Color.secondary : Color.primary)
+    private func usa(_ frase: String) async {
+        let r = Dettato.shared.interpreta(frase: frase)
+        if let g = r.giorno { piano.giorno = g.int32Value }
+        if let o = r.ora, let h = o.first, let m = o.second { piano.ora = (h.int32Value, m.int32Value) }
+        do {
+            if let nome = r.da, let s = try await trova(nome) { piano.da = s }
+            if let nome = r.a, let s = try await trova(nome) { piano.a = s }
+        } catch {
+            messaggio = t(.erroreRete)
         }
-        .padding(.vertical, 2)
+    }
+
+    private func trova(_ nome: String) async throws -> Stazione? {
+        if let s = try await ambiente.viaggiaTreno.cercaStazioni(testo: nome).first { return s }
+        return await OrarioSulTelefono.shared.stazioni(testo: nome, quante: 1).first
     }
 }
 
-struct VistaRisultati: View {
+/// Il calendario per il giorno del viaggio.
+private struct FoglioGiorno: View {
+    @Binding var giorno: Int32
+    @Environment(\.dismiss) private var chiudi
+    @State private var scelta = Date()
+
+    var body: some View {
+        NavigationStack {
+            DatePicker("", selection: $scelta, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .padding(.horizontal, 16)
+                .navigationTitle(t(.scegliGiorno))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(t(.oggi)) { giorno = 0; chiudi() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(t(.fatto)) {
+                            let c = Calendar.current
+                            giorno = Int32(max(0, c.dateComponents([.day], from: c.startOfDay(for: Date()), to: c.startOfDay(for: scelta)).day ?? 0))
+                            chiudi()
+                        }
+                    }
+                }
+        }
+        .presentationDetents([.height(460)])
+        .onAppear { scelta = Calendar.current.date(byAdding: .day, value: Int(giorno), to: Date()) ?? Date() }
+    }
+}
+
+private struct FoglioOra: View {
+    @Binding var ora: (ora: Int32, minuto: Int32)?
+    @Environment(\.dismiss) private var chiudi
+    @State private var scelta = Date()
+
+    var body: some View {
+        NavigationStack {
+            DatePicker("", selection: $scelta, displayedComponents: .hourAndMinute)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .environment(\.locale, Locale(identifier: "it_IT"))
+                .navigationTitle(t(.scegliOra))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(t(.adesso)) { ora = nil; chiudi() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(t(.fatto)) {
+                            let p = Calendar.current.dateComponents([.hour, .minute], from: scelta)
+                            ora = (Int32(p.hour ?? 0), Int32(p.minute ?? 0))
+                            chiudi()
+                        }
+                    }
+                }
+        }
+        .presentationDetents([.height(320)])
+        .onAppear {
+            if let ora { scelta = Calendar.current.date(bySettingHour: Int(ora.ora), minute: Int(ora.minuto), second: 0, of: Date()) ?? Date() }
+        }
+    }
+}
+
+/// Cerca una stazione per nome; senza testo propone le preferite, quelle delle tratte e la più vicina.
+struct RicercaStazione: View {
     @EnvironmentObject private var ambiente: Ambiente
-    let da: Stazione?
-    let a: Stazione?
-    let quandoMs: Int64
-    @State private var soluzioni: [Soluzione] = []
-    @State private var stato: Caricamento<Void> = .inCorso
-    @State private var ids: (Int64, Int64)?
-    @State private var carico = false
-    @State private var giro = 0
-    @State private var salvato = false
+    let titolo: String
+    /// Anche le stazioni delle ferrovie regionali, dall'orario sul telefono.
+    var ancheOrario = false
+    let onScelta: (Stazione) -> Void
+    @State private var testo = ""
+    @State private var risultati: [Stazione] = []
+    @State private var errore = false
+    @State private var cercoVicina = false
+    @State private var messaggio: String?
 
     var body: some View {
-        List {
-            switch stato {
-            case .inCorso:
-                HStack { Spacer(); ProgressView(); Spacer() }
-                    .listRowBackground(Color.clear)
-            case .errore:
-                VStack(spacing: 12) {
-                    Text(t(.erroreRete)).foregroundStyle(.secondary)
-                    Button(t(.riprova)) { giro += 1 }.buttonStyle(.borderedProminent)
-                }
-                .frame(maxWidth: .infinity)
-            case .pronto:
-                // Funzione «Accessibilità e Sala Blu»: il promemoria per prenotare l'assistenza.
-                if ambiente.dati.attiva(funzione: .salaBlu) {
-                    Text(t(.salaBluPromemoria))
-                        .font(.subheadline)
-                        .foregroundStyle(Binario.avviso)
-                        .listRowBackground(Binario.avvisoSfondo)
-                }
-                if soluzioni.isEmpty {
-                    Text(t(.nessunaSoluzione)).foregroundStyle(.secondary)
-                }
-                ForEach(Array(soluzioni.enumerated()), id: \.offset) { _, s in
-                    DisclosureGroup {
-                        DettaglioSoluzione(soluzione: s)
-                    } label: {
-                        RigaSoluzione(soluzione: s)
+        let corto = testo.trimmingCharacters(in: .whitespaces).count < 2
+        Schermata {
+            if corto {
+                GruppoRighe {
+                    Button { Task { await vicina() } } label: {
+                        RigaMenu(titolo: t(.usaStazioneVicina), icona: ("location.fill", Binario.verde), freccia: false)
                     }
+                    .buttonStyle(.plain)
+                    .disabled(cercoVicina)
                 }
-                Section {
-                    Button(t(.altreSoluzioni)) {
-                        Task { await altre() }
-                    }
-                    .disabled(carico)
-                } footer: {
-                    Text(t(.fonteLeFrecce))
+                let suggerite = SchedaPianifica.shared.stazioniSuggerite(dati: ambiente.dati)
+                if !suggerite.isEmpty {
+                    TitoloGruppo(testo: t(.mieStazioni))
+                    elenco(suggerite)
                 }
+            } else if errore {
+                StatoVuoto(caso: .testo(t(.erroreRete)))
+            } else if risultati.isEmpty {
+                StatoVuoto(caso: .testo(t(.nessunRisultato)))
+            } else {
+                elenco(risultati)
             }
         }
-        .navigationTitle([da?.nomeBello, a?.nomeBello].compactMap { $0 }.joined(separator: " → "))
+        .navigationTitle(titolo)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let da, let a {
-                ToolbarItem(placement: .topBarTrailing) {
-                    let salvata = ambiente.dati.haTratta(da: da, a: a)
-                    Button {
-                        if salvata {
-                            if let tratta = ambiente.dati.tratte().first(where: { $0.da.codice == da.codice && $0.a.codice == a.codice }) {
-                                ambiente.dati.togliTratta(id: tratta.id)
-                            }
-                        } else {
-                            _ = ambiente.dati.aggiungiTratta(da: da, a: a)
-                        }
-                    } label: {
-                        Image(systemName: salvata ? "star.fill" : "star")
-                    }
-                    .accessibilityLabel(t(salvata ? .togliTratta : .salvaTratta))
-                }
-                if pronto && !soluzioni.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        PulsanteSalvaOrario(conferma: $salvato) {
-                            _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: soluzioni, adessoMs: adesso())
-                        }
-                    }
-                }
-            }
-        }
-        .confermaOrarioSalvato($salvato)
-        .task(id: giro) { await cerca() }
+        .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(.cercaStazione))
+        .autocorrectionDisabled()
+        .avvisino($messaggio)
+        .task(id: testo) { await cerca() }
     }
 
-    private var pronto: Bool {
-        if case .pronto = stato { return true }
-        return false
+    private func elenco(_ stazioni: [Stazione]) -> some View {
+        GruppoRighe {
+            ForEach(stazioni, id: \.codice) { s in
+                Button { onScelta(s) } label: {
+                    Text(s.nomeBello).font(.body).foregroundStyle(Binario.testo)
+                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     private func cerca() async {
-        guard let da, let a else { return }
-        stato = .inCorso
+        errore = false
+        guard testo.trimmingCharacters(in: .whitespaces).count >= 2 else {
+            risultati = []
+            return
+        }
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        if Task.isCancelled { return }
+        let dalTelefono = ancheOrario ? await OrarioSulTelefono.shared.stazioni(testo: testo, quante: 12) : []
         do {
-            let idDa = try await ambiente.leFrecce.idDi(stazione: da)
-            let idA = try await ambiente.leFrecce.idDi(stazione: a)
-            guard let idDa, let idA else {
-                stato = .errore
-                return
-            }
-            ids = (idDa.int64Value, idA.int64Value)
-            soluzioni = try await ambiente.leFrecce.soluzioni(idDa: idDa.int64Value, idA: idA.int64Value, quandoMs: quandoMs)
-            stato = .pronto((), adesso())
+            let trovate = try await ambiente.viaggiaTreno.cercaStazioni(testo: testo)
+            let codici = Set(trovate.map(\.codice))
+            risultati = trovate + dalTelefono.filter { !codici.contains($0.codice) && !$0.codice.hasPrefix("S") }.prefix(6)
         } catch {
-            if !Task.isCancelled { stato = .errore }
+            if Task.isCancelled { return }
+            // Senza rete restano le stazioni dell'orario sul telefono.
+            risultati = dalTelefono
+            errore = dalTelefono.isEmpty
         }
     }
 
-    private func altre() async {
-        guard let ids, let ultima = soluzioni.last, !carico else { return }
-        carico = true
-        defer { carico = false }
+    private func vicina() async {
+        cercoVicina = true
+        defer { cercoVicina = false }
+        guard let tu = await PosizioneTelefono.shared.attuale() else {
+            messaggio = t(.stimaNoPosizione)
+            return
+        }
         do {
-            let nuove = try await ambiente.leFrecce.soluzioni(idDa: ids.0, idA: ids.1, quandoMs: ultima.partenzaMs + 60_000)
-            let viste = Set(soluzioni.map { "\($0.partenzaMs)-\($0.arrivoMs)" })
-            soluzioni.append(contentsOf: nuove.filter { !viste.contains("\($0.partenzaMs)-\($0.arrivoMs)") })
+            if let s = try await ambiente.viaggiaTreno.stazionePiuVicina(tu: tu) { onScelta(s) } else { messaggio = t(.nessunRisultato) }
         } catch {
-            // le soluzioni già mostrate restano
-        }
-    }
-}
-
-struct RigaSoluzione: View {
-    let soluzione: Soluzione
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("\(soluzione.partenza) → \(soluzione.arrivo)").font(.title3.weight(.bold))
-                Spacer()
-                if let prezzo = soluzione.prezzoCentesimi {
-                    Text(t(.prezzoDa, Formati.shared.euro(centesimi: prezzo.int32Value)))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Binario.verde)
-                }
-            }
-            Text(Formati.shared.durata(minuti: soluzione.durataMinuti) + " · " + Formati.shared.cambi(numero: soluzione.cambi))
-                .font(.subheadline).foregroundStyle(.secondary)
-            Text(soluzione.tratte.map { $0.nomeTreno }.joined(separator: " · ")).font(.subheadline)
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-struct DettaglioSoluzione: View {
-    let soluzione: Soluzione
-
-    var body: some View {
-        ForEach(Array(soluzione.tratte.enumerated()), id: \.offset) { i, tratta in
-            VStack(alignment: .leading, spacing: 4) {
-                if i > 0 {
-                    Text(t(.cambioA, tratta.origine)).font(.caption.weight(.semibold)).foregroundStyle(Binario.avviso)
-                }
-                Text("\(tratta.partenza) \(tratta.origine)")
-                Text("\(tratta.arrivo) \(tratta.destinazione)")
-                HStack {
-                    Text([tratta.categoria, tratta.nomeTreno].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    Spacer()
-                    if let numero = tratta.numero {
-                        NavigationLink(t(.statoTreno)) {
-                            VistaTrenoNumero(numero: numero.int32Value)
-                        }
-                        .font(.subheadline)
-                        .fixedSize()
-                    }
-                }
-            }
+            messaggio = t(.erroreRete)
         }
     }
 }

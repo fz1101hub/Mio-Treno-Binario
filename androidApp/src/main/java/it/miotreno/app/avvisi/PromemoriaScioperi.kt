@@ -12,8 +12,8 @@ import androidx.core.app.NotificationManagerCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
-import it.miotreno.core.fonti.Lavori
 import it.miotreno.core.fonti.Scioperi
+import it.miotreno.core.schermate.Avvisi
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -67,10 +67,8 @@ object PromemoriaScioperi {
         val app = context.applicationContext as MioTrenoApp
         if (!app.dati.promemoriaScioperi) return
         withTimeoutOrNull(9_000) { app.aggiornaScioperi(forza = true) }
-        val parole = Lavori.parole(app.dati.tratte())
-        val domani = Scioperi.domani(app.scioperi.value, adessoMs()).filter { s ->
-            s.nazionale || (s.titolo + " " + s.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole }
-        }
+        val tratte = app.dati.tratte()
+        val domani = Scioperi.domani(app.scioperi.value, adessoMs()).filter { Avvisi.toccaLeTratte(it, tratte) }
         if (domani.isEmpty() || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val gestore = context.getSystemService(NotificationManager::class.java) ?: return
         gestore.createNotificationChannel(
