@@ -152,7 +152,9 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
   `it.miotreno.app.controlli` (`Sfondo.swift`): iOS ne accetta uno in attesa per volta, quindi si tengono le scadenze di ogni controllo
   e si chiede la più vicina. Quelli scaduti si fanno anche aprendo l'app.
 - **Dati solo di questo telefono**: `PaginaFunzioni.SOLO_QUI` e le chiavi della sveglia non si esportano e non si accettano dagli
-  altri dispositivi. «Cancella tutto» passa da `MioTrenoApp.cancellaTutto()` e dal suo gemello su iPhone.
+  altri dispositivi. «Cancella tutto» passa da `MioTrenoApp.cancellaTutto()` e dal suo gemello su iPhone. Resta
+  solo una marca (`StatoSincronizzato.azzerato`): le voci più vecchie non valgono più su nessun dispositivo. Un file o un codice
+  importato a mano riporta invece i dati.
 - **Widget dell'iPhone**: non aprono l'orario intero; l'app lascia loro i viaggi dei prossimi due giorni
   (`OrarioSulTelefono.preparaWidget` → `CalcoloSalvato`). Orologi e widget senza dati dicono di aprire l'app (`Polso.vuoto`).
 - **Prossimi treni** (`ProssimiTreni.cerca`): prima quelli in ritardo che devono ancora partire (dal tabellone), poi lefrecce.it e
@@ -161,7 +163,8 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
 ### Audit del 24 dicembre 2026
 
 Tre revisioni indipendenti (core, Android e Wear OS, iPhone e Apple Watch), un centinaio di segnalazioni, corrette in sei gruppi:
-treno seguito, sveglie e promemoria, dati, schermate Android, schermate iPhone, fonti e calcoli. Restano fuori: la firma fissa degli
+treno seguito, sveglie e promemoria, dati, schermate Android, schermate iPhone, fonti e calcoli. Una quarta revisione ha poi
+controllato solo le correzioni: 15 punti, corretti. Restano fuori: la firma fissa degli
 APK di prova (serve un secret, vedi PUBBLICARE.md) e le condizioni che dipendono dalle fonti (il motivo dei ritardi su ViaggiaTreno).
 
 ## Prossimi passi
