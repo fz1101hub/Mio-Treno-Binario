@@ -1,0 +1,4 @@
+commit: 7579f1a2f9bd90943e1c894ac823001c6fc659c1
+workflow: Orari ufficiali / job: orari
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/51493406981
+data: 2026-12-24 02:40:25 UTC
