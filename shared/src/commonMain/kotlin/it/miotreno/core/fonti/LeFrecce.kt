@@ -183,7 +183,7 @@ class LeFrecce(
             return 830_000_000L + numero
         }
 
-        /** Somiglianza tra due nomi di stazione (0–1), ignorando maiuscole, spazi e punteggiatura. */
+        /** Somiglianza tra due nomi di stazione (0–1), ignorando maiuscole, accenti, spazi e punteggiatura. */
         fun somiglianza(a: String, b: String): Double {
             val x = compatta(a)
             val y = compatta(b)
@@ -193,7 +193,10 @@ class LeFrecce(
             return 1.0 - distanza.toDouble() / maxOf(x.length, y.length)
         }
 
-        private fun compatta(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+        /** Anche senza accenti: «Forlì» (lefrecce) e «FORLI'» (ViaggiaTreno) sono la stessa stazione. */
+        private fun compatta(s: String) = s.lowercase().filter { it.isLetterOrDigit() }.map { SENZA_ACCENTI[it] ?: it }.joinToString("")
+
+        private val SENZA_ACCENTI = mapOf('à' to 'a', 'á' to 'a', 'ä' to 'a', 'è' to 'e', 'é' to 'e', 'ì' to 'i', 'í' to 'i', 'ò' to 'o', 'ó' to 'o', 'ö' to 'o', 'ù' to 'u', 'ú' to 'u', 'ü' to 'u')
 
         private fun levenshtein(a: String, b: String): Int {
             var prima = IntArray(b.length + 1) { it }

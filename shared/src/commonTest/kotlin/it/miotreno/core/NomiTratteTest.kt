@@ -28,4 +28,13 @@ class NomiTratteTest {
     fun stazioneConIlNomeDellaCitta() {
         assertEquals("Fiumicino → Aeroporto", NomiStazioni.tratta("Fiumicino", "Fiumicino Aeroporto"))
     }
+
+    @Test
+    fun accentiScrittiConLApostrofo() {
+        assertEquals("Forlì", NomiStazioni.bello("FORLI'"))
+        assertEquals("Avigliano Città", NomiStazioni.bello("AVIGLIANO CITTA'"))
+        assertEquals("Malè", NomiStazioni.bello("Male'"))
+        assertEquals("Venezia Ca' Marcello", NomiStazioni.bello("VENEZIA CA' MARCELLO"))
+        assertEquals("Sant'Agata", NomiStazioni.bello("SANT'AGATA"))
+    }
 }

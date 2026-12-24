@@ -131,7 +131,7 @@ object NomiStazioni {
             when {
                 maiuscola in SIGLE -> maiuscola
                 i > 0 && parola in MINUSCOLE -> parola
-                else -> capitalizza(parola)
+                else -> capitalizza(accento(parola))
             }
         }.joinToString(" ")
     }
@@ -170,6 +170,15 @@ object NomiStazioni {
         val restoA = a.removePrefix(cittaA).trim().ifEmpty { a }
         return "$restoDa → $restoA"
     }
+
+    /** "forli'" → "forlì", "citta'" → "città"; "ca'" (Ca' Foscari) e "sant'" restano così. */
+    private fun accento(parola: String): String {
+        if (parola.length < 4 || parola.last() != '\'') return parola
+        val vocale = ACCENTATE[parola[parola.length - 2]] ?: return parola
+        return parola.dropLast(2) + vocale
+    }
+
+    private val ACCENTATE = mapOf('a' to 'à', 'e' to 'è', 'i' to 'ì', 'o' to 'ò', 'u' to 'ù')
 
     // "porta-nuova" → "Porta-Nuova", "s.maria" → "S.Maria", "d'arco" → "D'Arco"
     private fun capitalizza(parola: String): String {

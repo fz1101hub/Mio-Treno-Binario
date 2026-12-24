@@ -106,4 +106,10 @@ class LeFrecceTest {
         assertEquals("€19.90", Formati.euro(1990))
         Testi.lingua = Lingua.IT
     }
+
+    @Test
+    fun gliAccentiNonContano() {
+        assertEquals(1.0, LeFrecce.somiglianza("Forlì", "FORLI'"))
+        assertEquals(1.0, LeFrecce.somiglianza("Santhià", "SANTHIA'"))
+    }
 }
