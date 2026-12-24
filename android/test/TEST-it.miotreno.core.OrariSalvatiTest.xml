@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OrariSalvatiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:58:08.840Z" hostname="runnervmee2he" time="0.025">
-  <properties/>
-  <testcase name="salvaRiapriERinomina[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.012"/>
-  <testcase name="massimo[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.013"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
