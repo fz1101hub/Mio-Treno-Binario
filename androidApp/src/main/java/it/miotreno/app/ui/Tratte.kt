@@ -4,10 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,39 +64,32 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
         app.ultimeProposte = adesso to trovate
         proposte = trovate
     }
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val elenco = proposte
-            when {
-                !permesso -> {
-                    Text(Testi.t(Chiave.CALENDARIO_PERMESSO))
-                    TextButton(onClick = { chiedi.launch(android.Manifest.permission.READ_CALENDAR) }) {
-                        Text(Testi.t(Chiave.CALENDARIO_CONSENTI))
-                    }
-                }
-                casa == null -> Text(Testi.t(Chiave.NESSUNA_TRATTA), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                elenco == null -> Text("…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                elenco.isEmpty() -> Text(
-                    Testi.t(if (errore) Chiave.ERRORE_RETE else Chiave.CALENDARIO_NESSUNO),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                else -> elenco.forEach { p ->
-                    Column {
-                        Text(p.appuntamento.titolo, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Text(p.quando, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(p.treno, style = MaterialTheme.typography.bodyLarge)
-                    }
+    val p = colori
+    Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val elenco = proposte
+        when {
+            !permesso -> {
+                Text(Testi.t(Chiave.CALENDARIO_PERMESSO), style = stile(14, colore = p.testo))
+                PulsanteContorno(Testi.t(Chiave.CALENDARIO_CONSENTI), null, { chiedi.launch(android.Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth())
+            }
+            casa == null -> Text(Testi.t(Chiave.NESSUNA_TRATTA), style = stile(14, colore = p.testo2))
+            elenco == null -> Text("…", style = stile(14, colore = p.testo2))
+            elenco.isEmpty() -> Text(
+                Testi.t(if (errore) Chiave.ERRORE_RETE else Chiave.CALENDARIO_NESSUNO), style = stile(14, colore = p.testo2),
+            )
+            else -> elenco.forEach { x ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(x.appuntamento.titolo, style = stile(15, FontWeight.Medium, p.testo))
+                    Text(x.quando, style = stile(12, colore = p.testo2))
+                    Text(x.treno, style = stile(14, colore = p.testo))
                 }
             }
-            Text(
-                Testi.t(Chiave.CALENDARIO_NOTA),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+        Text(
+            Testi.t(Chiave.CALENDARIO_NOTA), style = stile(12, colore = p.testo2),
+        )
     }
 }
-
 
 /** Funzione «Non perdere l'ultimo treno»: gli ultimi due treni della sera per tornare a casa. */
 @Composable
@@ -116,26 +106,19 @@ fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta) {
             errore = true
         }
     }
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val elenco = treni
-            when {
-                elenco == null && errore -> Text(Testi.t(Chiave.ERRORE_RETE), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                elenco == null -> Text("…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                elenco.isEmpty() -> Text(Testi.t(Chiave.ULTIMO_NESSUNO), color = LocalColoriStato.current.avviso)
-                else -> elenco.forEachIndexed { i, s ->
-                    Text(
-                        UltimoTreno.descrizione(s, verso),
-                        style = if (i == elenco.lastIndex) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (i == elenco.lastIndex) FontWeight.Bold else null,
-                    )
-                }
+    val p = colori
+    Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val elenco = treni
+        when {
+            elenco == null && errore -> Text(Testi.t(Chiave.ERRORE_RETE), style = stile(14, colore = p.testo2))
+            elenco == null -> Text("…", style = stile(14, colore = p.testo2))
+            elenco.isEmpty() -> Text(Testi.t(Chiave.ULTIMO_NESSUNO), style = stile(14, colore = p.avviso))
+            else -> elenco.forEachIndexed { i, s ->
+                Text(UltimoTreno.descrizione(s, verso), style = stile(15, if (i == elenco.lastIndex) FontWeight.Bold else FontWeight.Normal, p.testo))
             }
-            Text(
-                Testi.t(Chiave.ULTIMO_NOTA),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+        Text(
+            Testi.t(Chiave.ULTIMO_NOTA), style = stile(12, colore = p.testo2),
+        )
     }
 }
