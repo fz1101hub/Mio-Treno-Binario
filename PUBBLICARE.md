@@ -27,6 +27,20 @@ non vanno mai scritte nei file, nelle issue o in chat.
    - Sicurezza dei dati: nessun dato raccolto né condiviso; tutto resta sul dispositivo (sincronizzazione solo
      tra i dispositivi dell'utente, con file o iCloud).
 
+### Gli APK di prova
+
+Gli APK del ramo `apk-prova` si aggiornano uno sull'altro solo se hanno la stessa firma. Serve una chiave di prova (non è quella
+degli store) nel secret `ANDROID_PROVA_KEYSTORE_BASE64`:
+
+```
+keytool -genkeypair -keystore prova.jks -alias androiddebugkey -storepass android -keypass android \
+  -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mio Treno prova"
+base64 -w0 prova.jks    # su Mac: base64 -i prova.jks
+```
+
+Senza, ogni build ha una firma diversa: per aggiornare bisogna disinstallare la versione di prima (prima conviene esportare i dati
+con «Allinea»).
+
 ## iPhone e Apple Watch (TestFlight e App Store)
 
 1. Serve l'Apple Developer Program. Il Team ID è in developer.apple.com › Account › Membership.

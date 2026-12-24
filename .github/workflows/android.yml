@@ -38,6 +38,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin
+      - name: Chiave degli APK di prova
+        # Sempre la stessa firma, così un APK di prova si installa sopra quello di prima. Senza il secret Gradle ne crea
+        # una nuova a ogni build (vedi PUBBLICARE.md).
+        env:
+          CHIAVE: ${{ secrets.ANDROID_PROVA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$CHIAVE" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$CHIAVE" | base64 --decode > "$HOME/.android/debug.keystore"
+            echo "Firma di prova fissa"
+          fi
       - name: Test e compilazione
         id: build
         run: |

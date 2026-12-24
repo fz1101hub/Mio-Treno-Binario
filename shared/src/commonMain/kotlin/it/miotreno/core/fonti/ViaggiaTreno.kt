@@ -234,8 +234,8 @@ class ViaggiaTreno(
     companion object {
         private const val INSIEME = 8
 
-        /** Il [codice] è di una stazione di ViaggiaTreno ("S08409", "NC001202"), non di una ferrovia regionale ("eav:12")? */
-        fun conosce(codice: String): Boolean = codice.startsWith("S") || codice.startsWith("NC")
+        /** Il [codice] è di una stazione di ViaggiaTreno ("S08409"), non solo dell'orario sul telefono ("eav:12", "NC000969")? */
+        fun conosce(codice: String): Boolean = codice.startsWith("S")
 
         /** Le sigle delle ferrovie regionali dell'orario sul telefono che ViaggiaTreno non segue. */
         val SENZA_VIAGGIATRENO = setOf("EAV", "FAL", "FDG", "FNB", "ARST", "TFT", "FTM", "FGC", "FUC")
