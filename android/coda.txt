@@ -1,53 +1,53 @@
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-
-> Task :shared:compileKotlinJvm
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
-
-> Task :shared:compileJvmMainJava NO-SOURCE
-> Task :shared:jvmMainClasses
-> Task :shared:jvmJar
-> Task :shared:compressAndroidMainJavaRes FROM-CACHE
-> Task :shared:bundleAndroidMainClassesToCompileJar
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :shared:bundleLibRuntimeToDirAndroidMain
-> Task :wearApp:compileDebugKotlin
 > Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
 > Task :wearApp:compressDebugJavaRes FROM-CACHE
-> Task :wearApp:mergeDebugJavaResource
 > Task :shared:compileTestKotlinJvm
 > Task :shared:compileJvmTestJava NO-SOURCE
 > Task :shared:jvmTestClasses
-> Task :androidApp:mergeLibDexDebug
+> Task :wearApp:mergeDebugJavaResource
+> Task :shared:jvmTest
 > Task :wearApp:dexBuilderDebug FROM-CACHE
 > Task :wearApp:mergeProjectDexDebug FROM-CACHE
-> Task :shared:jvmTest
+> Task :androidApp:mergeLibDexDebug
 > Task :wearApp:mergeLibDexDebug
 > Task :wearApp:packageDebug
 > Task :wearApp:createDebugApkListingFileRedirect
 > Task :wearApp:assembleDebug
 
 > Task :androidApp:compileDebugKotlin
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:123:25 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:123:45 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:144:33 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:144:60 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:259:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:339:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoDettaglio.kt:384:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRisultati.kt:607:21 Expression is unused.
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Sveglia.kt:226:39 Condition is always 'true'.
 
-> Task :androidApp:compileDebugKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798081612203.json
+> Task :androidApp:compileDebugJavaWithJavac
+> Task :androidApp:compressDebugJavaRes FROM-CACHE
+> Task :androidApp:mergeDebugJavaResource
+> Task :androidApp:dexBuilderDebug
+> Task :androidApp:bundleDebugClassesToCompileJar
+> Task :androidApp:bundleDebugClassesToRuntimeJar
+> Task :androidApp:mergeProjectDexDebug
+> Task :androidApp:packageDebug
+
+> Task :androidApp:compileDebugUnitTestKotlin FAILED
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:564:9 No value passed for parameter 'onIndietro'.
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:564:24 Argument type mismatch: actual type is '() -> Unit', but 'String?' was expected.
+
+> Task :androidApp:createDebugApkListingFileRedirect
+> Task :androidApp:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798081898115.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':androidApp:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: MISSING_DEPENDENCY_CLASS
+   > Kotlin compiler: NO_VALUE_FOR_PARAMETER
        Kotlin compiler error
-         Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
-         Location: /home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:123
+         No value passed for parameter 'onIndietro'.
+         Location: /home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:564
 
 * Try:
 > Run with --info or --debug option to get more log output.
@@ -55,7 +55,7 @@ Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin
 > Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':androidApp:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
@@ -203,7 +203,7 @@ Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionExcept
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
 	... 25 more
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: No value passed for parameter 'onIndietro'.
 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
 	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
@@ -246,5 +246,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 26s
-91 actionable tasks: 50 executed, 41 from cache
+BUILD FAILED in 1m 18s
+101 actionable tasks: 58 executed, 43 from cache
