@@ -2,6 +2,10 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.core.fonti.Soluzione
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.app.widget.ScelteWidget
 import it.miotreno.core.schermate.SchedaPianoB
@@ -53,7 +57,7 @@ fun AppMioTreno(app: MioTrenoApp) {
     val stato by app.stato.collectAsStateWithLifecycle()
     val dati = app.dati
     val nav = rememberNavController()
-    val piano = remember { PianoViaggio() }
+    val piano = rememberSaveable(saver = PianoViaggio.Ricordo) { PianoViaggio() }
     var stazione by remember { mutableStateOf(dati.ultimaStazione) }
     val apriStazione: (Stazione?) -> Unit = { nuova ->
         stazione = nuova
@@ -72,27 +76,27 @@ fun AppMioTreno(app: MioTrenoApp) {
     // La tratta aperta in «Le tue partenze» (da Pianifica, Per te o i widget); null = la prima.
     var trattaAttiva by rememberSaveable { mutableStateOf<String?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
-    var casaPrimoAvvio by remember { mutableStateOf<Stazione?>(null) }
-    var lavoroPrimoAvvio by remember { mutableStateOf<Stazione?>(null) }
+    var casaPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
+    var lavoroPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     // «+ Aggiungi» in Per te: la partenza scelta, in attesa dell'arrivo.
-    var nuovaDa by remember { mutableStateOf<Stazione?>(null) }
+    var nuovaDa by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     // La soluzione aperta nel Dettaglio corsa (dai risultati o dalle partenze).
-    var soluzioneAperta by remember { mutableStateOf<it.miotreno.core.fonti.Soluzione?>(null) }
-    val apriDettaglio: (it.miotreno.core.fonti.Soluzione) -> Unit = { s ->
+    var soluzioneAperta by rememberSaveable(stateSaver = ricordo(Soluzione.serializer())) { mutableStateOf<Soluzione?>(null) }
+    val apriDettaglio: (Soluzione) -> Unit = { s ->
         soluzioneAperta = s
         // Con un cambio o più: la tavola «Viaggio con cambio»; diretto: il Dettaglio corsa.
         nav.navigate(if (s.cambi > 0) "viaggio" else "dettaglio")
     }
 
     // «Anteprima» di Segui il treno: la schermata In viaggio del treno che si sta per seguire.
-    var trenoAnteprima by remember { mutableStateOf<it.miotreno.core.seguito.TrenoSeguito?>(null) }
-    val anteprima: (it.miotreno.core.seguito.TrenoSeguito) -> Unit = { t ->
+    var trenoAnteprima by rememberSaveable(stateSaver = ricordo(TrenoSeguito.serializer())) { mutableStateOf<TrenoSeguito?>(null) }
+    val anteprima: (TrenoSeguito) -> Unit = { t ->
         trenoAnteprima = t
         nav.navigate("inViaggio")
     }
     // Il Piano B aperto: la tratta e, dalla notifica, il numero del treno che seguivi.
-    var trattaPianoB by remember { mutableStateOf<Tratta?>(null) }
-    var trenoPianoB by remember { mutableStateOf<Int?>(null) }
+    var trattaPianoB by rememberSaveable(stateSaver = ricordo(Tratta.serializer())) { mutableStateOf<Tratta?>(null) }
+    var trenoPianoB by rememberSaveable { mutableStateOf<Int?>(null) }
     // Tocco sulla notifica del treno seguito: In viaggio.
     val daAprire by app.daAprire.collectAsStateWithLifecycle()
     var completa by rememberSaveable { mutableStateOf(false) }
@@ -184,7 +188,8 @@ fun AppMioTreno(app: MioTrenoApp) {
         NavHost(
             navController = nav,
             startDestination = if (dati.primoAvvioFatto) Scheda.PIANIFICA.rotta else "primoAvvio",
-            modifier = Modifier.padding(margini),
+            // Con la tastiera aperta i campi e i pulsanti in basso restano visibili.
+            modifier = Modifier.padding(margini).consumeWindowInsets(margini).imePadding(),
         ) {
             composable("primoAvvio") {
                 SchermataPrimoAvvio(
@@ -279,7 +284,7 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable("dettaglio") {
                 val s = soluzioneAperta
-                if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.popBackStack() })
+                if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.popBackStack() }) else TornaIndietro(nav)
             }
             composable("primoUltimo/{tratta}") { voce ->
                 SchermataPrimoUltimo(app, voce.arguments?.getString("tratta"), onIndietro = { nav.popBackStack() })
@@ -321,6 +326,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                         onAnteprima = anteprima,
                         onIndietro = { nav.popBackStack() },
                     )
+                } else {
+                    TornaIndietro(nav)
                 }
             }
             composable("stazione") {
@@ -455,7 +462,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                         val ritorno = dati.ritornoDalle13 && OraRoma.daEpoch(adessoMs()).ora >= 13
                         piano.da = if (ritorno) a.a else a.da
                         piano.a = if (ritorno) a.da else a.a
-                        nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo(Scheda.PIANIFICA.rotta) { inclusive = false } }
+                        vaiAScheda(nav, Scheda.PIANIFICA.rotta)
                     },
                     onAggiungi = { nav.navigate("abbonamento/nuovo") },
                     onIndietro = { nav.popBackStack() },
@@ -575,7 +582,13 @@ fun AppMioTreno(app: MioTrenoApp) {
     }
 }
 
+/** La schermata non ha più i suoi dati: invece di una pagina bianca, quella di prima. */
+@Composable
+private fun TornaIndietro(nav: NavHostController) = LaunchedEffect(Unit) { nav.popBackStack() }
+
 private fun vaiAScheda(nav: NavHostController, rotta: String) {
+    // Pianifica sta sempre in fondo: ci si torna, senza riaprire quello che c'era sopra.
+    if (rotta == Scheda.PIANIFICA.rotta && nav.popBackStack(rotta, inclusive = false, saveState = true)) return
     nav.navigate(rotta) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true

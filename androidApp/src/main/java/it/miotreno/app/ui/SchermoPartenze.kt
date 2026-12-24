@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.ui.semantics.onClick
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.SchedaPianoB
 import kotlinx.coroutines.delay
@@ -25,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -142,7 +142,15 @@ private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
         Testi.t(Chiave.PROSSIMA_CORSA), c.treno, Testi.t(Chiave.ALLE_ORE, c.ora), c.destinazione,
         c.binario?.let { Testi.t(Chiave.BINARIO, it) }, ritardoAParole(ritardoOra, c.storico, c.soppresso), c.parteAlle,
     ).joinToString(", ")
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).scheda(p, 20.dp).clearAndSetSemantics { contentDescription = descrizione }) {
+    // Tutta la scheda apre i dettagli: con TalkBack è una voce sola, con la sua azione.
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).scheda(p, 20.dp).clickable(role = Role.Button, onClickLabel = Testi.t(Chiave.DETTAGLI), onClick = onDettagli)
+            .clearAndSetSemantics {
+                contentDescription = descrizione
+                role = Role.Button
+                onClick(Testi.t(Chiave.DETTAGLI)) { onDettagli(); true }
+            },
+    ) {
         Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(Testi.t(Chiave.PROSSIMA_CORSA), style = stile(14, FontWeight.Medium, p.testo2))
             Text(c.ora, style = stile(44, FontWeight.Bold, p.testo, cifreUguali = true).copy(lineHeight = 48.sp))
@@ -283,8 +291,8 @@ fun SchermataLeTuePartenze(
     var quando by remember { mutableStateOf<Long?>(null) }
     var trattaMostrata by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(tratta?.id, quanti, giro) {
-        if (tratta == null) return@LaunchedEffect
+    MentreSiVede(tratta?.id, quanti, giro) {
+        if (tratta == null) return@MentreSiVede
         // Un'altra tratta: via i treni di quella di prima.
         if (trattaMostrata != tratta.id) treni = emptyList()
         trattaMostrata = tratta.id

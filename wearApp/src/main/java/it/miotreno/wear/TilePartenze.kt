@@ -63,8 +63,11 @@ class TilePartenze : TileService() {
                         ),
                     )
                 }
-                colonna.addContent(spazio(8f))
-                colonna.addContent(pulsanteSegui())
+                // «Segui» solo con una tratta salvata: con una stazione non si sa dove scendi.
+                if ((application as MioTrenoWear).dati.tratte().isNotEmpty()) {
+                    colonna.addContent(spazio(8f))
+                    colonna.addContent(pulsanteSegui())
+                }
             }
         }
         return LayoutElementBuilders.Box.Builder()

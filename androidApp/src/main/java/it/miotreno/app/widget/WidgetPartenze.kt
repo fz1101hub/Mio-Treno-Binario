@@ -1,15 +1,22 @@
 package it.miotreno.app.widget
 
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.Serializable
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.action.ActionParameters
+import androidx.glance.LocalContext
+import android.content.Intent
 import it.miotreno.core.fonti.TabelloneCompleto
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -29,7 +36,6 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.modello.RigaTabellone
@@ -45,7 +51,8 @@ import java.util.Locale
 
 /**
  * Widget "Prossime partenze": la stazione aperta per ultima (o la prima preferita) con i prossimi
- * tre treni, ritardo prima di tutto e binario. Si aggiorna ogni 30 minuti e ogni volta che si apre l'app.
+ * tre treni, ritardo prima di tutto e binario. Si aggiorna ogni 30 minuti, ogni volta che si apre l'app e toccando l'ora
+ * in alto. Senza rete restano gli ultimi treni letti che devono ancora partire, con l'ora in cui sono stati letti.
  */
 class WidgetPartenze : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -53,19 +60,22 @@ class WidgetPartenze : GlanceAppWidget() {
         val app = context.applicationContext as MioTrenoApp
         val stazione = app.dati.ultimaStazione ?: app.dati.stazioniPreferite().firstOrNull()
         var errore = false
+        var quando = adessoMs()
         val righe: List<RigaTabellone> = if (stazione == null) {
             emptyList()
         } else {
             try {
-                TabelloneCompleto.carica(app.viaggiaTreno, app.monitorRfi, TipoTabellone.PARTENZE, stazione, adessoMs()).take(3)
+                TabelloneCompleto.carica(app.viaggiaTreno, app.monitorRfi, TipoTabellone.PARTENZE, stazione, adessoMs())
+                    .also { UltimePartenze.scrivi(context, UltimePartenze(stazione.codice, quando, it.take(12))) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errore = true
-                emptyList()
+                val ultime = UltimePartenze.leggi(context, stazione.codice, quando)
+                errore = ultime == null
+                ultime?.let { quando = it.quandoMs }
+                ultime?.righe.orEmpty()
             }
-        }
-        val quando = adessoMs()
+        }.filter { it.soppresso || it.previstoMs > adessoMs() - 60_000L }.take(3)
         provideContent {
             GlanceTheme {
                 Contenuto(stazione, righe, errore, quando)
@@ -81,23 +91,46 @@ class WidgetPartenze : GlanceAppWidget() {
     }
 }
 
+/** L'ultimo tabellone letto bene, in un file della cache: serve quando manca la rete. */
+@Serializable
+private data class UltimePartenze(val stazione: String, val quandoMs: Long, val righe: List<RigaTabellone>) {
+    companion object {
+        private const val MASSIMO_MS = 3 * 3_600_000L
+
+        private fun file(context: Context) = File(context.cacheDir, "widget-partenze.json")
+
+        fun scrivi(context: Context, u: UltimePartenze) {
+            runCatching { file(context).writeText(Json.encodeToString(serializer(), u)) }
+        }
+
+        fun leggi(context: Context, stazione: String, adesso: Long): UltimePartenze? =
+            runCatching { Json.decodeFromString(serializer(), file(context).readText()) }.getOrNull()
+                ?.takeIf { it.stazione == stazione && adesso - it.quandoMs < MASSIMO_MS }
+    }
+}
+
+/** Il tocco sull'ora: si aggiorna subito. */
+class AggiornaWidgetPartenze : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) = WidgetPartenze.aggiorna(context)
+}
+
 class RicevitoreWidgetPartenze : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = WidgetPartenze()
 }
 
-private val Verde = ColorProvider(Color(0xFF00703E))
-private val Arancione = ColorProvider(Color(0xFF8F4F14))
-private val Rosso = ColorProvider(Color(0xFFB3261E))
-
 @Composable
 private fun Contenuto(stazione: Stazione?, righe: List<RigaTabellone>, errore: Boolean, quando: Long) {
+    // Il tocco apre il tabellone di questa stazione.
+    val apri = Intent(LocalContext.current, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .apply { if (stazione != null) putExtra(MainActivity.APRI, MainActivity.APRI_STAZIONE + stazione.codice + "|" + stazione.nome) }
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.widgetBackground)
             .cornerRadius(20.dp)
             .padding(12.dp)
-            .clickable(actionStartActivity<MainActivity>()),
+            .clickable(actionStartActivity(apri)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
             Text(
@@ -107,8 +140,9 @@ private fun Contenuto(stazione: Stazione?, righe: List<RigaTabellone>, errore: B
                 modifier = GlanceModifier.defaultWeight(),
             )
             Text(
-                OraRoma.oraMinuti(quando),
+                "↻ " + OraRoma.oraMinuti(quando),
                 style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),
+                modifier = GlanceModifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp).clickable(actionRunCallback<AggiornaWidgetPartenze>()),
             )
         }
         Spacer(GlanceModifier.height(6.dp))

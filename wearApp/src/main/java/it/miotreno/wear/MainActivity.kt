@@ -1,5 +1,9 @@
 package it.miotreno.wear
 
+import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -91,6 +95,8 @@ fun AppOrologio(app: MioTrenoWear, segui: Boolean = false) {
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
     var scelta by remember { mutableStateOf<Stazione?>(null) }
     var trattaScelta by remember { mutableStateOf(if (segui) tratte.firstOrNull() else null) }
+    // «Segui» toccato nel riquadro vale una volta sola, per quella tratta.
+    var daSeguire by remember { mutableStateOf(segui) }
     val stazione = scelta
     val tratta = trattaScelta
     when {
@@ -99,11 +105,21 @@ fun AppOrologio(app: MioTrenoWear, segui: Boolean = false) {
             Partenze(app, stazione)
         }
         tratta != null -> {
-            BackHandler { trattaScelta = null }
-            TrattaOrologio(app, tratta, segui)
+            BackHandler {
+                trattaScelta = null
+                daSeguire = false
+            }
+            TrattaOrologio(app, tratta, daSeguire) { daSeguire = false }
         }
         else -> Stazioni(tratte, preferite, onTratta = { trattaScelta = it }) { scelta = it }
     }
+}
+
+/** Come LaunchedEffect, ma si ferma quando l'orologio spegne lo schermo o si torna al quadrante. */
+@Composable
+private fun MentreSiVede(chiave: Any?, blocco: suspend CoroutineScope.() -> Unit) {
+    val ciclo = LocalLifecycleOwner.current
+    LaunchedEffect(ciclo, chiave) { ciclo.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED, blocco) }
 }
 
 @Composable
@@ -145,7 +161,7 @@ private fun Stazioni(tratte: List<Tratta>, preferite: List<Stazione>, onTratta: 
 private fun Partenze(app: MioTrenoWear, stazione: Stazione) {
     var righe by remember { mutableStateOf<List<RigaTabellone>?>(null) }
     var errore by remember { mutableStateOf(false) }
-    LaunchedEffect(stazione.codice) {
+    MentreSiVede(stazione.codice) {
         while (true) {
             try {
                 righe = app.viaggiaTreno.tabelloneConRitardatari(TipoTabellone.PARTENZE, stazione.codice).take(8)
@@ -205,11 +221,12 @@ private fun RigaOrologio(riga: RigaTabellone) {
 
 /** I prossimi treni di una tratta nel verso del momento, e «Segui» per ricevere gli avvisi (tavola M3-Orologio). */
 @Composable
-private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Boolean) {
+private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Boolean, onSeguito: () -> Unit) {
     var treni by remember { mutableStateOf<List<ProssimoTreno>?>(null) }
     var errore by remember { mutableStateOf(false) }
     var messaggio by remember { mutableStateOf<String?>(null) }
     val ambito = rememberCoroutineScope()
+    var daFare by remember { mutableStateOf(seguiSubito) }
     val tratta = remember(salvata.id) { salvata.versoDelMomento(adessoMs(), app.dati.ritornoDalle13) }
     suspend fun segui(p: ProssimoTreno) {
         messaggio = try {
@@ -222,15 +239,17 @@ private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Bool
             Testi.t(Chiave.ERRORE_RETE)
         }
     }
-    LaunchedEffect(tratta.id) {
-        var primoGiro = true
+    MentreSiVede(tratta.id) {
         while (true) {
             try {
                 val trovati = Polso.treni(app.leFrecce, app.viaggiaTreno, tratta, 3)
                 treni = trovati
                 errore = false
-                if (primoGiro && seguiSubito) trovati.firstOrNull { !it.soppresso }?.let { segui(it) }
-                primoGiro = false
+                if (daFare) {
+                    daFare = false
+                    onSeguito()
+                    trovati.firstOrNull { !it.soppresso }?.let { segui(it) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -150,7 +150,7 @@ fun VistaSemplice(app: MioTrenoApp, tratta: Tratta, onEsci: () -> Unit) {
     var piedi by remember(mostrata.id) { mutableStateOf<Int?>(null) }
     var adesso by remember { mutableStateOf(adessoMs()) }
 
-    LaunchedEffect(mostrata.id) {
+    MentreSiVede(mostrata.id) {
         while (true) {
             try {
                 prossimo = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, mostrata, 1).firstOrNull()

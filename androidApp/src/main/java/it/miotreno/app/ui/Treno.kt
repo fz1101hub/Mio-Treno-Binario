@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -124,7 +123,7 @@ private fun SchermataAndamento(
     // «Anteprima»: si è già sulla corsa dal vivo, basta chiudere il foglio.
     richiesta?.let { r -> FoglioAvvisami(app, r, onChiudi = { richiesta = null }, onAnteprima = { richiesta = null }) }
 
-    LaunchedEffect(giro) {
+    MentreSiVede(giro) {
         while (true) {
             try {
                 caricamento = Caricamento.Pronto(carica(), adessoMs())

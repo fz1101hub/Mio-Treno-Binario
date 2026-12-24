@@ -265,8 +265,8 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     var stima by remember { mutableStateOf<Int?>(null) }
     var giro by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(treno?.numero, treno?.dataPartenzaMs, giro) {
-        val t = treno ?: return@LaunchedEffect
+    MentreSiVede(treno?.numero, treno?.dataPartenzaMs, giro) {
+        val t = treno ?: return@MentreSiVede
         while (true) {
             try {
                 andamento = app.viaggiaTreno.andamento(t.codiceOrigine, t.numero, t.dataPartenzaMs)

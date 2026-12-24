@@ -22,8 +22,11 @@ import it.miotreno.core.testi.Testi
 class ComplicazionePartenza : SuspendingComplicationDataSourceService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData? = dati(type, ESEMPIO)
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? =
-        dati(request.complicationType, prossimiAlPolso(application as MioTrenoWear, 1).corse.firstOrNull())
+    /** Senza rete null: resta il treno di prima, invece di «nessun treno». */
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        val pagina = prossimiAlPolso(application as MioTrenoWear, 1)
+        return if (pagina.errore) null else dati(request.complicationType, pagina.corse.firstOrNull())
+    }
 
     private fun testo(s: String) = PlainComplicationText.Builder(s).build()
 

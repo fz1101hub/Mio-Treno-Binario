@@ -32,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -225,7 +224,7 @@ fun SchermataStazione(
     var dalMonitor by remember { mutableStateOf<RigaTabellone?>(null) }
     val tipoTabellone = if (tipo == 0) TipoTabellone.PARTENZE else TipoTabellone.ARRIVI
 
-    LaunchedEffect(stazione.codice, tipo, giro) {
+    MentreSiVede(stazione.codice, tipo, giro) {
         while (true) {
             try {
                 righe = TabelloneCompleto.carica(app.viaggiaTreno, app.monitorRfi, tipoTabellone, stazione, adessoMs())

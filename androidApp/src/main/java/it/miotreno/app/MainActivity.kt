@@ -1,5 +1,11 @@
 package it.miotreno.app
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import it.miotreno.core.testi.Chiave
+import androidx.lifecycle.lifecycleScope
+import android.widget.Toast
 import android.content.Intent
 import androidx.core.content.IntentCompat
 import android.net.Uri
@@ -57,10 +63,18 @@ class MainActivity : ComponentActivity() {
             else -> null
         }
         if (file != null && file.scheme == "content") {
-            (application as MioTrenoApp).fileDaUnire.value = runCatching {
-                contentResolver.openInputStream(file)?.use { f -> f.leggiFinoA(MASSIMO_FILE).decodeToString() }
-            }.getOrNull() ?: return
-            (application as MioTrenoApp).daAprire.value = "allinea"
+            // Da un'altra app può arrivare lentamente (un file ancora su Drive): non si legge dal thread dello schermo.
+            lifecycleScope.launch {
+                val testo = withContext(Dispatchers.IO) {
+                    runCatching { contentResolver.openInputStream(file)?.use { f -> f.leggiFinoA(MASSIMO_FILE).decodeToString() } }.getOrNull()
+                }
+                if (testo == null) {
+                    Toast.makeText(this@MainActivity, Testi.t(Chiave.FILE_NON_LETTO), Toast.LENGTH_LONG).show()
+                } else {
+                    (application as MioTrenoApp).fileDaUnire.value = testo
+                    (application as MioTrenoApp).daAprire.value = "allinea"
+                }
+            }
             return
         }
         intent?.getStringExtra(APRI)?.let { (application as MioTrenoApp).daAprire.value = it }

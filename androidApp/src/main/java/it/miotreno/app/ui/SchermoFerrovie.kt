@@ -156,9 +156,9 @@ fun SchermataRegionali(app: MioTrenoApp, onIndietro: () -> Unit) {
         caricamento = false
     }
     val linea = linee.firstOrNull { it.id == scelta } ?: linee.firstOrNull()
-    LaunchedEffect(linea, inversa, quante) {
-        val o = orario ?: return@LaunchedEffect
-        if (linea == null) return@LaunchedEffect
+    MentreSiVede(linea, inversa, quante) {
+        val o = orario ?: return@MentreSiVede
+        if (linea == null) return@MentreSiVede
         while (true) {
             pagina = withContext(Dispatchers.Default) { SchedaRegionali.pagina(o, linea, inversa, quante, adessoMs()) }
             delay(30_000)
@@ -248,7 +248,7 @@ fun SchermataEstero(onRegionali: () -> Unit, onIndietro: () -> Unit) {
     var quando by remember(stazione) { mutableStateOf<Long?>(null) }
     var errore by remember(stazione) { mutableStateOf(false) }
     var giro by remember { mutableIntStateOf(0) }
-    LaunchedEffect(stazione, giro) {
+    MentreSiVede(stazione, giro) {
         while (true) {
             try {
                 val t = fonte.partenze(stazione, 15)

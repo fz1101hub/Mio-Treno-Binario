@@ -98,7 +98,7 @@ fun ContenutoAvvisami(
                             for (m in listOf(5, 10, 15)) {
                                 val scelto = m == anticipo
                                 Box(
-                                    Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(if (scelto) p.selezione else p.chip)
+                                    Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(16.dp)).background(if (scelto) p.selezione else p.chip)
                                         .selectable(selected = scelto, role = Role.RadioButton) { onAnticipo(m) }
                                         .padding(horizontal = 12.dp),
                                     contentAlignment = Alignment.Center,

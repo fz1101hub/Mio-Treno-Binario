@@ -2,6 +2,8 @@
 
 package it.miotreno.app.ui
 
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.Saver
 import android.Manifest
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -103,6 +105,30 @@ class PianoViaggio {
 
     /** «Adesso» o «8:30». */
     fun testoOra(): String = SchedaPianifica.testoOra(ora?.first, ora?.second)
+
+    private var ultima: Pair<String, RicercaSoluzioni>? = null
+
+    /** La ricerca di queste stazioni, giorno e ora: tornando dal dettaglio i risultati (e quelli dopo) ci sono ancora. */
+    fun ricerca(nuova: () -> RicercaSoluzioni): RicercaSoluzioni {
+        val chiave = listOf(da?.codice, a?.codice, giorno, ora).joinToString("|")
+        return ultima?.takeIf { it.first == chiave }?.second ?: nuova().also { ultima = chiave to it }
+    }
+
+    companion object {
+        /** Stazioni, giorno e ora restano anche se Android ricrea la schermata o chiude l'app in background. */
+        val Ricordo: Saver<PianoViaggio, Any> = listSaver(
+            save = { p -> listOf(p.da?.codice.orEmpty(), p.da?.nome.orEmpty(), p.a?.codice.orEmpty(), p.a?.nome.orEmpty(), p.giorno, p.ora?.first ?: -1, p.ora?.second ?: -1) },
+            restore = { v ->
+                PianoViaggio().apply {
+                    fun stazione(i: Int) = (v[i] as String).ifEmpty { null }?.let { Stazione(it, v[i + 1] as String) }
+                    da = stazione(0)
+                    a = stazione(2)
+                    giorno = v[4] as Int
+                    ora = (v[5] as Int).takeIf { it >= 0 }?.let { it to v[6] as Int }
+                }
+            },
+        )
+    }
 }
 
 /** Le azioni di Pianifica, tutte facoltative così le anteprime e i test non devono passarle. */
@@ -344,7 +370,7 @@ fun SchermataPianifica(
         ambito.launch {
             val tu = PosizioneTelefono.attuale(contesto)
             if (tu == null) {
-                Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+                Toast.makeText(contesto, Testi.t(Chiave.POSIZIONE_ASSENTE), Toast.LENGTH_SHORT).show()
             } else {
                 try {
                     app.viaggiaTreno.stazionePiuVicina(tu)?.let { piano.da = it }

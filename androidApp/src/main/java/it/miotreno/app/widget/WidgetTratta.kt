@@ -110,7 +110,7 @@ class WidgetTratta : GlanceAppWidget() {
         provideContent {
             val adesso by giro.collectAsState()
             var dati by remember { mutableStateOf(iniziale) }
-            LaunchedEffect(adesso) { if (adesso != primo) dati = Dati.carica(context, idWidget) }
+            LaunchedEffect(adesso) { if (adesso != primo) dati = Dati.carica(context, idWidget).oppure(dati) }
             ContenutoTratta(dati)
         }
     }
@@ -130,6 +130,13 @@ class WidgetTratta : GlanceAppWidget() {
 }
 
 private class Dati(val pagina: PaginaPolso, val opzioni: OpzioniWidget, val trattaId: String?, val quando: Long) {
+    /** Senza rete restano i treni di [prima] che devono ancora partire, con l'ora in cui sono stati letti. */
+    fun oppure(prima: Dati): Dati {
+        if (!pagina.errore || pagina.titolo != prima.pagina.titolo) return this
+        val restano = prima.pagina.corse.filter { it.quandoMs > quando - 60_000L }
+        return if (restano.isEmpty()) this else Dati(PaginaPolso(pagina.titolo, restano, false), opzioni, trattaId, prima.quando)
+    }
+
     companion object {
         suspend fun carica(context: Context, id: Int): Dati {
             Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
@@ -206,9 +213,9 @@ private val Fondo = ColorProvider(day = Color(0xFFFCFCFC), night = Color(0xFF1A2
 private val TestoForte = ColorProvider(day = Color(0xFF17241F), night = Color(0xFFE6EFEA))
 private val TestoPiano = ColorProvider(day = Color(0xFF3F5249), night = Color(0xFFB4C4BC))
 private val Linea = ColorProvider(day = Color(0xFFE1E8E4), night = Color(0xFF2E3833))
-private val Verde = ColorProvider(day = Color(0xFF00703E), night = Color(0xFF7FDBB5))
-private val Arancione = ColorProvider(day = Color(0xFF8F4F14), night = Color(0xFFFFB86B))
-private val Rosso = ColorProvider(day = Color(0xFFB3261E), night = Color(0xFFFFB4AB))
+internal val Verde = ColorProvider(day = Color(0xFF00703E), night = Color(0xFF7FDBB5))
+internal val Arancione = ColorProvider(day = Color(0xFF8F4F14), night = Color(0xFFFFB86B))
+internal val Rosso = ColorProvider(day = Color(0xFFB3261E), night = Color(0xFFFFB4AB))
 private val BinarioFondo = ColorProvider(day = Color(0xFFD8F4EA), night = Color(0xFF0F3B2B))
 private val BinarioTesto = ColorProvider(day = Color(0xFF00513A), night = Color(0xFF7EE2B0))
 private val CambiatoFondo = ColorProvider(day = Color(0xFFFFF1E2), night = Color(0xFF4A2A0A))

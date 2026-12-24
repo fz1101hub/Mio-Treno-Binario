@@ -1,5 +1,8 @@
 package it.miotreno.app.auto
 
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
+import android.Manifest
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.fonti.TabelloneCompleto
 import android.content.Intent
@@ -132,13 +135,17 @@ class SchermoStazioni(contesto: CarContext) : Screen(contesto) {
 
     override fun onGetTemplate(): Template {
         val stazioni = elenco
-        val modello = PlaceListMapTemplate.Builder().setTitle(Testi.t(Chiave.AUTO_STAZIONI)).setHeaderAction(Action.APP_ICON).setCurrentLocationEnabled(tu != null)
+        val modello = PlaceListMapTemplate.Builder().setTitle(Testi.t(Chiave.AUTO_STAZIONI)).setHeaderAction(Action.APP_ICON).setCurrentLocationEnabled(precisa())
         if (stazioni == null) return modello.setLoading(true).build()
         val righe = ItemList.Builder()
         if (stazioni.isEmpty()) righe.setNoItemsMessage(Testi.t(Chiave.NESSUNA_PREFERITA))
         stazioni.forEachIndexed { i, s -> righe.addItem(riga(i, s)) }
         return modello.setItemList(righe.build()).build()
     }
+
+    /** Il punto blu sulla mappa vuole la posizione precisa: con quella approssimativa Android Auto darebbe errore. */
+    private fun precisa(): Boolean =
+        tu != null && ContextCompat.checkSelfPermission(carContext, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     private fun riga(i: Int, s: StazioneAuto): Row {
         val riga = Row.Builder().setTitle(s.stazione.nomeBello).setBrowsable(true).setOnClickListener { screenManager.push(SchermoPartenze(carContext, s.stazione, s.dove, s.tratta)) }
@@ -176,18 +183,39 @@ class SchermoStazioni(contesto: CarContext) : Screen(contesto) {
     }
 }
 
-/** Le prossime partenze di una stazione, aggiornate ogni minuto finché lo schermo è aperto. */
+/**
+ * Le prossime partenze di una stazione, aggiornate ogni minuto finché lo schermo è aperto. Android Auto conta come una
+ * schermata nuova ogni elenco con titoli diversi, e dopo cinque chiude l'app: il titolo di una riga è solo ora e
+ * destinazione (il ritardo sta sotto), e i treni partiti si cambiano al massimo [CAMBI] volte.
+ */
 class SchermoPartenze(
     contesto: CarContext, private val stazione: Stazione, private val dove: Posizione?, private val tratta: Tratta?,
 ) : Screen(contesto) {
     private var righe: List<RigaTabellone>? = null
     private var errore = false
+    private var cambi = 0
+
+    /** I treni da mostrare: quelli nuovi finché si può, poi gli stessi con il ritardo di adesso. */
+    private fun mostra(nuove: List<RigaTabellone>) {
+        val adesso = righe
+        val prossime = nuove.take(MASSIMO)
+        if (adesso == null || adesso.map(::titolo) == prossime.map(::titolo)) {
+            righe = prossime
+        } else if (cambi < CAMBI) {
+            cambi++
+            righe = prossime
+        } else {
+            righe = adesso.map { v -> nuove.firstOrNull { titolo(it) == titolo(v) } ?: v }
+        }
+    }
+
+    private fun titolo(r: RigaTabellone) = "${r.orario}  ${r.luogoBello}"
 
     init {
         lifecycleScope.launch {
             while (true) {
                 try {
-                    righe = TabelloneCompleto.carica(carContext.app.viaggiaTreno, carContext.app.monitorRfi, TipoTabellone.PARTENZE, stazione, adessoMs())
+                    mostra(TabelloneCompleto.carica(carContext.app.viaggiaTreno, carContext.app.monitorRfi, TipoTabellone.PARTENZE, stazione, adessoMs()))
                     errore = false
                 } catch (e: CancellationException) {
                     throw e
@@ -211,7 +239,7 @@ class SchermoPartenze(
         if (elenco.isNullOrEmpty()) {
             lista.setNoItemsMessage(Testi.t(if (errore) Chiave.ERRORE_RETE else Chiave.NESSUN_TRENO))
         } else {
-            elenco.take(6).forEach { riga -> lista.addItem(riga(riga)) }
+            elenco.forEach { riga -> lista.addItem(riga(riga)) }
         }
         return modello.setSingleList(lista.build()).build()
     }
@@ -259,13 +287,13 @@ class SchermoPartenze(
             r.ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString()) to CarColor.YELLOW
             else -> Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString()) to CarColor.RED
         }
-        val titolo = SpannableString("${r.orario}  $testoRitardo  ${r.luogoBello}")
-        val inizio = r.orario.length + 2
-        titolo.setSpan(ForegroundCarColorSpan.create(colore), inizio, inizio + testoRitardo.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
-        val dettaglio = listOfNotNull(r.sigla, r.binario?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(" · ")
-        return Row.Builder()
-            .setTitle(CarText.create(titolo))
-            .addText(dettaglio)
-            .build()
+        val dettaglio = SpannableString(listOfNotNull(testoRitardo, r.sigla, r.binario?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(" · "))
+        dettaglio.setSpan(ForegroundCarColorSpan.create(colore), 0, testoRitardo.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
+        return Row.Builder().setTitle(titolo(r)).addText(CarText.create(dettaglio)).build()
+    }
+
+    private companion object {
+        const val MASSIMO = 6
+        const val CAMBI = 3
     }
 }

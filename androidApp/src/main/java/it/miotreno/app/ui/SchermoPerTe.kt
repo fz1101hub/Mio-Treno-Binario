@@ -78,7 +78,7 @@ fun ContenutoPerTe(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(Testi.t(Chiave.TRATTE_SALVATE), style = stile(16, FontWeight.Medium, p.testo), modifier = Modifier.weight(1f).semantics { heading() })
                     Box(
-                        Modifier.height(32.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onAggiungiTratta)
+                        Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onAggiungiTratta)
                             .padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {

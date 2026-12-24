@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,7 +61,6 @@ import it.miotreno.core.schermate.SceltaSoluzioni
 import it.miotreno.core.schermate.chiaveSoluzione
 import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.risultati.Risultati
-import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -271,7 +271,7 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
 @Composable
 private fun RigaOrario(ora: String, stazione: String, binario: @Composable () -> Unit) {
     val p = colori
-    Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(ora, style = stile(15, FontWeight.Bold, p.testo, cifreUguali = true))
         Text(stazione, style = stile(14, colore = p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         binario()
@@ -338,17 +338,23 @@ fun SchermataRisultati(
     val contesto = LocalContext.current
     val da = piano.da
     val a = piano.a
-    val ricerca = remember { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) }
-    var soluzioni by remember { mutableStateOf<List<SoluzioneViva>>(emptyList()) }
-    var caricamento by remember { mutableStateOf(true) }
+    val ricerca = remember(da?.codice, a?.codice, piano.giorno, piano.ora) { piano.ricerca { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
+    var soluzioni by remember(ricerca) { mutableStateOf(ricerca.soluzioni) }
+    var caricamento by remember(ricerca) { mutableStateOf(ricerca.soluzioni.isEmpty()) }
     var errore by remember { mutableStateOf(false) }
-    var quando by remember { mutableStateOf<Long?>(null) }
+    var quando by remember(ricerca) { mutableStateOf(ricerca.quandoMs) }
     var giro by remember { mutableIntStateOf(0) }
     var ancora by remember { mutableIntStateOf(0) }
     var filtro by rememberSaveable { mutableStateOf(FiltroSoluzioni.TUTTI) }
 
-    LaunchedEffect(da?.codice, a?.codice, giro) {
-        if (da == null || a == null) return@LaunchedEffect
+    LaunchedEffect(ricerca, giro) {
+        if (da == null || a == null) {
+            caricamento = false
+            return@LaunchedEffect
+        }
+        // Di ritorno dal dettaglio: quelli di poco fa vanno ancora bene.
+        val alle = ricerca.quandoMs
+        if (giro == 0 && alle != null && ricerca.soluzioni.isNotEmpty() && adessoMs() - alle < 2 * 60_000L) return@LaunchedEffect
         caricamento = true
         errore = false
         val partenza = piano.quandoMs()

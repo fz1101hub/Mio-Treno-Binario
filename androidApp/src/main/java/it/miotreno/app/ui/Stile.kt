@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.text.buildAnnotatedString
@@ -359,7 +361,7 @@ fun CampoStazione(
 ) {
     val p = colori
     Row(
-        modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(12.dp)).background(p.superficie)
+        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(p.superficie)
             .border(1.dp, p.bordo, RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 12.dp, end = if (azione != null) 4.dp else 12.dp),
@@ -385,7 +387,7 @@ fun CampoStazione(
 fun CampoTendina(etichetta: String, valore: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = colori
     Row(
-        modifier.height(56.dp).clip(RoundedCornerShape(12.dp)).background(p.superficie)
+        modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(p.superficie)
             .border(1.dp, p.bordo, RoundedCornerShape(12.dp))
             .clickable(role = Role.DropdownList, onClick = onClick)
             .padding(start = 14.dp, end = 10.dp),
@@ -504,8 +506,10 @@ fun ColonnaRitardo(
     spazio: Dp = 2.dp,
 ) {
     val p = colori
+    // Con il testo grande di Android la colonna si allarga: «SOPPRESSO» deve starci.
+    val scala = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     Column(
-        modifier.width(larghezza).fillMaxHeight(),
+        modifier.width(larghezza * scala).fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spazio, Alignment.CenterVertically),
     ) {
@@ -521,7 +525,7 @@ fun ColonnaRitardo(
 fun PillolaTempoReale(testo: String, modifier: Modifier = Modifier) {
     val p = colori
     Row(
-        modifier.height(30.dp).background(p.tonale, RoundedCornerShape(15.dp)).padding(horizontal = 12.dp),
+        modifier.heightIn(min = 30.dp).background(p.tonale, RoundedCornerShape(15.dp)).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -535,7 +539,7 @@ fun PillolaTempoReale(testo: String, modifier: Modifier = Modifier) {
 fun ChipScelta(testo: String, scelto: Boolean, onClick: () -> Unit) {
     val p = colori
     Box(
-        Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(if (scelto) p.selezione else p.chip)
+        Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(16.dp)).background(if (scelto) p.selezione else p.chip)
             .selectable(selected = scelto, role = Role.Checkbox, onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
@@ -549,7 +553,7 @@ fun ChipScelta(testo: String, scelto: Boolean, onClick: () -> Unit) {
 fun ChipTonale(testo: String, onClick: () -> Unit) {
     val p = colori
     Box(
-        Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(p.tonale)
+        Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).background(p.tonale)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,

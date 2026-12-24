@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -158,7 +157,7 @@ fun SchermataPreferiti(app: MioTrenoApp, onIndietro: () -> Unit, onAggiungi: () 
     val preferiti = remember(stato) { app.dati.treniPreferitiDa(stato) }
     var andamenti by remember { mutableStateOf<Map<Int, Andamento?>>(emptyMap()) }
     var quando by remember { mutableStateOf(adessoMs()) }
-    LaunchedEffect(preferiti.map { it.numero }) {
+    MentreSiVede(preferiti.map { it.numero }) {
         while (true) {
             andamenti = coroutineScope {
                 preferiti.map { t ->
