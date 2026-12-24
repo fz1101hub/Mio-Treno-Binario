@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="MeteoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T02:45:31.201Z" hostname="runnervmee2he" time="0.013">
+<testsuite name="MeteoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T03:08:01.037Z" hostname="runnervmee2he" time="0.023">
   <properties/>
-  <testcase name="niente[jvm]" classname="it.miotreno.core.MeteoTest" time="0.012"/>
+  <testcase name="niente[jvm]" classname="it.miotreno.core.MeteoTest" time="0.019"/>
   <testcase name="pioggiaDalle[jvm]" classname="it.miotreno.core.MeteoTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

@@ -1,1 +1,9 @@
-159:BUILD SUCCESSFUL in 47s
+141:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:123:25 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+142:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:123:45 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+143:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:144:33 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+144:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/MioTrenoApp.kt:144:60 Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+146:> Task :androidApp:compileDebugKotlin FAILED
+153:* What went wrong:
+196:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+315:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Cannot access class 'io.ktor.client.HttpClient'. Check your module classpath for missing or conflicting dependencies.
+358:BUILD FAILED in 1m 26s
