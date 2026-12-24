@@ -66,5 +66,9 @@ class DettatoTest {
         val v = Dettato.interpreta("da Empoli a Ponte a Elsa")
         assertEquals("Empoli" to "Ponte a Elsa", v.da to v.a)
         assertEquals("San Vito al Tagliamento", Dettato.interpreta("a San Vito al Tagliamento").a)
+        val t = Dettato.interpreta("da Napoli a Torre Annunziata")
+        assertEquals("Napoli" to "Torre Annunziata", t.da to t.a)
+        val b = Dettato.interpreta("da Borgo a Trento")
+        assertEquals("Borgo" to "Trento", b.da to b.a)
     }
 }

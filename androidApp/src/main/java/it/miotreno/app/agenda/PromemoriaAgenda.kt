@@ -32,7 +32,7 @@ object PromemoriaAgenda {
 
     fun aggiorna(context: Context, viaggi: List<ViaggioInProgramma>) {
         val quando = viaggi.mapNotNull { it.promemoriaMs(adessoMs()) }.minOrNull()
-        if (quando == null) SveglieInesatte.togli(context, NOME, intento(context))
+        if (quando == null) SveglieInesatte.nessuna(context, NOME, intento(context))
         else SveglieInesatte.metti(context, NOME, quando, intento(context), esatta = true)
     }
 

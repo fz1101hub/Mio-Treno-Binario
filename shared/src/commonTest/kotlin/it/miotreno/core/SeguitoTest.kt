@@ -150,15 +150,19 @@ class SeguitoTest {
         val aBordo = treno(0, fermata("A", 0, true), fermata("B", 30), fermata("C", 60))
         val sceso = treno(20, fermata("A", 0, true), fermata("B", 30, true), fermata("C", 60))
         val t = Seguito.daAndamento(aBordo).copy(sali = "S-A", scendi = "S-B")
-        assertFalse(Seguito.finito(t, aBordo))
-        assertTrue(Seguito.finito(t, sceso))
+        assertFalse(Seguito.finito(t, aBordo, BASE + 60_000L))
+        assertTrue(Seguito.finito(t, sceso, BASE + 31 * 60_000L))
         // Del ritardo che cresce dopo che sei sceso non si avvisa.
         val c = ControlloAvvisi(t)
         c.controlla(aBordo, t, BASE + 60_000L)
         assertTrue(c.controlla(sceso, t, BASE + 31 * 60_000L).isEmpty())
         // Con un altro treno da prendere si va avanti.
         val conCambio = t.copy(seguenti = listOf(TrattoSeguente(7, "REG 7", BASE + 40 * 60_000L, "S-B", null)))
-        assertFalse(Seguito.finito(conCambio, sceso))
+        assertFalse(Seguito.finito(conCambio, sceso, BASE + 31 * 60_000L))
+        // Il primo treno è al capolinea e il secondo ancora non si trova (rete assente): si aspetta, ma non per sempre.
+        val alCapolinea = treno(0, fermata("A", 0, true), fermata("B", 30, true))
+        assertFalse(Seguito.finito(conCambio, alCapolinea, BASE + 45 * 60_000L))
+        assertTrue(Seguito.finito(conCambio, alCapolinea, BASE + 71 * 60_000L))
         assertEquals(7, Seguito.trenoDopo(conCambio, sceso)?.numero)
         // ViaggiaTreno non ha segnato B, ma il treno è a C: B è superata.
         assertTrue(Seguito.sceso(treno(0, fermata("A", 0, true), fermata("B", 30), fermata("C", 60, true), fermata("D", 90)), t))
@@ -250,7 +254,7 @@ class SeguitoTest {
     @Test
     fun soppressoEConcluso() {
         val a = InterpreteViaggiaTreno.andamento("""{"numeroTreno":3218,"tipoTreno":"ST","fermate":[]}""")!!
-        assertTrue(Seguito.finito(Seguito.daAndamento(a), a))
+        assertTrue(Seguito.finito(Seguito.daAndamento(a), a, BASE))
     }
 
     private companion object {

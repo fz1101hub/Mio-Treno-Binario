@@ -1,5 +1,8 @@
 package it.miotreno.app
 
+import java.util.Locale
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.Lingua
 import android.net.ConnectivityManager
 import it.miotreno.app.agenda.PromemoriaAgenda
 import it.miotreno.core.agenda.ViaggioInProgramma
@@ -244,6 +247,8 @@ class MioTrenoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         if (nomeProcesso().endsWith(SvegliaAvvio.PROCESSO)) return
+        // Prima di tutto: anche i promemoria preparati qui sotto si scrivono nella lingua del telefono.
+        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         ProssimiTreni.calcolo = calcolo
         aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
@@ -344,7 +349,6 @@ class MioTrenoApp : Application() {
         }
         File(cacheDir, "condivisi").deleteRecursively()
         NotificationManagerCompat.from(this).cancelAll()
-        dati.registro.dimentica()
     }
 
     /** Il processo in cui gira questa istanza: la sveglia dopo un riavvio ne ha uno suo. */

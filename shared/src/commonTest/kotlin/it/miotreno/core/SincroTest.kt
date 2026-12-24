@@ -1,6 +1,7 @@
 package it.miotreno.core
 
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.sincro.EsitoUnione
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.CopieSicurezza
@@ -215,8 +216,62 @@ class SincroTest {
         altro.imposta("x", "vecchio")
         altro.unisciDa(r.esporta())
         assertNull(altro.valore("x"))
-        r.dimentica()
+        // Non resta nemmeno l'elenco di quello che c'era.
         assertFalse(archivio.leggi()!!.contains("S08409"))
+    }
+
+    @Test
+    fun chiNonHaSaputoDelCancellaTuttoNonRimandaIDati() {
+        val telefono = Registro(ArchivioInMemoria(), "a") { 10L }
+        val orologio = Registro(ArchivioInMemoria(), "b") { 5L }
+        telefono.imposta("tratta/1", "Roma-Ostia")
+        telefono.imposta(DatiUtente.SVEGLIA, "7:00")
+        orologio.unisciDa(telefono.esporta())
+        telefono.cancellaTutto()
+        // L'orologio era spento; intanto sul telefono si ricomincia.
+        telefono.imposta("tratta/2", "Pisa-Lucca")
+        val inviato = telefono.esporta()
+        orologio.unisciDa(inviato)
+        assertNull(orologio.valore("tratta/1"))
+        assertEquals("Pisa-Lucca", orologio.valore("tratta/2"))
+        assertFalse(orologio.haQualcosaPer(inviato))
+        // E anche se fosse l'orologio a scrivere per primo, i dati vecchi non tornano.
+        val vecchio = Registro(ArchivioInMemoria(), "c") { 5L }
+        vecchio.imposta("tratta/1", "Roma-Ostia")
+        telefono.unisciDa(vecchio.esporta())
+        assertNull(telefono.valore("tratta/1"))
+        assertTrue(telefono.haQualcosaPer(vecchio.esporta()))
+    }
+
+    @Test
+    fun dopoCancellaTuttoIlFileSalvatoRiportaIDati() {
+        val r = Registro(ArchivioInMemoria(), "a") { 10L }
+        r.imposta("tratta/1", "Roma-Ostia")
+        val file = r.esportaFile()
+        r.cancellaTutto()
+        r.imposta("x", "nuovo")
+        assertEquals(EsitoUnione.UNITI, r.unisciDaFile(file))
+        assertEquals("Roma-Ostia", r.valore("tratta/1"))
+        assertEquals(EsitoUnione.UGUALI, r.unisciDaFile(file))
+        // Il file di chi ha cancellato tutto non cancella i dati di un altro telefono.
+        val amico = Registro(ArchivioInMemoria(), "b") { 5L }
+        amico.imposta("suo", "resta")
+        amico.unisciDaFile(r.esportaFile())
+        assertEquals("resta", amico.valore("suo"))
+    }
+
+    /** La sveglia di un telefono non dipende dal «cancella tutto» di un altro. */
+    @Test
+    fun laSvegliaRestaAChiCeLHa() {
+        val a = Registro(ArchivioInMemoria(), "a") { 10L }
+        val b = Registro(ArchivioInMemoria(), "b") { 5L }
+        a.imposta("x", "1")
+        b.imposta(DatiUtente.SVEGLIA, "7:00")
+        b.imposta("x", "2")
+        a.cancellaTutto()
+        b.unisciDa(a.esporta())
+        assertNull(b.valore("x"))
+        assertEquals("7:00", b.valore(DatiUtente.SVEGLIA))
     }
 
     @Test

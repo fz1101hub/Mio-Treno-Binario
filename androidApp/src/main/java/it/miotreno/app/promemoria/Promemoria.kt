@@ -58,7 +58,8 @@ object Promemoria {
         for ((chiave, valore) in preferenze(context).all) {
             val id = chiave.toIntOrNull() ?: continue
             val quando = runCatching { JSONObject(valore as String).getLong(QUANDO) }.getOrNull() ?: continue
-            allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, maxOf(quando, adessoMs() + 2_000L), intento(context, id))
+            // Subito, prima che chi lo ha programmato passi alla volta dopo e ne cambi il testo.
+            if (quando <= adessoMs()) arrivato(context, id) else allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento(context, id))
         }
     }
 

@@ -30,7 +30,7 @@ object PromemoriaRinnovo {
 
     /** Programma la sveglia per il prossimo promemoria, o la cancella se non ce n'è. */
     fun aggiorna(context: Context, quando: Long?) {
-        if (quando == null) SveglieInesatte.togli(context, NOME, intento(context)) else SveglieInesatte.metti(context, NOME, quando, intento(context))
+        if (quando == null) SveglieInesatte.nessuna(context, NOME, intento(context)) else SveglieInesatte.metti(context, NOME, quando, intento(context))
     }
 
     private fun intento(context: Context): PendingIntent = PendingIntent.getBroadcast(

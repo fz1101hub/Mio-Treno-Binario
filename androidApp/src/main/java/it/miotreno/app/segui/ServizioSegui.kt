@@ -72,6 +72,7 @@ class ServizioSegui : Service() {
         val app = application as MioTrenoApp
         if (intent?.action == AZIONE_FERMA) {
             app.dati.smettiDiSeguire()
+            memoria.edit().remove(MEMORIA).apply()
             fermati()
             return START_NOT_STICKY
         }
@@ -120,7 +121,7 @@ class ServizioSegui : Service() {
                     app.dati.segui(Seguito.seguente(treno, dopo, altro))
                     continue
                 }
-                if (Seguito.finito(treno, fresco)) {
+                if (Seguito.finito(treno, fresco, adessoMs())) {
                     concludi(app, treno, fresco)
                     return
                 }
@@ -136,6 +137,7 @@ class ServizioSegui : Service() {
     private fun concludi(app: MioTrenoApp, treno: TrenoSeguito, a: Andamento) {
         app.diario.registra(a, treno.sigla, treno.sali, treno.scendi)
         app.dati.smettiDiSeguire()
+        memoria.edit().remove(MEMORIA).apply()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
         mostra(notifica(treno, Seguito.statoViaggio(treno, a), Seguito.avanzamento(treno, a)))
         stopSelf()
@@ -167,7 +169,9 @@ class ServizioSegui : Service() {
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intentoGiro(this))
         }
         lasciaDormire()
-        withTimeoutOrNull(ms) { giro.receive() }
+        // La sveglia di sistema fa partire il giro; il timer è di riserva, un po' dopo, così il giro è uno solo.
+        withTimeoutOrNull(if (esatte(am)) ms + 10_000L else ms) { giro.receive() }
+        am.cancel(intentoGiro(this))
     }
 
     override fun onDestroy() {

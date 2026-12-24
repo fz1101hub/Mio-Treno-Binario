@@ -185,8 +185,6 @@ struct VistaPrivacy: View {
         Locali.azzera()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
-        // Gli altri dispositivi sono avvisati: qui non resta nemmeno l'elenco di quello che c'era.
-        ambiente.registro.dimentica()
         messaggio = t(.cancellato)
     }
 }

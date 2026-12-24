@@ -52,8 +52,15 @@ final class GestoreSegui {
 
     func smetti(ambiente: Ambiente) {
         inCorso = nil
+        dimenticaMemoria()
         ambiente.dati.smettiDiSeguire()
         ferma()
+    }
+
+    /// Riseguendo lo stesso treno gli avvisi ricominciano.
+    private func dimenticaMemoria() {
+        controllo = nil
+        UserDefaults.standard.removeObject(forKey: Self.chiaveMemoria)
     }
 
     private func ferma() {
@@ -118,7 +125,7 @@ final class GestoreSegui {
             return await aggiornaUnaVolta(ambiente: ambiente)
         }
 
-        let finito = Seguito.shared.finito(treno: treno, a: a)
+        let finito = Seguito.shared.finito(treno: treno, a: a, adessoMs: adesso())
         await mostra(treno: treno, andamento: a, avvisi: avvisi, finito: finito)
         guard !Task.isCancelled else { return true }
         if finito {
@@ -126,6 +133,7 @@ final class GestoreSegui {
             ambiente.diario.registra(andamento: a, sigla: treno.sigla, sali: treno.sali, scendi: treno.scendi)
             // Prima di toglierlo dai dati: la Live Activity resta mezz'ora con l'arrivo.
             inCorso = nil
+            dimenticaMemoria()
             ambiente.dati.smettiDiSeguire()
             return false
         }
@@ -154,7 +162,8 @@ final class GestoreSegui {
         let avvisi = Locali.avvisi ? AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()) : []
         // La sveglia di fermata: di sistema se iOS lo permette, altrimenti notifiche ripetute.
         let sveglia = avvisi.first { $0.tipo == .sveglia }
-        let diSistema = await SvegliaFermata.imposta(quandoMs: sveglia?.quandoMs, titolo: sveglia?.titolo ?? "", accesa: Locali.avvisi && treno.opzioni.sveglia)
+        let chi = "\(Self.nome(treno))-\(Seguito.shared.doveScendi(a: a, codice: treno.scendi)?.codice ?? "")"
+        let diSistema = await SvegliaFermata.imposta(chi: chi, quandoMs: sveglia?.quandoMs, titolo: sveglia?.titolo ?? "", accesa: Locali.avvisi && treno.opzioni.sveglia)
 
         var servono: [(String, AvvisoProgrammato, Int64)] = []
         for avviso in avvisi {

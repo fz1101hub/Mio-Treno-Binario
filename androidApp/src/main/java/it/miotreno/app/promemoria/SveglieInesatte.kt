@@ -23,13 +23,24 @@ object SveglieInesatte {
     fun metti(context: Context, nome: String, quandoMs: Long, intento: PendingIntent, esatta: Boolean = false) {
         val allarmi = context.getSystemService(AlarmManager::class.java) ?: return
         val adesso = adessoMs()
-        val prima = preferenze(context).getLong(nome, 0L)
-        val scaduta = prima in (adesso - MASSIMO_RITARDO)..adesso
+        val scaduta = scaduta(context, nome, adesso)
         if (!scaduta) preferenze(context).edit().putLong(nome, quandoMs).apply()
-        val quando = if (scaduta) adesso + 2_000L else quandoMs
+        // Mezzo minuto: se il processo è ripartito proprio per quella sveglia, chi la riceve ha il tempo di finire.
+        val quando = if (scaduta) adesso + 30_000L else quandoMs
         val puo = esatta && (Build.VERSION.SDK_INT < 31 || allarmi.canScheduleExactAlarms())
         val messa = puo && runCatching { allarmi.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento) }.isSuccess
         if (!messa) allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento)
+    }
+
+    private fun scaduta(context: Context, nome: String, adesso: Long): Boolean =
+        preferenze(context).getLong(nome, 0L) in (adesso - MASSIMO_RITARDO)..adesso
+
+    /**
+     * Non c'è una prossima volta: si toglie [intento], ma se una sveglia è scaduta e non ancora arrivata la si lascia
+     * arrivare (chi la riceve controlla da sé se serve ancora).
+     */
+    fun nessuna(context: Context, nome: String, intento: PendingIntent) {
+        if (scaduta(context, nome, adessoMs())) metti(context, nome, adessoMs(), intento) else togli(context, nome, intento)
     }
 
     /** La sveglia [nome] è arrivata: la prossima si può programmare. */

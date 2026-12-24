@@ -39,6 +39,11 @@ data class Voce(
 @Serializable
 data class StatoSincronizzato(
     val voci: Map<String, Voce> = emptyMap(),
+    /**
+     * «Cancella tutto»: le voci con una marca fino a questa non ci sono più, qualunque dispositivo le abbia ancora. Una
+     * marca sola, invece di un elenco di quello che c'era.
+     */
+    val azzerato: Marca? = null,
 ) {
     fun valore(chiave: String): String? = voci[chiave]?.valore
 
@@ -47,22 +52,25 @@ data class StatoSincronizzato(
         voci.filter { (k, v) -> k.startsWith(prefisso) && v.valore != null }.keys.sorted()
 
     fun unisci(altro: StatoSincronizzato): StatoSincronizzato {
-        if (altro.voci.isEmpty()) return this
-        if (voci.isEmpty()) return altro
+        val taglio = listOfNotNull(azzerato, altro.azzerato).maxOrNull()
+        if (altro.voci.isEmpty() && taglio == azzerato) return this
+        if (voci.isEmpty() && taglio == altro.azzerato) return altro
         val risultato = HashMap<String, Voce>(voci)
         for ((chiave, sua) in altro.voci) {
             val mia = risultato[chiave]
             if (mia == null || vince(sua, mia)) risultato[chiave] = sua
         }
-        return StatoSincronizzato(risultato)
+        // La sveglia e le altre voci di un solo dispositivo restano a chi le ha.
+        if (taglio != null) risultato.entries.removeAll { (chiave, voce) -> voce.marca <= taglio && chiave !in SOLO_QUI }
+        return StatoSincronizzato(risultato, taglio)
     }
 
     /** Senza le voci che valgono solo su un dispositivo: è quello che si manda agli altri, e che si accetta da loro. */
-    fun daCondividere(): StatoSincronizzato = StatoSincronizzato(voci.filterKeys { it !in SOLO_QUI })
+    fun daCondividere(): StatoSincronizzato = copy(voci = voci.filterKeys { it !in SOLO_QUI })
 
     /** C'è qualcosa di nuovo per chi ha [altro]? Allora conviene rimandargli questo stato. */
     fun haQualcosaPer(altro: StatoSincronizzato): Boolean =
-        daCondividere().voci.any { (chiave, voce) -> altro.voci[chiave].let { it == null || vince(voce, it) } }
+        (azzerato != null && (altro.azzerato == null || azzerato > altro.azzerato)) || daCondividere().voci.any { (chiave, voce) -> altro.voci[chiave].let { it == null || vince(voce, it) } }
 
     /**
      * Senza le cancellazioni ormai arrivate ovunque: servono solo a dire agli altri dispositivi che una voce non c'è più, e
@@ -72,11 +80,11 @@ data class StatoSincronizzato(
         val tenute = voci.filterNot { (chiave, voce) ->
             voce.valore == null && voce.marca.ms < adessoMs - (if (chiave.startsWith(DatiUtente.AGENDA)) 30 else 90) * 86_400_000L
         }
-        return if (tenute.size == voci.size) this else StatoSincronizzato(tenute)
+        return if (tenute.size == voci.size) this else copy(voci = tenute)
     }
 
     /** La marca più recente: serve all'orologio per non restare indietro dopo un'unione. */
-    fun marcaMassima(): Marca? = voci.values.maxOfOrNull { it.marca }
+    fun marcaMassima(): Marca? = (voci.values.map { it.marca } + listOfNotNull(azzerato)).maxOrNull()
 
     companion object {
         /** Le voci «Solo su questo dispositivo»: la Sveglia e le altre funzioni che usano permessi e servizi del telefono. */
@@ -168,25 +176,18 @@ class Registro(
         if (attuale != null && attuale.valore == valore) return
         val nuovo = stato.voci.toMutableMap()
         nuovo[chiave] = Voce(valore, orologio.prossima())
-        aggiorna(StatoSincronizzato(nuovo))
+        aggiorna(stato.copy(voci = nuovo))
     }
 
     fun cancella(chiave: String) = imposta(chiave, null)
 
-    /** «Cancella tutto» (Privacy e dati): ogni voce diventa cancellata, così anche gli altri dispositivi lo sanno. */
-    fun cancellaTutto() {
-        val vive = stato.voci.filterValues { it.valore != null }.keys
-        if (vive.isEmpty()) return
-        aggiorna(StatoSincronizzato(stato.voci.mapValues { (chiave, voce) -> if (chiave in vive) Voce(null, orologio.prossima()) else voce }))
-    }
-
     /**
-     * Dopo [cancellaTutto], quando gli altri dispositivi sono stati avvisati: sul telefono non resta nemmeno l'elenco di
-     * quello che c'era. Non avvisa nessuno, perché per l'utente non cambia niente.
+     * «Cancella tutto» (Privacy e dati): qui non resta niente, nemmeno l'elenco di quello che c'era; gli altri dispositivi,
+     * quando ricevono [StatoSincronizzato.azzerato], cancellano anche loro.
      */
-    fun dimentica() {
-        stato = StatoSincronizzato()
-        archivio.scrivi(formato.encodeToString(stato))
+    fun cancellaTutto() {
+        if (stato.voci.isEmpty()) return
+        aggiorna(StatoSincronizzato(emptyMap(), orologio.prossima()))
     }
 
     /** I dati di una copia al posto di un file che non si leggeva più. */
@@ -210,17 +211,17 @@ class Registro(
         runCatching { formato.decodeFromString<StatoSincronizzato>(json) }.getOrNull()?.let { stato.haQualcosaPer(it) } ?: true
 
     /** Il file da passare a mano a un altro telefono (Allinea), riconoscibile come file di Mio Treno. */
-    fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.daCondividere()))
+    fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.daCondividere().copy(azzerato = null)))
 
     /** Unisce un file creato da [esportaFile], anche da un'altra piattaforma. */
     fun unisciDaFile(testo: String): EsitoUnione {
         val file = runCatching { formato.decodeFromString<FileMioTreno>(testo) }.getOrNull()
         if (file == null || file.app != APP) return EsitoUnione.NON_VALIDO
-        return unisci(file.stato)
+        return unisciAMano(file.stato)
     }
 
     /** Unisce i dati di un codice QR di «Allinea». */
-    fun unisciDaCodice(codice: String): EsitoUnione = CodiceAllinea.leggi(codice)?.let { unisci(it) } ?: EsitoUnione.NON_VALIDO
+    fun unisciDaCodice(codice: String): EsitoUnione = CodiceAllinea.leggi(codice)?.let { unisciAMano(it) } ?: EsitoUnione.NON_VALIDO
 
     /** Riporta tutto a com'era in [copia]: ogni differenza è una modifica nuova, così arriva anche agli altri dispositivi. */
     fun riporta(copia: StatoSincronizzato) {
@@ -229,12 +230,29 @@ class Registro(
             val valore = copia.valore(chiave)
             if (stato.valore(chiave) != valore) nuovo[chiave] = Voce(valore, orologio.prossima())
         }
-        if (nuovo != stato.voci) aggiorna(StatoSincronizzato(nuovo))
+        if (nuovo != stato.voci) aggiorna(stato.copy(voci = nuovo))
+    }
+
+    /**
+     * Un file o un codice scelto da te: il «cancella tutto» di chi l'ha fatto non cancella i dati di questo telefono, e
+     * quello che contiene vale anche se è di prima del «cancella tutto» fatto qui (è il modo di riavere i dati).
+     */
+    private fun unisciAMano(ricevuto: StatoSincronizzato): EsitoUnione {
+        val taglio = stato.azzerato ?: return unisci(ricevuto.copy(azzerato = null))
+        val voci = ricevuto.voci.mapNotNull { (chiave, voce) ->
+            when {
+                voce.marca > taglio -> chiave to voce
+                voce.valore == null || chiave in stato.voci -> null
+                else -> chiave to voce.copy(marca = orologio.prossima())
+            }
+        }.toMap()
+        return unisci(StatoSincronizzato(voci))
     }
 
     private fun unisci(ricevuto: StatoSincronizzato): EsitoUnione {
         // Una marca senza senso (un file rovinato) non deve bloccare per sempre le modifiche di questo telefono.
-        val altro = StatoSincronizzato(ricevuto.daCondividere().voci.filterValues { it.marca.ms in 0..MASSIMO_MS && it.marca.contatore in 0..MASSIMO_CONTATORE })
+        fun sensata(m: Marca) = m.ms in 0..MASSIMO_MS && m.contatore in 0..MASSIMO_CONTATORE
+        val altro = ricevuto.daCondividere().let { x -> x.copy(voci = x.voci.filterValues { sensata(it.marca) }, azzerato = x.azzerato?.takeIf(::sensata)) }
         altro.marcaMassima()?.let { orologio.osserva(it) }
         val unito = stato.unisci(altro).senzaLapidiVecchie(muro())
         if (unito == stato) return EsitoUnione.UGUALI

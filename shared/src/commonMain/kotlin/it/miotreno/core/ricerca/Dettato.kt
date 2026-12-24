@@ -27,10 +27,16 @@ object Dettato {
 
     /** «Francavilla al Mare», «San Vito al Tagliamento», «Ponte a Elsa»: qui «al» fa parte del nome della stazione. */
     private val DOPO_AL = setOf("mare", "monte", "tagliamento", "serchio", "piano", "isonzo", "lambro", "adige", "vomano", "natisone", "reghena", "torre", "cesano", "corno", "ionio", "jonio")
-    private val PRIMA_DI_A = setOf("ponte", "borgo", "bagno", "badia", "porto")
+    private val DOPO_A = setOf("mare", "elsa", "egola", "moriano", "mozzano", "buggiano", "ripoli")
 
-    private fun nelNome(parole: List<String>, i: Int): Boolean =
-        i > 0 && (parole[i].lowercase() in setOf("al", "a") && parole.getOrNull(i + 1)?.lowercase() in DOPO_AL || parole[i].lowercase() == "a" && parole[i - 1].lowercase() in PRIMA_DI_A)
+    private fun nelNome(parole: List<String>, i: Int): Boolean {
+        val dopo = parole.getOrNull(i + 1)?.lowercase()
+        return i > 0 && when (parole[i].lowercase()) {
+            "al" -> dopo in DOPO_AL
+            "a" -> dopo in DOPO_A
+            else -> false
+        }
+    }
 
     /** Le parole che introducono l'ora: «alle 8», «at 8», «à 8h», «a las 8», «um 8», «às 8». */
     private val ORA = Regex(

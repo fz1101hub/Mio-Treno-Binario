@@ -106,7 +106,13 @@ object SvegliaAndroid {
                 controlli(context, p.getLong(ORIGINALE, prevista))
             }
             // Il telefono era spento o si stava riavviando: meglio tardi che mai, ma non a metà mattina.
-            prevista > adesso - RECUPERO_MS && !SvegliaAvvio.haSuonato(context, prevista) -> suona(context)
+            // Ha già suonato prima di sbloccare il telefono, magari in anticipo: la prossima è dopo l'ora scelta di oggi.
+            SvegliaAvvio.haSuonato(context, prevista) -> {
+                val originale = p.getLong(ORIGINALE, 0L)
+                p.edit().remove(MOTIVO).remove(ANTICIPO).apply()
+                programma(context, maxOf(adesso, originale))
+            }
+            prevista > adesso - RECUPERO_MS -> suona(context)
             else -> programma(context)
         }
     }

@@ -1,5 +1,6 @@
 package it.miotreno.core.tratte
 
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Fermata
@@ -128,9 +129,11 @@ object ProssimiTreni {
             emptyList()
         }
         val soluzioni = unisci(vendute, calcolate.await()).take(quanti)
-        val tardi = inRitardo.await()
+        val prossimi = soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s, adesso) } }
+        // Con ViaggiaTreno lento quelli in ritardo si saltano: non devono far aspettare gli altri.
+        val tardi = withTimeoutOrNull(4_000L) { inRitardo.await() } ?: emptyList<ProssimoTreno>().also { inRitardo.cancel() }
         if (soluzioni.isEmpty() && tardi.isEmpty()) errore?.let { throw it }
-        conRitardatari(soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s, adesso) } }.awaitAll(), tardi, quanti)
+        conRitardatari(prossimi.awaitAll(), tardi, quanti)
     }
 
     /** Un treno in ritardo entra nell'elenco se parte prima dell'ultimo di [prossimi]: altrimenti conviene quello dopo. */

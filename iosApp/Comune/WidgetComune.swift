@@ -42,6 +42,9 @@ struct VoceWidget: TimelineEntry {
 /// Prepara le voci di widget e complicazioni (iPhone e Apple Watch): scarica le partenze
 /// della stazione scelta dall'app e chiede un nuovo giro tra 10 minuti.
 struct FornitorePartenze: TimelineProvider {
+    /// Uno solo: tiene in memoria l'elenco delle stazioni di RFI.
+    private static let monitor = MonitorRfi()
+
     func placeholder(in context: Context) -> VoceWidget {
         VoceWidget(
             date: Date(),
@@ -79,7 +82,7 @@ struct FornitorePartenze: TimelineProvider {
         do {
             let adessoMs = adesso()
             // Con i treni delle altre imprese dal monitor di RFI, come nel tabellone dell'app.
-            let righe = try await TabelloneCompleto.shared.carica(viaggiaTreno: ViaggiaTreno(), monitor: MonitorRfi(), tipo: .partenze, stazione: stazione, adessoMs: adessoMs)
+            let righe = try await TabelloneCompleto.shared.carica(viaggiaTreno: ViaggiaTreno(), monitor: Self.monitor, tipo: .partenze, stazione: stazione, adessoMs: adessoMs)
             let future = righe.filter { $0.previstoMs >= adessoMs - 60_000 || $0.soppresso }
             return VoceWidget(
                 date: Date(),

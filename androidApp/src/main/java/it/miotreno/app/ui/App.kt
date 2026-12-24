@@ -587,6 +587,7 @@ fun AppMioTreno(app: MioTrenoApp) {
 private fun TornaIndietro(nav: NavHostController) = LaunchedEffect(Unit) { nav.popBackStack() }
 
 private fun vaiAScheda(nav: NavHostController, rotta: String) {
+    if (nav.currentDestination?.route == rotta) return
     // Pianifica sta sempre in fondo: ci si torna, senza riaprire quello che c'era sopra.
     if (rotta == Scheda.PIANIFICA.rotta && nav.popBackStack(rotta, inclusive = false, saveState = true)) return
     nav.navigate(rotta) {

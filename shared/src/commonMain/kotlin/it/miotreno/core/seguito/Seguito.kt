@@ -108,9 +108,15 @@ object Seguito {
     /** Sei sceso: il treno ha raggiunto la tua fermata, o ha finito la corsa. */
     fun sceso(a: Andamento, treno: TrenoSeguito): Boolean = corsaFinita(a) || doveScendi(a, treno.scendi)?.let { a.superata(it) } == true
 
-    /** Non c'è più niente da seguire: sceso senza altri treni da prendere, o il treno è finito o soppresso. */
-    fun finito(treno: TrenoSeguito, a: Andamento): Boolean =
-        a.soppresso || corsaFinita(a) || (treno.seguenti.isEmpty() && sceso(a, treno))
+    /**
+     * Non c'è più niente da seguire: sceso, o il treno è finito o soppresso, senza altri treni da prendere. Con un cambio si
+     * aspetta di trovare il treno dopo (la rete può mancare un momento), fino a mezz'ora dopo la sua partenza.
+     */
+    fun finito(treno: TrenoSeguito, a: Andamento, adessoMs: Long): Boolean {
+        if (!a.soppresso && !sceso(a, treno)) return false
+        val dopo = treno.seguenti.firstOrNull() ?: return true
+        return adessoMs > dopo.partenzaMs + 30 * 60_000L
+    }
 
     /** Il treno è arrivato al capolinea, anche se ViaggiaTreno non lo dice apertamente. */
     private fun corsaFinita(a: Andamento): Boolean = a.arrivato || (a.prossimaFermata == null && a.fermate.any { it.passata })
@@ -380,7 +386,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val partenza = Seguito.partenzaStimata(a, treno.sali)?.takeIf { sali?.soppressa != true }
         val daDove = sali?.nomeBello ?: ""
         if (o.primaDellaPartenza && !salito && partenza != null &&
-            adessoMs in (partenza - ANTICIPO_PARTENZA * minuto)..partenza && nuovo("partenza")
+            adessoMs in (partenza - ANTICIPO_PARTENZA * minuto)..partenza && nuovo("partenza-" + sali?.codice)
         ) {
             val binario = sali?.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""
             avvisi += AvvisoSeguito(
@@ -391,7 +397,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         }
         val piedi = treno.minutiAPiedi
         if (o.uscire && piedi != null && !salito && partenza != null &&
-            adessoMs in (partenza - (piedi + MARGINE_USCITA) * minuto)..partenza && nuovo("uscire")
+            adessoMs in (partenza - (piedi + MARGINE_USCITA) * minuto)..partenza && nuovo("uscire-" + sali?.codice)
         ) {
             avvisi += AvvisoSeguito(
                 Testi.t(Chiave.AVVISO_USCIRE),
@@ -402,7 +408,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val atteso = Seguito.fermata(a, treno.attesoA)?.takeIf { !it.soppressa }
         val arrivoAtteso = Seguito.arrivoStimato(a, treno.attesoA)
         if (o.arrivoA && atteso != null && !a.superata(atteso) && arrivoAtteso != null &&
-            adessoMs >= arrivoAtteso - o.anticipoArrivo * minuto && nuovo("arrivo")
+            adessoMs >= arrivoAtteso - o.anticipoArrivo * minuto && nuovo("arrivo-" + atteso.codice)
         ) {
             avvisi += AvvisoSeguito(
                 Testi.t(Chiave.AVVISO_ARRIVA_A, treno.sigla, atteso.nomeBello),
@@ -417,7 +423,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
             val programmato = scendi.arrivoProgrammatoMs ?: scendi.orarioProgrammatoMs ?: arrivo
             val previsti = ((prossimo.partenzaMs - programmato) / minuto).toInt()
             val restano = ((prossimo.partenzaMs - arrivo) / minuto).toInt()
-            if (restano < minOf(TEMPO_CAMBIO, previsti) && nuovo("coincidenza")) {
+            if (restano < minOf(TEMPO_CAMBIO, previsti) && nuovo("coincidenza-" + prossimo.numero)) {
                 avvisi += AvvisoSeguito(
                     Testi.t(Chiave.COINCIDENZA_RISCHIO, scendi.nomeBello),
                     Testi.t(Chiave.AVVISO_COINCIDENZA, OraRoma.oraMinuti(arrivo), restano.coerceAtLeast(0).toString(), prossimo.sigla),
@@ -430,7 +436,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val precedente = scendi?.let { validi.getOrNull(validi.indexOf(it) - 1) }?.takeIf { it != sali }
         if (o.sveglia && salito && scendi != null && arrivo != null &&
             (adessoMs >= arrivo - ANTICIPO_SVEGLIA * minuto || (precedente?.passata == true && adessoMs >= arrivo - MASSIMO_SVEGLIA * minuto)) &&
-            nuovo("sveglia")
+            nuovo("sveglia-" + scendi.codice)
         ) {
             val mancano = ((arrivo - adessoMs + minuto - 1) / minuto).coerceAtLeast(1)
             avvisi += AvvisoSeguito(

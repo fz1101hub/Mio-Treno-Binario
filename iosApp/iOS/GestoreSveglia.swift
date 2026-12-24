@@ -103,6 +103,8 @@ final class GestoreSveglia {
             return
         }
         guard await SveglieDiSistema.chiedi() else { return }
+        // Mentre si aspettava la risposta le impostazioni possono essere cambiate: ci pensa il giro dopo.
+        guard firmaProgrammata == firma else { return }
         let settimana: [Locale.Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
         let giorni: [Locale.Weekday] = (1...7).filter { imp.giorno(n: Int32($0)) }.map { settimana[$0 - 1] }
         let orario = Alarm.Schedule.Relative(
@@ -122,15 +124,22 @@ final class GestoreSveglia {
 @MainActor
 enum SvegliaFermata {
     private static let chiave = "sveglia.fermata"
+    private static let chiaveChi = "sveglia.fermata.chi"
 
+    /// [chi]: il treno e la fermata, perché suoni una volta sola anche se poi il ritardo cambia.
     /// Restituisce false se iOS non permette sveglie di sistema: allora servono le notifiche.
-    static func imposta(quandoMs: Int64?, titolo: String, accesa: Bool) async -> Bool {
+    static func imposta(chi: String, quandoMs: Int64?, titolo: String, accesa: Bool) async -> Bool {
         guard #available(iOS 26.0, *), accesa else {
             togli()
             return false
         }
         guard SveglieDiSistema.permesse else { return false }
         let programmata = SveglieDiSistema.ora(chiave: chiave)
+        if UserDefaults.standard.string(forKey: chiaveChi) == chi {
+            if programmata > 0, programmata <= adesso() { return true } // ha già suonato
+        } else {
+            UserDefaults.standard.set(chi, forKey: chiaveChi)
+        }
         if let quandoMs {
             if abs(programmata - quandoMs) <= 30_000, SveglieDiSistema.esiste(chiave: chiave) { return true }
             return await metti(quandoMs, titolo)
@@ -146,7 +155,11 @@ enum SvegliaFermata {
     }
 
     static func togli() {
-        if #available(iOS 26.0, *), SveglieDiSistema.ora(chiave: chiave) > adesso() { SveglieDiSistema.togli(chiave: chiave) }
+        UserDefaults.standard.removeObject(forKey: chiaveChi)
+        guard #available(iOS 26.0, *) else { return }
+        // Quella che sta suonando la spegni tu; con l'ora a zero può essercene una che iOS sta ancora mettendo.
+        let ora = SveglieDiSistema.ora(chiave: chiave)
+        if ora == 0 || ora > adesso() { SveglieDiSistema.togli(chiave: chiave) }
     }
 
     @available(iOS 26.0, *)
@@ -171,9 +184,14 @@ enum SveglieDiSistema {
         return tutte.contains { $0.id == id }
     }
 
+    /// Conta le modifiche di ogni sveglia: se mentre iOS ne mette una ne arriva un'altra, o la si toglie, quella vecchia non
+    /// deve restare (non la conoscerebbe più nessuno).
+    private static var turni: [String: Int] = [:]
+
     /// Mette la sveglia al posto di quella con lo stesso nome.
     static func metti(_ quando: Alarm.Schedule, titolo: String, chiave: String, ora: Int64) async -> Bool {
         togli(chiave: chiave)
+        let turno = turni[chiave, default: 0]
         let spegni = AlarmButton(
             text: LocalizedStringResource(String.LocalizationValue(t(.svegliaSpegni))),
             textColor: .white,
@@ -186,12 +204,17 @@ enum SveglieDiSistema {
         let configurazione = AlarmManager.AlarmConfiguration<MetadatiSveglia>.alarm(schedule: quando, attributes: attributi, sound: .default)
         let nuova = UUID()
         guard (try? await AlarmManager.shared.schedule(id: nuova, configuration: configurazione)) != nil else { return false }
+        guard turni[chiave, default: 0] == turno else {
+            try? AlarmManager.shared.cancel(id: nuova)
+            return true
+        }
         UserDefaults.standard.set(nuova.uuidString, forKey: chiave)
         UserDefaults.standard.set(Double(ora), forKey: chiave + ".ora")
         return true
     }
 
     static func togli(chiave: String) {
+        turni[chiave, default: 0] += 1
         if let id = id(chiave) { try? AlarmManager.shared.cancel(id: id) }
         UserDefaults.standard.removeObject(forKey: chiave)
         UserDefaults.standard.removeObject(forKey: chiave + ".ora")

@@ -154,7 +154,11 @@ class ViaggiaTreno(
             val ieri = OraRoma.mezzanotte(adesso) - 3_600_000L
             corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, ieri) }
                 ?.let { c -> runCatching { andamento(c.codiceOrigine, c.numero, c.dataPartenzaMs) }.getOrElse { if (it is CancellationException) throw it else null } }
-                ?.takeIf { !it.arrivato && !it.nonPartito && !it.soppresso }
+                // Davvero ancora in viaggio: ViaggiaTreno a volte non segna l'arrivo, e quello di ieri nasconderebbe quello di oggi.
+                ?.takeIf { a ->
+                    !a.arrivato && !a.nonPartito && !a.soppresso && a.prossimaFermata != null &&
+                        a.fermate.lastOrNull()?.arrivoProgrammatoMs.let { it != null && it + a.ritardo * 60_000L > adesso - 15 * 60_000L }
+                }
                 ?.let { return it }
         }
         val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()

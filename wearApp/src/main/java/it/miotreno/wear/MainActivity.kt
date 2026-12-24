@@ -248,7 +248,8 @@ private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Bool
                 if (daFare) {
                     daFare = false
                     onSeguito()
-                    trovati.firstOrNull { !it.soppresso }?.let { segui(it) }
+                    // A parte: se intanto lo schermo si spegne, la richiesta va avanti lo stesso.
+                    trovati.firstOrNull { !it.soppresso }?.let { ambito.launch { segui(it) } }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -268,7 +269,7 @@ private fun TrattaOrologio(app: MioTrenoWear, salvata: Tratta, seguiSubito: Bool
             elenco == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> ScalingLazyColumn(state = lista, modifier = Modifier.fillMaxSize()) {
                 item { ListHeader { Text(tratta.nomeBreve, maxLines = 2, textAlign = TextAlign.Center, color = Verde) } }
-                if (elenco.isEmpty()) item { Text(Testi.t(Chiave.NESSUN_TRENO), textAlign = TextAlign.Center) }
+                if (elenco.isEmpty()) item { Text(Polso.vuoto(tratta), textAlign = TextAlign.Center) }
                 items(elenco) { p -> RigaCorsa(Polso.corsa(p)) }
                 val primo = elenco.firstOrNull { !it.soppresso }
                 if (primo != null) {
