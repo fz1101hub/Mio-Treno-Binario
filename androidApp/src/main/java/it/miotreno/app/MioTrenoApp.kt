@@ -400,16 +400,16 @@ class MioTrenoApp : Application() {
 
     /**
      * Lascia all'orologio, se c'è, i viaggi delle tratte salvate (Italo, ferrovie regionali, treni francesi): pochi KB, così
-     * non deve avere l'orario intero. Quando cambiano le tratte, o se quelli di prima hanno più di sei ore.
+     * non deve avere l'orario intero. Quando cambiano le tratte, o se quelli di prima hanno più di sei ore. Senza tratte si
+     * cancellano quelli che l'orologio aveva.
      */
-    private fun preparaViaggi() {
+    fun preparaViaggi() {
         val tratte = dati.tratte()
         val seguito = dati.trenoSeguito(adessoMs())
         val firma = tratte.joinToString(",") { it.da.codice + "|" + it.a.codice } + "|" + seguito?.numero
         if (firma == firmaViaggi && adessoMs() - viaggiMs < 6 * 3_600_000L) return
         firmaViaggi = firma
         viaggiMs = adessoMs()
-        if (tratte.isEmpty()) return
         runCatching {
             Wearable.getNodeClient(this).connectedNodes.addOnSuccessListener { nodi ->
                 if (nodi.isEmpty()) {
@@ -417,10 +417,12 @@ class MioTrenoApp : Application() {
                     return@addOnSuccessListener
                 }
                 ambito.launch(Dispatchers.Default) {
-                    val o = orario ?: return@launch
-                    val p = pianificatore ?: return@launch
                     runCatching {
-                        val testo = synchronized(p) { CalcoloSalvato.prepara(o, p, tratte, seguito, adessoMs()) }
+                        val testo = if (tratte.isEmpty() && seguito == null) "" else {
+                            val o = orario ?: return@launch
+                            val p = pianificatore ?: return@launch
+                            synchronized(p) { CalcoloSalvato.prepara(o, p, tratte, seguito, adessoMs()) }
+                        }
                         Wearable.getDataClient(this@MioTrenoApp).putDataItem(
                             PutDataMapRequest.create(PERCORSO_VIAGGI).apply { dataMap.putString("testo", testo) }.asPutDataRequest().setUrgent(),
                         )

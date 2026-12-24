@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Il treno seguito riparte se Android ha chiuso il servizio.
         ServizioSegui.riprendi(this)
+        // I viaggi per l'orologio valgono tre giorni: ogni volta che si apre l'app si controlla che siano freschi.
+        (application as MioTrenoApp).preparaViaggi()
     }
 
     override fun onNewIntent(intent: Intent) {
