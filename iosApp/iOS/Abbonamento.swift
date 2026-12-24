@@ -75,6 +75,7 @@ struct EtichettaScadenza: View {
 
 struct VistaAbbonamento: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @EnvironmentObject private var piano: PianoViaggio
     @Binding var percorso: [DestinazionePerTe]
     let onCerca: () -> Void
     @State private var aggiungi = false
@@ -95,7 +96,13 @@ struct VistaAbbonamento: View {
                     soloValidi: Binding(get: { dati.soloTreniValidi }, set: { dati.soloTreniValidi = $0 }),
                     onBonus: { percorso.append(.bonus) },
                     onSpese: { percorso.append(.spese) },
-                    onCerca: onCerca,
+                    onCerca: {
+                        // Pianifica con le stazioni dell'abbonamento, nel verso del momento.
+                        let ritorno = dati.ritornoDalle13 && OraRoma.shared.daEpoch(epochMs: adesso()).ora >= Tratta.companion.ORA_RITORNO
+                        piano.da = ritorno ? pagina.abbonamento.a : pagina.abbonamento.da
+                        piano.a = ritorno ? pagina.abbonamento.da : pagina.abbonamento.a
+                        onCerca()
+                    },
                     onRimuovi: { conferma = true }
                 )
                 .confirmationDialog(t(.abbonamentoTogli), isPresented: $conferma, titleVisibility: .visible) {

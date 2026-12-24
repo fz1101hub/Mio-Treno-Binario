@@ -49,7 +49,7 @@ class TilePartenze : TileService() {
         when {
             titolo == null -> colonna.addContent(testo(Testi.t(Chiave.APRI_PREFERITI), 12f, BIANCO, righe = 4))
             pagina.errore -> colonna.addContent(testo(Testi.t(Chiave.ERRORE_RETE), 12f, BIANCO, righe = 3))
-            pagina.corse.isEmpty() -> colonna.addContent(testo(Testi.t(Chiave.NESSUN_TRENO), 12f, BIANCO, righe = 3))
+            pagina.corse.isEmpty() -> colonna.addContent(testo(pagina.vuoto, 12f, BIANCO, righe = 3))
             else -> {
                 prima(colonna, pagina.corse.first())
                 pagina.corse.getOrNull(1)?.let { dopo ->

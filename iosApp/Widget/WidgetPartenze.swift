@@ -22,6 +22,7 @@ struct VistaWidgetPartenze: View {
                     Text("\(r.orario) \(r.ritardoBreve) \(r.binario.map { t(.binario, $0) } ?? "")")
                         .font(.caption)
                         .lineLimit(1)
+                        .accessibilityLabel(r.voce)
                 }
             }
         default:
@@ -71,6 +72,8 @@ private struct RigaVistaWidget: View {
                     .foregroundStyle(riga.cambiato ? Binario.avviso : Color.primary)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(riga.voce)
     }
 }
 
@@ -79,6 +82,7 @@ struct WidgetPartenze: Widget {
         StaticConfiguration(kind: "it.miotreno.partenze", provider: FornitorePartenze()) { voce in
             VistaWidgetPartenze(voce: voce)
                 .containerBackground(.fill.tertiary, for: .widget)
+                .widgetURL(voce.indirizzo)
         }
         .configurationDisplayName(t(.widgetTitolo))
         .description(t(.widgetDescrizione))

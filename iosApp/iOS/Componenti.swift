@@ -162,6 +162,8 @@ struct Pillola: View {
 struct EtichettaMinuti: View {
     let testo: String
     let tono: Tono
+    /// «+5′» letto da VoiceOver: «5 minuti di ritardo».
+    var voce: String?
 
     var body: some View {
         Text(testo)
@@ -170,15 +172,17 @@ struct EtichettaMinuti: View {
             .padding(.horizontal, 10)
             .frame(minHeight: 26)
             .background(tono.sfondo, in: Capsule())
+            .accessibilityLabel(voce ?? testo)
     }
 
     /// «+5′» per un ritardo, «0′» in orario, «soppresso».
     static func ritardo(_ minuti: Int32?, soppresso: Bool = false, storico: Bool = false) -> EtichettaMinuti {
         if soppresso { return EtichettaMinuti(testo: t(.soppresso), tono: .errore) }
-        guard let minuti else { return EtichettaMinuti(testo: "–", tono: .neutro) }
+        let voce = Polso.shared.ritardoAVoce(ritardo: minuti.map { KotlinInt(int: $0) }, soppresso: false)
+        guard let minuti else { return EtichettaMinuti(testo: "–", tono: .neutro, voce: voce) }
         let numero = minuti > 0 ? "+\(minuti)′" : "0′"
-        if storico { return EtichettaMinuti(testo: t(.diSolito, numero), tono: .neutro) }
-        return EtichettaMinuti(testo: numero, tono: Tono.ritardo(minuti))
+        if storico { return EtichettaMinuti(testo: t(.diSolito, numero), tono: .neutro, voce: t(.diSolito, voce)) }
+        return EtichettaMinuti(testo: numero, tono: Tono.ritardo(minuti), voce: voce)
     }
 }
 
@@ -209,7 +213,7 @@ struct ChipBinario: View {
                 )
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(t(.binario, numero))
+        .accessibilityLabel(Polso.shared.binarioAVoce(numero: numero, prima: prima, confermato: confermato))
     }
 }
 
@@ -507,8 +511,16 @@ struct Schermata<Contenuto: View>: View {
             VStack(alignment: .leading, spacing: spazio) { contenuto }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                .colonnaLeggibile()
         }
         .sfondoBinario()
+    }
+}
+
+extension View {
+    /// Su iPad e in orizzontale il contenuto resta in una colonna al centro, non da un bordo all'altro.
+    func colonnaLeggibile() -> some View {
+        frame(maxWidth: 700, alignment: .leading).frame(maxWidth: .infinity)
     }
 }
 
@@ -541,7 +553,7 @@ struct StatoVuoto: View {
                 ProgressView()
             case .errore(let riprova):
                 Text(t(.erroreRete)).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
-                Button(t(.riprova), action: riprova).buttonStyle(.borderedProminent)
+                Button(t(.riprova), action: riprova).buttonStyle(.borderedProminent).tint(Binario.verde)
             case .testo(let testo):
                 Text(testo).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
             }

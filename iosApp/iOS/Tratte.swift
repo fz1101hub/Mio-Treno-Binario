@@ -51,6 +51,7 @@ struct SchedaCalendario: View {
         }
         let tutti = LettoreCalendario.appuntamenti(da: ora, a: ora + Int64(Calendario.shared.GIORNI) * 86_400_000)
         var trovate: [Proposta] = []
+        errore = false
         for a in Calendario.shared.daGuardare(appuntamenti: tutti, adessoMs: ora) {
             do {
                 if let p = try await Calendario.shared.proponi(leFrecce: ambiente.leFrecce, casa: casa, appuntamento: a) {
@@ -61,7 +62,8 @@ struct SchedaCalendario: View {
                 errore = true
             }
         }
-        ambiente.ultimeProposte = (ora, trovate)
+        // Con un errore di rete la prossima volta si riprova: «nessuna proposta» non si tiene in memoria.
+        if !errore { ambiente.ultimeProposte = (ora, trovate) }
         proposte = trovate
     }
 }

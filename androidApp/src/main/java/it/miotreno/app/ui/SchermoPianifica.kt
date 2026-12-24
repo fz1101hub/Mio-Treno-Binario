@@ -64,6 +64,7 @@ import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.ricerca.Dettato
+import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SchedaPianifica
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -349,6 +350,10 @@ fun SchermataPianifica(
     var mostraData by remember { mutableStateOf(false) }
     var mostraOra by remember { mutableStateOf(false) }
 
+    // Come nella ricerca: prima ViaggiaTreno, poi le stazioni delle ferrovie regionali, dall'orario sul telefono.
+    suspend fun cercaDettata(nome: String): Stazione? =
+        app.viaggiaTreno.cercaStazioni(nome).firstOrNull() ?: app.stazioniDalTelefono(nome, 1).firstOrNull()
+
     // «Detta»: il riconoscimento vocale di Android, poi la frase diventa partenza, arrivo, giorno e ora.
     val dettatura = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { esito ->
         val frase = esito.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return@rememberLauncherForActivityResult
@@ -357,8 +362,10 @@ fun SchermataPianifica(
         r.ora?.let { piano.ora = it }
         ambito.launch {
             try {
-                r.da?.let { nome -> app.viaggiaTreno.cercaStazioni(nome).firstOrNull()?.let { piano.da = it } }
-                r.a?.let { nome -> app.viaggiaTreno.cercaStazioni(nome).firstOrNull()?.let { piano.a = it } }
+                fun nonCapita(nome: String) = Toast.makeText(contesto, Testi.t(Chiave.DETTA_NON_CAPITA, nome), Toast.LENGTH_LONG).show()
+                if (r.da == null && r.a == null && r.giorno == null && r.ora == null) nonCapita(frase)
+                r.da?.let { nome -> cercaDettata(nome)?.let { piano.da = it } ?: nonCapita(nome) }
+                r.a?.let { nome -> cercaDettata(nome)?.let { piano.a = it } ?: nonCapita(nome) }
             } catch (e: ErroreFonte) {
                 Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
             }
@@ -370,7 +377,7 @@ fun SchermataPianifica(
         ambito.launch {
             val tu = PosizioneTelefono.attuale(contesto)
             if (tu == null) {
-                Toast.makeText(contesto, Testi.t(Chiave.POSIZIONE_ASSENTE), Toast.LENGTH_SHORT).show()
+                Toast.makeText(contesto, Testi.t(Chiave.STIMA_NO_POSIZIONE), Toast.LENGTH_SHORT).show()
             } else {
                 try {
                     app.viaggiaTreno.stazionePiuVicina(tu)?.let { piano.da = it }

@@ -166,8 +166,10 @@ struct VistaPartenze: View {
     @Binding var tratta: String?
     @Binding var percorso: [DestinazionePartenze]
     @Binding var stazione: Stazione?
+    /// Tenuti fuori: chi apre Partenze da un'altra scheda, da un widget o da una notifica riparte da capo.
+    @Binding var girata: Bool
+    @Binding var aperta: Soluzione?
     var onCercaTratta: () -> Void = {}
-    @State private var girata = false
     @State private var quanti = 4
     @State private var giro = 0
     @State private var treni: [ProssimoTreno] = []
@@ -175,8 +177,10 @@ struct VistaPartenze: View {
     @State private var quando: Int64?
     @State private var caricamento = true
     @State private var errore = false
-    @State private var aperta: Soluzione?
     @State private var messaggio: String?
+    /// La tratta dei treni che si vedono, e il numero dell'ultimo caricamento: uno vecchio che finisce tardi non conta.
+    @State private var caricata: String?
+    @State private var turno = 0
 
     private var tratte: [Tratta] { ambiente.dati.tratteDa(stato: ambiente.stato) }
 
@@ -260,18 +264,28 @@ struct VistaPartenze: View {
 
     private func carica() async {
         guard let tr = mostrata else { return }
+        turno += 1
+        let mio = turno
+        if caricata != tr.id {
+            // Un'altra tratta: i treni di quella di prima non si mostrano nemmeno per un attimo.
+            treni = []
+            diSolito = [:]
+            quando = nil
+            caricata = tr.id
+        }
         caricamento = true
         errore = false
         do {
             let trovati = try await ProssimiTreni.shared.cerca(
                 leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: tr, quanti: Int32(quanti + 1)
             )
+            guard mio == turno else { return }
             treni = trovati
             quando = adesso()
             diSolito = LeTuePartenze.shared.diSolito(treni: trovati, tratta: tr, statistiche: await ArchivioPuntualita.shared.carica())
         } catch {
-            if !Task.isCancelled { errore = true }
+            if !Task.isCancelled, mio == turno { errore = true }
         }
-        caricamento = false
+        if mio == turno { caricamento = false }
     }
 }

@@ -70,7 +70,7 @@ object SchedaWidget {
         val titolo = intestazione(o, verso)
         if (verso == null) return PaginaPolso(null, emptyList(), false)
         return try {
-            PaginaPolso(titolo, Polso.treni(leFrecce, viaggiaTreno, verso, quanti, o.nascosti).map { Polso.corsa(it) }, false)
+            PaginaPolso(titolo, Polso.treni(leFrecce, viaggiaTreno, verso, quanti, o.nascosti).map { Polso.corsa(it) }, false).per(verso)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -171,9 +171,12 @@ struct VistaPianifica: View {
                         Button { percorso.append(.treno) } label: { Label(t(.cercaTrenoNumero), systemImage: "number") }
                         Button { foglio = .stazione } label: { Label(t(.cercaStazione), systemImage: "building.columns") }
                     } label: {
-                        Image(systemName: "ellipsis")
+                        // Il pallino rosso: c'è uno sciopero nei prossimi giorni, come sulla campanella di Android.
+                        Image(systemName: "ellipsis").overlay(alignment: .topTrailing) {
+                            if scioperi > 0 { Circle().fill(Binario.errore).frame(width: 7, height: 7).offset(x: 5, y: -5) }
+                        }
                     }
-                    .accessibilityLabel(t(.altro))
+                    .accessibilityLabel(scioperi > 0 ? t(.altro) + ", " + t(.avvisiScioperi) : t(.altro))
                 }
             }
             .navigationDestination(for: DestinazionePianifica.self) { d in
@@ -216,8 +219,11 @@ struct VistaPianifica: View {
                 piano.a = coppia.second
             }
         }
+        .task { await ambiente.aggiornaScioperi() }
         .task(id: tratte.map(\.id).joined()) { await caricaProssimi() }
     }
+
+    private var scioperi: Int32 { Avvisi.shared.scioperiInArrivo(scioperi: ambiente.scioperi, adessoMs: adesso()) }
 
     private var tratte: [Tratta] { Array(ambiente.dati.tratteDa(stato: ambiente.stato).prefix(Int(SchedaPianifica.shared.MASSIMO_TRATTE))) }
 
@@ -256,8 +262,13 @@ struct VistaPianifica: View {
         if let g = r.giorno { piano.giorno = g.int32Value }
         if let o = r.ora, let h = o.first, let m = o.second { piano.ora = (h.int32Value, m.int32Value) }
         do {
-            if let nome = r.da, let s = try await trova(nome) { piano.da = s }
-            if let nome = r.a, let s = try await trova(nome) { piano.a = s }
+            if r.da == nil, r.a == nil, r.giorno == nil, r.ora == nil { messaggio = t(.dettaNonCapita, frase) }
+            if let nome = r.da {
+                if let s = try await trova(nome) { piano.da = s } else { messaggio = t(.dettaNonCapita, nome) }
+            }
+            if let nome = r.a {
+                if let s = try await trova(nome) { piano.a = s } else { messaggio = t(.dettaNonCapita, nome) }
+            }
         } catch {
             messaggio = t(.erroreRete)
         }

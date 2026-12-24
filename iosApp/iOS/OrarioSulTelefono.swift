@@ -59,6 +59,35 @@ final class OrarioSulTelefono: @unchecked Sendable {
         return pianificatore?.soluzioni(da: da, a: a, partenzaMs: partenzaMs, quante: 8, finestraOre: 12) ?? []
     }
 
+    /// Prepara per i widget i viaggi dei prossimi due giorni sulle tratte salvate, nei due versi: il loro orario non lo
+    /// possono aprire. Al massimo ogni sei ore, o quando cambiano le tratte.
+    func preparaWidget(_ tratte: [Tratta]) async {
+        let scelte = Array(tratte.prefix(4))
+        let firma = scelte.map { $0.da.codice + "|" + $0.a.codice }.joined(separator: ",")
+        let archivio = UserDefaults.standard
+        let ora = adesso()
+        let passati = ora - Int64(archivio.double(forKey: "widget.soluzioni.alle"))
+        guard passati > 6 * 3_600_000 || archivio.string(forKey: "widget.soluzioni.tratte") != firma else { return }
+        var tutte: [String: [Soluzione]] = [:]
+        for t in scelte {
+            for (da, a) in [(t.da.codice, t.a.codice), (t.a.codice, t.da.codice)] {
+                var trovate: [Soluzione] = []
+                var inizio = ora
+                // Un pezzo alla volta: fra uno e l'altro l'app può usare l'orario.
+                while inizio < ora + 40 * 3_600_000, trovate.count < 60, !Task.isCancelled {
+                    let pezzo = await soluzioni(da: da, a: a, partenzaMs: inizio)
+                    trovate += pezzo
+                    inizio = pezzo.last.map { $0.partenzaMs + 60_000 } ?? inizio + 12 * 3_600_000
+                }
+                tutte[CalcoloSalvato.companion.chiave(da: da, a: a)] = trovate
+            }
+        }
+        if Task.isCancelled { return }
+        DatiWidget.salvaSoluzioni(CalcoloSalvato.companion.testo(soluzioni: tutte))
+        archivio.set(Double(ora), forKey: "widget.soluzioni.alle")
+        archivio.set(firma, forKey: "widget.soluzioni.tratte")
+    }
+
     /// Le stazioni dell'orario che [testo] indica, anche quelle fuori da ViaggiaTreno («Napoli P. Garibaldi»).
     func stazioni(testo: String, quante: Int32) async -> [Stazione] {
         await esegui {

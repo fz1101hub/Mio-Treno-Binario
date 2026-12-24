@@ -18,6 +18,12 @@ struct RigaWidget: Identifiable {
         return ritardo > 0 ? t(.ritardoMinuti, String(ritardo)) : "0′"
     }
 
+    /// Per VoiceOver: «17:40, Torino P. Nuova, 5 minuti di ritardo, Binario 12».
+    var voce: String {
+        let ritardoDetto = Polso.shared.ritardoAVoce(ritardo: KotlinInt(int: ritardo), soppresso: soppresso)
+        return [orario, luogo, ritardoDetto, binario.map { t(.vsBinario, $0) }].compactMap { $0 }.joined(separator: ", ")
+    }
+
     var stato: StatoRitardo { StatoRitardo(ritardo: ritardo, soppresso: soppresso) }
 }
 
@@ -26,6 +32,11 @@ struct VoceWidget: TimelineEntry {
     let stazione: String?
     let righe: [RigaWidget]
     let errore: Bool
+    /// Il tocco apre il tabellone di questa stazione.
+    var indirizzo: URL? {
+        guard let s = DatiWidget.stazione(), let dove = "\(s.codice)|\(s.nome)".addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
+        return URL(string: "miotreno://stazione?dove=\(dove)")
+    }
 }
 
 /// Prepara le voci di widget e complicazioni (iPhone e Apple Watch): scarica le partenze
@@ -66,8 +77,9 @@ struct FornitorePartenze: TimelineProvider {
             return VoceWidget(date: Date(), stazione: nil, righe: [], errore: false)
         }
         do {
-            let righe = try await ViaggiaTreno().tabelloneConRitardatari(tipo: .partenze, codiceStazione: stazione.codice)
             let adessoMs = adesso()
+            // Con i treni delle altre imprese dal monitor di RFI, come nel tabellone dell'app.
+            let righe = try await TabelloneCompleto.shared.carica(viaggiaTreno: ViaggiaTreno(), monitor: MonitorRfi(), tipo: .partenze, stazione: stazione, adessoMs: adessoMs)
             let future = righe.filter { $0.previstoMs >= adessoMs - 60_000 || $0.soppresso }
             return VoceWidget(
                 date: Date(),

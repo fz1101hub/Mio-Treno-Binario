@@ -34,8 +34,6 @@ final class Ambiente: ObservableObject {
     var ultimeProposte: (Int64, [Proposta])?
     /// La schermata da aprire: arriva dalle notifiche e dalla Live Activity («mattino», «avvisi», «pianoB:…»).
     @Published var daAprire: String?
-    /// Confronti del cambio orario già scaricati in questa esecuzione, per tratta.
-    var confrontiCambio: [String: Confronto] = [:]
 
     /// L'unica istanza dell'app, usata anche dagli aggiornamenti in background.
     static let condiviso = Ambiente()

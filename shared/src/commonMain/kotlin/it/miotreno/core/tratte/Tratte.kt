@@ -1,5 +1,6 @@
 package it.miotreno.core.tratte
 
+import kotlinx.serialization.json.Json
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.Andamento
@@ -71,6 +72,27 @@ data class ProssimoTreno(
 interface CalcoloSulTelefono {
     /** Le soluzioni da [da] ad [a] (codici delle stazioni) da [partenzaMs] in poi; vuota se l'orario non le ha. */
     fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione>
+}
+
+/**
+ * I viaggi che l'app ha già calcolato per le tratte salvate e lasciato ai widget dell'iPhone, che non possono aprire
+ * l'orario intero. Finiti quelli (l'app non si apre da un paio di giorni) non ne dà più.
+ */
+class CalcoloSalvato(testo: String?) : CalcoloSulTelefono {
+    private val tutte: Map<String, List<Soluzione>> =
+        testo?.let { runCatching { json.decodeFromString<Map<String, List<Soluzione>>>(it) }.getOrNull() }.orEmpty()
+
+    override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> =
+        tutte[chiave(da, a)].orEmpty().filter { it.partenzaMs >= partenzaMs }.sortedBy { it.partenzaMs }.take(10)
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        fun chiave(da: String, a: String) = "$da|$a"
+
+        /** Il testo da salvare: le soluzioni per ogni [chiave]. */
+        fun testo(soluzioni: Map<String, List<Soluzione>>): String = json.encodeToString(soluzioni)
+    }
 }
 
 object ProssimiTreni {

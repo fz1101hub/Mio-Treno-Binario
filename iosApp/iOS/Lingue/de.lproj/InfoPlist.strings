@@ -1,6 +1,6 @@
 /* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
 "NSAlarmKitUsageDescription" = "Mio Treno nutzt für den Wecker einen Systemalarm und stellt ihn vor, wenn dein Morgenzug ausfällt oder gestreikt wird.";
-"NSLocationWhenInUseUsageDescription" = "Mio Treno nutzt deinen Standort nur auf Wunsch, etwa für den nächsten Bahnhof, die Verspätungsschätzung oder wann du losmusst. Er bleibt auf dem Telefon.";
+"NSLocationWhenInUseUsageDescription" = "Mio Treno nutzt deinen Standort nur bei geöffneter App: für den nächsten Bahnhof, wann du losmusst, die Ankunft am Bahnhof und die Verspätungsschätzung. Er bleibt auf dem Telefon.";
 "NSCalendarsFullAccessUsageDescription" = "Mio Treno liest deinen Kalender nur auf dem Telefon, um Züge zu Terminen in anderen Städten vorzuschlagen (Funktion Kalender).";
 "NSSpeechRecognitionUsageDescription" = "Mio Treno wandelt deine gesprochene Suche in Text um, zum Beispiel „von Rom nach Mailand morgen um 8“.";
 "NSMicrophoneUsageDescription" = "Mio Treno nutzt das Mikrofon nur, während du eine Suche diktierst.";

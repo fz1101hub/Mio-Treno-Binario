@@ -17,7 +17,6 @@ import it.miotreno.app.segui.ServizioSegui
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.calendario.Proposta
-import it.miotreno.core.cambio.Confronto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.AvvisiRfi
 import it.miotreno.core.fonti.AvvisoRfi
@@ -226,9 +225,6 @@ class MioTrenoApp : Application() {
 
     /** Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora). */
     var ultimeProposte: Pair<Long, List<Proposta>>? = null
-
-    /** Confronti del cambio orario già scaricati in questa esecuzione, per tratta. */
-    val confrontiCambio = mutableMapOf<String, Confronto>()
 
     private val _stato = MutableStateFlow(StatoSincronizzato())
 

@@ -18,6 +18,7 @@ struct FornitoreControllo: ControlValueProvider {
     @MainActor
     func currentValue() async throws -> ValoreControllo {
         impostaLingua()
+        DatiWidget.usaSoluzioni()
         guard let salvata = DatiWidget.tratta() else {
             return ValoreControllo(tratta: t(.appNome), stato: t(.prossimiTreni))
         }

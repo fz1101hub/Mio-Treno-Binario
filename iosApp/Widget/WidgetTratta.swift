@@ -104,6 +104,7 @@ struct FornitoreTratta: AppIntentTimelineProvider {
     @MainActor
     private func carica(_ o: OpzioniWidget) async -> VoceTratta {
         impostaLingua()
+        DatiWidget.usaSoluzioni()
         let tratte = DatiWidget.tratte()
         let pagina = try? await SchedaWidget.shared.pagina(
             leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), o: o, tratte: tratte, girare: DatiWidget.ritornoDalle13, quanti: 4, adessoMs: adesso()
@@ -127,7 +128,7 @@ struct VistaWidgetTratta: View {
                 Text(p.titolo ?? t(.appNome)).font(.caption2.weight(.semibold)).lineLimit(1)
                 if let messaggio { Text(messaggio).font(.caption2).lineLimit(2) }
                 ForEach(p.corse.prefix(2), id: \.chiave) { c in
-                    Text([c.ora, c.ritardoTesto, c.binario.map { t(.binario, $0) } ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(.caption).lineLimit(1)
+                    Text([c.ora, c.ritardoTesto, c.binario.map { t(.binario, $0) } ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(.caption).lineLimit(1).accessibilityLabel(c.voce)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -150,7 +151,7 @@ struct VistaWidgetTratta: View {
     private var messaggio: String? {
         if voce.pagina.titolo == nil { return t(.nessunaTratta) }
         if voce.pagina.errore { return t(.erroreRete) }
-        return voce.pagina.corse.isEmpty ? t(.nessunTreno) : nil
+        return voce.pagina.corse.isEmpty ? voce.pagina.vuoto : nil
     }
 
     private func riga(_ c: CorsaBreve) -> some View {
@@ -164,7 +165,8 @@ struct VistaWidgetTratta: View {
         }
         .frame(minHeight: 34)
         .overlay(alignment: .top) { Color.primary.opacity(0.08).frame(height: 1) }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(c.voce)
     }
 
     /// Una sola informazione per riga: in CarPlay questo widget si legge guidando.
@@ -176,7 +178,8 @@ struct VistaWidgetTratta: View {
             }
             Text(c.sotto).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(c.voce)
     }
 
     private func binario(_ numero: String, _ c: CorsaBreve) -> some View {

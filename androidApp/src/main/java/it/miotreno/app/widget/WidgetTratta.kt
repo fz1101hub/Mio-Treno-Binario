@@ -244,7 +244,7 @@ private fun ContenutoTratta(d: Dati) {
             val messaggio = when {
                 d.pagina.titolo == null -> Testi.t(Chiave.NESSUNA_TRATTA)
                 d.pagina.errore -> Testi.t(Chiave.ERRORE_RETE)
-                d.pagina.corse.isEmpty() -> Testi.t(Chiave.NESSUN_TRENO)
+                d.pagina.corse.isEmpty() -> d.pagina.vuoto
                 else -> null
             }
             if (messaggio != null) {

@@ -162,7 +162,7 @@ struct VistaPerTe: View {
         case .spese: VistaSpese()
         case .lavoro: VistaViaggiLavoro()
         case .sveglia: VistaSveglia()
-        case .preferenze: VistaPreferenze { percorso.removeLast() }
+        case .preferenze: VistaPreferenze { if !percorso.isEmpty { percorso.removeLast() } }
         case .avvisi: VistaAvvisi()
         case .indennizzo: VistaIndennizzo()
         case .pianoB(let dove):

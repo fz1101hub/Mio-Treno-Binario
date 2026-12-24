@@ -106,6 +106,7 @@ struct ContenutoRisultati: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            .colonnaLeggibile()
         }
         .sfondoBinario()
     }
@@ -123,6 +124,7 @@ struct VistaRisultati: View {
     @State private var errore = false
     @State private var finite = false
     @State private var giro = 0
+    @State private var cercata: String?
     @State private var aperta: Soluzione?
     @State private var messaggio: String?
 
@@ -156,8 +158,14 @@ struct VistaRisultati: View {
             if s.cambi > 0 { VistaViaggio(soluzione: s, da: piano.da, a: piano.a) } else { VistaDettaglio(soluzione: s) }
         }
         .avvisino($messaggio)
-        .task(id: "\(piano.da?.codice ?? "")-\(piano.a?.codice ?? "")-\(giro)") { await cerca() }
+        .task(id: chiave) {
+            // Tornando dal dettaglio i risultati di poco fa vanno ancora bene (anche quelli caricati scorrendo).
+            if cercata == chiave, let quando, adesso() - quando < 2 * 60_000, !soluzioni.isEmpty { return }
+            await cerca()
+        }
     }
+
+    private var chiave: String { "\(piano.da?.codice ?? "")-\(piano.a?.codice ?? "")-\(giro)" }
 
     private var titolo: String {
         guard let da = piano.da, let a = piano.a else { return "" }
@@ -204,6 +212,8 @@ struct VistaRisultati: View {
         guard let da = piano.da, let a = piano.a else { return }
         let r = ricerca ?? RicercaSoluzioni(leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno)
         ricerca = r
+        let questa = chiave
+        if cercata?.hasPrefix("\(da.codice)-\(a.codice)-") == false { soluzioni = [] }
         caricamento = true
         errore = false
         let partenza = piano.quandoMs()
@@ -215,6 +225,7 @@ struct VistaRisultati: View {
             soluzioni = r.soluzioni
             quando = r.quandoMs?.int64Value
             finite = r.fine
+            cercata = questa
         }
         caricamento = false
     }

@@ -9,7 +9,10 @@ import SwiftUI
 final class Dettatura: ObservableObject {
     @Published var testo = ""
     @Published var attiva = false
+    /// Il permesso non c'è: si cambia nelle Impostazioni.
     @Published var negata = false
+    /// Il riconoscimento non va adesso (senza rete, lingua non disponibile, microfono occupato).
+    @Published var assente = false
 
     private let motore = AVAudioEngine()
     private var richiesta: SFSpeechAudioBufferRecognitionRequest?
@@ -22,11 +25,13 @@ final class Dettatura: ObservableObject {
         self.fine = fine
         testo = ""
         negata = false
-        guard await Self.permessoVoce(), await AVAudioApplication.requestRecordPermission(),
-              let riconoscitore = SFSpeechRecognizer(locale: Locale(identifier: Locale.preferredLanguages.first ?? "it-IT")),
-              riconoscitore.isAvailable
-        else {
+        assente = false
+        guard await Self.permessoVoce(), await AVAudioApplication.requestRecordPermission() else {
             negata = true
+            return
+        }
+        guard let riconoscitore = SFSpeechRecognizer(locale: Locale(identifier: Locale.preferredLanguages.first ?? "it-IT")), riconoscitore.isAvailable else {
+            assente = true
             return
         }
         do {
@@ -50,7 +55,7 @@ final class Dettatura: ObservableObject {
                 }
             }
         } catch {
-            negata = true
+            assente = true
             chiudi(usa: false)
         }
     }
@@ -108,15 +113,16 @@ struct FoglioDettatura: View {
     @ObservedObject var dettatura: Dettatura
 
     var body: some View {
+        let ferma = dettatura.negata || dettatura.assente
         VStack(spacing: 18) {
-            Image(systemName: dettatura.negata ? "mic.slash" : "mic.fill")
+            Image(systemName: ferma ? "mic.slash" : "mic.fill")
                 .font(.system(size: 34, weight: .semibold))
-                .foregroundStyle(dettatura.negata ? Binario.errore : Binario.verdeTesto)
+                .foregroundStyle(ferma ? Binario.errore : Binario.verdeTesto)
                 .symbolEffect(.pulse, isActive: dettatura.attiva)
             Text(testo).font(.title3).multilineTextAlignment(.center).foregroundStyle(Binario.testo)
             if dettatura.negata {
                 PulsanteSecondario(testo: t(.schedaImpostazioni)) { Apri.link(UIApplication.openSettingsURLString) }
-            } else {
+            } else if !dettatura.assente {
                 PulsantePrimario(testo: t(.cerca), abilitato: !dettatura.testo.isEmpty) { dettatura.chiudi(usa: true) }
             }
         }
@@ -127,6 +133,7 @@ struct FoglioDettatura: View {
 
     private var testo: String {
         if dettatura.negata { return t(.dettaNegata) }
+        if dettatura.assente { return t(.dettaAssente) }
         return dettatura.testo.isEmpty ? t(.dettaDescrizione) : dettatura.testo
     }
 }

@@ -1,6 +1,6 @@
 /* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
 "NSAlarmKitUsageDescription" = "Mio Treno utilise une alarme du système pour la fonction Réveil et l'avance si votre train du matin est supprimé ou s'il y a grève.";
-"NSLocationWhenInUseUsageDescription" = "Mio Treno n'utilise votre position que lorsque vous le demandez, par exemple pour la gare la plus proche, l'estimation du retard ou l'heure de départ. Elle reste sur le téléphone.";
+"NSLocationWhenInUseUsageDescription" = "Mio Treno utilise votre position, seulement quand l'app est ouverte, pour la gare la plus proche, l'heure de départ de chez vous, l'arrivée en gare et l'estimation du retard. Elle reste sur le téléphone.";
 "NSCalendarsFullAccessUsageDescription" = "Mio Treno lit votre calendrier uniquement sur le téléphone, pour proposer le train de vos rendez-vous dans d'autres villes (fonction Calendrier).";
 "NSSpeechRecognitionUsageDescription" = "Mio Treno transforme en texte la recherche que vous dictez, par exemple « de Rome à Milan demain à 8 h ».";
 "NSMicrophoneUsageDescription" = "Mio Treno n'utilise le micro que pendant la dictée d'une recherche.";

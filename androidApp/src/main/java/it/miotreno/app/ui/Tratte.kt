@@ -61,7 +61,8 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
                 errore = true
             }
         }
-        app.ultimeProposte = adesso to trovate
+        // Con un errore di rete la prossima volta si riprova: «nessuna proposta» non si tiene in memoria.
+        if (!errore) app.ultimeProposte = adesso to trovate
         proposte = trovate
     }
     val p = colori

@@ -122,7 +122,7 @@ struct VistaTrattaOrologio: View {
         let verso = tratta.versoDelMomento(adessoMs: adesso(), girare: ambiente.dati.ritornoDalle13)
         List {
             if let treni {
-                if treni.isEmpty { Text(t(.nessunTreno)).foregroundStyle(.secondary) }
+                if treni.isEmpty { Text(Polso.shared.vuoto(tratta: verso)).foregroundStyle(.secondary) }
                 ForEach(treni.map { Polso.shared.corsa(p: $0) }, id: \.chiave) { c in RigaCorsa(c: c) }
                 if let primo = treni.first(where: { !$0.soppresso }) {
                     Button { Task { await segui(primo, verso) } } label: {
@@ -184,6 +184,7 @@ private struct RigaCorsa: View {
             }
             Text(c.sotto).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(c.voce)
     }
 }

@@ -22,7 +22,11 @@ class Pianificatore(private val orario: Orario) {
      * Fino a [quante] soluzioni da [da] ad [a] (codici dei nodi) che partono da [partenzaMs] in poi, entro [finestraOre]
      * ore. Vuota se una delle due stazioni non è nell'orario o l'orario non copre quel giorno.
      */
-    fun soluzioni(da: String, a: String, partenzaMs: Long, quante: Int = 6, finestraOre: Int = 12): List<Soluzione> {
+    fun soluzioni(da: String, a: String, partenzaMs: Long, quante: Int = 6, finestraOre: Int = 12): List<Soluzione> =
+        // Un orario rovinato non deve chiudere l'app: resta quello che dicono le altre fonti.
+        runCatching { calcola(da, a, partenzaMs, quante, finestraOre) }.getOrDefault(emptyList())
+
+    private fun calcola(da: String, a: String, partenzaMs: Long, quante: Int, finestraOre: Int): List<Soluzione> {
         val origine = orario.nodo(da) ?: return emptyList()
         val arrivo = orario.nodo(a) ?: return emptyList()
         if (origine == arrivo) return emptyList()

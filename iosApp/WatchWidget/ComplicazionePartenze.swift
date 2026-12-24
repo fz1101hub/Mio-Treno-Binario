@@ -80,7 +80,8 @@ struct VistaComplicazione: View {
             }
             .padding(2)
             .widgetAccentable()
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(c?.voce ?? t(.appNome))
         case .accessoryCorner:
             Text(c?.ora ?? "–")
                 .font(.system(size: 14, weight: .bold))
@@ -97,11 +98,12 @@ struct VistaComplicazione: View {
                     }
                     Text([c.dove, c.tra(adessoMs: Int64(voce.date.timeIntervalSince1970 * 1000))].compactMap { $0 }.joined(separator: " · ")).font(.caption2).lineLimit(1)
                 } else {
-                    Text(t(voce.pagina.errore ? .erroreRete : voce.pagina.titolo == nil ? .apriPreferiti : .nessunTreno)).font(.caption2).lineLimit(2)
+                    Text(voce.pagina.errore ? t(.erroreRete) : voce.pagina.titolo == nil ? t(.apriPreferiti) : voce.pagina.vuoto).font(.caption2).lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: c == nil ? .combine : .ignore)
+            .accessibilityLabel(c?.voce ?? voce.pagina.vuoto)
         }
     }
 

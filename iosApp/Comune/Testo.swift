@@ -88,6 +88,21 @@ enum DatiWidget {
         return true
     }
 
+    /// I viaggi già calcolati dall'app per le tratte salvate (Italo, ferrovie regionali): i widget non aprono l'orario intero.
+    private static var fileSoluzioni: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gruppo)?.appendingPathComponent("soluzioni.json")
+    }
+
+    static func salvaSoluzioni(_ testo: String) {
+        guard let file = fileSoluzioni else { return }
+        try? testo.write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    /// Da chiamare nei widget prima di cercare i treni.
+    static func usaSoluzioni() {
+        ProssimiTreni.shared.calcolo = CalcoloSalvato(testo: fileSoluzioni.flatMap { try? String(contentsOf: $0, encoding: .utf8) })
+    }
+
     /// Salva la stazione del widget; restituisce true se è cambiata.
     static func salva(_ stazione: Stazione?) -> Bool {
         guard let archivio = UserDefaults(suiteName: gruppo) else { return false }

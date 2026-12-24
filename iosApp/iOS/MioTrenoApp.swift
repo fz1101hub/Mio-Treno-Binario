@@ -4,6 +4,7 @@ import Shared
 
 @main
 struct MioTrenoApp: App {
+    @UIApplicationDelegateAdaptor(Delegato.self) private var delegato
     @StateObject private var ambiente = Ambiente.condiviso
     /// «Aspetto» in Impostazioni: come il telefono, chiaro o scuro.
     @AppStorage("aspetto") private var aspetto = "sistema"
@@ -43,6 +44,9 @@ struct Radice: View {
     @State private var percorsoPianifica: [DestinazionePianifica] = []
     @State private var percorsoPartenze: [DestinazionePartenze] = []
     @State private var percorsoPerTe: [DestinazionePerTe] = []
+    @State private var girata = false
+    @State private var corsaAperta: Soluzione?
+    @State private var messaggio: String?
     @Environment(\.scenePhase) private var fase
     @State private var completa = false
     @State private var ultimoControllo: Int64 = 0
@@ -54,7 +58,7 @@ struct Radice: View {
                 // Il file di Mio Treno mandato dall'altro telefono: si unisce solo dopo la conferma.
                 if url.isFileURL {
                     ambiente.fileDaUnire = VistaAllinea.leggi(url)
-                    if ambiente.fileDaUnire != nil { ambiente.daAprire = "allinea" }
+                    if ambiente.fileDaUnire != nil { ambiente.daAprire = "allinea" } else { messaggio = t(.fileNonLetto) }
                     return
                 }
                 guard url.scheme == "miotreno" else { return }
@@ -62,7 +66,9 @@ struct Radice: View {
                 let dove = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "dove" }?.value
                 if url.host() == "pianob", let dove { ambiente.daAprire = "pianoB:" + dove }
                 if url.host() == "partenze", let dove { ambiente.daAprire = "partenze:" + dove }
+                if url.host() == "stazione", let dove { ambiente.daAprire = "stazione:" + dove }
             }
+            .avvisino($messaggio)
     }
 
     @ViewBuilder
@@ -73,25 +79,20 @@ struct Radice: View {
             VistaPrimoAvvio()
         } else {
             TabView(selection: $scheda) {
-                VistaPianifica(percorso: $percorsoPianifica) { id in
-                    tratta = id
-                    percorsoPartenze = []
-                    scheda = .partenze
-                }
+                VistaPianifica(percorso: $percorsoPianifica, onTratta: apriPartenze)
                 .tabItem { Label(t(.schedaPianifica), systemImage: "magnifyingglass") }
                 .tag(Scheda.pianifica)
-                VistaPartenze(tratta: $tratta, percorso: $percorsoPartenze, stazione: $stazione) { scheda = .pianifica }
+                VistaPartenze(tratta: $tratta, percorso: $percorsoPartenze, stazione: $stazione, girata: $girata, aperta: $corsaAperta) { scheda = .pianifica }
                     .tabItem { Label(t(.schedaPartenze), systemImage: "clock") }
                     .tag(Scheda.partenze)
                 VistaPerTe(
                     percorso: $percorsoPerTe,
                     onStazione: apri,
-                    onTratta: { id in
-                        tratta = id
-                        percorsoPartenze = []
-                        scheda = .partenze
-                    },
-                    onCerca: { scheda = .pianifica }
+                    onTratta: apriPartenze,
+                    onCerca: {
+                        percorsoPianifica = []
+                        scheda = .pianifica
+                    }
                 )
                 .tabItem { Label(t(.schedaPerTe), systemImage: "person") }
                 .tag(Scheda.perTe)
@@ -102,11 +103,15 @@ struct Radice: View {
                 if nuova == .active {
                     ambiente.copie.diOggi(adessoMs: adesso())
                     GestoreSegui.shared.riprendi(ambiente: ambiente)
-                    Task { await Sfondo.esegui() }
+                    Task {
+                        await Sfondo.esegui()
+                        await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte())
+                    }
                     Task { await controllaStazioneVicina() }
                     Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }
                     GestoreScioperi.shared.aggiorna(ambiente: ambiente)
                 }
+                if nuova == .background { Scorciatoie.aggiorna(ambiente: ambiente) }
             }
             .task { await controllaStazioneVicina() }
             .onAppear { apriRichiesta() }
@@ -121,9 +126,24 @@ struct Radice: View {
         completa = true
         ambiente.daAprire = nil
         if richiesta.hasPrefix("partenze:") {
-            tratta = String(richiesta.dropFirst(9))
-            percorsoPartenze = []
-            scheda = .partenze
+            apriPartenze(String(richiesta.dropFirst(9)))
+            return
+        }
+        // Dall'icona dell'app: la tratta in un verso preciso, o il tabellone di una stazione.
+        for ritorno in [false, true] {
+            let inizio = ritorno ? "ritorno:" : "andata:"
+            guard richiesta.hasPrefix(inizio) else { continue }
+            let id = String(richiesta.dropFirst(inizio.count))
+            apriPartenze(id)
+            if let salvata = ambiente.dati.tratte().first(where: { $0.id == id }) {
+                let versoRitorno = salvata.versoDelMomento(adessoMs: adesso(), girare: ambiente.dati.ritornoDalle13).id != salvata.id
+                girata = versoRitorno != ritorno
+            }
+            return
+        }
+        if richiesta.hasPrefix("stazione:") {
+            let parti = richiesta.dropFirst(9).split(separator: "|", maxSplits: 1).map(String.init)
+            if parti.count == 2 { apri(Stazione(codice: parti[0], nome: parti[1])) }
             return
         }
         let semplici: [String: DestinazionePerTe] = [
@@ -143,10 +163,20 @@ struct Radice: View {
         percorsoPerTe = [dove]
     }
 
+    /// Apre Partenze sulla tratta [id], nel verso del momento.
+    private func apriPartenze(_ id: String) {
+        tratta = id
+        girata = false
+        corsaAperta = nil
+        percorsoPartenze = []
+        scheda = .partenze
+    }
+
     /// Apre il tabellone di una stazione nella scheda Partenze.
     private func apri(_ s: Stazione) {
         stazione = s
         ambiente.dati.ultimaStazione = s
+        corsaAperta = nil
         percorsoPartenze = [.stazione]
         scheda = .partenze
     }
@@ -167,7 +197,7 @@ struct Radice: View {
             viaggiaTreno: ambiente.viaggiaTreno, stazioni: stazioni, tu: tu
         ) else { return }
         // Solo dalle schede principali: non si interrompe una ricerca o una corsa aperta.
-        guard percorsoPerTe.isEmpty, percorsoPianifica.isEmpty, percorsoPartenze.isEmpty else { return }
+        guard percorsoPerTe.isEmpty, percorsoPianifica.isEmpty, percorsoPartenze.isEmpty, corsaAperta == nil else { return }
         apri(vicina)
         AccessibilityNotification.Announcement(ArrivoInStazione.shared.messaggio(stazione: vicina)).post()
     }

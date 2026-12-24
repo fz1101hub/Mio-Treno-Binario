@@ -1,5 +1,6 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.tratte.CalcoloSalvato
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.NomiStazioni
@@ -67,6 +68,12 @@ data class CorsaBreve(
     /** «Torino P. Nuova · bin. 12». */
     val dove: String get() = listOfNotNull(luogo.ifEmpty { null }, binario?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(" · ")
 
+    /** Per chi ascolta lo schermo: «17:40, Frecciarossa 9518, Torino P. Nuova, 5 minuti di ritardo, Binario 12». */
+    val voce: String
+        get() = listOfNotNull(
+            ora, treno.ifEmpty { null }, luogo.ifEmpty { null }, Polso.ritardoAVoce(ritardo, soppresso), binario?.let { Polso.binarioAVoce(it, binarioPrima, binarioConfermato) },
+        ).joinToString(", ")
+
     /** «tra 9 min»; null oltre un'ora e mezza, o se è già partito. */
     fun tra(adessoMs: Long): String? {
         val minuti = ((quandoMs - adessoMs) / 60_000L).toInt()
@@ -75,7 +82,13 @@ data class CorsaBreve(
 }
 
 /** I prossimi treni della tua tratta (o della tua stazione): [titolo] è null se non hai ancora salvato niente. */
-data class PaginaPolso(val titolo: String?, val corse: List<CorsaBreve>, val errore: Boolean)
+data class PaginaPolso(val titolo: String?, val corse: List<CorsaBreve>, val errore: Boolean) {
+    /** Che cosa dire quando non ci sono treni ([Polso.vuoto]). */
+    var vuoto: String = Testi.t(Chiave.NESSUN_TRENO)
+        internal set
+
+    internal fun per(tratta: Tratta?): PaginaPolso = apply { vuoto = Polso.vuoto(tratta) }
+}
 
 /** Il treno seguito in poco spazio: «FR 9518 +6′ · Arrivo 22:11 · Torino P. Nuova · bin. 17». */
 data class SeguitoBreve(
@@ -95,6 +108,33 @@ data class SeguitoBreve(
 }
 
 object Polso {
+    /**
+     * «Nessun treno»; ma per le ferrovie regionali, che stanno solo nell'orario sul telefono, orologi e widget senza
+     * quell'orario dicono di aprire l'app invece di un «nessun treno» falso.
+     */
+    fun vuoto(tratta: Tratta?): String {
+        val calcolo = ProssimiTreni.calcolo
+        val senzaOrario = calcolo == null || calcolo is CalcoloSalvato
+        val regionale = tratta != null && !(ViaggiaTreno.conosce(tratta.da.codice) && ViaggiaTreno.conosce(tratta.a.codice))
+        return Testi.t(if (senzaOrario && regionale) Chiave.TRATTA_SUL_TELEFONO else Chiave.NESSUN_TRENO)
+    }
+
+    /** «+5′» detto a parole. */
+    fun ritardoAVoce(ritardo: Int?, soppresso: Boolean): String = when {
+        soppresso -> Testi.t(Chiave.SOPPRESSO)
+        ritardo == null -> Testi.t(Chiave.RITARDO_SCONOSCIUTO)
+        ritardo == 1 -> Testi.t(Chiave.VS_RITARDO_UNO)
+        ritardo > 0 -> Testi.t(Chiave.RITARDO_LUNGO, ritardo.toString())
+        else -> Testi.t(Chiave.IN_ORARIO)
+    }
+
+    /** «Binario 12», «Binario 12 previsto», «Binario 12, prima era il 9». */
+    fun binarioAVoce(numero: String, prima: String?, confermato: Boolean): String = when {
+        prima != null && prima != numero -> Testi.t(Chiave.BINARIO_CAMBIATO_VOCE, numero, prima)
+        confermato -> Testi.t(Chiave.VS_BINARIO, numero)
+        else -> Testi.t(Chiave.BINARIO_PREVISTO_FRASE, numero)
+    }
+
     fun corsa(p: ProssimoTreno): CorsaBreve {
         val s = p.soluzione
         val prima = s.tratte.firstOrNull()
@@ -139,7 +179,7 @@ object Polso {
                 }
                 else -> emptyList()
             }
-            PaginaPolso(titolo, corse, false)
+            PaginaPolso(titolo, corse, false).per(tratta)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
