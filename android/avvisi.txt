@@ -12,4 +12,4 @@
 123:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 124:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 125:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:69:39 Condition is always 'true'.
-151:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:287:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
+150:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:287:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
