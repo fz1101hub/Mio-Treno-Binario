@@ -16,6 +16,10 @@ GtfsStationCodeIndex), riscritte qui:
     fermata senza nome legato prende la stazione della sua stazione madre, se coerente;
   - le fermate che non si legano restano punti del loro pack, raggiunti a piedi (entro 600 m, 4,5 km/h + 2 min);
   - nei grandi nodi il cambio è di 10 minuti, altrove 5;
+  - le fermate della SNCF portano il codice UIC: quelle italiane (83…) si legano per codice alla stazione ViaggiaTreno,
+    le altre per nome, e se il catalogo non le ha diventano «fr:87756056»;
+  - con «zona» restano solo le corse che fermano in quei riquadri (latitudini e longitudini), con tutte le loro fermate:
+    della rete francese servono i treni che toccano la Riviera e il Fréjus;
   - nel pack Italo le corse che sono copie di un'altra corsa (itinerari commerciali) si tolgono nei giorni in cui
     l'altra viaggia.
 """
@@ -56,7 +60,12 @@ CATEGORIE = {
 VICINO_STESSO_NOME_KM = 1.0
 INIZIO_NOME_KM = 1.0
 MADRE_KM = 10.0
+# Nomi del catalogo che nell'app confondono: qui passano i treni di superficie.
+NOMI = {"S01645": "Milano Porta Garibaldi", "NC000538": "Chambéry", "NC000937": "Lyon Part-Dieu", "NC000228": "Lyon Part-Dieu"}
 MASSIMA_DIFFERENZA_SOSTA = 20
+UIC = re.compile(r"(\d{8})$", re.ASCII)
+# Il tipo di treno SNCF sta nel nome della fermata: «StopPoint:OCETGV INOUI-87756056».
+SNCF_SIGLE = (("TGV", "TGV"), ("OUIGO", "OUIGO"), ("INTERCITES", "INT"), ("Train TER", "TER"), ("Navette", "TER"))
 
 
 def epoca(aaaammgg):
@@ -174,7 +183,7 @@ class Identita:
         nome = stazione["name"]
         if "tutte" in nome.lower():  # «Bari ( Tutte Le Stazioni )»: il nome della stazione è fra gli alias
             nome = next((x for x in stazione.get("aliases", []) if "tutte" not in x.lower() and not x.isupper()), nome)
-        self.nome = nome
+        self.nome = NOMI.get(self.id, nome)
 
     def preferenza(self):
         return (0 if self.codificata else 1, self.id)
@@ -259,6 +268,14 @@ class Catalogo:
         s = None
         if schema == "italo":
             s = self.stazioni.get(self.italo.get(codice))
+        elif schema == "uic":
+            # 83 è l'Italia: poi le cinque cifre di ViaggiaTreno e una di controllo («83045013» → S04501). Le stazioni
+            # francesi più grandi, che nel catalogo hanno un altro nome, sono elencate nel pack.
+            u = UIC.search(codice)
+            if u and u.group(1).startswith("83"):
+                s = self.per_codice.get("S" + u.group(1)[2:7])
+                if s and not self.entro(s, lat, lon, 10.0):
+                    s = None
         elif schema == "trenitalia" and len(codice) == 9 and codice.isdigit():
             s = self.per_luogo.get(codice)
             if not (s and self.entro(s, lat, lon, 10.0)):
@@ -514,7 +531,10 @@ class Indice:
                 continue
             modo, riga_linea = linea
             numero, sigla = numero_e_sigla(r, riga_linea, pack, modo)
-            corse[r["trip_id"]] = [ordine, bytearray(b), modo, numero, sigla, (r.get("trip_headsign") or "").strip()]
+            verso = (r.get("trip_headsign") or "").strip()
+            corse[r["trip_id"]] = [ordine, bytearray(b), modo, numero, sigla, "" if verso.isdigit() else verso]
+        if pack.get("zona"):
+            corse = self.della_zona(archivio, pack["zona"], corse)
         orari = defaultdict(list)
         for r in tabella(archivio, "stop_times.txt"):
             if r["trip_id"] not in corse:
@@ -532,14 +552,30 @@ class Indice:
         usate = {x[1] for righe in orari.values() for x in righe}
         usate |= {fermate[sid].get("parent_station") for sid in usate if sid in fermate and fermate[sid].get("parent_station")}
         fermate = {sid: r for sid, r in fermate.items() if sid in usate}
+        uic = pack["codici"] == "uic"
+        if uic:
+            for tid, righe in orari.items():
+                sigle = {nome for x in righe for inizio, nome in SNCF_SIGLE if "OCE" + inizio in x[1]}
+                # «Car TER»: il treno che quel giorno è un autobus.
+                if any("OCECar" in x[1] for x in righe):
+                    corse[tid][2], corse[tid][4] = 1, "BUS"
+                elif sigle:
+                    corse[tid][4] = min(sigle)
+        scelte_a_mano = {k: catalogo.pref(catalogo.per_id[v]) for k, v in pack.get("stazioni", {}).items() if v in catalogo.per_id}
         identita, per_codice = {}, 0
-        for sid, r in fermate.items():
+        nomi = pack.get("nomi", {})
+        for sid, r in fermate.items() if pack.get("catalogo", True) else ():
             lat = numero_decimale(r.get("stop_lat"), -90, 90)
             lon = numero_decimale(r.get("stop_lon"), -180, 180)
             trovata = None
             if pack["codici"] in ("trenitalia", "italo"):
                 madre = fermate.get(r.get("parent_station", ""), r)
                 trovata = catalogo.per_codice_pack(pack["codici"], r.get("stop_code") or madre.get("stop_code"), lat, lon)
+                per_codice += trovata is not None
+            if uic:
+                codice = UIC.search(sid)
+                trovata = scelte_a_mano.get(codice.group(1)) if codice else None
+                trovata = trovata or catalogo.per_codice_pack("uic", sid, lat, lon)
                 per_codice += trovata is not None
             for suffisso in pack.get("suffissi", []):
                 trovata = trovata or catalogo.per_nome_fermata(f"{r.get('stop_name', '')} {suffisso}", lat, lon)
@@ -569,7 +605,10 @@ class Indice:
             lat = numero_decimale(madre.get("stop_lat"), -90, 90)
             lon = numero_decimale(madre.get("stop_lon"), -180, 180)
             chiave = pack["id"] + ":" + madre["stop_id"]
-            nodo_fermata[sid] = self.nodo(chiave, chiave, nome_leggibile(madre.get("stop_name") or r.get("stop_name", "")), lat, lon)
+            if uic and (codice := UIC.search(madre["stop_id"])):
+                chiave = "fr:" + codice.group(1)
+            nome = nomi.get(madre["stop_id"]) or nome_leggibile(madre.get("stop_name") or r.get("stop_name", ""))
+            nodo_fermata[sid] = self.nodo(chiave, chiave, nome, lat, lon)
         # Le righe passano dalla fermata del pack al nodo dell'indice.
         for tid in list(orari):
             righe = sorted((q, nodo_fermata[sid], a, p, f) for q, sid, a, p, f in orari[tid] if sid in nodo_fermata)
@@ -633,6 +672,18 @@ class Indice:
             sciolte = sorted({self.stringhe[self.nodi[n][1]] for n in usate - legate})
             if sciolte:
                 print(f"  fuori catalogo: {', '.join(sciolte[:12])}{' …' if len(sciolte) > 12 else ''}")
+
+    @staticmethod
+    def della_zona(archivio, riquadri, corse):
+        """Le corse che fermano almeno una volta nei riquadri [sud, ovest, nord, est]."""
+        dentro = set()
+        for r in tabella(archivio, "stops.txt"):
+            lat = numero_decimale(r.get("stop_lat"), -90, 90)
+            lon = numero_decimale(r.get("stop_lon"), -180, 180)
+            if lat is not None and lon is not None and any(s <= lat <= n and o <= lon <= e for s, o, n, e in riquadri):
+                dentro.add(r["stop_id"])
+        tenute = {r["trip_id"] for r in tabella(archivio, "stop_times.txt") if r.get("stop_id") in dentro}
+        return {tid: c for tid, c in corse.items() if tid in tenute}
 
     def percorsi_a_piedi(self):
         """Fra nodi entro PIEDI_METRI: minuti a 4,5 km/h arrotondati per eccesso, più il margine."""

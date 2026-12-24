@@ -12,8 +12,8 @@ Poi controlla il file: si apre, ha le tabelle GTFS, ha corse ferroviarie nelle p
 non passa, o il file nuovo non ha corse e il precedente sì, resta il file della settimana prima (la cartella degli
 archivi è nella cache della CI). Ogni fonte è a sé: una che non risponde non ferma le altre.
 
-Scrive nella cartella del rapporto «archivi.json» (esito, impronta, validità di ogni fonte) e «rapporto.md» (la
-tabella per il riepilogo del workflow). Esce con errore solo se non resta nessun archivio.
+Scrive nella cartella del rapporto «archivi.json» (esito, impronta, validità di ogni fonte), «rapporto.md» (la
+tabella per il riepilogo del workflow) e «tempo-reale.json» (peso e forma dei flussi «tempoReale» di pack.json). Esce con errore solo se non resta nessun archivio.
 """
 
 import csv
@@ -31,9 +31,10 @@ import zipfile
 from pathlib import Path
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, QUI)  # solo per netex_gtfs.py, accanto a questo file; gli archivi sono altrove
+sys.path.insert(0, QUI)  # solo per netex_gtfs.py e tempo_reale.py, accanto a questo file; gli archivi sono altrove
 
 import netex_gtfs  # noqa: E402
+import tempo_reale  # noqa: E402
 
 AGENTE = "MioTreno-orari/1.0 (aggiornamento settimanale degli orari aperti per l'app open source Mio Treno)"
 MASSIMO_BYTE = 400 * 1024 * 1024
@@ -290,6 +291,15 @@ def main():
             avvisi.append(f"{pack['nome']}: orario fino al {e['ultimo']}, quello nuovo non è ancora pubblicato")
         if not e["esito"].startswith(("nuovo", "uguale")):
             avvisi.append(f"{pack['nome']}: {e['esito']}")
+    vivi = {}
+    for flusso in json.load(open(os.path.join(QUI, "pack.json"), encoding="utf-8")).get("tempoReale", []):
+        try:
+            vivi[flusso["id"]] = v = tempo_reale.riassunto(flusso["url"], AGENTE, flusso.get("cerca", "$^"))
+            print(f"tempo reale {flusso['id']}: {v['corse']} corse, {v['avvisi']} avvisi, {v['byteInRete']} byte in rete, {v['byte']} estratti")
+        except Exception as e:  # noqa: BLE001 - è solo un controllo
+            vivi[flusso["id"]] = {"errore": pulito(f"{type(e).__name__}: {e}")}
+            avvisi.append(f"tempo reale {flusso['id']}: {vivi[flusso['id']]['errore']}")
+    json.dump(vivi, open(os.path.join(uscita, "tempo-reale.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     if avvisi:
         righe_md += ["", "**Da guardare**", ""] + [f"- {a}" for a in avvisi]
     open(os.path.join(uscita, "rapporto.md"), "w", encoding="utf-8").write("\n".join(righe_md) + "\n")

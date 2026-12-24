@@ -1,0 +1,137 @@
+"""Controlla i flussi GTFS-Realtime che il telefono legge per i treni francesi, e ne scrive un riassunto.
+
+Usato da aggiorna_orari.py (workflow «Orari ufficiali»). Non serve all'app: dice quanto pesano, quanti treni hanno e come
+sono scritti (un esempio per flusso), così se la fonte cambia formato lo si vede nel rapporto della settimana. Legge il
+protobuf con la sola libreria standard: numeri di campo e tipi di gtfs-realtime.proto.
+"""
+
+import gzip
+import io
+import re
+import urllib.request
+
+MASSIMO_BYTE = 40 * 1024 * 1024
+
+
+def campi(dati):
+    """I campi di un messaggio protobuf: (numero, valore); valore è un intero o i byte del campo."""
+    i, fine = 0, len(dati)
+
+    def varint(i):
+        x = s = 0
+        while True:
+            b = dati[i]
+            i += 1
+            x |= (b & 0x7F) << s
+            if b < 0x80:
+                return x, i
+            s += 7
+            if s > 63:
+                raise ValueError("varint troppo lungo")
+
+    while i < fine:
+        chiave, i = varint(i)
+        numero, tipo = chiave >> 3, chiave & 7
+        if tipo == 0:
+            valore, i = varint(i)
+        elif tipo == 2:
+            quanti, i = varint(i)
+            if i + quanti > fine:
+                raise ValueError("campo oltre la fine")
+            valore, i = dati[i:i + quanti], i + quanti
+        elif tipo in (1, 5):
+            quanti = 8 if tipo == 1 else 4
+            valore, i = int.from_bytes(dati[i:i + quanti], "little"), i + quanti
+        else:
+            raise ValueError(f"tipo {tipo}")
+        yield numero, valore
+
+
+def segno(x):
+    """Gli int32 e int64 negativi arrivano come interi a 64 bit senza segno."""
+    return x - (1 << 64) if x >= 1 << 63 else x
+
+
+def testo(b):
+    return re.sub(r"[^\w .,:;/()\[\]'’«»+%&?!-]", " ", b.decode("utf-8", "replace"))[:300]
+
+
+def orario(b):
+    d = dict(campi(b))
+    return {k: segno(d[n]) for n, k in ((1, "delay"), (2, "time")) if n in d}
+
+
+def corsa(b):
+    d = dict(campi(b))
+    return {k: (testo(d[n]) if isinstance(d[n], bytes) else d[n]) for n, k in
+            ((1, "trip_id"), (2, "start_time"), (3, "start_date"), (4, "schedule_relationship"), (5, "route_id")) if n in d}
+
+
+def aggiornamento(b):
+    trip, fermate = {}, []
+    for n, v in campi(b):
+        if n == 1:
+            trip = corsa(v)
+        elif n == 2:
+            f = {}
+            for m, x in campi(v):
+                if m == 1:
+                    f["stop_sequence"] = x
+                elif m == 2:
+                    f["arrival"] = orario(x)
+                elif m == 3:
+                    f["departure"] = orario(x)
+                elif m == 4:
+                    f["stop_id"] = testo(x)
+                elif m == 5:
+                    f["schedule_relationship"] = x
+            fermate.append(f)
+    return {"trip": trip, "stop_time_update": fermate}
+
+
+def tradotto(b):
+    return [{("language" if m == 2 else "text"): testo(x) for m, x in campi(v) if m in (1, 2)} for n, v in campi(b) if n == 1]
+
+
+def avviso(b):
+    corse, a = [], {}
+    for n, v in campi(b):
+        if n == 5:
+            for m, x in campi(v):
+                if m == 4:
+                    corse.append(corsa(x))
+        elif n in (6, 7):
+            a["cause" if n == 6 else "effect"] = v
+        elif n in (10, 11):
+            a["header" if n == 10 else "description"] = tradotto(v)
+    return {"corse": corse[:3], "quante": len(corse), **a}
+
+
+def riassunto(url, agente, cerca):
+    richiesta = urllib.request.Request(url, headers={"User-Agent": agente, "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(richiesta, timeout=60) as r:
+        rete = r.read(MASSIMO_BYTE + 1)
+        compresso = r.headers.get("Content-Encoding") == "gzip"
+    if len(rete) > MASSIMO_BYTE:
+        raise ValueError("troppo grande")
+    dati = gzip.GzipFile(fileobj=io.BytesIO(rete)).read(4 * MASSIMO_BYTE) if compresso else rete
+    esito = {"byteInRete": len(rete), "byte": len(dati), "corse": 0, "avvisi": 0, "esempi": []}
+    primi, scelti = [], []
+    for n, v in campi(dati):
+        if n == 1:
+            esito["intestazione"] = {m: (testo(x) if isinstance(x, bytes) else x) for m, x in campi(v)}
+        if n != 2:
+            continue
+        for m, x in campi(v):
+            if m == 3:
+                esito["corse"] += 1
+                elenco = scelti if re.search(cerca.encode(), x) else primi
+                if len(elenco) < 2:
+                    elenco.append(aggiornamento(x))
+            elif m == 5:
+                esito["avvisi"] += 1
+                elenco = scelti if re.search(cerca.encode(), x) else primi
+                if len(elenco) < 3:
+                    elenco.append(avviso(x))
+    esito["esempi"] = (scelti + primi)[:4]
+    return esito

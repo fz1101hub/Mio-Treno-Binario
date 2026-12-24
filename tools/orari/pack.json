@@ -1,5 +1,5 @@
 {
-  "descrizione": "Le fonti degli orari di Pianifica, scaricate ogni settimana dal workflow «Orari ufficiali» (tools/orari/aggiorna_orari.py) direttamente da chi le pubblica: Regione Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS (NeTEx, convertiti qui), AMT Genova; Italo e Trenitalia dalla conversione GTFS dei loro dati NAP di Clément Desouche, all'ultimo commit. Un file nuovo che non passa i controlli lascia al suo posto quello della settimana prima. «locale»: ferrovia del posto, che vince quando lo stesso treno è in due fonti. «linee»: solo quelle linee, qualunque sia il loro tipo (la fonte le segna come bus).",
+  "descrizione": "Le fonti degli orari di Pianifica, scaricate ogni settimana dal workflow «Orari ufficiali» (tools/orari/aggiorna_orari.py) direttamente da chi le pubblica: Regione Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS (NeTEx, convertiti qui), AMT Genova, Cotral, SNCF; Italo e Trenitalia dalla conversione GTFS dei loro dati NAP di Clément Desouche, all'ultimo commit. Un file nuovo che non passa i controlli lascia al suo posto quello della settimana prima. «locale»: ferrovia del posto, che vince quando lo stesso treno è in due fonti. «linee»: solo quelle linee, qualunque sia il loro tipo (la fonte le segna come bus). «zona»: solo le corse che fermano in quei riquadri [sud, ovest, nord, est]. «stazioni»: codici della fonte legati a mano a una stazione del catalogo. «catalogo»: false se i nomi della fonte non bastano a riconoscere le stazioni (Cotral ha una «Viterbo» e una «Civita Castellana» che non sono quelle di Trenitalia). «nomi»: come si chiamano nell'app le fermate dal nome troppo corto.",
   "pack": [
     {
       "id": "italo",
@@ -195,6 +195,83 @@
         "FGC-191"
       ],
       "attribuzione": "AMT Genova / Comune di Genova - CC BY 4.0"
+    },
+    {
+      "id": "cotral",
+      "nome": "Cotral",
+      "fonte": {
+        "tipo": "gtfs",
+        "url": [
+          "http://travel.mob.cotralspa.it:7777/GTFS/GTFS_FERRO.zip"
+        ]
+      },
+      "codici": "nessuno",
+      "catalogo": false,
+      "locale": true,
+      "sigla": "COTRAL",
+      "nomi": {
+        "RL_PORTASPAOLO": "Roma Porta San Paolo",
+        "RL_SANPAOLO": "Roma Basilica San Paolo",
+        "RL_LIDONORD": "Ostia Lido Nord",
+        "RL_LIDOCENTRO": "Ostia Lido Centro",
+        "RL_STELLAPOL": "Ostia Stella Polare",
+        "RL_CASFUS": "Ostia Castel Fusano",
+        "RL_COLOMBO": "Ostia Cristoforo Colombo",
+        "RN_FLAMINIO": "Roma Flaminio",
+        "RN_MONTEBELLO": "Roma Montebello",
+        "RN_VITERBO": "Viterbo Viale Trieste",
+        "RN_SORIANO": "Soriano nel Cimino"
+      },
+      "attribuzione": "Cotral S.p.A. (Metromare e Roma-Viterbo), senza una licenza dichiarata"
+    },
+    {
+      "id": "sncf",
+      "nome": "SNCF",
+      "fonte": {
+        "tipo": "gtfs",
+        "url": [
+          "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
+        ]
+      },
+      "codici": "uic",
+      "locale": false,
+      "zona": [
+        [
+          43.4,
+          6.6,
+          44.35,
+          7.75
+        ],
+        [
+          44.8,
+          6.3,
+          45.35,
+          7.3
+        ]
+      ],
+      "stazioni": {
+        "87686006": "NC001074",
+        "87723197": "NC000228",
+        "87741007": "NC000538"
+      },
+      "attribuzione": "SNCF Voyageurs, Open Data SNCF - ODbL (i treni della Riviera e del Fréjus)"
+    }
+  ],
+  "tempoReale": [
+    {
+      "id": "sncf",
+      "url": "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-updates",
+      "cerca": "OCESN86[0-9]{3}"
+    },
+    {
+      "id": "sncf-avvisi",
+      "url": "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-service-alerts",
+      "cerca": "OCESN86[0-9]{3}"
+    },
+    {
+      "id": "trenitalia-france",
+      "url": "https://proxy.transport.data.gouv.fr/resource/trenitalia-gtfs-rt",
+      "cerca": "."
     }
   ]
 }

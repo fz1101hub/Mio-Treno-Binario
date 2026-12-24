@@ -1,6 +1,6 @@
 name: Orari ufficiali
 # Ogni settimana scarica gli orari di Pianifica direttamente da chi li pubblica (tools/orari/pack.json: Regione
-# Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS, AMT Genova; Italo e
+# Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS, AMT Genova, Cotral, SNCF; Italo e
 # Trenitalia dalla conversione GTFS di Clément Desouche), li controlla e costruisce l'indice che le app mettono
 # dentro. L'indice e il rapporto vanno sul ramo ci-risultati, cartella orari/; le build Android lo prendono da lì.
 # Gli archivi restano nella cache: una fonte che non risponde o pubblica un file rotto lascia quello di prima.
