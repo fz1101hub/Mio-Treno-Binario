@@ -1,5 +1,9 @@
 package it.miotreno.app
 
+import android.net.ConnectivityManager
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.orario.AggiornamentoOrario
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.orario.Pianificatore
@@ -67,12 +71,77 @@ class MioTrenoApp : Application() {
     val accessibilitaRfi: it.miotreno.core.fonti.AccessibilitaRfi by lazy { it.miotreno.core.fonti.AccessibilitaRfi() }
     val monitorRfi: it.miotreno.core.fonti.MonitorRfi by lazy { it.miotreno.core.fonti.MonitorRfi() }
 
-    /** L'orario ufficiale sul telefono (costruito in CI dai pack GTFS, come in Binario); null se manca. */
-    val orario: Orario? by lazy {
-        runCatching { assets.open("orario/orario.bin").use { f -> f.readBytes() } }.getOrNull()?.let { dati -> Orario.leggi(dati) }
+    private val bloccoOrario = Any()
+
+    @Volatile
+    private var orarioInUso: Orario? = null
+
+    @Volatile
+    private var pianificatoreInUso: Pianificatore? = null
+
+    /** Dove si salva l'orario scaricato con l'aggiornamento settimanale (fuori dal backup: si riscarica). */
+    private val fileOrario: File get() = File(noBackupFilesDir, "orario/orario.bin")
+
+    /**
+     * L'orario ufficiale sul telefono: il più nuovo fra quello dentro l'app (costruito in CI) e quello scaricato con
+     * l'aggiornamento settimanale; null se mancano entrambi. Si legge la prima volta che serve.
+     */
+    val orario: Orario?
+        get() = orarioInUso ?: synchronized(bloccoOrario) {
+            orarioInUso ?: run {
+                val scaricato = if (fileOrario.exists()) runCatching { Orario.leggi(fileOrario.readBytes()) }.getOrNull() else null
+                val incluso = runCatching { assets.open("orario/orario.bin").use { f -> f.readBytes() } }.getOrNull()
+                    ?.let { dati -> Orario.leggi(dati) }
+                listOfNotNull(scaricato, incluso).maxByOrNull { it.primoGiorno }.also { orarioInUso = it }
+            }
+        }
+
+    val pianificatore: Pianificatore?
+        get() = pianificatoreInUso ?: orario?.let { o ->
+            synchronized(bloccoOrario) { pianificatoreInUso?.takeIf { orarioInUso === o } ?: Pianificatore(o).also { pianificatoreInUso = it } }
+        }
+
+    /** Il giorno dell'orario in uso («24 dicembre 2026»), per le fonti dei dati; null senza orario. */
+    suspend fun dataOrario(): String? = withContext(Dispatchers.Default) {
+        orario?.let { o ->
+            val (anno, mese, giorno) = OraRoma.daGiorni(o.primoGiorno + 1L)
+            "$giorno ${Formati.nomeMese(mese)} $anno"
+        }
     }
 
-    val pianificatore: Pianificatore? by lazy { orario?.let { Pianificatore(it) } }
+    /**
+     * Una volta a settimana guarda se su GitHub c'è un orario più nuovo (lo pubblica il workflow «Orari ufficiali») e,
+     * se c'è e passa i controlli, lo salva e lo usa da subito. Con una rete a consumo aspetta fino a due settimane.
+     */
+    private fun aggiornaOrarioSeServe() {
+        val preferenze = getSharedPreferences("orario", Context.MODE_PRIVATE)
+        val passati = System.currentTimeMillis() - preferenze.getLong("controlloMs", 0L)
+        if (passati < SETTIMANA_MS) return
+        val consumo = runCatching { getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered }.getOrNull() ?: true
+        if (consumo && passati < 2 * SETTIMANA_MS) return
+        ambito.launch(Dispatchers.IO) {
+            val esito = AggiornamentoOrario(clientOrario).controlla(orario)
+            if (esito !is AggiornamentoOrario.Esito.NonRaggiungibile) {
+                preferenze.edit().putLong("controlloMs", System.currentTimeMillis()).apply()
+            }
+            if (esito is AggiornamentoOrario.Esito.Nuovo) {
+                val salvato = runCatching {
+                    fileOrario.parentFile?.mkdirs()
+                    val temporaneo = File(fileOrario.parentFile, "orario.bin.tmp")
+                    temporaneo.writeBytes(esito.dati)
+                    check(temporaneo.renameTo(fileOrario))
+                }.isSuccess
+                if (salvato) {
+                    synchronized(bloccoOrario) {
+                        orarioInUso = esito.orario
+                        pianificatoreInUso = null
+                    }
+                }
+            }
+        }
+    }
+
+    private val clientOrario by lazy { AggiornamentoOrario.client() }
 
     /**
      * Le stazioni dell'orario sul telefono che [testo] indica, anche quelle che ViaggiaTreno non conosce (le ferrovie
@@ -150,6 +219,7 @@ class MioTrenoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
         dati = DatiUtente(registro)
         orari = OrariSalvati(ArchivioFile(File(filesDir, "orari.json")))
@@ -228,6 +298,8 @@ class MioTrenoApp : Application() {
 
     companion object {
         const val PERCORSO_REGISTRO = "/registro"
+
+        private const val SETTIMANA_MS = 7L * 24 * 60 * 60 * 1000
 
         /** Segnaposto: il promemoria non è ancora stato programmato in questa esecuzione. */
         private const val NON_ANCORA = -1L

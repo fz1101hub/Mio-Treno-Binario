@@ -91,7 +91,14 @@ class Orario private constructor(
     }
 
     companion object {
-        /** L'orario dai byte del file, o null se non è un orario «MTO2» integro. */
+        /** Il formato che questo codice legge (la CI controlla che l'indice che mette nell'app sia questo). */
+        const val FORMATO = "MTO2"
+
+        /**
+         * L'orario dai byte del file, o null se non è un orario [FORMATO] integro: ogni riferimento (nodi, servizi,
+         * pack, stringhe, fermate delle corse, percorsi a piedi) deve stare nei limiti, perché il file può arrivare
+         * da fuori (l'aggiornamento settimanale) e il calcolo non deve mai uscire dagli array.
+         */
         fun leggi(dati: ByteArray): Orario? = runCatching { Lettore(dati).orario() }.getOrNull()
 
         private val SEPARATORI = Regex("[^\\p{L}\\p{N}]+")
@@ -119,7 +126,7 @@ class Orario private constructor(
 
         fun orario(): Orario {
             val magia = b.decodeToString(0, 4)
-            require(magia == "MTO2")
+            require(magia == FORMATO)
             p = 4
             val primo = i32()
             val giorni = u16()
@@ -164,6 +171,16 @@ class Orario private constructor(
             val piediDa = u16Array(k)
             val piediA = u16Array(k)
             val piediMinuti = IntArray(k) { u8() }
+            require(p == b.size)
+            // Ogni riferimento nei limiti.
+            require(giorni in 1..4000 && larghezza * 8 >= giorni && pack.isNotEmpty() && nodi.size < 65535)
+            for (i in 0 until n) {
+                require(servizio[i] in 0 until quantiServizi && (packCorsa[i].toInt() and 0xFF) < pack.size)
+                require(sigla[i] in stringhe.indices && verso[i] in stringhe.indices)
+                require(fermate[i] >= 2 && prima[i] >= 0 && prima[i].toLong() + fermate[i] <= m)
+            }
+            for (x in nodo) require(x < nodi.size)
+            for (i in 0 until k) require(piediDa[i] < nodi.size && piediA[i] < nodi.size && (i == 0 || piediDa[i - 1] <= piediDa[i]))
             val inizio = IntArray(nodi.size + 1)
             for (da in piediDa) inizio[da + 1]++
             for (i in 0 until nodi.size) inizio[i + 1] += inizio[i]

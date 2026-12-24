@@ -26,7 +26,7 @@ private val STRINGHE = listOf(
     "locale", "Locale", "EAV",
 )
 
-private fun orarioDiProva(primoGiorno: Int): ByteArray {
+internal fun orarioDiProva(primoGiorno: Int): ByteArray {
     val corse = listOf(
         // REG 100: Alfa 8:00, Beta 8:30, Gamma 9:00
         Corsa(7, 100, 0, listOf(Triple(0, 480, 480), Triple(1, 510, 511), Triple(2, 540, 540)), listOf(0, 0, 0)),

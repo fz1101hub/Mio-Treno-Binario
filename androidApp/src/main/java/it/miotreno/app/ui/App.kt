@@ -455,7 +455,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable("fonti") {
-                ContenutoFonti(onIndietro = { nav.popBackStack() })
+                var dataOrario by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(Unit) { dataOrario = app.dataOrario() }
+                ContenutoFonti(onIndietro = { nav.popBackStack() }, dataOrario = dataOrario)
             }
             composable("privacy") {
                 SchermataPrivacy(app = app, onFonti = { nav.navigate("fonti") }, onIndietro = { nav.popBackStack() })

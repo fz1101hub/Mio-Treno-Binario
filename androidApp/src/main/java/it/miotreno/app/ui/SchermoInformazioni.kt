@@ -168,7 +168,11 @@ private val FONTI = listOf(
 
 /** «Fonti dei dati» come nella tavola M3-Fonti. */
 @Composable
-fun ContenutoFonti(onIndietro: () -> Unit) {
+fun ContenutoFonti(
+    onIndietro: () -> Unit,
+    /** Il giorno dell'orario sul telefono in uso, che si aggiorna da solo ogni settimana. */
+    dataOrario: String? = null,
+) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.FONTI_DATI), onIndietro, altezza = 60.dp)
@@ -188,7 +192,9 @@ fun ContenutoFonti(onIndietro: () -> Unit) {
                         Box(Modifier.size(10.dp).background(p.linea, CircleShape))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(nome, style = stile(16, FontWeight.Medium, p.testo))
-                            Text(Testi.t(nota), style = stile(13, colore = p.testo2))
+                            val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }
+                                ?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }.orEmpty()
+                            Text(Testi.t(nota) + aggiornato, style = stile(13, colore = p.testo2))
                         }
                         Text(Testi.t(Chiave.ATTIVA), style = stile(14, FontWeight.Bold, p.suTonale))
                     }

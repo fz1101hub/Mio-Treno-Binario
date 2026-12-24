@@ -170,6 +170,12 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
   rapporto (`rapporto.md`, `archivi.json`); le build Android e di rilascio lo prendono con
   `.github/scripts/orario-pubblicato.sh` solo se il formato è quello che `Orario.kt` legge. Cambiando formato, il
   push su `tools/orari/` rifà l'indice.
+- Aggiornamento nell'app: una volta a settimana (due con rete a consumo) `MioTrenoApp.aggiornaOrarioSeServe` legge
+  `orari/orario.json` su raw.githubusercontent.com (repository pubblico, nessun server nostro) e, se `primoGiorno`
+  è più nuovo dell'orario in uso, scarica `orario.bin` (`core/orario/AggiornamentoOrario.kt`): vale solo se formato,
+  lunghezza e SHA-256 tornano, `Orario.leggi` lo accetta (ogni riferimento nei limiti) e non ha meno della metà
+  delle corse. Si salva in `noBackupFilesDir/orario/` e si usa subito; all'avvio vince il più nuovo fra questo e
+  quello dentro l'app. Le Fonti mostrano il giorno dell'orario in uso.
 - `core/orario/Orario.kt` legge l'indice, `Pianificatore.kt` calcola i viaggi (Connection Scan): cambio 5 minuti,
   10 nei grandi nodi, a piedi fra stazioni vicine (600 m, 4,5 km/h + 2 min), niente attese oltre 2 ore, lo stesso
   treno in due fonti vince quella «locale». Pianifica unisce lefrecce (prezzi) e il telefono; i treni Italo hanno

@@ -22,6 +22,7 @@ GtfsStationCodeIndex), riscritte qui:
 
 import csv
 import datetime
+import hashlib
 import io
 import json
 import math
@@ -691,6 +692,14 @@ class Indice:
         out += bytes(min(m, 255) for _, _, m in piedi)
         with open(uscita, "wb") as f:
             f.write(out)
+        # Il manifesto che l'app legge per sapere se c'è un orario più nuovo (AggiornamentoOrario.kt).
+        manifesto = {
+            "formato": "MTO2", "sha256": hashlib.sha256(out).hexdigest(), "byte": len(out), "primoGiorno": self.giorno_zero,
+            "data": datetime.date.today().isoformat(),
+            "pack": {self.stringhe[p[0]]: (datetime.date(1970, 1, 1) + datetime.timedelta(days=p[3])).isoformat() for p in self.pack},
+        }
+        with open(os.path.splitext(uscita)[0] + ".json", "w", encoding="utf-8") as f:
+            json.dump(manifesto, f, ensure_ascii=False, indent=2)
         print(f"orario: {len(self.nodi)} nodi, {len(self.corse)} corse, {n} fermate, {len(self.servizi)} servizi, "
               f"{len(piedi)} percorsi a piedi, {len(out)} byte")
 
