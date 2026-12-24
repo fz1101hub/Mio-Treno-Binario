@@ -16,6 +16,8 @@ final class Ambiente: ObservableObject {
     let diario: DiarioViaggi
     @Published private(set) var viaggi: [Viaggio]
     let avvisiRfi = AvvisiRfi()
+    /// Le risposte di Siri e dei controlli.
+    lazy var voce = Voce(leFrecce: leFrecce, viaggiaTreno: viaggiaTreno, scioperi: Scioperi())
     /// Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora).
     var ultimiAvvisi: (Int64, [AvvisoRfi])?
     /// Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora).
@@ -68,7 +70,7 @@ final class Ambiente: ObservableObject {
     private func aggiornaWidget() {
         let stazione = dati.ultimaStazione ?? dati.stazioniPreferite().first
         let stazioneCambiata = DatiWidget.salva(stazione)
-        let trattaCambiata = DatiWidget.salvaTratta(dati.tratte().first)
+        let trattaCambiata = DatiWidget.salvaTratta(dati.tratte().first, girare: dati.ritornoDalle13)
         if stazioneCambiata || trattaCambiata {
             WidgetCenter.shared.reloadAllTimelines()
         }

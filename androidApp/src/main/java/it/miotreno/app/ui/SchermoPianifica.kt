@@ -91,6 +91,12 @@ class PianoViaggio {
         a = x
     }
 
+    /** Da adesso, oggi (dalle scorciatoie dell'icona). */
+    fun adesso() {
+        giorno = 0
+        ora = null
+    }
+
     /** L'istante da cercare. */
     fun quandoMs(): Long {
         val adesso = adessoMs()

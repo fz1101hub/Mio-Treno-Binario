@@ -44,16 +44,15 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.stima.Posizione
-import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.voce.Voce
 import it.miotreno.core.vicino.UltimoTreno
 import it.miotreno.core.viaggi.Statistiche
-import kotlin.math.roundToInt
 
 /** Una riga di Per te: icona nel tondo menta, titolo, sottotitolo, freccia. */
 data class VocePerTe(val chiave: String, val icona: ImageVector, val titolo: String, val sotto: String? = null)
@@ -139,7 +138,7 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
 
 /** Minuti a piedi dalla posizione alla stazione: linea d'aria allungata del 30%, al passo delle preferenze. */
 fun minutiAPiedi(tu: Posizione, stazione: Posizione, metriAlMinuto: Int = 60): Int =
-    (Stima.distanzaKm(tu, stazione) * 1000 * 1.3 / metriAlMinuto).roundToInt().coerceAtLeast(1)
+    Voce.minutiAPiedi(tu, stazione, metriAlMinuto)
 
 /** Per te collegata ai dati. Le voci compaiono quando la loro schermata c'è e la funzione è accesa. */
 @Composable

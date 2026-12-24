@@ -146,6 +146,32 @@
             </intent-filter>
         </receiver>
 
+        <!-- Le scorciatoie dell'icona cambiano ordine alle 13. -->
+        <receiver
+            android:name=".scorciatoie.RicevitoreScorciatoie"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Il riquadro nelle Impostazioni rapide: il prossimo treno della prima tratta. -->
+        <service
+            android:name=".scorciatoie.RiquadroTreno"
+            android:exported="true"
+            android:icon="@drawable/ic_notifica"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
+
         <receiver
             android:name=".widget.RicevitoreWidgetPartenze"
             android:exported="true"

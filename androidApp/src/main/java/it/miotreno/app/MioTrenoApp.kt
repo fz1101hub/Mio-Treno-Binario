@@ -2,7 +2,6 @@ package it.miotreno.app
 
 import android.net.ConnectivityManager
 import it.miotreno.core.testi.Formati
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.orario.AggiornamentoOrario
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.fonti.Soluzione
@@ -33,6 +32,7 @@ import it.miotreno.app.abbonamento.PromemoriaRinnovo
 import it.miotreno.app.lavori.ControlloLavori
 import it.miotreno.app.avvisi.PromemoriaScioperi
 import it.miotreno.app.sveglia.SvegliaAndroid
+import it.miotreno.app.scorciatoie.Scorciatoie
 import it.miotreno.app.riepilogo.RiepilogoMattino
 import it.miotreno.app.widget.WidgetPartenze
 import it.miotreno.app.widget.WidgetTratta
@@ -103,10 +103,7 @@ class MioTrenoApp : Application() {
 
     /** Il giorno dell'orario in uso («24 dicembre 2026»), per le fonti dei dati; null senza orario. */
     suspend fun dataOrario(): String? = withContext(Dispatchers.Default) {
-        orario?.let { o ->
-            val (anno, mese, giorno) = OraRoma.daGiorni(o.primoGiorno + 1L)
-            "$giorno ${Formati.nomeMese(mese)} $anno"
-        }
+        orario?.let { o -> Formati.giornoMeseAnno(o.primoGiorno + 1L) }
     }
 
     /**
@@ -243,6 +240,13 @@ class MioTrenoApp : Application() {
                 ultimaTrattaWidget = perWidgetTratta
                 ambito.launch { WidgetTratta.aggiorna(this@MioTrenoApp) }
             }
+            // Le scorciatoie dell'icona seguono la prima tratta, il verso e la stazione aperta per ultima.
+            val perScorciatoie = listOf(perWidgetTratta, it.valore(DatiUtente.ULTIMA_STAZIONE), it.valore(DatiUtente.RITORNO)).joinToString("|")
+            if (perScorciatoie != ultimePerScorciatoie) {
+                if (ultimePerScorciatoie == null) Scorciatoie.programma(this)
+                ultimePerScorciatoie = perScorciatoie
+                Scorciatoie.aggiorna(this)
+            }
             // Riepilogo del mattino: sveglia programmata solo se la funzione è accesa.
             val riepilogo = dati.attiva(Funzione.RIEPILOGO)
             if (riepilogo != riepilogoAcceso) {
@@ -284,6 +288,7 @@ class MioTrenoApp : Application() {
 
     private val ambito = MainScope()
     private var ultimaPerWidget: String? = null
+    private var ultimePerScorciatoie: String? = null
     private var ultimaTrattaWidget: String? = "?"
 
     /** Manda i dati all'orologio Wear OS, se c'è. Senza Google Play Services non fa niente. */

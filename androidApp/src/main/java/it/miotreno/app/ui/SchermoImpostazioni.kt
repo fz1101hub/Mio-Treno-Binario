@@ -301,6 +301,7 @@ fun SchermataImpostazioni(
     onBonus: () -> Unit,
     onSpese: () -> Unit,
     onInformazioni: () -> Unit,
+    onAssistente: () -> Unit,
     onIndietro: () -> Unit,
 ) {
     val contesto = LocalContext.current
@@ -337,6 +338,7 @@ fun SchermataImpostazioni(
             collegamenti = listOf(
                 VoceImpostazione(Testi.t(Chiave.OROLOGIO), Testi.t(Chiave.OROLOGIO_STATO), onClick = null),
                 VoceImpostazione(Testi.t(Chiave.WIDGET_VOCE), Testi.t(Chiave.WIDGET_STATO), onClick = null),
+                VoceImpostazione(Testi.t(Chiave.ASSISTENTE_TITOLO), Testi.t(Chiave.ASSISTENTE_STATO), onClick = onAssistente),
             ),
             altro = listOf(
                 VoceImpostazione(Testi.t(Chiave.INDENNIZZI_ASSISTENZA), Testi.t(Chiave.INDENNIZZI_NOTA)) { apri(IndennizzoTreno.TRENITALIA) },

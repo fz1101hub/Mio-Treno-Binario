@@ -1,0 +1,117 @@
+import Foundation
+import Network
+import Shared
+
+/// L'orario ufficiale sull'iPhone, come su Android: il più nuovo fra quello dentro l'app (costruito in CI dalle fonti
+/// ufficiali) e quello scaricato con l'aggiornamento settimanale; il calcolo dei viaggi (Italo, ferrovie regionali,
+/// cambi a piedi) e la ricerca delle stazioni che ViaggiaTreno non conosce. Il calcolo gira su una coda sua.
+final class OrarioSulTelefono: @unchecked Sendable {
+    static let shared = OrarioSulTelefono()
+
+    private let coda = DispatchQueue(label: "it.miotreno.orario", qos: .userInitiated)
+    private var orario: Orario?
+    private var pianificatore: Pianificatore?
+    private var caricato = false
+
+    /// Il file scaricato: in Application Support, fuori dal backup (si riscarica).
+    private var fileScaricato: URL {
+        let cartella = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("orario", isDirectory: true)
+        try? FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
+        var valori = URLResourceValues()
+        valori.isExcludedFromBackup = true
+        var copia = cartella
+        try? copia.setResourceValues(valori)
+        return cartella.appendingPathComponent("orario.bin")
+    }
+
+    /// Da chiamare sulla coda.
+    private func carica() {
+        guard !caricato else { return }
+        caricato = true
+        let percorso = fileScaricato.path
+        let scaricato = FileManager.default.fileExists(atPath: percorso) ? FileOrario.shared.leggi(percorso: percorso) : nil
+        let incluso = Bundle.main.path(forResource: "orario", ofType: "bin").flatMap { FileOrario.shared.leggi(percorso: $0) }
+        orario = [scaricato, incluso].compactMap { $0 }.max { $0.primoGiorno < $1.primoGiorno }
+    }
+
+    private func esegui<T>(_ lavoro: @escaping () -> T) async -> T {
+        await withCheckedContinuation { continuazione in
+            coda.async { continuazione.resume(returning: lavoro()) }
+        }
+    }
+
+    /// Le soluzioni calcolate sul telefono (vuota senza orario o se una stazione non c'è).
+    func soluzioni(da: String, a: String, partenzaMs: Int64) async -> [Soluzione] {
+        await esegui {
+            self.carica()
+            guard let orario = self.orario else { return [] }
+            if self.pianificatore == nil { self.pianificatore = Pianificatore(orario: orario) }
+            return self.pianificatore?.soluzioni(da: da, a: a, partenzaMs: partenzaMs, quante: 8, finestraOre: 12) ?? []
+        }
+    }
+
+    /// Le stazioni dell'orario che [testo] indica, anche quelle fuori da ViaggiaTreno («Napoli P. Garibaldi»).
+    func stazioni(testo: String, quante: Int32) async -> [Stazione] {
+        await esegui {
+            self.carica()
+            return (self.orario?.cercaStazioni(testo: testo, quante: quante) ?? []).map { Stazione(codice: $0.codice, nome: $0.nome) }
+        }
+    }
+
+    /// Il giorno dell'orario in uso («24 dicembre 2026»), per le fonti dei dati.
+    func data() async -> String? {
+        await esegui {
+            self.carica()
+            guard let orario = self.orario else { return nil }
+            return Formati.shared.giornoMeseAnno(giorni: Int64(orario.primoGiorno) + 1)
+        }
+    }
+
+    private static let settimana: TimeInterval = 7 * 24 * 3600
+
+    /// Una volta a settimana (due con una rete a consumo) guarda se su GitHub c'è un orario più nuovo e, se c'è e
+    /// passa i controlli, lo salva e lo usa da subito. Si chiama all'avvio, sul main actor.
+    @MainActor
+    func aggiornaSeServe() {
+        let archivio = UserDefaults.standard
+        let passati = Date().timeIntervalSince1970 - archivio.double(forKey: "orario.controllo")
+        guard passati >= Self.settimana else { return }
+        Task { @MainActor in
+            let consumo = await Self.reteAConsumo()
+            if consumo && passati < 2 * Self.settimana { return }
+            let attuale = await esegui { self.carica(); return self.orario }
+            let aggiornamento = AggiornamentoSuFile(percorso: fileScaricato.path)
+            guard let codice = try? await aggiornamento.controlla(attuale: attuale) else { return }
+            if codice.int32Value != 0 { archivio.set(Date().timeIntervalSince1970, forKey: "orario.controllo") }
+            if codice.int32Value == 2, let nuovo = aggiornamento.nuovo {
+                await esegui {
+                    self.orario = nuovo
+                    self.pianificatore = nil
+                }
+            }
+        }
+    }
+
+    /// La rete attuale costa (dati mobili con risparmio, hotspot)?
+    private static func reteAConsumo() async -> Bool {
+        await withCheckedContinuation { continuazione in
+            let monitor = NWPathMonitor()
+            var risposto = false
+            let coda = DispatchQueue(label: "it.miotreno.rete")
+            monitor.pathUpdateHandler = { percorso in
+                guard !risposto else { return }
+                risposto = true
+                monitor.cancel()
+                continuazione.resume(returning: percorso.isExpensive || percorso.isConstrained)
+            }
+            monitor.start(queue: coda)
+            coda.asyncAfter(deadline: .now() + 2) {
+                guard !risposto else { return }
+                risposto = true
+                monitor.cancel()
+                continuazione.resume(returning: true)
+            }
+        }
+    }
+}

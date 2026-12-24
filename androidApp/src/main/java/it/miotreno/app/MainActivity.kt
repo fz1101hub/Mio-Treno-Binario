@@ -39,5 +39,11 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val APRI = "it.miotreno.app.APRI"
         const val APRI_IN_VIAGGIO = "inViaggio"
+        const val APRI_MATTINO = "mattino"
+
+        /** Seguite dall'id della tratta, o da «codice|nome» della stazione. */
+        const val APRI_TRATTA = "tratta:"
+        const val APRI_RITORNO = "ritorno:"
+        const val APRI_STAZIONE = "stazione:"
     }
 }

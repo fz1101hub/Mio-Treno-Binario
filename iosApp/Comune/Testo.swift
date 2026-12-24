@@ -42,11 +42,20 @@ enum DatiWidget {
         )
     }
 
-    /// Salva la tratta del widget; restituisce true se è cambiata.
-    static func salvaTratta(_ tratta: Tratta?) -> Bool {
+    private static let chiaveRitorno = "widget.ritornoDalle13"
+
+    /// «Dalle 13 mostra il ritorno» (acceso finché l'app non dice il contrario).
+    static var ritornoDalle13: Bool {
+        UserDefaults(suiteName: gruppo)?.object(forKey: chiaveRitorno) as? Bool ?? true
+    }
+
+    /// Salva la tratta del widget e il verso; restituisce true se è cambiato qualcosa.
+    static func salvaTratta(_ tratta: Tratta?, girare: Bool) -> Bool {
         guard let archivio = UserDefaults(suiteName: gruppo) else { return false }
+        let versoCambiato = ritornoDalle13 != girare
+        if versoCambiato { archivio.set(girare, forKey: chiaveRitorno) }
         let parti = tratta.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome] }
-        if archivio.stringArray(forKey: chiaveTratta) == parti { return false }
+        if archivio.stringArray(forKey: chiaveTratta) == parti { return versoCambiato }
         archivio.set(parti, forKey: chiaveTratta)
         return true
     }

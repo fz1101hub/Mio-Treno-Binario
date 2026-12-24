@@ -1,0 +1,26 @@
+/* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
+"Direzione" = "Direzione";
+"la tratta di adesso" = "la tratta di adesso";
+"il lavoro" = "il lavoro";
+"casa" = "casa";
+"Prossimo treno" = "Prossimo treno";
+"Il prossimo treno della tua prima tratta, con ritardo e binario." = "Il prossimo treno della tua prima tratta, con ritardo e binario.";
+"Il mio treno è in ritardo?" = "Il mio treno è in ritardo?";
+"Il ritardo del prossimo treno della tua tratta." = "Il ritardo del prossimo treno della tua tratta.";
+"È in ritardo?" = "È in ritardo?";
+"Da che binario parte?" = "Da che binario parte?";
+"Da che binario?" = "Da che binario?";
+"Il binario del prossimo treno della tua tratta, anche se è cambiato." = "Il binario del prossimo treno della tua tratta, anche se è cambiato.";
+"Quando devo uscire?" = "Quando devo uscire?";
+"Quando uscire" = "Quando uscire";
+"L'ora giusta per uscire, contando il ritardo e la strada a piedi." = "L'ora giusta per uscire, contando il ritardo e la strada a piedi.";
+"Primo treno di domani" = "Primo treno di domani";
+"Il primo treno di domani sulla tua prima tratta." = "Il primo treno di domani sulla tua prima tratta.";
+"Scioperi dei treni" = "Scioperi dei treni";
+"Scioperi" = "Scioperi";
+"Gli scioperi ferroviari dei prossimi sette giorni, dal calendario del Ministero." = "Gli scioperi ferroviari dei prossimi sette giorni, dal calendario del Ministero.";
+"Segui un treno" = "Segui un treno";
+"Mostra ritardo, binario e prossima fermata finché il treno non arriva." = "Mostra ritardo, binario e prossima fermata finché il treno non arriva.";
+"Numero del treno" = "Numero del treno";
+"Che numero ha il treno?" = "Che numero ha il treno?";
+"Apri Mio Treno" = "Apri Mio Treno";

@@ -47,6 +47,8 @@ struct FornitoreTratta: TimelineProvider {
         Task { @MainActor in
             let voce = await carica()
             completion(Timeline(entries: [voce], policy: .after(Date().addingTimeInterval(15 * 60))))
+            // Il controllo del Centro di Controllo non ha un orologio suo: si rinfresca con il widget.
+            ControlCenter.shared.reloadControls(ofKind: ControlloTreno.tipo)
         }
     }
 
@@ -56,7 +58,7 @@ struct FornitoreTratta: TimelineProvider {
         guard let salvata = DatiWidget.tratta() else {
             return VoceTratta(date: Date(), nome: nil, righe: [], errore: false)
         }
-        let tratta = salvata.versoDelMomento(adessoMs: adesso())
+        let tratta = salvata.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
         do {
             let treni = try await ProssimiTreni.shared.cerca(
                 leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, quanti: 3

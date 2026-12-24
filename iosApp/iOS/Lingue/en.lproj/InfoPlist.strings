@@ -1,0 +1,6 @@
+/* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
+"NSAlarmKitUsageDescription" = "Mio Treno uses a system alarm for the Alarm feature, and moves it earlier if your morning train is cancelled or there's a strike.";
+"NSLocationWhenInUseUsageDescription" = "Mio Treno uses your location only when you ask, for example for the nearest station, the delay estimate or when to leave. It stays on your phone.";
+"NSCalendarsFullAccessUsageDescription" = "Mio Treno reads your calendar only on your phone, to suggest trains for appointments in other cities (Calendar feature).";
+"NSSpeechRecognitionUsageDescription" = "Mio Treno turns the search you dictate into text, for example \"from Rome to Milan tomorrow at 8\".";
+"NSMicrophoneUsageDescription" = "Mio Treno uses the microphone only while you dictate a search.";

@@ -1,0 +1,26 @@
+/* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
+"Direzione" = "Direction";
+"la tratta di adesso" = "the current route";
+"il lavoro" = "work";
+"casa" = "home";
+"Prossimo treno" = "Next train";
+"Il prossimo treno della tua prima tratta, con ritardo e binario." = "The next train on your first route, with delay and platform.";
+"Il mio treno è in ritardo?" = "Is my train late?";
+"Il ritardo del prossimo treno della tua tratta." = "The delay of the next train on your route.";
+"È in ritardo?" = "Is it late?";
+"Da che binario parte?" = "Which platform?";
+"Da che binario?" = "Which platform?";
+"Il binario del prossimo treno della tua tratta, anche se è cambiato." = "The platform of the next train on your route, even if it changed.";
+"Quando devo uscire?" = "When should I leave?";
+"Quando uscire" = "When to leave";
+"L'ora giusta per uscire, contando il ritardo e la strada a piedi." = "The right time to leave, counting the delay and the walk.";
+"Primo treno di domani" = "First train tomorrow";
+"Il primo treno di domani sulla tua prima tratta." = "Tomorrow's first train on your first route.";
+"Scioperi dei treni" = "Rail strikes";
+"Scioperi" = "Strikes";
+"Gli scioperi ferroviari dei prossimi sette giorni, dal calendario del Ministero." = "Rail strikes in the next seven days, from the Ministry's calendar.";
+"Segui un treno" = "Follow a train";
+"Mostra ritardo, binario e prossima fermata finché il treno non arriva." = "Shows delay, platform and next stop until the train arrives.";
+"Numero del treno" = "Train number";
+"Che numero ha il treno?" = "What's the train number?";
+"Apri Mio Treno" = "Open Mio Treno";

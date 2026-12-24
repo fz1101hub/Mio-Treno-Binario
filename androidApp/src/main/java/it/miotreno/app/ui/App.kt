@@ -39,6 +39,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
@@ -97,11 +98,30 @@ fun AppMioTreno(app: MioTrenoApp) {
     // Tocco sulla notifica del treno seguito: In viaggio.
     val daAprire by app.daAprire.collectAsStateWithLifecycle()
     LaunchedEffect(daAprire) {
-        if (daAprire == it.miotreno.app.MainActivity.APRI_IN_VIAGGIO) {
-            trenoAnteprima = null
-            nav.navigate("inViaggio") { launchSingleTop = true }
+        val richiesta = daAprire ?: return@LaunchedEffect
+        app.daAprire.value = null
+        if (!dati.primoAvvioFatto) return@LaunchedEffect
+        when {
+            richiesta == MainActivity.APRI_IN_VIAGGIO -> {
+                trenoAnteprima = null
+                nav.navigate("inViaggio") { launchSingleTop = true }
+            }
+            richiesta == MainActivity.APRI_MATTINO -> nav.navigate("mattino") { launchSingleTop = true }
+            // Dalle scorciatoie dell'icona: i treni di adesso, nel verso scelto.
+            richiesta.startsWith(MainActivity.APRI_TRATTA) || richiesta.startsWith(MainActivity.APRI_RITORNO) -> {
+                val tratta = dati.tratte().firstOrNull { it.id == richiesta.substringAfter(':') } ?: return@LaunchedEffect
+                val verso = if (richiesta.startsWith(MainActivity.APRI_RITORNO)) tratta.ritorno() else tratta
+                piano.da = verso.da
+                piano.a = verso.a
+                piano.adesso()
+                nav.navigate("risultati") { launchSingleTop = true }
+            }
+            richiesta.startsWith(MainActivity.APRI_STAZIONE) -> {
+                val (codice, nome) = richiesta.substringAfter(':').split('|', limit = 2).takeIf { it.size == 2 } ?: return@LaunchedEffect
+                apriStazione(Stazione(codice, nome))
+                nav.navigate("stazione") { launchSingleTop = true }
+            }
         }
-        if (daAprire != null) app.daAprire.value = null
     }
 
     // Funzione «Vista semplice»: al posto delle schede, il prossimo treno della prima tratta.
@@ -406,8 +426,12 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onBonus = { nav.navigate("bonus") },
                     onSpese = { nav.navigate("spese730") },
                     onInformazioni = { nav.navigate("informazioni") },
+                    onAssistente = { nav.navigate("assistente") },
                     onIndietro = { nav.popBackStack() },
                 )
+            }
+            composable("assistente") {
+                SchermataAssistente(app = app, stato = stato, onIndietro = { nav.popBackStack() })
             }
             composable("cambioOrario") {
                 SchermataCambioOrario(app = app, stato = stato, onIndietro = { nav.popBackStack() })

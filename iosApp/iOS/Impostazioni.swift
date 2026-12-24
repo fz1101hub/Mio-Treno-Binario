@@ -3,7 +3,7 @@ import Shared
 
 /// Dove si può andare dalla scheda Per te.
 enum DestinazionePerTe: Hashable {
-    case impostazioni, funzioni, informazioni, treno, abbonamento, orari, mese, anno, lavoro, sveglia
+    case impostazioni, funzioni, informazioni, siri, treno, abbonamento, orari, mese, anno, lavoro, sveglia
 }
 
 /// Scheda "Per te": stazioni preferite e, in alto, le impostazioni.
@@ -142,6 +142,7 @@ struct VistaPerTe: View {
                 case .impostazioni: VistaImpostazioni()
                 case .funzioni: VistaFunzioni()
                 case .informazioni: VistaInformazioni()
+                case .siri: VistaSiri()
                 case .treno: VistaTreno()
                 case .abbonamento: VistaAbbonamento()
                 case .orari: VistaOrariSalvati()
@@ -197,6 +198,14 @@ struct VistaImpostazioni: View {
                 }
             }
             SezioneSincronizzazione()
+            Section {
+                NavigationLink(value: DestinazionePerTe.siri) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t(.siriTitolo))
+                        Text(t(.siriStato)).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+            }
             Section {
                 NavigationLink(t(.informazioni), value: DestinazionePerTe.informazioni)
             }

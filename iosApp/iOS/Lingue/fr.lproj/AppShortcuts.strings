@@ -1,0 +1,18 @@
+/* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
+"Prossimo treno con ${applicationName}" = "Prochain train avec ${applicationName}";
+"Prossimo treno per ${verso} con ${applicationName}" = "Prochain train pour ${verso} avec ${applicationName}";
+"Quando parte il mio treno con ${applicationName}" = "Quand part mon train avec ${applicationName}";
+"Quando parte il mio treno per ${verso} con ${applicationName}" = "Quand part mon train pour ${verso} avec ${applicationName}";
+"Il mio treno è in ritardo con ${applicationName}" = "Mon train est-il en retard avec ${applicationName}";
+"Il treno per ${verso} è in ritardo con ${applicationName}" = "Le train pour ${verso} est-il en retard avec ${applicationName}";
+"Chiedi a ${applicationName} se il mio treno è in ritardo" = "Demande à ${applicationName} si mon train est en retard";
+"Da che binario parte con ${applicationName}" = "Quelle voie avec ${applicationName}";
+"Chiedi a ${applicationName} da che binario parte il mio treno" = "Demande à ${applicationName} de quelle voie part mon train";
+"Quando devo uscire con ${applicationName}" = "Quand dois-je partir avec ${applicationName}";
+"Chiedi a ${applicationName} quando devo uscire" = "Demande à ${applicationName} quand je dois partir";
+"Segui un treno con ${applicationName}" = "Suis un train avec ${applicationName}";
+"Segui il mio treno con ${applicationName}" = "Suis mon train avec ${applicationName}";
+"Ci sono scioperi con ${applicationName}" = "Y a-t-il des grèves avec ${applicationName}";
+"Chiedi a ${applicationName} se ci sono scioperi questa settimana" = "Demande à ${applicationName} s'il y a des grèves cette semaine";
+"Primo treno di domani con ${applicationName}" = "Premier train de demain avec ${applicationName}";
+"A che ora è il primo treno di domani con ${applicationName}" = "À quelle heure est le premier train de demain avec ${applicationName}";

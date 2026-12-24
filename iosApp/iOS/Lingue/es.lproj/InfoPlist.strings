@@ -1,0 +1,6 @@
+/* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
+"NSAlarmKitUsageDescription" = "Mio Treno usa una alarma del sistema para la función Despertador y la adelanta si se cancela tu tren de la mañana o hay huelga.";
+"NSLocationWhenInUseUsageDescription" = "Mio Treno usa tu ubicación solo cuando lo pides, por ejemplo para la estación cercana, la estimación del retraso o cuándo salir. Se queda en el teléfono.";
+"NSCalendarsFullAccessUsageDescription" = "Mio Treno lee tu calendario solo en el teléfono, para proponer el tren de tus citas en otras ciudades (función Calendario).";
+"NSSpeechRecognitionUsageDescription" = "Mio Treno convierte en texto la búsqueda que dictas, por ejemplo «de Roma a Milán mañana a las 8».";
+"NSMicrophoneUsageDescription" = "Mio Treno usa el micrófono solo mientras dictas una búsqueda.";

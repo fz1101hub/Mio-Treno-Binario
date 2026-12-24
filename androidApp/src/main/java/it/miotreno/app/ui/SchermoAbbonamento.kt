@@ -239,7 +239,7 @@ fun ContenutoAbbonamento(
 }
 
 @Composable
-private fun PulsantePienoLargo(testo: String, onClick: () -> Unit, icona: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+internal fun PulsantePienoLargo(testo: String, onClick: () -> Unit, icona: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     val p = colori
     Row(
         Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(p.primario).clickable(role = Role.Button, onClick = onClick),

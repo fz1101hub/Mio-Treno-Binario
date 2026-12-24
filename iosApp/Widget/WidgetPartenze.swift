@@ -96,5 +96,6 @@ struct MioTrenoWidget: WidgetBundle {
         WidgetPartenze()
         WidgetTratta()
         AttivitaTrenoWidget()
+        ControlloTreno()
     }
 }

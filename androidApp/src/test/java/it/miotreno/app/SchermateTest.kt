@@ -88,6 +88,7 @@ import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.app.ui.Casella
 import it.miotreno.app.ui.Colore
 import it.miotreno.app.ui.ContenutoAnno
+import it.miotreno.app.ui.ContenutoAssistente
 import it.miotreno.app.ui.ContenutoMese
 import it.miotreno.app.ui.RigaRecord
 import it.miotreno.app.ui.ContenutoPrimoAvvio
@@ -552,6 +553,11 @@ class SchermateTest {
             ),
             ricorda = true, onAnno = {}, onAggiungi = {}, onRicorda = {}, onIndietro = {},
         )
+    }
+
+    @Test
+    fun assistente() = foto("M3-Assistente", null) {
+        ContenutoAssistente(listOf("Casa → Lavoro", "Lavoro → Casa", "Treni seguiti", "Partenze da Roma Ostiense"), {}, {})
     }
 
     @Test

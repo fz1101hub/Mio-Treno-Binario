@@ -20,6 +20,12 @@ object Formati {
     }
 
     /** 11 → "novembre" ("November" in inglese e tedesco). */
+    /** «24 dicembre 2026» per un giorno contato dal 1970-01-01. */
+    fun giornoMeseAnno(giorni: Long): String {
+        val (anno, mese, giorno) = it.miotreno.core.tempo.OraRoma.daGiorni(giorni)
+        return "$giorno ${nomeMese(mese)} $anno"
+    }
+
     fun nomeMese(mese: Int): String = Testi.t(Chiave.NOMI_MESI).split(',').getOrElse(mese - 1) { mese.toString() }
 
     /** 1 = lunedì … 7 = domenica, minuscolo come nelle frasi («Primo treno di sabato»). */

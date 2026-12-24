@@ -1,0 +1,26 @@
+/* Generato da tools/ios/lingue.py: modifica iosApp/lingue.tsv */
+"Direzione" = "Direction";
+"la tratta di adesso" = "le trajet du moment";
+"il lavoro" = "le travail";
+"casa" = "la maison";
+"Prossimo treno" = "Prochain train";
+"Il prossimo treno della tua prima tratta, con ritardo e binario." = "Le prochain train de votre premier trajet, avec retard et voie.";
+"Il mio treno è in ritardo?" = "Mon train est-il en retard ?";
+"Il ritardo del prossimo treno della tua tratta." = "Le retard du prochain train de votre trajet.";
+"È in ritardo?" = "En retard ?";
+"Da che binario parte?" = "Quelle voie ?";
+"Da che binario?" = "Quelle voie ?";
+"Il binario del prossimo treno della tua tratta, anche se è cambiato." = "La voie du prochain train de votre trajet, même si elle a changé.";
+"Quando devo uscire?" = "Quand dois-je partir ?";
+"Quando uscire" = "Quand partir";
+"L'ora giusta per uscire, contando il ritardo e la strada a piedi." = "La bonne heure pour partir, en comptant le retard et la marche.";
+"Primo treno di domani" = "Premier train de demain";
+"Il primo treno di domani sulla tua prima tratta." = "Le premier train de demain sur votre premier trajet.";
+"Scioperi dei treni" = "Grèves des trains";
+"Scioperi" = "Grèves";
+"Gli scioperi ferroviari dei prossimi sette giorni, dal calendario del Ministero." = "Les grèves des trains des sept prochains jours, d'après le calendrier du ministère.";
+"Segui un treno" = "Suivre un train";
+"Mostra ritardo, binario e prossima fermata finché il treno non arriva." = "Affiche le retard, la voie et le prochain arrêt jusqu'à l'arrivée du train.";
+"Numero del treno" = "Numéro du train";
+"Che numero ha il treno?" = "Quel est le numéro du train ?";
+"Apri Mio Treno" = "Ouvrir Mio Treno";
