@@ -17,10 +17,21 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 
 > Task :shared:kmpPartiallyResolvedDependenciesChecker
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
 > Task :shared:downloadKotlinNativeDistribution
+Kotlin/Native bundle directory /Users/runner/.konan/kotlin-native-prebuilt-macos-aarch64-2.4.21 is not empty. Native bundle files will be overwritten.
+Downloading native dependencies (LLVM, sysroot etc). This is a one-time action performed only on the first run of the compiler.
+Downloading dependency https://download.jetbrains.com/kotlin/native/resources/llvm/21-aarch64-macos/llvm-21-aarch64-macos-essentials-97.tar.gz to /Users/runner/.konan/dependencies/cache/llvm-21-aarch64-macos-essentials-97.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/llvm-21-aarch64-macos-essentials-97.tar.gz into /Users/runner/.konan/dependencies
+Downloading dependency https://download.jetbrains.com/kotlin/native/libffi-3.3-1-macos-arm64.tar.gz to /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz
+Done.
+Extracting dependency: /Users/runner/.konan/dependencies/cache/libffi-3.3-1-macos-arm64.tar.gz into /Users/runner/.konan/dependencies
+
 > Task :shared:generaTesti
 
 > Task :shared:compileKotlinIosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:236:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
@@ -31,6 +42,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 > Task :shared:assembleReleaseIosFatFrameworkForSharedXCFramework SKIPPED
 
 > Task :shared:compileKotlinIosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:236:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
@@ -44,6 +56,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 > Task :shared:assembleReleaseTvosSimulatorFatFrameworkForSharedXCFramework SKIPPED
 
 > Task :shared:compileKotlinWatchosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:236:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
@@ -53,6 +66,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 > Task :shared:linkReleaseFrameworkWatchosArm64
 
 > Task :shared:compileKotlinWatchosDeviceArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:236:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
@@ -63,6 +77,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 > Task :shared:assembleReleaseWatchosFatFrameworkForSharedXCFramework
 
 > Task :shared:compileKotlinWatchosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:236:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
@@ -75,7 +90,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 
 > Task :shared:assembleSharedReleaseXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/release/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1798087534273.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1798089167695.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -85,6 +100,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 12m 14s
+BUILD SUCCESSFUL in 15m 22s
 19 actionable tasks: 18 executed, 1 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
