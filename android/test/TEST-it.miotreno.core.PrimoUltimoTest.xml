@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PrimoUltimoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:40:51.093Z" hostname="ip-10-0-133-4" time="0.001">
+<testsuite name="PrimoUltimoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:50:45.974Z" hostname="runnervmee2he" time="0.001">
   <properties/>
   <testcase name="ultimoEPenultimo[jvm]" classname="it.miotreno.core.PrimoUltimoTest" time="0.001"/>
   <testcase name="primoESecondo[jvm]" classname="it.miotreno.core.PrimoUltimoTest" time="0.0"/>

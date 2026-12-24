@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:40:51.393Z" hostname="ip-10-0-133-4" time="0.028">
+<testsuite name="ViaggiTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:50:46.410Z" hostname="runnervmee2he" time="0.027">
   <properties/>
-  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.006"/>
-  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
-  <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
-  <testcase name="riepilogoDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
-  <testcase name="notaSpese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.01"/>
+  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.009"/>
+  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.008"/>
+  <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
+  <testcase name="riepilogoDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
+  <testcase name="notaSpese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

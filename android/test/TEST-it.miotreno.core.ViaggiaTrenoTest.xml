@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiaTrenoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:40:51.422Z" hostname="ip-10-0-133-4" time="0.017">
+<testsuite name="ViaggiaTrenoTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:50:46.441Z" hostname="runnervmee2he" time="0.016">
   <properties/>
-  <testcase name="ripiegaSuHttp[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.014"/>
-  <testcase name="codificaComePython[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.0"/>
+  <testcase name="ripiegaSuHttp[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.012"/>
+  <testcase name="codificaComePython[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
