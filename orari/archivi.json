@@ -8,7 +8,7 @@
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 0,
     "byte": 5956353
   },
   "trenitalia": {
@@ -32,7 +32,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 2,
     "byte": 41649432
   },
   "arst": {
@@ -128,7 +128,7 @@
     "primo": "2026-12-14",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 1,
     "byte": 7829
   },
   "micotra": {
@@ -140,7 +140,7 @@
     "primo": "2025-12-14",
     "ultimo": "2026-12-12",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 1,
     "byte": 3557
   },
   "casella": {
@@ -164,7 +164,7 @@
     "primo": "2026-12-10",
     "ultimo": "2027-01-10",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 1,
     "byte": 263725
   },
   "sncf": {
