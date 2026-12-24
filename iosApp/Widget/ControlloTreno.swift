@@ -22,7 +22,7 @@ struct FornitoreControllo: ControlValueProvider {
             return ValoreControllo(tratta: t(.appNome), stato: t(.prossimiTreni))
         }
         let tratta = salvata.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
-        let voce = Voce(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), scioperi: Scioperi())
+        let voce = Assistente(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), scioperi: Scioperi())
         let risposta = try await voce.prossimo(tratta: tratta, piedi: nil)
         return ValoreControllo(tratta: tratta.nomeBreve, stato: risposta.titolo == nil ? "–" : risposta.breve)
     }

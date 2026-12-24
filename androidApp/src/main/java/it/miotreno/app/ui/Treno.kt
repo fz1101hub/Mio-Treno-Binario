@@ -3,6 +3,7 @@
 package it.miotreno.app.ui
 
 import it.miotreno.core.schermate.datiTreno
+import it.miotreno.core.schermate.trenoPreferitoDa
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -54,7 +55,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import it.miotreno.core.modello.Stazione
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Notifications
@@ -75,10 +75,7 @@ import it.miotreno.core.stima.Stima
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.modello.Andamento
-import it.miotreno.core.modello.Fermata
-import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
-import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -163,20 +160,7 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
             app.dati.smettiDiSeguire()
             ServizioSegui.ferma(contesto)
         } else {
-            val primo = a.fermate.firstOrNull()
-            val ultimo = a.fermate.lastOrNull { !it.soppressa }
-            val ore = listOfNotNull(
-                primo?.let { f -> f.orarioProgrammatoMs?.let { "${f.nomeBello} ${OraRoma.oraMinuti(it)}" } },
-                ultimo?.let { f -> (f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs)?.let { "${f.nomeBello} ${OraRoma.oraMinuti(it)}" } },
-            )
-            richiesta = RichiestaSegui(
-                titolo = Testi.t(Chiave.SEGUI_IL_TRENO, "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()),
-                sottotitolo = ore.joinToString(" → "),
-                andamento = a,
-                sali = null,
-                scendi = null,
-                attesoA = ultimo?.codice,
-            )
+            richiesta = RichiestaSegui.perTreno(a)
         }
     }
     when (val c = caricamento) {
@@ -198,17 +182,7 @@ private fun SchermataAndamento(app: MioTrenoApp, numero: Int, onIndietro: () -> 
                             if (preferito) {
                                 app.dati.togliTrenoPreferito(a.numero)
                             } else {
-                                val primo = a.fermate.firstOrNull()
-                                val ultimo = a.fermate.lastOrNull()
-                                val ok = app.dati.aggiungiTrenoPreferito(
-                                    it.miotreno.core.dati.TrenoPreferito(
-                                        numero = a.numero,
-                                        nome = "${a.categoria} ${a.numero}".trim(),
-                                        partenza = primo?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) } ?: "",
-                                        da = primo?.let { Stazione(it.codice, it.nome) },
-                                        a = ultimo?.let { Stazione(it.codice, it.nome) },
-                                    ),
-                                )
+                                val ok = app.dati.aggiungiTrenoPreferito(trenoPreferitoDa(a))
                                 if (!ok) android.widget.Toast.makeText(contesto, Testi.t(Chiave.PREFERITI_PIENI), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },

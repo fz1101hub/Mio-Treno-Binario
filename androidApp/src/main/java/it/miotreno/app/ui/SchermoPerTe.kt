@@ -50,7 +50,7 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
-import it.miotreno.core.voce.Voce
+import it.miotreno.core.voce.Assistente
 import it.miotreno.core.vicino.UltimoTreno
 import it.miotreno.core.viaggi.Statistiche
 
@@ -138,7 +138,7 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
 
 /** Minuti a piedi dalla posizione alla stazione: linea d'aria allungata del 30%, al passo delle preferenze. */
 fun minutiAPiedi(tu: Posizione, stazione: Posizione, metriAlMinuto: Int = 60): Int =
-    Voce.minutiAPiedi(tu, stazione, metriAlMinuto)
+    Assistente.minutiAPiedi(tu, stazione, metriAlMinuto)
 
 /** Per te collegata ai dati. Le voci compaiono quando la loro schermata c'è e la funzione è accesa. */
 @Composable

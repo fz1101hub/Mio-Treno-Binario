@@ -31,7 +31,7 @@ enum RispostaSiri {
     /// La domanda sulla prima tratta salvata, nel verso detto. I minuti a piedi si contano solo se la posizione è
     /// già consentita: a voce non si chiede il permesso.
     static func tratta(
-        _ verso: VersoSiri, _ domanda: (Voce, Tratta, KotlinInt?) async throws -> RispostaVoce
+        _ verso: VersoSiri, _ domanda: (Assistente, Tratta, KotlinInt?) async throws -> RispostaVoce
     ) async throws -> RispostaVoce {
         let ambiente = Ambiente.condiviso
         impostaLingua()

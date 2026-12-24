@@ -52,13 +52,13 @@ import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.schermate.testoStima
 import it.miotreno.core.seguito.FermataViaggio
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.StatoViaggio
 import it.miotreno.core.seguito.TipoFermataViaggio
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.stima.Stima
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -300,17 +300,12 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     }
     val v = Seguito.statoViaggio(treno, a)
     val minuti = stima
-    val (titoloStima, sottoStima) = if (treno.opzioni.stima && minuti != null) {
-        val arrivo = Seguito.arrivoStimato(a, treno.scendi)?.let { it + (minuti - a.ritardo) * 60_000L }
-        Stima.testo(minuti) to listOfNotNull(arrivo?.let { Testi.t(Chiave.ARRIVO_CIRCA, OraRoma.oraMinuti(it)) }, Testi.t(Chiave.STIMA_NOTA)).joinToString(" ")
-    } else {
-        Testi.t(Chiave.STIMA_TITOLO) to Testi.t(Chiave.STIMA_SPENTA_SOTTO)
-    }
+    val stimaScritta = testoStima(treno, a, minuti)
     ContenutoInViaggio(
         v = v,
         stimaAccesa = treno.opzioni.stima,
-        stimaTitolo = titoloStima,
-        stimaSotto = sottoStima,
+        stimaTitolo = stimaScritta.titolo,
+        stimaSotto = stimaScritta.sotto,
         sveglia = treno.opzioni.sveglia,
         azioni = AzioniInViaggio(
             onIndietro = onIndietro,

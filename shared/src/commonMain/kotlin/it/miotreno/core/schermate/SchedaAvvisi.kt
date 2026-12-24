@@ -1,0 +1,97 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.fonti.AvvisoRfi
+import it.miotreno.core.fonti.Lavori
+import it.miotreno.core.fonti.Scioperi
+import it.miotreno.core.fonti.Sciopero
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Tratta
+
+// «Avvisi e scioperi», uguale su Android e iPhone.
+
+/** Che cosa dice un avviso: guasto (arancione), sciopero (rosso), informazione (grigio). */
+enum class TipoAvviso { GUASTO, SCIOPERO, INFO }
+
+data class AvvisoVista(val tipo: TipoAvviso, val titolo: String, val testo: String, val fonte: String, val link: String?)
+
+data class GruppoAvvisi(val titolo: String, val avvisi: List<AvvisoVista>, val vuoto: String? = null)
+
+/** I nomi dei filtri e i gruppi da mostrare con quello scelto. */
+data class PaginaAvvisi(val filtri: List<String>, val gruppi: List<GruppoAvvisi>)
+
+object Avvisi {
+    /** La pagina di Trenitalia con i treni garantiti durante gli scioperi (Infomobilità). */
+    const val TRENI_GARANTITI = "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.html"
+
+    /** Quanti scioperi dei treni cominciano nei prossimi 7 giorni. */
+    fun scioperiInArrivo(scioperi: List<Sciopero>, adessoMs: Long): Int =
+        Scioperi.prossimi(scioperi, adessoMs).count { s -> (s.inizioMs ?: Long.MAX_VALUE) < adessoMs + 7 * 86_400_000L }
+
+    /** [filtro]: 0 le tue linee, 1 la regione, 2 le stazioni preferite. */
+    fun pagina(
+        avvisi: List<AvvisoRfi>, scioperi: List<Sciopero>, tratte: List<Tratta>, stazioni: List<Stazione>, filtro: Int, adessoMs: Long,
+    ): PaginaAvvisi {
+        val sullaLinea = Lavori.perTratte(avvisi, tratte, adessoMs)
+        val nelleStazioni = Lavori.perStazioni(avvisi, stazioni, adessoMs).filter { it !in sullaLinea }
+        val regione = (sullaLinea + nelleStazioni).groupingBy { it.regione }.eachCount().maxByOrNull { it.value }?.key?.takeIf { it.isNotBlank() }
+        val diRegione = if (regione != null) avvisi.filter { it.regione.equals(regione, ignoreCase = true) } else avvisi
+        val gruppoScioperi = GruppoAvvisi(
+            Testi.t(Chiave.GRUPPO_SCIOPERI),
+            Scioperi.prossimi(scioperi, adessoMs).take(6).map { s ->
+                AvvisoVista(
+                    TipoAvviso.SCIOPERO, s.titolo,
+                    listOfNotNull(Scioperi.periodo(s), s.testo.takeIf { it.isNotEmpty() }).joinToString(" · "),
+                    Testi.t(Chiave.FONTE_MINISTERO), s.link ?: Scioperi.PAGINA,
+                )
+            },
+            vuoto = Testi.t(Chiave.NESSUN_SCIOPERO),
+        )
+        val gruppi = when (filtro) {
+            0 -> listOf(
+                GruppoAvvisi(Testi.t(Chiave.GRUPPO_LINEA), sullaLinea.map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)),
+                GruppoAvvisi(Testi.t(Chiave.GRUPPO_STAZIONI), nelleStazioni.map(::vista)),
+                gruppoScioperi,
+            ).filter { it.avvisi.isNotEmpty() || it.vuoto != null }
+            1 -> listOf(GruppoAvvisi(Testi.t(Chiave.GRUPPO_REGIONE), diRegione.take(20).map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)), gruppoScioperi)
+            else -> listOf(
+                GruppoAvvisi(
+                    Testi.t(Chiave.GRUPPO_STAZIONI), Lavori.perStazioni(avvisi, stazioni, adessoMs).map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO),
+                ),
+            )
+        }
+        return PaginaAvvisi(
+            filtri = listOf(
+                Testi.t(Chiave.FILTRO_MIE_LINEE), regione?.let { tuttaLaRegione(it) } ?: Testi.t(Chiave.FILTRO_REGIONE), Testi.t(Chiave.FILTRO_STAZIONI),
+            ),
+            gruppi = gruppi,
+        )
+    }
+}
+
+internal fun vista(a: AvvisoRfi): AvvisoVista {
+    val parole = (a.titolo + " " + a.testo).lowercase()
+    val guasto = listOf("guasto", "rallent", "interrott", "sospes", "ritard", "inconveniente", "soccorso").any { it in parole }
+    return AvvisoVista(
+        tipo = if (guasto) TipoAvviso.GUASTO else TipoAvviso.INFO,
+        titolo = a.titoloBello,
+        testo = a.testo,
+        fonte = "RFI · " + a.data,
+        link = a.link,
+    )
+}
+
+/** Gli articoli italiani delle regioni, per «Tutto il Lazio», «Tutta la Lombardia», «Tutte le Marche». */
+internal fun tuttaLaRegione(regione: String): String {
+    val r = regione.trim().lowercase().replaceFirstChar { it.uppercase() }
+    if (Testi.lingua.name != "IT") return r
+    return when (r.lowercase()) {
+        "lombardia", "liguria", "valle d'aosta", "toscana", "campania", "puglia", "basilicata", "calabria", "sicilia", "sardegna" -> "Tutta la $r"
+        "marche" -> "Tutte le $r"
+        "abruzzo", "umbria", "emilia-romagna", "emilia romagna" -> "Tutto l'$r".replace("Tutto l'Umbria", "Tutta l'Umbria").replace("Tutto l'Emilia", "Tutta l'Emilia")
+        else -> "Tutto il $r"
+    }
+}

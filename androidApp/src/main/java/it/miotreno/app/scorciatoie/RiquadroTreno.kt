@@ -15,7 +15,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
-import it.miotreno.core.voce.Voce
+import it.miotreno.core.voce.Assistente
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,7 +48,7 @@ class RiquadroTreno : TileService() {
         lavoro?.cancel()
         lavoro = ambito.launch {
             val risposta = withTimeoutOrNull(12_000) {
-                Voce(app.leFrecce, app.viaggiaTreno, app.calendarioScioperi).prossimo(tratta, null)
+                Assistente(app.leFrecce, app.viaggiaTreno, app.calendarioScioperi).prossimo(tratta, null)
             }
             val stato = if (risposta?.titolo != null) risposta.breve else "–"
             if (risposta?.titolo != null) ultimoStato = Triple(tratta.id, stato, adessoMs())

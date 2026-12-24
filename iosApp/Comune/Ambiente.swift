@@ -9,6 +9,7 @@ final class Ambiente: ObservableObject {
     let dati: DatiUtente
     let viaggiaTreno = ViaggiaTreno()
     let leFrecce = LeFrecce()
+    let monitorRfi = MonitorRfi()
     /// Orari salvati: fotografie che restano solo su questo dispositivo.
     let orari: OrariSalvati
     @Published private(set) var orariSalvati: [OrarioSalvato]
@@ -17,7 +18,7 @@ final class Ambiente: ObservableObject {
     @Published private(set) var viaggi: [Viaggio]
     let avvisiRfi = AvvisiRfi()
     /// Le risposte di Siri e dei controlli.
-    lazy var voce = Voce(leFrecce: leFrecce, viaggiaTreno: viaggiaTreno, scioperi: Scioperi())
+    lazy var voce = Assistente(leFrecce: leFrecce, viaggiaTreno: viaggiaTreno, scioperi: Scioperi())
     /// Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora).
     var ultimiAvvisi: (Int64, [AvvisoRfi])?
     /// Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora).

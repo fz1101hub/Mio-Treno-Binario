@@ -272,6 +272,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val nuove = UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono).filter { chiaveSoluzione(it) !in viste }
         val vive = protetta { Risultati.arricchisci(viaggiaTreno, statistiche, nuove) }
         if (vive.isNullOrEmpty()) fine = true else trovate += vive
+        if (pagine >= MASSIMO_PAGINE) fine = true
     }
 
     private suspend fun <T> protetta(blocco: suspend () -> T): T? = try {
@@ -327,6 +328,10 @@ object SceltaSoluzioni {
         val numeri = s.tratte.mapNotNull { it.numero }
         return numeri.isNotEmpty() && numeri.all { it in preferiti }
     }
+
+    /** Come [commutaPreferita], ma solo per il primo treno («Le tue partenze»). */
+    fun commutaPrimo(s: Soluzione, dati: DatiUtente, da: Stazione?, a: Stazione?): Boolean =
+        commutaPreferita(s.copy(tratte = s.tratte.take(1)), dati, da, a)
 
     /** Aggiunge o toglie i treni della soluzione dai preferiti; false se i preferiti sono pieni. */
     fun commutaPreferita(s: Soluzione, dati: DatiUtente, da: Stazione?, a: Stazione?): Boolean {

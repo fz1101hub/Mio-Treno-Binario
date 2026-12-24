@@ -100,6 +100,9 @@ class StatistichePuntualita(private val testo: String) {
         return null
     }
 
+    /** Il ritardo «di solito» di un treno a una stazione, in minuti. */
+    fun diSolito(numero: Int, codiceStazione: String): Int? = fermata(numero, codiceStazione)?.second?.ritardoSolito
+
     private fun leggi(inizioRiga: Int): PuntualitaTreno? {
         val fineRiga = testo.indexOf('\n', inizioRiga).let { if (it < 0) testo.length else it }
         val campi = testo.substring(inizioRiga, fineRiga).split('\t')

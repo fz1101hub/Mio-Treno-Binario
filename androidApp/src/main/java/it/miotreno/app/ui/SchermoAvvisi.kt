@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.Avvisi
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -45,19 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.fonti.AvvisoRfi
-import it.miotreno.core.fonti.Lavori
-import it.miotreno.core.fonti.Scioperi
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
-
-/** Che cosa dice un avviso: guasto (arancione), sciopero (rosso), informazione (grigio). */
-enum class TipoAvviso { GUASTO, SCIOPERO, INFO }
-
-data class AvvisoVista(val tipo: TipoAvviso, val titolo: String, val testo: String, val fonte: String, val link: String?)
-
-data class GruppoAvvisi(val titolo: String, val avvisi: List<AvvisoVista>, val vuoto: String? = null)
 
 /** Interruttore come quelli delle tavole: 52×32, pallino bianco. */
 @Composable
@@ -159,30 +151,6 @@ private fun SchedaAvviso(a: AvvisoVista, onClick: () -> Unit) {
     }
 }
 
-private fun vista(a: AvvisoRfi): AvvisoVista {
-    val parole = (a.titolo + " " + a.testo).lowercase()
-    val guasto = listOf("guasto", "rallent", "interrott", "sospes", "ritard", "inconveniente", "soccorso").any { it in parole }
-    return AvvisoVista(
-        tipo = if (guasto) TipoAvviso.GUASTO else TipoAvviso.INFO,
-        titolo = a.titoloBello,
-        testo = a.testo,
-        fonte = "RFI · " + a.data,
-        link = a.link,
-    )
-}
-
-/** Gli articoli italiani delle regioni, per «Tutto il Lazio», «Tutta la Lombardia», «Tutte le Marche». */
-private fun tuttaLaRegione(regione: String): String {
-    val r = regione.trim().lowercase().replaceFirstChar { it.uppercase() }
-    if (Testi.lingua.name != "IT") return r
-    return when (r.lowercase()) {
-        "lombardia", "liguria", "valle d'aosta", "toscana", "campania", "puglia", "basilicata", "calabria", "sicilia", "sardegna" -> "Tutta la $r"
-        "marche" -> "Tutte le $r"
-        "abruzzo", "umbria", "emilia-romagna", "emilia romagna" -> "Tutto l'$r".replace("Tutto l'Umbria", "Tutta l'Umbria").replace("Tutto l'Emilia", "Tutta l'Emilia")
-        else -> "Tutto il $r"
-    }
-}
-
 /** «Avvisi e scioperi» collegata ai dati: RFI (avvisi e aggiornamenti) e il calendario scioperi del Ministero. */
 @Composable
 fun SchermataAvvisi(app: MioTrenoApp, onIndietro: () -> Unit) {
@@ -207,59 +175,27 @@ fun SchermataAvvisi(app: MioTrenoApp, onIndietro: () -> Unit) {
     }
 
     val adesso = adessoMs()
-    val sullaLinea = Lavori.perTratte(avvisi, tratte, adesso)
-    val nelleStazioni = Lavori.perStazioni(avvisi, stazioni, adesso).filter { it !in sullaLinea }
-    val regione = (sullaLinea + nelleStazioni).groupingBy { it.regione }.eachCount().maxByOrNull { it.value }?.key?.takeIf { it.isNotBlank() }
-    val diRegione = if (regione != null) avvisi.filter { it.regione.equals(regione, ignoreCase = true) } else avvisi
-    val prossimi = Scioperi.prossimi(scioperi, adesso).take(6)
-    val gruppoScioperi = GruppoAvvisi(
-        Testi.t(Chiave.GRUPPO_SCIOPERI),
-        prossimi.map { s ->
-            AvvisoVista(
-                TipoAvviso.SCIOPERO, s.titolo,
-                listOfNotNull(Scioperi.periodo(s), s.testo.takeIf { it.isNotEmpty() }).joinToString(" · "),
-                Testi.t(Chiave.FONTE_MINISTERO), s.link ?: Scioperi.PAGINA,
-            )
-        },
-        vuoto = Testi.t(Chiave.NESSUN_SCIOPERO),
-    )
-    val gruppi = when (filtro) {
-        0 -> listOf(
-            GruppoAvvisi(Testi.t(Chiave.GRUPPO_LINEA), sullaLinea.map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)),
-            GruppoAvvisi(Testi.t(Chiave.GRUPPO_STAZIONI), nelleStazioni.map(::vista)),
-            gruppoScioperi,
-        ).filter { it.avvisi.isNotEmpty() || it.vuoto != null }
-        1 -> listOf(GruppoAvvisi(Testi.t(Chiave.GRUPPO_REGIONE), diRegione.take(20).map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)), gruppoScioperi)
-        else -> listOf(GruppoAvvisi(Testi.t(Chiave.GRUPPO_STAZIONI), Lavori.perStazioni(avvisi, stazioni, adesso).map(::vista), vuoto = Testi.t(Chiave.NESSUN_AVVISO)))
-    }
+    val pagina = Avvisi.pagina(avvisi, scioperi, tratte, stazioni, filtro, adesso)
 
     ContenutoAvvisi(
-        filtri = listOf(
-            Testi.t(Chiave.FILTRO_MIE_LINEE),
-            regione?.let { tuttaLaRegione(it) } ?: Testi.t(Chiave.FILTRO_REGIONE),
-            Testi.t(Chiave.FILTRO_STAZIONI),
-        ),
+        filtri = pagina.filtri,
         filtro = filtro,
-        gruppi = gruppi,
+        gruppi = pagina.gruppi,
         promemoria = promemoria,
         onFiltro = { filtro = it },
         onPromemoria = { app.dati.promemoriaScioperi = it },
         onGarantiti = {
-            runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TRENI_GARANTITI))) }
+            runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Avvisi.TRENI_GARANTITI))) }
         },
         onAvviso = { a -> a.link?.let { link -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } } },
         onIndietro = onIndietro,
     )
 }
 
-/** La pagina di Trenitalia con i treni garantiti durante gli scioperi (Infomobilità). */
-private const val TRENI_GARANTITI = "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.html"
-
 /** Quanti scioperi dei treni cominciano nei prossimi 7 giorni (il pallino rosso sulla campanella). */
 @Composable
 fun scioperiInArrivo(app: MioTrenoApp): Int {
     val scioperi by app.scioperi.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { app.aggiornaScioperi() }
-    val adesso = adessoMs()
-    return Scioperi.prossimi(scioperi, adesso).count { s -> (s.inizioMs ?: Long.MAX_VALUE) < adesso + 7 * 86_400_000L }
+    return Avvisi.scioperiInArrivo(scioperi, adessoMs())
 }

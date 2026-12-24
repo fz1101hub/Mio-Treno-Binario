@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.LeTuePartenze
+import it.miotreno.core.schermate.Mattino
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -40,16 +42,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
-import it.miotreno.core.fonti.Lavori
-import it.miotreno.core.fonti.Scioperi
-import it.miotreno.core.modello.NomiStazioni
-import it.miotreno.core.modello.NomiTreni
-import it.miotreno.core.regole.Indennizzo
-import it.miotreno.core.regole.IndennizzoTreno
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
@@ -57,38 +51,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-
-data class MeteoVista(val titolo: String, val sotto: String, val pioggia: Boolean)
-
-/** «Quando uscire»: il treno da prendere e quanto manca. */
-data class UscitaVista(
-    /** «Esci tra», «Parte tra» o «Esci adesso». */
-    val etichetta: String,
-    /** «15 min», null con «Esci adesso». */
-    val minuti: String?,
-    val sotto: String,
-    /** «Regionale 3214 delle 8:12». */
-    val treno: String,
-    val binario: String?,
-    val binarioPrima: String?,
-    val statoBinario: StatoBinario,
-    val ritardo: Int?,
-    val storico: Boolean,
-    val nota: String?,
-)
-
-data class SeLoPerdiVista(
-    val ora: String,
-    val testo: String,
-    val binario: String?,
-    val statoBinario: StatoBinario,
-    val ritardo: Int?,
-    val storico: Boolean,
-)
-
-data class AvvisoMattino(val titolo: String, val testo: String, val sciopero: Boolean)
-
-data class IndennizzoVista(val percentuale: String, val testo: String, val link: String)
 
 class AzioniMattino(
     val onIndietro: () -> Unit = {},
@@ -193,21 +155,23 @@ fun ContenutoMattino(
 
 @Composable
 private fun SchedaUscita(u: UscitaVista, onAvvisami: () -> Unit) {
+    val minutiOra = u.minuti
+    val binarioOra = u.binario
     val p = colori
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).scheda(p, 20.dp)) {
         Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(Testi.t(Chiave.QUANDO_USCIRE), style = stile(14, FontWeight.Medium, p.testo2))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(u.etichetta, style = stile(15, colore = p.testo), modifier = Modifier.padding(bottom = 7.dp))
-                if (u.minuti != null) Text(u.minuti, style = stile(40, FontWeight.Bold, p.testo, cifreUguali = true).copy(lineHeight = 44.sp))
+                if (minutiOra != null) Text(minutiOra, style = stile(40, FontWeight.Bold, p.testo, cifreUguali = true).copy(lineHeight = 44.sp))
             }
             Text(u.sotto, style = stile(14, colore = p.testo2))
             Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(p.divisore))
             Text(u.treno, style = stile(15, FontWeight.Medium, p.testo))
-            if (u.binario != null) {
+            if (binarioOra != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(Testi.t(Chiave.BINARIO_PAROLA), style = stile(14, colore = p.testo2))
-                    RiquadroBinarioPiccolo(u.binario, u.statoBinario, u.binarioPrima)
+                    RiquadroBinarioPiccolo(binarioOra, u.statoBinario, u.binarioPrima)
                 }
             }
             Row(
@@ -233,6 +197,7 @@ private fun SchedaUscita(u: UscitaVista, onAvvisami: () -> Unit) {
 
 @Composable
 private fun SchedaSeLoPerdi(s: SeLoPerdiVista, onClick: () -> Unit) {
+    val binarioOra = s.binario
     val p = colori
     Row(
         Modifier.fillMaxWidth().heightIn(min = 60.dp).height(IntrinsicSize.Min).scheda(p, 16.dp)
@@ -246,7 +211,7 @@ private fun SchedaSeLoPerdi(s: SeLoPerdiVista, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(s.ora, style = stile(17, FontWeight.Bold, p.testo, cifreUguali = true))
                 Text(s.testo, style = stile(14, colore = p.testo), modifier = Modifier.weight(1f))
-                if (s.binario != null) RiquadroBinarioPiccolo(s.binario, s.statoBinario)
+                if (binarioOra != null) RiquadroBinarioPiccolo(binarioOra, s.statoBinario)
             }
         }
         DivisoreTratteggiato(10.dp)
@@ -301,10 +266,7 @@ fun SchermataMattino(
                 try {
                     treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, 4)
                     val statistiche = app.puntualita()
-                    diSolito = if (statistiche == null) emptyMap() else treni.mapNotNull { t ->
-                        val numero = t.soluzione.tratte.firstOrNull()?.numero ?: return@mapNotNull null
-                        statistiche.fermata(numero, t.codiceStazione ?: tratta.da.codice)?.let { numero to it.second.ritardoSolito }
-                    }.toMap()
+                    diSolito = LeTuePartenze.diSolito(treni, tratta, statistiche)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -320,21 +282,14 @@ fun SchermataMattino(
                 } catch (e: Exception) {
                     emptyList()
                 }
-                lineaAvviso = Lavori.perTratte(avvisi.distinctBy { it.link }, listOf(tratta), adessoMs()).firstOrNull()?.let {
-                    AvvisoMattino(it.titoloBello, it.testo.lineSequence().firstOrNull { r -> r.isNotBlank() }?.trim() ?: "", sciopero = false)
-                }
+                lineaAvviso = Mattino.avvisoLinea(avvisi, tratta, adessoMs())
             }
             val st = stazione.await()
             val tu = posizione.await()
             if (st != null && tu != null) piedi = minutiAPiedi(tu, st, app.dati.preferenzeViaggio.passo.metriAlMinuto)
             if (st != null && app.dati.meteoRiepilogo) {
                 try {
-                    val m = app.meteo.previsione(st, adessoMs())
-                    val nome = tratta.da.nomeBello
-                    val gradi = m.temperatura?.toString() ?: "–"
-                    meteo = m.pioggiaDaMs?.let {
-                        MeteoVista(Testi.t(Chiave.METEO_PIOGGIA, nome, gradi, OraRoma.oraMinuti(it)), Testi.t(Chiave.PORTA_OMBRELLO), pioggia = true)
-                    } ?: MeteoVista(Testi.t(Chiave.METEO_ASCIUTTO, nome, gradi), Testi.t(Chiave.METEO_FINO_ALLE, OraRoma.oraMinuti(m.finoMs)), pioggia = false)
+                    meteo = Mattino.meteo(tratta, app.meteo.previsione(st, adessoMs()))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -351,108 +306,19 @@ fun SchermataMattino(
         }
     }
 
-    // Il treno da prendere: il primo che si fa ancora in tempo a prendere uscendo adesso.
-    val minuto = 60_000L
-    val validi = treni.filter { !it.soppresso }
-    fun partenza(t: ProssimoTreno) = t.soluzione.partenzaMs + (t.ritardo ?: 0) * minuto
-    val camminata = piedi ?: 0
-    val iPrimo = validi.indexOfFirst { partenza(it) - camminata * minuto >= adesso - minuto }
-    val primo = validi.getOrNull(iPrimo)
-    val dopo = validi.getOrNull(iPrimo + 1)
-
-    fun nomeTreno(t: ProssimoTreno): String {
-        val tappa = t.soluzione.tratte.firstOrNull() ?: return ""
-        return "${tappa.categoria.ifBlank { NomiTreni.lungo(tappa.sigla) }} ${tappa.numero ?: ""}".trim()
-    }
-    fun statoBinario(t: ProssimoTreno) = when {
-        t.binarioPrima != null -> StatoBinario.CAMBIATO
-        t.binarioConfermato -> StatoBinario.CONFERMATO
-        else -> StatoBinario.PREVISTO
-    }
-
-    val uscita = primo?.let { t ->
-        val parte = partenza(t)
-        val esci = parte - camminata * minuto
-        val mancano = ((esci - adesso + minuto - 1) / minuto).toInt()
-        val numero = t.soluzione.tratte.firstOrNull()?.numero
-        val solito = numero?.let { diSolito[it] }
-        UscitaVista(
-            etichetta = when {
-                piedi == null -> Testi.t(Chiave.PARTE_TRA_MINUTI)
-                mancano <= 0 -> Testi.t(Chiave.ESCI_ADESSO)
-                else -> Testi.t(Chiave.ESCI_TRA)
-            },
-            minuti = if (piedi != null && mancano <= 0) null else Testi.t(Chiave.MINUTI_BREVE, mancano.coerceAtLeast(0).toString()),
-            sotto = if (piedi != null) {
-                Testi.t(Chiave.ESCI_ALLE_PIEDI, OraRoma.oraMinuti(esci), camminata.toString())
-            } else {
-                Testi.t(Chiave.SENZA_POSIZIONE_USCIRE, OraRoma.oraMinuti(parte))
-            },
-            treno = Testi.t(Chiave.TRENO_DELLE, nomeTreno(t), t.soluzione.partenza),
-            binario = t.binario,
-            binarioPrima = t.binarioPrima,
-            statoBinario = statoBinario(t),
-            ritardo = t.ritardo ?: solito,
-            storico = t.ritardo == null && solito != null,
-            nota = t.ritardo?.let { Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(parte)) },
-        )
-    }
-    val seLoPerdi = dopo?.let { t ->
-        val numero = t.soluzione.tratte.firstOrNull()?.numero
-        val solito = numero?.let { diSolito[it] }
-        val esci = partenza(t) - camminata * minuto
-        SeLoPerdiVista(
-            ora = t.soluzione.partenza,
-            testo = if (piedi != null) Testi.t(Chiave.ESCI_ALLE, nomeTreno(t), OraRoma.oraMinuti(esci)) else nomeTreno(t),
-            binario = t.binario,
-            statoBinario = statoBinario(t),
-            ritardo = t.ritardo ?: solito,
-            storico = t.ritardo == null && solito != null,
-        )
-    }
-    val sciopero = Scioperi.prossimi(scioperi, adesso).firstOrNull { (it.inizioMs ?: Long.MAX_VALUE) < adesso + 7 * 86_400_000L }?.let { s ->
-        AvvisoMattino(s.titolo, listOfNotNull(Scioperi.periodo(s), s.testo.takeIf { it.isNotEmpty() }).joinToString(" · "), sciopero = true)
-    }
-    val indennizzo = remember {
-        app.diario.tutti().firstOrNull { v ->
-            v.partenzaMs > adesso - 3 * 86_400_000L && !v.soppresso && Indennizzo.percentuale(v.ritardo, v.categoria) > 0
-        }?.let { v ->
-            val quando = when {
-                OraRoma.stessoGiorno(v.partenzaMs, adesso) -> Testi.t(Chiave.DI_OGGI)
-                OraRoma.stessoGiorno(v.partenzaMs, adesso - 86_400_000L) -> Testi.t(Chiave.DI_IERI)
-                else -> OraRoma.daEpoch(v.partenzaMs).let { Testi.t(Chiave.DEL_GIORNO, "${it.giorno} ${Formati.nomeMese(it.mese)}") }
-            }
-            val nome = "${NomiTreni.lungo(v.categoria)} ${v.sigla.substringAfterLast(' ')}".trim()
-            IndennizzoVista(
-                "${Indennizzo.percentuale(v.ritardo, v.categoria)}%",
-                Testi.t(Chiave.INDENNIZZO_ARRIVATO, nome, quando, v.ritardo.toString()),
-                if (v.categoria.uppercase() == "ITALO") IndennizzoTreno.ITALO else IndennizzoTreno.TRENITALIA,
-            )
-        }
-    }
-    val ore = OraRoma.daEpoch(adesso)
-    val saluto = when (ore.ora) {
-        in 0..11 -> Testi.t(Chiave.BUONGIORNO)
-        in 12..17 -> Testi.t(Chiave.BUON_POMERIGGIO)
-        else -> Testi.t(Chiave.BUONASERA)
-    }
-    val oggi = "${Formati.nomeGiorno(ore.giornoSettimana).replaceFirstChar { it.uppercase() }} ${ore.giorno} ${Formati.nomeMese(ore.mese)}"
-    val andata = base != null && tratta?.da?.codice == base.da.codice
+    val vista = Mattino.vista(tratta, treni, diSolito, piedi, adesso)
+    val primo = vista.primo
+    val sciopero = Mattino.sciopero(scioperi, adesso)
+    val indennizzo = remember { Mattino.indennizzo(app.diario.tutti(), adesso) }
+    val testata = Mattino.testata(base, tratta, adesso)
 
     ContenutoMattino(
-        ora = "${ore.ora.toString().padStart(2, '0')}:${ore.minuto.toString().padStart(2, '0')}",
-        saluto = saluto,
-        sottotitolo = if (tratta != null) {
-            Testi.t(
-                Chiave.DATA_VERSO, oggi, Testi.t(if (andata) Chiave.ANDATA_MINUSCOLO else Chiave.RITORNO_MINUSCOLO),
-                NomiStazioni.tratta(tratta.da.nomeBello, tratta.a.nomeBello),
-            )
-        } else {
-            oggi
-        },
+        ora = testata.ora,
+        saluto = testata.saluto,
+        sottotitolo = testata.sottotitolo,
         meteo = meteo,
-        uscita = uscita,
-        seLoPerdi = seLoPerdi,
+        uscita = vista.uscita,
+        seLoPerdi = vista.seLoPerdi,
         avvisi = listOfNotNull(lineaAvviso, sciopero),
         indennizzo = indennizzo,
         caricamento = caricamento,
@@ -469,17 +335,7 @@ fun SchermataMattino(
                     } catch (e: Exception) {
                         null
                     } ?: return@launch
-                    val tappa = t.soluzione.tratte.first()
-                    val sali = t.codiceStazione ?: tratta?.da?.codice
-                    val scendi = a.fermate.firstOrNull { NomiStazioni.bello(it.nome) == NomiStazioni.bello(tappa.destinazione) }?.codice
-                    richiesta = RichiestaSegui(
-                        titolo = Testi.t(Chiave.SEGUI_IL_TRENO, nomeTreno(t)),
-                        sottotitolo = "${NomiStazioni.bello(tappa.origine)} ${tappa.partenza} → ${NomiStazioni.bello(tappa.destinazione)} ${tappa.arrivo}",
-                        andamento = a,
-                        sali = sali,
-                        scendi = scendi,
-                        attesoA = scendi,
-                    )
+                    richiesta = Mattino.richiesta(t, tratta, a)
                 }
             },
             onSeLoPerdi = onPartenze,

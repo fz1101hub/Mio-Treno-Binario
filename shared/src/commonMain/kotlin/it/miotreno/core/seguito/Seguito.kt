@@ -218,6 +218,16 @@ object Seguito {
         )
     }
 
+    /** Quante fermate sono passate e quante sono in tutto, da dove sali a dove scendi (per la barra del viaggio). */
+    fun avanzamento(treno: TrenoSeguito, a: Andamento): Pair<Int, Int> {
+        val fermate = a.fermate.filter { !it.soppressa }
+        val inizio = fermata(a, treno.sali)?.let { fermate.indexOf(it) }?.takeIf { it >= 0 } ?: 0
+        val fine = fermata(a, treno.scendi)?.let { fermate.indexOf(it) }?.takeIf { it > inizio } ?: fermate.lastIndex
+        if (fine <= inizio) return 0 to 1
+        val passate = fermate.subList(inizio, fine + 1).count { it.passata }
+        return (passate - 1).coerceIn(0, fine - inizio) to (fine - inizio)
+    }
+
     /** Il treno da seguire a partire da un andamento: fino a due ore dopo l'arrivo previsto. */
     fun daAndamento(a: Andamento): TrenoSeguito {
         val ultima = a.fermate.lastOrNull { !it.soppressa }
@@ -415,5 +425,71 @@ class ControlloAvvisi {
 
         /** Minuti che servono per cambiare treno (come nei risultati). */
         const val TEMPO_CAMBIO = 10
+    }
+}
+
+/** Un avviso da far suonare a un'ora precisa. */
+data class AvvisoProgrammato(val id: String, val quandoMs: Long, val titolo: String, val testo: String, val tipo: TipoAvvisoSeguito)
+
+/**
+ * Gli avvisi di «Segui il treno» che dipendono solo dall'ora: su iPhone, dove l'app non gira ogni minuto, si
+ * programmano come notifiche e si spostano a ogni aggiornamento del ritardo.
+ */
+object AvvisiProgrammati {
+    const val PARTENZA = "partenza"
+    const val USCIRE = "uscire"
+    const val ARRIVO = "arrivo"
+    const val SVEGLIA = "sveglia"
+
+    /** Tutti gli id possibili, per cancellare quelli che non servono più. */
+    val TUTTI = listOf(PARTENZA, USCIRE, ARRIVO, SVEGLIA)
+
+    fun per(a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoProgrammato> {
+        if (a.arrivato || a.soppresso) return emptyList()
+        val o = treno.opzioni
+        val minuto = 60_000L
+        val avvisi = mutableListOf<AvvisoProgrammato>()
+        val sali = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull()
+        val salito = sali?.passata ?: !a.nonPartito
+        val partenza = Seguito.partenzaStimata(a, treno.sali)
+        val daDove = sali?.nomeBello ?: ""
+        if (!salito && partenza != null) {
+            if (o.primaDellaPartenza) {
+                avvisi += AvvisoProgrammato(
+                    PARTENZA, partenza - ControlloAvvisi.ANTICIPO_PARTENZA * minuto,
+                    Testi.t(Chiave.AVVISO_PARTE_TRA, treno.sigla, ControlloAvvisi.ANTICIPO_PARTENZA.toString()),
+                    Testi.t(Chiave.AVVISO_PARTE_TESTO, OraRoma.oraMinuti(partenza), daDove) +
+                        (sali?.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""),
+                    TipoAvvisoSeguito.PARTENZA,
+                )
+            }
+            val piedi = treno.minutiAPiedi
+            if (o.uscire && piedi != null) {
+                avvisi += AvvisoProgrammato(
+                    USCIRE, partenza - (piedi + ControlloAvvisi.MARGINE_USCITA) * minuto, Testi.t(Chiave.AVVISO_USCIRE),
+                    Testi.t(Chiave.AVVISO_USCIRE_TESTO, treno.sigla, OraRoma.oraMinuti(partenza), daDove, piedi.toString()),
+                    TipoAvvisoSeguito.USCIRE,
+                )
+            }
+        }
+        val atteso = Seguito.fermata(a, treno.attesoA)?.takeIf { !it.soppressa && !it.passata }
+        val arrivoAtteso = Seguito.arrivoStimato(a, treno.attesoA)
+        if (o.arrivoA && atteso != null && arrivoAtteso != null) {
+            avvisi += AvvisoProgrammato(
+                ARRIVO, arrivoAtteso - o.anticipoArrivo * minuto, Testi.t(Chiave.AVVISO_ARRIVA_A, treno.sigla, atteso.nomeBello),
+                Testi.t(Chiave.ARRIVO_PREVISTO, OraRoma.oraMinuti(arrivoAtteso)) + (atteso.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""),
+                TipoAvvisoSeguito.ARRIVO,
+            )
+        }
+        val scendi = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull { !it.soppressa }
+        val arrivo = Seguito.arrivoStimato(a, treno.scendi)
+        if (o.sveglia && scendi != null && !scendi.passata && arrivo != null) {
+            avvisi += AvvisoProgrammato(
+                SVEGLIA, arrivo - ControlloAvvisi.ANTICIPO_SVEGLIA * minuto, Testi.t(Chiave.AVVISO_SCENDI, scendi.nomeBello),
+                Testi.t(Chiave.ARRIVO_PREVISTO, OraRoma.oraMinuti(arrivo)) + (scendi.binario?.let { " · " + Testi.t(Chiave.BINARIO, it) } ?: ""),
+                TipoAvvisoSeguito.SVEGLIA,
+            )
+        }
+        return avvisi.filter { it.quandoMs > adessoMs }.sortedBy { it.quandoMs }
     }
 }

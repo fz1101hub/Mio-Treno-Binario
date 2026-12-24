@@ -237,7 +237,7 @@ object FrasiVoce {
 }
 
 /** Le domande a voce (Siri, Comandi rapidi, riquadri): dati di lefrecce.it e ViaggiaTreno, chiesti dal telefono. */
-class Voce(
+class Assistente(
     private val leFrecce: LeFrecce,
     private val viaggiaTreno: ViaggiaTreno,
     private val scioperi: Scioperi,

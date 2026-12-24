@@ -1,8 +1,10 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -85,5 +87,18 @@ fun datiTreno(a: Andamento, quandoMs: Long, preferito: Boolean, seguito: Boolean
         fermate = fermate,
         preferito = preferito,
         seguito = seguito,
+    )
+}
+
+/** Il treno da salvare tra i preferiti, da capolinea a capolinea. */
+fun trenoPreferitoDa(a: Andamento): TrenoPreferito {
+    val primo = a.fermate.firstOrNull()
+    val ultimo = a.fermate.lastOrNull()
+    return TrenoPreferito(
+        numero = a.numero,
+        nome = "${a.categoria} ${a.numero}".trim(),
+        partenza = primo?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) } ?: "",
+        da = primo?.let { Stazione(it.codice, it.nome) },
+        a = ultimo?.let { Stazione(it.codice, it.nome) },
     )
 }

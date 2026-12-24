@@ -3,10 +3,13 @@ package it.miotreno.core.schermate
 import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.core.stima.Stima
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -41,6 +44,24 @@ data class RichiestaSegui(
     )
 
     companion object {
+        /** Tutto il treno, dal tabellone o dalla ricerca per numero. */
+        fun perTreno(a: Andamento): RichiestaSegui {
+            val primo = a.fermate.firstOrNull()
+            val ultimo = a.fermate.lastOrNull { !it.soppressa }
+            val ore = listOfNotNull(
+                primo?.let { f -> f.orarioProgrammatoMs?.let { "${f.nomeBello} ${OraRoma.oraMinuti(it)}" } },
+                ultimo?.let { f -> (f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs)?.let { "${f.nomeBello} ${OraRoma.oraMinuti(it)}" } },
+            )
+            return RichiestaSegui(
+                titolo = Testi.t(Chiave.SEGUI_IL_TRENO, "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()),
+                sottotitolo = ore.joinToString(" → "),
+                andamento = a,
+                sali = null,
+                scendi = null,
+                attesoA = ultimo?.codice,
+            )
+        }
+
         /** Un treno solo, da dove sali a dove scendi. */
         fun perTappa(tappa: Tappa, a: Andamento): RichiestaSegui {
             val arrivo = a.fermate.getOrNull(trovaFermata(a.fermate, tappa.destinazione))?.codice
@@ -87,4 +108,24 @@ fun OpzioniSegui.con(quale: Opzione, acceso: Boolean): OpzioniSegui = when (qual
     Opzione.COINCIDENZA -> copy(coincidenza = acceso)
     Opzione.SVEGLIA -> copy(sveglia = acceso)
     Opzione.EVIDENZA -> copy(inEvidenza = acceso)
+}
+
+/** Per Swift, dove `copy` vuole tutti i campi. */
+fun OpzioniSegui.conStima(accesa: Boolean): OpzioniSegui = copy(stima = accesa)
+
+fun TrenoSeguito.conOpzioni(opzioni: OpzioniSegui): TrenoSeguito = copy(opzioni = opzioni)
+
+/** Le scelte di partenza: nei viaggi con cambio anche «Se la coincidenza è a rischio». */
+fun RichiestaSegui.opzioniIniziali(): OpzioniSegui = OpzioniSegui(coincidenza = seguenti.isNotEmpty())
+
+/** «Stima dalla tua posizione» in In viaggio: titolo e spiegazione. */
+data class TestoStima(val titolo: String, val sotto: String)
+
+fun testoStima(treno: TrenoSeguito, a: Andamento, minuti: Int?): TestoStima {
+    if (!treno.opzioni.stima || minuti == null) return TestoStima(Testi.t(Chiave.STIMA_TITOLO), Testi.t(Chiave.STIMA_SPENTA_SOTTO))
+    val arrivo = Seguito.arrivoStimato(a, treno.scendi)?.let { it + (minuti - a.ritardo) * 60_000L }
+    return TestoStima(
+        Stima.testo(minuti),
+        listOfNotNull(arrivo?.let { Testi.t(Chiave.ARRIVO_CIRCA, OraRoma.oraMinuti(it)) }, Testi.t(Chiave.STIMA_NOTA)).joinToString(" "),
+    )
 }
