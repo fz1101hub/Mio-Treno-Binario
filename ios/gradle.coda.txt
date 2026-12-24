@@ -19,3 +19,71 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:downloadKotlinNativeDistribution
 > Task :shared:generaTesti
+
+> Task :shared:compileKotlinIosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:156:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:161:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+
+> Task :shared:linkDebugFrameworkIosArm64
+w: The number of threads 4 is more than the number of processors 3
+
+> Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
+
+> Task :shared:compileKotlinIosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:156:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:161:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+
+> Task :shared:linkDebugFrameworkIosSimulatorArm64
+w: The number of threads 4 is more than the number of processors 3
+
+> Task :shared:assembleDebugIosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugMacosFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugTvosFatFrameworkForSharedXCFramework SKIPPED
+> Task :shared:assembleDebugTvosSimulatorFatFrameworkForSharedXCFramework SKIPPED
+
+> Task :shared:compileKotlinWatchosArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:156:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:161:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+
+> Task :shared:linkDebugFrameworkWatchosArm64
+
+> Task :shared:compileKotlinWatchosDeviceArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:156:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:161:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+
+> Task :shared:linkDebugFrameworkWatchosDeviceArm64
+> Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
+
+> Task :shared:compileKotlinWatchosSimulatorArm64
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:259:35 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:156:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:161:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
