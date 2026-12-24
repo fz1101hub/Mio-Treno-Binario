@@ -28,7 +28,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
 > Task :shared:linkDebugFrameworkIosArm64
 w: The number of threads 4 is more than the number of processors 3
@@ -43,7 +43,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
 > Task :shared:linkDebugFrameworkIosSimulatorArm64
 w: The number of threads 4 is more than the number of processors 3
@@ -61,7 +61,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
 > Task :shared:linkDebugFrameworkWatchosArm64
 
@@ -73,7 +73,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
 > Task :shared:linkDebugFrameworkWatchosDeviceArm64
 > Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
@@ -86,7 +86,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:72:39 Condition is always 'true'.
-w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:341:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:347:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 
 > Task :shared:linkDebugFrameworkWatchosSimulatorArm64
 > Task :shared:assembleDebugWatchosSimulatorFatFrameworkForSharedXCFramework SKIPPED
@@ -94,7 +94,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 
 > Task :shared:assembleSharedDebugXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1798131182476.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1798132176949.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -104,6 +104,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 6m 1s
+BUILD SUCCESSFUL in 5m 55s
 19 actionable tasks: 18 executed, 1 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
