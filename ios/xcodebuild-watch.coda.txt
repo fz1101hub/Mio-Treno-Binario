@@ -1,3 +1,4 @@
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
 
 SwiftCompile normal arm64 Compiling\ Testo.swift,\ WidgetComune.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Testo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/WidgetComune.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'MioTrenoWatch' from project 'MioTreno')
@@ -10,6 +11,19 @@ SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario
     
 
 SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 Compiling\ Ambiente.swift,\ ApriMioTreno.swift,\ AttivitaTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
 
@@ -26,20 +40,6 @@ SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
 
-SwiftCompile normal arm64 Compiling\ Ambiente.swift,\ ApriMioTreno.swift,\ AttivitaTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift (in target 'MioTrenoWatch' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
 SwiftDriverJobDiscovery normal arm64 Emitting module for MioTrenoWatch (in target 'MioTrenoWatch' from project 'MioTreno')
 
 SwiftDriver\ Compilation\ Requirements MioTrenoWatch normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MioTrenoWatch' from project 'MioTreno')
@@ -48,17 +48,19 @@ SwiftDriver\ Compilation\ Requirements MioTrenoWatch normal arm64 com.apple.xcod
 
 SwiftDriverJobDiscovery normal arm64 Compiling Testo.swift, WidgetComune.swift, GeneratedAssetSymbols.swift (in target 'MioTrenoWatch' from project 'MioTreno')
 
+SwiftDriverJobDiscovery normal arm64 Compiling Ambiente.swift, ApriMioTreno.swift, AttivitaTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
+
 SwiftMergeGeneratedHeaders /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources/MioTrenoWatch-Swift.h /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch-Swift.h (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch-Swift.h -o /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/DerivedSources/MioTrenoWatch-Swift.h
 
-Copy /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.swiftdoc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftdoc (in target 'MioTrenoWatch' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftdoc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.swiftdoc
-
 Copy /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.swiftmodule /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftmodule (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftmodule /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.swiftmodule
+
+Copy /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.swiftdoc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftdoc (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftdoc /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.swiftdoc
 
 Copy /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/arm64-apple-watchos-simulator.abi.json /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.abi.json (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
@@ -67,8 +69,6 @@ Copy /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-w
 Copy /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/Project/arm64-apple-watchos-simulator.swiftsourceinfo /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftsourceinfo (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.swiftsourceinfo /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.swiftmodule/Project/arm64-apple-watchos-simulator.swiftsourceinfo
-
-SwiftDriverJobDiscovery normal arm64 Compiling Ambiente.swift, ApriMioTreno.swift, AttivitaTreno.swift (in target 'MioTrenoWatch' from project 'MioTreno')
 
 SwiftDriverJobDiscovery normal arm64 Compiling Collegamento.swift, MioTrenoWatchApp.swift, Stile.swift (in target 'MioTrenoWatch' from project 'MioTreno')
 
@@ -88,17 +88,17 @@ ProcessInfoPlistFile /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosA
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     builtin-infoPlistUtility /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/watchOS/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/PkgInfo -expandbuildsettings -format binary -platform watchsimulator -additionalcontentfile /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/PlugIns/MioTrenoWatchWidget.appex -o /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Info.plist
 
-CopySwiftLibs /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app (in target 'MioTrenoWatch' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/MioTrenoWatch --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Frameworks --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/PlugIns --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/SystemExtensions --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Extensions --platform watchsimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.hdx2Fp/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
-Ignoring --strip-bitcode because --sign was not passed
-
 ExtractAppIntentsMetadata (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.hdx2Fp/Metal.xctoolchain --module-name MioTrenoWatch --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator26.5.sdk --xcode-version 17F113 --platform-family watchOS --deployment-target 11.0 --bundle-identifier it.miotreno.app.watchkitapp --output /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app --target-triple arm64-apple-watchos11.0-simulator --binary-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/MioTrenoWatch --dependency-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch_dependency_info.dat --stringsdata-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.SwiftFileList --metadata-file-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-24 04:51:07.866 appintentsmetadataprocessor[6569:23017] Starting appintentsmetadataprocessor export
-2026-12-24 04:51:07.951 appintentsmetadataprocessor[6569:23017] Writing Metadata.appintents
-2026-12-24 04:51:07.951 appintentsmetadataprocessor[6569:23017] Metadata root: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Metadata.appintents
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HiDKnD/Metal.xctoolchain --module-name MioTrenoWatch --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator26.5.sdk --xcode-version 17F113 --platform-family watchOS --deployment-target 11.0 --bundle-identifier it.miotreno.app.watchkitapp --output /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app --target-triple arm64-apple-watchos11.0-simulator --binary-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/MioTrenoWatch --dependency-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch_dependency_info.dat --stringsdata-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.SwiftFileList --metadata-file-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/MioTrenoWatch.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/Objects-normal/arm64/MioTrenoWatch.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-24 04:59:43.680 appintentsmetadataprocessor[11205:35500] Starting appintentsmetadataprocessor export
+2026-12-24 04:59:43.695 appintentsmetadataprocessor[11205:35500] Writing Metadata.appintents
+2026-12-24 04:59:43.695 appintentsmetadataprocessor[11205:35500] Metadata root: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Metadata.appintents
+
+CopySwiftLibs /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app (in target 'MioTrenoWatch' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/MioTrenoWatch --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Frameworks --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/PlugIns --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/SystemExtensions --scan-folder /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Extensions --platform watchsimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HiDKnD/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/MioTreno.build/Debug-watchsimulator/MioTrenoWatch.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
 
 ValidateEmbeddedBinary /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/build/Debug-watchsimulator/MioTrenoWatch.app/PlugIns/MioTrenoWatchWidget.appex (in target 'MioTrenoWatch' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
