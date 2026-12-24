@@ -90,7 +90,7 @@ fun ContenutoPianoB(v: PaginaPianoB?, scelta: String?, caricamento: Boolean, err
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(v.titolo, style = stile(17, FontWeight.Bold, p.errore).copy(lineHeight = 22.sp))
-                    Text(v.sotto, style = stile(13, colore = p.testo))
+                    Text(v.sotto, style = stile(13, colore = p.testo2))
                 }
             }
             TitoloGruppo(v.verso, sopra = 4)
@@ -100,12 +100,7 @@ fun ContenutoPianoB(v: PaginaPianoB?, scelta: String?, caricamento: Boolean, err
                     modifier = Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 )
             } else {
-                GruppoRighe {
-                    v.opzioni.forEachIndexed { i, o ->
-                        Separatore(i == 0)
-                        RigaOpzione(o, o.chiave == scelta) { azioni.onScegli(o.chiave) }
-                    }
-                }
+                for (o in v.opzioni) SchedaOpzione(o, o.chiave == scelta) { azioni.onScegli(o.chiave) }
                 if (segui != null) PulsantePienoLargo(segui, azioni.onSegui)
             }
             GruppoRighe { RigaVoce(Testi.t(Chiave.PIANO_MAPPE), Testi.t(Chiave.PIANO_MAPPE_NOTA), true, onClick = azioni.onMappe) }
@@ -118,29 +113,28 @@ fun ContenutoPianoB(v: PaginaPianoB?, scelta: String?, caricamento: Boolean, err
     }
 }
 
+/** Un'alternativa: una scheda ciascuna, con il bordo verde su quella scelta. */
 @Composable
-private fun RigaOpzione(o: OpzionePianoB, scelta: Boolean, onClick: () -> Unit) {
+private fun SchedaOpzione(o: OpzionePianoB, scelta: Boolean, onClick: () -> Unit) {
     val p = colori
     val valido = o.valido
-    Row(
-        Modifier.fillMaxWidth().selectable(selected = scelta, role = Role.RadioButton, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    val forma = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(forma).background(p.superficie).border(if (scelta) 2.dp else 1.dp, if (scelta) p.primario else p.divisore, forma)
+            .selectable(selected = scelta, role = Role.RadioButton, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(o.orari, style = stile(18, FontWeight.Bold, p.testo, cifreUguali = true))
-                Text(o.sulPrevisto, style = stile(13, FontWeight.Medium, p.avviso))
-            }
-            Text(o.mezzo, style = stile(14, colore = p.testo))
-            if (valido != null) {
-                Box(
-                    Modifier.height(24.dp).background(if (o.vale) p.tonale else p.avvisoSfondo, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(valido, style = stile(12, FontWeight.Bold, if (o.vale) p.suTonale else p.avviso)) }
-            }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TestoTratta(o.orari, stile(20, FontWeight.Bold, p.testo, cifreUguali = true), Modifier.weight(1f))
+            Text(o.sulPrevisto, style = stile(13, FontWeight.Medium, p.avviso))
         }
-        if (scelta) Icon(Icone.Spunta, contentDescription = null, tint = p.primario, modifier = Modifier.size(22.dp))
+        Text(o.mezzo, style = stile(14, FontWeight.Medium, p.testo))
+        if (valido != null) {
+            Box(
+                Modifier.height(24.dp).background(if (o.vale) p.tonale else p.avvisoSfondo, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(valido, style = stile(12, FontWeight.Bold, if (o.vale) p.suTonale else p.avviso)) }
+        }
     }
 }
 

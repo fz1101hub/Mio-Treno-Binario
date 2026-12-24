@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- Riepilogo del mattino: la sveglia si riprogramma dopo il riavvio. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Android Auto: l'elenco delle stazioni con la mappa accanto. -->
+    <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
     <!-- Solo per inquadrare il codice di «Allinea», e solo se lo scegli. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature

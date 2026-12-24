@@ -12,6 +12,16 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,36 +82,37 @@ fun ContenutoIndennizzo(v: PaginaIndennizzo, ricordato: Boolean, onChiedi: () ->
             if (treno != null) {
                 val arrivato = treno.arrivato
                 val previsto = treno.previsto
-                Row(Modifier.fillMaxWidth().scheda(p, 20.dp).padding(16.dp).semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).scheda(p, 20.dp).semantics(mergeDescendants = true) { }) {
+                    Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(treno.quando, style = stile(13, colore = p.testo2))
-                        Text(treno.treno, style = stile(18, FontWeight.Bold, p.testo))
-                        TestoTratta(treno.tratta, stile(14, colore = p.testo), righe = 2)
+                        Text(treno.treno, style = stile(17, FontWeight.Medium, p.testo))
+                        TestoTratta(treno.tratta, stile(14, colore = p.testo2), righe = 2)
                         if (arrivato != null) {
-                            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(Testi.t(Chiave.INDENNIZZO_ARRIVATO_ALLE), style = stile(14, colore = p.testo2))
-                                Text(arrivato, style = stile(18, FontWeight.Bold, p.errore, cifreUguali = true))
-                                if (previsto != null) Text(previsto, style = stile(14, colore = p.testo2, barrato = true))
-                            }
+                            Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(p.divisore))
+                            Text(
+                                buildAnnotatedString {
+                                    append(Testi.t(Chiave.INDENNIZZO_ARRIVATO_ALLE) + " ")
+                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(arrivato) }
+                                    if (previsto != null) {
+                                        append(" ")
+                                        withStyle(SpanStyle(color = p.testo2, textDecoration = TextDecoration.LineThrough)) { append(previsto) }
+                                    }
+                                },
+                                style = stile(14, colore = p.testo),
+                            )
                         }
                     }
-                    Column(
-                        Modifier.width(88.dp).background(p.erroreSfondo, RoundedCornerShape(16.dp)).padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(Testi.t(Chiave.VOCE_RITARDO), style = stile(11, FontWeight.Bold, p.errore))
-                        Text(treno.ritardo, style = stile(26, FontWeight.Bold, p.errore))
-                        Text(Testi.t(Chiave.RITARDO_ALL_ARRIVO), style = stile(11, colore = p.errore))
-                    }
+                    DivisoreTratteggiato(14.dp)
+                    ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), treno.ritardo, p.errore, larghezza = 92.dp, dimensione = 28, nota = Testi.t(Chiave.RITARDO_ALL_ARRIVO))
                 }
             }
             if (titolo != null) {
                 Column(
-                    Modifier.fillMaxWidth().background(p.marchio, RoundedCornerShape(20.dp)).padding(16.dp).semantics(mergeDescendants = true) { },
+                    Modifier.fillMaxWidth().background(p.tonale, RoundedCornerShape(20.dp)).padding(16.dp).semantics(mergeDescendants = true) { },
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(titolo, style = stile(22, FontWeight.Bold, Color.White).copy(lineHeight = 28.sp))
-                    if (condizione != null) Text(condizione, style = stile(14, colore = Color(0xFFC9F2E1)))
+                    Text(titolo, style = stile(24, FontWeight.Bold, p.suTonale).copy(lineHeight = 30.sp))
+                    if (condizione != null) Text(condizione, style = stile(14, colore = p.suTonale))
                 }
             } else {
                 Text(
@@ -109,11 +120,15 @@ fun ContenutoIndennizzo(v: PaginaIndennizzo, ricordato: Boolean, onChiedi: () ->
                     modifier = Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 )
             }
-            TitoloGruppo(Testi.t(Chiave.INDENNIZZO_QUANTO), sopra = 4)
+            Text(Testi.t(Chiave.INDENNIZZO_QUANTO), style = stile(16, FontWeight.Medium, p.testo), modifier = Modifier.padding(top = 4.dp).semantics { heading() })
             GruppoRighe {
                 v.fasce.forEachIndexed { i, f ->
                     Separatore(i == 0)
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp).semantics(mergeDescendants = true) { }) {
+                    Row(
+                        Modifier.fillMaxWidth().background(if (f.tua) p.tonale.copy(alpha = 0.55f) else p.superficie).heightIn(min = 56.dp)
+                            .padding(horizontal = 14.dp, vertical = 10.dp).semantics(mergeDescendants = true) { },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(f.minuti, style = stile(14, FontWeight.Bold, if (f.tua) p.suTonale else p.testo), modifier = Modifier.width(100.dp))
                         Text(f.testo, style = stile(14, if (f.tua) FontWeight.Bold else FontWeight.Normal, if (f.tua) p.suTonale else p.testo2), modifier = Modifier.weight(1f))
                     }
@@ -187,13 +202,11 @@ fun ContenutoRiepilogoRitardo(
                 if (caricamento) Attesa() else Text(Testi.t(Chiave.RITARDO_NON_ANCORA), style = stile(15, colore = p.testo))
             } else {
                 val reale = v.reale
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.superficie).semantics(mergeDescendants = true) { }) {
-                    Column(Modifier.fillMaxWidth().background(p.marchio).padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(Testi.t(Chiave.RITARDO_ETICHETTA).uppercase(), style = stile(12, FontWeight.Bold, Color(0xFFC9F2E1)).copy(letterSpacing = 1.sp))
-                        Text(v.treno, style = stile(24, FontWeight.Bold, Color.White))
-                        Text(v.giorno, style = stile(14, colore = Color(0xFFC9F2E1)))
-                    }
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().scheda(p, 20.dp).padding(18.dp).semantics(mergeDescendants = true) { }) {
+                    Text(Testi.t(Chiave.RITARDO_ETICHETTA).uppercase(), style = stile(12, FontWeight.Bold, p.testo2).copy(letterSpacing = 1.2.sp))
+                    Text(v.treno, style = stile(22, FontWeight.Medium, p.testo), modifier = Modifier.padding(top = 6.dp))
+                    Text(v.giorno, style = stile(14, colore = p.testo2))
+                    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RigaDato(Testi.t(Chiave.RITARDO_PARTENZA), v.partenza, false)
                         RigaDato(Testi.t(Chiave.RITARDO_PREVISTO), v.previsto, false)
                         if (reale != null) RigaDato(Testi.t(Chiave.RITARDO_REALE), reale, true)
@@ -207,8 +220,13 @@ fun ContenutoRiepilogoRitardo(
                         Text(v.fonte, style = stile(12, colore = p.testo2).copy(lineHeight = 17.sp))
                     }
                 }
-                PulsantePienoLargo(Testi.t(Chiave.RITARDO_CONDIVIDI), onCondividi)
-                if (onSalva != null) PulsanteContorno(Testi.t(Chiave.RITARDO_SALVA_FOTO), null, onSalva, Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(p.primario).clickable(role = Role.Button, onClick = onCondividi),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(Testi.t(Chiave.RITARDO_CONDIVIDI), style = stile(15, FontWeight.Medium, p.suPrimario), maxLines = 1) }
+                    if (onSalva != null) PulsanteContorno(Testi.t(Chiave.RITARDO_SALVA_FOTO), null, onSalva, Modifier.weight(1f))
+                }
                 if (messaggio != null) Text(messaggio, style = stile(13, FontWeight.Medium, p.suTonale), modifier = Modifier.align(Alignment.CenterHorizontally))
             }
             GruppoRighe { RigaVoce(Testi.t(Chiave.RITARDO_RIMBORSI), Testi.t(Chiave.RITARDO_RIMBORSI_NOTA), true, onClick = onRimborsi) }
@@ -220,10 +238,8 @@ fun ContenutoRiepilogoRitardo(
 private fun RigaDato(nome: String, valore: String, forte: Boolean) {
     val p = colori
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(nome, style = stile(14, colore = p.testo2))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-            Text(valore, style = stile(14, if (forte) FontWeight.Bold else FontWeight.Medium, p.testo), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        }
+        Text(nome, style = stile(14, colore = p.testo2), modifier = Modifier.width(104.dp))
+        Text(valore, style = stile(14, if (forte) FontWeight.Bold else FontWeight.Normal, p.testo), modifier = Modifier.weight(1f))
     }
 }
 

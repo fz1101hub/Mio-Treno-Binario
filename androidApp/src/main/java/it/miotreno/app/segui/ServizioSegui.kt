@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
 import it.miotreno.app.MainActivity
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
@@ -69,7 +70,7 @@ class ServizioSegui : Service() {
         ServiceCompat.startForeground(
             this,
             ID_NOTIFICA,
-            notifica(treno, null, null),
+            notifica(treno, null, null, null),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
         )
         lavoro?.cancel()
@@ -103,11 +104,11 @@ class ServizioSegui : Service() {
                         app.diario.registra(a, attuale.sigla, attuale.sali, attuale.scendi)
                         app.dati.smettiDiSeguire()
                         ServiceCompat.stopForeground(this@ServizioSegui, ServiceCompat.STOP_FOREGROUND_DETACH)
-                        mostra(notifica(attuale, r, stato))
+                        mostra(notifica(attuale, r, stato, Seguito.avanzamento(attuale, a)))
                         stopSelf()
                         return@launch
                     }
-                    mostra(notifica(attuale, r, stato))
+                    mostra(notifica(attuale, r, stato, Seguito.avanzamento(attuale, a)))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -176,7 +177,7 @@ class ServizioSegui : Service() {
     }
 
     /** Come nella tavola: «FR 9518 · +6 min · scendi tra 4 fermate», «Prossima: Bologna C. 19:55 · arrivo 22:11, bin. 17». */
-    private fun notifica(treno: TrenoSeguito, r: Riassunto?, stato: StatoViaggio?): android.app.Notification {
+    private fun notifica(treno: TrenoSeguito, r: Riassunto?, stato: StatoViaggio?, fermate: Pair<Int, Int>?): android.app.Notification {
         val apri = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).putExtra(MainActivity.APRI, MainActivity.APRI_IN_VIAGGIO)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -198,7 +199,7 @@ class ServizioSegui : Service() {
             .setSmallIcon(R.drawable.ic_notifica)
             .setContentTitle(titolo)
             .setContentText(testo)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(testo))
+            .setStyle(if (evidenza && fermate != null && Build.VERSION.SDK_INT >= 36) barra(fermate) else NotificationCompat.BigTextStyle().bigText(testo))
             .setOngoing(!concluso)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -215,12 +216,27 @@ class ServizioSegui : Service() {
         if (concluso) {
             costruttore.setTimeoutAfter(30 * 60_000L)
         } else {
-            costruttore.addAction(0, Testi.t(Chiave.AGGIORNA), aggiorna).addAction(0, Testi.t(Chiave.INTERROMPI), ferma)
+            costruttore.addAction(0, Testi.t(Chiave.AGGIORNA), aggiorna).addAction(0, Testi.t(Chiave.APRI_PAROLA), apri).addAction(0, Testi.t(Chiave.INTERROMPI), ferma)
         }
         return costruttore.build()
     }
 
+    /** La linea del viaggio con il treno che avanza (tavola M3-LiveUpdate): da dove sali a dove scendi, un punto sulla prossima fermata. */
+    private fun barra(fermate: Pair<Int, Int>): NotificationCompat.ProgressStyle {
+        val (fatte, totali) = fermate
+        val verde = 0xFF00703E.toInt()
+        val stile = NotificationCompat.ProgressStyle()
+            .addProgressSegment(NotificationCompat.ProgressStyle.Segment(totali * PASSO).setColor(verde))
+            .setProgress(fatte * PASSO)
+            .setProgressTrackerIcon(IconCompat.createWithResource(this, R.drawable.ic_notifica))
+        if (fatte + 1 < totali) stile.addProgressPoint(NotificationCompat.ProgressStyle.Point((fatte + 1) * PASSO).setColor(verde))
+        return stile
+    }
+
     companion object {
+        /** Quanto è lunga una fermata nella barra del viaggio. */
+        private const val PASSO = 10
+
         private const val CANALE = "treno_seguito"
         private const val ID_NOTIFICA = 9518
         private const val AZIONE_FERMA = "it.miotreno.app.SMETTI_DI_SEGUIRE"
