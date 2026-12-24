@@ -19,4 +19,3 @@ Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to su
 > Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :shared:downloadKotlinNativeDistribution
 > Task :shared:generaTesti
-> Task :shared:compileKotlinIosArm64
