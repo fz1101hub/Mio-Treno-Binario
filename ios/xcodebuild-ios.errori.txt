@@ -1,2 +1,0 @@
-1627:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Mattino.swift:208:45: error: cannot convert value of type 'Bool' to specified type 'Void'
-1764:** BUILD FAILED **
