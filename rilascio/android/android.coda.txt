@@ -1,85 +1,85 @@
-> Task :wearApp:processReleaseResources
-> Task :androidApp:mergeReleaseNativeLibs
-> Task :androidApp:writeReleaseAppMetadata
-> Task :androidApp:processReleaseResources
-
-> Task :androidApp:stripReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
-
-> Task :androidApp:mergeReleaseArtProfile
-> Task :androidApp:collectReleaseDependencies
-> Task :androidApp:configureReleaseDependencies
-> Task :androidApp:extractReleaseNativeSymbolTables FROM-CACHE
-> Task :androidApp:extractProguardFiles
-> Task :androidApp:parseReleaseIntegrityConfig FROM-CACHE
-> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :androidApp:bundleReleaseResources
-> Task :wearApp:bundleReleaseResources
-> Task :androidApp:sdkReleaseDependencyData
-> Task :androidApp:writeReleaseSigningConfigVersions
-> Task :wearApp:generateReleaseRFile FROM-CACHE
-> Task :wearApp:javaPreCompileRelease FROM-CACHE
-> Task :wearApp:desugarReleaseFileDependencies FROM-CACHE
-> Task :wearApp:mergeReleaseStartupProfile
-> Task :androidApp:optimizeReleaseResources
-> Task :androidApp:compressReleaseAssets
-> Task :wearApp:mergeExtDexRelease FROM-CACHE
-> Task :wearApp:generateReleaseAssets UP-TO-DATE
-> Task :wearApp:mergeReleaseAssets
-> Task :wearApp:mergeReleaseJniLibFolders
-> Task :wearApp:writeReleaseAppMetadata
-> Task :wearApp:mergeReleaseNativeLibs
-> Task :wearApp:mergeReleaseArtProfile
-
-> Task :wearApp:stripReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
-
-> Task :wearApp:collectReleaseDependencies
-> Task :wearApp:configureReleaseDependencies
-> Task :wearApp:extractReleaseNativeSymbolTables FROM-CACHE
-> Task :wearApp:extractProguardFiles
-> Task :wearApp:parseReleaseIntegrityConfig FROM-CACHE
-> Task :wearApp:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :wearApp:compressReleaseAssets FROM-CACHE
-> Task :wearApp:sdkReleaseDependencyData
-> Task :wearApp:writeReleaseSigningConfigVersions
-> Task :wearApp:optimizeReleaseResources
 > Task :shared:compileAndroidMain
+> Task :androidApp:mergeExtDexRelease
+> Task :wearApp:bundleReleaseResources
+> Task :wearApp:mergeExtDexRelease
+
+> Task :shared:compileAndroidMain
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:236:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:155:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:160:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:70:39 Condition is always 'true'.
 
-> Task :shared:compressAndroidMainJavaRes
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :shared:bundleAndroidMainClassesToCompileJar
-> Task :shared:mergeAndroidMainJavaResource
-> Task :shared:createFullJarAndroidMain
 > Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:generateReleaseAssets UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:mergeReleaseAssets
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:createFullJarAndroidMain
+> Task :shared:mergeAndroidMainJavaResource
 > Task :shared:syncAndroidMainLibJars
-> Task :wearApp:compileReleaseKotlin
+> Task :androidApp:mergeReleaseJniLibFolders
+> Task :androidApp:mergeReleaseNativeLibs
+
+> Task :androidApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:writeReleaseAppMetadata
+> Task :androidApp:mergeReleaseArtProfile
+> Task :androidApp:collectReleaseDependencies
+> Task :androidApp:configureReleaseDependencies
+> Task :androidApp:extractReleaseNativeSymbolTables
+> Task :androidApp:extractProguardFiles
 > Task :shared:bundleAndroidMainLocalLintAar
+> Task :androidApp:parseReleaseIntegrityConfig
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :androidApp:compressReleaseAssets
+> Task :androidApp:optimizeReleaseResources
+> Task :androidApp:sdkReleaseDependencyData
+> Task :androidApp:writeReleaseSigningConfigVersions
+> Task :wearApp:generateReleaseAssets UP-TO-DATE
+> Task :wearApp:mergeReleaseAssets
+> Task :wearApp:mergeReleaseJniLibFolders
+> Task :wearApp:mergeReleaseNativeLibs
+
+> Task :wearApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :wearApp:writeReleaseAppMetadata
+> Task :wearApp:mergeReleaseArtProfile
+> Task :wearApp:collectReleaseDependencies
+> Task :wearApp:configureReleaseDependencies
+> Task :wearApp:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :wearApp:extractProguardFiles
+> Task :wearApp:parseReleaseIntegrityConfig FROM-CACHE
+> Task :wearApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :wearApp:compressReleaseAssets
+> Task :wearApp:optimizeReleaseResources
+> Task :wearApp:sdkReleaseDependencyData
+> Task :wearApp:writeReleaseSigningConfigVersions
+> Task :wearApp:compileReleaseKotlin
 > Task :wearApp:compileReleaseJavaWithJavac NO-SOURCE
-> Task :wearApp:dexBuilderRelease FROM-CACHE
-> Task :wearApp:compressReleaseJavaRes FROM-CACHE
+> Task :wearApp:dexBuilderRelease
+> Task :wearApp:compressReleaseJavaRes
 > Task :wearApp:mergeReleaseJavaResource
-> Task :wearApp:generateReleaseLintVitalReportModel
+> Task :wearApp:mergeReleaseGlobalSynthetics
 > Task :androidApp:compileReleaseKotlin
-> Task :wearApp:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :wearApp:generateReleaseLintVitalReportModel
 > Task :wearApp:mergeDexRelease
 > Task :wearApp:buildReleasePreBundle
 > Task :wearApp:compileReleaseArtProfile
+
+> Task :androidApp:compileReleaseKotlin
+w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:271:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
+
 > Task :wearApp:lintVitalAnalyzeRelease
 > Task :wearApp:lintVitalReportRelease
 > Task :wearApp:lintVitalRelease
 > Task :wearApp:packageRelease
 > Task :wearApp:createReleaseApkListingFileRedirect
 > Task :wearApp:assembleRelease
-
-> Task :androidApp:compileReleaseKotlin
-w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/segui/ServizioSegui.kt:259:29 Unnecessary safe call on a non-null receiver of type 'AlarmManager'.
-
 > Task :wearApp:packageReleaseBundle
 > Task :wearApp:signReleaseBundle
 > Task :wearApp:produceReleaseBundleIdeListingFile
@@ -87,7 +87,7 @@ w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/m
 > Task :wearApp:bundleRelease
 > Task :androidApp:compileReleaseJavaWithJavac
 > Task :androidApp:dexBuilderRelease
-> Task :androidApp:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :androidApp:mergeReleaseGlobalSynthetics
 > Task :androidApp:compressReleaseJavaRes
 > Task :androidApp:mergeReleaseJavaResource
 > Task :androidApp:generateReleaseLintVitalReportModel
@@ -105,7 +105,7 @@ w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/m
 > Task :androidApp:produceReleaseBundleIdeListingFile
 > Task :androidApp:createReleaseBundleListingFileRedirect
 > Task :androidApp:bundleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798087523140.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798089160073.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -115,6 +115,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 30s
-138 actionable tasks: 110 executed, 28 from cache
+BUILD SUCCESSFUL in 3m 42s
+138 actionable tasks: 133 executed, 5 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
