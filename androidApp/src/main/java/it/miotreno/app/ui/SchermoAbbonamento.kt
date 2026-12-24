@@ -68,6 +68,7 @@ import it.miotreno.core.abbonamento.EsitoPeriodo
 import it.miotreno.core.abbonamento.Spese730
 import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.core.regole.IndennizzoTreno
+import it.miotreno.core.schermate.Abbonamenti
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -79,26 +80,13 @@ import it.miotreno.core.tratte.Tratta
 // --- Formati della tavola -----------------------------------------------------------------------------
 
 /** "lunedì 7 dicembre 2026" (o senza anno). */
-internal fun giornoEsteso(ms: Long, conAnno: Boolean): String {
-    val d = OraRoma.daEpoch(ms)
-    return "${Formati.nomeGiorno(d.giornoSettimana)} ${d.giorno} ${Formati.nomeMese(d.mese)}" + if (conAnno) " ${d.anno}" else ""
-}
+internal fun giornoEsteso(ms: Long, conAnno: Boolean): String = Formati.giornoEsteso(ms, conAnno)
 
 /** "8 dicembre". */
-internal fun giornoBreve(ms: Long): String = OraRoma.daEpoch(ms).let { "${it.giorno} ${Formati.nomeMese(it.mese)}" }
+internal fun giornoBreve(ms: Long): String = Formati.giornoBreve(ms)
 
 /** 2500 → "25 €", 4750 → "47,50 €". */
-internal fun euroBreve(centesimi: Int): String = Formati.euro(centesimi).replace(",00", "").replace(".00", "")
-
-/** "Ostiense ↔ Tiburtina": senza la città, se è la stessa. */
-private fun trattaSenzaCitta(a: Abbonamento): String {
-    val primo = a.da.nomeBello.substringBefore(' ')
-    return if (a.da.nomeBello.startsWith("$primo ") && a.a.nomeBello.startsWith("$primo ")) {
-        "${a.da.nomeBello.removePrefix("$primo ")} ↔ ${a.a.nomeBello.removePrefix("$primo ")}"
-    } else {
-        a.nome
-    }
-}
+internal fun euroBreve(centesimi: Int): String = Formati.euroBreve(centesimi)
 
 @Composable
 private fun SchedaScura(etichetta: String, contenuto: @Composable () -> Unit) {
@@ -268,25 +256,20 @@ fun SchermataAbbonamento(
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     val adesso = remember(stato) { adessoMs() }
     val abbonamenti = remember(stato) { dati.abbonamentiDa(stato) }
-    val a = abbonamenti.firstOrNull { it.valido(adesso) } ?: abbonamenti.maxByOrNull { it.scadenzaMs }
+    val a = Abbonamenti.attuale(abbonamenti, adesso)
+    val v = remember(stato, viaggi) { Abbonamenti.pagina(dati, abbonamenti, viaggi, adesso) }
     val anticipo = remember(stato) { dati.anticipoRinnovo }
     val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val bonus = a?.let { BonusAbbonamento.periodo(viaggi, it) }
-    val anno = OraRoma.daEpoch(adesso).anno
     ContenutoAbbonamento(
         a = a,
         adessoMs = adesso,
         anticipo = anticipo,
-        notaPromemoria = remember(stato) { dati.prossimoPromemoriaRinnovo(adesso) }?.let { Testi.t(Chiave.NOTA_RINNOVO, giornoEsteso(it, conAnno = false)) },
+        notaPromemoria = v?.notaPromemoria,
         partiDaTratta = remember(stato) { dati.partiDaAbbonamento },
         soloValidi = remember(stato) { dati.soloTreniValidi },
-        statoBonus = if (dati.attiva(it.miotreno.core.funzioni.Funzione.BONUS) && bonus != null) statoBonus(bonus) else null,
-        bonusBuono = bonus?.spetta == true,
-        statoSpese = if (dati.attiva(it.miotreno.core.funzioni.Funzione.SPESE)) {
-            Testi.t(Chiave.SPESE_STATO, anno.toString(), Formati.euro(Spese730.detrazione(Spese730.totale(abbonamenti, anno))))
-        } else {
-            null
-        },
+        statoBonus = v?.statoBonus,
+        bonusBuono = v?.bonusBuono == true,
+        statoSpese = v?.statoSpese,
         azioni = AzioniAbbonamento(
             onIndietro = onIndietro,
             onAnticipo = { giorni ->
@@ -307,15 +290,6 @@ fun SchermataAbbonamento(
         ),
     )
 }
-
-private fun statoBonus(e: EsitoPeriodo): String = when {
-    !e.stimabile -> Testi.t(Chiave.BONUS_STATO_POCHI, BonusAbbonamento.MINIMO_VIAGGI.toString())
-    e.spetta -> Testi.t(Chiave.BONUS_STATO_SPETTA, giornoBreve(e.chiedibileDaMs))
-    else -> Testi.t(Chiave.BONUS_STATO_SOTTO, percentuale(e.millesimi))
-}
-
-/** 114 → "11,4%". */
-private fun percentuale(millesimi: Int): String = Formati.decimi(millesimi) + "%"
 
 // --- Indennizzo dell'abbonamento ------------------------------------------------------------------------
 
@@ -368,7 +342,7 @@ fun ContenutoBonus(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(Testi.t(Chiave.BONUS_OLTRE15), style = stile(15, FontWeight.Medium, p.testo), modifier = Modifier.weight(1f))
-                        Text(percentuale(e.millesimi), style = stile(22, FontWeight.Bold, if (e.spetta) p.avviso else p.suTonale))
+                        Text(Abbonamenti.percentuale(e.millesimi), style = stile(22, FontWeight.Bold, if (e.spetta) p.avviso else p.suTonale))
                     }
                     Text(Testi.t(Chiave.BONUS_SU_VIAGGI, Formati.migliaia(e.disservizi), Formati.migliaia(e.viaggi)), style = stile(12, colore = p.testo2))
                     Box(
@@ -461,7 +435,7 @@ fun SchermataBonus(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     val adesso = remember(stato) { adessoMs() }
     val abbonamenti = remember(stato) { app.dati.abbonamentiDa(stato) }
-    val a = abbonamenti.firstOrNull { it.valido(adesso) } ?: abbonamenti.maxByOrNull { it.scadenzaMs }
+    val a = Abbonamenti.attuale(abbonamenti, adesso)
     if (a == null) {
         Column(Modifier.fillMaxSize().background(colori.sfondo)) {
             TestataIndietro(Testi.t(Chiave.FUNZIONE_BONUS), onIndietro, altezza = 60.dp)
@@ -483,7 +457,7 @@ fun SchermataBonus(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -
         }
     }
     ContenutoBonus(
-        etichetta = "${Testi.t(a.tipoAbbonamento.nome)} · ${trattaSenzaCitta(a)}".uppercase(),
+        etichetta = "${Testi.t(a.tipoAbbonamento.nome)} · ${Abbonamenti.trattaSenzaCitta(a)}".uppercase(),
         e = e,
         prezzoCentesimi = a.prezzoCentesimi,
         ricorda = ricorda,
@@ -497,8 +471,6 @@ private const val ID_PROMEMORIA_BONUS = 10
 private const val ID_PROMEMORIA_730 = 11
 
 // --- Spese per il 730 -----------------------------------------------------------------------------------
-
-data class VoceSpesa(val nome: String, val nota: String, val avviso: Boolean, val prezzo: String?)
 
 /** «Spese per il 730» come nella tavola M3-Spese730. */
 @Composable
@@ -546,7 +518,8 @@ fun ContenutoSpese730(
                             Text(v.nome, style = stile(16, FontWeight.Medium, p.testo))
                             Text(v.nota, style = stile(13, colore = if (v.avviso) p.avviso else p.testo2))
                         }
-                        if (v.prezzo != null) Text(v.prezzo, style = stile(16, FontWeight.Medium, p.testo))
+                        val prezzoOra = v.prezzo
+                        if (prezzoOra != null) Text(prezzoOra, style = stile(16, FontWeight.Medium, p.testo))
                     }
                 }
                 Separatore(voci.isEmpty())
@@ -589,16 +562,16 @@ fun SchermataSpese730(app: MioTrenoApp, stato: StatoSincronizzato, onAggiungi: (
     val annoOggi = OraRoma.daEpoch(adesso).anno
     var anno by remember { mutableStateOf(annoOggi) }
     val abbonamenti = remember(stato) { app.dati.abbonamentiDa(stato) }
-    val totale = Spese730.totale(abbonamenti, anno)
+    val v = Abbonamenti.spese(abbonamenti, anno)
     val ricorda = remember(stato) { app.dati.ricorda730 }
     // In primavera esce il 730 precompilato (di solito a fine aprile): si ricordano le spese dell'anno prima.
-    androidx.compose.runtime.LaunchedEffect(ricorda, totale) {
+    androidx.compose.runtime.LaunchedEffect(ricorda, abbonamenti) {
         val spese = Spese730.totale(abbonamenti, annoOggi)
         if (ricorda && spese > 0) {
             Promemoria.programma(
-                contesto, OraRoma.aEpoch(annoOggi + 1, 4, 30, 9, 0), ID_PROMEMORIA_730,
+                contesto, Abbonamenti.promemoria730(annoOggi), ID_PROMEMORIA_730,
                 Testi.t(Chiave.PROMEMORIA730_TITOLO),
-                Testi.t(Chiave.PROMEMORIA730_TESTO, annoOggi.toString(), Formati.euro(Spese730.detrazione(spese))),
+                Abbonamenti.testo730(abbonamenti, annoOggi),
             )
         } else {
             Promemoria.annulla(contesto, ID_PROMEMORIA_730)
@@ -607,16 +580,9 @@ fun SchermataSpese730(app: MioTrenoApp, stato: StatoSincronizzato, onAggiungi: (
     ContenutoSpese730(
         anni = listOf(annoOggi, annoOggi - 1),
         anno = anno,
-        detrazione = Formati.euro(Spese730.detrazione(totale)),
-        sotto = Testi.t(if (totale > Spese730.TETTO_CENTESIMI) Chiave.SPESE_OLTRE_TETTO else Chiave.SPESE_HAI_SPESO, euroBreve(totale)),
-        voci = abbonamenti.filter { it.annoAcquisto == anno }.sortedBy { it.inizioMs }.map { a ->
-            VoceSpesa(
-                nome = "${Testi.t(Chiave.ABBONAMENTO_REGIONALE, Testi.t(a.tipoAbbonamento.nome))} ${trattaSenzaCitta(a)}",
-                nota = Testi.t(Chiave.ABBONAMENTO_DAL, giornoBreve(a.inizioMs)) + if (a.prezzoCentesimi == null) " · " + Testi.t(Chiave.PREZZO_DA_AGGIUNGERE) else "",
-                avviso = a.prezzoCentesimi == null,
-                prezzo = a.prezzoCentesimi?.let { euroBreve(it) },
-            )
-        },
+        detrazione = v.detrazione,
+        sotto = v.sotto,
+        voci = v.voci,
         ricorda = ricorda,
         onAnno = { anno = it },
         onAggiungi = onAggiungi,

@@ -46,6 +46,9 @@ data class SeLoPerdiVista(
     val statoBinario: StatoBinario,
     val ritardo: Int?,
     val storico: Boolean,
+    /** Le due parti di [testo], per chi le mostra su righe diverse. */
+    val treno: String = testo,
+    val esci: String? = null,
 )
 
 data class AvvisoMattino(val titolo: String, val testo: String, val sciopero: Boolean)
@@ -118,6 +121,8 @@ object Mattino {
                 statoBinario = statoBinario(t),
                 ritardo = t.ritardo ?: solito(t),
                 storico = t.ritardo == null && solito(t) != null,
+                treno = nomeTreno(t),
+                esci = if (piedi != null) Testi.t(Chiave.ESCI_ALLE_ORA, OraRoma.oraMinuti(esci)) else null,
             )
         }
         return VistaDelMattino(primo, uscita, seLoPerdi)

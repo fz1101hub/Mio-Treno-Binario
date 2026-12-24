@@ -97,7 +97,8 @@ fun ContenutoAvvisi(
                 for (g in gruppi) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(g.titolo, style = stile(16, FontWeight.Medium, p.testo), modifier = Modifier.semantics { heading() })
-                        if (g.avvisi.isEmpty() && g.vuoto != null) Text(g.vuoto, style = stile(14, colore = p.testo2))
+                        val vuoto = g.vuoto
+                        if (g.avvisi.isEmpty() && vuoto != null) Text(vuoto, style = stile(14, colore = p.testo2))
                         for (a in g.avvisi) SchedaAvviso(a) { onAvviso(a) }
                     }
                 }

@@ -48,6 +48,7 @@ import it.miotreno.app.ChiaroScuro
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.calendario.LettoreCalendario
 import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.schermate.PaginaFunzioni
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.regole.IndennizzoTreno
@@ -475,18 +476,6 @@ fun ContenutoFunzioni(
     }
 }
 
-/** Le funzioni che si toccano solo da questo telefono (usano permessi o servizi del telefono). */
-private val SOLO_QUI = setOf(
-    Funzione.SVEGLIA, Funzione.ULTIMO, Funzione.STAZIONE, Funzione.CALENDARIO, Funzione.BIGLIETTO, Funzione.CONVALIDA,
-    Funzione.STIMA, Funzione.VISTA_SEMPLICE,
-)
-
-/** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
-private val CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA, Funzione.LAVORI)
-
-/** Funzioni con una schermata da vedere («Vedi com'è»). */
-private val CON_SCHERMATA = setOf(Funzione.RIEPILOGO, Funzione.BONUS, Funzione.SPESE, Funzione.NOTA_SPESE, Funzione.MESE, Funzione.ANNO, Funzione.LAVORI, Funzione.CAMBIO_ORARIO, Funzione.SALA_BLU)
-
 @Composable
 fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funzione) -> Unit, onSveglia: () -> Unit, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
@@ -502,7 +491,7 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funz
         if (accesa && funzione == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)) {
             permessoCalendario.launch(android.Manifest.permission.READ_CALENDAR)
         }
-        if (accesa && funzione in CON_NOTIFICHE && android.os.Build.VERSION.SDK_INT >= 33 &&
+        if (accesa && PaginaFunzioni.conNotifiche(funzione) && android.os.Build.VERSION.SDK_INT >= 33 &&
             androidx.core.content.ContextCompat.checkSelfPermission(contesto, android.Manifest.permission.POST_NOTIFICATIONS) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
@@ -517,27 +506,16 @@ fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funz
                     funzione = f,
                     nome = Testi.t(f.nome),
                     nota = Testi.t(f.nota),
-                    dove = Testi.t(if (f in SOLO_QUI) Chiave.DOVE_QUI else Chiave.DOVE_TUTTI),
-                    soloQui = f in SOLO_QUI,
+                    dove = Testi.t(if (PaginaFunzioni.soloQui(f)) Chiave.DOVE_QUI else Chiave.DOVE_TUTTI),
+                    soloQui = PaginaFunzioni.soloQui(f),
                     accesa = f.disponibile && app.dati.attiva(f),
                     disponibile = f.disponibile,
-                    conLink = f in CON_SCHERMATA,
+                    conLink = PaginaFunzioni.conSchermata(f),
                 )
             }
         }
     }
-    val svegliaAccesa = remember(stato) { app.dati.attiva(Funzione.SVEGLIA) }
-    val sveglia = remember(stato) {
-        if (!svegliaAccesa) {
-            null
-        } else {
-            val s = app.dati.sveglia
-            listOfNotNull(
-                if (s.giorni == "12345") Testi.t(Chiave.SVEGLIA_FERIALI, s.orario) else s.orario,
-                s.treno?.let { Testi.t(Chiave.SVEGLIA_PER, it) },
-            ).joinToString(" · ")
-        }
-    }
+    val sveglia = remember(stato) { PaginaFunzioni.sveglia(app.dati) }
     ContenutoFunzioni(
         gruppi = gruppi,
         conteggio = Testi.t(Chiave.FUNZIONI_ATTIVE, app.dati.numeroFunzioniAttive().toString(), Funzione.entries.size.toString()),

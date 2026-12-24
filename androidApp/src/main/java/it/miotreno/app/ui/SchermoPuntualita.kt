@@ -35,18 +35,14 @@ import androidx.compose.ui.platform.LocalContext
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.registro.ControlloRegistro
 import it.miotreno.core.puntualita.GiornoTreno
-import it.miotreno.core.puntualita.RegistroPreferiti
-import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.puntualita.PuntualitaDellaTratta
-import it.miotreno.core.puntualita.PuntualitaTratta
-import it.miotreno.core.puntualita.RigaPuntualita
+import it.miotreno.core.schermate.GiornoGrafico
+import it.miotreno.core.schermate.RiassuntoPuntualita
+import it.miotreno.core.schermate.SchedaPuntualita
 import it.miotreno.core.sincro.StatoSincronizzato
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
-import it.miotreno.core.tratte.Tratta
-import kotlinx.coroutines.CancellationException
 
 /** «Puntualità» come nella tavola M3-Puntualita. [dati] null mentre carica. */
 @Composable
@@ -78,22 +74,14 @@ fun ContenutoPuntualita(
                     voci.forEachIndexed { i, v -> ChipScelta(v, i == scelta) { onScegli(i) } }
                 }
             }
-            val delRegistro = giorni.map { it.second }
+            val delRegistro = SchedaPuntualita.riassunto(giorni, tratta)
             when {
-                delRegistro.isNotEmpty() -> {
-                    val inOrario = delRegistro.count { it.inOrario }
-                    val conRitardo = delRegistro.filter { !it.soppresso }
-                    Riassunto(
-                        tratta, kotlin.math.round(inOrario * 100.0 / delRegistro.size).toInt(),
-                        if (conRitardo.isEmpty()) 0 else kotlin.math.round(conRitardo.map { it.ritardo }.average()).toInt(),
-                        RegistroPreferiti.distribuzione(delRegistro), inGiorni = true, grafico = giorni,
-                    )
-                }
+                delRegistro != null -> Riassunto(delRegistro)
                 !binario -> Text(
                     Testi.t(Chiave.REGISTRO_VUOTO), style = stile(14, colore = p.testo2),
                     modifier = Modifier.fillMaxWidth().scheda(p, 24.dp).padding(16.dp),
                 )
-                dati != null -> Riassunto(tratta, dati.percentuale, dati.media, dati.distribuzione, inGiorni = false, grafico = emptyList())
+                dati != null -> Riassunto(SchedaPuntualita.daStatistiche(dati, tratta))
             }
             when {
                 !binario -> {}
@@ -105,24 +93,24 @@ fun ContenutoPuntualita(
                 else -> {
                     if (dati.migliore != null || dati.peggiore != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            dati.migliore?.let { f ->
-                                RiquadroFascia(Testi.t(Chiave.FASCIA_MIGLIORE), "${f.da}–${f.a}", dettaglio(f.riga), p.tonale, p.suTonale, Modifier.weight(1f))
+                            SchedaPuntualita.migliore(dati)?.let { f ->
+                                RiquadroFascia(f.titolo, f.ore, f.dettaglio, p.tonale, p.suTonale, Modifier.weight(1f))
                             }
-                            dati.peggiore?.let { f ->
-                                RiquadroFascia(Testi.t(Chiave.FASCIA_PEGGIORE), "${f.da}–${f.a}", dettaglio(f.riga), p.avvisoSfondo, p.avviso, Modifier.weight(1f))
+                            SchedaPuntualita.peggiore(dati)?.let { f ->
+                                RiquadroFascia(f.titolo, f.ore, f.dettaglio, p.avvisoSfondo, p.avviso, Modifier.weight(1f))
                             }
                         }
                     }
                     GruppoRighe {
-                        dati.righe.forEachIndexed { i, r ->
+                        SchedaPuntualita.treni(dati).forEachIndexed { i, r ->
                             Separatore(i == 0)
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) { },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(r.treno.orario, style = stile(16, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.width(52.dp))
-                                Text(nomeEsteso(r.treno.nome), style = stile(15, colore = p.testo), maxLines = 1, modifier = Modifier.weight(1f))
-                                Text("${r.inOrario}/${r.campioni}", style = stile(14, colore = p.testo2, cifreUguali = true), modifier = Modifier.padding(end = 18.dp))
+                                Text(r.ora, style = stile(16, FontWeight.Bold, p.testo, cifreUguali = true), modifier = Modifier.width(52.dp))
+                                Text(r.treno, style = stile(15, colore = p.testo), maxLines = 1, modifier = Modifier.weight(1f))
+                                Text(r.inOrario, style = stile(14, colore = p.testo2, cifreUguali = true), modifier = Modifier.padding(end = 18.dp))
                                 Text("+${r.media}′", style = stile(16, FontWeight.Bold, coloreRitardo(r.media), cifreUguali = true))
                             }
                         }
@@ -144,10 +132,10 @@ fun ContenutoPuntualita(
 
 /** Il grafico dei 30 giorni: una barra per giorno, alta come il ritardo; rossa oltre i 15 minuti o se soppresso. */
 @Composable
-private fun Grafico(giorni: List<Pair<Int, GiornoTreno>>) {
+private fun Grafico(giorni: List<GiornoGrafico>) {
     val p = colori
-    val massimo = maxOf(15, giorni.maxOfOrNull { if (it.second.soppresso) 30 else it.second.ritardo } ?: 0)
-    val perPosto = giorni.toMap()
+    val massimo = maxOf(15, giorni.maxOfOrNull { if (it.soppresso) 30 else it.ritardo } ?: 0)
+    val perPosto = giorni.associateBy { it.posto }
     Column {
         Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             for (i in 0 until 30) {
@@ -179,58 +167,35 @@ private fun coloreRitardo(media: Int): Color = when {
     else -> colori.errore
 }
 
-private fun nomeEsteso(nome: String): String {
-    val numero = nome.substringAfterLast(' ', "")
-    return "${NomiTreni.lungo(nome.substringBeforeLast(' ', nome))} $numero".trim()
-}
-
-private fun dettaglio(r: RigaPuntualita): String {
-    val sigla = r.treno.nome.substringBeforeLast(' ', r.treno.nome).lowercase().replaceFirstChar { it.uppercase() }
-    return Testi.t(Chiave.FASCIA_DETTAGLIO, r.media.toString(), "$sigla ${r.treno.numero}", r.inOrario.toString(), r.campioni.toString())
-}
-
 @Composable
-private fun Riassunto(
-    tratta: String?,
-    percentuale: Int,
-    media: Int,
-    distribuzione: List<Int>,
-    inGiorni: Boolean,
-    grafico: List<Pair<Int, GiornoTreno>>,
-) {
+private fun Riassunto(r: RiassuntoPuntualita) {
+    val titoloOra = r.titolo
     val p = colori
     Column(
         Modifier.fillMaxWidth().scheda(p, 24.dp).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (tratta != null) TestoTratta(Testi.t(Chiave.ULTIMI_TRENTA_GIORNI, tratta), stile(13, colore = p.testo2))
+        if (titoloOra != null) TestoTratta(titoloOra, stile(13, colore = p.testo2))
         Row(Modifier.semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("$percentuale%", style = stile(40, FontWeight.Bold, p.marchio, cifreUguali = true))
-            Text(Testi.t(Chiave.IN_ORARIO_MEDIA, media.toString()), style = stile(16, colore = p.testo), modifier = Modifier.padding(bottom = 6.dp))
+            Text("${r.percentuale}%", style = stile(40, FontWeight.Bold, p.marchio, cifreUguali = true))
+            Text(Testi.t(Chiave.IN_ORARIO_MEDIA, r.media.toString()), style = stile(16, colore = p.testo), modifier = Modifier.padding(bottom = 6.dp))
         }
-        if (grafico.isNotEmpty()) Grafico(grafico)
-        val etichette = Testi.t(Chiave.FASCE_RITARDO).split(',')
+        if (r.grafico.isNotEmpty()) Grafico(r.grafico)
         val colori5 = listOf(p.primario, p.ok, p.avviso, p.errore, p.errore)
-        val totale = distribuzione.sum().coerceAtLeast(1)
         Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            distribuzione.forEachIndexed { i, n ->
+            r.fasce.forEachIndexed { i, f ->
                 Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(etichette.getOrElse(i) { "" }, style = stile(14, colore = p.testo2), modifier = Modifier.width(64.dp))
+                    Text(f.etichetta, style = stile(14, colore = p.testo2), modifier = Modifier.width(64.dp))
                     Box(Modifier.weight(1f).height(9.dp).background(p.chip, RoundedCornerShape(5.dp))) {
-                        if (n > 0) {
+                        if (f.quota > 0f) {
                             Box(
-                                Modifier.fillMaxWidth((n.toFloat() / totale).coerceAtLeast(0.03f)).fillMaxHeight()
-                                    .background(colori5[i], RoundedCornerShape(5.dp)),
+                                Modifier.fillMaxWidth(f.quota.coerceAtLeast(0.03f)).fillMaxHeight()
+                                    .background(colori5.getOrElse(i) { p.errore }, RoundedCornerShape(5.dp)),
                             )
                         }
                     }
                     Text(
-                        when {
-                            inGiorni && n == 1 -> Testi.t(Chiave.UN_GIORNO)
-                            inGiorni -> Testi.t(Chiave.GIORNI_N, n.toString())
-                            n == 1 -> Testi.t(Chiave.UNA_VOLTA)
-                            else -> Testi.t(Chiave.VOLTE_N, n.toString())
-                        },
+                        f.valore,
                         style = stile(14, FontWeight.Medium, p.testo, cifreUguali = true),
                         modifier = Modifier.padding(start = 12.dp).width(72.dp),
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
@@ -257,15 +222,7 @@ private fun RiquadroFascia(titolo: String, ore: String, dettaglio: String, sfond
 @Composable
 fun SchermataPuntualita(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -> Unit) {
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
-    // Le tratte salvate e, per la prima, il ritorno: l'andata la mattina, il ritorno il pomeriggio.
-    val scelte = remember(tratte) {
-        buildList<Pair<Tratta, Boolean>> {
-            tratte.forEachIndexed { i, t ->
-                add(t to false)
-                if (i == 0) add(t.ritorno() to true)
-            }
-        }
-    }
+    val scelte = remember(tratte) { SchedaPuntualita.scelte(tratte) }
     var scelta by remember { mutableIntStateOf(0) }
     var dati by remember { mutableStateOf<PuntualitaDellaTratta?>(null) }
     var messaggio by remember { mutableStateOf<String?>(null) }
@@ -273,19 +230,9 @@ fun SchermataPuntualita(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro:
     LaunchedEffect(corrente) {
         dati = null
         messaggio = null
-        val (tratta, ritorno) = corrente ?: run { messaggio = Testi.t(Chiave.PUNTUALITA_SENZA_TRATTE); return@LaunchedEffect }
-        try {
-            val stat = app.puntualita()
-            val treni = PuntualitaTratta.treni(
-                app.leFrecce, tratta.da, tratta.a, if (ritorno) PuntualitaTratta.SERA else PuntualitaTratta.MATTINA, adessoMs(),
-            )
-            val r = stat?.let { PuntualitaTratta.calcola(it, treni, tratta.a.codice) }
-            if (r == null) messaggio = Testi.t(Chiave.PUNTUALITA_NESSUNA) else dati = r
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            messaggio = Testi.t(Chiave.ERRORE_RETE)
-        }
+        val esito = SchedaPuntualita.carica(app.leFrecce, app.puntualita(), corrente)
+        dati = esito.dati
+        messaggio = esito.messaggio
     }
     val contesto = LocalContext.current
     var registra by remember { mutableStateOf(app.locali.registraPreferiti) }
@@ -293,17 +240,12 @@ fun SchermataPuntualita(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro:
     var registro by remember { mutableStateOf(ControlloRegistro.leggi(contesto)) }
     val adesso = remember { adessoMs() }
     val giorni = remember(registro, corrente) {
-        val t = corrente?.first ?: return@remember emptyList<Pair<Int, GiornoTreno>>()
-        val oggi = RegistroPreferiti.giorno(adesso)
-        RegistroPreferiti.perTratta(registro, t.da.codice, t.a.codice, adesso).map { g ->
-            val distanza = giorniTra(g.giorno, oggi)
-            (29 - distanza) to g
-        }.filter { it.first in 0..29 }
+        corrente?.let { SchedaPuntualita.giorni(registro, it.tratta, adesso) }.orEmpty()
     }
     ContenutoPuntualita(
-        voci = scelte.map { (t, ritorno) -> if (ritorno) Testi.t(Chiave.RITORNO) else t.nomeBreve },
+        voci = scelte.map { it.nome },
         scelta = scelta,
-        tratta = corrente?.first?.nome,
+        tratta = corrente?.tratta?.nome,
         dati = dati,
         stato = messaggio,
         onScegli = { scelta = it },
@@ -326,13 +268,4 @@ fun SchermataPuntualita(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro:
             registro = emptyList()
         },
     )
-}
-
-/** Giorni tra due date «AAAA-MM-GG». */
-private fun giorniTra(da: String, a: String): Int {
-    fun g(t: String): Long? = t.split('-').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 3 }
-        ?.let { OraRoma.giorniDaData(it[0], it[1], it[2]) }
-    val x = g(da) ?: return Int.MAX_VALUE
-    val y = g(a) ?: return Int.MAX_VALUE
-    return (y - x).toInt()
 }

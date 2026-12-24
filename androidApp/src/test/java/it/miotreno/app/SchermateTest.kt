@@ -57,6 +57,7 @@ import it.miotreno.app.ui.AvvisoAscensore
 import it.miotreno.app.ui.ContenutoAccessibilita
 import it.miotreno.app.ui.RigaAccesso
 import it.miotreno.app.ui.StazioneAccessibile
+import it.miotreno.core.schermate.StatoAccesso
 import it.miotreno.app.ui.ContenutoPuntualita
 import it.miotreno.core.puntualita.FasciaOraria
 import it.miotreno.core.puntualita.GiornoTreno
@@ -635,11 +636,11 @@ class SchermateTest {
             scelta = 0,
             avvisi = listOf(AvvisoAscensore("Ascensore per i binari 7 e 8 fermo", "Riparazione prevista entro giovedì 10 dicembre.")),
             righe = listOf(
-                RigaAccesso("Percorso senza gradini", "sì", true),
-                RigaAccesso("Percorso con ascensore", "in parte fermo", null),
-                RigaAccesso("Percorso tattile dall'ingresso", "sì", true),
-                RigaAccesso("Marciapiede alto 55 cm", "sì", true),
-                RigaAccesso("Sala Blu di riferimento", "Roma", true),
+                RigaAccesso("Percorso senza gradini", "sì", StatoAccesso.SI),
+                RigaAccesso("Percorso con ascensore", "in parte fermo", StatoAccesso.IN_PARTE),
+                RigaAccesso("Percorso tattile dall'ingresso", "sì", StatoAccesso.SI),
+                RigaAccesso("Marciapiede alto 55 cm", "sì", StatoAccesso.SI),
+                RigaAccesso("Sala Blu di riferimento", "Roma", StatoAccesso.SI),
             ),
             messaggio = null, ricorda = true,
             onScegli = {}, onPagina = {}, onRicorda = {}, onChiama = {}, onVerde = {}, onOnline = {}, onIndietro = {},

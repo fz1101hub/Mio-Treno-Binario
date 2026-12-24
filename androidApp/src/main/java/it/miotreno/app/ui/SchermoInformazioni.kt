@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.schermate.Fonti
 import it.miotreno.core.sincro.EsitoUnione
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -152,20 +153,6 @@ fun SchermataInformazioni(onFonti: () -> Unit, onPrivacy: () -> Unit, onPresenta
 
 // --- Fonti dei dati --------------------------------------------------------------------------------------
 
-/** Le fonti che Mio Treno usa davvero, con la loro funzione. */
-private val FONTI = listOf(
-    "ViaggiaTreno" to Chiave.FONTE_VIAGGIA_TRENO,
-    "lefrecce.it" to Chiave.FONTE_LEFRECCE,
-    "Orario ufficiale (NAP CCISS)" to Chiave.FONTE_ORARIO_UFFICIALE,
-    "Ferrovie regionali" to Chiave.FONTE_FERROVIE_REGIONALI,
-    "RFI Infomobilità" to Chiave.FONTE_RFI,
-    "RFI Monitor Arrivi e Partenze" to Chiave.FONTE_MONITOR_RFI,
-    "RFI Accessibilità" to Chiave.FONTE_ACCESSIBILITA_RFI,
-    "Ministero dei Trasporti" to Chiave.FONTE_SCIOPERI,
-    "Statistiche Binario" to Chiave.FONTE_BINARIO,
-    "Open-Meteo" to Chiave.FONTE_METEO,
-)
-
 /** «Fonti dei dati» come nella tavola M3-Fonti. */
 @Composable
 fun ContenutoFonti(
@@ -182,7 +169,7 @@ fun ContenutoFonti(
         ) {
             Text(Testi.t(Chiave.FONTI_INTRO), style = stile(14, colore = p.testo2).copy(lineHeight = 19.6.sp), modifier = Modifier.padding(horizontal = 2.dp))
             GruppoRighe {
-                FONTI.forEachIndexed { i, (nome, nota) ->
+                Fonti.elenco(dataOrario).forEachIndexed { i, (nome, nota) ->
                     Separatore(i == 0)
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -192,9 +179,7 @@ fun ContenutoFonti(
                         Box(Modifier.size(10.dp).background(p.linea, CircleShape))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(nome, style = stile(16, FontWeight.Medium, p.testo))
-                            val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }
-                                ?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }.orEmpty()
-                            Text(Testi.t(nota) + aggiornato, style = stile(13, colore = p.testo2))
+                            Text(nota, style = stile(13, colore = p.testo2))
                         }
                         Text(Testi.t(Chiave.ATTIVA), style = stile(14, FontWeight.Bold, p.suTonale))
                     }

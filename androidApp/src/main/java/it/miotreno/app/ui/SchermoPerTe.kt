@@ -1,6 +1,6 @@
 package it.miotreno.app.ui
 
-import it.miotreno.core.fonti.Lavori
+import it.miotreno.core.schermate.PerTe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,20 +39,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
-import it.miotreno.core.cambio.CambioOrario
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.stima.Posizione
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.voce.Assistente
 import it.miotreno.core.vicino.UltimoTreno
-import it.miotreno.core.viaggi.Statistiche
 
 /** Una riga di Per te: icona nel tondo menta, titolo, sottotitolo, freccia. */
 data class VocePerTe(val chiave: String, val icona: ImageVector, val titolo: String, val sotto: String? = null)
@@ -140,6 +136,18 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
 fun minutiAPiedi(tu: Posizione, stazione: Posizione, metriAlMinuto: Int = 60): Int =
     Assistente.minutiAPiedi(tu, stazione, metriAlMinuto)
 
+private fun iconaPerTe(chiave: String): ImageVector = when (chiave) {
+    PerTe.SEGUITO -> Icone.Campanella
+    PerTe.PUNTUALITA -> Icone.Grafico
+    PerTe.MESE -> Icone.CalendarioNota
+    PerTe.LAVORI -> Icone.Avviso
+    PerTe.CAMBIO -> Icone.Calendario
+    PerTe.ACCESSIBILITA -> Icone.Sedia
+    PerTe.ORARI -> Icone.Segnalibro
+    PerTe.MATTINO, PerTe.IMPOSTAZIONI -> Icone.Sole
+    else -> Icone.Stella
+}
+
 /** Per te collegata ai dati. Le voci compaiono quando la loro schermata c'è e la funzione è accesa. */
 @Composable
 fun SchermataPerTe(
@@ -167,8 +175,6 @@ fun SchermataPerTe(
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
-    val treni = remember(stato) { app.dati.treniPreferitiDa(stato) }
-    val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     var aPiedi by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     LaunchedEffect(preferite.map { it.codice }) {
         if (!PosizioneTelefono.permesso(contesto)) return@LaunchedEffect
@@ -176,70 +182,15 @@ fun SchermataPerTe(
         aPiedi = preferite.mapNotNull { s ->
             runCatching { app.viaggiaTreno.posizioneStazione(s.codice) }.getOrNull()
                 ?.let { s.codice to minutiAPiedi(tu, it, app.dati.preferenzeViaggio.passo.metriAlMinuto) }
-        }.filter { it.second <= MASSIMO_A_PIEDI }.toMap()
+        }.filter { it.second <= PerTe.MASSIMO_A_PIEDI }.toMap()
     }
 
     val stazioni = preferite.map { s ->
         VocePerTe("stazione:" + s.codice, Icone.Stazione, s.nomeBello, aPiedi[s.codice]?.let { Testi.t(Chiave.A_PIEDI_MIN, it.toString()) })
     }
-    val voceTratte = tratte.map { t -> VocePerTe("tratta:" + t.id, Icone.Percorso, t.nomeBreve, Testi.t(Chiave.TRATTA_GIRA_SOLA)) }
-    val viaggio = buildList {
-        add(VocePerTe("preferiti", Icone.Stella, Testi.t(Chiave.TRENI_PREFERITI), Testi.t(Chiave.TRENI_PREFERITI_SOTTO, treni.size.toString())))
-        val seguito = app.dati.trenoSeguito(adessoMs())
-        val sottoSeguito = if (seguito == null) {
-            Testi.t(Chiave.NESSUN_SEGUITO_PER_TE)
-        } else {
-            val o = seguito.opzioni
-            val accese = listOfNotNull(
-                Testi.t(Chiave.SEG_PRIMA).takeIf { o.primaDellaPartenza },
-                Testi.t(Chiave.SEG_USCIRE).takeIf { o.uscire },
-                Testi.t(Chiave.SEG_ARRIVO).takeIf { o.arrivoA },
-                Testi.t(Chiave.SEG_RITARDO).takeIf { o.ritardo },
-            ).take(2)
-            Testi.t(Chiave.UN_TRENO_SEGUITO, accese.joinToString(", ").ifEmpty { seguito.sigla })
-        }
-        add(VocePerTe("seguito", Icone.Campanella, Testi.t(Chiave.PROMEMORIA_AVVISI), sottoSeguito))
-        if (app.dati.attiva(Funzione.RIEPILOGO)) {
-            add(VocePerTe("mattino", Icone.Sole, Testi.t(Chiave.RIEPILOGO_MATTINO), Testi.t(Chiave.RIEPILOGO_OGNI)))
-        }
-        if (tratte.isNotEmpty()) {
-            add(VocePerTe("puntualita", Icone.Grafico, Testi.t(Chiave.PUNTUALITA_TRATTE), Testi.t(Chiave.PUNTUALITA_VOCE)))
-        }
-        if (app.dati.attiva(Funzione.MESE)) {
-            val r = Statistiche.mese(viaggi, oggi.anno, oggi.mese)
-            val nome = Formati.nomeMese(oggi.mese).replaceFirstChar { it.uppercase() }
-            add(
-                VocePerTe(
-                    "mese", Icone.CalendarioNota, Testi.t(Chiave.MESE_IN_TRENO, Formati.nomeMese(oggi.mese)),
-                    if (r.viaggi > 0) Testi.t(Chiave.MESE_SOTTO, nome, r.viaggi.toString(), r.minutiPersi.toString()) else null,
-                ),
-            )
-        }
-        if (app.dati.attiva(Funzione.ANNO)) {
-            val r = Statistiche.anno(viaggi, oggi.anno)
-            add(
-                VocePerTe(
-                    "anno", Icone.Stella, Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString()),
-                    if (r.viaggi > 0) Testi.t(Chiave.ANNO_SOTTO, r.viaggi.toString()) else null,
-                ),
-            )
-        }
-        if (app.dati.attiva(Funzione.LAVORI) && tratte.isNotEmpty()) {
-            val avvisi = app.ultimiAvvisi?.second
-            val sotto = avvisi?.let { Lavori.regionali(it, tratte, adessoMs()).second }
-                ?.let { v -> Testi.t(Chiave.LAVORI_VOCE, v.size.toString(), v.count { it.tocca }.toString()) }
-            add(VocePerTe("lavori", Icone.Avviso, Testi.t(Chiave.LAVORI_SCHERMATA), sotto))
-        }
-        val cambio = if (app.dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs()) else null
-        if (cambio != null && tratte.isNotEmpty()) {
-            add(VocePerTe("cambio", Icone.Calendario, Testi.t(Chiave.CAMBIO_TITOLO, giornoEsteso(cambio, conAnno = false).substringAfter(' ')), null))
-        }
-        if (app.dati.attiva(Funzione.SALA_BLU)) {
-            add(VocePerTe("accessibilita", Icone.Sedia, Testi.t(Chiave.SALA_BLU_TITOLO), Testi.t(Chiave.SALA_BLU_LINK)))
-        }
-        add(VocePerTe("orari", Icone.Segnalibro, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orari.size.toString())))
-        add(VocePerTe("impostazioni", Icone.Sole, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
-    }
+    val voceTratte = PerTe.tratte(tratte).map { VocePerTe(it.chiave, Icone.Percorso, it.titolo, it.sotto) }
+    val viaggio = PerTe.viaggio(app.dati, tratte, viaggi, orari.size, app.ultimiAvvisi?.second, adessoMs())
+        .map { VocePerTe(it.chiave, iconaPerTe(it.chiave), it.titolo, it.sotto) }
 
     ContenutoPerTe(
         stazioni = stazioni,
@@ -278,6 +229,3 @@ fun SchermataPerTe(
         },
     )
 }
-
-/** Oltre questi minuti a piedi non si scrive (la stazione è lontana da dove sei adesso). */
-private const val MASSIMO_A_PIEDI = 45

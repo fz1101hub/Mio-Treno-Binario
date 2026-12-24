@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.schedaPreferito
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,10 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.core.dati.TrenoPreferito
-import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.modello.Andamento
-import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -49,26 +47,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-
-/** Come sta un treno preferito adesso. */
-enum class StatoPreferito { RITARDO, PARTITO, SOPPRESSO, NON_CIRCOLA, NON_SI_SA }
-
-data class SchedaPreferito(
-    val numero: Int,
-    val ora: String,
-    val treno: String,
-    val tratta: String,
-    val binario: String?,
-    val statoBinario: StatoBinario,
-    val binarioPrima: String?,
-    val stato: StatoPreferito,
-    val ritardo: Int = 0,
-    /** Sotto il numero: «parte 7:45», «alle 7:00», «oggi». */
-    val sotto: String? = null,
-    val nota: String? = null,
-    /** Per i treni già partiti, l'ora reale di partenza. */
-    val partitoAlle: String? = null,
-)
 
 /** «Treni preferiti» come nella tavola M3-Preferiti. */
 @Composable
@@ -105,6 +83,10 @@ fun ContenutoPreferiti(
 
 @Composable
 private fun SchedaTrenoPreferito(t: SchedaPreferito, onClick: () -> Unit) {
+    val binarioOra = t.binario
+    val binarioPrimaOra = t.binarioPrima
+    val notaOra = t.nota
+    val sottoOra = t.sotto
     val p = colori
     val (voce, numero, dimensione, colore) = when (t.stato) {
         StatoPreferito.RITARDO -> Quattro(Testi.t(Chiave.VOCE_RITARDO), numeroRitardo(t.ritardo), 26, coloreRitardo(p, t.ritardo))
@@ -120,8 +102,8 @@ private fun SchedaTrenoPreferito(t: SchedaPreferito, onClick: () -> Unit) {
     }
     val descrizione = listOfNotNull(
         Testi.t(Chiave.ALLE_ORE, t.ora), t.treno, t.tratta,
-        t.binario?.let { if (t.binarioPrima != null) Testi.t(Chiave.BINARIO_ERA, it, t.binarioPrima) else Testi.t(Chiave.BINARIO, it) },
-        parole, t.nota,
+        binarioOra?.let { if (binarioPrimaOra != null) Testi.t(Chiave.BINARIO_ERA, it, binarioPrimaOra) else Testi.t(Chiave.BINARIO, it) },
+        parole, notaOra,
     ).joinToString(", ")
     Row(
         Modifier.fillMaxWidth().heightIn(min = 104.dp).height(IntrinsicSize.Min).scheda(p, 20.dp)
@@ -143,13 +125,13 @@ private fun SchedaTrenoPreferito(t: SchedaPreferito, onClick: () -> Unit) {
                 )
             }
             TestoTratta(t.tratta, stile(13, colore = p.testo2))
-            if (t.binario != null) {
+            if (binarioOra != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(Testi.t(Chiave.BINARIO_PAROLA), style = stile(13, colore = p.testo2))
-                    RiquadroBinarioPiccolo(t.binario, t.statoBinario, t.binarioPrima)
+                    RiquadroBinarioPiccolo(binarioOra, t.statoBinario, binarioPrimaOra)
                 }
             }
-            if (t.nota != null) Text(t.nota, style = stile(12, colore = if (t.stato == StatoPreferito.SOPPRESSO) p.errore else p.testo2))
+            if (notaOra != null) Text(notaOra, style = stile(12, colore = if (t.stato == StatoPreferito.SOPPRESSO) p.errore else p.testo2))
         }
         DivisoreTratteggiato(12.dp)
         Column(
@@ -162,49 +144,12 @@ private fun SchedaTrenoPreferito(t: SchedaPreferito, onClick: () -> Unit) {
                 numero,
                 style = stile(dimensione, FontWeight.Bold, colore, cifreUguali = true).copy(lineHeight = (dimensione * 1.2f).sp, textAlign = TextAlign.Center),
             )
-            if (t.sotto != null) Text(t.sotto, style = stile(11, colore = p.testo2), maxLines = 1)
+            if (sottoOra != null) Text(sottoOra, style = stile(11, colore = p.testo2), maxLines = 1)
         }
     }
 }
 
 private data class Quattro<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
-
-/** Lo stato di adesso di un treno preferito, dall'andamento di oggi. */
-fun schedaPreferito(t: TrenoPreferito, andamento: Andamento?): SchedaPreferito {
-    val da = t.da
-    val a = t.a
-    val tratta = if (da != null && a != null) "${da.nomeBello} → ${a.nomeBello}" else ""
-    val base = SchedaPreferito(t.numero, t.partenza, t.nome, tratta, null, StatoBinario.PREVISTO, null, StatoPreferito.NON_SI_SA)
-    if (andamento == null) return base.copy(stato = StatoPreferito.NON_CIRCOLA, sotto = Testi.t(Chiave.OGGI_PAROLA))
-    val fermata = da?.let { s -> andamento.fermate.firstOrNull { it.codice == s.codice } ?: andamento.fermate.maxByOrNull { LeFrecce.somiglianza(it.nome, s.nome) } }
-    val effettivo = fermata?.binarioEffettivo
-    val programmato = fermata?.binarioProgrammato
-    val conBinario = base.copy(
-        binario = fermata?.binario,
-        statoBinario = when {
-            effettivo != null && programmato != null && effettivo != programmato -> StatoBinario.CAMBIATO
-            effettivo != null -> StatoBinario.CONFERMATO
-            else -> StatoBinario.PREVISTO
-        },
-        binarioPrima = if (effettivo != null && programmato != null && effettivo != programmato) programmato else null,
-    )
-    val partitoMs = fermata?.partenzaRealeMs
-    return when {
-        andamento.soppresso || fermata?.soppressa == true -> conBinario.copy(stato = StatoPreferito.SOPPRESSO)
-        partitoMs != null -> conBinario.copy(
-            stato = StatoPreferito.PARTITO,
-            sotto = Testi.t(Chiave.ALLE_ORE, OraRoma.oraMinuti(partitoMs)),
-            partitoAlle = OraRoma.oraMinuti(partitoMs),
-        )
-        andamento.nonPartito -> conBinario
-        else -> conBinario.copy(
-            stato = StatoPreferito.RITARDO,
-            ritardo = andamento.ritardo,
-            sotto = fermata?.partenzaProgrammataMs?.takeIf { andamento.ritardo > 0 }
-                ?.let { Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(it + andamento.ritardo * 60_000L)) },
-        )
-    }
-}
 
 /** «Treni preferiti» collegata ai dati: si aggiorna da sola ogni minuto mentre è aperta. */
 @Composable

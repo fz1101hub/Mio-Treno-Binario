@@ -1,6 +1,5 @@
 package it.miotreno.app.ui
 
-import it.miotreno.core.sveglia.FasciaGarantita
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -55,18 +54,14 @@ import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.schermate.SchedaSveglia
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.sveglia.ImpostazioniSveglia
-import it.miotreno.core.sveglia.Sveglia
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
-
-/** Un giorno di «I prossimi giorni»: «Giovedì 3 dicembre · Sciopero: può suonare dalle 6:15 · 6:45». */
-data class GiornoSveglia(val giorno: String, val nota: String, val ora: String)
 
 class AzioniSveglia(
     val onIndietro: () -> Unit = {},
@@ -202,57 +197,22 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
     var esatta by remember { mutableStateOf(SvegliaAndroid.puoEsatta(contesto)) }
     LaunchedEffect(Unit) { app.aggiornaScioperi() }
 
-    val massimo = if (imp.anticipoSciopero in listOf(15, 30, 45)) imp.anticipoSciopero else 30
-    val minuti = imp.ora * 60 + imp.minuto
-    val limite = (minuti - massimo).coerceAtLeast(0).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
-    val iniziali = Testi.t(Chiave.GIORNI_BREVI).split(',')
-    // I prossimi quattro giorni di sveglia, con gli scioperi del calendario.
-    val prossimi = remember(imp, scioperi) {
-        val elenco = mutableListOf<GiornoSveglia>()
-        var da = adessoMs()
-        repeat(4) {
-            val quando = Sveglia.prossima(imp, da) ?: return@repeat
-            val giorno = OraRoma.mezzanotte(quando)
-            val sciopero = scioperi.any { s ->
-                val inizio = s.inizioMs ?: return@any false
-                inizio < giorno + 86_400_000L && (s.fineMs ?: inizio) >= giorno - 6 * 3_600_000L
-            }
-            val partenza = imp.partenzaMinuti
-            val fascia = partenza?.let { FasciaGarantita.di(imp.sigla, it) }
-            elenco += GiornoSveglia(
-                giornoEsteso(quando, conAnno = false).replaceFirstChar { it.uppercase() },
-                when {
-                    !sciopero -> Testi.t(Chiave.NESSUNO_SCIOPERO)
-                    fascia != null && partenza != null -> Testi.t(
-                        Chiave.SCIOPERO_FASCIA_GARANTITA,
-                        imp.numero?.toString() ?: imp.sigla,
-                        "${partenza / 60}:${(partenza % 60).toString().padStart(2, '0')}",
-                        fascia,
-                    )
-                    else -> Testi.t(Chiave.SCIOPERO_PUO_SUONARE, limite)
-                },
-                imp.orario,
-            )
-            da = quando + 60_000L
-        }
-        elenco
-    }
+    val v = remember(imp, tratta, scioperi) { SchedaSveglia.pagina(imp, tratta, scioperi, adessoMs()) }
     ContenutoSveglia(
-        ora = imp.orario,
-        giorni = if (imp.giorni == "12345") Testi.t(Chiave.SVEGLIA_GIORNI_FERIALI) else
-            Testi.t(Chiave.SVEGLIA_NEI_GIORNI, imp.giorni.map { iniziali.getOrElse(it.digitToInt() - 1) { "" } }.joinToString(" ")),
-        treno = imp.treno?.let { Testi.t(Chiave.SVEGLIA_PER_TRENO, it, tratta?.nome ?: "") } ?: Testi.t(Chiave.SVEGLIA_SENZA_TRENO),
+        ora = v.ora,
+        giorni = v.giorni,
+        treno = v.treno,
         accesa = accesa,
-        massimo = massimo,
-        notaMassimo = Testi.t(Chiave.ANTICIPA_NOTA, massimo.toString(), limite),
-        prossimi = if (accesa) prossimi else emptyList(),
+        massimo = v.massimo,
+        notaMassimo = v.notaMassimo,
+        prossimi = if (accesa) v.prossimi else emptyList(),
         servePermesso = accesa && !esatta && Build.VERSION.SDK_INT >= 31,
         azioni = AzioniSveglia(
             onIndietro = onIndietro,
             onAccesa = { app.dati.impostaFunzione(Funzione.SVEGLIA, it) },
             onOra = { scegliOra = true },
             onTreno = { scegliTreno = true },
-            onMassimo = { app.dati.sveglia = imp.copy(anticipoSciopero = it) },
+            onMassimo = { app.dati.sveglia = SchedaSveglia.conMassimo(imp, it) },
             onPermesso = {
                 runCatching {
                     contesto.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + contesto.packageName)))
@@ -269,7 +229,7 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
             containerColor = colori.superficie,
             confirmButton = {
                 TextButton(onClick = {
-                    app.dati.sveglia = imp.copy(ora = statoOra.hour, minuto = statoOra.minute)
+                    app.dati.sveglia = SchedaSveglia.conOra(imp, statoOra.hour, statoOra.minute)
                     scegliOra = false
                 }) { Text(Testi.t(Chiave.OK), style = stile(14, FontWeight.Medium, colori.primario)) }
             },
@@ -286,13 +246,7 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
             containerColor = colori.superficie,
         ) {
             SceltaTrenoMattina(app, imp, tratta) { s ->
-                val primo = s.tratte.firstOrNull()
-                val d = OraRoma.daEpoch(s.partenzaMs)
-                app.dati.sveglia = if (primo?.numero == imp.numero) {
-                    imp.copy(numero = null, sigla = "", partenzaMinuti = null)
-                } else {
-                    imp.copy(numero = primo?.numero, sigla = primo?.nomeTreno ?: "", partenzaMinuti = d.ora * 60 + d.minuto)
-                }
+                app.dati.sveglia = SchedaSveglia.conTreno(imp, s)
                 scegliTreno = false
             }
         }
@@ -310,11 +264,7 @@ private fun SceltaTrenoMattina(app: MioTrenoApp, imp: ImpostazioniSveglia, tratt
     LaunchedEffect(tratta?.id, minuti) {
         if (tratta == null) return@LaunchedEffect
         try {
-            val domani = OraRoma.daEpoch(OraRoma.mezzanotte(adessoMs()) + 30 * 3_600_000L)
-            val da = OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, minuti / 60, minuti % 60) + 20 * 60_000L
-            val idDa = app.leFrecce.idDi(tratta.da)
-            val idA = app.leFrecce.idDi(tratta.a)
-            treni = if (idDa == null || idA == null) emptyList() else app.leFrecce.soluzioni(idDa, idA, da).take(6)
+            treni = SchedaSveglia.treni(app.leFrecce, tratta, imp, adessoMs())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -329,8 +279,7 @@ private fun SceltaTrenoMattina(app: MioTrenoApp, imp: ImpostazioniSveglia, tratt
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(if (scelto) p.selezione else p.chip)
                         .toggleable(value = scelto, role = Role.Checkbox) {
-                            val giorni = if (scelto) imp.giorni.replace(g.toString(), "") else (imp.giorni + g).toCharArray().sorted().joinToString("")
-                            app.dati.sveglia = imp.copy(giorni = giorni)
+                            app.dati.sveglia = SchedaSveglia.conGiorno(imp, g)
                         },
                     contentAlignment = Alignment.Center,
                 ) {

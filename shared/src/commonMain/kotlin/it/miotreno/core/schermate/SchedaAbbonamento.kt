@@ -1,0 +1,173 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.abbonamento.Abbonamento
+import it.miotreno.core.abbonamento.BonusAbbonamento
+import it.miotreno.core.abbonamento.EsitoPeriodo
+import it.miotreno.core.abbonamento.Spese730
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.viaggi.Viaggio
+
+// «Abbonamento», «Indennizzo dell'abbonamento» e «Spese per il 730», uguali su Android e iPhone.
+
+/** La schermata Abbonamento, senza i comandi. */
+data class PaginaAbbonamento(
+    val abbonamento: Abbonamento,
+    /** «Annuale regionale». */
+    val tipo: String,
+    /** «Scade tra 6 giorni». */
+    val stato: String,
+    val giorni: Int,
+    /** «Valido fino a lunedì 7 dicembre 2026». */
+    val validoFino: String,
+    /** «Avviso attivo da lunedì 30 novembre…», null se non c'è un promemoria. */
+    val notaPromemoria: String?,
+    /** «Pianifica propone già Roma Ostiense e Roma Tiburtina». */
+    val notaTratta: String,
+    /** Null con la funzione spenta. */
+    val statoBonus: String?,
+    val bonusBuono: Boolean,
+    val statoSpese: String?,
+)
+
+/** Un mese del grafico dell'indennizzo. */
+data class MeseIndennizzo(val iniziale: String, val nome: String, val percentuale: Int, val oltreSoglia: Boolean)
+
+data class PaginaBonus(
+    val etichetta: String,
+    val titolo: String,
+    val righe: List<String>,
+    /** «11,4%». */
+    val percentuale: String,
+    /** «446 su 3.912 treni della tratta controllati da Mio Treno». */
+    val suViaggi: String,
+    val mesi: List<MeseIndennizzo>,
+    /** Il valore in cima al grafico (almeno 20). */
+    val massimo: Int,
+    val spetta: Boolean,
+    val conDati: Boolean,
+    /** «Ricordamelo il 8 dicembre». */
+    val ricorda: String,
+    val chiedibileDaMs: Long,
+)
+
+data class VoceSpesa(val nome: String, val nota: String, val avviso: Boolean, val prezzo: String?)
+
+data class PaginaSpese(val anno: Int, val etichetta: String, val detrazione: String, val sotto: String, val voci: List<VoceSpesa>)
+
+object Abbonamenti {
+    /** Quello valido adesso, o l'ultimo a scadere. */
+    fun attuale(abbonamenti: List<Abbonamento>, adessoMs: Long): Abbonamento? =
+        abbonamenti.firstOrNull { it.valido(adessoMs) } ?: abbonamenti.maxByOrNull { it.scadenzaMs }
+
+    fun pagina(dati: DatiUtente, abbonamenti: List<Abbonamento>, viaggi: List<Viaggio>, adessoMs: Long): PaginaAbbonamento? {
+        val a = attuale(abbonamenti, adessoMs) ?: return null
+        val bonus = BonusAbbonamento.periodo(viaggi, a)
+        val anno = OraRoma.daEpoch(adessoMs).anno
+        return PaginaAbbonamento(
+            abbonamento = a,
+            tipo = Testi.t(Chiave.ABBONAMENTO_REGIONALE, Testi.t(a.tipoAbbonamento.nome)),
+            stato = a.stato(adessoMs),
+            giorni = a.giorniAllaScadenza(adessoMs),
+            validoFino = Testi.t(Chiave.VALIDO_FINO_A, Formati.giornoEsteso(a.scadenzaMs, conAnno = true)),
+            notaPromemoria = dati.prossimoPromemoriaRinnovo(adessoMs)?.let { Testi.t(Chiave.NOTA_RINNOVO, Formati.giornoEsteso(it, conAnno = false)) },
+            notaTratta = Testi.t(Chiave.PARTI_DA_TRATTA_NOTA, a.da.nomeBello, a.a.nomeBello),
+            statoBonus = if (dati.attiva(Funzione.BONUS)) statoBonus(bonus) else null,
+            bonusBuono = bonus.spetta,
+            statoSpese = if (dati.attiva(Funzione.SPESE)) {
+                Testi.t(Chiave.SPESE_STATO, anno.toString(), Formati.euro(Spese730.detrazione(Spese730.totale(abbonamenti, anno))))
+            } else {
+                null
+            },
+        )
+    }
+
+    private fun statoBonus(e: EsitoPeriodo): String = when {
+        !e.stimabile -> Testi.t(Chiave.BONUS_STATO_POCHI, BonusAbbonamento.MINIMO_VIAGGI.toString())
+        e.spetta -> Testi.t(Chiave.BONUS_STATO_SPETTA, Formati.giornoBreve(e.chiedibileDaMs))
+        else -> Testi.t(Chiave.BONUS_STATO_SOTTO, percentuale(e.millesimi))
+    }
+
+    /** 114 → "11,4%". */
+    fun percentuale(millesimi: Int): String = Formati.decimi(millesimi) + "%"
+
+    /** "Ostiense ↔ Tiburtina": senza la città, se è la stessa. */
+    fun trattaSenzaCitta(a: Abbonamento): String {
+        val primo = a.da.nomeBello.substringBefore(' ')
+        return if (a.da.nomeBello.startsWith("$primo ") && a.a.nomeBello.startsWith("$primo ")) {
+            "${a.da.nomeBello.removePrefix("$primo ")} ↔ ${a.a.nomeBello.removePrefix("$primo ")}"
+        } else {
+            a.nome
+        }
+    }
+
+    fun bonus(a: Abbonamento, viaggi: List<Viaggio>): PaginaBonus {
+        val e = BonusAbbonamento.periodo(viaggi, a)
+        val iniziali = Testi.t(Chiave.INIZI_MESI).split(',')
+        val importo = e.importoCentesimi
+        val prezzo = a.prezzoCentesimi
+        return PaginaBonus(
+            etichetta = "${Testi.t(a.tipoAbbonamento.nome)} · ${trattaSenzaCitta(a)}",
+            titolo = Testi.t(
+                when {
+                    !e.stimabile -> Chiave.BONUS_TITOLO_POCHI
+                    e.spetta -> Chiave.BONUS_TITOLO_SPETTA
+                    else -> Chiave.BONUS_TITOLO_SOTTO
+                },
+            ),
+            righe = when {
+                !e.stimabile -> listOf(Testi.t(Chiave.BONUS_STATO_POCHI, BonusAbbonamento.MINIMO_VIAGGI.toString()))
+                e.spetta -> listOfNotNull(
+                    if (importo != null && prezzo != null) Testi.t(Chiave.BONUS_CIRCA, Formati.euroBreve(importo), Formati.euroBreve(prezzo)) else null,
+                    Testi.t(Chiave.BONUS_CHIEDI_DA, Formati.giornoEsteso(e.chiedibileDaMs, conAnno = false)),
+                )
+                else -> emptyList()
+            },
+            percentuale = percentuale(e.millesimi),
+            suViaggi = Testi.t(Chiave.BONUS_SU_VIAGGI, Formati.migliaia(e.disservizi), Formati.migliaia(e.viaggi)),
+            mesi = e.mesi.map {
+                MeseIndennizzo(iniziali.getOrElse(it.mese - 1) { "" }, Formati.nomeMese(it.mese), it.percentuale, it.percentuale >= BonusAbbonamento.SOGLIA_PERCENTUALE)
+            },
+            massimo = maxOf(20, e.mesi.maxOfOrNull { it.percentuale } ?: 0),
+            spetta = e.spetta,
+            conDati = e.viaggi > 0,
+            ricorda = Testi.t(Chiave.RICORDAMI_IL, Formati.giornoBreve(e.chiedibileDaMs)),
+            chiedibileDaMs = e.chiedibileDaMs,
+        )
+    }
+
+    fun spese(abbonamenti: List<Abbonamento>, anno: Int): PaginaSpese {
+        val totale = Spese730.totale(abbonamenti, anno)
+        return PaginaSpese(
+            anno = anno,
+            etichetta = Testi.t(Chiave.SPESE_ETICHETTA, anno.toString(), (anno + 1).toString()),
+            detrazione = Formati.euro(Spese730.detrazione(totale)),
+            sotto = Testi.t(if (totale > Spese730.TETTO_CENTESIMI) Chiave.SPESE_OLTRE_TETTO else Chiave.SPESE_HAI_SPESO, Formati.euroBreve(totale)),
+            voci = abbonamenti.filter { it.annoAcquisto == anno }.sortedBy { it.inizioMs }.map { a ->
+                VoceSpesa(
+                    nome = "${Testi.t(Chiave.ABBONAMENTO_REGIONALE, Testi.t(a.tipoAbbonamento.nome))} ${trattaSenzaCitta(a)}",
+                    nota = Testi.t(Chiave.ABBONAMENTO_DAL, Formati.giornoBreve(a.inizioMs)) +
+                        if (a.prezzoCentesimi == null) " · " + Testi.t(Chiave.PREZZO_DA_AGGIUNGERE) else "",
+                    avviso = a.prezzoCentesimi == null,
+                    prezzo = a.prezzoCentesimi?.let { Formati.euroBreve(it) },
+                )
+            },
+        )
+    }
+
+    /** Il promemoria dell'indennizzo: alle 9 del primo giorno in cui si può chiedere; null se è già passato. */
+    fun promemoriaBonus(a: Abbonamento, viaggi: List<Viaggio>, adessoMs: Long): Long? {
+        val giorno = OraRoma.daEpoch(BonusAbbonamento.periodo(viaggi, a).chiedibileDaMs + 3_600_000L)
+        return OraRoma.aEpoch(giorno.anno, giorno.mese, giorno.giorno, 9, 0).takeIf { it > adessoMs }
+    }
+
+    /** Il promemoria del 730: il 30 aprile dell'anno dopo, quando di solito c'è già il precompilato. */
+    fun promemoria730(annoSpese: Int): Long = OraRoma.aEpoch(annoSpese + 1, 4, 30, 9, 0)
+
+    fun testo730(abbonamenti: List<Abbonamento>, anno: Int): String =
+        Testi.t(Chiave.PROMEMORIA730_TESTO, anno.toString(), Formati.euro(Spese730.detrazione(Spese730.totale(abbonamenti, anno))))
+}

@@ -37,6 +37,9 @@ data class PreferenzeViaggio(
         const val PREFERITO = 1
         const val EVITATO = 2
 
+        /** Le preferenze di partenza («Ripristina»), per Swift che non ha gli argomenti predefiniti. */
+        val predefinite = PreferenzeViaggio()
+
         fun tipoDi(t: Tappa): TipoPreferenza {
             val s = t.sigla.trim().uppercase()
             val c = t.categoria.lowercase()

@@ -1,0 +1,70 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.dati.TrenoPreferito
+import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
+
+// «Treni preferiti», uguale su Android e iPhone.
+
+/** Come sta un treno preferito adesso. */
+enum class StatoPreferito { RITARDO, PARTITO, SOPPRESSO, NON_CIRCOLA, NON_SI_SA }
+
+data class SchedaPreferito(
+    val numero: Int,
+    val ora: String,
+    val treno: String,
+    val tratta: String,
+    val binario: String?,
+    val statoBinario: StatoBinario,
+    val binarioPrima: String?,
+    val stato: StatoPreferito,
+    val ritardo: Int = 0,
+    /** Sotto il numero: «parte 7:45», «alle 7:00», «oggi». */
+    val sotto: String? = null,
+    val nota: String? = null,
+    /** Per i treni già partiti, l'ora reale di partenza. */
+    val partitoAlle: String? = null,
+)
+
+/** Lo stato di adesso di un treno preferito, dall'andamento di oggi. */
+fun schedaPreferito(t: TrenoPreferito, andamento: Andamento?): SchedaPreferito {
+    val da = t.da
+    val a = t.a
+    val tratta = if (da != null && a != null) "${da.nomeBello} → ${a.nomeBello}" else ""
+    val base = SchedaPreferito(t.numero, t.partenza, t.nome, tratta, null, StatoBinario.PREVISTO, null, StatoPreferito.NON_SI_SA)
+    if (andamento == null) return base.copy(stato = StatoPreferito.NON_CIRCOLA, sotto = Testi.t(Chiave.OGGI_PAROLA))
+    val fermata = da?.let { s -> andamento.fermate.firstOrNull { it.codice == s.codice } ?: andamento.fermate.maxByOrNull { LeFrecce.somiglianza(it.nome, s.nome) } }
+    val effettivo = fermata?.binarioEffettivo
+    val programmato = fermata?.binarioProgrammato
+    val conBinario = base.copy(
+        binario = fermata?.binario,
+        statoBinario = when {
+            effettivo != null && programmato != null && effettivo != programmato -> StatoBinario.CAMBIATO
+            effettivo != null -> StatoBinario.CONFERMATO
+            else -> StatoBinario.PREVISTO
+        },
+        binarioPrima = if (effettivo != null && programmato != null && effettivo != programmato) programmato else null,
+    )
+    val partitoMs = fermata?.partenzaRealeMs
+    return when {
+        andamento.soppresso || fermata?.soppressa == true -> conBinario.copy(stato = StatoPreferito.SOPPRESSO)
+        partitoMs != null -> conBinario.copy(
+            stato = StatoPreferito.PARTITO,
+            sotto = Testi.t(Chiave.ALLE_ORE, OraRoma.oraMinuti(partitoMs)),
+            partitoAlle = OraRoma.oraMinuti(partitoMs),
+        )
+        andamento.nonPartito -> conBinario
+        else -> conBinario.copy(
+            stato = StatoPreferito.RITARDO,
+            ritardo = andamento.ritardo,
+            sotto = fermata?.partenzaProgrammataMs?.takeIf { andamento.ritardo > 0 }
+                ?.let { Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(it + andamento.ritardo * 60_000L)) },
+        )
+    }
+}
+
+/** Prima che arrivino i dati: orario e tratta, senza stato. */
+fun schedaPreferitoInAttesa(t: TrenoPreferito): SchedaPreferito = schedaPreferito(t, null).copy(stato = StatoPreferito.NON_SI_SA, sotto = null)

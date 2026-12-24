@@ -1,0 +1,171 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.viaggi.RiepilogoViaggi
+import it.miotreno.core.viaggi.Statistiche
+import it.miotreno.core.viaggi.TrenoFrequente
+import it.miotreno.core.viaggi.Viaggio
+import kotlin.math.roundToInt
+
+// «Il tuo mese in treno» e «Il tuo anno in treno», uguali su Android e iPhone.
+
+/** Colori delle caselle e dei record, dalle tavole. */
+enum class ColoreNumeri { TESTO, BUONO, AVVISO, ERRORE }
+
+/** Una casella dei numeri: «38 · viaggi · 21 giorni feriali». */
+data class CasellaNumeri(val valore: String, val nome: String, val nota: String?, val colore: ColoreNumeri)
+
+/** Una riga dei treni o dei record: «Il più affidabile · Regionale 3216 delle 8:27 · 29 volte su 30». */
+data class RigaRecord(val titolo: String, val nome: String, val valore: String, val colore: ColoreNumeri)
+
+data class PaginaMese(
+    val titolo: String,
+    val sottotitolo: String,
+    val caselle: List<CasellaNumeri>,
+    val settimane: List<Int>,
+    val etichette: List<String>,
+    val treni: List<RigaRecord>,
+    /** «Venerdì 27 novembre · Regionale 3218» e «+23 min». */
+    val ritardoPiuLungo: String?,
+    val minutiPiuLungo: String?,
+    val vuoto: Boolean,
+)
+
+data class PaginaAnno(
+    val titolo: String,
+    val sottotitolo: String?,
+    val viaggi: String,
+    val km: String,
+    val paragone: String?,
+    val caselle: List<CasellaNumeri>,
+    val mesi: List<Int>,
+    /** «G», «F», «M»… quante sono le barre. */
+    val iniziali: List<String>,
+    val notaMesi: String?,
+    val record: List<RigaRecord>,
+    val vuoto: Boolean,
+    val anno: Int,
+)
+
+object Numeri {
+    /** Chilometri stimati per viaggio, come scritto nelle tavole. */
+    private const val KM_A_VIAGGIO = 10
+
+    /** kg di CO₂ risparmiati per km rispetto all'auto (0,16 − 0,03, come nel dettaglio). */
+    private const val CO2_RISPARMIO_KM = 0.13
+
+    /** «REG 3216 · 8:27» → «Regionale 3216 delle 8:27». */
+    private fun nomeTreno(t: TrenoFrequente): String {
+        val parti = t.nome.split(" · ")
+        val sigla = parti[0]
+        val ora = parti.getOrNull(1)
+        val nome = "${NomiTreni.lungo(sigla.substringBefore(' '))} ${sigla.substringAfter(' ', "")}".trim()
+        return if (ora != null) Testi.t(Chiave.TRENO_DELLE, nome, ora) else nome
+    }
+
+    private fun nomeTreno(v: Viaggio): String = "${NomiTreni.lungo(v.categoria)} ${v.sigla.substringAfterLast(' ')}".trim()
+
+    private fun inOrario(r: RiepilogoViaggi) = CasellaNumeri(
+        r.inOrario.toString(), Testi.t(Chiave.STAT_IN_ORARIO_NOME),
+        Testi.t(Chiave.STAT_IN_ORARIO_NOTA, (r.percentualeInOrario ?: 0).toString()), ColoreNumeri.BUONO,
+    )
+
+    private fun co2(r: RiepilogoViaggi) = CasellaNumeri(
+        "~${(r.viaggi * KM_A_VIAGGIO * CO2_RISPARMIO_KM).roundToInt()} kg", Testi.t(Chiave.STAT_CO2_NOME), Testi.t(Chiave.STAT_CO2_NOTA), ColoreNumeri.TESTO,
+    )
+
+    /** Il mese [mese] dell'anno [anno]. */
+    fun mese(viaggi: List<Viaggio>, tratta: Tratta?, anno: Int, mese: Int): PaginaMese {
+        val r = Statistiche.mese(viaggi, anno, mese)
+        val feriali = viaggi.map { OraRoma.daEpoch(it.partenzaMs) }
+            .filter { it.anno == anno && it.mese == mese && it.giornoSettimana <= 5 }.map { it.giorno }.distinct().size
+        val nomeMese = Formati.nomeMese(mese)
+        val lungo = r.ritardoPiuLungo
+        return PaginaMese(
+            titolo = Testi.t(Chiave.MESE_IN_TRENO, nomeMese),
+            sottotitolo = listOfNotNull(
+                "${nomeMese.replaceFirstChar { it.uppercase() }} $anno", tratta?.let { "${it.da.nomeBello} ↔ ${it.a.nomeBello}" },
+            ).joinToString(" · "),
+            caselle = listOf(
+                CasellaNumeri(r.viaggi.toString(), Testi.t(Chiave.STAT_VIAGGI_NOME), Testi.t(Chiave.STAT_GIORNI_FERIALI, feriali.toString()), ColoreNumeri.TESTO),
+                inOrario(r),
+                CasellaNumeri("${r.minutiPersi}′", Testi.t(Chiave.STAT_PERSI_NOME), Testi.t(Chiave.STAT_MINUTI_VIAGGIO, Formati.decimi(r.minutiAViaggioPer10)), ColoreNumeri.AVVISO),
+                co2(r),
+            ),
+            settimane = r.perPeriodo,
+            etichette = r.etichette,
+            treni = listOfNotNull(
+                r.piuAffidabile?.let {
+                    RigaRecord(Testi.t(Chiave.STAT_PIU_AFFIDABILE), nomeTreno(it), Testi.t(Chiave.STAT_VOLTE_IN_ORARIO, it.inOrario.toString(), it.volte.toString()), ColoreNumeri.BUONO)
+                },
+                r.menoAffidabile?.let {
+                    RigaRecord(Testi.t(Chiave.STAT_MENO_AFFIDABILE), nomeTreno(it), Testi.t(Chiave.STAT_RITARDO_MEDIO, it.ritardoMedio.toString()), ColoreNumeri.ERRORE)
+                },
+            ),
+            ritardoPiuLungo = lungo?.let { v ->
+                Testi.t(Chiave.STAT_RITARDO_GIORNO, Formati.giornoEsteso(v.partenzaMs, conAnno = false).replaceFirstChar { it.uppercase() }, nomeTreno(v))
+            },
+            minutiPiuLungo = lungo?.let { "+${it.ritardo} min" },
+            vuoto = r.viaggi == 0,
+        )
+    }
+
+    /** L'anno di [adessoMs], fino a oggi. */
+    fun anno(viaggi: List<Viaggio>, adessoMs: Long): PaginaAnno {
+        val oggi = OraRoma.daEpoch(adessoMs)
+        val r = Statistiche.anno(viaggi, oggi.anno)
+        val km = r.viaggi * KM_A_VIAGGIO
+        val mesi = r.perPeriodo.take(oggi.mese)
+        val peggiore = mesi.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
+        val ore = r.minutiPersi / 60
+        val ultimoGiorno = oggi.mese == 12 && oggi.giorno == 31
+        return PaginaAnno(
+            titolo = Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString()),
+            sottotitolo = if (ultimoGiorno) null else Testi.t(Chiave.ANNO_DAL, "${oggi.giorno} ${Formati.nomeMese(oggi.mese)}"),
+            viaggi = Testi.t(Chiave.ANNO_VIAGGI, Formati.migliaia(r.viaggi)),
+            km = Testi.t(Chiave.ANNO_KM, Formati.migliaia(km)),
+            paragone = when {
+                km > 6900 -> Testi.t(Chiave.KM_NEW_YORK)
+                km > 2400 -> Testi.t(Chiave.KM_MOSCA)
+                km > 1430 -> Testi.t(Chiave.KM_LONDRA)
+                km > 1100 -> Testi.t(Chiave.KM_PARIGI)
+                km > 480 -> Testi.t(Chiave.KM_MILANO)
+                else -> null
+            },
+            caselle = listOf(
+                CasellaNumeri(
+                    Testi.t(Chiave.STAT_PERCENTO, (r.percentualeInOrario ?: 0).toString()), Testi.t(Chiave.STAT_IN_ORARIO_NOME), inOrario(r).nota, ColoreNumeri.BUONO,
+                ),
+                CasellaNumeri(
+                    if (ore >= 1) Testi.t(Chiave.STAT_ORE_PERSE, ore.toString()) else "${r.minutiPersi}′", Testi.t(Chiave.STAT_PERSI_NOME),
+                    Testi.t(Chiave.STAT_MINUTI_PER_VIAGGIO, Formati.migliaia(r.minutiPersi), Formati.decimi(r.minutiAViaggioPer10)), ColoreNumeri.AVVISO,
+                ),
+                co2(r),
+                CasellaNumeri(r.soppressi.toString(), Testi.t(Chiave.STAT_SOPPRESSI_NOME), Testi.t(Chiave.STAT_SOPPRESSI_NOTA), ColoreNumeri.TESTO),
+            ),
+            mesi = mesi,
+            iniziali = Testi.t(Chiave.INIZI_MESI).split(',').take(mesi.size),
+            notaMesi = peggiore?.let { Testi.t(Chiave.STAT_MESE_PEGGIORE, Formati.nomeMese(it.index + 1), it.value.toString()) },
+            record = listOfNotNull(
+                r.piuPreso?.let { RigaRecord(Testi.t(Chiave.STAT_PIU_PRESO), nomeTreno(it), Testi.t(Chiave.STAT_VOLTE, it.volte.toString()), ColoreNumeri.TESTO) },
+                r.piuAffidabile?.let {
+                    RigaRecord(Testi.t(Chiave.STAT_PIU_AFFIDABILE), nomeTreno(it), Testi.t(Chiave.STAT_IN_ORARIO_PERCENTO, (it.inOrario * 100 / it.volte).toString()), ColoreNumeri.BUONO)
+                },
+                r.ritardoPiuLungo?.let { v ->
+                    RigaRecord(
+                        Testi.t(Chiave.STAT_RITARDO_PIU_LUNGO),
+                        Testi.t(Chiave.STAT_RITARDO_GIORNO, nomeTreno(v), Formati.giornoEsteso(v.partenzaMs, conAnno = false)),
+                        "+${v.ritardo} min", ColoreNumeri.ERRORE,
+                    )
+                },
+            ),
+            vuoto = r.viaggi == 0,
+            anno = oggi.anno,
+        )
+    }
+}

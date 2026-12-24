@@ -42,25 +42,17 @@ import androidx.compose.ui.unit.sp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.accessibilita.SalaBlu
 import it.miotreno.core.fonti.GuastoRfi
-import it.miotreno.core.fonti.InterpreteAccessibilita
 import it.miotreno.core.fonti.SchedaAccessibilita
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.schermate.Accessibilita
+import it.miotreno.core.schermate.StatoAccesso
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
-
-/** Una stazione nei chip: [guasto] accende il pallino arancione. */
-data class StazioneAccessibile(val nome: String, val guasto: Boolean)
-
-/** Un avviso della tavola: «Ascensore per i binari 7 e 8 fermo». */
-data class AvvisoAscensore(val titolo: String, val testo: String)
-
-/** Una riga di «Come si arriva ai binari»: [stato] true = sì, false = no, null = in parte fermo. */
-data class RigaAccesso(val nome: String, val valore: String, val stato: Boolean?)
 
 /** «Accessibilità e Sala Blu» come nella tavola M3-Accessibilita. */
 @Composable
@@ -122,15 +114,15 @@ fun ContenutoAccessibilita(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 val (sfondo, colore) = when (r.stato) {
-                                    true -> p.tonale to p.suTonale
-                                    null -> p.avvisoSfondo to p.avviso
-                                    false -> p.chip to p.testo2
+                                    StatoAccesso.SI -> p.tonale to p.suTonale
+                                    StatoAccesso.IN_PARTE -> p.avvisoSfondo to p.avviso
+                                    StatoAccesso.NO -> p.chip to p.testo2
                                 }
                                 Box(Modifier.size(22.dp).background(sfondo, CircleShape), contentAlignment = Alignment.Center) {
                                     when (r.stato) {
-                                        true -> Icon(Icone.Spunta, contentDescription = null, tint = colore, modifier = Modifier.size(14.dp))
-                                        null -> Text("!", style = stile(13, FontWeight.Bold, colore))
-                                        false -> Icon(Icone.Chiudi, contentDescription = null, tint = colore, modifier = Modifier.size(12.dp))
+                                        StatoAccesso.SI -> Icon(Icone.Spunta, contentDescription = null, tint = colore, modifier = Modifier.size(14.dp))
+                                        StatoAccesso.IN_PARTE -> Text("!", style = stile(13, FontWeight.Bold, colore))
+                                        StatoAccesso.NO -> Icon(Icone.Chiudi, contentDescription = null, tint = colore, modifier = Modifier.size(12.dp))
                                     }
                                 }
                                 Text(r.nome, style = stile(15, colore = p.testo), modifier = Modifier.weight(1f))
@@ -181,47 +173,12 @@ private fun ChipStazione(s: StazioneAccessibile, scelto: Boolean, onClick: () ->
     }
 }
 
-private fun elenco(binari: List<String>): String =
-    if (binari.size <= 1) binari.joinToString() else Testi.t(Chiave.ELENCO_E, binari.dropLast(1).joinToString(", "), binari.last())
-
-/** Gli avvisi della tavola dai guasti di RFI. */
-fun avvisiAscensori(guasti: List<GuastoRfi>): List<AvvisoAscensore> = guasti.map { g ->
-    val titolo = when {
-        g.tipo.equals("ascensore", ignoreCase = true) && g.binari.size == 1 -> Testi.t(Chiave.ASCENSORE_FERMO_UNO, g.binari.first())
-        g.tipo.equals("ascensore", ignoreCase = true) -> Testi.t(Chiave.ASCENSORE_FERMO, elenco(g.binari))
-        else -> Testi.t(Chiave.ACCESSO_FERMO, elenco(g.binari))
-    }
-    val p = g.fino.split('/').mapNotNull { it.toIntOrNull() }
-    val quando = if (p.size == 3) giornoEsteso(OraRoma.aEpoch(p[2], p[1], p[0], 12, 0), conAnno = false) else g.fino
-    AvvisoAscensore(titolo, Testi.t(Chiave.RIPARAZIONE_ENTRO, quando))
-}
-
-/** Le righe di «Come si arriva ai binari» dalla scheda di RFI e dai guasti di adesso. */
-fun righeAccesso(s: SchedaAccessibilita, guasti: List<GuastoRfi>): List<RigaAccesso> {
-    val si = Testi.t(Chiave.VALORE_SI)
-    val no = Testi.t(Chiave.VALORE_NO)
-    fun riga(chiave: Chiave, binari: List<String>) = RigaAccesso(Testi.t(chiave), if (binari.isEmpty()) no else si, binari.isNotEmpty())
-    val fermi = guasti.flatMap { it.binari }.toSet()
-    val ascensore = if (s.ascensore.isNotEmpty() && s.ascensore.any { it in fermi }) {
-        RigaAccesso(Testi.t(Chiave.PERCORSO_ASCENSORE), Testi.t(Chiave.IN_PARTE_FERMO), null)
-    } else {
-        riga(Chiave.PERCORSO_ASCENSORE, s.ascensore)
-    }
-    return listOfNotNull(
-        riga(Chiave.PERCORSO_SENZA_GRADINI, s.senzaBarriere),
-        ascensore,
-        riga(Chiave.PERCORSO_TATTILE, s.tattile),
-        riga(Chiave.MARCIAPIEDE_ALTO, s.marciapiede),
-        s.salaBlu?.let { RigaAccesso(Testi.t(Chiave.SALA_BLU_RIFERIMENTO), it, true) },
-    )
-}
-
 /** Funzioni › Accessibilità e Sala Blu: le stazioni salvate e quelle delle tratte. */
 @Composable
 fun SchermataAccessibilita(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val stazioni = remember(stato) {
-        (app.dati.stazioniPreferiteDa(stato) + app.dati.tratteDa(stato).flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.take(6)
+        Accessibilita.stazioni(app.dati.stazioniPreferiteDa(stato), app.dati.tratteDa(stato))
     }
     var scelta by remember { mutableIntStateOf(0) }
     var guasti by remember { mutableStateOf<List<GuastoRfi>?>(null) }
@@ -254,14 +211,14 @@ fun SchermataAccessibilita(app: MioTrenoApp, stato: StatoSincronizzato, onIndiet
         schede = schede + (s.codice to scheda)
     }
     val tutti = guasti.orEmpty()
-    val delle = corrente?.let { InterpreteAccessibilita.di(tutti, it.nome) }.orEmpty()
+    val delle = corrente?.let { Accessibilita.guastiDi(tutti, it) }.orEmpty()
     val apri = { url: String -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
     ContenutoAccessibilita(
         sotto = controllato?.let { Testi.t(Chiave.ACCESSIBILITA_SOTTO, OraRoma.oraMinuti(it)) },
-        stazioni = nomiCorti(stazioni).zip(stazioni) { nome, s -> StazioneAccessibile(nome, InterpreteAccessibilita.di(tutti, s.nome).isNotEmpty()) },
+        stazioni = Accessibilita.chip(stazioni, tutti),
         scelta = scelta,
-        avvisi = avvisiAscensori(delle),
-        righe = corrente?.let { s -> if (schede.containsKey(s.codice)) schede[s.codice]?.let { righeAccesso(it, delle) } else null },
+        avvisi = Accessibilita.avvisi(delle),
+        righe = corrente?.let { s -> if (schede.containsKey(s.codice)) schede[s.codice]?.let { Accessibilita.righe(it, delle) } else null },
         messaggio = when {
             corrente == null -> Testi.t(Chiave.ACCESSIBILITA_SENZA_STAZIONI)
             schede.containsKey(corrente.codice) && schede[corrente.codice] == null -> Testi.t(Chiave.SCHEDA_NON_LETTA)
@@ -270,7 +227,7 @@ fun SchermataAccessibilita(app: MioTrenoApp, stato: StatoSincronizzato, onIndiet
         },
         ricorda = ricorda,
         onScegli = { scelta = it },
-        onPagina = { apri(corrente?.let { InterpreteAccessibilita.indirizzo(it.nome) } ?: SalaBlu.ASCENSORI) },
+        onPagina = { apri(corrente?.let { Accessibilita.pagina(it) } ?: SalaBlu.ASCENSORI) },
         onRicorda = {
             ricorda = it
             app.dati.impostaFunzione(Funzione.SALA_BLU, it)
@@ -280,11 +237,4 @@ fun SchermataAccessibilita(app: MioTrenoApp, stato: StatoSincronizzato, onIndiet
         onOnline = { apri(SalaBlu.ONLINE) },
         onIndietro = onIndietro,
     )
-}
-
-/** «Ostiense», «Tiburtina» per le stazioni della stessa città, come nei chip della tavola. */
-private fun nomiCorti(stazioni: List<Stazione>): List<String> {
-    val nomi = stazioni.map { it.nomeBello }
-    val citta = nomi.map { it.substringBefore(' ') }.distinct()
-    return if (citta.size == 1 && nomi.all { ' ' in it }) nomi.map { it.substringAfter(' ') } else nomi
 }

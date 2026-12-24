@@ -43,24 +43,15 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.core.fonti.Lavori
 import it.miotreno.core.sincro.StatoSincronizzato
-import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.schermate.PaginaLavori
+import it.miotreno.core.schermate.paginaLavori
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 
 /** Un avviso come scheda della tavola M3-Lavori. */
-data class AvvisoLavori(
-    val etichetta: String,
-    val tocca: Boolean,
-    val titolo: String,
-    val testo: String,
-    val nota: String,
-    val link: String,
-)
-
 /** «Lavori sulle tue tratte» come nella tavola M3-Lavori. */
 @Composable
 fun ContenutoLavori(
@@ -165,31 +156,12 @@ internal fun SegmentatoContorno(voci: List<String>, scelta: Int, descrizione: St
     }
 }
 
-/** Le schede della tavola dagli avvisi RFI. */
-fun schedeLavori(voci: List<Lavori.Voce>): List<AvvisoLavori> = voci.map { v ->
-    val a = v.avviso
-    val giorno = OraRoma.daEpoch(a.dataMs).giornoSettimana
-    AvvisoLavori(
-        etichetta = when {
-            v.tocca -> Testi.t(Chiave.LAVORI_TOCCA)
-            giorno >= 6 -> Testi.t(Chiave.LAVORI_FINE_SETTIMANA)
-            else -> Testi.t(Chiave.LAVORI_REGIONE)
-        },
-        tocca = v.tocca,
-        titolo = giornoEsteso(a.dataMs, conAnno = false).replaceFirstChar { it.uppercase() },
-        testo = listOf(a.titoloBello, a.testo).filter { it.isNotBlank() }.joinToString(": "),
-        nota = if (v.tocca) Testi.t(Chiave.LAVORI_TOCCA_NOTA, v.stazioni.joinToString(", ").ifEmpty { "…" }) else Testi.t(Chiave.LAVORI_NON_TOCCA),
-        link = a.link,
-    )
-}
-
 /** Funzioni › Lavori sulle tue tratte. */
 @Composable
 fun SchermataLavori(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
-    var risultato by remember { mutableStateOf<Pair<List<String>, List<Lavori.Voce>>?>(null) }
-    var controllati by remember { mutableStateOf<Long?>(null) }
+    var risultato by remember { mutableStateOf<PaginaLavori?>(null) }
     var errore by remember { mutableStateOf(false) }
     var giorni by remember { mutableIntStateOf(app.locali.lavoriGiorniPrima) }
     LaunchedEffect(tratte) {
@@ -207,17 +179,12 @@ fun SchermataLavori(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: () 
                 return@LaunchedEffect
             }
         }
-        controllati = tutti.first
-        risultato = Lavori.regionali(tutti.second, tratte, adesso)
+        risultato = paginaLavori(tutti.second, tratte, tutti.first, adesso)
     }
     val r = risultato
     ContenutoLavori(
-        sotto = if (r != null && r.first.isNotEmpty()) {
-            Testi.t(Chiave.LAVORI_SOTTO, r.first.joinToString(", "), OraRoma.oraMinuti(controllati ?: adessoMs()))
-        } else {
-            null
-        },
-        schede = r?.second?.let(::schedeLavori),
+        sotto = r?.sotto,
+        schede = r?.schede,
         errore = errore,
         giorniPrima = giorni,
         onGiorniPrima = {

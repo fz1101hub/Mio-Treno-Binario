@@ -1,0 +1,154 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.cambio.CambioOrario
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.AvvisoRfi
+import it.miotreno.core.fonti.Lavori
+import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.funzioni.GruppoFunzioni
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.viaggi.Statistiche
+import it.miotreno.core.viaggi.Viaggio
+
+// «Per te», Funzioni e Fonti dei dati, uguali su Android e iPhone.
+
+/** Una voce di «Per te»; ogni piattaforma sceglie l'icona dalla [chiave]. */
+data class VocePerTe(val chiave: String, val titolo: String, val sotto: String?)
+
+object PerTe {
+    const val STAZIONE = "stazione:"
+    const val TRATTA = "tratta:"
+    const val PREFERITI = "preferiti"
+    const val SEGUITO = "seguito"
+    const val MATTINO = "mattino"
+    const val PUNTUALITA = "puntualita"
+    const val MESE = "mese"
+    const val ANNO = "anno"
+    const val LAVORI = "lavori"
+    const val CAMBIO = "cambio"
+    const val ACCESSIBILITA = "accessibilita"
+    const val ORARI = "orari"
+    const val IMPOSTAZIONI = "impostazioni"
+
+    /** Oltre questi minuti a piedi non si scrive (la stazione è lontana da dove sei adesso). */
+    const val MASSIMO_A_PIEDI = 45
+
+    fun tratte(tratte: List<Tratta>): List<VocePerTe> =
+        tratte.map { t -> VocePerTe(TRATTA + t.id, t.nomeBreve, Testi.t(Chiave.TRATTA_GIRA_SOLA)) }
+
+    /** «Il mio viaggio»: le voci fisse e quelle delle funzioni accese. */
+    fun viaggio(
+        dati: DatiUtente, tratte: List<Tratta>, viaggi: List<Viaggio>, orariSalvati: Int, avvisi: List<AvvisoRfi>?, adessoMs: Long,
+    ): List<VocePerTe> = buildList {
+        val oggi = OraRoma.daEpoch(adessoMs)
+        add(VocePerTe(PREFERITI, Testi.t(Chiave.TRENI_PREFERITI), Testi.t(Chiave.TRENI_PREFERITI_SOTTO, dati.treniPreferiti().size.toString())))
+        add(VocePerTe(SEGUITO, Testi.t(Chiave.PROMEMORIA_AVVISI), sottoSeguito(dati, adessoMs)))
+        if (dati.attiva(Funzione.RIEPILOGO)) add(VocePerTe(MATTINO, Testi.t(Chiave.RIEPILOGO_MATTINO), Testi.t(Chiave.RIEPILOGO_OGNI)))
+        if (tratte.isNotEmpty()) add(VocePerTe(PUNTUALITA, Testi.t(Chiave.PUNTUALITA_TRATTE), Testi.t(Chiave.PUNTUALITA_VOCE)))
+        if (dati.attiva(Funzione.MESE)) {
+            val r = Statistiche.mese(viaggi, oggi.anno, oggi.mese)
+            val nome = Formati.nomeMese(oggi.mese)
+            add(
+                VocePerTe(
+                    MESE, Testi.t(Chiave.MESE_IN_TRENO, nome),
+                    if (r.viaggi == 0) null
+                    else Testi.t(Chiave.MESE_SOTTO, nome.replaceFirstChar { it.uppercase() }, r.viaggi.toString(), r.minutiPersi.toString()),
+                ),
+            )
+        }
+        if (dati.attiva(Funzione.ANNO)) {
+            val r = Statistiche.anno(viaggi, oggi.anno)
+            add(
+                VocePerTe(
+                    ANNO, Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString()),
+                    if (r.viaggi > 0) Testi.t(Chiave.ANNO_SOTTO, r.viaggi.toString()) else null,
+                ),
+            )
+        }
+        if (dati.attiva(Funzione.LAVORI) && tratte.isNotEmpty()) {
+            val sotto = avvisi?.let { Lavori.regionali(it, tratte, adessoMs).second }
+                ?.let { v -> Testi.t(Chiave.LAVORI_VOCE, v.size.toString(), v.count { it.tocca }.toString()) }
+            add(VocePerTe(LAVORI, Testi.t(Chiave.LAVORI_SCHERMATA), sotto))
+        }
+        val cambio = if (dati.attiva(Funzione.CAMBIO_ORARIO)) CambioOrario.inEvidenza(adessoMs) else null
+        if (cambio != null && tratte.isNotEmpty()) {
+            add(VocePerTe(CAMBIO, Testi.t(Chiave.CAMBIO_TITOLO, Formati.giornoBreve(cambio)), null))
+        }
+        if (dati.attiva(Funzione.SALA_BLU)) add(VocePerTe(ACCESSIBILITA, Testi.t(Chiave.SALA_BLU_TITOLO), Testi.t(Chiave.SALA_BLU_LINK)))
+        add(VocePerTe(ORARI, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orariSalvati.toString())))
+        add(VocePerTe(IMPOSTAZIONI, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
+    }
+
+    private fun sottoSeguito(dati: DatiUtente, adessoMs: Long): String {
+        val seguito = dati.trenoSeguito(adessoMs) ?: return Testi.t(Chiave.NESSUN_SEGUITO_PER_TE)
+        val o = seguito.opzioni
+        val accese = listOfNotNull(
+            Testi.t(Chiave.SEG_PRIMA).takeIf { o.primaDellaPartenza },
+            Testi.t(Chiave.SEG_USCIRE).takeIf { o.uscire },
+            Testi.t(Chiave.SEG_ARRIVO).takeIf { o.arrivoA },
+            Testi.t(Chiave.SEG_RITARDO).takeIf { o.ritardo },
+        ).take(2)
+        return Testi.t(Chiave.UN_TRENO_SEGUITO, accese.joinToString(", ").ifEmpty { seguito.sigla })
+    }
+}
+
+/** Le funzioni facoltative, com'è fatta la schermata Funzioni. */
+object PaginaFunzioni {
+    /** Le funzioni che si toccano solo da questo dispositivo (usano permessi o servizi del telefono). */
+    val SOLO_QUI = setOf(
+        Funzione.SVEGLIA, Funzione.ULTIMO, Funzione.STAZIONE, Funzione.CALENDARIO, Funzione.BIGLIETTO, Funzione.CONVALIDA,
+        Funzione.STIMA, Funzione.VISTA_SEMPLICE,
+    )
+
+    /** Funzioni che mandano notifiche: chiedono il permesso quando si accendono. */
+    val CON_NOTIFICHE = setOf(Funzione.RIEPILOGO, Funzione.SVEGLIA, Funzione.LAVORI)
+
+    /** Funzioni con una schermata da vedere («Vedi com'è»). */
+    val CON_SCHERMATA = setOf(
+        Funzione.RIEPILOGO, Funzione.BONUS, Funzione.SPESE, Funzione.NOTA_SPESE, Funzione.MESE, Funzione.ANNO, Funzione.LAVORI,
+        Funzione.CAMBIO_ORARIO, Funzione.SALA_BLU,
+    )
+
+    fun soloQui(f: Funzione): Boolean = f in SOLO_QUI
+    fun conNotifiche(f: Funzione): Boolean = f in CON_NOTIFICHE
+    fun conSchermata(f: Funzione): Boolean = f in CON_SCHERMATA
+
+    fun funzioni(g: GruppoFunzioni): List<Funzione> = Funzione.perGruppo(g)
+
+    /** «6:45 nei giorni feriali · per il Regionale 3214», o null con la funzione spenta. */
+    fun sveglia(dati: DatiUtente): String? {
+        if (!dati.attiva(Funzione.SVEGLIA)) return null
+        val s = dati.sveglia
+        return listOfNotNull(
+            if (s.giorni == "12345") Testi.t(Chiave.SVEGLIA_FERIALI, s.orario) else s.orario,
+            s.treno?.let { Testi.t(Chiave.SVEGLIA_PER, it) },
+        ).joinToString(" · ")
+    }
+}
+
+/** Una fonte dei dati: nome e a cosa serve. */
+data class FonteDati(val nome: String, val nota: String)
+
+object Fonti {
+    /** Le fonti che Mio Treno usa davvero; [dataOrario] è il giorno dell'orario sul telefono in uso. */
+    fun elenco(dataOrario: String?): List<FonteDati> = listOf(
+        "ViaggiaTreno" to Chiave.FONTE_VIAGGIA_TRENO,
+        "lefrecce.it" to Chiave.FONTE_LEFRECCE,
+        "Orario ufficiale (NAP CCISS)" to Chiave.FONTE_ORARIO_UFFICIALE,
+        "Ferrovie regionali" to Chiave.FONTE_FERROVIE_REGIONALI,
+        "Italo in Viaggio" to Chiave.FONTE_ITALO,
+        "RFI Infomobilità" to Chiave.FONTE_RFI,
+        "RFI Monitor Arrivi e Partenze" to Chiave.FONTE_MONITOR_RFI,
+        "RFI Accessibilità" to Chiave.FONTE_ACCESSIBILITA_RFI,
+        "Ministero dei Trasporti" to Chiave.FONTE_SCIOPERI,
+        "Statistiche Binario" to Chiave.FONTE_BINARIO,
+        "Open-Meteo" to Chiave.FONTE_METEO,
+    ).map { (nome, nota) ->
+        val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
+        FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty())
+    }
+}

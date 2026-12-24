@@ -43,26 +43,14 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.schermate.Numeri
+import it.miotreno.core.schermate.PaginaAnno
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
-import it.miotreno.core.viaggi.RiepilogoViaggi
-import it.miotreno.core.viaggi.Statistiche
-import it.miotreno.core.viaggi.TrenoFrequente
 import java.io.File
-import kotlin.math.roundToInt
-
-/** Una casella dei numeri: «38 · viaggi · 21 giorni feriali». */
-data class Casella(val valore: String, val nome: String, val nota: String?, val colore: Colore)
-
-/** Colori delle caselle e dei record, dalle tavole. */
-enum class Colore { TESTO, BUONO, AVVISO, ERRORE }
-
-/** Una riga dei treni o dei record: «Il più affidabile · Regionale 3216 delle 8:27 · 29 volte su 30». */
-data class RigaRecord(val titolo: String, val nome: String, val valore: String, val colore: Colore)
 
 @Composable
 private fun colore(c: Colore): Color = when (c) {
@@ -85,7 +73,8 @@ private fun Caselle(caselle: List<Casella>, dimensione: Int) {
                     ) {
                         Text(c.valore, style = stile(dimensione, FontWeight.Bold, colore(c.colore)).copy(lineHeight = (dimensione * 1.1f).sp))
                         Text(c.nome, style = stile(14, FontWeight.Medium, p.testo))
-                        if (c.nota != null) Text(c.nota, style = stile(12, colore = p.testo2))
+                        val notaOra = c.nota
+                        if (notaOra != null) Text(notaOra, style = stile(12, colore = p.testo2))
                     }
                 }
                 if (coppia.size == 1) Box(Modifier.weight(1f))
@@ -273,68 +262,22 @@ fun ContenutoAnno(
     }
 }
 
-// --- Dai viaggi alle tavole -------------------------------------------------------------------------
-
-/** Chilometri stimati per viaggio, come scritto nelle tavole. */
-private const val KM_A_VIAGGIO = 10
-
-/** kg di CO₂ risparmiati per km rispetto all'auto (0,16 − 0,03, come nel dettaglio). */
-private const val CO2_RISPARMIO_KM = 0.13
-
-/** «REG 3216 · 8:27» → «Regionale 3216 delle 8:27». */
-private fun nomeTreno(t: TrenoFrequente): String {
-    val (sigla, ora) = t.nome.split(" · ").let { it[0] to it.getOrNull(1) }
-    val codice = sigla.substringBefore(' ')
-    val numero = sigla.substringAfter(' ', "")
-    val nome = "${NomiTreni.lungo(codice)} $numero".trim()
-    return if (ora != null) Testi.t(Chiave.TRENO_DELLE, nome, ora) else nome
-}
-
-private fun caselleBase(r: RiepilogoViaggi): Pair<Casella, Casella> {
-    val inOrario = Casella(
-        r.inOrario.toString(), Testi.t(Chiave.STAT_IN_ORARIO_NOME),
-        Testi.t(Chiave.STAT_IN_ORARIO_NOTA, (r.percentualeInOrario ?: 0).toString()), Colore.BUONO,
-    )
-    val co2 = Casella(
-        "~${(r.viaggi * KM_A_VIAGGIO * CO2_RISPARMIO_KM).roundToInt()} kg", Testi.t(Chiave.STAT_CO2_NOME), Testi.t(Chiave.STAT_CO2_NOTA), Colore.TESTO,
-    )
-    return inOrario to co2
-}
-
 @Composable
 fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit) {
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
-    val adesso = remember { adessoMs() }
-    val oggi = OraRoma.daEpoch(adesso)
-    val r = remember(viaggi) { Statistiche.mese(viaggi, oggi.anno, oggi.mese) }
-    val delMese = viaggi.filter { val d = OraRoma.daEpoch(it.partenzaMs); d.anno == oggi.anno && d.mese == oggi.mese }
-    val giorni = delMese.map { OraRoma.daEpoch(it.partenzaMs) }.filter { it.giornoSettimana <= 5 }.map { it.giorno }.distinct().size
+    val oggi = remember { OraRoma.daEpoch(adessoMs()) }
     val tratta = remember { app.dati.tratte().firstOrNull() }
-    val nomeMese = Formati.nomeMese(oggi.mese)
-    val (inOrario, co2) = caselleBase(r)
-    val treni = listOfNotNull(
-        r.piuAffidabile?.let { RigaRecord(Testi.t(Chiave.STAT_PIU_AFFIDABILE), nomeTreno(it), Testi.t(Chiave.STAT_VOLTE_IN_ORARIO, it.inOrario.toString(), it.volte.toString()), Colore.BUONO) },
-        r.menoAffidabile?.let { RigaRecord(Testi.t(Chiave.STAT_MENO_AFFIDABILE), nomeTreno(it), Testi.t(Chiave.STAT_RITARDO_MEDIO, it.ritardoMedio.toString()), Colore.ERRORE) },
-    )
-    val lungo = r.ritardoPiuLungo?.let { v ->
-        val d = OraRoma.daEpoch(v.partenzaMs)
-        val giorno = "${Formati.nomeGiorno(d.giornoSettimana).replaceFirstChar { it.uppercase() }} ${d.giorno} ${Formati.nomeMese(d.mese)}"
-        Testi.t(Chiave.STAT_RITARDO_GIORNO, giorno, "${NomiTreni.lungo(v.categoria)} ${v.sigla.substringAfterLast(' ')}".trim()) to "+${v.ritardo} min"
-    }
+    val v = remember(viaggi) { Numeri.mese(viaggi, tratta, oggi.anno, oggi.mese) }
+    val lungo = v.ritardoPiuLungo
     ContenutoMese(
-        titolo = Testi.t(Chiave.MESE_IN_TRENO, nomeMese),
-        sottotitolo = listOfNotNull("${nomeMese.replaceFirstChar { it.uppercase() }} ${oggi.anno}", tratta?.let { "${it.da.nomeBello} ↔ ${it.a.nomeBello}" }).joinToString(" · "),
-        caselle = listOf(
-            Casella(r.viaggi.toString(), Testi.t(Chiave.STAT_VIAGGI_NOME), Testi.t(Chiave.STAT_GIORNI_FERIALI, giorni.toString()), Colore.TESTO),
-            inOrario,
-            Casella("${r.minutiPersi}′", Testi.t(Chiave.STAT_PERSI_NOME), Testi.t(Chiave.STAT_MINUTI_VIAGGIO, Formati.decimi(r.minutiAViaggioPer10)), Colore.AVVISO),
-            co2,
-        ),
-        settimane = r.perPeriodo,
-        etichette = r.etichette,
-        treni = treni,
-        ritardo = lungo,
-        vuoto = r.viaggi == 0,
+        titolo = v.titolo,
+        sottotitolo = v.sottotitolo,
+        caselle = v.caselle,
+        settimane = v.settimane,
+        etichette = v.etichette,
+        treni = v.treni,
+        ritardo = if (lungo != null) lungo to v.minutiPiuLungo.orEmpty() else null,
+        vuoto = v.vuoto,
         onIndietro = onIndietro,
     )
 }
@@ -343,69 +286,27 @@ fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit) {
 fun SchermataAnno(app: MioTrenoApp, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
-    val adesso = remember { adessoMs() }
-    val oggi = OraRoma.daEpoch(adesso)
-    val r = remember(viaggi) { Statistiche.anno(viaggi, oggi.anno) }
+    val v = remember(viaggi) { Numeri.anno(viaggi, adessoMs()) }
     var condivisa by remember { mutableStateOf(false) }
-    val km = r.viaggi * KM_A_VIAGGIO
-    val paragone = when {
-        km > 6900 -> Testi.t(Chiave.KM_NEW_YORK)
-        km > 2400 -> Testi.t(Chiave.KM_MOSCA)
-        km > 1430 -> Testi.t(Chiave.KM_LONDRA)
-        km > 1100 -> Testi.t(Chiave.KM_PARIGI)
-        km > 480 -> Testi.t(Chiave.KM_MILANO)
-        else -> null
-    }
-    val mesi = r.perPeriodo.take(if (oggi.mese == 12 && oggi.giorno == 31) 12 else oggi.mese)
-    val peggiore = mesi.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
-    val (inOrario, co2) = caselleBase(r)
-    val ore = r.minutiPersi / 60
-    val caselle = listOf(
-        Casella(Testi.t(Chiave.STAT_PERCENTO, (r.percentualeInOrario ?: 0).toString()), Testi.t(Chiave.STAT_IN_ORARIO_NOME), inOrario.nota, Colore.BUONO),
-        Casella(
-            if (ore >= 1) Testi.t(Chiave.STAT_ORE_PERSE, ore.toString()) else "${r.minutiPersi}′", Testi.t(Chiave.STAT_PERSI_NOME),
-            Testi.t(Chiave.STAT_MINUTI_PER_VIAGGIO, Formati.migliaia(r.minutiPersi), Formati.decimi(r.minutiAViaggioPer10)), Colore.AVVISO,
-        ),
-        co2,
-        Casella(r.soppressi.toString(), Testi.t(Chiave.STAT_SOPPRESSI_NOME), Testi.t(Chiave.STAT_SOPPRESSI_NOTA), Colore.TESTO),
-    )
-    val record = listOfNotNull(
-        r.piuPreso?.let { RigaRecord(Testi.t(Chiave.STAT_PIU_PRESO), nomeTreno(it), Testi.t(Chiave.STAT_VOLTE, it.volte.toString()), Colore.TESTO) },
-        r.piuAffidabile?.let {
-            RigaRecord(Testi.t(Chiave.STAT_PIU_AFFIDABILE), nomeTreno(it), Testi.t(Chiave.STAT_IN_ORARIO_PERCENTO, (it.inOrario * 100 / it.volte).toString()), Colore.BUONO)
-        },
-        r.ritardoPiuLungo?.let { v ->
-            val d = OraRoma.daEpoch(v.partenzaMs)
-            val giorno = "${Formati.nomeGiorno(d.giornoSettimana)} ${d.giorno} ${Formati.nomeMese(d.mese)}"
-            RigaRecord(
-                Testi.t(Chiave.STAT_RITARDO_PIU_LUNGO),
-                Testi.t(Chiave.STAT_RITARDO_GIORNO, "${NomiTreni.lungo(v.categoria)} ${v.sigla.substringAfterLast(' ')}".trim(), giorno),
-                "+${v.ritardo} min", Colore.ERRORE,
-            )
-        },
-    )
-    val ultimoGiorno = oggi.mese == 12 && oggi.giorno == 31
     ContenutoAnno(
-        titolo = Testi.t(Chiave.ANNO_IN_TRENO, oggi.anno.toString()),
-        sottotitolo = if (ultimoGiorno) null else Testi.t(Chiave.ANNO_DAL, "${oggi.giorno} ${Formati.nomeMese(oggi.mese)}"),
-        viaggi = Testi.t(Chiave.ANNO_VIAGGI, Formati.migliaia(r.viaggi)),
-        km = Testi.t(Chiave.ANNO_KM, Formati.migliaia(km)),
-        paragone = paragone,
-        caselle = caselle,
-        mesi = mesi,
-        notaMesi = peggiore?.let { Testi.t(Chiave.STAT_MESE_PEGGIORE, Formati.nomeMese(it.index + 1), it.value.toString()) },
-        record = record,
-        vuoto = r.viaggi == 0,
+        titolo = v.titolo,
+        sottotitolo = v.sottotitolo,
+        viaggi = v.viaggi,
+        km = v.km,
+        paragone = v.paragone,
+        caselle = v.caselle,
+        mesi = v.mesi,
+        notaMesi = v.notaMesi,
+        record = v.record,
+        vuoto = v.vuoto,
         condivisa = condivisa,
-        onCondividi = {
-            condivisa = condividiImmagineAnno(contesto, oggi.anno, r.viaggi, km, caselle)
-        },
+        onCondividi = { condivisa = condividiImmagineAnno(contesto, v) },
         onIndietro = onIndietro,
     )
 }
 
 /** L'immagine dell'anno, solo numeri (niente stazioni), condivisa con il foglio di condivisione del telefono. */
-private fun condividiImmagineAnno(contesto: Context, anno: Int, viaggi: Int, km: Int, caselle: List<Casella>): Boolean = runCatching {
+private fun condividiImmagineAnno(contesto: Context, v: PaginaAnno): Boolean = runCatching {
     val lato = 1080
     val bitmap = Bitmap.createBitmap(lato, 1350, Bitmap.Config.ARGB_8888)
     val c = Canvas(bitmap)
@@ -413,16 +314,16 @@ private fun condividiImmagineAnno(contesto: Context, anno: Int, viaggi: Int, km:
     val pennello = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
     var y = 180f
     pennello.textSize = 56f
-    c.drawText(Testi.t(Chiave.ANNO_IMMAGINE_TITOLO, anno.toString()), 90f, y, pennello)
+    c.drawText(Testi.t(Chiave.ANNO_IMMAGINE_TITOLO, v.anno.toString()), 90f, y, pennello)
     y += 190f
     pennello.textSize = 150f
-    c.drawText(Testi.t(Chiave.ANNO_VIAGGI, Formati.migliaia(viaggi)), 90f, y, pennello)
+    c.drawText(v.viaggi, 90f, y, pennello)
     y += 100f
     pennello.textSize = 64f
     pennello.color = Color(0xFF7FDBB5).toArgb()
-    c.drawText(Testi.t(Chiave.ANNO_KM, Formati.migliaia(km)), 90f, y, pennello)
+    c.drawText(v.km, 90f, y, pennello)
     y += 80f
-    caselle.forEach { casella ->
+    v.caselle.forEach { casella ->
         y += 140f
         pennello.color = android.graphics.Color.WHITE
         pennello.textSize = 84f
@@ -435,7 +336,7 @@ private fun condividiImmagineAnno(contesto: Context, anno: Int, viaggi: Int, km:
     pennello.color = Color(0xFFC9F2E1).toArgb()
     c.drawText("Mio Treno", 90f, 1270f, pennello)
     val cartella = File(contesto.cacheDir, "condivisi").apply { mkdirs() }
-    val file = File(cartella, "anno-$anno.png")
+    val file = File(cartella, "anno-${v.anno}.png")
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(contesto, contesto.packageName + ".file", file)
     val invio = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
