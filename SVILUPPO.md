@@ -159,21 +159,23 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 - iOS: gruppo condiviso `group.it.miotreno.app` tra app, widget e complicazioni (serve abilitarlo
   nel proprio team Apple quando si firma l'app).
 
-- Orario sul telefono (come Binario): `tools/orari/pack.json` fissa i pack GTFS ufficiali (commit + SHA-256),
-  `tools/orari/costruisci_orari.py` li trasforma nell'indice «MTO1» (stazioni dal catalogo curato di Binario,
-  codici ViaggiaTreno), la CI Android lo mette in `assets/orario/orario.bin` (non nel repository).
-  `core/orario/Orario.kt` lo legge, `Pianificatore.kt` calcola i viaggi (Connection Scan, cambio minimo 5 minuti).
-  Pianifica unisce lefrecce (prezzi) e il telefono (Italo, cambi fra imprese); i treni Italo hanno sigla `ITA`
-  e il tempo reale arriva da Italo (`ViaggiaTreno.andamentoDellaTappa`). Per aggiornare un pack: nuovo commit e
-  SHA-256 in `pack.json`.
-- Ferrovie regionali (dicembre 2026): Trenord, Alto Adige (STA), EAV, TFT, Trento–Malè, ARST, FAL, Ferrotramviaria,
-  Ferrovie del Gargano, Mi.Co.Tra., Genova–Casella, dai pack già filtrati di Binario (commit e SHA-256 del suo
-  manifest). Le fermate si legano al catalogo con le regole di Binario (codice, nome con varianti entro 10 km, inizio
-  del nome entro 1 km, stazione madre); le altre restano punti del pack («eav:6003») e si raggiungono a piedi (600 m,
-  4,5 km/h + 2 min). Cambio 10 minuti nei grandi nodi. Lo stesso treno in due pack: vince il pack «locale».
-  Formato dell'indice «MTO2». Le ferrovie che ViaggiaTreno non segue (`ViaggiaTreno.SENZA_VIAGGIATRENO`) non si
-  chiedono per numero; per gli altri l'andamento vale solo se l'orario della tappa torna (`ViaggiaTreno.corrisponde`).
-  Molti pack regionali di Binario finiscono il 12/12/2026: vanno aggiornati quando Binario pubblica i nuovi.
+- Orario sul telefono: il workflow «Orari ufficiali» (`.github/workflows/orari.yml`, ogni lunedì e a mano) scarica
+  le fonti di `tools/orari/pack.json` direttamente da chi le pubblica (`tools/orari/aggiorna_orari.py`): Trenord
+  (Regione Lombardia), Alto Adige (Open Data Hub), EAV, TFT (Regione Toscana), Trento–Malè (Trentino Trasporti),
+  ARST, Genova–Casella (AMT, copia https di MobilityData), FAL, Ferrotramviaria, Ferrovie del Gargano e Mi.Co.Tra.
+  (NeTEx del NAP CCISS, convertiti con `tools/orari/netex_gtfs.py`); Italo e Trenitalia dalla conversione GTFS di
+  Clément Desouche, all'ultimo commit. Ogni file si controlla (tabelle GTFS, corse ferroviarie nei prossimi 14
+  giorni); se non va resta quello della settimana prima (cache della CI). `tools/orari/costruisci_orari.py` fa
+  l'indice «MTO2» (stazioni dal catalogo curato, codici ViaggiaTreno), pubblicato su `ci-risultati/orari/` con il
+  rapporto (`rapporto.md`, `archivi.json`); le build Android e di rilascio lo prendono con
+  `.github/scripts/orario-pubblicato.sh` solo se il formato è quello che `Orario.kt` legge. Cambiando formato, il
+  push su `tools/orari/` rifà l'indice.
+- `core/orario/Orario.kt` legge l'indice, `Pianificatore.kt` calcola i viaggi (Connection Scan): cambio 5 minuti,
+  10 nei grandi nodi, a piedi fra stazioni vicine (600 m, 4,5 km/h + 2 min), niente attese oltre 2 ore, lo stesso
+  treno in due fonti vince quella «locale». Pianifica unisce lefrecce (prezzi) e il telefono; i treni Italo hanno
+  sigla `ITA` e il tempo reale da Italo; le ferrovie che ViaggiaTreno non segue (`ViaggiaTreno.SENZA_VIAGGIATRENO`)
+  non si chiedono per numero, per gli altri l'andamento vale solo se l'orario torna (`ViaggiaTreno.corrisponde`).
+  Le stazioni fuori ViaggiaTreno («eav:6003», «NC000969») si trovano nella ricerca di Pianifica.
 
 ## Note per chi riprende
 

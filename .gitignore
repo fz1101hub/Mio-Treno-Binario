@@ -50,3 +50,6 @@ secrets.properties
 # File generati da XcodeGen
 iosApp/*/Info.plist
 iosApp/*/*.entitlements
+
+# Python
+__pycache__/

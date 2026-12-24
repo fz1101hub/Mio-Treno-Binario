@@ -1,18 +1,19 @@
-"""Costruisce l'orario compatto di Mio Treno dai pack GTFS ufficiali, come fa Binario.
+"""Costruisce l'orario compatto di Mio Treno dagli archivi GTFS scaricati da aggiorna_orari.py.
 
 Uso (sempre con python3 -I, gli archivi scaricati sono dati non fidati):
     python3 -I tools/orari/costruisci_orari.py <cartella-archivi> <file-uscita> [AAAAMMGG-inizio]
 
-Per ogni pack di pack.json: scarica l'archivio (se non c'è già nella cartella), controlla lo SHA-256, tiene le
-linee ferroviarie (route_type 2 e 100-199; per Italo e Trenitalia anche i loro bus, 3 e 700-799), lega le fermate
-alle stazioni del catalogo curato di Binario e scrive un indice binario che il core condiviso di Mio Treno legge su
-Android e iPhone (formato «MTO2», vedi Orario.kt).
+Per ogni pack di pack.json legge <cartella-archivi>/<id>.zip (se manca, il pack resta fuori e lo dice), tiene le
+linee ferroviarie (route_type 2 e 100-199; con «bus» anche i bus di linea dell'impresa, 3 e 700-799; con «linee»
+solo quelle), lega le fermate alle stazioni del catalogo curato e scrive un indice binario che il core condiviso di
+Mio Treno legge su Android e iPhone (formato «MTO2», vedi Orario.kt).
 
-Le regole sono quelle di Binario (tools/build_ios_gtfs_schedule.py, GtfsStopStationResolver, GtfsStationCodeIndex):
+Le regole per le stazioni e i cambi sono quelle di Binario (tools/build_ios_gtfs_schedule.py, GtfsStopStationResolver,
+GtfsStationCodeIndex), riscritte qui:
   - una fermata di Trenitalia o Italo si lega prima per codice;
-  - poi per nome, con le varianti di Binario («Brennero, Stazione di Brennero», «Linz Centrale 1», «Hbf»), solo
-    se una sola stazione del catalogo con quel nome è entro 10 km (1 km per un alias); poi per inizio del nome
-    entro 1 km; una fermata senza nome legato prende la stazione della sua stazione madre, se coerente;
+  - poi per nome, con le varianti («Brennero, Stazione di Brennero», «Linz Centrale 1», «Hbf»), solo se una sola
+    stazione del catalogo con quel nome è entro 10 km (1 km per un alias); poi per inizio del nome entro 1 km; una
+    fermata senza nome legato prende la stazione della sua stazione madre, se coerente;
   - le fermate che non si legano restano punti del loro pack, raggiunti a piedi (entro 600 m, 4,5 km/h + 2 min);
   - nei grandi nodi il cambio è di 10 minuti, altrove 5;
   - nel pack Italo le corse che sono copie di un'altra corsa (itinerari commerciali) si tolgono nei giorni in cui
@@ -21,7 +22,6 @@ Le regole sono quelle di Binario (tools/build_ios_gtfs_schedule.py, GtfsStopStat
 
 import csv
 import datetime
-import hashlib
 import io
 import json
 import math
@@ -30,7 +30,6 @@ import re
 import struct
 import sys
 import unicodedata
-import urllib.request
 import zipfile
 from collections import defaultdict
 
@@ -100,26 +99,6 @@ def tabella(archivio, nome):
         raise SystemExit(f"{nome}: troppo grande ({info.file_size} byte)")
     with archivio.open(nome) as f:
         yield from csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""))
-
-
-def scarica(pack, cartella):
-    percorso = os.path.join(cartella, pack["id"] + ".zip")
-    if not os.path.exists(percorso):
-        richiesta = urllib.request.Request(pack["url"], headers={"User-Agent": "MioTreno-costruisci-orari"})
-        with urllib.request.urlopen(richiesta, timeout=300) as r, open(percorso + ".tmp", "wb") as out:
-            while True:
-                blocco = r.read(1 << 20)
-                if not blocco:
-                    break
-                out.write(blocco)
-        os.replace(percorso + ".tmp", percorso)
-    h = hashlib.sha256()
-    with open(percorso, "rb") as f:
-        for blocco in iter(lambda: f.read(1 << 20), b""):
-            h.update(blocco)
-    if h.hexdigest() != pack["sha256"]:
-        raise SystemExit(f"{pack['id']}: SHA-256 diverso ({h.hexdigest()}), archivio rifiutato")
-    return percorso
 
 
 # --- Nomi delle stazioni, come Binario (build_ios_gtfs_schedule.py) ------------------------------------------------
@@ -446,6 +425,23 @@ class Indice:
         self.corse = []
         self.f_nodo, self.f_arrivo, self.f_partenza, self.f_flag = [], [], [], []
 
+    def segna(self):
+        return (len(self.pack), len(self.nodi), len(self.corse), len(self.f_nodo), len(self.servizi))
+
+    def torna(self, stato):
+        """Toglie quello che un pack non finito aveva aggiunto."""
+        pack, nodi, corse, fermate, servizi = stato
+        del self.pack[pack:]
+        for chiave in [k for k, v in self.nodo_di.items() if v >= nodi]:
+            del self.nodo_di[chiave]
+        del self.nodi[nodi:]
+        del self.corse[corse:]
+        for lista in (self.f_nodo, self.f_arrivo, self.f_partenza, self.f_flag):
+            del lista[fermate:]
+        for chiave in [k for k, v in self.servizio_di_bit.items() if v >= servizi]:
+            del self.servizio_di_bit[chiave]
+        del self.servizi[servizi:]
+
     def s(self, testo):
         testo = testo or ""
         if testo not in self.posizione:
@@ -512,15 +508,19 @@ class Indice:
             lon = numero_decimale(madre.get("stop_lon"), -180, 180)
             chiave = pack["id"] + ":" + madre["stop_id"]
             nodo_fermata[sid] = self.nodo(chiave, chiave, nome_leggibile(madre.get("stop_name") or r.get("stop_name", "")), lat, lon)
-        # Linee.
-        con_bus = pack["codici"] in ("trenitalia", "italo")
+        # Linee: quelle scelte («linee», che la fonte segna come bus), o le ferroviarie (e i bus dell'impresa).
+        con_bus = bool(pack.get("bus"))
+        scelte = set(pack.get("linee", []))
         linee = {}
         for r in tabella(archivio, "routes.txt"):
             try:
                 tipo = int((r.get("route_type") or "-1").strip())
             except ValueError:
                 continue
-            if tipo in FERROVIARI:
+            if scelte:
+                if r.get("route_id") in scelte:
+                    linee[r["route_id"]] = (0, r)
+            elif tipo in FERROVIARI:
                 linee[r["route_id"]] = (0, r)
             elif tipo in BUS and con_bus:
                 linee[r["route_id"]] = (1, r)
@@ -699,7 +699,18 @@ def main():
     catalogo = Catalogo()
     indice = Indice(inizio, GIORNI_MASSIMI)
     for pack in elenco:
-        indice.aggiungi(pack, scarica(pack, cartella), catalogo)
+        percorso = os.path.join(cartella, pack["id"] + ".zip")
+        if not os.path.exists(percorso):
+            print(f"{pack['id']}: archivio mancante, resta fuori")
+            continue
+        stato = indice.segna()
+        try:
+            indice.aggiungi(pack, percorso, catalogo)
+        except (zipfile.BadZipFile, KeyError, ValueError, OSError, csv.Error, UnicodeDecodeError) as e:
+            indice.torna(stato)
+            print(f"{pack['id']}: archivio non leggibile ({type(e).__name__}), resta fuori")
+    if not indice.pack:
+        raise SystemExit("nessun archivio leggibile")
     indice.scrivi(uscita)
 
 

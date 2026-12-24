@@ -58,6 +58,11 @@ jobs:
           else
             echo "::warning::Statistiche di Binario non scaricate"
           fi
+      - name: Orario sul telefono
+        # L'indice degli orari ufficiali che il workflow «Orari ufficiali» scarica ogni settimana da chi li pubblica.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin
       - name: Build di rilascio
         id: build
         env:

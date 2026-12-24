@@ -1,0 +1,52 @@
+name: Orari ufficiali
+# Ogni settimana scarica gli orari di Pianifica direttamente da chi li pubblica (tools/orari/pack.json: Regione
+# Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS, AMT Genova; Italo e
+# Trenitalia dalla conversione GTFS di Clément Desouche), li controlla e costruisce l'indice che le app mettono
+# dentro. L'indice e il rapporto vanno sul ramo ci-risultati, cartella orari/; le build Android lo prendono da lì.
+# Gli archivi restano nella cache: una fonte che non risponde o pubblica un file rotto lascia quello di prima.
+on:
+  schedule:
+    - cron: '41 3 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/orari/**', '.github/workflows/orari.yml']
+permissions:
+  contents: write
+concurrency:
+  group: orari
+  cancel-in-progress: false
+jobs:
+  orari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archivi della settimana prima
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/archivi-orari
+          key: orari-archivi-${{ github.run_id }}
+          restore-keys: orari-archivi-
+      - name: Scarica e controlla
+        # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I tools/orari/aggiorna_orari.py "$RUNNER_TEMP/archivi-orari" out
+      - name: Costruisci l'indice
+        run: python3 -I tools/orari/costruisci_orari.py "$RUNNER_TEMP/archivi-orari" out/orario.bin | tee out/costruzione.txt
+      - name: Riassunto
+        if: always()
+        run: |
+          [ -f out/rapporto.md ] && cat out/rapporto.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f out/costruzione.txt ]; then
+            { echo; echo '```'; tail -n 40 out/costruzione.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Pubblica l'indice
+        run: bash .github/scripts/pubblica-esito.sh out orari
+      - name: Conserva gli archivi
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/archivi-orari
+          key: orari-archivi-${{ github.run_id }}
