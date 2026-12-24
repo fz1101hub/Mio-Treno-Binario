@@ -160,12 +160,16 @@ fun ContenutoStazione(
 
 @Composable
 internal fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
+    val binarioOra = r.binario
+    val binarioPrimaOra = r.binarioPrima
+    val ritardoOra = r.ritardo
+    val notaOra = r.nota
     val p = colori
     val linea = p.divisore
     val descrizione = listOfNotNull(
         r.ora, r.treno, r.luogo,
-        r.binario?.let { if (r.binarioPrima != null) Testi.t(Chiave.BINARIO_ERA, it, r.binarioPrima) else Testi.t(Chiave.BINARIO, it) },
-        ritardoAParole(r.ritardo, r.storico, r.soppresso), r.nota,
+        binarioOra?.let { if (binarioPrimaOra != null) Testi.t(Chiave.BINARIO_ERA, it, binarioPrimaOra) else Testi.t(Chiave.BINARIO, it) },
+        ritardoAParole(ritardoOra, r.storico, r.soppresso), notaOra,
     ).joinToString(", ")
     Row(
         Modifier.fillMaxWidth().heightIn(min = 62.dp).height(IntrinsicSize.Min)
@@ -181,20 +185,20 @@ internal fun RigaTabelloneVista(r: RigaStazione, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(r.luogo, style = stile(15, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    if (r.binario != null) RiquadroBinarioPiccolo(r.binario, r.statoBinario, r.binarioPrima)
+                    if (binarioOra != null) RiquadroBinarioPiccolo(binarioOra, r.statoBinario, binarioPrimaOra)
                 }
                 Text(r.treno, style = stile(13, colore = p.testo2), maxLines = 1)
-                if (r.nota != null) Text(r.nota, style = stile(12, colore = if (r.soppresso) p.errore else p.avviso))
+                if (notaOra != null) Text(notaOra, style = stile(12, colore = if (r.soppresso) p.errore else p.avviso))
             }
         }
         DivisoreTratteggiato()
         when {
             r.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
-            r.ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, dimensione = 22)
+            ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, dimensione = 22)
             else -> ColonnaRitardo(
                 Testi.t(if (r.storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
-                numeroRitardo(r.ritardo),
-                coloreRitardo(p, r.ritardo, r.storico),
+                numeroRitardo(ritardoOra),
+                coloreRitardo(p, ritardoOra, r.storico),
                 dimensione = 22,
             )
         }

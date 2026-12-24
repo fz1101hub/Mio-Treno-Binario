@@ -111,6 +111,7 @@ fun ContenutoViaggio(
 
 @Composable
 private fun RiquadroCambio(c: CambioViaggio, onSeLaPerdi: () -> Unit) {
+    val seLaPerdiOra = c.seLaPerdi
     val p = colori
     val (sfondo, bordo, testo) = when (c.fascia.stato) {
         StatoCoincidenza.REGGE -> Triple(p.reggeSfondo, p.reggeBordo, p.suTonale)
@@ -131,9 +132,9 @@ private fun RiquadroCambio(c: CambioViaggio, onSeLaPerdi: () -> Unit) {
             if (c.fascia.storico != null) {
                 Text(c.fascia.storico + " " + Testi.t(Chiave.STATISTICHE_NON_UFFICIALI) + ".", style = stile(12, colore = testo))
             }
-            if (c.seLaPerdi != null) {
+            if (seLaPerdiOra != null) {
                 Text(
-                    c.seLaPerdi,
+                    seLaPerdiOra,
                     style = stile(13, FontWeight.Bold, testo).copy(textDecoration = TextDecoration.Underline),
                     modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(4.dp)).clickable(role = Role.Button, onClick = onSeLaPerdi),
                 )

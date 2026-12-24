@@ -89,6 +89,10 @@ val Servizio.icona: ImageVector?
 
 @Composable
 fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, azioni: AzioniDettaglio) {
+    val ritardoOra = d.ritardo
+    val sottoRitardoOra = d.sottoRitardo
+    val affidabilitaOra = d.affidabilita
+    val co2Ora = d.co2
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         Row(
@@ -111,15 +115,15 @@ fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, a
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val (testo, sfondo, colore) = when {
                     d.soppresso -> Triple(Testi.t(Chiave.SOPPRESSO), p.erroreSfondo, p.errore)
-                    d.ritardo == null -> Triple(Testi.t(Chiave.RITARDO_SCONOSCIUTO), p.chip, p.testo2)
-                    d.ritardo <= 0 -> Triple(Testi.t(Chiave.IN_ORARIO), p.tonale, p.suTonale)
-                    d.ritardo >= 10 -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, d.ritardo.toString()), p.erroreSfondo, p.errore)
-                    else -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, d.ritardo.toString()), p.avvisoSfondo, p.avviso)
+                    ritardoOra == null -> Triple(Testi.t(Chiave.RITARDO_SCONOSCIUTO), p.chip, p.testo2)
+                    ritardoOra <= 0 -> Triple(Testi.t(Chiave.IN_ORARIO), p.tonale, p.suTonale)
+                    ritardoOra >= 10 -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, ritardoOra.toString()), p.erroreSfondo, p.errore)
+                    else -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, ritardoOra.toString()), p.avvisoSfondo, p.avviso)
                 }
                 Box(Modifier.height(28.dp).background(sfondo, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                     Text(testo, style = stile(14, FontWeight.Bold, colore), maxLines = 1)
                 }
-                if (d.sottoRitardo != null) Text(d.sottoRitardo, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sottoRitardoOra != null) Text(sottoRitardoOra, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(d.treno, style = stile(24, FontWeight.Bold, p.testo))
@@ -158,13 +162,13 @@ fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, a
                         }
                     }
                 }
-                if (d.affidabilita != null || d.co2 != null) {
+                if (affidabilitaOra != null || co2Ora != null) {
                     Column(
                         Modifier.fillMaxWidth().background(p.barra, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        if (d.affidabilita != null) RigaInGrassetto(Testi.t(Chiave.AFFIDABILITA_ETICHETTA), d.affidabilita)
-                        if (d.co2 != null) RigaInGrassetto(Testi.t(Chiave.CO2_ETICHETTA), d.co2)
+                        if (affidabilitaOra != null) RigaInGrassetto(Testi.t(Chiave.AFFIDABILITA_ETICHETTA), affidabilitaOra)
+                        if (co2Ora != null) RigaInGrassetto(Testi.t(Chiave.CO2_ETICHETTA), co2Ora)
                     }
                 }
                 Row(

@@ -74,7 +74,7 @@ object FrasiVoce {
     fun prossimo(tratta: Tratta, treni: List<ProssimoTreno>, adessoMs: Long, piedi: Int?): RispostaVoce {
         val primo = treni.firstOrNull() ?: return RispostaVoce(Testi.t(Chiave.NESSUN_TRENO) + ".", tratta = tratta.nomeBreve)
         val frasi = mutableListOf(
-            bella(Testi.t(Chiave.VOCE_TRENO_PER, tratta.a.nomeBello, nomeTreno(primo.soluzione), primo.soluzione.partenza)),
+            bella(Testi.t(Chiave.VOCE_TRENO_PER, tratta.a.nomeBello, nomeTreno(primo.soluzione), primo.soluzione.partenza) + "."),
         )
         if (primo.soppresso) {
             frasi[0] = soppresso(primo)

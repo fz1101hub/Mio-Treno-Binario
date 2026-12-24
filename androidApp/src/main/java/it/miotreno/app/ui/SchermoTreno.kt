@@ -57,6 +57,8 @@ class AzioniTreno(
 /** Lo stato di un treno come nella tavola M3-Treno. [extra] è per le funzioni a scelta (stima, indennizzo). */
 @Composable
 fun ContenutoTreno(d: DatiTreno, azioni: AzioniTreno, extra: @Composable () -> Unit = {}) {
+    val prossimaNomeOra = d.prossimaNome
+    val ritardoOra = d.ritardo
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(d.titolo, azioni.onIndietro, sottotitolo = d.sotto) {
@@ -75,21 +77,21 @@ fun ContenutoTreno(d: DatiTreno, azioni: AzioniTreno, extra: @Composable () -> U
                 Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(Testi.t(Chiave.ULTIMO_RILEVAMENTO_TITOLO), style = stile(13, colore = p.testo2))
                     Text(d.ultimo ?: "–", style = stile(16, FontWeight.Medium, p.testo))
-                    if (d.prossimaNome != null) {
+                    if (prossimaNomeOra != null) {
                         Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(p.divisore))
                         Text(Testi.t(Chiave.PROSSIMA_FERMATA_TITOLO), style = stile(13, colore = p.testo2))
                         Text(
                             buildAnnotatedString {
                                 val prevista = d.prossimaPrevista
                                 if (prevista != null && prevista != d.prossimaOrario) {
-                                    append(Testi.t(Chiave.LUOGO_ALLE, d.prossimaNome, "").trimEnd() + " ")
+                                    append(Testi.t(Chiave.LUOGO_ALLE, prossimaNomeOra, "").trimEnd() + " ")
                                     withStyle(SpanStyle(color = p.avviso, fontWeight = FontWeight.Bold)) { append(prevista) }
                                     append(" ")
                                     withStyle(SpanStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal, color = p.testo2, textDecoration = TextDecoration.LineThrough)) {
                                         append(d.prossimaOrario ?: "")
                                     }
                                 } else {
-                                    append(Testi.t(Chiave.LUOGO_ALLE, d.prossimaNome, d.prossimaOrario ?: ""))
+                                    append(Testi.t(Chiave.LUOGO_ALLE, prossimaNomeOra, d.prossimaOrario ?: ""))
                                 }
                             },
                             style = stile(16, FontWeight.Medium, p.testo),
@@ -99,9 +101,9 @@ fun ContenutoTreno(d: DatiTreno, azioni: AzioniTreno, extra: @Composable () -> U
                 DivisoreTratteggiato(14.dp)
                 when {
                     d.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, larghezza = 92.dp, dimensione = 13)
-                    d.ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, larghezza = 92.dp, dimensione = 32, nota = d.dati)
+                    ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, larghezza = 92.dp, dimensione = 32, nota = d.dati)
                     else -> ColonnaRitardo(
-                        Testi.t(Chiave.VOCE_RITARDO), numeroRitardo(d.ritardo), coloreRitardo(p, d.ritardo),
+                        Testi.t(Chiave.VOCE_RITARDO), numeroRitardo(ritardoOra), coloreRitardo(p, ritardoOra),
                         larghezza = 92.dp, dimensione = 32, nota = d.dati,
                     )
                 }
@@ -171,13 +173,14 @@ private fun ACheOraArriva(future: List<FermataTreno>) {
 
 @Composable
 internal fun RigaFermataTreno(f: FermataTreno, ultima: Boolean) {
+    val binarioOra = f.binario
     val p = colori
     val attenuata = f.passata || f.soppressa
     val coloreTesto = if (attenuata) p.testo2 else p.testo
     val bordoPunto = if (attenuata) p.bordo else p.linea
     val pieno = if (attenuata) p.bordo else p.superficie
     val linea = if (attenuata) p.bordo else p.linea
-    val descrizione = listOfNotNull(f.ora, f.nome, f.nota, f.binario?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(", ")
+    val descrizione = listOfNotNull(f.ora, f.nome, f.nota, binarioOra?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(", ")
     Row(
         Modifier.fillMaxWidth().heightIn(min = 42.dp).height(IntrinsicSize.Min).clearAndSetSemantics { contentDescription = descrizione },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -197,7 +200,7 @@ internal fun RigaFermataTreno(f: FermataTreno, ultima: Boolean) {
                     Text(f.nota, style = stile(12, colore = if (f.soppressa) p.errore else if (attenuata) p.testo2 else p.avviso))
                 }
             }
-            if (f.binario != null) RiquadroBinarioPiccolo(f.binario, if (f.binarioConfermato) StatoBinario.CONFERMATO else StatoBinario.PREVISTO)
+            if (binarioOra != null) RiquadroBinarioPiccolo(binarioOra, if (f.binarioConfermato) StatoBinario.CONFERMATO else StatoBinario.PREVISTO)
         }
     }
 }

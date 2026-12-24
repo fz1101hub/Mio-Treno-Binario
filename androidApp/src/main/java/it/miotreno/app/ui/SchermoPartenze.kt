@@ -128,10 +128,11 @@ fun ContenutoPartenze(
 
 @Composable
 private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
+    val ritardoOra = c.ritardo
     val p = colori
     val descrizione = listOfNotNull(
         Testi.t(Chiave.PROSSIMA_CORSA), c.treno, Testi.t(Chiave.ALLE_ORE, c.ora), c.destinazione,
-        c.binario?.let { Testi.t(Chiave.BINARIO, it) }, ritardoAParole(c.ritardo, c.storico, c.soppresso), c.parteAlle,
+        c.binario?.let { Testi.t(Chiave.BINARIO, it) }, ritardoAParole(ritardoOra, c.storico, c.soppresso), c.parteAlle,
     ).joinToString(", ")
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).scheda(p, 20.dp).clearAndSetSemantics { contentDescription = descrizione }) {
         Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -155,11 +156,11 @@ private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
         DivisoreTratteggiato(14.dp)
         when {
             c.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, larghezza = 100.dp, dimensione = 13)
-            c.ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, larghezza = 100.dp, dimensione = 40, dimensioneVoce = 12)
+            ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, larghezza = 100.dp, dimensione = 40, dimensioneVoce = 12)
             else -> ColonnaRitardo(
                 Testi.t(if (c.storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
-                numeroRitardo(c.ritardo),
-                coloreRitardo(p, c.ritardo, c.storico),
+                numeroRitardo(ritardoOra),
+                coloreRitardo(p, ritardoOra, c.storico),
                 nota = c.parteAlle,
                 larghezza = 100.dp,
                 dimensione = 40,
@@ -173,11 +174,12 @@ private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
 
 @Composable
 private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: () -> Unit) {
+    val binarioPrimaOra = c.binarioPrima
     val p = colori
     val linea = p.divisore
     val descrizione = listOfNotNull(
         Testi.t(Chiave.ALLE_ORE, c.ora), c.treno, c.destinazione,
-        c.binario?.let { if (c.binarioPrima != null) Testi.t(Chiave.BINARIO_ERA, it, c.binarioPrima) else Testi.t(Chiave.BINARIO, it) },
+        c.binario?.let { if (binarioPrimaOra != null) Testi.t(Chiave.BINARIO_ERA, it, binarioPrimaOra) else Testi.t(Chiave.BINARIO, it) },
         ritardoAParole(c.ritardo, c.storico, c.soppresso),
         if (c.ultimo) Testi.t(Chiave.ULTIMO_DI_OGGI).lowercase() else null,
     ).joinToString(", ")
@@ -208,8 +210,8 @@ private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: (
                             val bin = c.binario
                             if (bin != null) {
                                 append(" · ")
-                                val testo = if (c.binarioPrima != null) Testi.t(Chiave.BINARIO_ERA, bin, c.binarioPrima) else Testi.t(Chiave.BINARIO, bin)
-                                if (c.binarioPrima != null) {
+                                val testo = if (binarioPrimaOra != null) Testi.t(Chiave.BINARIO_ERA, bin, binarioPrimaOra) else Testi.t(Chiave.BINARIO, bin)
+                                if (binarioPrimaOra != null) {
                                     withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = p.avviso)) { append(testo) }
                                 } else {
                                     append(testo)

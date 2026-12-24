@@ -233,6 +233,9 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
 /** Un treno di una soluzione: nome, partenza e arrivo con i binari, colonna del ritardo. */
 @Composable
 internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
+    val binarioDaOra = t.binarioDa
+    val binarioAOra = t.binarioA
+    val ritardoOra = t.ritardo
     val p = colori
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Column(
@@ -247,10 +250,10 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
                 if (conLinea) LineaFermate(Modifier.width(10.dp).height(44.dp).padding(vertical = 6.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (conLinea) 2.dp else 4.dp)) {
                     RigaOrario(t.parte, t.da) {
-                        if (t.binarioDa != null) RiquadroBinarioPiccolo(t.binarioDa, t.statoBinarioDa, t.binarioDaPrima)
+                        if (binarioDaOra != null) RiquadroBinarioPiccolo(binarioDaOra, t.statoBinarioDa, t.binarioDaPrima)
                     }
                     RigaOrario(t.arriva, t.a) {
-                        if (t.binarioA != null) RiquadroBinarioPiccolo(t.binarioA, StatoBinario.PREVISTO)
+                        if (binarioAOra != null) RiquadroBinarioPiccolo(binarioAOra, StatoBinario.PREVISTO)
                     }
                 }
             }
@@ -258,11 +261,11 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
         DivisoreTratteggiato()
         when {
             t.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
-            t.ritardo == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = t.nota)
+            ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = t.nota)
             else -> ColonnaRitardo(
                 Testi.t(if (t.storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
-                numeroRitardo(t.ritardo),
-                coloreRitardo(p, t.ritardo, t.storico),
+                numeroRitardo(ritardoOra),
+                coloreRitardo(p, ritardoOra, t.storico),
                 nota = t.nota,
             )
         }
@@ -300,6 +303,7 @@ private fun LineaFermate(modifier: Modifier) {
 
 @Composable
 private fun FasciaCambioVista(c: FasciaCambio) {
+    val storicoOra = c.storico
     val p = colori
     val (sfondo, bordo, testo) = when (c.stato) {
         StatoCoincidenza.REGGE -> Triple(p.reggeSfondo, p.reggeBordo, p.suTonale)
@@ -319,7 +323,7 @@ private fun FasciaCambioVista(c: FasciaCambio) {
             Column {
                 Text(c.titolo, style = stile(13, FontWeight.Bold, testo))
                 Text(c.sotto, style = stile(12, colore = testo))
-                if (c.storico != null) Text(c.storico, style = stile(12, FontWeight.Medium, testo))
+                if (storicoOra != null) Text(storicoOra, style = stile(12, FontWeight.Medium, testo))
             }
         }
     }
