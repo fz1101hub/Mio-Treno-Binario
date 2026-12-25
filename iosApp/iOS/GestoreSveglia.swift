@@ -28,9 +28,13 @@ final class GestoreSveglia {
         return false
     }
 
+    /// Accesa, permessa, ma iOS non l'ha presa in carico: la schermata lo dice.
+    var rifiutata = false
+
     /// Da chiamare a ogni cambiamento dei dati.
     func aggiorna(ambiente: Ambiente) {
-        let attiva = ambiente.dati.attiva(funzione: .sveglia)
+        // Accesa al primo avvio senza aver visto a che ora suona: aspetta che si apra la sua schermata.
+        let attiva = ambiente.dati.attiva(funzione: .sveglia) && ambiente.dati.svegliaConfermata
         let imp = ambiente.dati.sveglia
         let firma = "\(attiva)-\(imp.ora):\(imp.minuto)-\(imp.giorni)"
         guard firma != firmaProgrammata else { return }
@@ -59,7 +63,7 @@ final class GestoreSveglia {
     /// In background: se il treno salta o c'è sciopero, una sveglia in più, più presto.
     func controlla(ambiente: Ambiente) async {
         let imp = ambiente.dati.sveglia
-        guard ambiente.dati.attiva(funzione: .sveglia) else { return }
+        guard ambiente.dati.attiva(funzione: .sveglia), ambiente.dati.svegliaConfermata else { return }
         defer { programmaInBackground(imp: imp) }
         guard let prossima = Sveglia.shared.prossima(imp: imp, adessoMs: adesso())?.int64Value, prossima - adesso() < 14 * 3_600_000 else { return }
         let avvisi = (try? await ambiente.avvisiRfi.avvisi()) ?? []
@@ -95,10 +99,10 @@ final class GestoreSveglia {
         let memoria = UserDefaults.standard
         // Già in programma con le stesse impostazioni, da prima che l'app ripartisse: resta anche quella anticipata.
         if memoria.string(forKey: chiaveFirma) == firma, !attiva || SveglieDiSistema.esiste(chiave: chiaveBase) { return }
-        SveglieDiSistema.togli(chiave: chiaveBase)
         SveglieDiSistema.togli(chiave: chiaveExtra)
         memoria.removeObject(forKey: chiaveFirma)
         guard attiva, !imp.giorni.isEmpty else {
+            SveglieDiSistema.togli(chiave: chiaveBase)
             memoria.set(firma, forKey: chiaveFirma)
             return
         }
@@ -113,8 +117,10 @@ final class GestoreSveglia {
         )
         if await SveglieDiSistema.metti(.relative(orario), titolo: t(.svegliaTitolo), chiave: chiaveBase, ora: 0) {
             memoria.set(firma, forKey: chiaveFirma)
+            rifiutata = false
         } else {
-            firmaProgrammata = nil // si riprova al prossimo cambiamento
+            firmaProgrammata = nil // si riprova al prossimo cambiamento; intanto resta quella di prima
+            rifiutata = true
         }
     }
 }
@@ -128,7 +134,8 @@ enum SvegliaFermata {
 
     /// [chi]: il treno e la fermata, perché suoni una volta sola anche se poi il ritardo cambia.
     /// Restituisce false se iOS non permette sveglie di sistema: allora servono le notifiche.
-    static func imposta(chi: String, quandoMs: Int64?, titolo: String, accesa: Bool) async -> Bool {
+    /// [scattata]: i 5 minuti sono già cominciati (il treno ha recuperato), quindi suona subito.
+    static func imposta(chi: String, quandoMs: Int64?, titolo: String, accesa: Bool, scattata: Bool) async -> Bool {
         guard #available(iOS 26.0, *), accesa else {
             togli()
             return false
@@ -144,8 +151,11 @@ enum SvegliaFermata {
             if abs(programmata - quandoMs) <= 30_000, SveglieDiSistema.esiste(chiave: chiave) { return true }
             return await metti(quandoMs, titolo)
         }
-        // Il treno ha recuperato e i 5 minuti sono già cominciati: suona adesso.
-        if programmata > adesso() { return await metti(adesso() + 3_000, titolo.isEmpty ? t(.svegliaTitolo) : titolo) }
+        guard programmata > adesso() else { return true }
+        // Il treno ha recuperato e i 5 minuti sono già cominciati: suona adesso. Se invece non c'è più niente da aspettare
+        // (soppresso, o non ferma più lì) la sveglia si toglie, senza suonare.
+        if scattata { return await metti(adesso() + 3_000, titolo.isEmpty ? t(.svegliaTitolo) : titolo) }
+        SveglieDiSistema.togli(chiave: chiave)
         return true
     }
 
@@ -190,8 +200,10 @@ enum SveglieDiSistema {
 
     /// Mette la sveglia al posto di quella con lo stesso nome.
     static func metti(_ quando: Alarm.Schedule, titolo: String, chiave: String, ora: Int64) async -> Bool {
-        togli(chiave: chiave)
+        turni[chiave, default: 0] += 1
         let turno = turni[chiave, default: 0]
+        // Quella di prima si toglie solo quando iOS ha accettato la nuova: meglio due che nessuna.
+        let vecchia = id(chiave)
         let spegni = AlarmButton(
             text: LocalizedStringResource(String.LocalizationValue(t(.svegliaSpegni))),
             textColor: .white,
@@ -208,6 +220,7 @@ enum SveglieDiSistema {
             try? AlarmManager.shared.cancel(id: nuova)
             return true
         }
+        if let vecchia { try? AlarmManager.shared.cancel(id: vecchia) }
         UserDefaults.standard.set(nuova.uuidString, forKey: chiave)
         UserDefaults.standard.set(Double(ora), forKey: chiave + ".ora")
         return true

@@ -93,6 +93,12 @@ data class PaginaPolso(val titolo: String?, val corse: List<CorsaBreve>, val err
         internal set
 
     internal fun per(tratta: Tratta?): PaginaPolso = apply { vuoto = Polso.vuoto(tratta) }
+
+    /** La stessa pagina com'è a [ms]: senza i treni già partiti. I widget la preparano prima, una per ogni partenza. */
+    fun alle(ms: Long): PaginaPolso = copy(corse = corse.filter { it.quandoMs > ms - 60_000L }).also { it.vuoto = vuoto }
+
+    /** Quando cambia da sola: un minuto dopo ogni partenza. */
+    fun cambi(dopoMs: Long): List<Long> = corse.map { it.quandoMs + 60_000L }.filter { it > dopoMs }.distinct().sorted()
 }
 
 /** Il treno seguito in poco spazio: «FR 9518 +6′ · Arrivo 22:11 · Torino P. Nuova · bin. 17». */

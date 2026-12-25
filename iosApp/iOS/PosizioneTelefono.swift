@@ -9,7 +9,7 @@ final class PosizioneTelefono: NSObject, CLLocationManagerDelegate {
 
     private let gestore = CLLocationManager()
     /// Più schermate possono chiederla insieme: a iOS si chiede una volta, la risposta vale per tutte.
-    private var attese: [CheckedContinuation<Posizione?, Never>] = []
+    private var attese: [UUID: CheckedContinuation<CLLocation?, Never>] = [:]
     private var attesePermesso: [CheckedContinuation<Void, Never>] = []
 
     override init() {
@@ -18,7 +18,17 @@ final class PosizioneTelefono: NSObject, CLLocationManagerDelegate {
         gestore.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
-    func attuale() async -> Posizione? {
+    /// Oltre, i minuti a piedi e «che treno sono» sarebbero inventati («Posizione esatta» spenta dà un punto a chilometri).
+    private static let precisione: CLLocationAccuracy = 600
+
+    /// Con [precisa] torna nil se iOS dà solo un punto approssimativo. Al massimo [secondi]: Siri e le schermate non restano ad aspettare.
+    func attuale(precisa: Bool = false, secondi: Double = 12) async -> Posizione? {
+        guard let dove = await posizione(secondi: secondi) else { return nil }
+        if precisa, dove.horizontalAccuracy < 0 || dove.horizontalAccuracy > Self.precisione { return nil }
+        return Posizione(lat: dove.coordinate.latitude, lon: dove.coordinate.longitude)
+    }
+
+    private func posizione(secondi: Double) async -> CLLocation? {
         if gestore.authorizationStatus == .notDetermined {
             await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
                 attesePermesso.append(c)
@@ -29,24 +39,29 @@ final class PosizioneTelefono: NSObject, CLLocationManagerDelegate {
         guard stato == .authorizedWhenInUse || stato == .authorizedAlways else { return nil }
         // Quella di meno di un minuto fa va bene così.
         if let nota = gestore.location, -nota.timestamp.timeIntervalSinceNow < 60, nota.horizontalAccuracy >= 0, nota.horizontalAccuracy <= 250 {
-            return Posizione(lat: nota.coordinate.latitude, lon: nota.coordinate.longitude)
+            return nota
         }
-        return await withCheckedContinuation { (c: CheckedContinuation<Posizione?, Never>) in
-            attese.append(c)
+        let mia = UUID()
+        return await withCheckedContinuation { (c: CheckedContinuation<CLLocation?, Never>) in
+            attese[mia] = c
             if attese.count == 1 { gestore.requestLocation() }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(secondi * 1_000_000_000))
+                self.attese.removeValue(forKey: mia)?.resume(returning: nil)
+            }
         }
     }
 
-    private func rispondi(_ posizione: Posizione?) {
-        let tutte = attese
-        attese = []
+    private func rispondi(_ posizione: CLLocation?) {
+        let tutte = attese.values
+        attese = [:]
         tutte.forEach { $0.resume(returning: posizione) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         let ultima = locations.last
         Task { @MainActor in
-            self.rispondi(ultima.map { Posizione(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) })
+            self.rispondi(ultima)
         }
     }
 

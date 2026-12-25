@@ -20,6 +20,11 @@ struct ContenutoPreferenze: View {
                     voci: [VoceScelta(Ordine.veloci, t(.filtroVeloci)), VoceScelta(Ordine.cambi, t(.filtroCambi)), VoceScelta(Ordine.piedi, t(.ordinePiedi))],
                     scelta: Binding(get: { p.ordine }, set: { p = copia(ordine: $0) })
                 )
+                if p.ordine == .partenza {
+                    Nota(testo: t(.ordineNotaIphone)).padding(.horizontal, 12)
+                } else {
+                    Button(t(.ordinePartenza)) { p = copia(ordine: .partenza) }.font(.subheadline.weight(.semibold)).tint(Binario.verdeTesto).padding(.horizontal, 12)
+                }
                 TitoloGruppo(testo: t(.passoPiedi))
                 Selettore(
                     voci: [VoceScelta(Passo.lento, t(.passoLento)), VoceScelta(Passo.normale, t(.passoNormale)), VoceScelta(Passo.veloce, t(.passoVeloce))],

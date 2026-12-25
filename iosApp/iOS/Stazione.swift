@@ -102,6 +102,7 @@ struct RigaTabelloneVista: View {
 struct VistaTabellone: View {
     @EnvironmentObject private var ambiente: Ambiente
     let stazione: Stazione
+    @State private var caricato: TipoTabellone?
     @State private var tipo: TipoTabellone = .partenze
     @State private var filtro: TipoTreno = .tutti
     @State private var righe: [RigaTabellone] = []
@@ -149,13 +150,14 @@ struct VistaTabellone: View {
         }
         .sheet(item: $monitor) { r in FoglioCorsaMonitor(r: r, tipo: tipo) }
         .avvisino($messaggio)
-        .task(id: "\(tipo.name)-\(giro)") {
-            righe = []
-            quando = nil
-            while !Task.isCancelled {
-                await carica()
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
+        .mentreSiVede("\(tipo.name)-\(giro)", ogni: 60) {
+            // Tornando da un treno il tabellone resta dov'era: si svuota solo passando ad arrivi o partenze.
+            if caricato != tipo {
+                righe = []
+                quando = nil
+                caricato = tipo
             }
+            await carica()
         }
     }
 

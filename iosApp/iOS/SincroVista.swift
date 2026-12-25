@@ -50,6 +50,7 @@ struct VistaSincronizzazione: View {
     @Binding var percorso: [DestinazionePerTe]
     @State private var icloud = SincroICloud.shared.attiva
     @State private var ora = adesso()
+    @State private var messaggio: String?
 
     var body: some View {
         ContenutoSincronizzazione(
@@ -57,13 +58,16 @@ struct VistaSincronizzazione: View {
             onOra: {
                 SincroICloud.shared.sincronizza()
                 ora = adesso()
+                messaggio = SincroICloud.shared.esito()
             },
             onAllinea: { percorso.append(.allinea) }, onCopie: { percorso.append(.copie) }
         )
         .onChange(of: icloud) { _, nuovo in
             SincroICloud.shared.imposta(nuovo)
             ora = adesso()
+            if nuovo, SincroICloud.shared.senzaAccesso { messaggio = SincroICloud.shared.esito() }
         }
+        .avvisino($messaggio)
         .navigationTitle(t(.sezSincro))
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -218,7 +222,6 @@ struct VistaAllinea: View {
             guard case .success(let url) = esito else { return }
             if let testo = Self.leggi(url) { unisci(testo) } else { messaggio = t(.fileNonValido) }
         }
-        .onDisappear { ambiente.fileDaUnire = nil }
         .avvisino($messaggio)
     }
 
@@ -227,7 +230,7 @@ struct VistaAllinea: View {
     }
 
     private func unisci(_ testo: String) {
-        messaggio = SchedaCopie.shared.esito(e: ambiente.copie.unisciFile(testo: testo, adessoMs: adesso()), daCodice: false)
+        messaggio = SchedaCopie.shared.esito(e: ambiente.unisciFile(testo), daCodice: false)
     }
 
     private func scrivi() -> URL? {
@@ -246,7 +249,10 @@ struct VistaAllinea: View {
         let accesso = url.startAccessingSecurityScopedResource()
         defer { if accesso { url.stopAccessingSecurityScopedResource() } }
         guard let peso = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, peso < 4_000_000 else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
+        let testo = try? String(contentsOf: url, encoding: .utf8)
+        // La copia che iOS mette in Inbox contiene tratte e abbonamenti: letta, non serve più.
+        if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
+        return testo
     }
 }
 

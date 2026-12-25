@@ -6,8 +6,23 @@ import SwiftUI
 final class PianoViaggio: ObservableObject {
     @Published var da: Stazione?
     @Published var a: Stazione?
+    /// Il giorno scelto, come data: riaprendo l'app dopo mezzanotte «domani» non si sposta avanti. nil = oggi.
+    @Published private var data: Date?
+
     /// Giorni da oggi: 0 = oggi, 1 = domani…
-    @Published var giorno: Int32 = 0
+    var giorno: Int32 {
+        get { data.map(Self.giorni) ?? 0 }
+        set { data = newValue <= 0 ? nil : Self.fra(newValue) }
+    }
+
+    private static func fra(_ giorni: Int32) -> Date {
+        let oggi = Calendar.current.startOfDay(for: Date())
+        return Calendar.current.date(byAdding: .day, value: Int(giorni), to: oggi) ?? oggi
+    }
+
+    private static func giorni(_ data: Date) -> Int32 {
+        Int32(max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: data).day ?? 0))
+    }
     /// nil = adesso.
     @Published var ora: (ora: Int32, minuto: Int32)?
     /// «Andata e ritorno» invece di «Solo andata».
@@ -15,7 +30,11 @@ final class PianoViaggio: ObservableObject {
     /// Nei risultati di un'andata e ritorno si guarda il ritorno.
     @Published var alRitorno = false
     /// Il giorno e l'ora scelti per il ritorno; nil = quelli proposti.
-    @Published private var tornaScelto: QuandoTorno?
+    @Published private var torna: (data: Date, ora: Int32, minuto: Int32)?
+    private var tornaScelto: QuandoTorno? {
+        get { torna.map { QuandoTorno(giorno: Self.giorni($0.data), ora: $0.ora, minuto: $0.minuto) } }
+        set { torna = newValue.map { (Self.fra($0.giorno), $0.ora, $0.minuto) } }
+    }
 
     /// Da dove, per dove e quando: l'andata, o il ritorno.
     struct Verso {
@@ -276,7 +295,7 @@ struct VistaPianifica: View {
             }
         }
         .task { await ambiente.aggiornaScioperi() }
-        .task(id: tratte.map(\.id).joined()) { await caricaProssimi() }
+        .mentreSiVede(tratte.map(\.id).joined(), ogni: 120) { await caricaProssimi() }
     }
 
     /// «Domani», «18:00»: il ritorno nelle pillole.
@@ -292,21 +311,19 @@ struct VistaPianifica: View {
 
     private var righe: [RigaTrattaBreve] {
         tratte.enumerated().map { i, tratta in
-            SchedaPianifica.shared.riga(tratta: tratta, verso: verso(tratta), prossimo: prossimi[tratta.id], prima: i == 0)
+            SchedaPianifica.shared.riga(tratta: tratta, verso: verso(tratta), prossimo: prossimi[verso(tratta).id].flatMap { $0.soluzione.partenzaMs + Int64($0.ritardo?.int32Value ?? 0) * 60_000 > adesso() - 60_000 ? $0 : nil }, prima: i == 0)
         }
     }
 
     private func verso(_ tratta: Tratta) -> Tratta { tratta.versoDelMomento(adessoMs: adesso(), girare: ambiente.dati.ritornoDalle13) }
 
     private func caricaProssimi() async {
-        while !Task.isCancelled {
-            for tratta in tratte {
-                let trovati = try? await ProssimiTreni.shared.cerca(
-                    leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: verso(tratta), quanti: 1
-                )
-                if let primo = trovati?.first { prossimi[tratta.id] = primo }
+        for tratta in tratte {
+            let v = verso(tratta)
+            // Senza risposta resta quello di prima, finché non è partito; se non ce ne sono più, niente.
+            if let trovati = try? await ProssimiTreni.shared.cerca(leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: v, quanti: 1) {
+                prossimi[v.id] = trovati.first
             }
-            try? await Task.sleep(nanoseconds: 120_000_000_000)
         }
     }
 
@@ -341,7 +358,7 @@ struct VistaPianifica: View {
         if let s = try await ambiente.viaggiaTreno.cercaStazioni(testo: nome).first { return s }
         if let s = await OrarioSulTelefono.shared.stazioni(testo: nome, quante: 1).first { return s }
         // Con «Porta a porta» accesa va bene anche un indirizzo («da via Ostiense 100 a Milano»).
-        return ambiente.dati.attiva(funzione: .porta) ? await Indirizzi.cerca(nome, quanti: 1).first : nil
+        return ambiente.dati.attiva(funzione: .porta) ? await Indirizzi.cerca(nome, quanti: 1)?.first : nil
     }
 }
 
@@ -432,6 +449,9 @@ struct RicercaStazione: View {
     @State private var testo = ""
     @State private var risultati: [Stazione] = []
     @State private var errore = false
+    @State private var cercoStazioni = false
+    @State private var cercoVie = false
+    @State private var vieNonLette = false
     @State private var cercoVicina = false
     @State private var messaggio: String?
 
@@ -463,12 +483,15 @@ struct RicercaStazione: View {
                 if !recenti.isEmpty {
                     TitoloGruppo(testo: t(.indirizziRecenti))
                     elenco(recenti)
+                    Button(t(.cancellaRecenti)) { ambiente.dati.dimenticaLuoghi() }.font(.subheadline.weight(.semibold)).tint(Binario.verdeTesto).padding(.horizontal, 16)
                 }
             } else {
-                if errore && luoghi.isEmpty {
-                    StatoVuoto(caso: .testo(t(.erroreRete)))
-                } else if risultati.isEmpty && luoghi.isEmpty {
-                    StatoVuoto(caso: .testo(t(.nessunRisultato)))
+                if risultati.isEmpty && luoghi.isEmpty {
+                    // «Nessun risultato» si dice solo quando la risposta è arrivata.
+                    let dico: Chiave = cercoStazioni ? .cercoStazione : cercoVie ? .cercoIndirizzo : errore || vieNonLette ? .erroreRete : .nessunRisultato
+                    StatoVuoto(caso: .testo(t(dico)))
+                } else if cercoVie {
+                    Nota(testo: t(.cercoIndirizzo)).padding(.horizontal, 12)
                 }
                 if !risultati.isEmpty { elenco(risultati) }
                 if !luoghi.isEmpty {
@@ -484,15 +507,21 @@ struct RicercaStazione: View {
         .avvisino($messaggio)
         .task(id: testo) { await cerca() }
         .task(id: testo) {
+            vieNonLette = false
             guard indirizzi, testo.trimmingCharacters(in: .whitespaces).count >= 4 else {
                 luoghi = []
+                cercoVie = false
                 return
             }
+            cercoVie = true
             // Più lento delle stazioni: si aspetta che si smetta di scrivere.
             try? await Task.sleep(nanoseconds: 600_000_000)
             if Task.isCancelled { return }
             let trovati = await Indirizzi.cerca(testo)
-            if !Task.isCancelled { luoghi = trovati }
+            if Task.isCancelled { return }
+            luoghi = trovati ?? []
+            vieNonLette = trovati == nil
+            cercoVie = false
         }
     }
 
@@ -517,13 +546,16 @@ struct RicercaStazione: View {
         errore = false
         guard testo.trimmingCharacters(in: .whitespaces).count >= 2 else {
             risultati = []
+            cercoStazioni = false
             return
         }
+        cercoStazioni = true
         try? await Task.sleep(nanoseconds: 250_000_000)
         if Task.isCancelled { return }
         let dalTelefono = ancheOrario ? await OrarioSulTelefono.shared.stazioni(testo: testo, quante: 12) : []
         do {
             let trovate = try await ambiente.viaggiaTreno.cercaStazioni(testo: testo)
+            if Task.isCancelled { return }
             risultati = SchedaPianifica.shared.stazioniTrovate(daViaggiaTreno: trovate, dalTelefono: dalTelefono)
         } catch {
             if Task.isCancelled { return }
@@ -531,6 +563,7 @@ struct RicercaStazione: View {
             risultati = dalTelefono
             errore = dalTelefono.isEmpty
         }
+        cercoStazioni = false
     }
 
     /// Non finisce fra gli indirizzi recenti: domani «La tua posizione» è un'altra.

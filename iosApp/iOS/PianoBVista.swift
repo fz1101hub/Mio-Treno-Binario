@@ -102,6 +102,7 @@ struct VistaPianoB: View {
     @State private var scelta: String?
     @State private var richiesta: RichiestaSegui?
     @State private var riepilogo: Int32?
+    @State private var messaggio: String?
 
     var body: some View {
         let p = treni.flatMap { SchedaPianoB.shared.pagina(treni: $0, tratta: tratta, dati: ambiente.dati, adessoMs: adesso(), inCitta: inCitta) }
@@ -125,6 +126,7 @@ struct VistaPianoB: View {
         .navigationDestination(item: $riepilogo) { n in VistaRiepilogoRitardo(numero: n) }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .refreshable { await carica() }
+        .avvisino($messaggio)
         .task(id: giro) { await carica() }
     }
 
@@ -142,9 +144,16 @@ struct VistaPianoB: View {
     }
 
     private func segui(_ treno: ProssimoTreno) async {
-        guard let n = treno.soluzione.tratte.first?.numero?.int32Value,
-              let a = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: n) else { return }
-        richiesta = Mattino.shared.richiesta(t: treno, tratta: tratta, a: a)
+        guard let tappa = treno.soluzione.tratte.first else { return }
+        do {
+            guard let a = try await ambiente.viaggiaTreno.andamentoDellaTappa(tappa: tappa) else {
+                messaggio = t(.trenoOggiNo)
+                return
+            }
+            richiesta = Mattino.shared.richiesta(t: treno, tratta: tratta, a: a)
+        } catch {
+            messaggio = t(.erroreRete)
+        }
     }
 }
 

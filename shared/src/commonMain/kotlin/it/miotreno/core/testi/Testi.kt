@@ -6,6 +6,9 @@ package it.miotreno.core.testi
  * Uso: `Testi.t(Chiave.PARTENZE)`, oppure con segnaposto `Testi.t(Chiave.RITARDO_MINUTI, "5")`.
  */
 object Testi {
+    /** La lingua [codice] («it-IT», «pt_BR») è fra quelle dell'app. */
+    fun conosce(codice: String): Boolean = Lingua.entries.any { it.codice == codice.take(2).lowercase() }
+
     var lingua: Lingua = Lingua.IT
 
     fun t(chiave: Chiave): String = inLingua(chiave, lingua)

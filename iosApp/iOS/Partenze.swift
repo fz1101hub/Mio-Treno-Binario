@@ -245,12 +245,7 @@ struct VistaPartenze: View {
             }
         }
         .avvisino($messaggio)
-        .task(id: "\(mostrata?.id ?? "")-\(quanti)-\(giro)") {
-            while !Task.isCancelled {
-                await carica()
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
-            }
-        }
+        .mentreSiVede("\(mostrata?.id ?? "")-\(quanti)-\(giro)", ogni: 60) { await carica() }
     }
 
     private func corsa(_ p: ProssimoTreno, _ i: Int, _ preferiti: Set<KotlinInt>) -> CorsaPartenza {

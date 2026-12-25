@@ -10,6 +10,9 @@ struct ContenutoSveglia: View {
     var disponibile = true
     /// Le sveglie di Mio Treno sono spente nelle impostazioni di iOS.
     var negata = false
+    var rifiutata = false
+    /// «Aggiorna app in background» è spento: niente controlli.
+    var senzaSfondo = false
     var onTreno: () -> Void = {}
     @State private var scegliOra = false
 
@@ -46,6 +49,8 @@ struct ContenutoSveglia: View {
             } else if accesa, negata {
                 Button { Apri.link(UIApplication.openSettingsURLString) } label: { Riquadro(titolo: t(.svegliaNegata), testo: t(.apriImpostazioni), tono: .avviso) }.buttonStyle(.plain)
             }
+            if accesa, disponibile, !negata, rifiutata { Riquadro(titolo: t(.svegliaNonMessa), tono: .avviso) }
+            if accesa, disponibile, senzaSfondo { RiquadroImpostazioni(testo: t(.sfondoSpento)) }
             TitoloGruppo(testo: t(.anticipaMassimo))
             Selettore(voci: [15, 30, 45].map { VoceScelta(Int32($0), t(.minutiBreve, String($0))) }, scelta: $massimo)
             Nota(testo: p.notaMassimo).padding(.horizontal, 12)
@@ -94,6 +99,7 @@ struct VistaSveglia: View {
             p: p,
             accesa: Binding(get: { dati.attiva(funzione: .sveglia) }, set: { nuovo in
                 dati.impostaFunzione(funzione: .sveglia, accesa: nuovo)
+                dati.confermaSveglia()
                 if nuovo { Task { await Permessi.chiedi(per: .sveglia); negata = GestoreSveglia.negata } }
             }),
             ora: Binding(
@@ -104,12 +110,15 @@ struct VistaSveglia: View {
                 }
             ),
             massimo: Binding(get: { p.massimo }, set: { dati.sveglia = s.conMassimo(imp: dati.sveglia, minuti: $0) }),
-            disponibile: GestoreSveglia.disponibile, negata: negata,
+            disponibile: GestoreSveglia.disponibile, negata: negata, rifiutata: GestoreSveglia.shared.rifiutata,
+            senzaSfondo: UIApplication.shared.backgroundRefreshStatus != .available,
             onTreno: { scegliTreno = true }
         )
         .navigationTitle(t(.svegliaTitolo))
         .navigationBarTitleDisplayMode(.inline)
         .task { await ambiente.aggiornaScioperi() }
+        // Vista l'ora, la sveglia accesa al primo avvio può suonare.
+        .onAppear { dati.confermaSveglia() }
         .onChange(of: fase) { _, nuova in
             // Di ritorno dalle impostazioni di iOS.
             guard nuova == .active else { return }

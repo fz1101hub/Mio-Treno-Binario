@@ -13,8 +13,9 @@ struct SchedaCalendario: View {
         VStack(alignment: .leading, spacing: 10) {
             if !permesso {
                 Text(t(.calendarioPermesso)).font(.subheadline).foregroundStyle(Binario.testo2)
-                Button(t(.calendarioConsenti)) {
-                    Task { permesso = await LettoreCalendario.chiedi() }
+                Button(t(LettoreCalendario.negato ? .apriImpostazioni : .calendarioConsenti)) {
+                    // Dopo un rifiuto iOS non lo chiede più: si dà dalle impostazioni.
+                    if LettoreCalendario.negato { Apri.link(UIApplication.openSettingsURLString) } else { Task { permesso = await LettoreCalendario.chiedi() } }
                 }
                 .font(.callout.weight(.semibold)).tint(Binario.verdeTesto)
             } else if casa == nil {
@@ -39,14 +40,15 @@ struct SchedaCalendario: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .scheda()
+        .mentreSiVede("permesso") { permesso = LettoreCalendario.permesso }
         .task(id: "\(permesso)-\(casa?.codice ?? "")") { await carica() }
     }
 
     private func carica() async {
         guard permesso, let casa else { return }
         let ora = adesso()
-        if let memoria = ambiente.ultimeProposte, ora - memoria.0 < 30 * 60_000 {
-            proposte = memoria.1
+        if let memoria = ambiente.ultimeProposte, memoria.casa == casa.codice, ora - memoria.quando < 30 * 60_000 {
+            proposte = memoria.proposte
             return
         }
         let tutti = LettoreCalendario.appuntamenti(da: ora, a: ora + Int64(Calendario.shared.GIORNI) * 86_400_000)
@@ -63,7 +65,7 @@ struct SchedaCalendario: View {
             }
         }
         // Con un errore di rete la prossima volta si riprova: «nessuna proposta» non si tiene in memoria.
-        if !errore { ambiente.ultimeProposte = (ora, trovate) }
+        if !errore { ambiente.ultimeProposte = (ora, casa.codice, trovate) }
         proposte = trovate
     }
 }

@@ -71,34 +71,51 @@ struct VistaSemplice: View {
     @EnvironmentObject private var ambiente: Ambiente
     let tratta: Tratta
     let onEsci: () -> Void
-    @State private var ritorno = OraRoma.shared.daEpoch(epochMs: adesso()).ora >= 13
-    @State private var prossimo: ProssimoTreno?
+    /// Il verso scelto a mano da poco; nil = quello del momento.
+    @State private var scelto: Bool?
+    @State private var lasciata: Int64 = 0
+    @Environment(\.scenePhase) private var fase
+    @State private var treni: [ProssimoTreno] = []
+    @State private var mostrata: String?
     @State private var piedi: Int32?
     @State private var stato = 0
+    @State private var ora = adesso()
+
+    private var ritorno: Bool { scelto ?? (ambiente.dati.ritornoDalle13 && OraRoma.shared.daEpoch(epochMs: ora).ora >= 13) }
 
     var body: some View {
         ContenutoSemplice(
-            v: Semplice.shared.vista(tratta: tratta, ritorno: ritorno, treno: prossimo, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: adesso()),
-            stato: stato, onAltro: { ritorno.toggle() }, onEsci: onEsci
+            v: Semplice.shared.vista(tratta: tratta, ritorno: ritorno, treni: treni, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: ora),
+            stato: stato, onAltro: { scelto = !ritorno }, onEsci: onEsci
         )
-        .task(id: ritorno) {
-            prossimo = nil
-            piedi = nil
-            stato = 0
-            let mostrata = ritorno ? tratta.ritorno() : tratta
-            while !Task.isCancelled {
-                do {
-                    prossimo = try await ProssimiTreni.shared.cerca(
-                        leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: mostrata, quanti: 1
-                    ).first
-                    stato = 1
-                } catch {
-                    if prossimo == nil && !Task.isCancelled { stato = 2 }
-                }
-                if piedi == nil { await contaPiedi(mostrata.da) }
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
+        .onChange(of: fase) { _, nuova in
+            // Riaprendo l'app la sera si vede il ritorno, qualunque cosa si fosse scelto la mattina.
+            if nuova == .background { lasciata = adesso() }
+            if nuova == .active {
+                ora = adesso()
+                if lasciata > 0, ora - lasciata > 5 * 60_000 { scelto = nil }
             }
         }
+        .mentreSiVede("\(tratta.id)-\(ritorno)", ogni: 60) { await carica() }
+    }
+
+    private func carica() async {
+        ora = adesso()
+        let verso = ritorno ? tratta.ritorno() : tratta
+        if mostrata != verso.id {
+            treni = []
+            piedi = nil
+            stato = 0
+            mostrata = verso.id
+        }
+        do {
+            // Più di uno: se il primo è soppresso si dice quando parte quello dopo.
+            treni = try await ProssimiTreni.shared.cerca(leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: verso, quanti: 3)
+            stato = 1
+        } catch {
+            if treni.isEmpty && !Task.isCancelled { stato = 2 }
+        }
+        if piedi == nil { await contaPiedi(verso.da) }
     }
 
     /// Solo se la posizione è già consentita.
@@ -106,7 +123,7 @@ struct VistaSemplice: View {
         let permesso = CLLocationManager().authorizationStatus
         guard permesso == .authorizedWhenInUse || permesso == .authorizedAlways,
               let stazione = try? await ambiente.viaggiaTreno.posizioneStazione(codice: da.codice),
-              let tu = await PosizioneTelefono.shared.attuale() else { return }
-        piedi = Assistente.companion.minutiAPiedi(tu: tu, stazione: stazione, metriAlMinuto: ambiente.dati.preferenzeViaggio.passo.metriAlMinuto)
+              let tu = await PosizioneTelefono.shared.attuale(precisa: true) else { return }
+        piedi = Assistente.companion.minutiUtili(tu: tu, stazione: stazione, metriAlMinuto: ambiente.dati.preferenzeViaggio.passo.metriAlMinuto)?.int32Value
     }
 }

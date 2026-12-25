@@ -7,7 +7,8 @@ import SwiftUI
 /// «Indennizzo» come nella tavola iOS-Indennizzo.
 struct ContenutoIndennizzo: View {
     let p: PaginaIndennizzo
-    var ricordato = false
+    /// «Te lo ricordo alle 20:00.»
+    var ricordato: String?
     var onChiedi: () -> Void = {}
     var onRicorda: () -> Void = {}
 
@@ -56,8 +57,8 @@ struct ContenutoIndennizzo: View {
             .buttonStyle(.plain)
             .padding(.top, 6)
             if p.titolo != nil {
-                if ricordato {
-                    Text(t(.indennizzoRicordato)).font(.subheadline).foregroundStyle(Binario.ok).frame(maxWidth: .infinity, minHeight: 44)
+                if let ricordato {
+                    Text(ricordato).font(.subheadline).foregroundStyle(Binario.ok).frame(maxWidth: .infinity, minHeight: 44)
                 } else {
                     Button(action: onRicorda) {
                         Text(t(.indennizzoRicorda)).font(.body.weight(.medium)).foregroundStyle(Binario.verdeTesto).frame(maxWidth: .infinity, minHeight: 44)
@@ -104,7 +105,7 @@ struct ContenutoIndennizzo: View {
 struct VistaIndennizzo: View {
     @EnvironmentObject private var ambiente: Ambiente
     var andamento: Andamento?
-    @State private var ricordato = false
+    @State private var ricordato: String?
 
     var body: some View {
         let ora = adesso()
@@ -114,7 +115,6 @@ struct VistaIndennizzo: View {
             p: p, ricordato: ricordato,
             onChiedi: { Apri.link(p.link) },
             onRicorda: {
-                ricordato = true
                 Task { await ricorda(p) }
             }
         )
@@ -122,15 +122,14 @@ struct VistaIndennizzo: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Una notifica alle 20 (o tra un'ora, se le 20 sono passate).
+    /// Una notifica alle 20, o la mattina dopo se le 20 sono passate.
     private func ricorda(_ p: PaginaIndennizzo) async {
-        let ora = adesso()
-        let d = OraRoma.shared.daEpoch(epochMs: ora)
-        let stasera = OraRoma.shared.aEpoch(anno: d.anno, mese: d.mese, giorno: d.giorno, ora: 20, minuto: 0)
+        let quando = Ritardi.shared.quandoRicordare(adessoMs: adesso())
         await Promemoria.imposta(
-            "indennizzo", acceso: true, quandoMs: stasera > ora ? stasera : ora + 3_600_000,
-            titolo: t(.indennizzoPromemoria, p.treno?.treno ?? ""), testo: p.promemoria, apri: "indennizzo"
+            "indennizzo", acceso: true, quandoMs: quando.quandoMs, titolo: t(.indennizzoPromemoria, p.treno?.treno ?? ""), testo: p.promemoria, apri: "indennizzo"
         )
+        let permesso = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        ricordato = permesso == .denied ? t(.notificheSpente) : quando.testo
     }
 }
 
@@ -186,9 +185,11 @@ struct SchedaRiepilogoRitardo: View {
 struct ContenutoRiepilogoRitardo: View {
     let r: RiepilogoRitardo?
     var caricamento = false
+    var errore = false
     var immagine: Image?
     var onSalva: () -> Void = {}
     var onRimborsi: () -> Void = {}
+    var onRiprova: () -> Void = {}
 
     var body: some View {
         Schermata(spazio: 10) {
@@ -208,7 +209,7 @@ struct ContenutoRiepilogoRitardo: View {
                     .buttonStyle(.plain)
                 }
             } else {
-                StatoVuoto(caso: caricamento ? .attesa : .testo(t(.ritardoNonAncora)))
+                StatoVuoto(caso: caricamento ? .attesa : errore ? .errore(onRiprova) : .testo(t(.ritardoNonAncora)))
             }
             GruppoRighe {
                 Button(action: onRimborsi) { RigaMenu(titolo: t(.ritardoRimborsi), sotto: t(.ritardoRimborsiNota)) }.buttonStyle(.plain)
@@ -230,15 +231,17 @@ struct VistaRiepilogoRitardo: View {
     var numero: Int32?
     @State private var r: RiepilogoRitardo?
     @State private var caricamento = true
+    @State private var errore = false
     @State private var immagine: UIImage?
     @State private var messaggio: String?
     @State private var rimborsi = false
 
     var body: some View {
         ContenutoRiepilogoRitardo(
-            r: r, caricamento: caricamento, immagine: immagine.map { Image(uiImage: $0) },
+            r: r, caricamento: caricamento, errore: errore, immagine: immagine.map { Image(uiImage: $0) },
             onSalva: { Task { await salva() } },
-            onRimborsi: { rimborsi = true }
+            onRimborsi: { rimborsi = true },
+            onRiprova: { Task { await carica(); if let r { immagine = disegna(r) } } }
         )
         .navigationTitle(t(.ritardoTitolo))
         .navigationBarTitleDisplayMode(.inline)
@@ -256,7 +259,16 @@ struct VistaRiepilogoRitardo: View {
             r = Ritardi.shared.riepilogo(v: v)
             if r != nil { return }
         }
-        guard let numero, let a = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero) else { return }
+        guard let numero else { return }
+        errore = false
+        let trovato: Andamento?
+        do {
+            trovato = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
+        } catch {
+            errore = !Task.isCancelled
+            return
+        }
+        guard let a = trovato else { return }
         let seguito = ambiente.dati.trenoSeguito(adessoMs: adesso()).flatMap { $0.numero == numero ? $0 : nil }
         r = Ritardi.shared.riepilogo(a: a, sali: seguito?.sali, scendi: seguito?.scendi)
     }

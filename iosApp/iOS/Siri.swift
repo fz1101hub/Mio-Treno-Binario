@@ -40,7 +40,8 @@ enum RispostaSiri {
         var piedi: KotlinInt?
         let stato = CLLocationManager().authorizationStatus
         if stato == .authorizedAlways || stato == .authorizedWhenInUse {
-            let tu = await PosizioneTelefono.shared.attuale()
+            // Al massimo tre secondi: serve solo per «quando uscire», la risposta non deve aspettarla.
+            let tu = await PosizioneTelefono.shared.attuale(precisa: true, secondi: 3)
             let passo = ambiente.dati.preferenzeViaggio.passo.metriAlMinuto
             piedi = try await ambiente.voce.piedi(tratta: tratta, tu: tu, metriAlMinuto: passo)
         }

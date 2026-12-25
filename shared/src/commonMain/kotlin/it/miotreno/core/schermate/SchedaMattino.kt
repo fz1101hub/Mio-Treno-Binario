@@ -58,7 +58,7 @@ data class IndennizzoVista(val percentuale: String, val testo: String, val link:
 data class TestataMattino(val ora: String, val saluto: String, val sottotitolo: String)
 
 /** Il treno da prendere ([primo]), con la sua scheda, e quello dopo. */
-data class VistaDelMattino(val primo: ProssimoTreno?, val uscita: UscitaVista?, val seLoPerdi: SeLoPerdiVista?)
+data class VistaDelMattino(val primo: ProssimoTreno?, val uscita: UscitaVista?, val seLoPerdi: SeLoPerdiVista?, val dopo: ProssimoTreno? = null)
 
 object Mattino {
     private const val MINUTO = 60_000L
@@ -125,7 +125,7 @@ object Mattino {
                 esci = if (piedi != null) Testi.t(Chiave.ESCI_ALLE_ORA, OraRoma.oraMinuti(esci)) else null,
             )
         }
-        return VistaDelMattino(primo, uscita, seLoPerdi)
+        return VistaDelMattino(primo, uscita, seLoPerdi, dopo)
     }
 
     /** «Buongiorno», «Martedì 1 dicembre · andata: Casa → Lavoro»; [base] è la tratta com'è salvata. */

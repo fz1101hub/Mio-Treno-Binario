@@ -184,6 +184,7 @@ private struct VistaAndamento: View {
                     onSegui: {
                         if seguito { GestoreSegui.shared.smetti(ambiente: ambiente) }
                         else if !a.soppresso, !a.arrivato { richiesta = RichiestaSegui.companion.perTreno(a: a) }
+                        else { messaggio = t(a.soppresso ? .trenoNonSiSegue : .trenoGiaArrivato) }
                     }
                 ) {
                     // Funzione «Stima»: solo se il treno è tra due fermate.
@@ -233,12 +234,7 @@ private struct VistaAndamento: View {
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .avvisino($messaggio)
-        .task(id: giro) {
-            while !Task.isCancelled {
-                await aggiorna()
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
-            }
-        }
+        .mentreSiVede(giro, ogni: 60) { await aggiorna() }
     }
 
     private func vuoto(_ caso: StatoVuoto.Caso) -> some View {
@@ -292,7 +288,7 @@ private struct RigaStima: View {
     private func calcola() async {
         inCorso = true
         defer { inCorso = false }
-        guard let posizione = await PosizioneTelefono.shared.attuale() else {
+        guard let posizione = await PosizioneTelefono.shared.attuale(precisa: true) else {
             testo = t(.stimaNoPosizione)
             return
         }

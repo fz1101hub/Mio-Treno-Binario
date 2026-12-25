@@ -29,6 +29,8 @@ struct AttributiTreno: ActivityAttributes {
         var partito: Bool
         /// Con «Piano B» acceso e il treno soppresso o molto in ritardo: da dove a dove, per aprire le alternative.
         var pianoB: String?
+        /// L'ora del dato: ad app chiusa iOS può non aggiornarlo per un pezzo, e allora si dice di quando è.
+        var aggiornato: String?
 
         /// Che cosa apre un tocco: le alternative se servono, altrimenti «In viaggio».
         var indirizzo: URL? {

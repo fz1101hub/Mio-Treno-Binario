@@ -6,6 +6,9 @@ struct ContenutoAccessibilita: View {
     var sotto: String?
     let stazioni: [StazioneAccessibile]
     @Binding var scelta: Int
+    /// RFI non risponde: dello stato degli ascensori non si sa niente.
+    var nonSiSa = false
+    var onRiprova: () -> Void = {}
     var avvisi: [AvvisoAscensore] = []
     var righe: [RigaAccesso]?
     var messaggio: String?
@@ -29,6 +32,15 @@ struct ContenutoAccessibilita: View {
                 }
             }
             if let sotto { Nota(testo: sotto).padding(.horizontal, 12) }
+            if nonSiSa {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(t(.accessibilitaNonLetta)).font(.callout).foregroundStyle(Binario.avviso)
+                    Button(t(.riprova), action: onRiprova).font(.callout.weight(.semibold)).tint(Binario.avviso)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
             ForEach(Array(avvisi.enumerated()), id: \.offset) { _, a in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(a.titolo).font(.callout.weight(.semibold)).foregroundStyle(Binario.avviso)
@@ -70,7 +82,7 @@ struct ContenutoAccessibilita: View {
         }
     }
 
-    private func nome(_ s: StazioneAccessibile) -> String { s.guasto ? s.nome + " ⚠︎" : s.nome }
+    private func nome(_ s: StazioneAccessibile) -> String { s.guasto?.boolValue == true ? s.nome + " ⚠︎" : s.nome }
 }
 
 struct VistaAccessibilita: View {
@@ -78,6 +90,8 @@ struct VistaAccessibilita: View {
     @State private var scelta = 0
     @State private var guasti: [GuastoRfi]?
     @State private var controllato: Int64?
+    @State private var errore = false
+    @State private var giro = 0
     @State private var schede: [String: SchedaAccessibilita?] = [:]
 
     var body: some View {
@@ -89,9 +103,10 @@ struct VistaAccessibilita: View {
         let letta: SchedaAccessibilita?? = corrente.flatMap { schede[$0.codice] }
         ContenutoAccessibilita(
             sotto: controllato.map { t(.accessibilitaSotto, oraMinuti($0)) },
-            stazioni: Accessibilita.shared.chip(stazioni: stazioni, guasti: tutti), scelta: $scelta,
+            stazioni: Accessibilita.shared.chip(stazioni: stazioni, guasti: guasti), scelta: $scelta,
+            nonSiSa: errore && corrente != nil, onRiprova: { giro += 1 },
             avvisi: Accessibilita.shared.avvisi(guasti: delle),
-            righe: letta.flatMap { $0 }.map { Accessibilita.shared.righe(s: $0, guasti: delle) },
+            righe: letta.flatMap { $0 }.map { Accessibilita.shared.righe(s: $0, guasti: guasti == nil ? nil : delle) },
             messaggio: corrente == nil ? t(.accessibilitaSenzaStazioni) : letta != nil ? t(.schedaNonLetta) : nil,
             ricorda: Binding(get: { dati.attiva(funzione: .salaBlu) }, set: { dati.impostaFunzione(funzione: .salaBlu, accesa: $0) }),
             onPagina: { Apri.link(corrente.flatMap { Accessibilita.shared.pagina(s: $0) } ?? SalaBlu.shared.ASCENSORI) },
@@ -101,15 +116,18 @@ struct VistaAccessibilita: View {
         )
         .navigationTitle(t(.accessibilitaTitolo))
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            if let letti = try? await ambiente.accessibilitaRfi.guasti() {
-                guasti = letti
+        .task(id: giro) {
+            errore = false
+            if giro > 0 { schede = schede.filter { $0.value != nil } }
+            do {
+                guasti = try await ambiente.accessibilitaRfi.guasti()
                 controllato = adesso()
-            } else {
-                guasti = []
+            } catch {
+                // Non si sa: non vuol dire che gli ascensori funzionano.
+                if !Task.isCancelled { errore = true }
             }
         }
-        .task(id: corrente?.codice) {
+        .task(id: "\(corrente?.codice ?? "")-\(giro)") {
             guard let s = corrente, schede[s.codice] == nil else { return }
             let scheda = try? await ambiente.accessibilitaRfi.scheda(stazione: s)
             guard !Task.isCancelled else { return }

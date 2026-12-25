@@ -81,6 +81,7 @@ struct FoglioSegui: View {
             onAnteprima: { anteprima = true },
             onFatto: { Task { await avvia() } }
         )
+        .safeAreaInset(edge: .top) { RiquadroNotificheSpente().padding(.horizontal, 16).padding(.top, 20) }
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
         .sheet(isPresented: $anteprima) {
@@ -98,11 +99,12 @@ struct FoglioSegui: View {
     private func contaPiedi(chiedi: Bool) async {
         let stato = CLLocationManager().authorizationStatus
         guard chiedi || stato == .authorizedWhenInUse || stato == .authorizedAlways else { return }
-        guard let tu = await PosizioneTelefono.shared.attuale(),
+        guard let tu = await PosizioneTelefono.shared.attuale(precisa: true),
               let codice = richiesta.sali ?? richiesta.andamento.fermate.first?.codice,
               let stazione = try? await ambiente.viaggiaTreno.posizioneStazione(codice: codice)
         else { return }
-        piedi = Assistente.companion.minutiAPiedi(tu: tu, stazione: stazione, metriAlMinuto: ambiente.dati.preferenzeViaggio.passo.metriAlMinuto)
+        // Da un'altra città i minuti a piedi non dicono niente.
+        piedi = Assistente.companion.minutiUtili(tu: tu, stazione: stazione, metriAlMinuto: ambiente.dati.preferenzeViaggio.passo.metriAlMinuto)?.int32Value
     }
 
     private func avvia() async {
@@ -207,6 +209,7 @@ struct VistaInViaggio: View {
     var anteprima: TrenoSeguito?
     @State private var locale: TrenoSeguito?
     @State private var andamento: Andamento?
+    @State private var errore = false
     @State private var minuti: Int32?
     @State private var alternative: String?
 
@@ -225,7 +228,7 @@ struct VistaInViaggio: View {
                     onPianoB: { alternative = SchedaPianoB.shared.indirizzo(treno: treno, a: a) }
                 )
             } else {
-                StatoVuoto(caso: treno == nil ? .testo(t(.nessunTrenoSeguito)) : .attesa)
+                StatoVuoto(caso: treno == nil ? .testo(t(.nessunTrenoSeguito)) : errore ? .errore { Task { await carica() } } : .attesa)
                     .frame(maxHeight: .infinity)
                     .sfondoBinario()
             }
@@ -247,12 +250,7 @@ struct VistaInViaggio: View {
             }
         }
         .refreshable { await carica() }
-        .task(id: treno?.sigla) {
-            while !Task.isCancelled {
-                await carica()
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
-            }
-        }
+        .mentreSiVede(treno?.sigla, ogni: 60) { await carica() }
         .task(id: "\(treno?.opzioni.stima ?? false)-\(andamento?.ultimoRilevamentoMs?.int64Value ?? 0)") { await stima() }
     }
 
@@ -263,14 +261,19 @@ struct VistaInViaggio: View {
 
     private func carica() async {
         guard let treno else { return }
-        if let a = try? await ambiente.viaggiaTreno.andamento(
-            codiceOrigine: treno.codiceOrigine, numero: treno.numero, dataPartenzaMs: treno.dataPartenzaMs
-        ) { andamento = a }
+        // In galleria: l'ultimo dato avuto da chi segue il treno.
+        if andamento == nil { andamento = GestoreSegui.shared.ultimo(di: treno) }
+        do {
+            andamento = try await ambiente.viaggiaTreno.andamento(codiceOrigine: treno.codiceOrigine, numero: treno.numero, dataPartenzaMs: treno.dataPartenzaMs)
+            errore = false
+        } catch {
+            if !Task.isCancelled { errore = true }
+        }
     }
 
     private func stima() async {
         minuti = nil
-        guard let a = andamento, treno?.opzioni.stima == true, let tu = await PosizioneTelefono.shared.attuale() else { return }
+        guard let a = andamento, treno?.opzioni.stima == true, let tu = await PosizioneTelefono.shared.attuale(precisa: true) else { return }
         minuti = (try? await Stima.shared.stima(viaggiaTreno: ambiente.viaggiaTreno, a: a, tu: tu, adessoMs: adesso()))?.int32Value
     }
 }

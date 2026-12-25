@@ -67,6 +67,12 @@ struct VoceTratta: TimelineEntry {
     let pagina: PaginaPolso
     var binario = true
     var trattaId: String?
+    /// Quando sono arrivati i dati (la voce può essere quella preparata per dopo).
+    var letti: Date?
+
+    func alle(_ ms: Int64) -> VoceTratta {
+        VoceTratta(date: Date(timeIntervalSince1970: Double(ms) / 1000), pagina: pagina.alle(ms: ms), binario: binario, trattaId: trattaId, letti: letti ?? date)
+    }
 }
 
 /// I prossimi treni della tratta scelta (o della prima salvata), nel verso giusto per l'ora.
@@ -97,8 +103,12 @@ struct FornitoreTratta: AppIntentTimelineProvider {
         // Il controllo del Centro di Controllo non ha un orologio suo: si rinfresca con il widget.
         ControlCenter.shared.reloadControls(ofKind: ControlloTreno.tipo)
         // Nelle ore dei pendolari ogni quarto d'ora, altrimenti ogni tre quarti.
-        let tra = min(SchedaWidget.shared.prossimoAggiornamentoMs(adessoMs: adesso()) - adesso(), 45 * 60_000)
-        return Timeline(entries: [voce], policy: .after(Date().addingTimeInterval(Double(tra) / 1000)))
+        var tra = min(SchedaWidget.shared.prossimoAggiornamentoMs(adessoMs: adesso()) - adesso(), 45 * 60_000)
+        // Senza rete si riprova presto, non fra tre quarti d'ora.
+        if voce.pagina.errore { tra = min(tra, 8 * 60_000) }
+        // Una voce per ogni partenza: i treni partiti spariscono da soli.
+        let dopo = voce.pagina.cambi(dopoMs: adesso()).map { voce.alle($0.int64Value) }
+        return Timeline(entries: [voce] + dopo, policy: .after(Date().addingTimeInterval(Double(tra) / 1000)))
     }
 
     @MainActor
@@ -107,13 +117,23 @@ struct FornitoreTratta: AppIntentTimelineProvider {
         DatiWidget.usaSoluzioni()
         let tratte = DatiWidget.tratte()
         let pagina = try? await SchedaWidget.shared.pagina(
-            leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), o: o, tratte: tratte, girare: DatiWidget.ritornoDalle13, quanti: 4, adessoMs: adesso()
+            leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), o: o, tratte: tratte, girare: DatiWidget.ritornoDalle13, quanti: 8, adessoMs: adesso()
         )
-        return VoceTratta(
+        let chiave = "\(o.codifica())-\(pagina?.titolo ?? "")"
+        if pagina?.errore != false, let ultima = Self.ultime[chiave], Date().timeIntervalSince(ultima.date) < 3 * 3_600 {
+            // Restano gli ultimi treni letti che devono ancora partire, con la loro ora.
+            let ancora = ultima.alle(adesso())
+            if !ancora.pagina.corse.isEmpty { return ancora }
+        }
+        let nuova = VoceTratta(
             date: Date(), pagina: pagina ?? PaginaPolso(titolo: t(.appNome), corse: [], errore: true), binario: o.binario,
             trattaId: SchedaWidget.shared.tratta(o: o, tratte: tratte)?.id
         )
+        if !nuova.pagina.errore { Self.ultime[chiave] = nuova }
+        return nuova
     }
+
+    @MainActor private static var ultime: [String: VoceTratta] = [:]
 }
 
 /// Il widget della tratta come nella tavola iOS-Home: ora, treno, binario e ritardo.
@@ -137,7 +157,7 @@ struct VistaWidgetTratta: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(p.titolo ?? t(.appNome)).font(.subheadline.weight(.bold)).lineLimit(famiglia == .systemSmall ? 2 : 1).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
-                    if famiglia != .systemSmall { Text(voce.date, style: .time).font(.caption2).foregroundStyle(.secondary) }
+                    if famiglia != .systemSmall { Text(voce.letti ?? voce.date, style: .time).font(.caption2).foregroundStyle(.secondary) }
                 }
                 if let messaggio { Text(messaggio).font(.caption).foregroundStyle(.secondary).padding(.top, 4) }
                 ForEach(p.corse.prefix(famiglia == .systemLarge ? 4 : famiglia == .systemSmall ? 2 : 3), id: \.chiave) { c in

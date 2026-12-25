@@ -24,9 +24,10 @@ extension GravitaRitardo {
 
 func adesso() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
-/// Lingua dell'app dalla lingua del dispositivo.
+/// Lingua dell'app: la prima di quelle scelte sul dispositivo che l'app conosce, come fa iOS per permessi e Siri.
 func impostaLingua() {
-    Testi.shared.lingua = Lingua.companion.daCodice(codice: Locale.preferredLanguages.first ?? "it")
+    let scelta = Locale.preferredLanguages.first { Testi.shared.conosce(codice: $0) } ?? Locale.preferredLanguages.first ?? "it"
+    Testi.shared.lingua = Lingua.companion.daCodice(codice: scelta)
 }
 
 /// Dati che l'app lascia al widget, nel gruppo condiviso tra app ed estensioni.

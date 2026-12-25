@@ -210,7 +210,7 @@ struct VistaDettaglio: View {
             .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
             .sheet(isPresented: $evento) { NuovoEvento(tappa: tappa).ignoresSafeArea() }
             .avvisino($messaggio)
-            .task { await carica(tappa) }
+            .mentreSiVede(soluzione.partenzaMs, ogni: futuro ? nil : 60) { await carica(tappa) }
         }
     }
 
@@ -221,7 +221,9 @@ struct VistaDettaglio: View {
 
     private func carica(_ tappa: Tappa) async {
         let statistiche = await ArchivioPuntualita.shared.carica()
-        if let d = try? await DettaglioCorsa.shared.scarica(viaggiaTreno: ambiente.viaggiaTreno, statistiche: statistiche, tappa: tappa) { dati = d }
+        // Senza rete resta l'ultimo dato, con la sua ora.
+        if let d = try? await DettaglioCorsa.shared.scarica(viaggiaTreno: ambiente.viaggiaTreno, statistiche: statistiche, tappa: tappa),
+           d.andamento != nil || dati?.andamento == nil { dati = d }
     }
 }
 
@@ -405,7 +407,7 @@ struct VistaViaggio: View {
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .avvisino($messaggio)
-        .task { await carica() }
+        .mentreSiVede(soluzione.partenzaMs, ogni: futuro ? nil : 60) { await carica() }
     }
 
     private func carica() async {

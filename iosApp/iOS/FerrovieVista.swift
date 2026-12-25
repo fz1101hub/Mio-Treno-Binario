@@ -95,13 +95,10 @@ struct VistaRegionali: View {
             linee = await OrarioSulTelefono.shared.lineeRegionali(prima: scelta)
             if linee.isEmpty { caricamento = false }
         }
-        .task(id: "\(linea?.id ?? "")-\(inversa)-\(quante)") {
+        .mentreSiVede("\(linea?.id ?? "")-\(inversa)-\(quante)", ogni: 30) {
             guard let linea else { return }
-            while !Task.isCancelled {
-                pagina = await OrarioSulTelefono.shared.regionale(linea, inversa: inversa, quante: quante)
-                caricamento = false
-                try? await Task.sleep(nanoseconds: 30_000_000_000)
-            }
+            pagina = await OrarioSulTelefono.shared.regionale(linea, inversa: inversa, quante: quante)
+            caricamento = false
         }
     }
 }
@@ -290,13 +287,8 @@ struct VistaEstero: View {
         .navigationTitle(nome)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { TitoloBarra(titolo: nome, sotto: t(.esteroSvizzera)) }
-        .task(id: "\(versoItalia)-\(quante)") { await caricaFrancia() }
-        .task(id: "\(stazione)-\(giro)") {
-            while !Task.isCancelled {
-                await carica()
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
-            }
-        }
+        .mentreSiVede("\(versoItalia)-\(quante)") { await caricaFrancia() }
+        .mentreSiVede("\(stazione)-\(giro)", ogni: 60) { await carica() }
     }
 
     /// Prima l'orario, che c'è subito; poi ritardi, binari e avvisi, ogni minuto.

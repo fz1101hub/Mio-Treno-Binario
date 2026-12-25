@@ -1,6 +1,7 @@
 import CoreLocation
 import SwiftUI
 import Shared
+import WidgetKit
 
 @main
 struct MioTrenoApp: App {
@@ -15,6 +16,9 @@ struct MioTrenoApp: App {
         Tocchi.shared.avvia()
         ProssimiTreni.shared.calcolo = CalcoloIphone()
         PortaAPorta.shared.reti = OrarioSulTelefono.shared.reti
+        PortaAPorta.shared.preferenze = { Ambiente.condiviso.dati.preferenzeViaggio }
+        // «Aggiorna» nella Live Activity gira nell'app, anche chiusa.
+        AzioniSegui.aggiorna = { _ = await GestoreSegui.shared.aggiornaUnaVolta(ambiente: .condiviso) }
     }
 
     var body: some Scene {
@@ -51,6 +55,9 @@ struct Radice: View {
     @Environment(\.scenePhase) private var fase
     @State private var completa = false
     @State private var ultimoControllo: Int64 = 0
+    @State private var stazioneTrovata = false
+    /// Quando si è lasciata l'app: dopo un po' si torna alla «Vista semplice».
+    @State private var lasciata: Int64 = 0
 
     var body: some View {
         contenuto
@@ -70,11 +77,39 @@ struct Radice: View {
                 if url.host() == "stazione", let dove { ambiente.daAprire = "stazione:" + dove }
             }
             .avvisino($messaggio)
+            // Anche con la «Vista semplice» o al primo avvio: treno seguito, promemoria e copie non dipendono da cosa si vede.
+            .onChange(of: fase, initial: true) { _, nuova in cambiata(nuova) }
+    }
+
+    private func cambiata(_ nuova: ScenePhase) {
+        if nuova == .active {
+            ambiente.sbloccaSeServe()
+            guard !ambiente.bloccato else { return }
+            if lasciata > 0, adesso() - lasciata > 5 * 60_000, ambiente.daAprire == nil { completa = false }
+            ambiente.copie.diOggi(adessoMs: adesso())
+            // Al ritorno in primo piano la Live Activity del treno seguito si aggiorna subito.
+            GestoreSegui.shared.riprendi(ambiente: ambiente)
+            Task {
+                await Sfondo.esegui()
+                await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte(), seguito: ambiente.dati.trenoSeguito(adessoMs: adesso()))
+            }
+            Task { await controllaStazioneVicina() }
+            Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }
+            GestoreScioperi.shared.aggiorna(ambiente: ambiente)
+            ControlCenter.shared.reloadAllControls()
+        }
+        if nuova == .background {
+            lasciata = adesso()
+            Scorciatoie.aggiorna(ambiente: ambiente)
+        }
     }
 
     @ViewBuilder
     private var contenuto: some View {
-        if let tratta = trattaSemplice, !completa, ambiente.daAprire == nil {
+        if ambiente.bloccato {
+            // Si vede solo se iOS mostra l'app prima che i dati si possano leggere: mai il primo avvio al posto dei propri dati.
+            ProgressView()
+        } else if let tratta = trattaSemplice, !completa, ambiente.daAprire == nil {
             VistaSemplice(tratta: tratta, onEsci: { completa = true })
         } else if !ambiente.dati.primoAvvioFatto {
             VistaPrimoAvvio()
@@ -99,22 +134,6 @@ struct Radice: View {
                 .tag(Scheda.perTe)
             }
             .environmentObject(piano)
-            .onChange(of: fase) { _, nuova in
-                // Al ritorno in primo piano la Live Activity del treno seguito si aggiorna subito.
-                if nuova == .active {
-                    ambiente.copie.diOggi(adessoMs: adesso())
-                    GestoreSegui.shared.riprendi(ambiente: ambiente)
-                    Task {
-                        await Sfondo.esegui()
-                        await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte(), seguito: ambiente.dati.trenoSeguito(adessoMs: adesso()))
-                    }
-                    Task { await controllaStazioneVicina() }
-                    Task { await GestoreRegistro.shared.controllaSeServe(ambiente: ambiente) }
-                    GestoreScioperi.shared.aggiorna(ambiente: ambiente)
-                }
-                if nuova == .background { Scorciatoie.aggiorna(ambiente: ambiente) }
-            }
-            .task { await controllaStazioneVicina() }
             .onAppear { apriRichiesta() }
             .onChange(of: ambiente.daAprire) { _, _ in apriRichiesta() }
         }
@@ -150,6 +169,7 @@ struct Radice: View {
         let semplici: [String: DestinazionePerTe] = [
             "inViaggio": .inViaggio, "mattino": .mattino, "avvisi": .avvisi, "lavori": .lavori, "abbonamento": .abbonamento, "bonus": .bonus,
             "spese730": .spese, "indennizzo": .indennizzo, "sveglia": .sveglia, "allinea": .allinea, "agenda": .agenda,
+            "cambioOrario": .cambio,
         ]
         let dove: DestinazionePerTe?
         if richiesta.hasPrefix("pianoB:") {
@@ -161,7 +181,13 @@ struct Radice: View {
         }
         guard let dove else { return }
         scheda = .perTe
-        percorsoPerTe = [dove]
+        // La stessa schermata di ieri, rimasta aperta: si toglie e si riapre, con i dati di oggi.
+        if percorsoPerTe == [dove] {
+            percorsoPerTe = []
+            Task { percorsoPerTe = [dove] }
+        } else {
+            percorsoPerTe = [dove]
+        }
     }
 
     /// Apre Partenze sulla tratta [id], nel verso del momento.
@@ -186,8 +212,9 @@ struct Radice: View {
     private func controllaStazioneVicina() async {
         guard ambiente.dati.primoAvvioFatto, ambiente.dati.attiva(funzione: .stazione) else { return }
         let ora = adesso()
-        guard ora - ultimoControllo >= ArrivoInStazione.shared.INTERVALLO_MS else { return }
+        guard ArrivoInStazione.shared.daControllare(adessoMs: ora, ultimaMs: ultimoControllo, aperta: stazioneTrovata) else { return }
         ultimoControllo = ora
+        stazioneTrovata = false
         guard CLLocationManager().authorizationStatus == .authorizedWhenInUse
             || CLLocationManager().authorizationStatus == .authorizedAlways else { return }
         guard let tu = await PosizioneTelefono.shared.attuale() else { return }
@@ -199,6 +226,7 @@ struct Radice: View {
         ) else { return }
         // Solo dalle schede principali: non si interrompe una ricerca o una corsa aperta.
         guard percorsoPerTe.isEmpty, percorsoPianifica.isEmpty, percorsoPartenze.isEmpty, corsaAperta == nil else { return }
+        stazioneTrovata = true
         apri(vicina)
         AccessibilityNotification.Announcement(ArrivoInStazione.shared.messaggio(stazione: vicina)).post()
     }

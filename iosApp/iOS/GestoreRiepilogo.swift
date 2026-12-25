@@ -3,8 +3,8 @@ import Shared
 import UserNotifications
 
 /// Funzione «Riepilogo del mattino» su iPhone, senza server:
-/// - cinque notifiche che si ripetono ogni settimana, dal lunedì al venerdì alle 7:30, con un testo generico: arrivano
-///   anche se non apri l'app per settimane;
+/// - le notifiche delle 7:30 dei prossimi venti giorni feriali (feste escluse), con un testo generico: arrivano anche se non
+///   apri l'app per quattro settimane;
 /// - verso le 7:15, se iOS lo concede, quella di oggi prende i treni veri. Se non lo concede, resta quella generica.
 @MainActor
 final class GestoreRiepilogo {
@@ -25,35 +25,35 @@ final class GestoreRiepilogo {
         if tratta != nil { programmaInBackground() } else { Sfondo.togli(.riepilogo) }
     }
 
-    /// Le cinque notifiche della settimana, o nessuna.
+    /// Quante mattine si preparano: iOS tiene al massimo 64 notifiche in attesa per app.
+    private static let quante: Int32 = 20
+
+    /// Le notifiche delle prossime mattine, o nessuna.
     private func riscrivi(tratta: Tratta?) async {
         let centro = UNUserNotificationCenter.current()
-        let feriali = 2...6 // lunedì…venerdì nel calendario di iOS
         let vecchie = await centro.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefisso) }
         guard let tratta else {
             centro.removePendingNotificationRequests(withIdentifiers: vecchie)
             return
         }
         guard (try? await centro.requestAuthorization(options: [.alert, .sound])) == true, !Task.isCancelled else { return }
-        let nuove = Set(feriali.map { prefisso + String($0) })
+        let mattine = Riepilogo.shared.prossimi(adessoMs: adesso(), quanti: Self.quante).map(\.int64Value)
+        let nuove = Set(mattine.map { prefisso + String($0) })
         centro.removePendingNotificationRequests(withIdentifiers: vecchie.filter { !nuove.contains($0) })
         let testo = Riepilogo.shared.generica(tratta: tratta)
-        for giorno in feriali {
-            var quando = DateComponents()
-            quando.weekday = giorno
-            quando.hour = Int(Riepilogo.shared.ORA)
-            quando.minute = Int(Riepilogo.shared.MINUTO)
-            await aggiungi(giorno: giorno, testo: testo, trigger: UNCalendarNotificationTrigger(dateMatching: quando, repeats: true))
+        for quando in mattine {
+            let parti = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(quando) / 1000))
+            await aggiungi(quando, testo: testo, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false))
         }
     }
 
-    private func aggiungi(giorno: Int, testo: TestoNotifica, trigger: UNNotificationTrigger) async {
+    private func aggiungi(_ quando: Int64, testo: TestoNotifica, trigger: UNNotificationTrigger) async {
         let contenuto = UNMutableNotificationContent()
         contenuto.title = testo.titolo
         contenuto.body = testo.testo
         contenuto.sound = .default
         contenuto.userInfo = [Tocchi.dove: "mattino"]
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: prefisso + String(giorno), content: contenuto, trigger: trigger))
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: prefisso + String(quando), content: contenuto, trigger: trigger))
     }
 
     /// Verso le 7:15 del prossimo giorno feriale.
@@ -65,7 +65,7 @@ final class GestoreRiepilogo {
     func aggiornaConTreni(ambiente: Ambiente) async {
         guard ambiente.dati.attiva(funzione: .riepilogo), let tratta = ambiente.dati.tratte().first else { return }
         defer { programmaInBackground() }
-        // Quella di ieri, se aveva i treni veri, valeva una volta sola: si rimettono tutte.
+        // Si allunga l'elenco delle mattine pronte.
         await riscrivi(tratta: tratta)
         let istante = Riepilogo.shared.prossimoMs(adessoMs: adesso())
         // Solo se la notifica è vicina (entro un'ora): altrimenti i treni sarebbero già vecchi.
@@ -76,7 +76,7 @@ final class GestoreRiepilogo {
         let tra = Double(istante - adesso()) / 1000
         guard tra > 1 else { return }
         await aggiungi(
-            giorno: Calendar.current.component(.weekday, from: Date(timeIntervalSince1970: Double(istante) / 1000)),
+            istante,
             testo: Riepilogo.shared.conTreni(tratta: tratta, treni: treni),
             trigger: UNTimeIntervalNotificationTrigger(timeInterval: tra, repeats: false)
         )

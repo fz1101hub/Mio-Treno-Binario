@@ -11,6 +11,8 @@ struct RigaWidget: Identifiable {
     let luogo: String
     let binario: String?
     let cambiato: Bool
+    /// Quando parte davvero: dopo, la riga sparisce da sola.
+    var quandoMs: Int64 = .max
 
     /// "0′", "+5′" o "Soppresso".
     var ritardoBreve: String {
@@ -32,6 +34,15 @@ struct VoceWidget: TimelineEntry {
     let stazione: String?
     let righe: [RigaWidget]
     let errore: Bool
+    /// Quando sono arrivati i dati (la voce può essere quella preparata per dopo).
+    var letti: Date?
+
+    func alle(_ ms: Int64) -> VoceWidget {
+        VoceWidget(
+            date: Date(timeIntervalSince1970: Double(ms) / 1000), stazione: stazione, righe: righe.filter { $0.quandoMs > ms - 60_000 }, errore: errore,
+            letti: letti ?? date
+        )
+    }
     /// Il tocco apre il tabellone di questa stazione.
     var indirizzo: URL? {
         guard let s = DatiWidget.stazione(), let dove = "\(s.codice)|\(s.nome)".addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
@@ -40,10 +51,11 @@ struct VoceWidget: TimelineEntry {
 }
 
 /// Prepara le voci di widget e complicazioni (iPhone e Apple Watch): scarica le partenze
-/// della stazione scelta dall'app e chiede un nuovo giro tra 10 minuti.
+/// della stazione scelta dall'app, una voce per ogni partenza, e chiede un nuovo giro fra venti minuti.
 struct FornitorePartenze: TimelineProvider {
     /// Uno solo: tiene in memoria l'elenco delle stazioni di RFI.
     private static let monitor = MonitorRfi()
+    @MainActor private static var ultima: VoceWidget?
 
     func placeholder(in context: Context) -> VoceWidget {
         VoceWidget(
@@ -69,7 +81,12 @@ struct FornitorePartenze: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<VoceWidget>) -> Void) {
         Task { @MainActor in
             let voce = await carica()
-            completion(Timeline(entries: [voce], policy: .after(Date().addingTimeInterval(10 * 60))))
+            // iOS concede 40–70 giri al giorno: i treni partiti spariscono da soli, senza chiederne altri.
+            let dopo = Set(voce.righe.map { $0.quandoMs }.filter { $0 < .max }).sorted().map { $0 + 60_000 }.filter { $0 > adesso() }
+            #if os(iOS)
+            ControlCenter.shared.reloadAllControls()
+            #endif
+            completion(Timeline(entries: [voce] + dopo.map(voce.alle), policy: .after(Date().addingTimeInterval((voce.errore ? 8 : 20) * 60))))
         }
     }
 
@@ -84,18 +101,25 @@ struct FornitorePartenze: TimelineProvider {
             // Con i treni delle altre imprese dal monitor di RFI, come nel tabellone dell'app.
             let righe = try await TabelloneCompleto.shared.carica(viaggiaTreno: ViaggiaTreno(), monitor: Self.monitor, tipo: .partenze, stazione: stazione, adessoMs: adessoMs)
             let future = righe.filter { $0.previstoMs >= adessoMs - 60_000 || $0.soppresso }
-            return VoceWidget(
+            let nuova = VoceWidget(
                 date: Date(),
                 stazione: stazione.nomeBello,
-                righe: future.prefix(4).map { r in
+                righe: future.prefix(10).map { r in
                     RigaWidget(
                         id: r.idCorsa, orario: r.orario, ritardo: r.ritardo, soppresso: r.soppresso,
-                        luogo: r.luogoBello, binario: r.binario, cambiato: r.binarioCambiato
+                        luogo: r.luogoBello, binario: r.binario, cambiato: r.binarioCambiato, quandoMs: r.soppresso ? r.orarioMs : r.previstoMs
                     )
                 },
                 errore: false
             )
+            Self.ultima = nuova
+            return nuova
         } catch {
+            // Restano gli ultimi treni letti che devono ancora partire, con la loro ora.
+            if let ultima = Self.ultima, ultima.stazione == stazione.nomeBello, Date().timeIntervalSince(ultima.date) < 3 * 3_600 {
+                let ancora = ultima.alle(adesso())
+                if !ancora.righe.isEmpty { return ancora }
+            }
             return VoceWidget(date: Date(), stazione: stazione.nomeBello, righe: [], errore: true)
         }
     }

@@ -23,7 +23,8 @@ struct AttivitaTrenoWidget: Widget {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(s.titolo).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                         HStack {
-                            if let prossima = s.prossima, !s.arrivato { Text(t(.attivitaProssima, prossima, s.orarioProssima ?? "")).lineLimit(1) }
+                            if contesto.isStale { DatoVecchio(stato: s) }
+                            else if let prossima = s.prossima, !s.arrivato { Text(t(.attivitaProssima, prossima, s.orarioProssima ?? "")).lineLimit(1) }
                             Spacer(minLength: 8)
                             Text(arrivo(s))
                         }
@@ -78,11 +79,11 @@ private struct VistaAttivita: View {
             }
             .font(.footnote).foregroundStyle(chiaro).lineLimit(1).minimumScaleFactor(0.8)
             Avanzamento(stato: stato).padding(.top, 2)
+            if vecchia { DatoVecchio(stato: stato).font(.footnote) }
         }
         .foregroundStyle(.white)
         .padding(16)
-        .opacity(vecchia ? 0.75 : 1)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: vecchia ? .contain : .combine)
     }
 
     /// Una sola informazione, testo grande: Apple Watch (Smart Stack) e CarPlay.
@@ -96,6 +97,24 @@ private struct VistaAttivita: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// «Dati delle 19:44» e «Aggiorna»: con l'app chiusa iOS può non aver portato niente di nuovo da un pezzo.
+private struct DatoVecchio: View {
+    let stato: AttributiTreno.ContentState
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let ora = stato.aggiornato {
+                let testo = t(.datiDelle, ora)
+                Text(testo.prefix(1).uppercased() + testo.dropFirst()).foregroundStyle(chiaro).lineLimit(1)
+            }
+            if !stato.arrivato && !stato.soppresso {
+                Button(intent: AggiornaSeguito()) { Label(t(.aggiorna), systemImage: "arrow.clockwise").fontWeight(.semibold) }
+                    .buttonStyle(.plain).foregroundStyle(menta)
+            }
+        }
     }
 }
 

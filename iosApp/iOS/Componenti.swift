@@ -589,6 +589,65 @@ struct Avvisino: ViewModifier {
 
 extension View {
     func avvisino(_ testo: Binding<String?>) -> some View { modifier(Avvisino(testo: testo)) }
+
+    /// Come `task(id:)`, ma solo con l'app davanti: bloccando il telefono si ferma, e al ritorno riparte subito con i dati di
+    /// adesso (l'attesa di un minuto non passa mentre il telefono dorme). Con [ogni] si ripete.
+    func mentreSiVede<ID: Equatable>(_ id: ID, ogni secondi: Double? = nil, _ azione: @escaping @MainActor () async -> Void) -> some View {
+        modifier(MentreSiVede(id: id, secondi: secondi, azione: azione))
+    }
+}
+
+private struct MentreSiVede<ID: Equatable>: ViewModifier {
+    @Environment(\.scenePhase) private var fase
+    let id: ID
+    let secondi: Double?
+    let azione: @MainActor () async -> Void
+
+    private struct Chiave: Equatable {
+        let id: ID
+        let davanti: Bool
+    }
+
+    func body(content: Content) -> some View {
+        let chiave = Chiave(id: id, davanti: fase != .background)
+        content.task(id: chiave) {
+            guard chiave.davanti else { return }
+            await azione()
+            while let secondi, !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(secondi * 1_000_000_000))
+                if !Task.isCancelled { await azione() }
+            }
+        }
+    }
+}
+
+/// «Le notifiche sono spente», solo se è vero: per le schermate che promettono un avviso. Si rilegge tornando nell'app.
+struct RiquadroNotificheSpente: View {
+    @State private var spente = false
+
+    var body: some View {
+        Group {
+            if spente { RiquadroImpostazioni(testo: t(.notificheSpente)) }
+        }
+        .mentreSiVede("notifiche") {
+            spente = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+        }
+    }
+}
+
+/// Un permesso che manca e si dà solo dalle impostazioni di iOS.
+struct RiquadroImpostazioni: View {
+    let testo: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(testo).font(.subheadline).foregroundStyle(Binario.avviso)
+            Button(t(.apriImpostazioni)) { Apri.link(UIApplication.openSettingsURLString) }.font(.subheadline.weight(.semibold)).tint(Binario.avviso)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
 }
 
 /// Apre un indirizzo o un luogo in un'altra app.
@@ -666,7 +725,7 @@ enum Promemoria {
         let contenuto = UNMutableNotificationContent()
         contenuto.title = titolo
         contenuto.body = testo
-        contenuto.sound = .default
+        contenuto.sound = Locali.inSilenzio(quandoMs) ? nil : .default
         if let apri { contenuto.userInfo = [Tocchi.dove: apri] }
         let parti = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(quandoMs) / 1000))
         try? await centro.add(UNNotificationRequest(identifier: id, content: contenuto, trigger: UNCalendarNotificationTrigger(dateMatching: parti, repeats: false)))

@@ -89,13 +89,13 @@ struct ContenutoFonti: View {
             GruppoRighe {
                 ForEach(fonti, id: \.nome) { f in
                     HStack(spacing: 12) {
-                        Circle().fill(Binario.verdeTesto).frame(width: 8, height: 8).accessibilityHidden(true)
+                        Circle().fill(f.risponde?.boolValue == false ? Binario.avviso : f.risponde == nil ? Binario.testo2.opacity(0.4) : Binario.verdeTesto).frame(width: 8, height: 8).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(f.nome).font(.callout).foregroundStyle(Binario.testo)
                             Text(f.nota).font(.footnote).foregroundStyle(Binario.testo2)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(t(.attiva)).font(.footnote.weight(.semibold)).foregroundStyle(Binario.ok)
+                        if let stato = f.stato { Text(stato).font(.footnote.weight(.semibold)).foregroundStyle(f.risponde?.boolValue == false ? Binario.avviso : Binario.ok) }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 56)
                     .accessibilityElement(children: .combine)
@@ -154,7 +154,7 @@ struct VistaPrivacy: View {
             TitoloGruppo(testo: t(.tuoiDati))
             GruppoRighe {
                 Button {
-                    documento = DocumentoMioTreno(testo: ambiente.registro.esportaFile())
+                    documento = DocumentoMioTreno(testo: ambiente.registro.esportaTutto(diario: ambiente.diario, orari: ambiente.orari))
                     esporta = true
                 } label: { RigaMenu(titolo: t(.esportaTutto), freccia: false, coloreTitolo: Binario.verdeTesto) }
                 .buttonStyle(.plain)
@@ -167,9 +167,9 @@ struct VistaPrivacy: View {
         .confirmationDialog(t(.cancellaTutto), isPresented: $conferma, titleVisibility: .visible) {
             Button(t(.cancellaTutto), role: .destructive, action: cancella)
             Button(t(.annulla), role: .cancel) {}
-        } message: { Text(t(.cancellaNotaIphone)) }
+        } message: { Text(t(.cancellaNotaIphone) + (SincroICloud.shared.attiva ? " " + t(.fuoriAnche) : "")) }
         .fileExporter(isPresented: $esporta, document: documento, contentType: .json, defaultFilename: "mio-treno") { esito in
-            if case .success = esito { messaggio = t(.fileSalvato) }
+            if case .success = esito { messaggio = t(.fileSalvato) } else { messaggio = t(.fileNonSalvato) }
         }
         .avvisino($messaggio)
     }
@@ -186,6 +186,11 @@ struct VistaPrivacy: View {
         OrarioSulTelefono.shared.dimenticaCitta()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        // Anche le voci dell'icona, i file ricevuti e quelli preparati da mandare.
+        UIApplication.shared.shortcutItems = []
+        let file = FileManager.default
+        if let documenti = file.urls(for: .documentDirectory, in: .userDomainMask).first { try? file.removeItem(at: documenti.appendingPathComponent("Inbox")) }
+        for f in (try? file.contentsOfDirectory(at: file.temporaryDirectory, includingPropertiesForKeys: nil)) ?? [] { try? file.removeItem(at: f) }
         messaggio = t(.cancellato)
     }
 }

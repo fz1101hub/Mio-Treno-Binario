@@ -65,6 +65,12 @@ struct ContenutoRisultati: View {
     var caricamento = false
     var errore = false
     var finite = true
+    /// Quante soluzioni sono arrivate, anche quelle che il filtro non mostra: chieste le altre, la rotellina riparte.
+    var arrivate = 0
+    /// «5 treni nascosti: l'abbonamento non vale…».
+    var nascosti: String?
+    var nota = t(.fonteLeFrecce)
+    var onMostraTutti: () -> Void = {}
     var onRiga: (String) -> Void = { _ in }
     var onPreferita: (String) -> Void = { _ in }
     var onAltre: () -> Void = {}
@@ -85,28 +91,40 @@ struct ContenutoRisultati: View {
                 Selettore(voci: Self.filtri, scelta: $filtro)
                 if let aggiornato { Nota(testo: aggiornato) }
                 if let avviso { Riquadro(titolo: avviso, tono: .avviso) }
+                if let nascosti {
+                    HStack(spacing: 8) {
+                        Text(nascosti).font(.footnote).foregroundStyle(Binario.ok).frame(maxWidth: .infinity, alignment: .leading)
+                        Button(t(.mostraTutti), action: onMostraTutti).font(.footnote.weight(.semibold)).tint(Binario.verdeTesto)
+                    }
+                    .padding(12)
+                    .background(Binario.okSfondo, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
                 if caricamento && righe.isEmpty {
                     StatoVuoto(caso: .attesa)
                 } else if errore && righe.isEmpty {
                     StatoVuoto(caso: .errore(onRiprova))
+                } else if righe.isEmpty, arrivate > 0, !finite {
+                    // Il filtro non mostra niente, ma i treni dopo possono andare bene: si continua a cercare.
+                    StatoVuoto(caso: .attesa).task(id: arrivate) { onAltre() }
                 } else if righe.isEmpty {
                     StatoVuoto(caso: .testo(t(.nessunaSoluzione)))
                 }
                 ForEach(righe, id: \.chiave) { r in
                     Button { onRiga(r.chiave) } label: { SchedaRisultatoVista(r: r) }
                         .buttonStyle(.plain)
+                        // Un viaggio solo di metro e bus non ha un treno da mettere fra i preferiti.
                         .contextMenu {
-                            Button { onPreferita(r.chiave) } label: {
+                            if r.conTreno { Button { onPreferita(r.chiave) } label: {
                                 Label(t(r.preferita ? .togliPreferiti : .aggiungiPreferiti), systemImage: r.preferita ? "heart.slash" : "heart")
-                            }
+                            } }
                         }
                         .accessibilityAction(named: t(r.preferita ? .togliPreferiti : .aggiungiPreferiti)) { onPreferita(r.chiave) }
                 }
                 if !righe.isEmpty {
                     if !finite {
-                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 12).onAppear(perform: onAltre)
+                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 12).task(id: arrivate) { onAltre() }
                     }
-                    Nota(testo: t(.fonteLeFrecce))
+                    Nota(testo: nota)
                 }
             }
             .padding(.horizontal, 16)
@@ -138,6 +156,7 @@ struct VistaRisultati: View {
     @StateObject private var andata = RicercaVerso()
     @StateObject private var ritorno = RicercaVerso()
     @State private var filtro: FiltroSoluzioni = .tutti
+    @State private var tutti = false
     @State private var aperta: Soluzione?
     @State private var messaggio: String?
 
@@ -145,14 +164,17 @@ struct VistaRisultati: View {
         let _ = ambiente.stato
         let verso = piano.verso
         let r = questa
-        let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a, filtro: filtro)
+        let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a, filtro: filtro, tutti: tutti)
         ContenutoRisultati(
-            aggiornato: r.quando.map { t(.tempoRealeBreve, oraMinuti($0)) },
+            // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
+            aggiornato: r.soluzioni.contains { !$0.tratti.isEmpty } ? r.quando.map { t(.tempoRealeBreve, oraMinuti($0)) } : nil,
             filtro: $filtro,
             ritorno: piano.andataRitorno ? $piano.alRitorno : nil,
             righe: mostrate.map { SchedeRisultatiKt.rigaDa(v: $0, preferita: SceltaSoluzioni.shared.preferita(s: $0.soluzione, dati: ambiente.dati)) },
             avviso: ambiente.dati.attiva(funzione: .salaBlu) || ambiente.dati.preferenzeViaggio.sedia ? t(.salaBluPromemoria) : nil,
-            caricamento: r.caricamento, errore: r.errore, finite: r.finite,
+            caricamento: r.caricamento, errore: r.errore, finite: r.finite, arrivate: r.soluzioni.count,
+            nascosti: tutti ? nil : SceltaSoluzioni.shared.nascoste(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a),
+            nota: SceltaSoluzioni.shared.nota(soluzioni: r.soluzioni), onMostraTutti: { tutti = true },
             onRiga: { chiave in aperta = trova(chiave) },
             onPreferita: { chiave in
                 guard let s = trova(chiave) else { return }
@@ -166,7 +188,7 @@ struct VistaRisultati: View {
         .toolbar {
             TitoloBarra(titolo: titolo, sotto: verso.sotto(andataRitorno: piano.andataRitorno))
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { r.giro += 1 } label: { Image(systemName: "arrow.clockwise") }.accessibilityLabel(t(.aggiorna))
+                stella
                 menu
             }
         }
@@ -196,21 +218,29 @@ struct VistaRisultati: View {
         return Luogo.shared.titolo(da: da, a: a)
     }
 
+    /// La stella che salva la tratta, dove la nominano i testi. Una tratta è fra due stazioni: un indirizzo non si salva.
+    @ViewBuilder
+    private var stella: some View {
+        if let da = piano.verso.da, let a = piano.verso.a, !Luogo.shared.vale(codice: da.codice), !Luogo.shared.vale(codice: a.codice) {
+            let salvata = ambiente.dati.haTratta(da: da, a: a)
+            Button {
+                if salvata, let tr = ambiente.dati.tratte().first(where: { $0.da.codice == da.codice && $0.a.codice == a.codice }) {
+                    ambiente.dati.togliTratta(id: tr.id)
+                    messaggio = t(.trattaTolta)
+                } else {
+                    _ = ambiente.dati.aggiungiTratta(da: da, a: a)
+                    messaggio = t(.trattaNeiTuoi)
+                }
+            } label: { Image(systemName: salvata ? "star.fill" : "star") }
+            .accessibilityLabel(t(salvata ? .togliTratta : .salvaTratta))
+        }
+    }
+
     private var menu: some View {
         Menu {
             let soluzioni = questa.soluzioni
+            Button { questa.giro += 1 } label: { Label(t(.aggiorna), systemImage: "arrow.clockwise") }
             if let da = piano.verso.da, let a = piano.verso.a {
-                let salvata = ambiente.dati.haTratta(da: da, a: a)
-                // Una tratta è fra due stazioni: un indirizzo non si salva.
-                if !Luogo.shared.vale(codice: da.codice), !Luogo.shared.vale(codice: a.codice) { Button {
-                    if salvata, let tr = ambiente.dati.tratte().first(where: { $0.da.codice == da.codice && $0.a.codice == a.codice }) {
-                        ambiente.dati.togliTratta(id: tr.id)
-                    } else {
-                        _ = ambiente.dati.aggiungiTratta(da: da, a: a)
-                    }
-                } label: {
-                    Label(t(salvata ? .togliTratta : .salvaTratta), systemImage: salvata ? "star.slash" : "star")
-                } }
                 Button {
                     _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: soluzioni.map(\.soluzione), adessoMs: adesso())
                     messaggio = t(.orarioSalvato)

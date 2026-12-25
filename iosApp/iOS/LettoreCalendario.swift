@@ -10,6 +10,9 @@ enum LettoreCalendario {
         EKEventStore.authorizationStatus(for: .event) == .fullAccess
     }
 
+    /// Già rifiutato: iOS non lo chiede più.
+    static var negato: Bool { [.denied, .restricted, .writeOnly].contains(EKEventStore.authorizationStatus(for: .event)) }
+
     static func chiedi() async -> Bool {
         (try? await archivio.requestFullAccessToEvents()) ?? false
     }

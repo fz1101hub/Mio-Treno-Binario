@@ -314,6 +314,7 @@ struct VistaNuovoAbbonamento: View {
     @EnvironmentObject private var ambiente: Ambiente
     @Environment(\.dismiss) private var chiudi
     @State private var tipo: TipoAbbonamento = .mensile
+    @State private var veloce = false
     @State private var idTratta: String?
     @State private var inizio = Date()
     @State private var prezzo = ""
@@ -325,6 +326,12 @@ struct VistaNuovoAbbonamento: View {
             Schermata {
                 TitoloGruppo(testo: t(.abbonamentoTipo))
                 Selettore(voci: TipoAbbonamento.companion.tutti.map { VoceScelta($0, t($0.nome)) }, scelta: $tipo)
+                // Su quali treni vale: i risultati, il piano B e l'indennizzo dipendono da questo.
+                TitoloGruppo(testo: t(.valeSu))
+                GruppoRighe {
+                    scelta(t(.valeSuRegionali), !veloce) { veloce = false }
+                    scelta(t(.valeSuVeloci), veloce) { veloce = true }
+                }
                 TitoloGruppo(testo: t(.abbonamentoScegliTratta))
                 if tratte.isEmpty {
                     Nota(testo: t(.abbonamentoSenzaTratte)).padding(.horizontal, 12)
@@ -364,6 +371,19 @@ struct VistaNuovoAbbonamento: View {
         }
     }
 
+    private func scelta(_ nome: String, _ scelto: Bool, _ azione: @escaping () -> Void) -> some View {
+        Button(action: azione) {
+            HStack {
+                Text(nome).font(.callout).foregroundStyle(Binario.testo)
+                Spacer(minLength: 8)
+                if scelto { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto) }
+            }
+            .padding(.horizontal, 16).frame(minHeight: 48).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(scelto ? .isSelected : [])
+    }
+
     private func salva(tratta: Tratta) {
         // Il giorno scelto sul calendario del telefono, a mezzogiorno ora italiana: nessun salto di fuso.
         let parti = Calendar.current.dateComponents([.year, .month, .day], from: inizio)
@@ -371,7 +391,7 @@ struct VistaNuovoAbbonamento: View {
             anno: Int32(parti.year ?? 2026), mese: Int32(parti.month ?? 1), giorno: Int32(parti.day ?? 1), ora: 12, minuto: 0
         )
         ambiente.dati.salvaAbbonamento(abbonamento: Abbonamento.companion.nuovo(
-            tipo: tipo, da: tratta.da, a: tratta.a, inizioMs: inizioMs, prezzoCentesimi: ViaggiLavoro.shared.centesimi(testo: prezzo)
+            tipo: tipo, da: tratta.da, a: tratta.a, inizioMs: inizioMs, prezzoCentesimi: ViaggiLavoro.shared.centesimi(testo: prezzo), veloce: veloce
         ))
         chiudi()
     }

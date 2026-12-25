@@ -2,6 +2,9 @@ import Foundation
 import Shared
 import WatchConnectivity
 import WidgetKit
+#if os(iOS)
+import UIKit
+#endif
 
 /// Scambia i dati tra iPhone e Apple Watch con WatchConnectivity.
 /// Ognuno manda il proprio registro; chi riceve lo unisce (vince la modifica più recente).
@@ -63,16 +66,23 @@ final class Collegamento: NSObject, WCSessionDelegate {
         }
     }
 
-    /// «Segui» dall'orologio: con un messaggio l'iPhone si sveglia subito; se non è raggiungibile, i dati arrivano appena può.
-    func inviaSubito() {
-        guard WCSession.isSupported(), let registro else { return }
+    /// «Segui» dall'orologio: con un messaggio l'iPhone si sveglia subito e risponde quando ha programmato gli avvisi. Falso
+    /// se non è vicino o non risponde: i dati gli arrivano appena può.
+    func seguiSulTelefono() async -> Bool {
+        guard WCSession.isSupported(), let registro else { return false }
         let sessione = WCSession.default
-        let dati = ["json": registro.esporta()]
-        if sessione.isReachable {
-            sessione.sendMessage(dati, replyHandler: nil) { _ in try? sessione.updateApplicationContext(dati) }
-        } else {
-            sessione.transferUserInfo(dati)
+        let json = registro.esporta()
+        guard sessione.activationState == .activated, sessione.isReachable else {
+            sessione.transferUserInfo(["json": json])
+            return false
         }
+        let risposta: String? = await withCheckedContinuation { continuazione in
+            let una = UnaVolta { continuazione.resume(returning: $0) }
+            sessione.sendMessage(["json": json, "segui": "si"], replyHandler: { una.chiudi($0["risposta"] as? String) }, errorHandler: { _ in una.chiudi(nil) })
+            DispatchQueue.global().asyncAfter(deadline: .now() + 12) { una.chiudi(nil) }
+        }
+        if risposta == nil { sessione.transferUserInfo(["json": json]) }
+        return risposta != nil
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
@@ -88,6 +98,20 @@ final class Collegamento: NSObject, WCSessionDelegate {
     #if os(iOS)
     /// La domanda dell'orologio: iOS sveglia l'app per rispondere.
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        if message["segui"] != nil, let json = message["json"] as? String {
+            // iOS concede pochi secondi: se ne chiedono altri, il tempo di programmare gli avvisi.
+            Task { @MainActor in
+                let tempo = UIApplication.shared.beginBackgroundTask()
+                if let registro = self.registro {
+                    _ = registro.unisciDa(json: json)
+                    if registro.haQualcosaPer(json: json) { self.invia() }
+                }
+                _ = await GestoreSegui.shared.aggiornaUnaVolta(ambiente: .condiviso)
+                replyHandler(["risposta": "si"])
+                UIApplication.shared.endBackgroundTask(tempo)
+            }
+            return
+        }
         guard let domanda = message["domanda"] as? String else {
             unisci(message)
             replyHandler([:])

@@ -11,6 +11,16 @@ final class GestoreRinnovo {
     private let identificativo = "rinnovo-abbonamento"
     private var firmaProgrammata: String?
     private var promemoriaProgrammati: String?
+    private var cambioAcceso: Bool?
+
+    /// «Cambio orario»: un promemoria due settimane prima che cambino gli orari.
+    private func aggiornaCambio(ambiente: Ambiente) {
+        let acceso = ambiente.dati.attiva(funzione: .cambioOrario)
+        guard acceso != cambioAcceso else { return }
+        cambioAcceso = acceso
+        let p = CambioDeiTuoi.shared.promemoria(adessoMs: adesso())
+        Task { await Promemoria.imposta("cambioOrario", acceso: acceso, quandoMs: p.quandoMs, titolo: p.titolo, testo: p.testo, apri: "cambioOrario") }
+    }
 
     /// L'indennizzo e il 730: seguono gli abbonamenti e gli interruttori, anche senza aprire le schermate.
     private func aggiornaIndennizzoE730(ambiente: Ambiente) {
@@ -28,6 +38,7 @@ final class GestoreRinnovo {
     /// Da chiamare a ogni cambiamento dei dati: riprogramma solo se è cambiato qualcosa che conta.
     func aggiorna(ambiente: Ambiente) {
         aggiornaIndennizzoE730(ambiente: ambiente)
+        aggiornaCambio(ambiente: ambiente)
         let quando = ambiente.dati.prossimoPromemoriaRinnovo(adessoMs: adesso())?.int64Value
         let abbonamento = ambiente.dati.ultimoAbbonamento()
         let firma = quando.map { "\($0)-\(abbonamento?.id ?? "")-\(Testi.shared.lingua.codice)" } ?? "spento"

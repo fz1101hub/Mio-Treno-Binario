@@ -30,7 +30,7 @@ final class Dettatura: ObservableObject {
             negata = true
             return
         }
-        guard let riconoscitore = SFSpeechRecognizer(locale: Locale(identifier: Locale.preferredLanguages.first ?? "it-IT")), riconoscitore.isAvailable else {
+        guard let riconoscitore = SFSpeechRecognizer(locale: Locale(identifier: Testi.shared.lingua.codice)), riconoscitore.isAvailable else {
             assente = true
             return
         }
@@ -41,6 +41,13 @@ final class Dettatura: ObservableObject {
             let r = SFSpeechAudioBufferRecognitionRequest()
             r.shouldReportPartialResults = true
             if riconoscitore.supportsOnDeviceRecognition { r.requiresOnDeviceRecognition = true }
+            // Senza microfono (o già in uso) il formato è vuoto, e installTap chiuderebbe l'app.
+            let formato = motore.inputNode.outputFormat(forBus: 0)
+            guard formato.sampleRate > 0, formato.channelCount > 0 else {
+                assente = true
+                try? sessione.setActive(false, options: .notifyOthersOnDeactivation)
+                return
+            }
             richiesta = r
             Self.collega(motore.inputNode, a: r)
             motore.prepare()
@@ -51,6 +58,7 @@ final class Dettatura: ObservableObject {
                 Task { @MainActor in
                     guard let self, self.attiva else { return }
                     if let frase { self.testo = frase }
+                    if finita, self.testo.isEmpty { self.assente = true } // errore prima di una parola: si dice, non si chiude
                     if finita { self.chiudi(usa: true) } else { self.attendi(1.6) }
                 }
             }
@@ -127,7 +135,8 @@ struct FoglioDettatura: View {
             }
         }
         .padding(24)
-        .presentationDetents([.height(260)])
+        .frame(maxWidth: .infinity)
+        .presentationDetents([.height(260), .medium])
         .presentationDragIndicator(.visible)
     }
 

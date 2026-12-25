@@ -35,18 +35,25 @@ struct FornitorePolso: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<VocePolso>) -> Void) {
         Task { @MainActor in
             let pagina = await carica()
-            // Nello Smart Stack sale in cima da solo nell'ora prima del treno.
-            var voci = [VocePolso(date: Date(), pagina: pagina)]
-            if let quando = pagina.corse.first?.quandoMs {
-                let mancano = Double(quando - adesso()) / 1000
+            // Una voce adesso e una dopo ogni partenza: il treno già partito lascia il posto al prossimo.
+            var voci: [VocePolso] = []
+            for ms in [adesso()] + pagina.cambi(dopoMs: adesso()).map(\.int64Value) {
+                let p = pagina.alle(ms: ms)
+                let data = Date(timeIntervalSince1970: Double(ms) / 1000)
+                guard let quando = p.corse.first?.quandoMs else {
+                    voci.append(VocePolso(date: data, pagina: p))
+                    continue
+                }
+                // Nello Smart Stack sale in cima da solo nell'ora prima del treno.
+                let mancano = Double(quando - ms) / 1000
                 if mancano < 3_600 {
-                    voci[0].relevance = TimelineEntryRelevance(score: 80, duration: max(60, mancano))
+                    voci.append(VocePolso(date: data, pagina: p, relevance: TimelineEntryRelevance(score: 80, duration: max(60, mancano))))
                 } else {
-                    let prima = Date(timeIntervalSince1970: Double(quando) / 1000 - 3_600)
-                    voci.append(VocePolso(date: prima, pagina: pagina, relevance: TimelineEntryRelevance(score: 80, duration: 3_600)))
+                    voci.append(VocePolso(date: data, pagina: p))
+                    voci.append(VocePolso(date: Date(timeIntervalSince1970: Double(quando) / 1000 - 3_600), pagina: p, relevance: TimelineEntryRelevance(score: 80, duration: 3_600)))
                 }
             }
-            completion(Timeline(entries: voci, policy: .after(Date().addingTimeInterval(10 * 60))))
+            completion(Timeline(entries: voci, policy: .after(Date().addingTimeInterval((pagina.errore ? 10 : 20) * 60))))
         }
     }
 
@@ -55,7 +62,7 @@ struct FornitorePolso: TimelineProvider {
         impostaLingua()
         DatiWidget.usaSoluzioni()
         let tratta = DatiWidget.tratta()?.versoDelMomento(adessoMs: adesso(), girare: DatiWidget.ritornoDalle13)
-        let pagina = try? await Polso.shared.carica(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, stazione: DatiWidget.stazione(), quanti: 2)
+        let pagina = try? await Polso.shared.carica(leFrecce: LeFrecce(), viaggiaTreno: ViaggiaTreno(), tratta: tratta, stazione: DatiWidget.stazione(), quanti: 6)
         return pagina ?? PaginaPolso(titolo: tratta?.nomeBreve, corse: [], errore: true)
     }
 }

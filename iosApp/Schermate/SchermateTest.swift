@@ -107,7 +107,7 @@ final class SchermateTest: XCTestCase {
                 ),
                 tappa: Tappa(
                     origine: "Roma Termini", destinazione: "Torino Porta Nuova", partenzaMs: 1_796_143_200_000, arrivoMs: 1_796_159_100_000, partenza: "17:40", arrivo: "22:05",
-                    sigla: "FR", categoria: "Frecciarossa", numero: self.k(9518), piediPrimaMinuti: nil, piediDopoMinuti: nil
+                    sigla: "FR", categoria: "Frecciarossa", numero: self.k(9518), piediPrimaMinuti: nil, piediDopoMinuti: nil, indicativo: false
                 ),
                 scheda: .constant(0)
             )
@@ -269,7 +269,7 @@ final class SchermateTest: XCTestCase {
     private var abbonamento: Abbonamento {
         Abbonamento(
             id: "1", tipo: "ANNUALE", da: Stazione(codice: "S08406", nome: "ROMA OSTIENSE"), a: Stazione(codice: "S08217", nome: "ROMA TIBURTINA"),
-            inizioMs: 1_765_100_000_000, scadenzaMs: 1_796_600_000_000, prezzoCentesimi: k(25_000)
+            inizioMs: 1_765_100_000_000, scadenzaMs: 1_796_600_000_000, prezzoCentesimi: k(25_000), veloce: false, pagatoMs: nil
         )
     }
 
@@ -403,7 +403,7 @@ final class SchermateTest: XCTestCase {
         dentro("iOS-Accessibilita", t(.accessibilitaTitolo)) {
             ContenutoAccessibilita(
                 sotto: "Stato degli ascensori da RFI, controllato alle 18:30",
-                stazioni: [StazioneAccessibile(nome: "Ostiense", guasto: true), StazioneAccessibile(nome: "Tiburtina", guasto: false), StazioneAccessibile(nome: "Termini", guasto: false)],
+                stazioni: [StazioneAccessibile(nome: "Ostiense", guasto: KotlinBoolean(bool: true)), StazioneAccessibile(nome: "Tiburtina", guasto: KotlinBoolean(bool: false)), StazioneAccessibile(nome: "Termini", guasto: KotlinBoolean(bool: false))],
                 scelta: .constant(0), avvisi: [AvvisoAscensore(titolo: "Ascensore per i binari 7 e 8 fermo", testo: "Riparazione prevista entro giovedì 10 dicembre.")],
                 righe: [
                     RigaAccesso(nome: "Percorso senza gradini", valore: "sì", stato: .si), RigaAccesso(nome: "Percorso con ascensore", valore: "in parte fermo", stato: .inParte),

@@ -20,8 +20,12 @@ final class SincroICloud {
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
             object: negozio,
             queue: .main
-        ) { _ in
-            Task { @MainActor in SincroICloud.shared.ricevi() }
+        ) { avviso in
+            let motivo = avviso.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int
+            Task { @MainActor in
+                SincroICloud.shared.piena = motivo == NSUbiquitousKeyValueStoreQuotaViolationChange
+                SincroICloud.shared.ricevi()
+            }
         }
         if attiva {
             sincronizza()
@@ -40,6 +44,15 @@ final class SincroICloud {
 
     private func segna() { UserDefaults.standard.set(NSNumber(value: adesso()), forKey: "sincroUltima") }
 
+    /// Senza l'accesso a iCloud i dati restano solo qui, anche se la sincronizzazione è accesa.
+    var senzaAccesso: Bool { FileManager.default.ubiquityIdentityToken == nil }
+
+    /// Che cosa dire dopo «Sincronizza ora»: iOS manda i dati quando può, e non dice quando sono arrivati.
+    func esito() -> String { t(senzaAccesso ? .icloudSenzaAccesso : piena ? .icloudPiena : .icloudInviato) }
+
+    /// iCloud ha rifiutato i dati: più di 1 MB.
+    private var piena = false
+
     /// «Sincronizza ora».
     func sincronizza() {
         negozio.synchronize()
@@ -50,7 +63,7 @@ final class SincroICloud {
     func invia() {
         guard attiva, let registro else { return }
         negozio.set(registro.esporta(), forKey: chiave)
-        segna()
+        if !senzaAccesso { segna() }
     }
 
     private func ricevi() {
@@ -66,5 +79,7 @@ final class SincroICloud {
     func svuota() {
         if attiva { invia() } else { negozio.removeObject(forKey: chiave) }
         negozio.synchronize()
+        // «Come appena installata»: si riaccende solo se la si sceglie di nuovo.
+        UserDefaults.standard.set(false, forKey: chiaveAttiva)
     }
 }

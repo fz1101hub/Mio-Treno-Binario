@@ -20,6 +20,7 @@ struct ContenutoPerTe<Altro: View>: View {
     let viaggio: [VocePerTe]
     var onVoce: (String) -> Void = { _ in }
     var onTogli: (String) -> Void = { _ in }
+    var onPrima: (String) -> Void = { _ in }
     var onAggiungi: () -> Void = {}
     @ViewBuilder let altro: Altro
 
@@ -30,7 +31,12 @@ struct ContenutoPerTe<Altro: View>: View {
                 gruppo(stazioni, togli: true)
             }
             TitoloSezione(testo: t(.tratteSalvate), azione: (t(.aggiungi), onAggiungi))
-            if tratte.isEmpty { Nota(testo: t(.nessunaTratta)) } else { gruppo(tratte, togli: true) }
+            if tratte.isEmpty {
+                Nota(testo: t(.nessunaTratta))
+            } else {
+                gruppo(tratte, togli: true)
+                Nota(testo: t(tratte.count > 1 ? .trattePremiPrima : .trattePremi)).padding(.horizontal, 12)
+            }
             altro
             TitoloSezione(testo: t(.ilMioViaggio))
             gruppo(viaggio, togli: false)
@@ -45,6 +51,10 @@ struct ContenutoPerTe<Altro: View>: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
+                    // Sveglia, riepilogo e widget usano la prima tratta.
+                    if v.chiave.hasPrefix(PerTe.shared.TRATTA), v.chiave != voci.first?.chiave {
+                        Button { onPrima(v.chiave) } label: { Label(t(.mettiPerPrima), systemImage: "arrow.up.to.line") }
+                    }
                     if togli { Button(role: .destructive) { onTogli(v.chiave) } label: { Label(t(.elimina), systemImage: "trash") } }
                 }
             }
@@ -92,6 +102,7 @@ struct VistaPerTe: View {
                     if chiave.hasPrefix(PerTe.shared.STAZIONE) { dati.togliPreferita(codice: String(chiave.dropFirst(PerTe.shared.STAZIONE.count))) }
                     if chiave.hasPrefix(PerTe.shared.TRATTA) { dati.togliTratta(id: String(chiave.dropFirst(PerTe.shared.TRATTA.count))) }
                 },
+                onPrima: { chiave in dati.mettiPerPrima(id: String(chiave.dropFirst(PerTe.shared.TRATTA.count))) },
                 onAggiungi: { aggiungi = true }
             ) {
                 if dati.attiva(funzione: .ultimo), let prima = tratte.first, UltimoTreno.shared.daMostrare(adessoMs: adesso()) {
@@ -194,7 +205,7 @@ struct VistaPerTe: View {
     private func contaPiedi(_ stazioni: [Stazione]) async {
         let stato = CLLocationManager().authorizationStatus
         guard stato == .authorizedWhenInUse || stato == .authorizedAlways, !stazioni.isEmpty,
-              let tu = await PosizioneTelefono.shared.attuale() else { return }
+              let tu = await PosizioneTelefono.shared.attuale(precisa: true) else { return }
         let passo = ambiente.dati.preferenzeViaggio.passo.metriAlMinuto
         for s in stazioni {
             guard let p = try? await ambiente.viaggiaTreno.posizioneStazione(codice: s.codice) else { continue }

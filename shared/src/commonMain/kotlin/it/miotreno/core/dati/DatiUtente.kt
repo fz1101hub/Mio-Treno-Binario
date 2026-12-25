@@ -282,6 +282,12 @@ class DatiUtente(val registro: Registro) {
         return seguitoDa(registro.valore(SEGUITO), adessoMs)
     }
 
+    /** Il treno seguito che nessuno ha chiuso: l'arrivo è passato da ore e nel diario può mancare. */
+    fun seguitoScaduto(adessoMs: Long): TrenoSeguito? {
+        if (trenoSeguito(adessoMs) != null) return null
+        return registro.valore(SEGUITO)?.let { runCatching { json.decodeFromString<TrenoSeguito>(it) }.getOrNull() }
+    }
+
     fun segui(treno: TrenoSeguito) = registro.imposta(SEGUITO, json.encodeToString(treno))
 
     fun smettiDiSeguire() = registro.cancella(SEGUITO)

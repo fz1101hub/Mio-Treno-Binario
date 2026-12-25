@@ -1,6 +1,7 @@
 import BackgroundTasks
 import Foundation
 import Shared
+import WidgetKit
 
 /// I controlli ad app chiusa. iOS accetta una sola richiesta di aggiornamento in attesa per app: qui si tiene l'ora di
 /// ogni controllo e a iOS si chiede sempre la più vicina. Quando apre l'app si fanno tutti quelli arrivati a scadenza.
@@ -43,6 +44,7 @@ enum Sfondo {
     /// I controlli scaduti, uno dopo l'altro. Anche aprendo l'app: iOS può non averli mai concessi.
     static func esegui() async {
         let ambiente = Ambiente.condiviso
+        guard !ambiente.bloccato else { return }
         let limite = Date().timeIntervalSince1970 + 120
         let scaduti = Controllo.allCases.filter { (scadenze[$0.rawValue] ?? .infinity) <= limite }
         guard !scaduti.isEmpty else { return }
@@ -63,6 +65,7 @@ enum Sfondo {
             case .viaggi: await OrarioSulTelefono.shared.preparaWidget(ambiente.dati.tratte(), seguito: ambiente.dati.trenoSeguito(adessoMs: adesso()))
             }
         }
+        ControlCenter.shared.reloadAllControls()
         chiediAIos()
     }
 

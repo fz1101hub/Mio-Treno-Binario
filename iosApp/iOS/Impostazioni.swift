@@ -137,11 +137,13 @@ struct VistaImpostazioni: View {
 struct VistaFunzioni: View {
     @EnvironmentObject private var ambiente: Ambiente
     @Binding var percorso: [DestinazionePerTe]
+    @State private var messaggio: String?
 
     var body: some View {
         let _ = ambiente.stato
         Schermata {
             Text(t(.funzioniSpiegazioneIphone)).font(.subheadline).foregroundStyle(Binario.testo2).padding(.horizontal, 4)
+            RiquadroNotificheSpente()
             ForEach(GruppoFunzioni.companion.tutti, id: \.name) { gruppo in
                 TitoloGruppo(testo: t(gruppo.titolo))
                 GruppoRighe {
@@ -166,6 +168,7 @@ struct VistaFunzioni: View {
                 sotto: t(.funzioniAttive, String(ambiente.dati.numeroFunzioniAttive()), String(Funzione.companion.quante))
             )
         }
+        .avvisino($messaggio)
     }
 
     @ViewBuilder
@@ -212,7 +215,11 @@ struct VistaFunzioni: View {
     private func acceso(_ f: Funzione) -> Binding<Bool> {
         Binding(get: { ambiente.dati.attiva(funzione: f) }, set: { nuovo in
             ambiente.dati.impostaFunzione(funzione: f, accesa: nuovo)
-            if nuovo { Task { await Permessi.chiedi(per: f) } }
+            guard nuovo else { return }
+            Task { await Permessi.chiedi(per: f) }
+            if PaginaFunzioni.shared.vuoleTratta(f: f), ambiente.dati.tratte().isEmpty { messaggio = t(.funzioneSenzaTratta) }
+            // Prima di suonare la sveglia mostra a che ora.
+            if f == .sveglia { percorso.append(.sveglia) }
         })
     }
 }
@@ -319,7 +326,7 @@ struct VistaPrimoAvvio: View {
                 Button { scelta = .casa } label: { RigaMenu(titolo: t(.casa), valore: casa?.nomeBello ?? t(.scegliStazione)) }.buttonStyle(.plain)
                 Button { scelta = .lavoro } label: { RigaMenu(titolo: t(.lavoro), valore: lavoro?.nomeBello ?? t(.scegliStazione)) }.buttonStyle(.plain)
             }
-            Nota(testo: t(.primoOrariImpara)).padding(.horizontal, 12)
+            Nota(testo: t(.primaTrattaNota)).padding(.horizontal, 12)
         case 2:
             titolo(t(.primoCosaFaccia), t(.primoTuttoSpento))
             GruppoRighe {
@@ -373,9 +380,17 @@ struct VistaPrimoAvvio: View {
             withAnimation { passo += 1 }
             return
         }
-        if let casa, let lavoro, casa.codice != lavoro.codice { _ = ambiente.dati.aggiungiTratta(da: casa, a: lavoro) }
-        if icloud { SincroICloud.shared.imposta(true) }
+        if let casa, let lavoro, casa.codice != lavoro.codice {
+            _ = ambiente.dati.aggiungiTratta(da: casa, a: lavoro)
+        } else if let una = casa ?? lavoro {
+            // Una sola: non è una tratta, ma la stazione serve lo stesso.
+            ambiente.dati.aggiungiPreferita(stazione: una)
+        }
+        // Anche «solo su questo iPhone»: dopo «Cancella tutto» potrebbe essere rimasto acceso.
+        SincroICloud.shared.imposta(icloud)
         ambiente.dati.segnaPrimoAvvioFatto()
+        // La sveglia appena accesa: si vede a che ora suona, prima che suoni.
+        if ambiente.dati.attiva(funzione: .sveglia), !ambiente.dati.svegliaConfermata { ambiente.daAprire = "sveglia" }
     }
 }
 

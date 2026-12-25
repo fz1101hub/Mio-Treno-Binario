@@ -202,7 +202,11 @@ data class RigaRisultato(
     /** «Porta a porta»: «Esci alle 7:52 · Metro B» e «Poi Bus 64 · sei lì alle 9:10»; null senza. */
     val prima: String? = null,
     val dopo: String? = null,
-)
+) {
+    /** C'è almeno un treno: un viaggio solo di metro e bus non si mette fra i preferiti. */
+    var conTreno: Boolean = true
+        internal set
+}
 
 fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
     val scheda = schedaDa(v, preferita)
@@ -237,7 +241,7 @@ fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
         avviso = avviso,
         prima = scheda.urbano?.brevePrima?.takeIf { primo != null },
         dopo = scheda.urbano?.breveDopo,
-    )
+    ).also { it.conTreno = primo != null }
 }
 
 /** Le soluzioni di un orario salvato, senza ritardi né statistiche. */

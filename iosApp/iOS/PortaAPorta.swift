@@ -4,19 +4,25 @@ import SwiftUI
 
 /// Gli indirizzi per «Porta a porta», cercati con il servizio di Apple: il testo scritto va a lui, il viaggio si calcola qui.
 enum Indirizzi {
-    /// Gli indirizzi in Italia che [testo] indica; vuoto senza rete.
-    static func cerca(_ testo: String, quanti: Int = 5) async -> [Stazione] {
+    /// Gli indirizzi in Italia, San Marino e Vaticano che [testo] indica; nil senza rete.
+    static func cerca(_ testo: String, quanti: Int = 5) async -> [Stazione]? {
         let testo = testo.trimmingCharacters(in: .whitespaces)
         guard testo.count >= 4 else { return [] }
         let richiesta = MKLocalSearch.Request()
         richiesta.naturalLanguageQuery = testo
         richiesta.resultTypes = [.address, .pointOfInterest]
         richiesta.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 41.9, longitude: 12.5), span: MKCoordinateSpan(latitudeDelta: 12, longitudeDelta: 13))
-        guard let risposta = try? await MKLocalSearch(request: richiesta).start() else { return [] }
+        let risposta: MKLocalSearch.Response
+        do {
+            risposta = try await MKLocalSearch(request: richiesta).start()
+        } catch {
+            // Apple risponde con un errore anche quando non trova niente.
+            return (error as? MKError)?.code == .placemarkNotFound ? [] : nil
+        }
         var visti = Set<String>()
         return Array(risposta.mapItems.compactMap { voce -> Stazione? in
             let p = voce.placemark
-            guard p.isoCountryCode == nil || p.isoCountryCode == "IT",
+            guard p.isoCountryCode.map({ ["IT", "SM", "VA"].contains($0) }) ?? true,
                   let nome = Luogo.shared.nome(nome: voce.name, via: p.thoroughfare, civico: p.subThoroughfare, citta: p.locality),
                   visti.insert(nome).inserted else { return nil }
             return Luogo.shared.stazione(nome: nome, latitudine: p.coordinate.latitude, longitudine: p.coordinate.longitude)

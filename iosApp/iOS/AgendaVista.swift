@@ -167,7 +167,7 @@ final class GestoreAgenda {
             let contenuto = UNMutableNotificationContent()
             contenuto.title = SchedaAgenda.shared.notificaTitolo(v: v)
             contenuto.body = SchedaAgenda.shared.notificaTesto(v: v, ritardo: nil, binario: nil)
-            contenuto.sound = .default
+            contenuto.sound = Locali.inSilenzio(quando) ? nil : .default
             contenuto.userInfo = [Tocchi.dove: "treno:\(v.numero)"]
             let tra = max(1, Double(quando - ora) / 1000)
             try? await centro.add(UNNotificationRequest(

@@ -2,6 +2,7 @@ package it.miotreno.app
 
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.schermate.CambioDeiTuoi
+import it.miotreno.core.seguito.SeguitoScaduto
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.sincro.EsitoUnione
 import java.util.Locale
@@ -285,6 +286,7 @@ class MioTrenoApp : Application() {
     fun allApertura() {
         val adesso = adessoMs()
         ambito.launch(Dispatchers.IO) { runCatching { copie.diOggi(adesso) } }
+        ambito.launch { runCatching { SeguitoScaduto.registra(viaggiaTreno, dati, diario, adesso) } }
         if (locali.registraPreferiti && adesso - registroMs > 3_600_000L) {
             registroMs = adesso
             ambito.launch { runCatching { ControlloRegistro.controllaAllApertura(this@MioTrenoApp) } }

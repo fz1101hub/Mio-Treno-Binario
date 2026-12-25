@@ -32,7 +32,7 @@ struct VistaWidgetPartenze: View {
                         .font(.caption.weight(.bold))
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(voce.date, style: .time)
+                    Text(voce.letti ?? voce.date, style: .time)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

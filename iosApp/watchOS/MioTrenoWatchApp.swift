@@ -170,8 +170,7 @@ struct VistaTrattaOrologio: View {
                 return
             }
             ambiente.dati.segui(treno: treno)
-            Collegamento.shared.inviaSubito()
-            messaggio = t(.polsoSeguo)
+            messaggio = t(await Collegamento.shared.seguiSulTelefono() ? .polsoSeguo : .seguiAppenaVicino)
         } catch {
             messaggio = t(.erroreRete)
         }

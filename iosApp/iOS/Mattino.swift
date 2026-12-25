@@ -11,6 +11,7 @@ struct ContenutoMattino: View {
     var avvisi: [AvvisoMattino] = []
     var indennizzo: IndennizzoVista?
     var caricamento = false
+    var errore = false
     var onAvvisami: () -> Void = {}
     var onSeLoPerdi: () -> Void = {}
     var onAvviso: () -> Void = {}
@@ -24,7 +25,7 @@ struct ContenutoMattino: View {
             }
             .padding(.horizontal, 4)
             if let meteo { schedaMeteo(meteo) }
-            if let uscita { schedaUscita(uscita) } else if caricamento { StatoVuoto(caso: .attesa) }
+            if let uscita { schedaUscita(uscita) } else if caricamento { StatoVuoto(caso: .attesa) } else if errore { Nota(testo: t(.erroreRete)).padding(.horizontal, 12) }
             if let seLoPerdi { schedaDopo(seLoPerdi) }
             if !avvisi.isEmpty {
                 GruppoRighe {
@@ -160,6 +161,11 @@ struct VistaMattino: View {
     @State private var meteo: MeteoVista?
     @State private var lineaAvviso: AvvisoMattino?
     @State private var caricamento = true
+    @State private var errore = false
+    /// La tratta dei treni mostrati e quando sono arrivati.
+    @State private var caricata: String?
+    @State private var treniMs: Int64 = 0
+    @State private var messaggio: String?
     @State private var ora = adesso()
     @State private var richiesta: RichiestaSegui?
     @State private var aperta: Soluzione?
@@ -175,15 +181,14 @@ struct VistaMattino: View {
 
     var body: some View {
         let vista = Mattino.shared.vista(tratta: tratta, treni: treni, diSolito: diSolito, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: ora)
-        let dopo = vista.seLoPerdi.flatMap { s in treni.first { $0.soluzione.partenza == s.ora } }
         let indennizzo = Mattino.shared.indennizzo(viaggi: ambiente.viaggi, adessoMs: ora)
         ContenutoMattino(
             testata: Mattino.shared.testata(base: base, mostrata: tratta, adessoMs: ora),
             meteo: meteo, uscita: vista.uscita, seLoPerdi: vista.seLoPerdi,
             avvisi: [lineaAvviso, Mattino.shared.sciopero(scioperi: ambiente.scioperi, adessoMs: ora)].compactMap { $0 },
-            indennizzo: indennizzo, caricamento: caricamento,
+            indennizzo: indennizzo, caricamento: caricamento, errore: errore,
             onAvvisami: { if let primo = vista.primo { Task { await avvisami(primo) } } },
-            onSeLoPerdi: { aperta = dopo?.soluzione },
+            onSeLoPerdi: { aperta = vista.dopo?.soluzione },
             onAvviso: { avvisi = true },
             onIndennizzo: { rimborsi = true }
         )
@@ -196,7 +201,16 @@ struct VistaMattino: View {
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .refreshable { await carica() }
-        .task(id: tratta?.id) { await carica() }
+        .avvisino($messaggio)
+        // «Esci tra 15 min» deve scendere, e la mattina dopo la schermata rimasta aperta deve parlare di oggi.
+        .mentreSiVede("ora", ogni: 15) { ora = adesso() }
+        .mentreSiVede(tratta?.id) {
+            await carica()
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
+                if !Task.isCancelled, let tratta { await caricaTreni(tratta) }
+            }
+        }
     }
 
     private func carica() async {
@@ -204,6 +218,17 @@ struct VistaMattino: View {
         guard let tratta else {
             caricamento = false
             return
+        }
+        if caricata != tratta.id || adesso() - treniMs > 10 * 60_000 {
+            // Un altro verso, o si torna dopo un po': i treni di prima sono già partiti.
+            if caricata != tratta.id {
+                piedi = nil
+                meteo = nil
+                lineaAvviso = nil
+            }
+            treni = []
+            caricamento = true
+            caricata = tratta.id
         }
         async let scioperi: Bool = ambiente.aggiornaScioperi()
         async let partenze: Void = caricaTreni(tratta)
@@ -217,7 +242,11 @@ struct VistaMattino: View {
             leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: tratta, quanti: 4
         ) {
             treni = trovati
+            treniMs = adesso()
+            errore = false
             diSolito = LeTuePartenze.shared.diSolito(treni: trovati, tratta: tratta, statistiche: await ArchivioPuntualita.shared.carica())
+        } else if !Task.isCancelled {
+            errore = treni.isEmpty
         }
         caricamento = false
     }
@@ -230,8 +259,8 @@ struct VistaMattino: View {
     private func caricaLuogo(_ tratta: Tratta) async {
         guard let stazione = try? await ambiente.viaggiaTreno.posizioneStazione(codice: tratta.da.codice) else { return }
         let stato = CLLocationManager().authorizationStatus
-        if stato == .authorizedWhenInUse || stato == .authorizedAlways, let tu = await PosizioneTelefono.shared.attuale() {
-            piedi = Assistente.companion.minutiAPiedi(tu: tu, stazione: stazione, metriAlMinuto: ambiente.dati.preferenzeViaggio.passo.metriAlMinuto)
+        if stato == .authorizedWhenInUse || stato == .authorizedAlways, let tu = await PosizioneTelefono.shared.attuale(precisa: true) {
+            piedi = Assistente.companion.minutiUtili(tu: tu, stazione: stazione, metriAlMinuto: ambiente.dati.preferenzeViaggio.passo.metriAlMinuto)?.int32Value
         }
         if ambiente.dati.meteoRiepilogo, let m = try? await Meteo().previsione(stazione: stazione, adessoMs: adesso()) {
             meteo = Mattino.shared.meteo(tratta: tratta, m: m)
@@ -239,8 +268,15 @@ struct VistaMattino: View {
     }
 
     private func avvisami(_ primo: ProssimoTreno) async {
-        guard let numero = primo.soluzione.tratte.first?.numero?.int32Value,
-              let a = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero) else { return }
-        richiesta = Mattino.shared.richiesta(t: primo, tratta: tratta, a: a)
+        guard let tappa = primo.soluzione.tratte.first else { return }
+        do {
+            guard let a = try await ambiente.viaggiaTreno.andamentoDellaTappa(tappa: tappa) else {
+                messaggio = t(.trenoOggiNo)
+                return
+            }
+            richiesta = Mattino.shared.richiesta(t: primo, tratta: tratta, a: a)
+        } catch {
+            messaggio = t(.erroreRete)
+        }
     }
 }

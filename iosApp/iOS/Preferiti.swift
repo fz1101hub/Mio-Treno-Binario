@@ -96,21 +96,18 @@ struct VistaPreferiti: View {
             }
         }
         .navigationDestination(item: $aperto) { n in VistaTrenoNumero(numero: n) }
-        .refreshable { await carica(preferiti.map(\.numero)) }
-        .task(id: preferiti.map { String($0.numero) }.joined(separator: ",")) {
-            while !Task.isCancelled {
-                await carica(preferiti.map(\.numero))
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
-            }
-        }
+        .refreshable { await carica(preferiti) }
+        .mentreSiVede(preferiti.map { String($0.numero) }.joined(separator: ","), ogni: 60) { await carica(preferiti) }
     }
 
-    private func carica(_ numeri: [Int32]) async {
-        for n in numeri {
+    private func carica(_ treni: [TrenoPreferito]) async {
+        for x in treni {
             guard !Task.isCancelled else { return }
-            let a = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: n)
-            // Un andamento di ieri vuol dire che oggi non circola (o non è ancora partito il calcolo di oggi).
-            andamenti[n] = .some(a.flatMap { OraRoma.shared.stessoGiorno(a: $0.dataPartenzaMs, b: adesso()) ? $0 : nil })
+            do {
+                andamenti[x.numero] = .some(try await Preferiti.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, t: x))
+            } catch {
+                // Senza risposta resta quello di prima; se non c'è, «non si sa»: «non circola» lo dice solo la fonte.
+            }
         }
         quando = adesso()
     }
