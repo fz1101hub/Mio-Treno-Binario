@@ -7,7 +7,6 @@ sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo 
 arst: orario pubblicato fino al 2027-12-31, poi indicativo
 arst: 117 corse, 31 stazioni del catalogo su 32 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Sassari S.m.b.
-eav: giorni con poche corse, rifatti su giorni uguali: 2026-12-26, 2026-12-31
 eav: orario pubblicato fino al 2027-12-31, poi indicativo
 eav: 1113 corse, 112 stazioni del catalogo su 129 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Afragola Alta Velocità Rfi, Aversa RFI, Cancello RFI, Caserta RFI, Casoria Arpino - Volla, Maddaloni Inferiore RFI, Napoli Centrale RFI, Napoli P. Garibaldi, Napoli Porta Nolana, Piscinola Scampia, Portici Via Liberta', S. Angelo in Formis …
@@ -38,5 +37,5 @@ cotral: orario pubblicato fino al 2027-01-10, poi indicativo
 cotral: 972 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
 sncf: 1724 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-05-31
-orario: 2826 nodi, 25281 corse, 298457 fermate, 2832 servizi, 250 percorsi a piedi, 2959425 byte
-controllo: 146198 corse nei prossimi 14 giorni, prima 144334
+orario: 2826 nodi, 25281 corse, 298457 fermate, 2837 servizi, 250 percorsi a piedi, 2959675 byte
+controllo: 145368 corse nei prossimi 14 giorni, prima 146198
