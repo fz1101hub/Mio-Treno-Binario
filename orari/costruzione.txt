@@ -1,6 +1,6 @@
-  italo: 146 corse copia di un'altra, 63 tolte del tutto
-italo: 249 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
-trenitalia: 16367 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
+  italo: 140 corse copia di un'altra, 61 tolte del tutto
+italo: 246 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
+trenitalia: 16362 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
 sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
 arst: 117 corse, 31 stazioni del catalogo su 32 (0 fermate per codice), ultimo giorno 2027-12-31
@@ -19,9 +19,9 @@ fnb: 240 corse, 12 stazioni del catalogo su 22 (0 fermate per codice), ultimo gi
   fuori catalogo: Cecilia, Europa, Fesca San Girolamo, Francesco Crispi, Medici, Quintino Sella, San Paolo Cittadella, San Paolo Ospedale, San Paolo S.Gabriele, San Paolo Tesoro
 fdg: 125 corse, 13 stazioni del catalogo su 15 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Fermata Portone Perrone, Vico - San Menaio
-micotra: 0 corse, 0 stazioni del catalogo su 0 (0 fermate per codice), ultimo giorno 2026-12-23
-casella: 89 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo giorno 2027-02-05
-cotral: 1293 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
+micotra: 0 corse, 0 stazioni del catalogo su 0 (0 fermate per codice), ultimo giorno 2026-12-24
+casella: 98 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo giorno 2027-02-12
+cotral: 972 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
 sncf: 1724 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-05-31
-orario: 2820 nodi, 25592 corse, 303120 fermate, 2845 servizi, 248 percorsi a piedi, 2999766 byte
+orario: 2820 nodi, 25272 corse, 298372 fermate, 2828 servizi, 248 percorsi a piedi, 2958013 byte
