@@ -1,1 +1,17 @@
-179:BUILD SUCCESSFUL in 2m 46s
+154:> Task :androidApp:compileDebugKotlin FAILED
+155:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:35 Unresolved reference 'dopo' on receiver of type 'VistaDelMattino'.
+156:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:41 Cannot infer type for type parameter 'T'. Specify it explicitly.
+157:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:41 Cannot infer type for type parameter 'R'. Specify it explicitly.
+158:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:45 Cannot infer type for type parameter 'T'. Specify it explicitly.
+159:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:62 Unresolved reference 'soluzione'.
+160:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:158:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
+161:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:158:28 Unresolved reference 'mutableIntStateOf'.
+162:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:268:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
+163:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:268:28 Unresolved reference 'mutableIntStateOf'.
+164:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Stile.kt:302:106 Unresolved reference 'IntrinsicSize'.
+165:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Stile.kt:337:62 Unresolved reference 'IntrinsicSize'.
+166:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Treno.kt:72:5 Unresolved reference 'LaunchedEffect'.
+173:* What went wrong:
+216:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+335:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'dopo' on receiver of type 'VistaDelMattino'.
+378:BUILD FAILED in 1m 28s

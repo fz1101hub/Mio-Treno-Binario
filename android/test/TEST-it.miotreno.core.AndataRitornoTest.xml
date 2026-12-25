@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AndataRitornoTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:50:00.753Z" hostname="runnervmee2he" time="0.012">
+<testsuite name="AndataRitornoTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:22:57.991Z" hostname="runnervmee2he" time="0.021">
   <properties/>
-  <testcase name="leStazioniDellOrarioSulTelefonoNellaRicerca[jvm]" classname="it.miotreno.core.AndataRitornoTest" time="0.009"/>
-  <testcase name="ilRitornoPropostoESceltoNonEMaiPrimaDellAndata[jvm]" classname="it.miotreno.core.AndataRitornoTest" time="0.001"/>
+  <testcase name="leStazioniDellOrarioSulTelefonoNellaRicerca[jvm]" classname="it.miotreno.core.AndataRitornoTest" time="0.008"/>
+  <testcase name="ilRitornoPropostoESceltoNonEMaiPrimaDellAndata[jvm]" classname="it.miotreno.core.AndataRitornoTest" time="0.0"/>
   <testcase name="ilSottotitoloDeiRisultati[jvm]" classname="it.miotreno.core.AndataRitornoTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
