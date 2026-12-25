@@ -315,7 +315,8 @@ class Fonte:
             for n in range(PASSATO, PASSATO + GIORNI):
                 if da <= n <= a:
                     continue
-                uguali = [k for k in veri if specie[k] == specie[n]] or veri
+                # Anche un giorno pubblicato senza corse conta: chi la domenica non gira, non gira nemmeno le prossime.
+                uguali = [k for k in range(da, a + 1) if specie[k] == specie[n]] or veri
                 stesso = [k for k in uguali if tutti[k].weekday() == tutti[n].weekday()]
                 # La vigilia non è un giorno come gli altri: si sceglie solo se non c'è altro.
                 m[n] = max(stesso or uguali, key=lambda k: (not vigilia(tutti[k]), k))
