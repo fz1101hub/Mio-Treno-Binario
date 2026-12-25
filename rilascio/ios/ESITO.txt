@@ -1,6 +1,6 @@
 kmp: success
 xcodegen: success
-archivio senza firma: failure
+archivio senza firma: success
 testflight: skipped
-versione: 0.1.8 (8)
+versione: 0.1.9 (9)
 firmato: no (si carica solo con un tag v* o a mano)
