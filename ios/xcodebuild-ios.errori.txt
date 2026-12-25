@@ -1,2 +1,2 @@
-1823:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:109:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
-2056:** BUILD SUCCEEDED **
+1876:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:109:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
+2191:** BUILD SUCCEEDED **
