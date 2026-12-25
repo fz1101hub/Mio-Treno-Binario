@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LeFrecceTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:31:18.625Z" hostname="runnervmee2he" time="0.067">
+<testsuite name="LeFrecceTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:50:01.404Z" hostname="runnervmee2he" time="0.045">
   <properties/>
-  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.01"/>
-  <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.006"/>
+  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.007"/>
+  <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
   <testcase name="gliAccentiNonContano[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
-  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.041"/>
+  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.031"/>
   <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
   <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

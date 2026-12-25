@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="NomiTratteTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:31:18.715Z" hostname="runnervmee2he" time="0.002">
+<testsuite name="NomiTratteTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:50:01.478Z" hostname="runnervmee2he" time="0.015">
   <properties/>
-  <testcase name="cittaDiverseMostraLeCitta[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.001"/>
+  <testcase name="cittaDiverseMostraLeCitta[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.004"/>
   <testcase name="stazioneConIlNomeDellaCitta[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.0"/>
-  <testcase name="accentiScrittiConLApostrofo[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.0"/>
+  <testcase name="accentiScrittiConLApostrofo[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.002"/>
   <testcase name="stessaCittaMostraLeStazioni[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.0"/>
   <testcase name="cittaDiDueParole[jvm]" classname="it.miotreno.core.NomiTratteTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
