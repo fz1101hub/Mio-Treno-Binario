@@ -1,21 +1,21 @@
-roma nuovo 407872 {"fermate": 5708, "linee": 429, "percorsi": 1150, "profili": 18483, "passaggi": 3930528, "estratto": 1048318, "ferro": 7, "bus": 422} 25s
+roma nuovo 407876 {"fermate": 5708, "linee": 429, "percorsi": 1150, "profili": 18483, "passaggi": 3930528, "estratto": 1048332, "ferro": 7, "bus": 422} 25s
 milano nuovo 138037 {"fermate": 2905, "linee": 168, "percorsi": 768, "profili": 8102, "passaggi": 1320812, "estratto": 409447, "ferro": 22, "bus": 146} 12s
-torino nuovo 186004 {"fermate": 4492, "linee": 214, "percorsi": 1449, "profili": 8965, "passaggi": 1392913, "estratto": 555657, "ferro": 11, "bus": 203} 13s torino-0: M1: 11 giorni con poche corse, rifatti su giorni uguali (05/01, 07/01, 12/01, 13/01, 14/01, 19/01)
-napoli nuovo 81426 {"fermate": 1947, "linee": 106, "percorsi": 239, "profili": 5322, "passaggi": 367410, "estratto": 242606, "ferro": 8, "bus": 98} 3s napoli-0: bus: 2 giorni con poche corse, rifatti su giorni uguali (24/12, 26/12) napoli-0: 421: 2 giorni con poche corse, rifatti su giorni uguali (24/12, 26/12) napoli-0: 412: 2 giorni con poche corse, rifatti su giorni uguali (24/12, 26/12) napoli-0: 422: 1 giorni con poche corse, rifatti su giorni uguali (24/12)
+torino nuovo 186023 {"fermate": 4492, "linee": 214, "percorsi": 1449, "profili": 8965, "passaggi": 1392913, "estratto": 555687, "ferro": 11, "bus": 203} 14s torino-0: M1: 11 giorni con poche corse, rifatti su giorni uguali (05/01, 07/01, 12/01, 13/01, 14/01, 19/01)
+napoli nuovo 81426 {"fermate": 1947, "linee": 106, "percorsi": 239, "profili": 5322, "passaggi": 367410, "estratto": 242606, "ferro": 8, "bus": 98} 4s napoli-0: bus: 2 giorni con poche corse, rifatti su giorni uguali (24/12, 26/12) napoli-0: 421: 2 giorni con poche corse, rifatti su giorni uguali (24/12, 26/12) napoli-0: 412: 2 giorni con poche corse, rifatti su giorni uguali (24/12, 26/12) napoli-0: 422: 1 giorni con poche corse, rifatti su giorni uguali (24/12)
 genova nuovo 100417 {"fermate": 2507, "linee": 150, "percorsi": 594, "profili": 5919, "passaggi": 516821, "estratto": 289516, "ferro": 3, "bus": 147} 6s
-bologna nuovo 110525 {"fermate": 3640, "linee": 234, "percorsi": 1581, "profili": 3914, "passaggi": 580256, "estratto": 302291, "ferro": 1, "bus": 233} 14s
+bologna nuovo 110525 {"fermate": 3640, "linee": 234, "percorsi": 1581, "profili": 3914, "passaggi": 580256, "estratto": 302291, "ferro": 1, "bus": 233} 9s
 ferrara nuovo 40020 {"fermate": 1665, "linee": 76, "percorsi": 698, "profili": 924, "passaggi": 63997, "estratto": 89574, "ferro": 0, "bus": 76} 4s
-firenze nuovo 144234 {"fermate": 4130, "linee": 164, "percorsi": 1393, "profili": 5715, "passaggi": 884146, "estratto": 384096, "ferro": 2, "bus": 162} 152s toscana: bus: 1 giorni con poche corse, rifatti su giorni uguali (13/01)
+firenze nuovo 144234 {"fermate": 4130, "linee": 164, "percorsi": 1393, "profili": 5715, "passaggi": 884146, "estratto": 384096, "ferro": 2, "bus": 162} 163s toscana: bus: 1 giorni con poche corse, rifatti su giorni uguali (13/01)
 pisa nuovo 15552 {"fermate": 841, "linee": 39, "percorsi": 207, "profili": 216, "passaggi": 58406, "estratto": 33801, "ferro": 0, "bus": 39} 1s
 livorno nuovo 10387 {"fermate": 471, "linee": 27, "percorsi": 128, "profili": 179, "passaggi": 50779, "estratto": 23499, "ferro": 0, "bus": 27} 1s
-lucca nuovo 14735 {"fermate": 710, "linee": 41, "percorsi": 187, "profili": 250, "passaggi": 33138, "estratto": 31549, "ferro": 0, "bus": 41} 1s
+lucca nuovo 14735 {"fermate": 710, "linee": 41, "percorsi": 187, "profili": 250, "passaggi": 33138, "estratto": 31549, "ferro": 0, "bus": 41} 0s
 siena nuovo 22773 {"fermate": 642, "linee": 130, "percorsi": 532, "profili": 695, "passaggi": 57972, "estratto": 52410, "ferro": 0, "bus": 130} 1s
-arezzo nuovo 15757 {"fermate": 616, "linee": 37, "percorsi": 169, "profili": 337, "passaggi": 32246, "estratto": 35098, "ferro": 0, "bus": 37} 1s
+arezzo nuovo 15757 {"fermate": 616, "linee": 37, "percorsi": 169, "profili": 337, "passaggi": 32246, "estratto": 35098, "ferro": 0, "bus": 37} 0s
 prato-pistoia nuovo 44813 {"fermate": 1928, "linee": 78, "percorsi": 646, "profili": 861, "passaggi": 146239, "estratto": 99453, "ferro": 0, "bus": 78} 1s
 venezia nuovo 43650 {"fermate": 1517, "linee": 118, "percorsi": 964, "profili": 1056, "passaggi": 168919, "estratto": 99949, "ferro": 2, "bus": 94} 11s venezia-1: 15: 6 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 02/01, 04/01, 05/01)
 treviso nuovo 68618 {"fermate": 2868, "linee": 133, "percorsi": 1092, "profili": 1531, "passaggi": 114717, "estratto": 163136, "ferro": 0, "bus": 133} 2s
-trento nuovo 21584 {"fermate": 759, "linee": 36, "percorsi": 496, "profili": 504, "passaggi": 88206, "estratto": 51573, "ferro": 1, "bus": 35} 1s
-bolzano nuovo 28905 {"fermate": 971, "linee": 97, "percorsi": 515, "profili": 711, "passaggi": 149283, "estratto": 68254, "ferro": 5, "bus": 92} 3s bolzano-0: 161: 3 giorni con poche corse, rifatti su giorni uguali (24/12, 31/12, 11/01)
+trento nuovo 21584 {"fermate": 759, "linee": 36, "percorsi": 496, "profili": 504, "passaggi": 88206, "estratto": 51573, "ferro": 1, "bus": 35} 2s
+bolzano nuovo 28905 {"fermate": 971, "linee": 97, "percorsi": 515, "profili": 711, "passaggi": 149283, "estratto": 68254, "ferro": 5, "bus": 92} 4s bolzano-0: 161: 3 giorni con poche corse, rifatti su giorni uguali (24/12, 31/12, 11/01)
 parma nuovo 64518 {"fermate": 2594, "linee": 155, "percorsi": 925, "profili": 1224, "passaggi": 143159, "estratto": 154340, "ferro": 0, "bus": 155} 3s
 varese nuovo 42909 {"fermate": 1692, "linee": 41, "percorsi": 609, "profili": 946, "passaggi": 86422, "estratto": 113116, "ferro": 0, "bus": 41} 3s
 bari nuovo 21491 {"fermate": 962, "linee": 41, "percorsi": 110, "profili": 458, "passaggi": 143441, "estratto": 50986, "ferro": 0, "bus": 41} 2s
@@ -25,9 +25,9 @@ brindisi nuovo 9276 {"fermate": 354, "linee": 14, "percorsi": 55, "profili": 165
 palermo nuovo 45070 {"fermate": 1298, "linee": 66, "percorsi": 158, "profili": 2096, "passaggi": 292775, "estratto": 119535, "ferro": 4, "bus": 62} 3s
 catania nuovo 29176 {"fermate": 1393, "linee": 50, "percorsi": 103, "profili": 566, "passaggi": 113861, "estratto": 64106, "ferro": 0, "bus": 50} 5s catania-1: ValueError nessuna corsa nei prossimi giorni
 messina nuovo 26103 {"fermate": 1208, "linee": 72, "percorsi": 299, "profili": 405, "passaggi": 95233, "estratto": 66389, "ferro": 0, "bus": 72} 2s
-cagliari nuovo 34943 {"fermate": 952, "linee": 55, "percorsi": 196, "profili": 1660, "passaggi": 214993, "estratto": 113373, "ferro": 2, "bus": 53} 5s arst: METROCA 1-3: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
+cagliari nuovo 34943 {"fermate": 952, "linee": 55, "percorsi": 196, "profili": 1660, "passaggi": 214993, "estratto": 113373, "ferro": 2, "bus": 53} 6s arst: METROCA 1-3: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
 sassari nuovo 307 {"fermate": 8, "linee": 1, "percorsi": 4, "profili": 4, "passaggi": 669, "estratto": 408, "ferro": 1, "bus": 0} 3s sassari-0: RuntimeError atpsassari.it: RuntimeError HTTP 301 verso http://www.google.com/; atpsassari.it: RuntimeError HTTP 301 verso http://www.google.com/; www.atpsassari.it: RuntimeError HTTP 301 verso http://www.google.c
-olbia nuovo 7761 {"fermate": 404, "linee": 15, "percorsi": 65, "profili": 95, "passaggi": 13352, "estratto": 16432, "ferro": 0, "bus": 15} 1s
+olbia nuovo 7761 {"fermate": 404, "linee": 15, "percorsi": 65, "profili": 95, "passaggi": 13352, "estratto": 16432, "ferro": 0, "bus": 15} 2s
 nuoro mancante nuoro-0: RuntimeError www.atpnuoro.it: RuntimeError HTTP 301 verso http://www.google.com/; www.atpnuoro.it: RuntimeError HTTP 301 verso http://www.google.com/
-calabria nuovo 127740 {"fermate": 4733, "linee": 674, "percorsi": 2802, "profili": 3230, "passaggi": 55102, "estratto": 306608, "ferro": 0, "bus": 674} 6s calabria-0: bus: 5 giorni con poche corse, rifatti su giorni uguali (03/01, 10/01, 17/01, 24/01, 31/01)
-in tutto 30 città, 1910096 byte
+calabria nuovo 127740 {"fermate": 4733, "linee": 674, "percorsi": 2802, "profili": 3230, "passaggi": 55102, "estratto": 306608, "ferro": 0, "bus": 674} 4s calabria-0: bus: 5 giorni con poche corse, rifatti su giorni uguali (03/01, 10/01, 17/01, 24/01, 31/01)
+in tutto 30 città, 1910119 byte
