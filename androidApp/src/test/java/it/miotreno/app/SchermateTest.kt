@@ -346,7 +346,7 @@ class SchermateTest {
     @Test
     fun portaRisultati() = foto("M3-PortaRisultati", 0) {
         ContenutoRisultati(
-            titolo = "Via Ostiense 100, Roma → Via Vigevano 20, Milano", sottotitolo = "Oggi · Solo andata", aggiornato = "Tempo reale · aggiornati alle 8:02",
+            titolo = "Via Ostiense 100 → Via Vigevano 20", sottotitolo = "Oggi · Solo andata", aggiornato = "Tempo reale · aggiornati alle 8:02",
             filtro = FiltroSoluzioni.TUTTI,
             schede = listOf(
                 SchedaRisultato("1", listOf(trenoPorta), "4h 13m", "Diretto", null, "da 49 €", urbano = strada),

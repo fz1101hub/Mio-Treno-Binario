@@ -193,7 +193,7 @@ struct VistaRisultati: View {
 
     private var titolo: String {
         guard let da = piano.verso.da, let a = piano.verso.a else { return "" }
-        return NomiStazioni.shared.tratta(da: da.nomeBello, a: a.nomeBello)
+        return Luogo.shared.titolo(da: da, a: a)
     }
 
     private var menu: some View {

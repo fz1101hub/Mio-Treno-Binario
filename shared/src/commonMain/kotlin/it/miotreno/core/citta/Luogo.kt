@@ -1,5 +1,6 @@
 package it.miotreno.core.citta
 
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
 
 /**
@@ -18,6 +19,12 @@ object Luogo {
         if (!vale(codice)) return null
         val c = codice.removePrefix(PREFISSO).split(',').mapNotNull { it.toDoubleOrNull() }
         return if (c.size == 2) Punto(c[0], c[1]) else null
+    }
+
+    /** Il titolo dei risultati: «Roma → Torino», «Via Ostiense 100 → Torino Porta Nuova» (gli indirizzi senza la città). */
+    fun titolo(da: Stazione, a: Stazione): String {
+        fun breve(s: Stazione) = if (vale(s.codice)) s.nome.substringBefore(',') else s.nomeBello
+        return if (vale(da.codice) || vale(a.codice)) "${breve(da)} → ${breve(a)}" else NomiStazioni.tratta(da.nomeBello, a.nomeBello)
     }
 
     /**

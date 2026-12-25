@@ -52,9 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.funzioni.Funzione
-import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.risultati.FiltroSoluzioni
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SchedaPianifica
@@ -82,6 +82,8 @@ class AzioniRisultati(
     val onVerso: (Boolean) -> Unit = {},
 )
 
+private const val TITOLO_LUNGO = 30
+
 /** I risultati come nella tavola M3-Risultati. */
 @Composable
 fun ContenutoRisultati(
@@ -107,7 +109,9 @@ fun ContenutoRisultati(
         ) {
             PulsanteIcona(Icone.Indietro, Testi.t(Chiave.INDIETRO), azioni.onIndietro)
             Column(Modifier.weight(1f)) {
-                TestoTratta(titolo, stile(20, FontWeight.Medium, p.testo))
+                // Due indirizzi non stanno su una riga sola.
+                if (titolo.length <= TITOLO_LUNGO) TestoTratta(titolo, stile(20, FontWeight.Medium, p.testo))
+                else TestoTratta(titolo, stile(15, FontWeight.Medium, p.testo), righe = 2)
                 Text(sottotitolo, style = stile(13, colore = p.testo2), maxLines = 1)
             }
             PulsanteIcona(Icone.Segnalibro, Testi.t(Chiave.SALVA_ORARI_SENZA_RETE), azioni.onSalvaOrari)
@@ -400,7 +404,7 @@ fun SchermataRisultati(
     val mostrate = remember(stato, soluzioni, filtro) { SceltaSoluzioni.mostrate(soluzioni, app.dati, da, a, filtro) }
 
     ContenutoRisultati(
-        titolo = if (da != null && a != null) NomiStazioni.tratta(da.nomeBello, a.nomeBello) else "",
+        titolo = if (da != null && a != null) Luogo.titolo(da, a) else "",
         sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, piano.andataRitorno, adessoMs()),
         aggiornato = quando?.let { Testi.t(Chiave.TEMPO_REALE_BREVE, OraRoma.oraMinuti(it)) },
         filtro = filtro,

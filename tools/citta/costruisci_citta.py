@@ -417,6 +417,8 @@ class Rete:
             m, nome, intero_ = self.nome(m, corto, lungo, nomi)
             linea = self.linee.setdefault((m, nome, intero_, az), len(self.linee))
             self.ultimi[linea] = min(self.ultimi.get(linea, GIORNI), fonte.ultimi[fonte.gruppo(rid)])
+            # I colori della città, se quelli dell'archivio non sono quelli dei cartelli.
+            colore = citta.get("colori", {}).get(nome, colore)
             if colore and colore.upper() not in ("FFFFFF", "000000"):
                 self.colori.setdefault(linea, int(colore, 16) + 1)
             diff = tuple((b - a) // 60 for a, b in zip([tempi[0]] * len(tempi), tempi))

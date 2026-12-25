@@ -82,7 +82,7 @@ def scarica(url, destinazione, intestazioni=None):
                     out.write(blocco)
             return letti
         except urllib.error.HTTPError as e:
-            ultimo = f"HTTP {e.code}"
+            ultimo = f"HTTP {e.code}" + (" verso " + pulito(e.url, 120) if 300 <= e.code < 400 else "")
             if e.code < 500 and e.code != 429:
                 break
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:

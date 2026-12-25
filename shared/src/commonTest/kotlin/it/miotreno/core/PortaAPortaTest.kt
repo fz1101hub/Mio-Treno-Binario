@@ -200,7 +200,7 @@ class PortaAPortaTest {
         assertEquals(listOf("fino a Garbatella · 260 m", "da Garbatella a Termini · 2 fermate", "fino a Roma Termini · 80 m"), strada.prima.map { it.sotto })
         val riga = rigaDa(ViaggioConCambio.soloOrario(s), preferita = false)
         assertEquals("Esci alle 8:16 · Metro B", riga.prima)
-        assertEquals("FR 9600", riga.treni)
+        assertEquals("Frecciarossa 9600", riga.treni)
         // Chi esce alle 8:20 il treno delle 8:45 non lo prende.
         assertEquals(emptyList(), PortaAPorta.completa(casa, milano, ms(8, 20), coppie.flatMap { c -> c.soluzioni.map { c to it } }))
     }
@@ -287,6 +287,10 @@ class PortaAPortaTest {
         dati.usaLuogo(Luogo.stazione("Via 3", 44.0, 12.0))
         assertEquals(listOf("Via 3", "Via 5", "Via 4", "Via 2", "Via 1"), dati.luoghiRecenti().map { it.nome })
         assertEquals("Via Ostiense 100, Roma", casa.nomeBello)
+        assertEquals("Via Ostiense 100 → Milano Centrale", Luogo.titolo(casa, milano))
+        assertEquals("Colosseo, Roma", Luogo.nome("Colosseo", null, null, "Roma"))
+        assertEquals("Via Ostiense 100, Roma", Luogo.nome("100", "Via Ostiense", "100", "Roma"))
+        assertNull(Luogo.nome("Roma", null, null, "Roma"))
         assertEquals(41.864, Luogo.punto(casa.codice)?.latitudine)
         assertNull(Luogo.punto("S08409"))
     }

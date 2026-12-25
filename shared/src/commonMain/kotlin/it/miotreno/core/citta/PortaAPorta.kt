@@ -142,7 +142,7 @@ object PortaAPorta {
     private fun intera(s: Soluzione, da: Stazione, a: Stazione, parte: Long, arriva: Long, prima: List<TrattoUrbano>, dopo: List<TrattoUrbano>): Soluzione {
         val minuti = ((arriva - parte) / MINUTO).toInt()
         return s.copy(
-            origine = if (prima.isEmpty()) s.origine else da.nome, destinazione = if (dopo.isEmpty()) s.destinazione else a.nome,
+            origine = if (prima.isEmpty()) s.origine else da.nomeBello, destinazione = if (dopo.isEmpty()) s.destinazione else a.nomeBello,
             partenzaMs = parte, arrivoMs = arriva, partenza = OraRoma.oraMinuti(parte), arrivo = OraRoma.oraMinuti(arriva),
             durata = if (minuti >= 60) "${minuti / 60}h ${minuti % 60}min" else "${minuti}min", prima = prima, dopo = dopo,
             // La camminata fra le due stazioni d'arrivo è già nella strada dopo.
@@ -220,7 +220,7 @@ object PortaAPorta {
         trovati.distinctBy { v -> v.pezzi.map { it.linea?.nome to it.parte } }.map { v ->
             val prima = tratti(v, mezzanotte, if (x.luogo) "" else da.nomeBello, if (y.luogo) "" else a.nomeBello)
             intera(Soluzione(da.nome, a.nome, 0, 0, "", "", "", emptyList(), null, STATO_CITTA), da, a, prima.first().partenzaMs, prima.last().arrivoMs, prima, emptyList())
-                .copy(origine = da.nome, destinazione = a.nome)
+                .copy(origine = da.nomeBello, destinazione = a.nomeBello)
         }
     }.orEmpty()
 

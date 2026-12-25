@@ -183,6 +183,26 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
 - **Andata e ritorno**: la pillola di Pianifica aggiunge giorno e ora del ritorno (`SchedaPianifica.ritorno`: le 18, mai prima
   dell'andata); nei risultati «Andata» e «Ritorno» tengono ciascuno la sua ricerca (`PianoViaggio.verso`).
 
+### Porta a porta (metro, tram e bus)
+
+Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesca il 25 dicembre 2026).
+
+- **Dati.** Il workflow «Orari delle città» (`.github/workflows/citta.yml`, ogni lunedì e a ogni modifica di `tools/citta/`) scarica i
+  GTFS elencati in `tools/citta/citta.json` da chi li pubblica e `costruisci_citta.py` li riduce a un pacchetto «MTU2» per città: le
+  corse con lo stesso percorso e gli stessi tempi sono un profilo solo, di cui restano le partenze. Roma con tutti i bus pesa 0,4 MB,
+  le 30 città 1,9 MB: stanno dentro l'app (`.github/scripts/citta-pubblicate.sh`). I pacchetti sono sul ramo `orari-citta` (un commit
+  solo), il rapporto su `ci-risultati/citta/`. Mancano Taranto (orario scaduto), Nuoro e i bus di Sassari (i siti rimandano a http).
+- **Giorni non pubblicati.** Molte città pubblicano poche settimane, a volte solo alcune linee (le metro di Roma): dopo l'ultimo giorno
+  vale quello dell'ultimo giorno uguale, linea per linea, e l'app dice che gli orari sono indicativi.
+- **Core** (`core/citta`): `Estrai` (deflate senza librerie), `ReteUrbana` (lettura e giornate), `CercaUrbana` (RAPTOR in avanti e
+  all'indietro, al massimo 4 mezzi, a piedi 4,5 km/h con un terzo di strada in più), `RetiUrbane` (sceglie la città di un punto,
+  aggiorna ogni settimana solo le città usate), `PortaAPorta` (le stazioni le sceglie `Pianificatore.soluzioniPorta`, che parte e
+  arriva in più stazioni insieme). Un indirizzo è una `Stazione` con codice «luogo:lat,lon» (`Luogo`).
+- **Schermate.** `Soluzione.prima` e `dopo` sono la strada in città, `SchedaUrbana` la scrive; senza treni il viaggio è tutto in
+  `prima`. Gli indirizzi li cerca il servizio del telefono: `Indirizzi.kt` (Geocoder) e `PortaAPorta.swift` (MKLocalSearch).
+- **Piano B** aggiunge la stessa tratta con metro e bus se la funzione è accesa.
+- `PortaVeraTest` prova il giro Roma–Milano con gli orari veri messi nell'app.
+
 ### Audit del 24 dicembre 2026
 
 Tre revisioni indipendenti (core, Android e Wear OS, iPhone e Apple Watch), un centinaio di segnalazioni, corrette in sei gruppi:
@@ -194,11 +214,10 @@ APK di prova (serve un secret, vedi PUBBLICARE.md) e le condizioni che dipendono
 
 1. Aspettano Francesca:
    - **Biglietto** e **Convalida**: alcuni biglietti veri (PDF o email Trenitalia/Italo).
-   - **Porta a porta** (Transitous): da valutare insieme (regole d'uso: contatto sopra 720 ricerche al giorno in tutto).
    - **Google Drive** (sincronizzazione tra telefoni Android): serve un progetto Google Cloud.
    - **Temi** oltre Binario; **Arrivo in stazione** e **Ultimo treno** con la posizione in background (per ora no).
 2. Nelle tavole ma non nelle fonti: in Lavori l'ora dei lavori e il treno che cambia (il feed RFI dà titolo, data e regione);
-   in Piano B bus e metro con gli orari (oggi si aprono nelle mappe).
+   i ritardi di metro e bus (esistono flussi GTFS-RT a Roma, Torino, Venezia e in Toscana).
 3. Schermate per gli store; icona in formato Icon Composer per Liquid Glass.
 
 ## Note tecniche

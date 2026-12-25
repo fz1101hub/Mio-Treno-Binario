@@ -1,9 +1,9 @@
 {
-  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «linee»: i nomi da mostrare al posto delle sigle. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
+  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
   "citta": [
     {"id": "roma", "nome": "Roma", "linee": {"MEA": "A", "MEB": "B", "MEB1": "B1", "MEC": "C"}, "fonti": [
       {"url": ["https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"], "azienda": "ATAC", "attribuzione": "Roma Servizi per la Mobilità"}]},
-    {"id": "milano", "nome": "Milano", "linee": {"1:1": "M1", "1:2": "M2", "1:3": "M3", "1:4": "M4", "1:5": "M5"}, "fonti": [
+    {"id": "milano", "nome": "Milano", "linee": {"1:1": "M1", "1:2": "M2", "1:3": "M3", "1:4": "M4", "1:5": "M5"}, "colori": {"M1": "E3001B", "M2": "5F8F1F", "M3": "FCC300", "M4": "1D2F7D", "M5": "9A6AAE"}, "fonti": [
       {"url": ["https://dati.comune.milano.it/gtfs.zip", "https://dati.comune.milano.it/dataset/ae3f3db9-de61-45b7-94e7-9395c0e3ef53/resource/6251f156-4c74-4a0b-904e-01bcb701a686/download/gtfs.zip"], "azienda": "ATM", "attribuzione": "Comune di Milano / AMAT, dati ATM, CC BY 4.0"}]},
     {"id": "torino", "nome": "Torino", "linee": {"4:79": "=Dentera Sassi–Superga"}, "fonti": [
       {"url": ["https://www.gtt.to.it/open_data/gtt_gtfs.zip", "https://files.mobilitydatabase.org/mdb-2687/latest.zip"], "azienda": "GTT", "attribuzione": "GTT S.p.A."}]},
@@ -56,7 +56,7 @@
       {"url": ["https://opendata.comune.palermo.it/js/server/uploads/dataset/gtfs/amat_gtfs.zip"], "azienda": "AMAT", "attribuzione": "AMAT Palermo / Comune di Palermo, CC BY 4.0"}]},
     {"id": "catania", "nome": "Catania", "linee": {"ALIB": "=Alibus"}, "fonti": [
       {"url": ["https://www.amts.ct.it/GTFS/AMTCT.zip"], "azienda": "AMTS", "attribuzione": "AMTS Catania"},
-      {"url": ["https://www.circumetnea.it/download/general-transit-feed-specification-fce-01-02-2025-28-02-2028/?wpdmdl=17798"], "azienda": "FCE", "attribuzione": "Ferrovia Circumetnea", "ferro": true, "tipi": {"2": 1}}]},
+      {"url": ["https://www.circumetnea.it/download/general-transit-feed-specification-fce-01-02-2025-28-02-2028/?wpdmdl=17798"], "azienda": "FCE", "attribuzione": "Ferrovia Circumetnea"}]},
     {"id": "messina", "nome": "Messina", "fonti": [
       {"url": ["https://www.atmmessinaspa.it/GTFS/GTFS_ATM_SPA.zip"], "azienda": "ATM Messina", "attribuzione": "ATM Messina S.p.A., CC BY 4.0"}]},
     {"id": "cagliari", "nome": "Cagliari", "riquadro": [39.15, 39.36, 8.98, 9.32], "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3"}, "fonti": [
