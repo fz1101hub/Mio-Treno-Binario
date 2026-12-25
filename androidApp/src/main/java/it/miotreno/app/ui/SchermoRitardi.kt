@@ -57,7 +57,6 @@ import it.miotreno.app.promemoria.Promemoria
 import it.miotreno.core.schermate.PaginaIndennizzo
 import it.miotreno.core.schermate.RiepilogoRitardo
 import it.miotreno.core.schermate.Ritardi
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -68,7 +67,7 @@ import java.io.File
 
 /** «Indennizzo» come nella tavola M3-Indennizzo. */
 @Composable
-fun ContenutoIndennizzo(v: PaginaIndennizzo, ricordato: Boolean, onChiedi: () -> Unit, onRicorda: () -> Unit, onIndietro: () -> Unit) {
+fun ContenutoIndennizzo(v: PaginaIndennizzo, ricordato: String?, onChiedi: () -> Unit, onRicorda: () -> Unit, onIndietro: () -> Unit) {
     val p = colori
     val treno = v.treno
     val titolo = v.titolo
@@ -140,7 +139,7 @@ fun ContenutoIndennizzo(v: PaginaIndennizzo, ricordato: Boolean, onChiedi: () ->
             )
             PulsantePienoLargo(v.pulsante, onChiedi, Icone.Esterno)
             if (titolo != null) {
-                if (ricordato) Text(Testi.t(Chiave.INDENNIZZO_RICORDATO), style = stile(14, FontWeight.Medium, p.suTonale), modifier = Modifier.align(Alignment.CenterHorizontally))
+                if (ricordato != null) Text(ricordato, style = stile(14, FontWeight.Medium, p.suTonale), modifier = Modifier.align(Alignment.CenterHorizontally))
                 else PulsanteContorno(Testi.t(Chiave.INDENNIZZO_RICORDA), null, onRicorda, Modifier.fillMaxWidth())
             }
         }
@@ -153,16 +152,29 @@ fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, onIndietro: () -> Unit) 
     val contesto = LocalContext.current
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     var delTreno by remember { mutableStateOf<PaginaIndennizzo?>(null) }
-    var ricordato by remember { mutableStateOf(false) }
-    LaunchedEffect(numero) {
+    var ricordato by remember { mutableStateOf<String?>(null) }
+    var caricamento by remember(numero) { mutableStateOf(numero != null) }
+    var errore by remember(numero) { mutableStateOf(false) }
+    var giro by remember { mutableIntStateOf(0) }
+    LaunchedEffect(numero, giro) {
         if (numero == null) return@LaunchedEffect
-        delTreno = try {
-            app.viaggiaTreno.andamentoDiOggi(numero)?.let { Ritardi.indennizzo(it, adessoMs()) }
+        caricamento = true
+        errore = false
+        try {
+            delTreno = app.viaggiaTreno.andamentoDiOggi(numero)?.let { Ritardi.indennizzo(it, adessoMs()) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            null
+            errore = true
         }
+        caricamento = false
+    }
+    if (caricamento || errore) {
+        Column(Modifier.fillMaxSize().background(colori.sfondo)) {
+            TestataIndietro(Testi.t(Chiave.INDENNIZZO_TITOLO), onIndietro, altezza = 60.dp)
+            if (caricamento) Attesa() else Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
+        }
+        return
     }
     val v = delTreno ?: remember(viaggi) { Ritardi.indennizzo(viaggi, adessoMs()) ?: Ritardi.regola() }
     val conNotifiche = rememberConNotifiche()
@@ -170,14 +182,13 @@ fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, onIndietro: () -> Unit) 
         v, ricordato,
         onChiedi = { runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(v.link))) } },
         onRicorda = {
-            val d = OraRoma.daEpoch(adessoMs())
-            val stasera = OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0)
+            val quando = Ritardi.quandoRicordare(adessoMs())
             conNotifiche {
                 Promemoria.programma(
-                    contesto, if (stasera > adessoMs()) stasera else adessoMs() + 3_600_000L, numero ?: ID_INDENNIZZO,
+                    contesto, quando.quandoMs, numero ?: ID_INDENNIZZO,
                     Testi.t(Chiave.INDENNIZZO_PROMEMORIA, v.treno?.treno.orEmpty()), v.promemoria, "indennizzo",
                 )
-                ricordato = notificheAttive(contesto)
+                ricordato = quando.testo.takeIf { notificheAttive(contesto) }
             }
         },
         onIndietro = onIndietro,
@@ -253,7 +264,11 @@ fun SchermataRiepilogoRitardo(app: MioTrenoApp, idViaggio: String?, numero: Int?
     var v by remember { mutableStateOf<RiepilogoRitardo?>(null) }
     var caricamento by remember { mutableStateOf(true) }
     var messaggio by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(idViaggio, numero) {
+    var errore by remember { mutableStateOf(false) }
+    var giro by remember { mutableIntStateOf(0) }
+    LaunchedEffect(idViaggio, numero, giro) {
+        caricamento = true
+        errore = false
         v = app.diario.tutti().firstOrNull { it.id == idViaggio }?.let { Ritardi.riepilogo(it) }
         if (v == null && numero != null) {
             val seguito = app.dati.trenoSeguito(adessoMs())?.takeIf { it.numero == numero }
@@ -262,10 +277,18 @@ fun SchermataRiepilogoRitardo(app: MioTrenoApp, idViaggio: String?, numero: Int?
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                errore = true
                 null
             }
         }
         caricamento = false
+    }
+    if (errore) {
+        Column(Modifier.fillMaxSize().background(colori.sfondo)) {
+            TestataIndietro(Testi.t(Chiave.RITARDO_TITOLO), onIndietro, altezza = 60.dp)
+            Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ }
+        }
+        return
     }
     ContenutoRiepilogoRitardo(
         v = v, caricamento = caricamento, messaggio = messaggio,

@@ -68,10 +68,14 @@ class ProssimiTreniTest {
         // Quello con 80 minuti parte dopo tutti gli altri: non serve. Il 3 c'è già.
         assertEquals(listOf(1, 2), numeri(2, prossimi))
         // Da solo si mostra il primo che parte davvero.
-        assertEquals(listOf(1), numeri(1, prossimi.take(1)))
+        assertEquals(listOf(3), numeri(1, prossimi.take(1)))
         assertEquals(listOf(2), ProssimiTreni.conRitardatari(prossimi.take(1), listOf(prossimo(-5, 1, 30)), 1).map { it.soluzione.tratte.first().numero })
-        // Con posti liberi c'è anche lui.
-        assertEquals(listOf(9, 1, 2, 3), numeri(5, prossimi))
+        // Con posti liberi c'è anche lui, al suo posto: parte dopo tutti.
+        assertEquals(listOf(1, 2, 3, 9), numeri(5, prossimi))
+        // Tre treni in grande ritardo non nascondono quello puntuale che parte prima.
+        val puntuale = listOf(prossimo(5, 20, 0), prossimo(65, 21, 0))
+        val tanti = listOf(prossimo(-30, 10, 70), prossimo(-20, 11, 65), prossimo(-10, 12, 65))
+        assertEquals(20, ProssimiTreni.conRitardatari(puntuale, tanti, 3).first().soluzione.tratte.first().numero)
     }
 
     private val giu = MockEngine { respondError(HttpStatusCode.InternalServerError) }

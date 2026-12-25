@@ -2,9 +2,6 @@ package it.miotreno.app.ui
 
 import it.miotreno.core.schermate.con
 import it.miotreno.core.schermate.opzioniVista
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,8 +45,10 @@ import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.voce.Assistente
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -65,6 +64,8 @@ fun ContenutoAvvisami(
     onAnteprima: () -> Unit,
     onFatto: () -> Unit,
     modifier: Modifier = Modifier,
+    /** I permessi che mancano, sopra i pulsanti. */
+    avvisi: @Composable () -> Unit = {},
 ) {
     val p = colori
     Column(
@@ -103,7 +104,7 @@ fun ContenutoAvvisami(
                                         .padding(horizontal = 12.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(Testi.t(Chiave.MINUTI_PRIMA, m.toString()), style = stile(13, FontWeight.Medium, if (scelto) Color.White else p.suChip))
+                                    Text(Testi.t(Chiave.MINUTI_PRIMA, m.toString()), style = stile(13, FontWeight.Medium, if (scelto) p.suSelezione else p.suChip))
                                 }
                             }
                         }
@@ -112,6 +113,7 @@ fun ContenutoAvvisami(
                 Box(Modifier.fillMaxWidth().height(1.dp).background(p.divisore))
             }
         }
+        avvisi()
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PulsanteContorno(Testi.t(Chiave.ANTEPRIMA), null, onAnteprima, Modifier.weight(1f))
             Row(
@@ -146,14 +148,17 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
             val tu = PosizioneTelefono.attuale(contesto) ?: return@LaunchedEffect
             val codice = richiesta.sali ?: richiesta.andamento.fermate.firstOrNull()?.codice ?: return@LaunchedEffect
             val stazione = app.viaggiaTreno.posizioneStazione(codice) ?: return@LaunchedEffect
-            piedi = minutiAPiedi(tu, stazione, app.dati.preferenzeViaggio.passo.metriAlMinuto)
+            // Da un'altra città i minuti a piedi non dicono niente.
+            piedi = Assistente.minutiUtili(tu, stazione, app.dati.preferenzeViaggio.passo.metriAlMinuto)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // Senza posizione «Quando devo uscire» resta spento.
         }
     }
-    val posizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { conta++ }
+    val posizione = rememberPermesso(*PERMESSI_POSIZIONE) { conta++ }
+    val esatte = alRitorno { sveglieEsatte(contesto) }
+    val lontano = (richiesta.partenzaMs ?: 0L) - adessoMs() > 60 * 60_000L
     val treno: () -> TrenoSeguito = { richiesta.treno(opzioni, anticipo, piedi) }
     val avvia: () -> Unit = {
         val t = treno()
@@ -179,17 +184,17 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
             onCambia = { quale, acceso ->
                 opzioni = opzioni.con(quale, acceso)
                 if (quale == Opzione.USCIRE && acceso && piedi == null) {
-                    if (PosizioneTelefono.permesso(contesto)) {
-                        conta++
-                    } else {
-                        posizione.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-                    }
+                    if (PosizioneTelefono.permesso(contesto)) conta++ else posizione()
                 }
             },
             onAnticipo = { anticipo = it },
             onAnteprima = { onAnteprima(treno()) },
             onFatto = {
                 conNotifiche(avvia)
+            },
+            avvisi = {
+                RiquadroNotificheSpente(Modifier.padding(top = 8.dp))
+                if (!esatte && lontano) RiquadroPermesso(Testi.t(Chiave.SEGUI_SVEGLIE), { apriPermessoSveglie(contesto) }, Modifier.padding(top = 8.dp))
             },
         )
     }

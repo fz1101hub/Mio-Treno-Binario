@@ -38,8 +38,15 @@ import unicodedata
 import zipfile
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from calendario import modelli_dei_giorni  # noqa: E402
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 GIORNI_MASSIMI = 400
+# Le ferrovie del posto pubblicano spesso l'orario nuovo in ritardo: dopo la fine di quello vecchio, per tre mesi, valgono i
+# giorni uguali (l'app lo dice). Per saperli si guarda anche due mesi indietro.
+PASSATO = 63
+PROLUNGA = 90
 LIMITE_BYTE = 400 * 1024 * 1024
 FERROVIARI = {2} | set(range(100, 200))
 BUS = {3} | set(range(700, 800))
@@ -481,6 +488,36 @@ class Indice:
             self.servizi.append(chiave)
         return self.servizio_di_bit[chiave]
 
+    def prolunga(self, pack, archivio, linee, bit, zero, quanti):
+        """Porta i bit dei servizi ai giorni dell'indice; per una ferrovia del posto aggiunge i giorni dopo la fine dell'orario
+        pubblicato (calendario.py) e restituisce l'ultimo giorno pubblicato davvero, altrimenti None."""
+        interi = {s: int.from_bytes(b, "little") for s, b in bit.items()}
+        ultimo = None
+        if pack.get("locale"):
+            corse = [0] * quanti
+            for r in tabella(archivio, "trips.txt"):
+                g = interi.get(r.get("service_id"), 0) if r.get("route_id") in linee else 0
+                while g:
+                    corse[(g & -g).bit_length() - 1] += 1
+                    g &= g - 1
+            if any(corse):
+                tutti = [datetime.date(1970, 1, 1) + datetime.timedelta(days=zero + i) for i in range(quanti)]
+                fine, copie, strani = modelli_dei_giorni(corse, tutti)
+                copie = {n: k for n, k in copie.items() if PASSATO <= n <= fine + PROLUNGA}
+                for s, g in interi.items():
+                    for n, k in copie.items():
+                        g = g & ~(1 << n) | (g >> k & 1) << n
+                    interi[s] = g
+                ultimo = zero + fine
+                rifatti = [tutti[n].isoformat() for n in strani if n >= PASSATO]
+                if rifatti:
+                    print(f"{pack['id']}: giorni con poche corse, rifatti su giorni uguali: {', '.join(rifatti[:8])}")
+                if any(n > fine for n in copie):
+                    print(f"{pack['id']}: orario pubblicato fino al {tutti[fine]}, poi indicativo")
+        for s, g in interi.items():
+            bit[s] = bytearray((g >> PASSATO & (1 << self.giorni) - 1).to_bytes(self.larghezza, "little"))
+        return ultimo
+
     def aggiungi(self, pack, percorso, catalogo):
         archivio = zipfile.ZipFile(percorso)
         if sum(i.file_size for i in archivio.infolist()) > 4 * LIMITE_BYTE:
@@ -502,14 +539,15 @@ class Indice:
                 linee[r["route_id"]] = (0, r)
             elif tipo in BUS and con_bus:
                 linee[r["route_id"]] = (1, r)
-        # Servizi: bit per giorno.
+        # Servizi: bit per giorno, da [PASSATO] giorni prima.
         bit = {}
+        zero, quanti = self.giorno_zero - PASSATO, self.giorni + PASSATO
 
         def segna(servizio, giorno, acceso):
-            i = giorno - self.giorno_zero
-            if not 0 <= i < self.giorni:
+            i = giorno - zero
+            if not 0 <= i < quanti:
                 return
-            b = bit.setdefault(servizio, bytearray(self.larghezza))
+            b = bit.setdefault(servizio, bytearray((quanti + 7) // 8))
             if acceso:
                 b[i // 8] |= 1 << (i % 8)
             else:
@@ -517,11 +555,12 @@ class Indice:
         giorni_settimana = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
         for r in tabella(archivio, "calendar.txt"):
             inizio, fine = epoca(r["start_date"]), epoca(r["end_date"])
-            for g in range(max(inizio, self.giorno_zero), min(fine, self.giorno_zero + self.giorni - 1) + 1):
+            for g in range(max(inizio, zero), min(fine, zero + quanti - 1) + 1):
                 if r.get(giorni_settimana[(g + 3) % 7]) == "1":  # 1970-01-01 era giovedì
                     segna(r["service_id"], g, True)
         for r in tabella(archivio, "calendar_dates.txt"):
             segna(r["service_id"], epoca(r["date"]), r.get("exception_type") == "1")
+        pubblicato = self.prolunga(pack, archivio, linee, bit, zero, quanti)
         # Corse.
         corse = {}
         for ordine, r in enumerate(tabella(archivio, "trips.txt")):
@@ -663,6 +702,7 @@ class Indice:
                 if b[i // 8] >> (i % 8) & 1:
                     ultimo = max(ultimo, self.giorno_zero + i)
                     break
+        ultimo = pubblicato if pubblicato is not None else ultimo
         self.pack.append((self.s(pack["id"]), self.s(pack["nome"]), self.s(pack["attribuzione"]), ultimo, 1 if pack.get("locale") else 0))
         usate = {n for sid, n in nodo_fermata.items()}
         legate = {n for sid, n in nodo_fermata.items() if sid in identita}

@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -119,7 +118,7 @@ fun ContenutoPrimoAvvio(
                     Titolo(Testi.t(Chiave.PRIMO_DOVE_VAI), Testi.t(Chiave.PRIMO_DOVE_VAI_NOTA))
                     CampoCasaLavoro(Testi.t(Chiave.CASA), casa, onCasa)
                     CampoCasaLavoro(Testi.t(Chiave.LAVORO), lavoro, onLavoro)
-                    Text(Testi.t(Chiave.PRIMO_ORARI_IMPARA), style = stile(14, colore = p.testo2).copy(lineHeight = 20.3.sp), modifier = Modifier.padding(top = 4.dp))
+                    Text(Testi.t(Chiave.PRIMA_TRATTA_NOTA), style = stile(14, colore = p.testo2).copy(lineHeight = 20.3.sp), modifier = Modifier.padding(top = 4.dp))
                 }
                 2 -> {
                     Titolo(Testi.t(Chiave.PRIMO_COSA_FACCIA), Testi.t(Chiave.PRIMO_TUTTO_SPENTO))
@@ -184,7 +183,7 @@ fun ContenutoPrimoAvvio(
 private fun Benvenuto() {
     val p = colori
     Box(Modifier.padding(top = 24.dp).size(72.dp).background(p.primario, RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
-        Icon(Icone.TrenoLogo, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+        Icon(Icone.TrenoLogo, contentDescription = null, tint = p.suPrimario, modifier = Modifier.size(40.dp))
     }
     Text(
         Testi.t(Chiave.PRIMO_MIO_TRENO), style = stile(34, FontWeight.Bold, p.testo),
@@ -314,6 +313,8 @@ fun SchermataPrimoAvvio(
         },
         onFatto = {
             if (casa != null && lavoro != null && casa.codice != lavoro.codice) app.dati.aggiungiTratta(casa, lavoro)
+            // Una sola: non è una tratta, ma la stazione serve lo stesso.
+            else (casa ?: lavoro)?.let(app.dati::aggiungiPreferita)
             onFatto()
         },
     )

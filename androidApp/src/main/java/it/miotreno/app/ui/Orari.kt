@@ -2,6 +2,7 @@
 
 package it.miotreno.app.ui
 
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.schermate.datiTreno
 import it.miotreno.core.schermate.rigaStazione
 import it.miotreno.core.schermate.schedaDa
@@ -168,15 +169,14 @@ fun SchermataOrariSalvati(app: MioTrenoApp, onApri: (OrarioSalvato) -> Unit, onI
 }
 
 /**
- * Un orario salvato, senza rete. I treni si possono aprire: quella schermata invece è dal vivo
- * (ritardi e binari aggiornati), se c'è rete.
+ * Un orario salvato, senza rete: le stesse schede di risultati, tabellone e treno, con «Non si aggiorna». I treni e i viaggi
+ * si possono aprire: quella schermata invece è dal vivo, se c'è rete.
  */
-/** Un orario salvato, senza rete: le stesse schede di risultati, tabellone e treno, con «Non si aggiorna». */
 @Composable
 fun SchermataOrarioSalvato(
     app: MioTrenoApp,
     id: String,
-    onTreno: (Int) -> Unit,
+    onSoluzione: (Soluzione) -> Unit,
     onCorsa: (RigaTabellone) -> Unit,
     onIndietro: () -> Unit,
 ) {
@@ -207,7 +207,7 @@ fun SchermataOrarioSalvato(
                 TipoOrario.SOLUZIONI -> items(o.soluzioni) { s ->
                     val tratti = s.tratte.map { Risultati.tratto(it, null, false, null) }
                     val viva = SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
-                    SchedaSoluzioneTavola(schedaDa(viva, false), onDettagli = { s.tratte.firstOrNull()?.numero?.let(onTreno) }, onPreferita = null)
+                    SchedaSoluzioneTavola(schedaDa(viva, false), onDettagli = { onSoluzione(s) }, onPreferita = null)
                 }
                 TipoOrario.TABELLONE -> item {
                     Column(Modifier.fillMaxWidth().scheda(p, 16.dp)) {

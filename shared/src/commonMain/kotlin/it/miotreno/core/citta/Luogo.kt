@@ -37,10 +37,14 @@ object Luogo {
         val suo = nome?.trim().orEmpty()
         val dove = citta?.trim().orEmpty()
         // Un luogo con un nome suo («Colosseo») vale più della strada; un civico o la strada stessa no.
+        // Una regione o una provincia da sola non è un posto dove andare.
+        if (strada.isEmpty() && dove.isEmpty()) return null
         val famoso = suo.isNotEmpty() && !suo.first().isDigit() && !suo.equals(dove, ignoreCase = true) && (strada.isEmpty() || !suo.contains(strada, ignoreCase = true))
         val principale = if (famoso) suo else "$strada $numero".trim()
         if (principale.isEmpty()) return null
-        return if (dove.isEmpty() || principale.contains(dove, ignoreCase = true)) principale else "$principale, $dove"
+        // «Fiera Milano» dice già la città; «Via Milano 20» no, ed è a Milano solo se lo si scrive.
+        val laDice = famoso && Regex("(?<![\\p{L}])" + Regex.escape(dove) + "(?![\\p{L}])", RegexOption.IGNORE_CASE).containsMatchIn(principale)
+        return if (dove.isEmpty() || laDice) principale else "$principale, $dove"
     }
 
     /** Cinque decimali: un metro. */

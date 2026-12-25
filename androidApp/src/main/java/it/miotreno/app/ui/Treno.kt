@@ -2,6 +2,12 @@
 
 package it.miotreno.app.ui
 
+import android.widget.Toast
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.schermate.datiTreno
 import it.miotreno.core.schermate.trenoPreferitoDa
 import androidx.compose.ui.draw.clip
@@ -34,18 +40,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import android.Manifest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import androidx.compose.material3.Button
 import it.miotreno.core.regole.IndennizzoTreno
+import it.miotreno.core.tempo.OraRoma
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import it.miotreno.core.funzioni.Funzione
@@ -63,7 +67,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun SchermataTreno(onIndietro: () -> Unit, onCerca: (Int) -> Unit) {
     val p = colori
-    var testo by remember { mutableStateOf("") }
+    var testo by rememberSaveable { mutableStateOf("") }
+    val campo = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { campo.requestFocus() } }
     val cerca = { testo.trim().toIntOrNull()?.let(onCerca) }
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.CERCA_TRENO_NUMERO), onIndietro)
@@ -83,7 +89,7 @@ fun SchermataTreno(onIndietro: () -> Unit, onCerca: (Int) -> Unit) {
                 leadingIcon = { Icon(Icone.Treno, contentDescription = null, tint = p.testo2, modifier = Modifier.size(22.dp)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { cerca() }),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(campo),
             )
             PulsantePieno(Testi.t(Chiave.CERCA), { cerca() }, abilitato = testo.isNotBlank())
         }
@@ -106,12 +112,28 @@ fun SchermataCorsa(
 @Composable
 fun SchermataTrenoNumero(
     app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit = {}, onRiepilogo: (Int) -> Unit = {},
-) =
-    SchermataAndamento(app, numero, onIndietro, onIndennizzo, onRiepilogo) { app.viaggiaTreno.andamentoDiOggi(numero) }
+) {
+    // Due imprese possono dare lo stesso numero a due treni: si mostra il primo e si offre l'altro.
+    var trovati by remember(numero) { mutableStateOf<List<Andamento>>(emptyList()) }
+    var scelto by rememberSaveable(numero) { mutableStateOf<String?>(null) }
+    fun chiave(a: Andamento) = "${a.codiceOrigine}/${a.dataPartenzaMs}"
+    key(scelto) {
+        SchermataAndamento(
+            app, numero, onIndietro, onIndennizzo, onRiepilogo,
+            altri = trovati.filter { a -> chiave(a) != (scelto ?: trovati.firstOrNull()?.let(::chiave)) }.map { a -> a to { scelto = chiave(a) } },
+        ) {
+            trovati = app.viaggiaTreno.andamentiDiOggi(numero)
+            trovati.firstOrNull { chiave(it) == scelto } ?: trovati.firstOrNull()
+        }
+    }
+}
 
 @Composable
 private fun SchermataAndamento(
-    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit, onRiepilogo: (Int) -> Unit, carica: suspend () -> Andamento?,
+    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit, onRiepilogo: (Int) -> Unit,
+    /** Gli altri treni con lo stesso numero, oggi. */
+    altri: List<Pair<Andamento, () -> Unit>> = emptyList(),
+    carica: suspend () -> Andamento?,
 ) {
     var giro by remember { mutableIntStateOf(0) }
     var caricamento by remember { mutableStateOf<Caricamento<Andamento?>>(Caricamento.InCorso) }
@@ -169,9 +191,24 @@ private fun SchermataAndamento(
                                 if (!ok) android.widget.Toast.makeText(contesto, Testi.t(Chiave.PREFERITI_PIENI), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
-                        onAvvisami = { if (!a.soppresso && !a.arrivato) seguiOSmetti(a) },
+                        onAvvisami = {
+                            when {
+                                questo || (!a.soppresso && !a.arrivato) -> seguiOSmetti(a)
+                                else -> Toast.makeText(contesto, Testi.t(if (a.soppresso) Chiave.TRENO_NON_SI_SEGUE else Chiave.TRENO_GIA_ARRIVATO), Toast.LENGTH_SHORT).show()
+                            }
+                        },
                     ),
                     extra = {
+                        if (altri.isNotEmpty()) {
+                            Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                                GruppoRighe {
+                                    altri.forEachIndexed { i, (altro, apri) ->
+                                        val parte = altro.fermate.firstOrNull()?.partenzaProgrammataMs?.let(OraRoma::oraMinuti).orEmpty()
+                                        RigaVoce(NomiStazioni.tratta(NomiStazioni.bello(altro.origine), NomiStazioni.bello(altro.destinazione)), Testi.t(Chiave.STESSO_NUMERO, parte), i == 0) { apri() }
+                                    }
+                                }
+                            }
+                        }
                         // Funzione «Stima»: solo se il treno è tra due fermate.
                         if (stimaAttiva && Stima.tratto(a) != null) RigaStima(app, a)
                         // Treno arrivato in ritardo (o soppresso): il riepilogo da mostrare e che cosa spetta con un biglietto singolo.
@@ -222,19 +259,13 @@ private fun RigaStima(app: MioTrenoApp, a: Andamento) {
             inCorso = false
         }
     }
-    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { esiti ->
-        if (esiti.values.any { it }) calcola()
-    }
+    val permesso = rememberPermesso(*PERMESSI_POSIZIONE) { dato -> if (dato) calcola() }
     // Come «Stima dalla tua posizione» della tavola In viaggio.
     val forma = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(forma).background(p.barra, forma)
-            .clickable(enabled = testo == null && !inCorso, role = Role.Button, onClickLabel = Testi.t(Chiave.STIMA_CALCOLA)) {
-                if (PosizioneTelefono.permesso(contesto)) {
-                    calcola()
-                } else {
-                    permesso.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                }
+            .clickable(enabled = !inCorso, role = Role.Button, onClickLabel = Testi.t(Chiave.STIMA_CALCOLA)) {
+                if (PosizioneTelefono.permesso(contesto)) calcola() else permesso()
             }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -245,6 +276,6 @@ private fun RigaStima(app: MioTrenoApp, a: Andamento) {
             Text(testo ?: Testi.t(Chiave.STIMA_TITOLO), style = stile(14, FontWeight.Bold, p.testo))
             Text(Testi.t(if (testo != null) Chiave.STIMA_NOTA else Chiave.STIMA_SPENTA_SOTTO), style = stile(12, colore = p.testo2))
         }
-        if (testo == null) Icon(Icone.Avanti, contentDescription = null, tint = p.testo2, modifier = Modifier.size(20.dp))
+        Icon(if (testo == null) Icone.Avanti else Icone.Ricarica, contentDescription = null, tint = p.testo2, modifier = Modifier.size(20.dp))
     }
 }

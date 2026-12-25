@@ -2,8 +2,10 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -35,6 +37,8 @@ fun schedaPreferito(t: TrenoPreferito, andamento: Andamento?): SchedaPreferito {
     val a = t.a
     val tratta = if (da != null && a != null) "${da.nomeBello} → ${a.nomeBello}" else ""
     val base = SchedaPreferito(t.numero, t.partenza, t.nome, tratta, null, StatoBinario.PREVISTO, null, StatoPreferito.NON_SI_SA)
+    // Le ferrovie che nessuna fonte segue: non si sa, che è diverso da «oggi non circola».
+    if (andamento == null && t.sigla in ViaggiaTreno.SENZA_VIAGGIATRENO) return base
     if (andamento == null) return base.copy(stato = StatoPreferito.NON_CIRCOLA, sotto = Testi.t(Chiave.OGGI_PAROLA))
     val fermata = da?.let { s -> andamento.fermate.firstOrNull { s.codice.isNotEmpty() && it.codice == s.codice } ?: andamento.fermate.maxByOrNull { LeFrecce.somiglianza(it.nome, s.nome) } }
     val effettivo = fermata?.binarioEffettivo
@@ -63,6 +67,21 @@ fun schedaPreferito(t: TrenoPreferito, andamento: Andamento?): SchedaPreferito {
             sotto = fermata?.partenzaProgrammataMs?.takeIf { andamento.ritardo > 0 }
                 ?.let { Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(it + andamento.ritardo * 60_000L)) },
         )
+    }
+}
+
+object Preferiti {
+    /**
+     * L'andamento di oggi di un treno preferito: fra due treni con lo stesso numero quello che passa da dove lo prendi, anche
+     * se è partito ieri sera ed è ancora in viaggio. Null se le fonti hanno risposto e oggi non circola; se non rispondono
+     * l'errore esce: «non si sa» non è «non circola».
+     */
+    @Throws(Exception::class)
+    suspend fun andamento(viaggiaTreno: ViaggiaTreno, t: TrenoPreferito): Andamento? {
+        val a = ViaggiaTreno.scegliAlle(viaggiaTreno.andamentiPerSigla(t.sigla, t.numero), t.da, t.partenza) ?: return null
+        val adesso = adessoMs()
+        val passaOggi = OraRoma.stessoGiorno(a.dataPartenzaMs, adesso) || a.fermate.any { f -> f.orarioProgrammatoMs?.let { OraRoma.stessoGiorno(it, adesso) } == true }
+        return a.takeIf { passaOggi }
     }
 }
 

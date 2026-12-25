@@ -1,5 +1,8 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import it.miotreno.core.schermate.PerTe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,6 +64,8 @@ fun ContenutoPerTe(
     onVoce: (String) -> Unit,
     onAggiungiTratta: () -> Unit,
     altro: @Composable () -> Unit = {},
+    /** Tenendo premuta una tratta o una stazione: che cosa si può fare, con il suo testo. */
+    menu: (String) -> List<Pair<String, () -> Unit>> = { emptyList() },
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -72,7 +77,7 @@ fun ContenutoPerTe(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (stazioni.isNotEmpty()) {
-                Sezione(Testi.t(Chiave.MIE_STAZIONI)) { ElencoVoci(stazioni, onVoce) }
+                Sezione(Testi.t(Chiave.MIE_STAZIONI)) { ElencoVoci(stazioni, onVoce, menu) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -88,7 +93,8 @@ fun ContenutoPerTe(
                 if (tratte.isEmpty()) {
                     Text(Testi.t(Chiave.NESSUNA_TRATTA), style = stile(14, colore = p.testo2))
                 } else {
-                    ElencoVoci(tratte, onVoce)
+                    ElencoVoci(tratte, onVoce, menu)
+                    Text(Testi.t(if (tratte.size > 1) Chiave.TRATTE_PREMI_PRIMA else Chiave.TRATTE_PREMI), style = stile(12, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp))
                 }
             }
             Sezione(Testi.t(Chiave.IL_MIO_VIAGGIO)) { ElencoVoci(viaggio, onVoce) }
@@ -106,14 +112,20 @@ private fun Sezione(titolo: String, contenuto: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
+private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit, menu: (String) -> List<Pair<String, () -> Unit>> = { emptyList() }) {
     val p = colori
     ElencoUnito {
         for (v in voci) {
+            val azioni = menu(v.chiave)
+            var aperto by remember(v.chiave) { mutableStateOf(false) }
             Row(
                 // Nella tavola min-height 50 più 4 + 4 di margine: 58.
                 Modifier.fillMaxWidth().heightIn(min = 58.dp).background(p.superficie)
-                    .clickable(role = Role.Button) { onVoce(v.chiave) }
+                    .combinedClickable(
+                        role = Role.Button,
+                        onLongClickLabel = azioni.takeIf { it.isNotEmpty() }?.let { Testi.t(Chiave.ALTRO_PER, v.titolo) },
+                        onLongClick = azioni.takeIf { it.isNotEmpty() }?.let { { aperto = true } },
+                    ) { onVoce(v.chiave) }
                     .padding(start = 12.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -126,6 +138,11 @@ private fun ElencoVoci(voci: List<VocePerTe>, onVoce: (String) -> Unit) {
                     if (!v.sotto.isNullOrEmpty()) Text(v.sotto, style = stile(12, colore = p.testo2), maxLines = 2)
                 }
                 Icon(Icone.Avanti, contentDescription = null, tint = p.testo, modifier = Modifier.size(20.dp))
+                DropdownMenu(expanded = aperto, onDismissRequest = { aperto = false }, containerColor = p.superficie) {
+                    for ((testo, azione) in azioni) {
+                        DropdownMenuItem(text = { Text(testo, style = stile(15, colore = p.testo)) }, onClick = { aperto = false; azione() })
+                    }
+                }
             }
         }
     }
@@ -222,6 +239,17 @@ fun SchermataPerTe(
             }
         },
         onAggiungiTratta = onAggiungiTratta,
+        menu = { chiave ->
+            if (chiave.startsWith("stazione:")) {
+                listOf(Testi.t(Chiave.TOGLI_STAZIONE) to { app.dati.togliPreferita(chiave.removePrefix("stazione:")) })
+            } else {
+                val id = chiave.removePrefix("tratta:")
+                listOfNotNull(
+                    if (tratte.firstOrNull()?.id == id) null else Testi.t(Chiave.METTI_PER_PRIMA) to { app.dati.mettiPerPrima(id) },
+                    Testi.t(Chiave.TOGLI_TRATTA) to { app.dati.togliTratta(id) },
+                )
+            }
+        },
         altro = {
             // Le funzioni che hanno ancora la loro scheda qui, finché non arrivano le schermate delle tavole.
             val adesso = adessoMs()

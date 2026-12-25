@@ -86,7 +86,7 @@ class AbbonamentoTest {
         dati.ricordaIndennizzo = true
         dati.ricorda730 = true
         val dicembre = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, adesso, 3500)
-        val gennaio = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, OraRoma.aEpoch(2027, 1, 1, 8, 0), 3500)
+        val gennaio = Abbonamento.nuovo(TipoAbbonamento.MENSILE, da, a, OraRoma.aEpoch(2027, 1, 1, 8, 0), 3500).copy(pagatoMs = null)
         fun quando(ms: Long) = Abbonamenti.promemoria(dati, listOf(dicembre, gennaio), ms).map { it.quandoMs }
         // Il giorno dopo la scadenza, anche se quello di gennaio è già valido.
         assertEquals(OraRoma.aEpoch(2027, 1, 1, 9, 0), quando(OraRoma.aEpoch(2027, 1, 1, 7, 0))[0])

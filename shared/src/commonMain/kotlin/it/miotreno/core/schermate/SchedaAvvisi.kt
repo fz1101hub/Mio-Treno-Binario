@@ -32,18 +32,20 @@ object Avvisi {
     /** Lo sciopero è nazionale o nomina una stazione delle tue tratte. */
     fun toccaLeTratte(s: Sciopero, tratte: List<Tratta>): Boolean {
         if (s.nazionale) return true
-        val parole = Lavori.parole(tratte)
-        return (s.titolo + " " + s.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole }
+        return Lavori.nomina(s.titolo + " " + s.testo, tratte.flatMap { listOf(it.da, it.a) })
     }
 
     /** Una notifica per giorno, alle 18 del giorno prima, per gli scioperi in arrivo che toccano le tue tratte. */
     fun promemoria(scioperi: List<Sciopero>, tratte: List<Tratta>, adessoMs: Long): List<PromemoriaSciopero> =
         Scioperi.prossimi(scioperi, adessoMs).filter { toccaLeTratte(it, tratte) }.mapNotNull { s ->
-            val inizio = s.inizioMs ?: return@mapNotNull null
-            val prima = OraRoma.daEpoch(OraRoma.mezzanotte(inizio) - 12 * 3_600_000L)
-            val quando = OraRoma.aEpoch(prima.anno, prima.mese, prima.giorno, 18, 0)
-            if (quando <= adessoMs) null else PromemoriaSciopero(quando, Testi.t(Chiave.SCIOPERO_DOMANI), listOfNotNull(Scioperi.periodo(s), s.titolo).joinToString(" · "))
+            quandoPromemoria(s, adessoMs)?.let { PromemoriaSciopero(it, Testi.t(Chiave.SCIOPERO_DOMANI), listOfNotNull(Scioperi.periodo(s), s.titolo).joinToString(" · ")) }
         }.distinctBy { it.quandoMs }
+
+    /** Le 18 del giorno prima; null se è già passato. */
+    fun quandoPromemoria(s: Sciopero, adessoMs: Long): Long? {
+        val prima = OraRoma.daEpoch(OraRoma.mezzanotte(s.inizioMs ?: return null) - 12 * 3_600_000L)
+        return OraRoma.aEpoch(prima.anno, prima.mese, prima.giorno, 18, 0).takeIf { it > adessoMs }
+    }
 
     /** La pagina di Trenitalia con i treni garantiti durante gli scioperi (Infomobilità). */
     const val TRENI_GARANTITI = "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.html"

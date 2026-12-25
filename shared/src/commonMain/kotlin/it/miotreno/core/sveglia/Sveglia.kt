@@ -1,8 +1,10 @@
 package it.miotreno.core.sveglia
 
 import it.miotreno.core.fonti.AvvisoRfi
+import it.miotreno.core.fonti.Lavori
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Sciopero
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.StatoCoincidenza
@@ -50,13 +52,16 @@ data class ImpostazioniSveglia(
  * garantiti sono un elenco, non una fascia: per quelli la sveglia anticipa comunque.
  */
 object FasciaGarantita {
-    private val REGIONALI = setOf("R", "REG", "RV", "RE", "IR", "S", "SUB", "MET", "REGIONALE", "REGIONALE VELOCE")
+    private val REGIONALI = setOf("R", "REG", "RV", "RE", "REX", "IR", "IREG", "S", "SFM", "SUB", "MET", "REGIONALE", "REGIONALE VELOCE")
+
+    /** I treni della categoria [sigla] («REG») hanno le fasce garantite; quelli a lunga percorrenza un elenco. */
+    fun regionale(sigla: String): Boolean = sigla.trim().uppercase() in REGIONALI
 
     /** "6–9" o "18–21" se il treno [sigla] che parte a [partenzaMinuti] del giorno di [giornoMs] è in fascia garantita. */
     fun di(sigla: String, partenzaMinuti: Int, giornoMs: Long): String? {
         if (OraRoma.festivo(giornoMs)) return null
         val categoria = sigla.trim().substringBeforeLast(' ', "").trim().uppercase()
-        if (categoria !in REGIONALI) return null
+        if (!regionale(categoria)) return null
         return when (partenzaMinuti) {
             in 6 * 60 until 9 * 60 -> "6–9"
             in 18 * 60 until 21 * 60 -> "18–21"
@@ -102,11 +107,22 @@ object Sveglia {
 
     fun controllo(svegliaMs: Long): Long = svegliaMs - CONTROLLO_PRIMA_MINUTI * 60_000L
 
-    /** Uno sciopero che tocca il giorno della sveglia (avvisi RFI con «SCIOPERO» nel titolo, di quel giorno o della sera prima). */
-    fun sciopero(avvisi: List<AvvisoRfi>, svegliaMs: Long): Boolean {
+    /**
+     * Uno sciopero che tocca il giorno della sveglia (avvisi RFI con «SCIOPERO» nel titolo, di quel giorno o della sera prima)
+     * e la [tratta]: nazionale, della sua regione, o che nomina le sue stazioni. Uno sciopero in Sicilia non sveglia Milano.
+     */
+    fun sciopero(avvisi: List<AvvisoRfi>, svegliaMs: Long, tratta: Tratta?): Boolean {
         val giorno = OraRoma.mezzanotte(svegliaMs)
-        return avvisi.any {
+        val diQuelGiorno = avvisi.filter {
             "SCIOPERO" in it.titolo.uppercase() && it.dataMs in (giorno - 6 * 3_600_000L) until (giorno + 86_400_000L)
+        }
+        if (diQuelGiorno.isEmpty()) return false
+        val stazioni = tratta?.let { listOf(it.da, it.a) } ?: return true
+        // Le regioni della tratta sono quelle degli avvisi che nominano le sue stazioni; se non si sa quali sono, meglio anticipare.
+        val regioni = avvisi.filter { it.regione.isNotBlank() && Lavori.nomina(it.titolo + " " + it.testo, stazioni) }.map { it.regione.trim().lowercase() }.toSet()
+        return diQuelGiorno.any { a ->
+            val regione = a.regione.trim().lowercase()
+            regione.isEmpty() || "nazional" in regione || regioni.isEmpty() || regione in regioni || Lavori.nomina(a.titolo + " " + a.testo, stazioni)
         }
     }
 
@@ -150,12 +166,12 @@ object Sveglia {
         val partenzaMinuti = imp.partenzaMinuti
         val garantito = partenzaMinuti != null && FasciaGarantita.di(imp.sigla, partenzaMinuti, svegliaMs) != null
         val sciopero = imp.anticipoSciopero > 0 && !garantito &&
-            (sciopero(avvisi, svegliaMs) || scioperoDellaMattina(scioperi, imp, tratta, svegliaMs) != null)
+            (sciopero(avvisi, svegliaMs, tratta) || scioperoDellaMattina(scioperi, imp, tratta, svegliaMs) != null)
         var saltaDi: Int? = null
         var motivo: String? = null
         val stessoGiorno = OraRoma.mezzanotte(adessoMs) == OraRoma.mezzanotte(svegliaMs)
         if (numero != null && partenzaMinuti != null && tratta != null && stessoGiorno) {
-            val andamento = seRisponde { viaggiaTreno.andamentoDiOggi(numero) }
+            val andamento = ViaggiaTreno.scegli(seRisponde { viaggiaTreno.andamentiDiOggi(numero) }.orEmpty(), tratta.da, partenzaMinuti)
             val fermata = andamento?.fermate?.firstOrNull { LeFrecce.somiglianza(it.nome, tratta.da.nome) > 0.85 }
             val soppresso = andamento?.soppresso == true || fermata?.soppressa == true
             val d = OraRoma.daEpoch(svegliaMs)
@@ -166,10 +182,11 @@ object Sveglia {
             } else {
                 emptyList()
             }
-            // Uno prima che non si può prendere nemmeno anticipando al massimo non serve.
+            // Uno prima che non si può prendere nemmeno anticipando al massimo non serve; uno soppresso anche lui, nemmeno.
             val prima = soluzioni
                 .filter { it.partenzaMs in partenza - imp.anticipoSciopero * 60_000L until partenza && it.tratte.firstOrNull()?.numero != numero }
-                .maxByOrNull { it.partenzaMs }
+                .sortedByDescending { it.partenzaMs }
+                .firstOrNull { s -> circola(viaggiaTreno, s) }
             val persa = !soppresso && soluzioni
                 .firstOrNull { it.tratte.size > 1 && it.tratte.first().numero == numero }
                 ?.let { s ->
@@ -189,6 +206,13 @@ object Sveglia {
         val minuti = anticipo(saltaDi, sciopero, imp.anticipoSciopero)
         if (sciopero && (saltaDi ?: 0) < imp.anticipoSciopero) motivo = Testi.t(Chiave.SVEGLIA_SCIOPERO)
         return EsitoSveglia(minuti, motivo)
+    }
+
+    /** Il primo treno di [s] parte: le fonti non lo danno soppresso. */
+    private suspend fun circola(viaggiaTreno: ViaggiaTreno, s: Soluzione): Boolean {
+        val tappa = s.tratte.firstOrNull() ?: return false
+        val a = seRisponde { viaggiaTreno.andamentoDellaTappa(tappa) } ?: return true
+        return !a.soppresso && a.fermate.none { it.soppressa && LeFrecce.somiglianza(it.nome, tappa.origine) > 0.85 }
     }
 
     private suspend fun <T> seRisponde(blocco: suspend () -> T): T? = try {

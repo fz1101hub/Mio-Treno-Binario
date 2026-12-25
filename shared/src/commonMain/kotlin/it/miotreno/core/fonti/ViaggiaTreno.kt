@@ -1,5 +1,11 @@
 package it.miotreno.core.fonti
 
+import it.miotreno.core.modello.Fermata
+import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.ricerca.CercaStazioni
+import it.miotreno.core.seguito.TrattoSeguente
+import kotlin.math.abs
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Semaphore
@@ -67,7 +73,8 @@ class ViaggiaTreno(
     @Throws(Exception::class)
     suspend fun cercaStazioni(testo: String): List<Stazione> {
         val pulito = testo.trim()
-        if (pulito.length < 2) return emptyList()
+        // Un indirizzo non è una stazione, e non deve uscire dal telefono.
+        if (pulito.length < 2 || CercaStazioni.sembraIndirizzo(pulito)) return emptyList()
         return InterpreteViaggiaTreno.stazioni(scarica("autocompletaStazione/" + codificaPercorso(pulito)))
     }
 
@@ -133,55 +140,83 @@ class ViaggiaTreno(
     }
 
     /**
-     * L'andamento di oggi del treno di numero [numero] e sigla [sigla]: i treni Italo (sigla [Italo.SIGLA], dall'orario
+     * Gli andamenti di oggi dei treni di numero [numero] e sigla [sigla]: i treni Italo (sigla [Italo.SIGLA], dall'orario
      * sul telefono) si chiedono a Italo, quelli di SNCF alle fonti francesi; quelli delle ferrovie che ViaggiaTreno non
      * segue ([SENZA_VIAGGIATRENO]) non si chiedono, perché lo stesso numero sarebbe un altro treno; gli altri come
-     * [andamentoDiOggi].
+     * [andamentiDiOggi].
      */
     @Throws(Exception::class)
-    suspend fun andamentoPerSigla(sigla: String, numero: Int): Andamento? = when {
-        sigla == Italo.SIGLA -> italo?.andamento(numero)
-        sigla in Francia.SIGLE -> francia?.andamento(numero)
-        sigla in SENZA_VIAGGIATRENO -> null
-        else -> andamentoDiOggi(numero)
+    suspend fun andamentiPerSigla(sigla: String, numero: Int): List<Andamento> = when {
+        sigla == Italo.SIGLA -> listOfNotNull(italo?.andamento(numero))
+        sigla in Francia.SIGLE -> listOfNotNull(francia?.andamento(numero))
+        sigla in SENZA_VIAGGIATRENO -> emptyList()
+        else -> andamentiDiOggi(numero)
     }
 
-    /** L'andamento del treno di [tappa], solo se è proprio quel treno ([corrisponde]). */
+    /** L'andamento del treno di [tappa], solo se è proprio quel treno ([scegli]). */
     @Throws(Exception::class)
     suspend fun andamentoDellaTappa(tappa: Tappa): Andamento? {
         val numero = tappa.numero ?: return null
         if (tappa.sigla in Francia.SIGLE) return francia?.stato(tappa, adessoMs())?.andamento?.takeIf { corrisponde(it, tappa) }
-        return andamentoPerSigla(tappa.sigla, numero)?.takeIf { corrisponde(it, tappa) }
+        return scegli(andamentiPerSigla(tappa.sigla, numero), tappa)
     }
 
+    /** La corsa di quel treno partita il giorno di [giornoMs], anche se è già arrivata; null se quel giorno non c'era. */
+    @Throws(Exception::class)
+    suspend fun andamentoDelGiorno(sigla: String, numero: Int, giornoMs: Long): Andamento? {
+        val corse = if (sigla == Italo.SIGLA || sigla in Francia.SIGLE || sigla in SENZA_VIAGGIATRENO) emptyList() else cercaTreno(numero)
+        if (corse.isEmpty()) return andamentiPerSigla(sigla, numero).firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, giornoMs) }
+        return corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, giornoMs) }?.let { andamento(it.codiceOrigine, it.numero, it.dataPartenzaMs) }
+    }
+
+    /** Il treno dopo un cambio: la corsa che parte da lì proprio a quell'ora di quel giorno; null se non si trova (si riprova). */
+    @Throws(Exception::class)
+    suspend fun andamentoDelTratto(p: TrattoSeguente): Andamento? =
+        andamentiPerSigla(p.sigla.substringBeforeLast(' ', ""), p.numero).firstOrNull { a ->
+            a.fermate.any { f ->
+                val scarto = f.partenzaProgrammataMs?.let { abs(it - p.partenzaMs) } ?: Long.MAX_VALUE
+                scarto <= TOLLERANZA_MS || f.codice == p.sali && scarto <= 4 * TOLLERANZA_MS
+            }
+        }
+
+    /** Il treno di oggi con quel numero, il primo di [andamentiDiOggi]; null se nessuna fonte lo conosce. */
+    @Throws(Exception::class)
+    suspend fun andamentoDiOggi(numero: Int): Andamento? = andamentiDiOggi(numero).firstOrNull()
+
     /**
-     * Il treno di oggi con quel numero; se non c'è oggi, il primo trovato. Di notte vale quello di ieri finché è in
-     * viaggio: un treno partito alle 23 alle 0:30 è ancora lui. I treni che ViaggiaTreno non ha si chiedono a Italo e alle
-     * fonti francesi; anche il Frecciarossa da Parigi finché è in Francia, dove per ViaggiaTreno non è ancora partito.
+     * I treni con quel numero che valgono adesso: quello di ieri finché è in viaggio (un Intercity Notte alle 10 di mattina è
+     * ancora lui), poi quelli di oggi: due imprese possono usare lo stesso numero, e sta a chi chiede scegliere ([scegli]).
+     * Se oggi non c'è, il primo trovato. I treni che ViaggiaTreno non ha si chiedono a Italo e alle fonti francesi; anche il
+     * Frecciarossa da Parigi finché è in Francia, dove per ViaggiaTreno non è ancora partito.
      */
     @Throws(Exception::class)
-    suspend fun andamentoDiOggi(numero: Int): Andamento? {
+    suspend fun andamentiDiOggi(numero: Int): List<Andamento> = coroutineScope {
         val corse = cercaTreno(numero)
         if (corse.isEmpty()) {
-            return italo?.let { runCatching { it.andamento(numero) }.getOrElse { e -> if (e is CancellationException) throw e else null } }
-                ?: francia?.andamento(numero)
+            val diItalo = italo?.let { runCatching { it.andamento(numero) }.getOrElse { e -> if (e is CancellationException) throw e else null } }
+            return@coroutineScope listOfNotNull(diItalo ?: francia?.andamento(numero))
         }
         val adesso = adessoMs()
-        if (OraRoma.daEpoch(adesso).ora < 6) {
-            val ieri = OraRoma.mezzanotte(adesso) - 3_600_000L
-            corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, ieri) }
-                ?.let { c -> runCatching { andamento(c.codiceOrigine, c.numero, c.dataPartenzaMs) }.getOrElse { if (it is CancellationException) throw it else null } }
-                // Davvero ancora in viaggio: ViaggiaTreno a volte non segna l'arrivo, e quello di ieri nasconderebbe quello di oggi.
-                ?.takeIf { a ->
-                    !a.arrivato && !a.nonPartito && !a.soppresso && a.prossimaFermata != null &&
-                        a.fermate.lastOrNull()?.arrivoProgrammatoMs.let { it != null && it + a.ritardo * 60_000L > adesso - 15 * 60_000L }
-                }
-                ?.let { return it }
+        val ieri = OraRoma.mezzanotte(adesso) - 3_600_000L
+        fun chiedi(c: CorsaTrovata) = async { runCatching { andamento(c.codiceOrigine, c.numero, c.dataPartenzaMs) } }
+        suspend fun esiti(lista: List<Deferred<Result<Andamento>>>) = lista.awaitAll().onEach { r -> r.exceptionOrNull()?.let { if (it is CancellationException) throw it } }
+        val prima = corse.filter { OraRoma.stessoGiorno(it.dataPartenzaMs, ieri) }.map { chiedi(it) }
+        val corseDiOggi = corse.filter { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) }.map { chiedi(it) }
+        val inViaggioDaIeri = esiti(prima).mapNotNull { it.getOrNull() }.filter { inViaggio(it, adesso) }
+        val esitiDiOggi = esiti(corseDiOggi)
+        val diOggi = esitiDiOggi.mapNotNull { it.getOrNull() }.map { a ->
+            a.takeUnless { it.nonPartito && numero in Francia.INTERNAZIONALI } ?: francia?.stato(numero, adesso)?.takeIf { it.vivo }?.andamento ?: a
         }
-        val scelta = corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) } ?: corse.first()
-        val trovato = andamento(scelta.codiceOrigine, scelta.numero, scelta.dataPartenzaMs)
-        return trovato.takeUnless { it.nonPartito && numero in Francia.INTERNAZIONALI } ?: francia?.stato(numero, adesso)?.takeIf { it.vivo }?.andamento ?: trovato
+        (inViaggioDaIeri + diOggi).ifEmpty {
+            esitiDiOggi.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+            corse.first().let { listOf(andamento(it.codiceOrigine, it.numero, it.dataPartenzaMs)) }
+        }
     }
+
+    /** Davvero ancora in viaggio: ViaggiaTreno a volte non segna l'arrivo, e il treno di ieri nasconderebbe quello di oggi. */
+    private fun inViaggio(a: Andamento, adesso: Long): Boolean =
+        !a.arrivato && !a.nonPartito && !a.soppresso && a.prossimaFermata != null &&
+            a.fermate.lastOrNull()?.arrivoProgrammatoMs.let { it != null && it + a.ritardo * 60_000L > adesso - 15 * 60_000L }
 
     /** Le schermate chiedono più cose insieme: la memoria si tocca una alla volta. */
     private val memoria = Mutex()
@@ -246,7 +281,7 @@ class ViaggiaTreno(
                     }
                     risposta.status.value to risposta.bodyAsText()
                 }
-                if (codice in 200..299 && !nonSonoDati(testo)) return testo
+                if (codice in 200..299 && !nonSonoDati(testo)) return testo.also { SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, true) }
                 ultimo = ErroreFonte("ViaggiaTreno risponde $codice a $percorso")
             } catch (e: CancellationException) {
                 throw e
@@ -254,6 +289,7 @@ class ViaggiaTreno(
                 ultimo = e
             }
         }
+        SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, false)
         throw ErroreFonte("ViaggiaTreno non raggiungibile: ${ultimo?.message}", ultimo)
     }
 
@@ -268,20 +304,57 @@ class ViaggiaTreno(
         /** Le sigle delle ferrovie regionali dell'orario sul telefono che ViaggiaTreno non segue. */
         val SENZA_VIAGGIATRENO = setOf("EAV", "FAL", "FDG", "FNB", "ARST", "TFT", "FTM", "FGC", "FUC", "COTRAL")
 
+        private const val TOLLERANZA_MS = 5 * 60_000L
+
+        /** Fra i treni con lo stesso numero quello della [tappa]: prima la corsa di quel giorno, poi quella che ci somiglia ([corrisponde]). */
+        fun scegli(andamenti: List<Andamento>, tappa: Tappa): Andamento? =
+            andamenti.filter { corrisponde(it, tappa) }.let { validi -> validi.firstOrNull { diQuestaCorsa(it, tappa) } ?: validi.firstOrNull() }
+
+        /** Fra i treni con lo stesso numero quello che passa da [stazione] verso le [minuti] (dalla mezzanotte); senza indizi, il primo. */
+        fun scegli(andamenti: List<Andamento>, stazione: Stazione?, minuti: Int?): Andamento? {
+            if (andamenti.size < 2 || stazione == null) return andamenti.firstOrNull()
+            fun ferma(a: Andamento) = a.fermate.filter { f -> stazione.codice.isNotEmpty() && f.codice == stazione.codice || LeFrecce.somiglianza(f.nome, stazione.nome) > 0.85 }
+            val alloraGiusta = andamenti.firstOrNull { a -> ferma(a).any { f -> f.orarioProgrammatoMs?.let { minuti != null && vicini(minutoDelGiorno(it), minuti) } == true } }
+            return alloraGiusta ?: andamenti.firstOrNull { ferma(it).isNotEmpty() } ?: andamenti.first()
+        }
+
+        /** Come [scegli] dalla stazione, con l'ora scritta («17:40»). */
+        fun scegliAlle(andamenti: List<Andamento>, stazione: Stazione?, ora: String): Andamento? {
+            val (h, m) = ora.split(':').map { it.toIntOrNull() }.let { it.getOrNull(0) to it.getOrNull(1) }
+            return scegli(andamenti, stazione, if (h != null && m != null) h * 60 + m else null)
+        }
+
         /**
-         * Il treno [a] trovato per numero è quello della [tappa]? Una sua fermata ha l'orario programmato della
-         * partenza o dell'arrivo della tappa (5 minuti di tolleranza, come ora del giorno: il treno di oggi vale anche
-         * per un viaggio di domani). Così un numero uguale di un'altra impresa non dà ritardi sbagliati.
+         * Il treno [a] trovato per numero è quello della [tappa]? Una sua fermata ha l'orario programmato della partenza (o
+         * dell'arrivo) della tappa, 5 minuti di tolleranza, ed è nella stessa città: l'ora sola non basta, perché un treno
+         * suburbano con lo stesso numero ferma ogni tre minuti. Vale l'ora del giorno: il treno di oggi dice qualcosa anche di
+         * un viaggio di domani (il binario); per i ritardi c'è [diQuestaCorsa].
          */
         fun corrisponde(a: Andamento, tappa: Tappa): Boolean {
             if (a.fermate.isEmpty()) return true
-            val voluti = listOf(tappa.partenzaMs, tappa.arrivoMs).map(::minutoDelGiorno)
+            // Italo e i treni francesi sono già scelti dalla loro fonte, che scrive i nomi a modo suo.
+            val soloOra = a.codiceOrigine == Italo.ORIGINE || a.codiceOrigine == Francia.ORIGINE
+            fun qui(f: Fermata, ms: Long?, tappaMs: Long, luogo: String) =
+                ms != null && vicini(minutoDelGiorno(ms), minutoDelGiorno(tappaMs)) && (soloOra || stessaCitta(f.nome, luogo))
             return a.fermate.any { f ->
-                listOfNotNull(f.partenzaProgrammataMs, f.arrivoProgrammatoMs).any { ms ->
-                    val m = minutoDelGiorno(ms)
-                    voluti.any { v -> val d = kotlin.math.abs(m - v); minOf(d, 1440 - d) <= 5 }
-                }
+                qui(f, f.partenzaProgrammataMs, tappa.partenzaMs, tappa.origine) || qui(f, f.arrivoProgrammatoMs, tappa.arrivoMs, tappa.destinazione) ||
+                    soloOra && (qui(f, f.partenzaProgrammataMs, tappa.arrivoMs, "") || qui(f, f.arrivoProgrammatoMs, tappa.partenzaMs, ""))
             }
+        }
+
+        /** [a] è proprio la corsa della [tappa], quel giorno: una sua fermata è a quell'ora di quel giorno. Così vale anche a cavallo della mezzanotte. */
+        fun diQuestaCorsa(a: Andamento, tappa: Tappa): Boolean {
+            val istanti = a.fermate.flatMap { listOfNotNull(it.partenzaProgrammataMs, it.arrivoProgrammatoMs) }
+            if (istanti.isEmpty()) return OraRoma.stessoGiorno(if (a.dataPartenzaMs > 0L) a.dataPartenzaMs else adessoMs(), tappa.partenzaMs)
+            return istanti.any { abs(it - tappa.partenzaMs) <= 2 * TOLLERANZA_MS || abs(it - tappa.arrivoMs) <= 2 * TOLLERANZA_MS }
+        }
+
+        private fun vicini(a: Int, b: Int): Boolean = abs(a - b).let { minOf(it, 1440 - it) <= 5 }
+
+        private fun stessaCitta(a: String, b: String): Boolean {
+            if (LeFrecce.somiglianza(a, b) > 0.7) return true
+            fun citta(n: String) = NomiStazioni.citta(NomiStazioni.bello(n))
+            return LeFrecce.somiglianza(citta(a), citta(b)) > 0.85
         }
 
         private fun minutoDelGiorno(ms: Long): Int = OraRoma.daEpoch(ms).let { it.ora * 60 + it.minuto }

@@ -39,8 +39,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +76,6 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
-import it.miotreno.core.tratte.Tratta
 
 // --- Formati della tavola -----------------------------------------------------------------------------
 
@@ -180,7 +181,7 @@ fun ContenutoAbbonamento(
                         ) {
                             Text(
                                 if (g == 1) Testi.t(Chiave.UN_GIORNO_PRIMA) else Testi.t(Chiave.GIORNI_PRIMA, g.toString()),
-                                style = stile(13, FontWeight.Medium, if (scelto) Color.White else p.suChip),
+                                style = stile(13, FontWeight.Medium, if (scelto) p.suSelezione else p.suChip),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             )
                         }
@@ -226,10 +227,11 @@ fun ContenutoAbbonamento(
 }
 
 @Composable
-internal fun PulsantePienoLargo(testo: String, onClick: () -> Unit, icona: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+internal fun PulsantePienoLargo(testo: String, onClick: () -> Unit, icona: androidx.compose.ui.graphics.vector.ImageVector? = null, abilitato: Boolean = true) {
     val p = colori
     Row(
-        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(p.primario).clickable(role = Role.Button, onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(if (abilitato) p.primario else p.primario.copy(alpha = 0.38f))
+            .clickable(enabled = abilitato, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -568,13 +570,15 @@ fun SchermataSpese730(app: MioTrenoApp, stato: StatoSincronizzato, onAggiungi: (
 /** Aggiungere un abbonamento: tipo, tratta, inizio e prezzo (con gli stessi pezzi delle tavole). */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun SchermataNuovoAbbonamento(app: MioTrenoApp, stato: StatoSincronizzato, onFatto: () -> Unit, onIndietro: () -> Unit) {
+fun SchermataNuovoAbbonamento(app: MioTrenoApp, stato: StatoSincronizzato, onFatto: () -> Unit, onIndietro: () -> Unit, onAggiungiTratta: () -> Unit = {}) {
     val p = colori
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
-    var tipo by remember { mutableStateOf(TipoAbbonamento.MENSILE) }
-    var tratta by remember { mutableStateOf<Tratta?>(tratte.firstOrNull()) }
-    var inizio by remember { mutableStateOf(OraRoma.mezzanotte(adessoMs())) }
-    var prezzo by remember { mutableStateOf("") }
+    var tipo by rememberSaveable { mutableStateOf(TipoAbbonamento.MENSILE) }
+    var veloce by rememberSaveable { mutableStateOf(false) }
+    var idTratta by rememberSaveable { mutableStateOf<String?>(null) }
+    val tratta = tratte.firstOrNull { it.id == idTratta } ?: tratte.firstOrNull()
+    var inizio by rememberSaveable { mutableLongStateOf(OraRoma.mezzanotte(adessoMs())) }
+    var prezzo by rememberSaveable { mutableStateOf("") }
     var scegliData by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.NUOVO_ABBONAMENTO), onIndietro, altezza = 60.dp)
@@ -586,16 +590,20 @@ fun SchermataNuovoAbbonamento(app: MioTrenoApp, stato: StatoSincronizzato, onFat
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (t in TipoAbbonamento.entries) ChipScelta(Testi.t(t.nome), tipo == t) { tipo = t }
             }
+            // Su quali treni vale: i risultati, il piano B e l'indennizzo dipendono da questo.
+            TitoloGruppo(Testi.t(Chiave.VALE_SU), sopra = 4)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipScelta(Testi.t(Chiave.VALE_SU_REGIONALI), !veloce) { veloce = false }
+                ChipScelta(Testi.t(Chiave.VALE_SU_VELOCI), veloce) { veloce = true }
+            }
             TitoloGruppo(Testi.t(Chiave.ABBONAMENTO_SCEGLI_TRATTA), sopra = 4)
-            if (tratte.isEmpty()) {
-                Text(Testi.t(Chiave.ABBONAMENTO_SENZA_TRATTE), style = stile(14, colore = p.testo2))
-            } else {
+            if (tratte.isNotEmpty()) {
                 GruppoRighe {
                     tratte.forEachIndexed { i, t ->
                         Separatore(i == 0)
                         val scelta = tratta == t
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = 52.dp).selectable(selected = scelta, role = Role.RadioButton) { tratta = t }
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp).selectable(selected = scelta, role = Role.RadioButton) { idTratta = t.id }
                                 .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -608,6 +616,7 @@ fun SchermataNuovoAbbonamento(app: MioTrenoApp, stato: StatoSincronizzato, onFat
                     }
                 }
             }
+            LinkFreccia(Testi.t(Chiave.AGGIUNGI_TRATTA), onAggiungiTratta)
             CampoTendina(Testi.t(Chiave.ABBONAMENTO_INIZIO), giornoEsteso(inizio, conAnno = true), { scegliData = true }, Modifier.padding(top = 4.dp))
             OutlinedTextField(
                 value = prezzo,
@@ -619,9 +628,9 @@ fun SchermataNuovoAbbonamento(app: MioTrenoApp, stato: StatoSincronizzato, onFat
             )
             val scelta = tratta
             Box(Modifier.padding(top = 6.dp)) {
-                PulsantePienoLargo(Testi.t(Chiave.SALVA), {
+                PulsantePienoLargo(Testi.t(Chiave.SALVA), abilitato = scelta != null, onClick = {
                     if (scelta != null) {
-                        app.dati.salvaAbbonamento(Abbonamento.nuovo(tipo, scelta.da, scelta.a, inizio, centesimi(prezzo)))
+                        app.dati.salvaAbbonamento(Abbonamento.nuovo(tipo, scelta.da, scelta.a, inizio, centesimi(prezzo), veloce))
                         onFatto()
                     }
                 })

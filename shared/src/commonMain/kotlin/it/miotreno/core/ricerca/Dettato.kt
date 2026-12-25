@@ -1,5 +1,8 @@
 package it.miotreno.core.ricerca
 
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
+
 /**
  * Una ricerca detta in una frase («Detta» in Pianifica): partenza, arrivo, giorno e ora.
  * I nomi delle stazioni restano testo: l'app li cerca poi con la ricerca delle stazioni.
@@ -38,35 +41,99 @@ object Dettato {
         }
     }
 
-    /** Le parole che introducono l'ora: «alle 8», «at 8», «à 8h», «a las 8», «um 8», «às 8». */
+    /** Le parole che introducono l'ora: «alle 8», «at 8», «à 8h», «a las 8», «um 8 Uhr», «às 8»; poi i minuti. */
     private val ORA = Regex(
-        "(?:\\balle\\b|\\ball'|\\bverso le\\b|\\bat\\b|\\baround\\b|\\bà\\b|\\bvers\\b|\\ba las\\b|\\ba la\\b|\\bum\\b|\\bgegen\\b|\\bàs\\b|\\bas\\b)\\s*(\\d{1,2})(?:\\s*(?:[:.h]|e|and|et|y|und)\\s*(\\d{1,2}))?",
+        "(?<=\\s)(?:alle|all'|verso le|dopo le|at|around|after|à|vers|après|a las|a la|sobre las|um|gegen|ab|nach|às|as|depois das)\\s*(\\d{1,2})" +
+            "(?:\\s*(?:[:.]|h|uhr|heures?|horas?|e|and|et|y|und)?\\s*(\\d{2}))?\\s*(?:h|uhr|heures?|horas?|o'clock)?(?=\\s|$|am|pm|a\\.m|p\\.m)",
         RegexOption.IGNORE_CASE,
     )
     private val ORA_SOLA = Regex("\\b(\\d{1,2})[:.](\\d{2})\\b")
+    private val ORA_INGLESE = Regex("(?<=\\s)(\\d{1,2})(?:[:.](\\d{2}))?(?=\\s?[ap]\\.?m\\b)", RegexOption.IGNORE_CASE)
+    private val MEZZOGIORNO = Regex("(?<=\\s)(?:a mezzogiorno|at noon|à midi|al mediodía|a mediodía|mittags|zu mittag|ao meio-dia)(?=\\s)", RegexOption.IGNORE_CASE)
 
-    fun interpreta(frase: String): RicercaDettata {
+    /** Quello che segue l'ora: «e mezza», «et quart», «meno un quarto». */
+    private val FRAZIONI = listOf("e mezza" to 30, "e mezzo" to 30, "e un quarto" to 15, "e tre quarti" to 45, "meno un quarto" to -15, "et demie" to 30, "et demi" to 30, "et quart" to 15, "moins le quart" to -15, "y media" to 30, "y cuarto" to 15, "menos cuarto" to -15, "e meia" to 30)
+
+    private enum class Parte(val ora: Int) { MATTINA(7), POMERIGGIO(14), SERA(18) }
+
+    /** Le parti del giorno; quelle che dicono anche il giorno («stasera», «domattina») stanno in [CON_GIORNO]. Prima le più lunghe. */
+    private val PARTI = listOf(
+        Parte.POMERIGGIO to "del pomeriggio|di pomeriggio|nel pomeriggio|pomeriggio|in the afternoon|afternoon|de l'après-midi|dans l'après-midi|après-midi|de la tarde|por la tarde|nachmittags?|am nachmittag|da tarde|à tarde",
+        Parte.SERA to "della sera|di sera|in serata|sera|in the evening|evening|at night|du soir|dans la soirée|le soir|soir|de la noche|por la noche|abends?|am abend|da noite|à noite",
+        Parte.MATTINA to "del mattino|della mattina|di mattina|la mattina|mattina|in the morning|morning|du matin|dans la matinée|le matin|matin|de la mañana|por la mañana|morgens|am morgen|früh|vormittags|da manhã|de manhã",
+    ).map { (parte, parole) -> parte to Regex("(?<=\\s)(?:$parole)(?=\\s)", RegexOption.IGNORE_CASE) }
+    private val INGLESE = Regex("(?<=\\s|\\d)([ap])\\.?m\\.?(?=\\s)", RegexOption.IGNORE_CASE)
+    private val CON_GIORNO = listOf(
+        Triple("domattina", 1, Parte.MATTINA), Triple("stamattina", 0, Parte.MATTINA), Triple("stamani", 0, Parte.MATTINA), Triple("stasera", 0, Parte.SERA),
+        Triple("stanotte", 0, Parte.SERA), Triple("tonight", 0, Parte.SERA), Triple("ce soir", 0, Parte.SERA), Triple("ce matin", 0, Parte.MATTINA),
+        Triple("esta noche", 0, Parte.SERA), Triple("esta tarde", 0, Parte.POMERIGGIO), Triple("esta mañana", 0, Parte.MATTINA),
+        Triple("heute abend", 0, Parte.SERA), Triple("heute nachmittag", 0, Parte.POMERIGGIO), Triple("heute morgen", 0, Parte.MATTINA), Triple("heute früh", 0, Parte.MATTINA),
+        Triple("morgen früh", 1, Parte.MATTINA), Triple("esta noite", 0, Parte.SERA), Triple("esta manhã", 0, Parte.MATTINA),
+    )
+
+    /** I giorni della settimana, da lunedì; in ogni lingua. */
+    private val SETTIMANA = listOf(
+        "lunedì|lunedi|monday|lundi|lunes|montag|segunda-feira|segunda", "martedì|martedi|tuesday|mardi|martes|dienstag|terça-feira|terça",
+        "mercoledì|mercoledi|wednesday|mercredi|miércoles|mittwoch|quarta-feira|quarta", "giovedì|giovedi|thursday|jeudi|jueves|donnerstag|quinta-feira|quinta",
+        "venerdì|venerdi|friday|vendredi|viernes|freitag|sexta-feira|sexta", "sabato|saturday|samedi|sábado|samstag|sonnabend", "domenica|sunday|dimanche|domingo|sonntag",
+    ).map {
+        Regex("(?<=\\s)(?:(?:di|il|la|on|next|le|el|este|am|nächsten|na|no|próxima|próximo)\\s+)?(?:$it)(?:\\s+(?:prossimo|prossima|prochain|próximo|próxima|que viene))?(?=\\s)", RegexOption.IGNORE_CASE)
+    }
+
+    fun interpreta(frase: String): RicercaDettata = interpreta(frase, OraRoma.daEpoch(adessoMs()).giornoSettimana)
+
+    /** [oggi] è il giorno della settimana (1 lunedì … 7 domenica): serve per «lunedì». */
+    fun interpreta(frase: String, oggi: Int): RicercaDettata {
         var testo = " " + frase.trim().replace(Regex("[,;!?]"), " ").replace(Regex("\\s+"), " ") + " "
+        fun togli(r: Regex): MatchResult? = r.find(testo)?.also { testo = testo.replaceRange(it.range, " ") }
 
+        // L'ora per prima: le parole vicine («8 di sera») poi si tolgono dai nomi.
         var ora: Pair<Int, Int>? = null
-        val trovataOra = ORA.find(testo) ?: ORA_SOLA.find(testo)
-        if (trovataOra != null) {
-            val h = trovataOra.groupValues[1].toInt()
-            val m = trovataOra.groupValues.getOrNull(2)?.takeIf { it.isNotEmpty() }?.toInt() ?: 0
-            if (h in 0..23 && m in 0..59) ora = h to m
-            testo = testo.removeRange(trovataOra.range).let { " $it " }
+        val trovata = ORA.find(testo)?.takeIf { it.groupValues[1].toInt() in 0..23 } ?: ORA_SOLA.find(testo) ?: ORA_INGLESE.find(testo)
+        if (trovata != null) {
+            val h = trovata.groupValues[1].toInt()
+            var m = trovata.groupValues.getOrNull(2)?.toIntOrNull() ?: 0
+            var fine = trovata.range.last + 1
+            val dopo = testo.substring(fine).trimStart().lowercase()
+            if (m == 0) FRAZIONI.firstOrNull { (parole, _) -> dopo == parole || dopo.startsWith("$parole ") }?.let { (parole, minuti) ->
+                m = minuti
+                fine = testo.indexOf(parole, fine, ignoreCase = true) + parole.length
+            }
+            if (h in 0..23 && m in -15..59) ora = if (m < 0) (h + 23) % 24 to 60 + m else h to m
+            testo = testo.substring(0, trovata.range.first) + " " + testo.substring(fine)
+        } else if (togli(MEZZOGIORNO) != null) {
+            ora = 12 to 0
         }
 
         var giorno: Int? = null
-        for ((parola, valore) in GIORNI) {
-            val r = Regex("(?<=\\s)" + Regex.escape(parola) + "(?=\\s)", RegexOption.IGNORE_CASE)
-            val m = r.find(testo) ?: continue
+        var parte: Parte? = null
+        for ((parole, valore, p) in CON_GIORNO) {
+            togli(Regex("(?<=\\s)" + Regex.escape(parole) + "(?=\\s)", RegexOption.IGNORE_CASE)) ?: continue
             giorno = valore
-            testo = testo.removeRange(m.range)
+            parte = p
             break
         }
-        testo = testo.replace(Regex("\\b(di sera|di mattina|stasera|stamattina|in the morning|in the evening|le matin|le soir)\\b", RegexOption.IGNORE_CASE), " ")
-            .replace(Regex("\\s+"), " ").trim()
+        for ((p, r) in PARTI) if (togli(r) != null && parte == null) parte = p
+        if (ora != null) togli(INGLESE)?.let { parte = if (it.groupValues[1].lowercase() == "p") Parte.SERA else Parte.MATTINA }
+        if (giorno == null) {
+            for ((parola, valore) in GIORNI) {
+                togli(Regex("(?<=\\s)" + Regex.escape(parola) + "(?=\\s)", RegexOption.IGNORE_CASE)) ?: continue
+                giorno = valore
+                break
+            }
+        }
+        if (giorno == null) {
+            val i = SETTIMANA.indexOfFirst { togli(it) != null }
+            // «Lunedì» detto di lunedì è quello che viene.
+            if (i >= 0) giorno = (i + 1 - oggi).mod(7).let { if (it == 0) 7 else it }
+        }
+        // «Le 8 di sera» sono le 20; «domani mattina» senza un'ora comincia alle 7.
+        val p = parte
+        val detta = ora
+        if (detta != null && (p == Parte.SERA || p == Parte.POMERIGGIO) && detta.first in 1..11) ora = detta.first + 12 to detta.second
+        else if (detta != null && p == Parte.MATTINA && detta.first == 12 && trovata != null) ora = 0 to detta.second
+        else if (detta == null && p != null && (giorno ?: 0) > 0) ora = p.ora to 0
+        testo = testo.replace(Regex("\\s+"), " ").trim()
 
         val parole = testo.split(' ').filter { it.isNotEmpty() }
         val iDa = parole.indexOfFirst { it.lowercase() in PAROLE_DA }

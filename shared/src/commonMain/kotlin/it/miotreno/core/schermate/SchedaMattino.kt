@@ -131,7 +131,7 @@ object Mattino {
     /** «Buongiorno», «Martedì 1 dicembre · andata: Casa → Lavoro»; [base] è la tratta com'è salvata. */
     fun testata(base: Tratta?, mostrata: Tratta?, adessoMs: Long): TestataMattino {
         val d = OraRoma.daEpoch(adessoMs)
-        val oggi = "${Formati.nomeGiorno(d.giornoSettimana).replaceFirstChar { it.uppercase() }} ${d.giorno} ${Formati.nomeMese(d.mese)}"
+        val oggi = Formati.giornoEsteso(adessoMs, conAnno = false).replaceFirstChar { it.uppercase() }
         val andata = base != null && mostrata?.da?.codice == base.da.codice
         return TestataMattino(
             ora = "${d.ora.toString().padStart(2, '0')}:${d.minuto.toString().padStart(2, '0')}",
@@ -165,18 +165,18 @@ object Mattino {
 
     /** Un viaggio degli ultimi tre giorni arrivato abbastanza tardi da avere un indennizzo. */
     fun indennizzo(viaggi: List<Viaggio>, adessoMs: Long): IndennizzoVista? = viaggi.firstOrNull { v ->
-        v.partenzaMs > adessoMs - 3 * GIORNO && !v.soppresso && Indennizzo.percentuale(v.ritardo, v.categoria) > 0
+        v.partenzaMs > adessoMs - 3 * GIORNO && Ritardi.conIndennizzo(v)
     }?.let { v ->
         val quando = when {
             OraRoma.stessoGiorno(v.partenzaMs, adessoMs) -> Testi.t(Chiave.DI_OGGI)
             OraRoma.stessoGiorno(v.partenzaMs, adessoMs - GIORNO) -> Testi.t(Chiave.DI_IERI)
-            else -> OraRoma.daEpoch(v.partenzaMs).let { Testi.t(Chiave.DEL_GIORNO, "${it.giorno} ${Formati.nomeMese(it.mese)}") }
+            else -> Testi.t(Chiave.DEL_GIORNO, Formati.giornoBreve(v.partenzaMs))
         }
         val nome = "${NomiTreni.lungo(v.categoria)} ${v.sigla.substringAfterLast(' ')}".trim()
         IndennizzoVista(
             "${Indennizzo.percentuale(v.ritardo, v.categoria)}%",
             Testi.t(Chiave.INDENNIZZO_ARRIVATO, nome, quando, v.ritardo.toString()),
-            if (v.categoria.uppercase() == "ITALO") IndennizzoTreno.ITALO else IndennizzoTreno.TRENITALIA,
+            IndennizzoTreno.link(v.categoria),
         )
     }
 

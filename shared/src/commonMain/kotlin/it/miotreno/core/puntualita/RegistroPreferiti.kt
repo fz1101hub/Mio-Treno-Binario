@@ -2,8 +2,14 @@ package it.miotreno.core.puntualita
 
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.dati.TrenoPreferito
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.tempo.OraRoma
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Un giorno di un treno preferito (tavola M3-Puntualita, «Registra i miei preferiti»): il ritardo all'arrivo dove
@@ -67,6 +73,27 @@ object RegistroPreferiti {
     }
 
     /**
+     * Le corse di oggi dei preferiti già arrivate; nelle prime ore quelle partite ieri (il controllo della sera può arrivare
+     * dopo mezzanotte).
+     */
+    suspend fun diStasera(viaggiaTreno: ViaggiaTreno, treni: List<TrenoPreferito>, adessoMs: Long): List<GiornoTreno> = coroutineScope {
+        val quando = if (OraRoma.daEpoch(adessoMs).ora < 4) adessoMs - 5 * 3_600_000L else adessoMs
+        treni.map { t ->
+            async {
+                withTimeoutOrNull(7_000) {
+                    try {
+                        viaggiaTreno.andamentoDelGiorno(t.sigla, t.numero, quando)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    }
+                }?.let { daAndamento(it, t, adessoMs) }
+            }
+        }.awaitAll().filterNotNull()
+    }
+
+    /**
      * Il giorno del treno dalla sua corsa: null se non è ancora arrivato dove scendi (e non è soppresso).
      * Dove scendi è [TrenoPreferito.a], o il capolinea.
      */
@@ -79,7 +106,8 @@ object RegistroPreferiti {
         val passate = a.fermate.filter { it.passata && !it.soppressa }
         val peggiore = passate.maxByOrNull { it.ritardo }?.takeIf { it.ritardo > 0 }
         return GiornoTreno(
-            giorno = giorno(adessoMs), numero = t.numero, categoria = a.categoria.ifEmpty { t.nome.substringBefore(' ') },
+            // Il giorno della corsa, non quello del controllo: dopo mezzanotte il treno di ieri resta di ieri.
+            giorno = giorno(if (a.dataPartenzaMs > 0L) a.dataPartenzaMs else adessoMs), numero = t.numero, categoria = a.categoria.ifEmpty { t.nome.substringBefore(' ') },
             da = t.da?.codice.orEmpty(), a = t.a?.codice?.ifEmpty { null } ?: discesa?.codice.orEmpty(),
             ritardo = if (soppresso) 0 else (discesa?.ritardo ?: a.ritardo).coerceAtLeast(0),
             soppresso = soppresso, peggiore = peggiore?.nomeBello, ritardoPeggiore = peggiore?.ritardo ?: 0,

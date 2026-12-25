@@ -48,14 +48,17 @@ class AvvisiRfi(private val client: HttpClient) {
         val testo = try {
             val risposta = client.get(feed)
             if (risposta.status.value !in 200..299) throw ErroreFonte("RFI risponde ${risposta.status.value}")
-            risposta.bodyAsText()
+            risposta.bodyAsText().also { if (!feedRss(it)) throw ErroreFonte("RFI non dà gli avvisi") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ErroreFonte) {
+            SaluteFonti.segna(SaluteFonti.RFI, false)
             throw e
         } catch (e: Throwable) {
+            SaluteFonti.segna(SaluteFonti.RFI, false)
             throw ErroreFonte("RFI non raggiungibile: ${e.message}", e)
         }
+        SaluteFonti.segna(SaluteFonti.RFI, true)
         return InterpreteRfi.avvisi(testo)
     }
 
@@ -114,16 +117,60 @@ object InterpreteRfi {
  */
 object Lavori {
     const val GIORNI = 30
+
+    /** Parole che da sole non dicono quale stazione è: «Porta Nuova» c'è a Torino e a Verona. */
     private val GENERICHE = setOf(
-        "STAZIONE", "CENTRALE", "C.LE", "PORTA", "NUOVA", "SAN", "SANTA", "SANTO", "MARIA", "NOVELLA",
-        "SMISTAMENTO", "AEROPORTO", "SCALO", "BORGO", "MARINA", "BIVIO", "PIAZZA", "VIA", "DEL", "DELLA", "DI",
+        "stazione", "centrale", "porta", "nuova", "smistamento", "aeroporto", "scalo", "borgo", "marina", "bivio", "piazza", "piazzale", "via", "viale",
+        "del", "della", "dei", "delle", "di", "terme", "campo", "marte", "ponte", "fiera", "lido", "mare", "garibaldi", "vittoria", "maria", "novella",
+        "sotterranea", "superficie", "nord", "sud", "est", "ovest", "principe", "brignole", "parco", "ospedale", "universita", "stadio", "av", "fs", "p", "c",
+    )
+    private val SANTI = setOf("san", "santa", "santo", "sant", "santi", "s", "ss")
+
+    /** Prime parole che vogliono anche la seguente: «Reggio Emilia», «Villa San Giovanni», «La Spezia». */
+    private val PREFISSI = SANTI + setOf(
+        "la", "le", "lo", "l", "il", "reggio", "porto", "castel", "castello", "villa", "borgo", "monte", "torre", "ponte", "marina", "lido", "capo", "bagni",
+        "lamezia", "gioia", "rocca", "colle", "pieve", "sesto", "civita", "acqui", "castelnuovo", "castelfranco", "campi", "val", "pian", "vico", "colli", "sala",
     )
 
-    /** Le parole che identificano le stazioni delle tratte: "ROMA", "OSTIENSE", "TIBURTINA"… */
-    fun parole(tratte: List<Tratta>): Set<String> = tratte.flatMap { listOf(it.da.nome, it.a.nome) }
-        .flatMap { nome -> nome.uppercase().split(Regex("[^A-ZÀ-Ü']+")) }
-        .filter { it.length >= 4 && it !in GENERICHE }
-        .toSet()
+    /** Una parola di un testo, senza accenti; [nome] se comincia con la maiuscola (i binari «chiusi» non sono Chiusi). */
+    private class Parola(val testo: String, val nome: Boolean)
+
+    private fun parole(testo: String): List<Parola> = Regex("[\\p{L}\\p{N}]+").findAll(testo).map { m ->
+        Parola(m.value.lowercase().map { SENZA_ACCENTI[it] ?: it }.joinToString(""), m.value.first().isUpperCase())
+    }.toList()
+
+    private val SENZA_ACCENTI = mapOf('à' to 'a', 'á' to 'a', 'è' to 'e', 'é' to 'e', 'ì' to 'i', 'í' to 'i', 'ò' to 'o', 'ó' to 'o', 'ö' to 'o', 'ù' to 'u', 'ú' to 'u', 'ü' to 'u', 'ä' to 'a')
+
+    /**
+     * Come si riconosce la stazione [nome] in un avviso: la città, intera («lamezia terme», «rho», «villa san giovanni»), e il
+     * resto del nome se dice qualcosa («ostiense», «tiburtina»).
+     */
+    fun nomi(nome: String): List<List<String>> {
+        val tutte = parole(nome).map { it.testo }
+        if (tutte.isEmpty()) return emptyList()
+        var fine = 1
+        while (fine < tutte.size && tutte[fine - 1] in PREFISSI) fine++
+        // «San Giovanni Valdarno» non è «Sesto San Giovanni»: per i santi vale il nome intero.
+        if (tutte[0] in SANTI) while (fine < tutte.size && tutte[fine] !in GENERICHE) fine++
+        val resto = tutte.drop(fine)
+        val dice = resto.isNotEmpty() && resto[0] !in SANTI && resto.any { it.length >= 4 && it !in GENERICHE }
+        return listOfNotNull(tutte.take(fine), resto.takeIf { dice })
+    }
+
+    /** Il testo nomina una di queste stazioni, o la sua città? */
+    fun nomina(testo: String, stazioni: List<Stazione>): Boolean = nominate(testo, stazioni).isNotEmpty()
+
+    private fun nominate(testo: String, stazioni: List<Stazione>): List<Stazione> {
+        val parole = parole(testo)
+        fun c(cercate: List<String>) = parole.indices.any { i ->
+            parole[i].nome && i + cercate.size <= parole.size && cercate.indices.all { parole[i + it].testo == cercate[it] } &&
+                // «Montecatini Terme» sì, «Sesto San Giovanni» no se si cerca «San Giovanni …».
+                (cercate[0] !in SANTI || i == 0 || parole[i - 1].testo !in PREFISSI)
+        }
+        return stazioni.filter { s -> nomi(s.nome).any(::c) }
+    }
+
+    private fun stazioni(tratte: List<Tratta>): List<Stazione> = tratte.flatMap { listOf(it.da, it.a) }.distinctBy { it.codice }
 
     /** Gli avvisi non ancora visti (per link). */
     fun nuovi(avvisi: List<AvvisoRfi>, visti: Set<String>): List<AvvisoRfi> = avvisi.filter { it.link !in visti }
@@ -150,11 +197,7 @@ object Lavori {
         val regioni = tuoi.map { it.regione }.filter { it.isNotBlank() }.distinct()
         val limite = adessoMs - GIORNI * 86_400_000L
         val altri = avvisi.filter { it.dataMs >= limite && it.regione in regioni && it !in tuoi }.sortedBy { it.dataMs }
-        val stazioni = tratte.flatMap { listOf(it.da, it.a) }.distinctBy { it.codice }
-        fun nominate(a: AvvisoRfi): List<String> {
-            val parole = (a.titolo + " " + a.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).toSet()
-            return stazioni.filter { s -> parole(listOf(Tratta(s.codice, s, s))).any { it in parole } }.map { it.nomeBello }
-        }
+        fun nominate(a: AvvisoRfi): List<String> = nominate(a.titolo + " " + a.testo, stazioni(tratte)).map { it.nomeBello }
         return regioni to (tuoi.sortedBy { it.dataMs }.map { Voce(it, true, nominate(it)) } + altri.take(20).map { Voce(it, false) })
     }
 
@@ -168,12 +211,12 @@ object Lavori {
     fun perTratte(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): List<AvvisoRfi> = primi(avvisi, tratte, adessoMs, 10)
 
     private fun primi(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long, quanti: Int): List<AvvisoRfi> {
-        val parole = parole(tratte)
-        if (parole.isEmpty()) return emptyList()
+        val stazioni = stazioni(tratte)
+        if (stazioni.isEmpty()) return emptyList()
         val limite = adessoMs - GIORNI * 86_400_000L
         return avvisi
             .filter { it.dataMs >= limite }
-            .filter { a -> (a.titolo + " " + a.testo).uppercase().split(Regex("[^A-ZÀ-Ü']+")).any { it in parole } }
+            .filter { a -> nomina(a.titolo + " " + a.testo, stazioni) }
             .sortedByDescending { it.dataMs }
             .take(quanti)
     }

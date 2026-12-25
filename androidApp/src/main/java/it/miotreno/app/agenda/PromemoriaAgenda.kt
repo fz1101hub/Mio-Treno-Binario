@@ -33,7 +33,7 @@ object PromemoriaAgenda {
     fun aggiorna(context: Context, viaggi: List<ViaggioInProgramma>) {
         val quando = viaggi.mapNotNull { it.promemoriaMs(adessoMs()) }.minOrNull()
         if (quando == null) SveglieInesatte.nessuna(context, NOME, intento(context))
-        else SveglieInesatte.metti(context, NOME, quando, intento(context), esatta = true)
+        else SveglieInesatte.metti(context, NOME, quando, intento(context))
     }
 
     /** Con i minuti: cambiando «2 ore prima» in «30 minuti prima» il promemoria arriva di nuovo. */
@@ -67,7 +67,8 @@ class RicevitoreAgenda : BroadcastReceiver() {
             try {
                 for (v in adessoTocca) {
                     // Con la rete, anche il ritardo e il binario di adesso.
-                    val a = withTimeoutOrNull(8_000) { runCatching { app.viaggiaTreno.andamentoDiOggi(v.numero) }.getOrNull() }
+                    val trovati = withTimeoutOrNull(8_000) { runCatching { app.viaggiaTreno.andamentiPerSigla(v.sigla, v.numero) }.getOrNull() }.orEmpty()
+                    val a = trovati.firstOrNull { x -> x.fermate.any { it.partenzaProgrammataMs == v.partenzaMs } } ?: trovati.firstOrNull()
                     val sali = a?.fermate?.let { f -> f.getOrNull(trovaFermata(f, v.da)) }
                     Promemoria.mostra(
                         context, 700 + (v.numero % 300), SchedaAgenda.notificaTitolo(v),

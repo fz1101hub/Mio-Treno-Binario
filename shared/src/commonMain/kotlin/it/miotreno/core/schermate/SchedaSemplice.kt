@@ -1,6 +1,7 @@
 package it.miotreno.core.schermate
 
 import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimoTreno
@@ -33,7 +34,10 @@ object Semplice {
      * [tratta] com'è salvata (casa → lavoro); [ritorno] se si guarda il viaggio verso casa. [piedi]: i minuti a piedi
      * fino alla stazione di partenza, se si conoscono.
      */
-    fun vista(tratta: Tratta, ritorno: Boolean, treno: ProssimoTreno?, piedi: Int?, adessoMs: Long): VistaSempliceDati {
+    fun vista(tratta: Tratta, ritorno: Boolean, treni: List<ProssimoTreno>, piedi: Int?, adessoMs: Long): VistaSempliceDati {
+        // Il primo che parte davvero; se il treno di prima è soppresso si dice, senza mandare a cercarne un altro.
+        val treno = treni.firstOrNull { !it.soppresso } ?: treni.firstOrNull()
+        val saltato = treni.firstOrNull()?.takeIf { it.soppresso && it !== treno }
         val t = if (ritorno) tratta.ritorno() else tratta
         val ritardo = treno?.ritardo ?: 0
         val soppresso = treno?.soppresso == true
@@ -45,11 +49,13 @@ object Semplice {
         return VistaSempliceDati(
             titolo = Testi.t(if (ritorno) Chiave.VS_CASA else Chiave.VS_LAVORO),
             tratta = Testi.t(Chiave.VS_TRATTA, t.da.nomeBello, t.a.nomeBello),
-            ora = treno?.soluzione?.partenza,
+            ora = if (ritardo >= RITARDO_VERO && partenza != null) OraRoma.oraMinuti(partenza) else treno?.soluzione?.partenza,
             binario = binario?.let { Testi.t(Chiave.VS_BINARIO, it) },
             stato = when {
                 treno == null -> null
                 soppresso -> Testi.t(Chiave.VS_SOPPRESSO)
+                saltato != null -> Testi.t(Chiave.VS_SALTATO, saltato.soluzione.partenza)
+                ritardo >= RITARDO_VERO -> Testi.t(Chiave.VS_RITARDO_ORA, ritardo.toString(), treno.soluzione.partenza)
                 ritardo == 1 -> Testi.t(Chiave.VS_RITARDO_UNO)
                 ritardo > 0 -> Testi.t(Chiave.VS_RITARDO, ritardo.toString())
                 // Non è ancora partito, o non si sa: «in orario» sarebbe una promessa.
@@ -58,7 +64,7 @@ object Semplice {
             },
             tono = when {
                 soppresso -> TonoSemplice.ERRORE
-                ritardo > 0 -> TonoSemplice.AVVISO
+                ritardo > 0 || saltato != null -> TonoSemplice.AVVISO
                 else -> TonoSemplice.OK
             },
             consiglio = when {
@@ -74,10 +80,13 @@ object Semplice {
                 Chiave.VS_MESSAGGIO,
                 "${tappa.categoria.ifBlank { NomiTreni.lungo(tappa.sigla) }} ${tappa.numero ?: ""}".trim(),
                 t.a.nomeBello,
-                it.miotreno.core.tempo.OraRoma.oraMinuti(treno.soluzione.arrivoMs + ritardo * MINUTO),
+                OraRoma.oraMinuti(treno.soluzione.arrivoMs + ritardo * MINUTO),
             ),
         )
     }
 
     private const val MINUTO = 60_000L
+
+    /** Da questi minuti si scrive in grande l'ora vera e non quella dell'orario. */
+    private const val RITARDO_VERO = 5
 }

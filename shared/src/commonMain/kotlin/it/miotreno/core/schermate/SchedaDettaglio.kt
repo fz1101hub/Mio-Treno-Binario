@@ -79,7 +79,7 @@ fun datiDettaglio(
     val fermate = andamento?.fermate.orEmpty()
     val iDa = trovaFermata(fermate, tappa.origine)
     val iA = trovaFermata(fermate, tappa.destinazione)
-    val vivo = andamento != null && !andamento.nonPartito && OraRoma.stessoGiorno(tappa.partenzaMs, adessoMs())
+    val vivo = andamento != null && !andamento.nonPartito && ViaggiaTreno.diQuestaCorsa(andamento, tappa)
     val ritardo = if (vivo) andamento?.ritardo else null
     val parte = ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.partenzaMs + it * 60_000L) }
     val arriva = ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.arrivoMs + it * 60_000L) }

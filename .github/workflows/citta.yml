@@ -1,8 +1,9 @@
 name: Orari delle città
 # Ogni settimana scarica gli orari di metro, tram, funicolari, bus e vaporetti da chi li pubblica (tools/citta/citta.json)
 # e li riduce a un pacchetto piccolissimo per città, per «Porta a porta» e Piano B. I pacchetti vanno sul ramo orari-citta
-# (un commit solo, sostituito ogni volta); quello su ferro di tutte le città (ferro.bin) finisce dentro l'app, gli altri si
-# scaricano quando servono. Il rapporto va sul ramo ci-risultati, cartella citta/.
+# (un commit solo, sostituito ogni volta), da cui le build li mettono dentro l'app; l'app poi aggiorna da lì quelli delle
+# città che si usano. Il rapporto va sul ramo ci-risultati, cartella citta/. Se il risultato è peggiore di quello di prima non si
+# pubblica e il lavoro diventa rosso.
 on:
   schedule:
     - cron: '11 4 * * 1'
@@ -12,6 +13,10 @@ on:
     paths: ['tools/citta/**', '.github/workflows/citta.yml']
 permissions:
   contents: write
+defaults:
+  run:
+    # Con pipefail: un errore di Python prima di «| tee» deve fermare il lavoro.
+    shell: bash
 concurrency:
   group: citta
   cancel-in-progress: false
@@ -41,6 +46,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
+          python3 -I tools/citta/controlla_citta.py "$RUNNER_TEMP/citta" "$RUNNER_TEMP/precedenti"
           cd "$RUNNER_TEMP/citta"
           git init -q -b orari-citta
           git config user.name "github-actions[bot]"

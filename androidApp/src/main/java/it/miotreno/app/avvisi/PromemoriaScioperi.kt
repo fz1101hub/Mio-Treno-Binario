@@ -62,15 +62,25 @@ object PromemoriaScioperi {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    suspend fun controlla(context: Context) {
+    /** Fra mezz'ora, se il Ministero non ha risposto: fino alle 22, poi lo sciopero di domani non si può più dire. */
+    fun riprova(context: Context): Boolean {
+        val quando = adessoMs() + 30 * 60_000L
+        if (OraRoma.daEpoch(quando).ora !in 18..21) return false
+        SveglieInesatte.metti(context, NOME, quando, intento(context))
+        return true
+    }
+
+    /** False se il calendario non si è potuto leggere e non se ne ha uno di prima. */
+    suspend fun controlla(context: Context): Boolean {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         val app = context.applicationContext as MioTrenoApp
-        if (!app.dati.promemoriaScioperi) return
-        withTimeoutOrNull(9_000) { app.aggiornaScioperi(forza = true) }
+        if (!app.dati.promemoriaScioperi) return true
+        val letto = withTimeoutOrNull(9_000) { app.aggiornaScioperi(forza = true) } == true
+        if (!letto && !app.scioperiLetti) return false
         val tratte = app.dati.tratte()
         val domani = Scioperi.domani(app.scioperi.value, adessoMs()).filter { Avvisi.toccaLeTratte(it, tratte) }
-        if (domani.isEmpty() || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
-        val gestore = context.getSystemService(NotificationManager::class.java) ?: return
+        if (domani.isEmpty() || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return true
+        val gestore = context.getSystemService(NotificationManager::class.java) ?: return true
         gestore.createNotificationChannel(
             NotificationChannel(CANALE, Testi.t(Chiave.CANALE_SCIOPERI), NotificationManager.IMPORTANCE_DEFAULT),
         )
@@ -85,10 +95,12 @@ object PromemoriaScioperi {
             .setContentTitle(Testi.t(Chiave.SCIOPERO_DOMANI))
             .setContentText(testo)
             .setStyle(NotificationCompat.BigTextStyle().bigText(testo))
+            .setSilent(app.locali.inSilenzio(adessoMs()))
             .setAutoCancel(true)
             .setContentIntent(apri)
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(ID_NOTIFICA, n) }
+        return true
     }
 }
 
@@ -105,10 +117,11 @@ class RicevitoreScioperi : BroadcastReceiver() {
         SveglieInesatte.arrivata(context, PromemoriaScioperi.NOME)
         val inAttesa = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            var fatto = false
             try {
-                PromemoriaScioperi.controlla(context)
+                fatto = PromemoriaScioperi.controlla(context)
             } finally {
-                PromemoriaScioperi.programma(context)
+                if (fatto || !PromemoriaScioperi.riprova(context)) PromemoriaScioperi.programma(context)
                 inAttesa.finish()
             }
         }

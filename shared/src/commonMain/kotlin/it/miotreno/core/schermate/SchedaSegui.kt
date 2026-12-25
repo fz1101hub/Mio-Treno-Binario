@@ -32,13 +32,16 @@ data class RichiestaSegui(
     val attesoA: String?,
     val seguenti: List<TrattoSeguente> = emptyList(),
 ) {
+    /** Quando parte da dove sali, com'è in orario. */
+    val partenzaMs: Long? get() = (Seguito.fermata(andamento, sali) ?: andamento.fermate.firstOrNull())?.partenzaProgrammataMs
+
     /** Il treno da seguire con le scelte fatte. */
     fun treno(opzioni: OpzioniSegui, anticipo: Int, piedi: Int?): TrenoSeguito = Seguito.daAndamento(andamento).copy(
         sali = sali,
         scendi = scendi,
         attesoA = attesoA,
         minutiAPiedi = piedi,
-        partenzaMs = (Seguito.fermata(andamento, sali) ?: andamento.fermate.firstOrNull())?.partenzaProgrammataMs,
+        partenzaMs = partenzaMs,
         seguenti = seguenti,
         opzioni = opzioni.copy(anticipoArrivo = anticipo, uscire = opzioni.uscire && piedi != null),
     )

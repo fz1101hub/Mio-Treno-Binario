@@ -59,7 +59,19 @@ data class RiepilogoRitardo(
     val testo: String,
 )
 
+/** Quando arriva un promemoria e come dirlo. */
+data class QuandoRicordare(val quandoMs: Long, val testo: String)
+
 object Ritardi {
+    /** Alle 20 di stasera; se è già tardi, domani mattina alle 9 (l'indennizzo si può chiedere per un anno). */
+    fun quandoRicordare(adessoMs: Long): QuandoRicordare {
+        val d = OraRoma.daEpoch(adessoMs)
+        val stasera = OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0)
+        if (stasera > adessoMs + 5 * 60_000L) return QuandoRicordare(stasera, Testi.t(Chiave.INDENNIZZO_RICORDATO_ALLE, OraRoma.oraMinuti(stasera)))
+        val domani = OraRoma.daEpoch(stasera + 86_400_000L)
+        return QuandoRicordare(OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, 9, 0), Testi.t(Chiave.INDENNIZZO_RICORDATO_DOMANI))
+    }
+
     private const val GIORNO = 86_400_000L
 
     /** «Oggi, giovedì 24 dicembre», «Ieri, …», «Lunedì 30 novembre». */
@@ -76,7 +88,6 @@ object Ritardi {
     private fun nome(categoria: String, sigla: String): String = "${NomiTreni.lungo(categoria)} ${sigla.substringAfterLast(' ')}".trim()
 
     private fun pagina(treno: TrenoInRitardo?, percentuale: Int, minuti: Int, categoria: String, destinazione: String): PaginaIndennizzo {
-        val italo = categoria.uppercase() == "ITALO"
         val tua = if (percentuale == 0) -1 else if (minuti >= 120) 2 else if (minuti >= 60) 1 else 0
         val titolo = if (percentuale > 0) Testi.t(Chiave.INDENNIZZO_SPETTA, percentuale.toString()) else null
         val condizione = if (percentuale > 0) Testi.t(Chiave.INDENNIZZO_SE, destinazione) else null
@@ -85,8 +96,14 @@ object Ritardi {
             fasce = IndennizzoTreno.fasce().mapIndexed { i, (m, testo) ->
                 FasciaIndennizzo(m, if (i == tua) testo + " · " + Testi.t(Chiave.INDENNIZZO_TUO_CASO) else testo, i == tua)
             },
-            pulsante = Testi.t(if (italo) Chiave.INDENNIZZO_VERIFICA_ITALO else Chiave.INDENNIZZO_CHIEDI_TRENITALIA),
-            link = if (italo) IndennizzoTreno.ITALO else IndennizzoTreno.TRENITALIA,
+            pulsante = Testi.t(
+                when {
+                    IndennizzoTreno.italo(categoria) -> Chiave.INDENNIZZO_VERIFICA_ITALO
+                    IndennizzoTreno.trenord(categoria) -> Chiave.INDENNIZZO_TRENORD
+                    else -> Chiave.INDENNIZZO_CHIEDI_TRENITALIA
+                },
+            ),
+            link = IndennizzoTreno.link(categoria),
             promemoria = listOfNotNull(titolo, condizione).joinToString(" "),
         )
     }
@@ -107,12 +124,13 @@ object Ritardi {
         return pagina(treno, e.percentuale, a.ritardo, a.categoria, a.destinazioneBella)
     }
 
+    /** Conta il ritardo all'arrivo: senza l'ora d'arrivo (seguito solo per un pezzo) non si promette niente. */
+    fun conIndennizzo(v: Viaggio): Boolean =
+        !v.soppresso && (v.arrivoRealeMs != null || v.arrivoMs == null) && Indennizzo.percentuale(v.ritardo, v.categoria) > 0
+
     /** Per l'ultimo viaggio del diario che dà diritto a un indennizzo, negli ultimi [giorni]; null se non ce ne sono. */
     fun indennizzo(viaggi: List<Viaggio>, adessoMs: Long, giorni: Int = 90): PaginaIndennizzo? =
-        viaggi.firstOrNull { v ->
-            // Conta il ritardo all'arrivo: senza l'ora d'arrivo (seguito solo per un pezzo) non si promette niente.
-            v.partenzaMs > adessoMs - giorni * GIORNO && !v.soppresso && (v.arrivoRealeMs != null || v.arrivoMs == null) && Indennizzo.percentuale(v.ritardo, v.categoria) > 0
-        }?.let { indennizzo(it, adessoMs) }
+        viaggi.firstOrNull { v -> v.partenzaMs > adessoMs - giorni * GIORNO && conIndennizzo(v) }?.let { indennizzo(it, adessoMs) }
 
     fun indennizzo(v: Viaggio, adessoMs: Long): PaginaIndennizzo = pagina(
         TrenoInRitardo(

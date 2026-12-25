@@ -70,6 +70,7 @@ object SchedaUrbana {
     /** «Metro B», «Marconi Express», «A piedi 4 min». */
     fun nome(t: TrattoUrbano): String = when {
         t.tipo == TipoTratto.PIEDI -> Testi.t(Chiave.URBANO_PIEDI, minuti(t).toString())
+        t.tipo == TipoTratto.MAPPE -> if (t.a.isNotEmpty()) Testi.t(Chiave.URBANO_MAPPE_FINO, t.a) else Testi.t(Chiave.URBANO_MAPPE_DA, t.da)
         t.intero.isNotEmpty() -> t.intero
         else -> "${Testi.t(chiave(modo(t)))} ${t.linea}".trim()
     }

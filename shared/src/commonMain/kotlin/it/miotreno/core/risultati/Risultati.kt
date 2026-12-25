@@ -1,5 +1,6 @@
 package it.miotreno.core.risultati
 
+import it.miotreno.core.citta.PortaAPorta
 import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
@@ -113,25 +114,24 @@ object Risultati {
         soluzioni: List<Soluzione>,
     ): List<SoluzioneViva> = coroutineScope {
         // Per numero e sigla (Italo si chiede a Italo, le ferrovie che ViaggiaTreno non segue non si chiedono); poi
-        // ogni tratta tiene l'andamento solo se è proprio il suo treno (ViaggiaTreno.corrisponde).
+        // ogni tratta tiene l'andamento solo se è proprio il suo treno (ViaggiaTreno.scegli).
         val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { t -> t.numero?.let { chiaveTreno(t.sigla) to it } } }.distinct()
         val andamenti = numeri.map { chiave ->
             async {
                 chiave to try {
                     val (sigla, n) = chiave
-                    viaggiaTreno.andamentoPerSigla(sigla, n)
+                    viaggiaTreno.andamentiPerSigla(sigla, n)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    null
+                    emptyList()
                 }
             }
         }.awaitAll().toMap()
-        val oggi = adessoMs()
         soluzioni.map { s ->
             val tratti = s.tratte.map { t ->
-                val andamento = t.numero?.let { andamenti[chiaveTreno(t.sigla) to it] }?.takeIf { ViaggiaTreno.corrisponde(it, t) }
-                tratto(t, andamento, OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche)
+                val andamento = t.numero?.let { andamenti[chiaveTreno(t.sigla) to it] }?.let { ViaggiaTreno.scegli(it, t) }
+                tratto(t, andamento, andamento != null && ViaggiaTreno.diQuestaCorsa(andamento, t), statistiche)
             }
             SoluzioneViva(s, tratti, tratti.zipWithNext { a, b -> coincidenza(a, b) })
         }
@@ -201,10 +201,19 @@ object Risultati {
         )
     }
 
+    /** «Porta a porta» con il treno in ritardo: la strada dopo si rifà da quando si scende davvero. */
+    suspend fun conRitardo(v: SoluzioneViva): SoluzioneViva {
+        val ritardo = v.tratti.lastOrNull()?.ritardoArrivo ?: return v
+        return if (ritardo < RITARDO_DA_RIFARE || v.soluzione.dopo.isEmpty()) v else v.copy(soluzione = PortaAPorta.conRitardo(v.soluzione, ritardo))
+    }
+
+    /** Sotto questi minuti la strada dopo il treno resta quella dell'orario. */
+    private const val RITARDO_DA_RIFARE = 3
+
     fun filtra(soluzioni: List<SoluzioneViva>, filtro: FiltroSoluzioni): List<SoluzioneViva> = when (filtro) {
         FiltroSoluzioni.TUTTI -> soluzioni
         FiltroSoluzioni.DIRETTI -> soluzioni.filter { it.soluzione.cambi == 0 }
-        FiltroSoluzioni.PIU_VELOCI -> soluzioni.sortedWith(compareBy({ it.soluzione.durataMinuti }, { it.soluzione.partenzaMs }))
+        FiltroSoluzioni.PIU_VELOCI -> soluzioni.sortedWith(compareBy({ it.soluzione.durataStimata }, { it.soluzione.partenzaMs }))
         FiltroSoluzioni.MENO_CAMBI -> soluzioni.sortedWith(compareBy({ it.soluzione.cambi }, { it.soluzione.partenzaMs }))
         FiltroSoluzioni.PIU_AFFIDABILI -> soluzioni.sortedWith(
             compareByDescending<SoluzioneViva> { it.affidabilita ?: -1.0 }.thenBy { it.soluzione.partenzaMs },

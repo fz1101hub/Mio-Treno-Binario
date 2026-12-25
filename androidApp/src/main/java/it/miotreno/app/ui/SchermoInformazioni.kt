@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -94,7 +93,7 @@ fun ContenutoInformazioni(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Box(Modifier.size(56.dp).background(p.primario, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icone.TrenoLogo, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(Icone.TrenoLogo, contentDescription = null, tint = p.suPrimario, modifier = Modifier.size(32.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(Testi.t(Chiave.APP_NOME), style = stile(22, FontWeight.Bold, p.testo))
@@ -168,19 +167,19 @@ fun ContenutoFonti(
         ) {
             Text(Testi.t(Chiave.FONTI_INTRO), style = stile(14, colore = p.testo2).copy(lineHeight = 19.6.sp), modifier = Modifier.padding(horizontal = 2.dp))
             GruppoRighe {
-                Fonti.elenco(dataOrario).forEachIndexed { i, (nome, nota) ->
+                Fonti.elenco(dataOrario).forEachIndexed { i, f ->
                     Separatore(i == 0)
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(Modifier.size(10.dp).background(p.linea, CircleShape))
+                        Box(Modifier.size(10.dp).background(if (f.risponde == false) p.avviso else if (f.risponde == true) p.linea else p.trattino, CircleShape))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(nome, style = stile(16, FontWeight.Medium, p.testo))
-                            Text(nota, style = stile(13, colore = p.testo2))
+                            Text(f.nome, style = stile(16, FontWeight.Medium, p.testo))
+                            Text(f.nota, style = stile(13, colore = p.testo2))
                         }
-                        Text(Testi.t(Chiave.ATTIVA), style = stile(14, FontWeight.Bold, p.suTonale))
+                        f.stato?.let { Text(it, style = stile(14, FontWeight.Bold, if (f.risponde == false) p.avviso else p.suTonale)) }
                     }
                 }
             }
@@ -213,7 +212,7 @@ fun ContenutoPrivacy(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Box(Modifier.size(44.dp).background(p.primario, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icone.Scudo, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icone.Scudo, contentDescription = null, tint = p.suPrimario, modifier = Modifier.size(24.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(Testi.t(Chiave.PRIVACY_TITOLO), style = stile(20, FontWeight.Medium, p.suTonale))
@@ -262,9 +261,9 @@ fun SchermataPrivacy(app: MioTrenoApp, onFonti: () -> Unit, onIndietro: () -> Un
     val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             messaggio = runCatching {
-                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(app.dati.registro.esportaFile().toByteArray()) }
+                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(app.dati.registro.esportaTutto(app.diario, app.orari).toByteArray()) }
                 Testi.t(Chiave.FILE_SALVATO)
-            }.getOrElse { Testi.t(Chiave.ERRORE_RETE) }
+            }.getOrElse { Testi.t(Chiave.FILE_NON_SALVATO) }
         }
     }
     ContenutoPrivacy(

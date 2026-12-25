@@ -5,6 +5,7 @@ import it.miotreno.core.cambio.CambioOrario
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.Lavori
+import it.miotreno.core.fonti.SaluteFonti
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.testi.Chiave
@@ -118,6 +119,12 @@ object PaginaFunzioni {
         Funzione.CAMBIO_ORARIO, Funzione.SALA_BLU,
     )
 
+    /** Le funzioni che lavorano su una tratta salvata: senza, non fanno niente. */
+    private val CON_TRATTA = setOf(
+        Funzione.RIEPILOGO, Funzione.VISTA_SEMPLICE, Funzione.ULTIMO, Funzione.LAVORI, Funzione.PIANO_B, Funzione.CAMBIO_ORARIO, Funzione.SVEGLIA,
+    )
+
+    fun vuoleTratta(f: Funzione): Boolean = f in CON_TRATTA
     fun soloQui(f: Funzione): Boolean = f in SOLO_QUI
     fun conNotifiche(f: Funzione): Boolean = f in CON_NOTIFICHE
     fun conSchermata(f: Funzione): Boolean = f in CON_SCHERMATA
@@ -127,6 +134,7 @@ object PaginaFunzioni {
     /** «6:45 nei giorni feriali · per il Regionale 3214», o null con la funzione spenta. */
     fun sveglia(dati: DatiUtente): String? {
         if (!dati.attiva(Funzione.SVEGLIA)) return null
+        if (!dati.svegliaConfermata) return Testi.t(Chiave.SVEGLIA_SCEGLI_ORA)
         val s = dati.sveglia
         return listOfNotNull(
             if (s.giorni == "12345") Testi.t(Chiave.SVEGLIA_FERIALI, s.orario) else s.orario,
@@ -135,8 +143,11 @@ object PaginaFunzioni {
     }
 }
 
-/** Una fonte dei dati: nome e a cosa serve. */
-data class FonteDati(val nome: String, val nota: String)
+/** Una fonte dei dati: nome, a cosa serve e se ha risposto l'ultima volta ([risponde] null: non si è ancora chiesto). */
+data class FonteDati(val nome: String, val nota: String, val risponde: Boolean? = null) {
+    /** «attiva» o «non risponde»; null se non si sa. */
+    val stato: String? get() = risponde?.let { Testi.t(if (it) Chiave.ATTIVA else Chiave.FONTE_NON_RISPONDE) }
+}
 
 object Fonti {
     /** Le fonti che Mio Treno usa davvero; [dataOrario] è il giorno dell'orario sul telefono in uso. */
@@ -156,7 +167,7 @@ object Fonti {
         "SNCF, Trenitalia France" to Chiave.FONTE_FRANCIA,
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
-        FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty())
+        FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty(), SaluteFonti.risponde(nome))
     }.let { altre ->
         // Le aziende di trasporto delle città che l'app ha davvero, subito dopo le ferrovie.
         val aziende = PortaAPorta.reti?.citta.orEmpty().flatMap { it.attribuzioni }.distinct()

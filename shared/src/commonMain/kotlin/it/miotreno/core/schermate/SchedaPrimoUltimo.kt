@@ -112,7 +112,7 @@ object SchedePrimoUltimo {
             val f = a?.fermate?.firstOrNull { it.codice == da.codice }
             if (a != null && f != null) {
                 binario = f.binario ?: binario
-                if (f.passata) {
+                if (a.ripartito(f, adessoMs())) {
                     colonna = ColonnaEstremo.PARTITO
                     ritardo = null
                     nota = f.partenzaRealeMs?.let { OraRoma.oraMinuti(it) }

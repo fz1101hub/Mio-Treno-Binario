@@ -20,8 +20,6 @@ import it.miotreno.core.calendario.Proposta
 import it.miotreno.core.vicino.UltimoTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.app.calendario.LettoreCalendario
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,15 +35,16 @@ import kotlinx.coroutines.CancellationException
 fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
     val contesto = LocalContext.current
     var permesso by remember { mutableStateOf(LettoreCalendario.permesso(contesto)) }
-    val chiedi = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concesso -> permesso = concesso }
+    val chiedi = rememberPermesso(android.Manifest.permission.READ_CALENDAR) { concesso -> permesso = concesso }
     var proposte by remember { mutableStateOf<List<Proposta>?>(null) }
     var errore by remember { mutableStateOf(false) }
     LaunchedEffect(permesso, casa?.codice) {
         if (!permesso || casa == null) return@LaunchedEffect
         val adesso = adessoMs()
         val memoria = app.ultimeProposte
-        if (memoria != null && adesso - memoria.first < 30 * 60_000L) {
-            proposte = memoria.second
+        errore = false
+        if (memoria != null && memoria.casa == casa.codice && adesso - memoria.quandoMs < 30 * 60_000L) {
+            proposte = memoria.proposte
             return@LaunchedEffect
         }
         val appuntamenti = withContext(Dispatchers.IO) {
@@ -62,7 +61,7 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
             }
         }
         // Con un errore di rete la prossima volta si riprova: «nessuna proposta» non si tiene in memoria.
-        if (!errore) app.ultimeProposte = adesso to trovate
+        if (!errore) app.ultimeProposte = MioTrenoApp.Proposte(adesso, casa.codice, trovate)
         proposte = trovate
     }
     val p = colori
@@ -71,7 +70,7 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
         when {
             !permesso -> {
                 Text(Testi.t(Chiave.CALENDARIO_PERMESSO), style = stile(14, colore = p.testo))
-                PulsanteContorno(Testi.t(Chiave.CALENDARIO_CONSENTI), null, { chiedi.launch(android.Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth())
+                PulsanteContorno(Testi.t(Chiave.CALENDARIO_CONSENTI), null, chiedi, Modifier.fillMaxWidth())
             }
             casa == null -> Text(Testi.t(Chiave.NESSUNA_TRATTA), style = stile(14, colore = p.testo2))
             elenco == null -> Text("…", style = stile(14, colore = p.testo2))

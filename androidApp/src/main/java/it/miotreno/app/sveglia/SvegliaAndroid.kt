@@ -126,7 +126,7 @@ object SvegliaAndroid {
         am.cancel(intento(context, AZIONE_CONTROLLO, 15))
         SvegliaAvvio.dimentica(context)
         preferenze(context).edit().remove(PREVISTA).remove(ORIGINALE).apply()
-        if (!app.dati.attiva(Funzione.SVEGLIA)) return
+        if (!app.dati.attiva(Funzione.SVEGLIA) || !app.dati.svegliaConfermata) return
         val sveglia = Sveglia.prossima(app.dati.sveglia, dopoMs) ?: return
         preferenze(context).edit().putLong(ORIGINALE, sveglia).apply()
         imposta(context, sveglia)
@@ -136,8 +136,13 @@ object SvegliaAndroid {
     /** Il controllo della sera prima e quello di 75 minuti prima. */
     private fun controlli(context: Context, sveglia: Long) {
         val am = allarmi(context) ?: return
+        val esatta = puoEsatta(context)
         for ((quando, codice) in listOf(Sveglia.controlloSera(sveglia) to 15, Sveglia.controllo(sveglia) to 10)) {
-            if (quando > adessoMs()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento(context, AZIONE_CONTROLLO, codice))
+            if (quando <= adessoMs()) continue
+            val pronto = intento(context, AZIONE_CONTROLLO, codice)
+            // Esatti: quello dell'alba, un'ora dopo, arriverebbe quando non si può più anticipare.
+            val messo = esatta && runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pronto) }.isSuccess
+            if (!messo) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pronto)
         }
     }
 

@@ -23,18 +23,29 @@ object Formati {
 
     /** «24 dicembre 2026» per un giorno contato dal 1970-01-01. */
     fun giornoMeseAnno(giorni: Long): String {
-        val (anno, mese, giorno) = it.miotreno.core.tempo.OraRoma.daGiorni(giorni)
-        return "$giorno ${nomeMese(mese)} $anno"
+        val (anno, mese, giorno) = OraRoma.daGiorni(giorni)
+        return conAnno(giornoMese(giorno, mese), anno)
     }
 
-    /** "martedì 8 dicembre 2026". */
+    /** "martedì 8 dicembre 2026", "martes, 8 de diciembre de 2026", "Dienstag, 8. Dezember 2026". */
     fun giornoEsteso(ms: Long, conAnno: Boolean): String {
         val d = OraRoma.daEpoch(ms)
-        return "${nomeGiorno(d.giornoSettimana)} ${d.giorno} ${nomeMese(d.mese)}" + if (conAnno) " ${d.anno}" else ""
+        val virgola = if (Testi.lingua in setOf(Lingua.ES, Lingua.DE, Lingua.PT)) "," else ""
+        return "${nomeGiorno(d.giornoSettimana)}$virgola " + giornoMese(d.giorno, d.mese).let { if (conAnno) conAnno(it, d.anno) else it }
     }
 
     /** "8 dicembre". */
-    fun giornoBreve(ms: Long): String = OraRoma.daEpoch(ms).let { "${it.giorno} ${nomeMese(it.mese)}" }
+    fun giornoBreve(ms: Long): String = OraRoma.daEpoch(ms).let { giornoMese(it.giorno, it.mese) }
+
+    /** "8 dicembre", "8 de diciembre", "8. Dezember". */
+    private fun giornoMese(giorno: Int, mese: Int): String = when (Testi.lingua) {
+        Lingua.ES, Lingua.PT -> "$giorno de ${nomeMese(mese)}"
+        Lingua.DE -> "$giorno. ${nomeMese(mese)}"
+        else -> "$giorno ${nomeMese(mese)}"
+    }
+
+    private fun conAnno(giornoMese: String, anno: Int): String =
+        if (Testi.lingua == Lingua.ES || Testi.lingua == Lingua.PT) "$giornoMese de $anno" else "$giornoMese $anno"
 
     /** 2500 → "25 €", 4750 → "47,50 €". */
     fun euroBreve(centesimi: Int): String = euro(centesimi).replace(",00", "").replace(".00", "")
@@ -45,15 +56,15 @@ object Formati {
     /** 1 = lunedì … 7 = domenica, minuscolo come nelle frasi («Primo treno di sabato»). */
     fun nomeGiorno(giorno: Int): String = Testi.t(Chiave.NOMI_GIORNI).split(',').getOrElse(giorno - 1) { giorno.toString() }
 
-    /** 77 (decimi) → "7,7" ("7.7" in inglese). */
-    /** 7400 → "7.400" (in inglese "7,400"). */
+    /** 7400 → "7.400" (in inglese "7,400", in francese "7 400" con uno spazio che non va a capo). */
     fun migliaia(valore: Int): String {
         val cifre = kotlin.math.abs(valore).toString()
-        val separatore = if (Testi.lingua == Lingua.EN) ',' else '.'
+        val separatore = if (Testi.lingua == Lingua.EN) ',' else if (Testi.lingua == Lingua.FR) '\u00A0' else '.'
         val gruppi = cifre.reversed().chunked(3).joinToString(separatore.toString()).reversed()
         return if (valore < 0) "-$gruppi" else gruppi
     }
 
+    /** 77 (decimi) → "7,7" ("7.7" in inglese). */
     fun decimi(valore: Int): String {
         val testo = "${valore / 10}" + if (valore % 10 != 0) ",${valore % 10}" else ""
         return if (Testi.lingua == Lingua.EN) testo.replace(',', '.') else testo

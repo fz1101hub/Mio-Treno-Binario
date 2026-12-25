@@ -1,5 +1,9 @@
 package it.miotreno.app
 
+import it.miotreno.core.modello.Andamento
+import it.miotreno.core.schermate.CambioDeiTuoi
+import it.miotreno.core.seguito.TrenoSeguito
+import it.miotreno.core.sincro.EsitoUnione
 import java.util.Locale
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.testi.Lingua
@@ -227,15 +231,17 @@ class MioTrenoApp : Application() {
     /** Il calendario degli scioperi è stato letto almeno una volta: un elenco vuoto è davvero vuoto. */
     val scioperiLetti: Boolean get() = scioperiMs > 0L
 
-    suspend fun aggiornaScioperi(forza: Boolean = false) {
-        if (!forza && adessoMs() - scioperiMs < 30 * 60_000L) return
-        try {
+    /** False se il Ministero non ha risposto: resta l'ultimo elenco scaricato. */
+    suspend fun aggiornaScioperi(forza: Boolean = false): Boolean {
+        if (!forza && adessoMs() - scioperiMs < 30 * 60_000L) return true
+        return try {
             _scioperi.value = calendarioScioperi.ferroviari()
             scioperiMs = adessoMs()
+            true
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            // resta l'ultimo elenco scaricato
+            false
         }
     }
 
@@ -259,11 +265,40 @@ class MioTrenoApp : Application() {
         statistiche
     }
 
+    /** L'ultimo dato del treno seguito e quando è arrivato: lo scrive chi lo segue, lo mostra «In viaggio» anche in galleria. */
+    @Volatile
+    var ultimoSeguito: Pair<Long, Andamento>? = null
+
+    fun ultimoDi(treno: TrenoSeguito): Andamento? =
+        ultimoSeguito?.second?.takeIf { it.numero == treno.numero && it.dataPartenzaMs == treno.dataPartenzaMs }
+
+    /** Unisce un file di Mio Treno: i dati condivisi e, se è quello di «Esporta tutti i dati», anche viaggi e orari salvati. */
+    fun unisciFile(testo: String): EsitoUnione {
+        val esito = copie.unisciFile(testo, adessoMs())
+        if (esito == EsitoUnione.NON_VALIDO) return esito
+        val viaggi = diario.unisciFile(testo)
+        val salvati = orari.unisciFile(testo)
+        return if (viaggi || salvati) EsitoUnione.UNITI else esito
+    }
+
+    /** Ogni volta che si apre l'app: la copia del giorno e, se è acceso, il registro dei treni preferiti. */
+    fun allApertura() {
+        val adesso = adessoMs()
+        ambito.launch(Dispatchers.IO) { runCatching { copie.diOggi(adesso) } }
+        if (locali.registraPreferiti && adesso - registroMs > 3_600_000L) {
+            registroMs = adesso
+            ambito.launch { runCatching { ControlloRegistro.controllaAllApertura(this@MioTrenoApp) } }
+        }
+    }
+    private var registroMs = 0L
+
     /** Ultimi avvisi RFI scaricati e quando (si riscaricano dopo mezz'ora). */
     var ultimiAvvisi: Pair<Long, List<AvvisoRfi>>? = null
 
-    /** Treni proposti per gli appuntamenti e quando (si ricalcolano dopo mezz'ora). */
-    var ultimeProposte: Pair<Long, List<Proposta>>? = null
+    /** I treni proposti per gli appuntamenti partendo dalla stazione [casa] (si ricalcolano dopo mezz'ora). */
+    class Proposte(val quandoMs: Long, val casa: String, val proposte: List<Proposta>)
+
+    var ultimeProposte: Proposte? = null
 
     private val _stato = MutableStateFlow(StatoSincronizzato())
 
@@ -287,6 +322,7 @@ class MioTrenoApp : Application() {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         ProssimiTreni.calcolo = calcolo
         PortaAPorta.reti = reti
+        PortaAPorta.preferenze = { dati.preferenzeViaggio }
         aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
         dati = DatiUtente(registro)
@@ -354,6 +390,17 @@ class MioTrenoApp : Application() {
                 viaggiInAgenda = agenda
                 PromemoriaAgenda.aggiorna(this, agenda)
             }
+            // «Cambio orario»: un promemoria due settimane prima che cambino gli orari.
+            val cambio = dati.attiva(Funzione.CAMBIO_ORARIO)
+            if (cambio != cambioAcceso) {
+                if (cambio) {
+                    val avviso = CambioDeiTuoi.promemoria(adessoMs())
+                    Promemoria.programma(this, avviso.quandoMs, Promemoria.ID_CAMBIO, avviso.titolo, avviso.testo, "cambioOrario")
+                } else if (cambioAcceso == true) {
+                    Promemoria.annulla(this, Promemoria.ID_CAMBIO)
+                }
+                cambioAcceso = cambio
+            }
             // I promemoria dell'indennizzo e del 730.
             val perAbbonamenti = it.voci.filterKeys { k -> k.startsWith(DatiUtente.ABBONAMENTO) || k == DatiUtente.RICORDA_INDENNIZZO || k == DatiUtente.RICORDA_730 }
                 .mapValues { v -> v.value.valore }.toString() + dati.attiva(Funzione.BONUS) + dati.attiva(Funzione.SPESE)
@@ -382,10 +429,12 @@ class MioTrenoApp : Application() {
         ControlloRegistro.cancellaTutto(this)
         Promemoria.annullaTutti(this)
         locali.azzera()
-        for (nome in listOf("agenda", "lavori", "segui", "sveglia", "sveglie", "widget_tratta")) {
+        for (nome in listOf("agenda", "lavori", "segui", "sveglia", "sveglie", "widget_tratta", "altre_ferrovie")) {
             getSharedPreferences(nome, Context.MODE_PRIVATE).edit().clear().apply()
         }
         File(cacheDir, "condivisi").deleteRecursively()
+        File(cacheDir, "widget-partenze.json").delete()
+        ultimoSeguito = null
         cartellaCitta.deleteRecursively()
         NotificationManagerCompat.from(this).cancelAll()
     }
@@ -396,6 +445,7 @@ class MioTrenoApp : Application() {
         else runCatching { File("/proc/self/cmdline").readText().trim('\u0000', ' ') }.getOrDefault(packageName)
 
     private var riepilogoAcceso: Boolean? = null
+    private var cambioAcceso: Boolean? = null
     private var ultimiAbbonamenti: String? = null
     private var viaggiInAgenda: List<ViaggioInProgramma>? = null
     private var lavoriAcceso: Boolean? = null

@@ -2,6 +2,15 @@
 
 package it.miotreno.app.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.fonti.Soluzione
 import androidx.compose.foundation.layout.imePadding
@@ -32,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,6 +52,7 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import kotlinx.serialization.json.Json
 
 /** Le tre schede del progetto grafico: Pianifica, Partenze, Per te. */
 private enum class Scheda(val rotta: String, val titolo: Chiave, val icona: ImageVector) {
@@ -72,7 +81,7 @@ fun AppMioTreno(app: MioTrenoApp) {
         Scheda.PER_TE.rotta -> 2
         else -> 0
     }
-    val apriTreno: (Int) -> Unit = { numero -> nav.navigate("trenoNumero/$numero") }
+    val apriTreno: (Int) -> Unit = { numero -> nav.vai("trenoNumero/$numero") }
     // La tratta aperta in «Le tue partenze» (da Pianifica, Per te o i widget); null = la prima.
     var trattaAttiva by rememberSaveable { mutableStateOf<String?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
@@ -80,12 +89,12 @@ fun AppMioTreno(app: MioTrenoApp) {
     var lavoroPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     // «+ Aggiungi» in Per te: la partenza scelta, in attesa dell'arrivo.
     var nuovaDa by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
-    // La soluzione aperta nel Dettaglio corsa (dai risultati o dalle partenze).
-    var soluzioneAperta by rememberSaveable(stateSaver = ricordo(Soluzione.serializer())) { mutableStateOf<Soluzione?>(null) }
+    // La soluzione da aprire sta nella sua voce della pila: tornando indietro da «Se la perdi» c'è ancora il viaggio di prima.
     val apriDettaglio: (Soluzione) -> Unit = { s ->
-        soluzioneAperta = s
         // Con un cambio, o da porta a porta: la tavola «Viaggio con cambio»; un treno solo: il Dettaglio corsa.
-        nav.navigate(if (s.aTratti) "viaggio" else "dettaglio")
+        if (nav.vai(if (s.aTratti) "viaggio" else "dettaglio")) {
+            nav.currentBackStackEntry?.savedStateHandle?.set(SOLUZIONE, Json.encodeToString(Soluzione.serializer(), s))
+        }
     }
 
     // «Anteprima» di Segui il treno: la schermata In viaggio del treno che si sta per seguire.
@@ -100,6 +109,10 @@ fun AppMioTreno(app: MioTrenoApp) {
     // Tocco sulla notifica del treno seguito: In viaggio.
     val daAprire by app.daAprire.collectAsStateWithLifecycle()
     var completa by rememberSaveable { mutableStateOf(false) }
+    // Chi usa la Vista semplice ci ritorna da solo: l'app completa resta aperta finché la si usa, e per qualche minuto.
+    var lasciata by rememberSaveable { mutableLongStateOf(0L) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lasciata = adessoMs() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (lasciata > 0L && adessoMs() - lasciata > TORNA_SEMPLICE_MS && daAprire == null) completa = false }
     LaunchedEffect(daAprire) {
         val richiesta = daAprire ?: return@LaunchedEffect
         // Dalla «Vista semplice» si passa all'app completa, che ha la schermata chiesta.
@@ -156,18 +169,21 @@ fun AppMioTreno(app: MioTrenoApp) {
     val contesto = LocalContext.current
     var ripresa by remember { mutableIntStateOf(0) }
     var ultimoControllo by remember { mutableLongStateOf(0L) }
+    var stazioneTrovata by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { ripresa++ }
     LaunchedEffect(ripresa) {
         if (ripresa == 0 || !dati.primoAvvioFatto || !dati.attiva(Funzione.STAZIONE)) return@LaunchedEffect
         val adesso = adessoMs()
-        if (adesso - ultimoControllo < ArrivoInStazione.INTERVALLO_MS) return@LaunchedEffect
+        if (!ArrivoInStazione.daControllare(adesso, ultimoControllo, stazioneTrovata)) return@LaunchedEffect
         ultimoControllo = adesso
+        stazioneTrovata = false
         if (!PosizioneTelefono.permesso(contesto)) return@LaunchedEffect
         val tu = PosizioneTelefono.attuale(contesto) ?: return@LaunchedEffect
         val stazioni = ArrivoInStazione.stazioni(dati.stazioniPreferite(), dati.tratte())
         val vicina = runCatching { ArrivoInStazione.cerca(app.viaggiaTreno, stazioni, tu) }.getOrNull() ?: return@LaunchedEffect
         // Solo se sei su una scheda: non si interrompe una ricerca o una corsa aperta.
         if (Scheda.entries.none { it.rotta == nav.currentDestination?.route }) return@LaunchedEffect
+        stazioneTrovata = true
         apriStazione(vicina)
         nav.navigate("stazione")
         Toast.makeText(contesto, ArrivoInStazione.messaggio(vicina), Toast.LENGTH_SHORT).show()
@@ -185,22 +201,30 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
         },
     ) { margini ->
-        NavHost(
+        // Sui tablet e sui pieghevoli aperti le schede restano larghe come un telefono grande.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { NavHost(
             navController = nav,
             startDestination = if (dati.primoAvvioFatto) Scheda.PIANIFICA.rotta else "primoAvvio",
             // Con la tastiera aperta i campi e i pulsanti in basso restano visibili.
-            modifier = Modifier.padding(margini).consumeWindowInsets(margini).imePadding(),
+            modifier = Modifier.padding(margini).consumeWindowInsets(margini).imePadding().widthIn(max = 640.dp).fillMaxSize(),
+            enterTransition = { fadeIn(tween(DISSOLVENZA_MS)) },
+            exitTransition = { fadeOut(tween(DISSOLVENZA_MS)) },
         ) {
             composable("primoAvvio") {
                 SchermataPrimoAvvio(
                     app = app,
                     casa = casaPrimoAvvio,
                     lavoro = lavoroPrimoAvvio,
-                    onCasa = { nav.navigate("scegli/casa") },
-                    onLavoro = { nav.navigate("scegli/lavoro") },
+                    onCasa = { nav.vai("scegli/casa") },
+                    onLavoro = { nav.vai("scegli/lavoro") },
                     onFatto = {
                         dati.segnaPrimoAvvioFatto()
-                        nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo("primoAvvio") { inclusive = true } }
+                        // «Rivedi la presentazione» sta sopra il resto: si torna a Pianifica, senza aprirne un'altra.
+                        if (!nav.popBackStack(Scheda.PIANIFICA.rotta, inclusive = false)) {
+                            nav.navigate(Scheda.PIANIFICA.rotta) { popUpTo("primoAvvio") { inclusive = true } }
+                        }
+                        // La sveglia appena accesa: si vede a che ora suona, prima che suoni.
+                        if (dati.attiva(Funzione.SVEGLIA) && !dati.svegliaConfermata) app.daAprire.value = "sveglia"
                     },
                 )
             }
@@ -208,13 +232,13 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataPianifica(
                     app = app,
                     piano = piano,
-                    onScegliDa = { nav.navigate("scegli/da") },
-                    onScegliA = { nav.navigate("scegli/a") },
-                    onCerca = { nav.navigate("risultati") },
-                    onCercaTreno = { nav.navigate("treno") },
-                    onStazione = { nav.navigate("scegli/stazione") },
-                    onAvvisi = { nav.navigate("avvisi") },
-                    onPreferenze = { nav.navigate("preferenze") },
+                    onScegliDa = { nav.vai("scegli/da") },
+                    onScegliA = { nav.vai("scegli/a") },
+                    onCerca = { nav.vai("risultati") },
+                    onCercaTreno = { nav.vai("treno") },
+                    onStazione = { nav.vai("scegli/stazione") },
+                    onAvvisi = { nav.vai("avvisi") },
+                    onPreferenze = { nav.vai("preferenze") },
                     onVediTutte = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
                     onTratta = { id ->
                         trattaAttiva = id
@@ -236,18 +260,21 @@ fun AppMioTreno(app: MioTrenoApp) {
                             else -> Chiave.PARTENZA_DA
                         },
                     ),
-                    onIndietro = { nav.popBackStack() },
+                    onIndietro = { nav.indietro() },
                     // Il tabellone della stazione viene da ViaggiaTreno; per un viaggio vanno bene anche Nizza o Ostia.
                     ancheOrario = campo != "stazione",
                     // Gli indirizzi solo per il viaggio da cercare: tratte, casa e lavoro restano stazioni.
                     indirizzi = campo in listOf("da", "a") && dati.attiva(Funzione.PORTA),
-                    onScelta = { s ->
+                    onScelta = scelta@{ s ->
+                        if (voceScelta.lifecycle.currentState != Lifecycle.State.RESUMED) return@scelta
                         when (campo) {
                             "a" -> piano.a = s
                             "casa" -> casaPrimoAvvio = s
                             "lavoro" -> lavoroPrimoAvvio = s
                             "nuovaDa" -> nuovaDa = s
-                            "nuovaA" -> nuovaDa?.let { da -> dati.aggiungiTratta(da, s) }
+                            "nuovaA" -> nuovaDa?.let { da ->
+                                if (da.codice == s.codice) Toast.makeText(contesto, Testi.t(Chiave.STAZIONI_UGUALI), Toast.LENGTH_SHORT).show() else dati.aggiungiTratta(da, s)
+                            }
                             "stazione" -> apriStazione(s)
                             else -> piano.da = s
                         }
@@ -266,41 +293,41 @@ fun AppMioTreno(app: MioTrenoApp) {
                     app = app,
                     piano = piano,
                     onDettagli = apriDettaglio,
-                    onIndietro = { nav.popBackStack() },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable(Scheda.PARTENZE.rotta) {
                 SchermataLeTuePartenze(
                     app = app,
                     attiva = trattaAttiva,
-                    onAvvisi = { nav.navigate("avvisi") },
+                    onAvvisi = { nav.vai("avvisi") },
                     onCorsa = { t -> apriDettaglio(t.soluzione) },
-                    onPrimoUltimo = { t -> nav.navigate("primoUltimo/${t.id}") },
-                    onMioMattino = { nav.navigate("mattino") },
+                    onPrimoUltimo = { t -> nav.vai("primoUltimo/${t.id}") },
+                    onMioMattino = { nav.vai("mattino") },
                     onCercaTratta = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) },
                     onPianoB = { t ->
                         trattaPianoB = t
                         trenoPianoB = null
-                        nav.navigate("pianoB")
+                        nav.vai("pianoB")
                     },
                 )
             }
-            composable("dettaglio") {
-                val s = soluzioneAperta
-                if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.popBackStack() }) else TornaIndietro(nav)
+            composable("dettaglio") { voceDettaglio ->
+                val s = soluzioneDi(voceDettaglio)
+                if (s != null) SchermataDettaglio(app, s, onAnteprima = anteprima, onIndietro = { nav.indietro() }) else TornaIndietro(nav)
             }
             composable("primoUltimo/{tratta}") { voce ->
-                SchermataPrimoUltimo(app, voce.arguments?.getString("tratta"), onIndietro = { nav.popBackStack() })
+                SchermataPrimoUltimo(app, voce.arguments?.getString("tratta"), onIndietro = { nav.indietro() })
             }
             composable("mattino") {
                 SchermataMattino(
                     app = app,
                     trattaId = trattaAttiva,
-                    onIndietro = { nav.popBackStack() },
-                    onPartenze = { nav.popBackStack() },
-                    onAvvisi = { nav.navigate("avvisi") },
+                    onIndietro = { nav.indietro() },
+                    onSeLoPerdi = apriDettaglio,
+                    onAvvisi = { nav.vai("avvisi") },
                     onAnteprima = anteprima,
-                    onIndennizzo = { nav.navigate("indennizzo") },
+                    onIndennizzo = { nav.vai("indennizzo") },
                 )
             }
             composable("inViaggio") {
@@ -308,17 +335,17 @@ fun AppMioTreno(app: MioTrenoApp) {
                     app, trenoAnteprima,
                     onIndietro = {
                         trenoAnteprima = null
-                        nav.popBackStack()
+                        nav.indietro()
                     },
                     onPianoB = { dove ->
                         trattaPianoB = dove.tratta
                         trenoPianoB = dove.numero
-                        nav.navigate("pianoB")
+                        nav.vai("pianoB")
                     },
                 )
             }
-            composable("viaggio") {
-                val s = soluzioneAperta
+            composable("viaggio") { voceViaggio ->
+                val s = soluzioneDi(voceViaggio)
                 if (s != null) {
                     SchermataViaggio(
                         app = app,
@@ -327,7 +354,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                         a = piano.verso.a,
                         onAlternativa = { alt -> apriDettaglio(alt) },
                         onAnteprima = anteprima,
-                        onIndietro = { nav.popBackStack() },
+                        onIndietro = { nav.indietro() },
                     )
                 } else {
                     TornaIndietro(nav)
@@ -336,13 +363,13 @@ fun AppMioTreno(app: MioTrenoApp) {
             composable("stazione") {
                 val scelta = stazione
                 if (scelta == null) {
-                    RicercaStazione(app, stato, Testi.t(Chiave.SEG_STAZIONE), onIndietro = { nav.popBackStack() }, onScelta = apriStazione)
+                    RicercaStazione(app, stato, Testi.t(Chiave.SEG_STAZIONE), onIndietro = { nav.indietro() }, onScelta = apriStazione)
                 } else {
                     SchermataStazione(
                         app = app,
                         stazione = scelta,
-                        onIndietro = { nav.popBackStack() },
-                        onTreno = { riga -> nav.navigate("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
+                        onIndietro = { nav.indietro() },
+                        onTreno = { riga -> nav.vai("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
                     )
                 }
             }
@@ -352,114 +379,115 @@ fun AppMioTreno(app: MioTrenoApp) {
                     stato = stato,
                     onApri = { s ->
                         apriStazione(s)
-                        nav.navigate("stazione")
+                        nav.vai("stazione")
                     },
                     onApriTratta = { t ->
                         trattaAttiva = t.id
                         vaiAScheda(nav, Scheda.PARTENZE.rotta)
                     },
-                    onAggiungiTratta = { nav.navigate("scegli/nuovaDa") },
-                    onTreniPreferiti = { nav.navigate("preferiti") },
-                    onAbbonamento = { nav.navigate("abbonamento") },
-                    onOrariSalvati = { nav.navigate("orari") },
-                    onRiepilogo = { annuale -> nav.navigate(if (annuale) "riepilogo/anno" else "riepilogo/mese") },
-                    onViaggiLavoro = { nav.navigate("lavoro") },
-                    onLavori = { nav.navigate("lavori") },
-                    onSeguito = { numero -> nav.navigate(if (numero != null) "trenoNumero/$numero" else "treno") },
-                    onMattino = { nav.navigate("mattino") },
-                    onPuntualita = { nav.navigate("puntualita") },
-                    onAccessibilita = { nav.navigate("accessibilita") },
-                    onCambioOrario = { nav.navigate("cambioOrario") },
-                    onSveglia = { nav.navigate("sveglia") },
-                    onImpostazioni = { nav.navigate("impostazioni") },
-                    onAgenda = { nav.navigate("agenda") },
-                    onAltreFerrovie = { nav.navigate("estero") },
+                    onAggiungiTratta = { nav.vai("scegli/nuovaDa") },
+                    onTreniPreferiti = { nav.vai("preferiti") },
+                    onAbbonamento = { nav.vai("abbonamento") },
+                    onOrariSalvati = { nav.vai("orari") },
+                    onRiepilogo = { annuale -> nav.vai(if (annuale) "riepilogo/anno" else "riepilogo/mese") },
+                    onViaggiLavoro = { nav.vai("lavoro") },
+                    onLavori = { nav.vai("lavori") },
+                    onSeguito = { numero -> nav.vai(if (numero != null) "trenoNumero/$numero" else "treno") },
+                    onMattino = { nav.vai("mattino") },
+                    onPuntualita = { nav.vai("puntualita") },
+                    onAccessibilita = { nav.vai("accessibilita") },
+                    onCambioOrario = { nav.vai("cambioOrario") },
+                    onSveglia = { nav.vai("sveglia") },
+                    onImpostazioni = { nav.vai("impostazioni") },
+                    onAgenda = { nav.vai("agenda") },
+                    onAltreFerrovie = { nav.vai("estero") },
                 )
             }
             composable("preferenze") {
                 SchermataPreferenze(
                     app = app,
                     onApplica = {
+                        if (nav.currentDestination?.route != "preferenze") return@SchermataPreferenze
                         nav.popBackStack()
                         if (piano.da != null && piano.a != null) nav.navigate("risultati")
                     },
-                    onIndietro = { nav.popBackStack() },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("avvisi") {
-                SchermataAvvisi(app, onIndietro = { nav.popBackStack() })
+                SchermataAvvisi(app, onIndietro = { nav.indietro() })
             }
             composable("preferiti") {
                 SchermataPreferiti(
                     app = app,
-                    onIndietro = { nav.popBackStack() },
-                    onAggiungi = { nav.navigate("treno") },
+                    onIndietro = { nav.indietro() },
+                    onAggiungi = { nav.vai("treno") },
                     onTreno = apriTreno,
                 )
             }
             composable("riepilogo/{periodo}") { voceRiepilogo ->
                 if (voceRiepilogo.arguments?.getString("periodo") == "anno") {
-                    SchermataAnno(app = app, onIndietro = { nav.popBackStack() })
+                    SchermataAnno(app = app, onIndietro = { nav.indietro() })
                 } else {
-                    SchermataMese(app = app, onIndietro = { nav.popBackStack() }, onRitardo = { id -> nav.navigate("riepilogoRitardo?id=" + android.net.Uri.encode(id)) })
+                    SchermataMese(app = app, onIndietro = { nav.indietro() }, onRitardo = { id -> nav.vai("riepilogoRitardo?id=" + android.net.Uri.encode(id)) })
                 }
             }
             composable("agenda") {
                 SchermataAgenda(
-                    app, onAggiungiViaggio = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) }, onApri = { n -> nav.navigate("trenoNumero/$n") },
-                    onIndietro = { nav.popBackStack() },
+                    app, onAggiungiViaggio = { vaiAScheda(nav, Scheda.PIANIFICA.rotta) }, onApri = { n -> nav.vai("trenoNumero/$n") },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("estero") {
-                SchermataEstero(app, onTreno = apriDettaglio, onRegionali = { nav.navigate("regionali") }, onIndietro = { nav.popBackStack() })
+                SchermataEstero(app, onTreno = apriDettaglio, onRegionali = { nav.vai("regionali") }, onIndietro = { nav.indietro() })
             }
             composable("regionali") {
-                SchermataRegionali(app, onIndietro = { nav.popBackStack() })
+                SchermataRegionali(app, onIndietro = { nav.indietro() })
             }
             composable("widget") {
-                SchermataWidget(app, ScelteWidget.MODELLO, onIndietro = { nav.popBackStack() })
+                SchermataWidget(app, ScelteWidget.MODELLO, onIndietro = { nav.indietro() })
             }
             composable("pianoB") {
                 SchermataPianoB(
                     app, trattaPianoB, trenoPianoB,
-                    onIndietro = { nav.popBackStack() },
-                    onRiepilogo = { n -> nav.navigate("riepilogoRitardo?numero=$n") },
+                    onIndietro = { nav.indietro() },
+                    onRiepilogo = { n -> nav.vai("riepilogoRitardo?numero=$n") },
                     onAnteprima = anteprima,
                 )
             }
             composable("indennizzo?numero={numero}", arguments = listOf(facoltativo("numero"))) { v ->
-                SchermataIndennizzo(app, v.arguments?.getString("numero")?.toIntOrNull(), onIndietro = { nav.popBackStack() })
+                SchermataIndennizzo(app, v.arguments?.getString("numero")?.toIntOrNull(), onIndietro = { nav.indietro() })
             }
             composable("riepilogoRitardo?id={id}&numero={numero}", arguments = listOf(facoltativo("id"), facoltativo("numero"))) { v ->
                 SchermataRiepilogoRitardo(
                     app, v.arguments?.getString("id"), v.arguments?.getString("numero")?.toIntOrNull(),
-                    onRimborsi = { nav.navigate("indennizzo") }, onIndietro = { nav.popBackStack() },
+                    onRimborsi = { nav.vai("indennizzo") }, onIndietro = { nav.indietro() },
                 )
             }
             composable("sveglia") {
-                SchermataSveglia(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataSveglia(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("lavoro") {
-                SchermataViaggiLavoro(app = app, onIndietro = { nav.popBackStack() })
+                SchermataViaggiLavoro(app = app, onIndietro = { nav.indietro() })
             }
             composable("orari") {
-                SchermataOrariSalvati(app = app, onApri = { o -> nav.navigate("orario/${o.id}") }, onIndietro = { nav.popBackStack() })
+                SchermataOrariSalvati(app = app, onApri = { o -> nav.vai("orario/${o.id}") }, onIndietro = { nav.indietro() })
             }
             composable("orario/{id}") { voceOrario ->
                 SchermataOrarioSalvato(
                     app = app,
                     id = voceOrario.arguments?.getString("id").orEmpty(),
-                    onTreno = apriTreno,
-                    onCorsa = { riga -> nav.navigate("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
-                    onIndietro = { nav.popBackStack() },
+                    onSoluzione = apriDettaglio,
+                    onCorsa = { riga -> nav.vai("corsa/${riga.codiceOrigine}/${riga.numero}/${riga.dataPartenzaMs}") },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("abbonamento") {
                 SchermataAbbonamento(
                     app = app,
                     stato = stato,
-                    onBonus = { nav.navigate("bonus") },
-                    onSpese = { nav.navigate("spese730") },
+                    onBonus = { nav.vai("bonus") },
+                    onSpese = { nav.vai("spese730") },
                     onCerca = { a ->
                         // «Cerca un treno»: Pianifica con le stazioni dell'abbonamento, nel verso del momento.
                         val ritorno = dati.ritornoDalle13 && OraRoma.daEpoch(adessoMs()).ora >= 13
@@ -467,69 +495,71 @@ fun AppMioTreno(app: MioTrenoApp) {
                         piano.a = if (ritorno) a.da else a.a
                         vaiAScheda(nav, Scheda.PIANIFICA.rotta)
                     },
-                    onAggiungi = { nav.navigate("abbonamento/nuovo") },
-                    onIndietro = { nav.popBackStack() },
+                    onAggiungi = { nav.vai("abbonamento/nuovo") },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("abbonamento/nuovo") {
-                SchermataNuovoAbbonamento(app = app, stato = stato, onFatto = { nav.popBackStack() }, onIndietro = { nav.popBackStack() })
+                SchermataNuovoAbbonamento(
+                    app = app, stato = stato, onFatto = { nav.indietro() }, onIndietro = { nav.indietro() }, onAggiungiTratta = { nav.vai("scegli/nuovaDa") },
+                )
             }
             composable("bonus") {
-                SchermataBonus(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataBonus(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("spese730") {
-                SchermataSpese730(app = app, stato = stato, onAggiungi = { nav.navigate("abbonamento/nuovo") }, onIndietro = { nav.popBackStack() })
+                SchermataSpese730(app = app, stato = stato, onAggiungi = { nav.vai("abbonamento/nuovo") }, onIndietro = { nav.indietro() })
             }
             composable("treno") {
-                SchermataTreno(onIndietro = { nav.popBackStack() }, onCerca = { n -> nav.navigate("trenoNumero/$n") })
+                SchermataTreno(onIndietro = { nav.indietro() }, onCerca = { n -> nav.vai("trenoNumero/$n") })
             }
             composable("trenoNumero/{numero}") { voceTreno ->
                 val numero = voceTreno.arguments?.getString("numero")?.toIntOrNull() ?: 0
                 SchermataTrenoNumero(
-                    app = app, numero = numero, onIndietro = { nav.popBackStack() },
-                    onIndennizzo = { n -> nav.navigate("indennizzo?numero=$n") }, onRiepilogo = { n -> nav.navigate("riepilogoRitardo?numero=$n") },
+                    app = app, numero = numero, onIndietro = { nav.indietro() },
+                    onIndennizzo = { n -> nav.vai("indennizzo?numero=$n") }, onRiepilogo = { n -> nav.vai("riepilogoRitardo?numero=$n") },
                 )
             }
             composable("impostazioni") {
                 SchermataImpostazioni(
                     app = app,
                     stato = stato,
-                    onSincro = { nav.navigate("sincronizzazione") },
-                    onFunzioni = { nav.navigate("funzioni") },
-                    onAbbonamento = { nav.navigate("abbonamento") },
-                    onMese = { nav.navigate("riepilogo/mese") },
-                    onBonus = { nav.navigate("bonus") },
-                    onSpese = { nav.navigate("spese730") },
-                    onIndennizzo = { nav.navigate("indennizzo") },
-                    onWidget = { nav.navigate("widget") },
-                    onInformazioni = { nav.navigate("informazioni") },
-                    onAssistente = { nav.navigate("assistente") },
-                    onIndietro = { nav.popBackStack() },
+                    onSincro = { nav.vai("sincronizzazione") },
+                    onFunzioni = { nav.vai("funzioni") },
+                    onAbbonamento = { nav.vai("abbonamento") },
+                    onMese = { nav.vai("riepilogo/mese") },
+                    onBonus = { nav.vai("bonus") },
+                    onSpese = { nav.vai("spese730") },
+                    onIndennizzo = { nav.vai("indennizzo") },
+                    onWidget = { nav.vai("widget") },
+                    onInformazioni = { nav.vai("informazioni") },
+                    onAssistente = { nav.vai("assistente") },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("assistente") {
-                SchermataAssistente(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataAssistente(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("cambioOrario") {
-                SchermataCambioOrario(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataCambioOrario(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("accessibilita") {
-                SchermataAccessibilita(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataAccessibilita(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("puntualita") {
-                SchermataPuntualita(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataPuntualita(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("lavori") {
-                SchermataLavori(app = app, stato = stato, onIndietro = { nav.popBackStack() })
+                SchermataLavori(app = app, stato = stato, onIndietro = { nav.indietro() })
             }
             composable("sincronizzazione") {
-                ContenutoSincronizzazione(onAllinea = { nav.navigate("allinea") }, onCopie = { nav.navigate("copie") }, onIndietro = { nav.popBackStack() })
+                ContenutoSincronizzazione(onAllinea = { nav.vai("allinea") }, onCopie = { nav.vai("copie") }, onIndietro = { nav.indietro() })
             }
             composable("copie") {
-                SchermataCopie(app = app, onIndietro = { nav.popBackStack() })
+                SchermataCopie(app = app, onIndietro = { nav.indietro() })
             }
             composable("allinea") {
-                SchermataAllinea(app = app, onIndietro = { nav.popBackStack() })
+                SchermataAllinea(app = app, onIndietro = { nav.indietro() })
             }
             composable("funzioni") {
                 SchermataFunzioni(
@@ -537,37 +567,37 @@ fun AppMioTreno(app: MioTrenoApp) {
                     stato = stato,
                     onVedi = { f ->
                         when (f) {
-                            Funzione.RIEPILOGO -> nav.navigate("mattino")
-                            Funzione.BONUS -> nav.navigate("bonus")
-                            Funzione.SPESE -> nav.navigate("spese730")
-                            Funzione.NOTA_SPESE -> nav.navigate("lavoro")
-                            Funzione.LAVORI -> nav.navigate("lavori")
-                            Funzione.SALA_BLU -> nav.navigate("accessibilita")
-                            Funzione.CAMBIO_ORARIO -> nav.navigate("cambioOrario")
-                            Funzione.MESE -> nav.navigate("riepilogo/mese")
-                            Funzione.ANNO -> nav.navigate("riepilogo/anno")
+                            Funzione.RIEPILOGO -> nav.vai("mattino")
+                            Funzione.BONUS -> nav.vai("bonus")
+                            Funzione.SPESE -> nav.vai("spese730")
+                            Funzione.NOTA_SPESE -> nav.vai("lavoro")
+                            Funzione.LAVORI -> nav.vai("lavori")
+                            Funzione.SALA_BLU -> nav.vai("accessibilita")
+                            Funzione.CAMBIO_ORARIO -> nav.vai("cambioOrario")
+                            Funzione.MESE -> nav.vai("riepilogo/mese")
+                            Funzione.ANNO -> nav.vai("riepilogo/anno")
                             else -> {}
                         }
                     },
-                    onSveglia = { nav.navigate("sveglia") },
-                    onIndietro = { nav.popBackStack() },
+                    onSveglia = { nav.vai("sveglia") },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("informazioni") {
                 SchermataInformazioni(
-                    onFonti = { nav.navigate("fonti") },
-                    onPrivacy = { nav.navigate("privacy") },
-                    onPresentazione = { nav.navigate("primoAvvio") },
-                    onIndietro = { nav.popBackStack() },
+                    onFonti = { nav.vai("fonti") },
+                    onPrivacy = { nav.vai("privacy") },
+                    onPresentazione = { nav.vai("primoAvvio") },
+                    onIndietro = { nav.indietro() },
                 )
             }
             composable("fonti") {
                 var dataOrario by remember { mutableStateOf<String?>(null) }
                 LaunchedEffect(Unit) { dataOrario = app.dataOrario() }
-                ContenutoFonti(onIndietro = { nav.popBackStack() }, dataOrario = dataOrario)
+                ContenutoFonti(onIndietro = { nav.indietro() }, dataOrario = dataOrario)
             }
             composable("privacy") {
-                SchermataPrivacy(app = app, onFonti = { nav.navigate("fonti") }, onIndietro = { nav.popBackStack() })
+                SchermataPrivacy(app = app, onFonti = { nav.vai("fonti") }, onIndietro = { nav.indietro() })
             }
             composable("corsa/{origine}/{numero}/{data}") { voceCorsa ->
                 val argomenti = voceCorsa.arguments
@@ -576,12 +606,12 @@ fun AppMioTreno(app: MioTrenoApp) {
                     codiceOrigine = argomenti?.getString("origine").orEmpty(),
                     numero = argomenti?.getString("numero")?.toIntOrNull() ?: 0,
                     dataPartenzaMs = argomenti?.getString("data")?.toLongOrNull() ?: 0L,
-                    onIndietro = { nav.popBackStack() },
-                    onIndennizzo = { n -> nav.navigate("indennizzo?numero=$n") },
-                    onRiepilogo = { n -> nav.navigate("riepilogoRitardo?numero=$n") },
+                    onIndietro = { nav.indietro() },
+                    onIndennizzo = { n -> nav.vai("indennizzo?numero=$n") },
+                    onRiepilogo = { n -> nav.vai("riepilogoRitardo?numero=$n") },
                 )
             }
-        }
+        } }
     }
 }
 
@@ -589,12 +619,37 @@ fun AppMioTreno(app: MioTrenoApp) {
 @Composable
 private fun TornaIndietro(nav: NavHostController) = LaunchedEffect(Unit) { nav.popBackStack() }
 
+/** Indietro una volta sola: un secondo tocco mentre la schermata sta uscendo toglierebbe anche quella sotto, fino alla pagina bianca. */
+private fun NavHostController.indietro() {
+    if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED && previousBackStackEntry != null) popBackStack()
+}
+
+/** Apre [rotta], se la schermata è ferma: due tocchi in fretta non la aprono due volte. */
+private fun NavHostController.vai(rotta: String): Boolean {
+    val pronta = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
+    if (pronta) navigate(rotta)
+    return pronta
+}
+
+private const val DISSOLVENZA_MS = 200
+
+/** La soluzione con cui è stata aperta questa voce del Dettaglio o del Viaggio. */
+@Composable
+private fun soluzioneDi(voce: NavBackStackEntry): Soluzione? = remember(voce) {
+    voce.savedStateHandle.get<String>(SOLUZIONE)?.let { testo -> runCatching { Json.decodeFromString(Soluzione.serializer(), testo) }.getOrNull() }
+}
+
+private const val SOLUZIONE = "soluzione"
+
+/** Dopo quanto tempo fuori dall'app si torna alla Vista semplice. */
+private const val TORNA_SEMPLICE_MS = 5 * 60_000L
+
 private fun vaiAScheda(nav: NavHostController, rotta: String) {
     if (nav.currentDestination?.route == rotta) return
     // Pianifica sta sempre in fondo: ci si torna, senza riaprire quello che c'era sopra.
     if (rotta == Scheda.PIANIFICA.rotta && nav.popBackStack(rotta, inclusive = false, saveState = true)) return
     nav.navigate(rotta) {
-        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+        popUpTo(Scheda.PIANIFICA.rotta) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

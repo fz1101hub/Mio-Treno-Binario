@@ -5,6 +5,7 @@ import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.serialization.Serializable
@@ -79,6 +80,9 @@ object Seguito {
     fun partenzaStimata(a: Andamento, codice: String?): Long? {
         val f = fermata(a, codice) ?: a.fermate.firstOrNull() ?: return null
         val programmata = f.partenzaProgrammataMs ?: return null
+        // Già al binario: riparte all'ora dell'orario, o appena può se è arrivato dopo.
+        val arrivato = f.arrivoRealeMs
+        if (arrivato != null && f.partenzaRealeMs == null) return maxOf(programmata, arrivato + 60_000L)
         return programmata + ritardoA(a, f) * 60_000L
     }
 
@@ -102,8 +106,10 @@ object Seguito {
         return programmato + ritardoA(a, f) * 60_000L
     }
 
-    /** Sei già sul treno (o il treno ha superato la tua stazione). */
-    fun salito(a: Andamento, treno: TrenoSeguito): Boolean = doveSali(a, treno)?.let { a.superata(it) } ?: !a.nonPartito
+    /** Sei già sul treno (o il treno è ripartito senza di te): fermo dove sali, si può ancora prendere. */
+    fun salito(a: Andamento, treno: TrenoSeguito, adessoMs: Long): Boolean = doveSali(a, treno)?.let { a.ripartito(it, adessoMs) } ?: !a.nonPartito
+
+    fun salito(a: Andamento, treno: TrenoSeguito): Boolean = salito(a, treno, adessoMs())
 
     /** Sei sceso: il treno ha raggiunto la tua fermata, o ha finito la corsa. */
     fun sceso(a: Andamento, treno: TrenoSeguito): Boolean = corsaFinita(a) || doveScendi(a, treno.scendi)?.let { a.superata(it) } == true
@@ -189,7 +195,10 @@ object Seguito {
                     i == iProssima -> TipoFermataViaggio.PROSSIMA
                     else -> TipoFermataViaggio.DOPO
                 }
-                elenco += FermataViaggio(f.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) } ?: "", f.nomeBello, tipo)
+                // Dove il treno deve ancora arrivare, l'ora prevista: la stessa scritta in alto.
+                val programmata = if (i == iScendi) f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs else f.orarioProgrammatoMs
+                val ora = programmata?.let { it + (if (f.passata) 0 else a.ritardo) * 60_000L }
+                elenco += FermataViaggio(ora?.let { OraRoma.oraMinuti(it) } ?: "", f.nomeBello, tipo)
             }
         }
         val ritardo = when {
@@ -378,7 +387,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val o = treno.opzioni
         // Sceso: quello che succede al treno dopo non ti riguarda più.
         if (Seguito.sceso(a, treno) && !a.soppresso) return emptyList()
-        val salito = Seguito.salito(a, treno)
+        val salito = Seguito.salito(a, treno, adessoMs)
         val avvisi = cambiamenti(a, treno, salito).toMutableList()
         if (a.soppresso) return avvisi
         val minuto = 60_000L
@@ -498,7 +507,7 @@ object AvvisiProgrammati {
         val minuto = 60_000L
         val avvisi = mutableListOf<AvvisoProgrammato>()
         val sali = Seguito.doveSali(a, treno)
-        val salito = Seguito.salito(a, treno)
+        val salito = Seguito.salito(a, treno, adessoMs)
         val partenza = Seguito.partenzaStimata(a, treno.sali)?.takeIf { sali?.soppressa != true }
         val daDove = sali?.nomeBello ?: ""
         if (!salito && partenza != null) {

@@ -59,14 +59,21 @@ class Pianificatore(private val orario: Orario) {
         val c = connessioniDel(giorno)
         val inizio = d.ora * 60 + d.minuto
         val trovati = mutableListOf<Viaggio>()
+        val conAttesa = mutableListOf<Viaggio>()
         var t = inizio
         var giri = 0
         while (giri++ < quante * 4 && t <= inizio + finestraOre * 60) {
             val v = cerca(c, da, a, t) ?: break
             if (v.partenza > inizio + finestraOre * 60) break
             // Come Binario: niente attese di ore a un cambio (MAXIMUM_CHANGE_WAIT_MINUTES).
-            if (v.attesaMassima <= ATTESA_MASSIMA) trovati += v
+            if (v.attesaMassima <= ATTESA_MASSIMA) trovati += v else conAttesa += v
             t = if (da.vicine) v.partenzaTreno + 1 else maxOf(t, v.partenza) + 1
+        }
+        // La sera tardi l'unico viaggio può avere la notte in mezzo: si mostra, invece di dire che non ce ne sono. Non se
+        // partendo la mattina dopo si arriva lo stesso alla stessa ora.
+        if (trovati.isEmpty() && conAttesa.isNotEmpty()) {
+            val mattina = cerca(c, da, a, 24 * 60)
+            trovati += conAttesa.filter { mattina == null || it.arrivo < mattina.arrivo }.sortedBy { it.attesaMassima }.take(2)
         }
         // Niente giri lunghissimi quando c'è di meglio: al massimo il doppio della più veloce, o due ore in più.
         val veloce = trovati.minOfOrNull { it.arrivo - it.partenza } ?: return emptyList()
@@ -330,6 +337,7 @@ class Pianificatore(private val orario: Orario) {
                 numero = orario.numero(corsa),
                 piediPrimaMinuti = treno.piediPrima.takeIf { it > 0 },
                 piediDopoMinuti = if (n == v.treni.lastIndex) v.piediDopo.takeIf { it > 0 } else null,
+                indicativo = orario.indicativa(corsa, giorno + treno.scarto),
             )
         }
         val partenzaMs = if (soloTreno) tappe.first().partenzaMs else istante(giorno, v.partenza)

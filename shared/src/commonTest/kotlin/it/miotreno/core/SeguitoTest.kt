@@ -52,7 +52,7 @@ class SeguitoTest {
     /** Fermata del treno di prova: minuto di partenza dalle 17:00, se è passata, binario previsto ed effettivo. */
     private fun fermata(nome: String, minuto: Int, passata: Boolean = false, previsto: String? = null, effettivo: String? = null, soppressa: Boolean = false): Fermata {
         val ms = BASE + minuto * 60_000L
-        return Fermata("S-$nome", nome, "F", ms, ms, if (passata) ms else null, null, 0, previsto, effettivo, soppressa)
+        return Fermata("S-$nome", nome, "F", ms, ms, if (passata) ms else null, if (passata) ms else null, 0, previsto, effettivo, soppressa)
     }
 
     private fun treno(ritardo: Int, vararg fermate: Fermata) = Andamento(

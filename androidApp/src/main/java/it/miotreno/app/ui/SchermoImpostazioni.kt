@@ -2,8 +2,7 @@ package it.miotreno.app.ui
 
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.ChiaroScuro
 import it.miotreno.app.MioTrenoApp
-import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.app.calendario.LettoreCalendario
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.schermate.PaginaFunzioni
@@ -230,7 +229,7 @@ fun ContenutoImpostazioni(s: StatoImpostazioni, azioni: AzioniImpostazioni) {
                                     ChiaroScuro.CHIARO -> Testi.t(Chiave.CHIARO)
                                     ChiaroScuro.SCURO -> Testi.t(Chiave.SCURO)
                                 }
-                                Text(nome, style = stile(13, FontWeight.Medium, if (scelto) Color.White else p.testo))
+                                Text(nome, style = stile(13, FontWeight.Medium, if (scelto) p.suSelezione else p.testo))
                             }
                         }
                     }
@@ -481,34 +480,35 @@ fun ContenutoFunzioni(
 fun SchermataFunzioni(app: MioTrenoApp, stato: StatoSincronizzato, onVedi: (Funzione) -> Unit, onSveglia: () -> Unit, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val conNotifiche = rememberConNotifiche()
-    val permessoCalendario = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val permessoPosizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    var giro by remember { mutableIntStateOf(0) }
+    val permessoCalendario = rememberPermesso(android.Manifest.permission.READ_CALENDAR) { giro++ }
+    val permessoPosizione = rememberPermesso(*PERMESSI_POSIZIONE) { giro++ }
+    fun mancaPosizione(f: Funzione) = (f == Funzione.STAZIONE || f == Funzione.STIMA) && !PosizioneTelefono.permesso(contesto)
+    fun mancaCalendario(f: Funzione) = f == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)
     val accendi: (Funzione, Boolean) -> Unit = { funzione, accesa ->
-        if (accesa && (funzione == Funzione.STAZIONE || funzione == Funzione.STIMA) && !PosizioneTelefono.permesso(contesto)) {
-            permessoPosizione.launch(
-                arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION),
-            )
-        }
-        if (accesa && funzione == Funzione.CALENDARIO && !LettoreCalendario.permesso(contesto)) {
-            permessoCalendario.launch(android.Manifest.permission.READ_CALENDAR)
+        if (accesa && mancaPosizione(funzione)) permessoPosizione()
+        if (accesa && mancaCalendario(funzione)) permessoCalendario()
+        if (accesa && PaginaFunzioni.vuoleTratta(funzione) && app.dati.tratte().isEmpty()) {
+            Toast.makeText(contesto, Testi.t(Chiave.FUNZIONE_SENZA_TRATTA), Toast.LENGTH_LONG).show()
         }
         if (accesa && PaginaFunzioni.conNotifiche(funzione)) {
             conNotifiche {
                 app.dati.impostaFunzione(funzione, true)
-                // Manca «Sveglie e promemoria»: la schermata della sveglia lo spiega e porta a darlo.
-                if (funzione == Funzione.SVEGLIA && !SvegliaAndroid.puoEsatta(contesto)) onSveglia()
+                // Prima di suonare la sveglia mostra a che ora, e chiede il permesso che manca.
+                if (funzione == Funzione.SVEGLIA) onSveglia()
             }
         } else {
             app.dati.impostaFunzione(funzione, accesa)
         }
     }
-    val gruppi = remember(stato) {
+    val alRientro = alRitorno { mancaPosizione(Funzione.STAZIONE) to mancaCalendario(Funzione.CALENDARIO) }
+    val gruppi = remember(stato, giro, alRientro) {
         GruppoFunzioni.entries.map { g ->
             Testi.t(g.titolo) to Funzione.perGruppo(g).map { f ->
                 VoceFunzione(
                     funzione = f,
                     nome = Testi.t(f.nome),
-                    nota = Testi.t(f.nota),
+                    nota = if (app.dati.attiva(f) && (mancaPosizione(f) || mancaCalendario(f))) Testi.t(Chiave.PERMESSO_NEGATO) else Testi.t(f.nota),
                     dove = Testi.t(if (PaginaFunzioni.soloQui(f)) Chiave.DOVE_QUI else Chiave.DOVE_TUTTI),
                     soloQui = PaginaFunzioni.soloQui(f),
                     accesa = f.disponibile && app.dati.attiva(f),

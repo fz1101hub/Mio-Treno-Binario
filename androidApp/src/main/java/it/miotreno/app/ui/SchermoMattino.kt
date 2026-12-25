@@ -1,5 +1,8 @@
 package it.miotreno.app.ui
 
+import android.widget.Toast
+import androidx.compose.runtime.mutableLongStateOf
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.schermate.LeTuePartenze
 import it.miotreno.core.schermate.Mattino
 import androidx.compose.foundation.background
@@ -23,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,9 +47,11 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
+import it.miotreno.core.voce.Assistente
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class AzioniMattino(
@@ -71,6 +75,7 @@ fun ContenutoMattino(
     indennizzo: IndennizzoVista?,
     caricamento: Boolean,
     azioni: AzioniMattino,
+    errore: Boolean = false,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -106,7 +111,7 @@ fun ContenutoMattino(
                     }
                 }
             }
-            if (uscita != null) SchedaUscita(uscita, azioni.onAvvisami) else if (caricamento) Attesa()
+            if (uscita != null) SchedaUscita(uscita, azioni.onAvvisami) else if (caricamento) Attesa() else if (errore) Text(Testi.t(Chiave.ERRORE_RETE), style = stile(15, colore = p.testo2))
             if (seLoPerdi != null) SchedaSeLoPerdi(seLoPerdi, azioni.onSeLoPerdi)
             avvisi.forEach { a ->
                 val forma = RoundedCornerShape(16.dp)
@@ -232,7 +237,7 @@ fun SchermataMattino(
     app: MioTrenoApp,
     trattaId: String?,
     onIndietro: () -> Unit,
-    onPartenze: () -> Unit,
+    onSeLoPerdi: (Soluzione) -> Unit,
     onAvvisi: () -> Unit,
     onAnteprima: (it.miotreno.core.seguito.TrenoSeguito) -> Unit,
     onIndennizzo: () -> Unit = {},
@@ -240,38 +245,58 @@ fun SchermataMattino(
     val contesto = LocalContext.current
     val ambito = rememberCoroutineScope()
     val scioperi by app.scioperi.collectAsStateWithLifecycle()
-    val tratte = remember { app.dati.tratte() }
-    val adesso = remember { adessoMs() }
+    val stato by app.stato.collectAsStateWithLifecycle()
+    val tratte = remember(stato) { app.dati.tratteDa(stato) }
+    // «Esci tra 12 min» deve scendere, e la mattina dopo la schermata lasciata aperta deve parlare di oggi.
+    var adesso by remember { mutableLongStateOf(adessoMs()) }
     val base = tratte.firstOrNull { it.id == trattaId } ?: tratte.firstOrNull()
     val tratta = base?.versoDelMomento(adesso, app.dati.ritornoDalle13)
-    var treni by remember { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
+    var treni by remember(tratta?.id) { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
+    var treniMs by remember(tratta?.id) { mutableLongStateOf(0L) }
+    var errore by remember(tratta?.id) { mutableStateOf(false) }
     var diSolito by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
-    var piedi by remember { mutableStateOf<Int?>(null) }
-    var meteo by remember { mutableStateOf<MeteoVista?>(null) }
-    var lineaAvviso by remember { mutableStateOf<AvvisoMattino?>(null) }
-    var caricamento by remember { mutableStateOf(true) }
+    var piedi by remember(tratta?.id) { mutableStateOf<Int?>(null) }
+    var meteo by remember(tratta?.id) { mutableStateOf<MeteoVista?>(null) }
+    var lineaAvviso by remember(tratta?.id) { mutableStateOf<AvvisoMattino?>(null) }
+    var caricamento by remember(tratta?.id) { mutableStateOf(true) }
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
 
-    LaunchedEffect(tratta?.id) {
+    MentreSiVede(base?.id) {
+        while (true) {
+            adesso = adessoMs()
+            delay(15_000)
+        }
+    }
+    MentreSiVede(tratta?.id) {
         if (tratta == null) {
             caricamento = false
-            return@LaunchedEffect
+            return@MentreSiVede
         }
-        app.aggiornaScioperi()
+        // Tornando dopo un po' i treni di prima sono già partiti.
+        if (treni.isNotEmpty() && adessoMs() - treniMs > 10 * 60_000L) {
+            treni = emptyList()
+            caricamento = true
+        }
+        launch { app.aggiornaScioperi() }
         coroutineScope {
             val posizione = async { if (PosizioneTelefono.permesso(contesto)) PosizioneTelefono.attuale(contesto) else null }
             val stazione = async { runCatching { app.viaggiaTreno.posizioneStazione(tratta.da.codice) }.getOrNull() }
             launch {
-                try {
-                    treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, 4)
-                    val statistiche = app.puntualita()
-                    diSolito = LeTuePartenze.diSolito(treni, tratta, statistiche)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Senza rete restano meteo e avvisi.
+                while (true) {
+                    try {
+                        treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, tratta, 4)
+                        treniMs = adessoMs()
+                        errore = false
+                        diSolito = LeTuePartenze.diSolito(treni, tratta, app.puntualita())
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Senza rete restano meteo e avvisi.
+                        errore = treni.isEmpty()
+                    }
+                    caricamento = false
+                    delay(60_000)
                 }
-                caricamento = false
             }
             launch {
                 val avvisi = try {
@@ -285,7 +310,7 @@ fun SchermataMattino(
             }
             val st = stazione.await()
             val tu = posizione.await()
-            if (st != null && tu != null) piedi = minutiAPiedi(tu, st, app.dati.preferenzeViaggio.passo.metriAlMinuto)
+            if (st != null && tu != null) piedi = Assistente.minutiUtili(tu, st, app.dati.preferenzeViaggio.passo.metriAlMinuto)
             if (st != null && app.dati.meteoRiepilogo) {
                 try {
                     meteo = Mattino.meteo(tratta, app.meteo.previsione(st, adessoMs()))
@@ -308,7 +333,8 @@ fun SchermataMattino(
     val vista = Mattino.vista(tratta, treni, diSolito, piedi, adesso)
     val primo = vista.primo
     val sciopero = Mattino.sciopero(scioperi, adesso)
-    val indennizzo = remember { Mattino.indennizzo(app.diario.tutti(), adesso) }
+    val viaggi by app.viaggi.collectAsStateWithLifecycle()
+    val indennizzo = Mattino.indennizzo(viaggi, adesso)
     val testata = Mattino.testata(base, tratta, adesso)
 
     ContenutoMattino(
@@ -321,23 +347,25 @@ fun SchermataMattino(
         avvisi = listOfNotNull(lineaAvviso, sciopero),
         indennizzo = indennizzo,
         caricamento = caricamento,
+        errore = errore,
         azioni = AzioniMattino(
             onIndietro = onIndietro,
             onAvvisami = avvisami@{
                 val t = primo ?: return@avvisami
-                val numero = t.soluzione.tratte.firstOrNull()?.numero ?: return@avvisami
+                val tappa = t.soluzione.tratte.firstOrNull() ?: return@avvisami
                 ambito.launch {
                     val a = try {
-                        app.viaggiaTreno.andamentoDiOggi(numero)
+                        app.viaggiaTreno.andamentoDellaTappa(tappa)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        null
-                    } ?: return@launch
-                    richiesta = Mattino.richiesta(t, tratta, a)
+                        Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    if (a == null) Toast.makeText(contesto, Testi.t(Chiave.TRENO_OGGI_NO), Toast.LENGTH_SHORT).show() else richiesta = Mattino.richiesta(t, tratta, a)
                 }
             },
-            onSeLoPerdi = onPartenze,
+            onSeLoPerdi = { vista.dopo?.let { onSeLoPerdi(it.soluzione) } },
             onAvviso = onAvvisi,
             onIndennizzo = onIndennizzo,
         ),

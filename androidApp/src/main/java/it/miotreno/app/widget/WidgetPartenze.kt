@@ -1,6 +1,14 @@
 package it.miotreno.app.widget
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.Serializable
 import androidx.glance.appwidget.action.actionStartActivity
@@ -56,6 +64,22 @@ import java.util.Locale
  */
 class WidgetPartenze : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val primo = giro.value
+        val iniziale = carica(context)
+        provideContent {
+            // Con il widget già attivo Glance non richiama questa funzione: è il giro nuovo che fa ricaricare i treni.
+            val adesso by giro.collectAsState()
+            var dati by remember { mutableStateOf(iniziale) }
+            LaunchedEffect(adesso) { if (adesso != primo) dati = carica(context) }
+            GlanceTheme {
+                Contenuto(dati.stazione, dati.righe, dati.errore, dati.quando)
+            }
+        }
+    }
+
+    private class Dati(val stazione: Stazione?, val righe: List<RigaTabellone>, val errore: Boolean, val quando: Long)
+
+    private suspend fun carica(context: Context): Dati {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         val app = context.applicationContext as MioTrenoApp
         val stazione = app.dati.ultimaStazione ?: app.dati.stazioniPreferite().firstOrNull()
@@ -76,16 +100,16 @@ class WidgetPartenze : GlanceAppWidget() {
                 ultime?.righe.orEmpty()
             }
         }.filter { it.soppresso || it.previstoMs > adessoMs() - 60_000L }.take(3)
-        provideContent {
-            GlanceTheme {
-                Contenuto(stazione, righe, errore, quando)
-            }
-        }
+        return Dati(stazione, righe, errore, quando)
     }
 
     companion object {
+        /** Un aggiornamento chiesto mentre il widget è già attivo. */
+        private val giro = MutableStateFlow(0L)
+
         /** Da chiamare quando cambia la stazione: aggiorna tutti i widget sul telefono. */
         suspend fun aggiorna(context: Context) {
+            giro.update { it + 1 }
             runCatching { WidgetPartenze().updateAll(context) }
         }
     }

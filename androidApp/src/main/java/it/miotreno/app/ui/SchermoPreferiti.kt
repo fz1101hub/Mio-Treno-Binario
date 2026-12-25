@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.Preferiti
 import it.miotreno.core.schermate.schedaPreferito
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -162,15 +163,16 @@ fun SchermataPreferiti(app: MioTrenoApp, onIndietro: () -> Unit, onAggiungi: () 
             andamenti = coroutineScope {
                 preferiti.map { t ->
                     async {
-                        t.numero to try {
-                            app.viaggiaTreno.andamentoDiOggi(t.numero)?.takeIf { OraRoma.stessoGiorno(it.dataPartenzaMs, adessoMs()) }
+                        try {
+                            t.numero to Preferiti.andamento(app.viaggiaTreno, t)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            null
+                            // Senza risposta resta quello di prima; se non c'è, «non si sa».
+                            if (t.numero in andamenti) t.numero to andamenti[t.numero] else null
                         }
                     }
-                }.awaitAll().toMap()
+                }.awaitAll().filterNotNull().toMap()
             }
             quando = adessoMs()
             delay(AGGIORNA_MS)

@@ -138,10 +138,11 @@ class ReteUrbana private constructor(
     private fun nelPacchetto(giorno: Int): Int {
         val i = giorno - primoGiorno
         if (i < giorni) return maxOf(i, -1)
-        val festivo = OraRoma.festivo(giorno * 86_400_000L + 43_200_000L)
-        // 1970-01-01 era giovedì: la domenica dell'ultima settimana per le feste.
-        val come = if (festivo) (giorni - 7 until giorni).first { (primoGiorno + it + 3) % 7 == 6 } else giorni - 7 + (i - giorni) % 7
-        return come
+        fun festivo(g: Int) = OraRoma.festivo(g * 86_400_000L + 43_200_000L)
+        // 1970-01-01 era giovedì: per le feste vale una domenica, per gli altri giorni l'ultimo uguale che non sia una festa.
+        val settimana = if (festivo(giorno)) 6 else (giorno + 3) % 7
+        val uguali = (giorni - 1 downTo 0).filter { (primoGiorno + it + 3) % 7 == settimana }
+        return uguali.firstOrNull { settimana == 6 || !festivo(primoGiorno + it) } ?: uguali.first()
     }
 
     /** L'orario di [linea] per [giorno] non è ancora pubblicato: vale quello dell'ultimo giorno uguale. */
@@ -150,9 +151,8 @@ class ReteUrbana private constructor(
     companion object {
         const val FORMATO = "MTU2"
 
-        /** Si cammina a 4,5 km/h, e le strade allungano di un terzo la linea d'aria. */
-        private const val METRI_MINUTO = 75.0
-        private const val GIRO = 1.3
+        /** Le strade allungano di un terzo la linea d'aria. */
+        internal const val GIRO = 1.3
         internal const val METRI_GRADO = 111_195.0
         private const val LATO = 0.005
 
@@ -164,9 +164,6 @@ class ReteUrbana private constructor(
             val dx = (a.longitudine - b.longitudine) * METRI_GRADO * cos((a.latitudine + b.latitudine) / 2 * PI / 180)
             return sqrt(dx * dx + dy * dy)
         }
-
-        /** I minuti a piedi per [metri] in linea d'aria. */
-        fun minutiAPiedi(metri: Double): Int = ceil(metri * GIRO / METRI_MINUTO).toInt()
 
         /** I metri di strada, arrotondati a dieci. */
         fun strada(metri: Double): Int = (metri * GIRO / 10).toInt() * 10

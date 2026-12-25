@@ -86,6 +86,7 @@ data class Palette(
     val linea: Color,
     val ok: Color,
     val avviso: Color,
+    val suAvviso: Color,
     val avvisoSfondo: Color,
     val avvisoBordo: Color,
     val errore: Color,
@@ -119,6 +120,7 @@ val PaletteChiara = Palette(
     linea = Color(0xFF12785A),
     ok = Color(0xFF00703E),
     avviso = Color(0xFF8F4F14),
+    suAvviso = Color(0xFFFFFFFF),
     avvisoSfondo = Color(0xFFFFF1E2),
     avvisoBordo = Color(0xFFE2B48A),
     errore = Color(0xFFB3261E),
@@ -152,6 +154,7 @@ val PaletteScura = Palette(
     linea = Color(0xFF6FD3A8),
     ok = Color(0xFF7FDBB5),
     avviso = Color(0xFFFFC489),
+    suAvviso = Color(0xFF2A1A05),
     avvisoSfondo = Color(0xFF3A2A14),
     avvisoBordo = Color(0xFF7A5A30),
     errore = Color(0xFFFFB4AB),
@@ -204,7 +207,7 @@ fun numeroRitardo(minuti: Int): String = (if (minuti > 0) "+$minuti" else "0") +
 fun TestataMarchio(avvisiNuovi: Boolean, onAvvisi: () -> Unit, scioperi: Int = 0) {
     val p = colori
     Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(start = 16.dp, end = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -246,7 +249,7 @@ fun TestataIndietro(
 ) {
     val p = colori
     Row(
-        Modifier.fillMaxWidth().height(altezza).padding(horizontal = 4.dp),
+        Modifier.fillMaxWidth().heightIn(min = altezza).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -296,7 +299,7 @@ data class VoceSezione(val titolo: String, val icona: ImageVector)
 fun BarraSezioni(voci: List<VoceSezione>, scelta: Int, onScegli: (Int) -> Unit) {
     val p = colori
     Row(
-        Modifier.fillMaxWidth().background(p.barra).navigationBarsPadding().height(80.dp)
+        Modifier.fillMaxWidth().background(p.barra).navigationBarsPadding().heightIn(min = 80.dp).height(IntrinsicSize.Min)
             .padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 16.dp)
             .selectableGroup()
             .semantics { contentDescription = Testi.t(Chiave.SEZIONI) },
@@ -331,7 +334,7 @@ fun BarraSezioni(voci: List<VoceSezione>, scelta: Int, onScegli: (Int) -> Unit) 
 fun Segmentato(voci: List<String>, scelta: Int, descrizione: String, onScegli: (Int) -> Unit, modifier: Modifier = Modifier) {
     val p = colori
     Row(
-        modifier.fillMaxWidth().height(40.dp).background(p.chip, RoundedCornerShape(20.dp)).padding(3.dp)
+        modifier.fillMaxWidth().heightIn(min = 40.dp).height(IntrinsicSize.Min).background(p.chip, RoundedCornerShape(20.dp)).padding(3.dp)
             .selectableGroup().semantics { contentDescription = descrizione },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -440,7 +443,7 @@ fun PulsantePieno(
 ) {
     val p = colori
     Row(
-        modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp))
+        modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
             .background(if (abilitato) p.primario else p.primario.copy(alpha = 0.38f))
             .clickable(enabled = abilitato, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -463,7 +466,7 @@ fun LinkFreccia(
 ) {
     val p = colori
     Row(
-        Modifier.height(altezza).clip(RoundedCornerShape(altezza / 2))
+        Modifier.heightIn(min = altezza).clip(RoundedCornerShape(altezza / 2))
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (descrizione != null) Modifier.clearAndSetSemantics { contentDescription = descrizione; role = Role.Button } else Modifier)
             .padding(horizontal = 12.dp),

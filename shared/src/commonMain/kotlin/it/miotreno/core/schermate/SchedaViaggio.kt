@@ -55,8 +55,8 @@ object ViaggioConCambio {
     suspend fun scarica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, s: Soluzione): ViaggioScaricato? {
         val andamenti = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
         val oggi = adessoMs()
-        val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, andamenti[i], OraRoma.stessoGiorno(t.partenzaMs, oggi), statistiche) }
-        val v = SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
+        val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, andamenti[i], andamenti[i]?.let { ViaggiaTreno.diQuestaCorsa(it, t) } == true, statistiche) }
+        val v = Risultati.conRitardo(SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) }))
         val co2 = provaONull {
             val pa = tratti.first().codicePartenza?.let { viaggiaTreno.posizioneStazione(it) }
             val pb = tratti.last().codiceArrivo?.let { viaggiaTreno.posizioneStazione(it) }
@@ -72,7 +72,7 @@ object ViaggioConCambio {
                 val dopo = s.tratte[i + 1].partenzaMs
                 provaONull {
                     val idDa = leFrecce.cercaLocalita(c.stazione).firstOrNull()?.id
-                    val idA = leFrecce.cercaLocalita(s.destinazione).firstOrNull()?.id
+                    val idA = leFrecce.cercaLocalita(s.tratte.last().destinazione).firstOrNull()?.id
                     if (idDa == null || idA == null) null
                     else leFrecce.soluzioni(idDa, idA, dopo + 60_000L).firstOrNull { it.partenzaMs > dopo }
                 }?.let { alternative[i] = it }

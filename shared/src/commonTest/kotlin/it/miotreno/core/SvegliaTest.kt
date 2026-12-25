@@ -54,9 +54,9 @@ class SvegliaTest {
         val sveglia = OraRoma.aEpoch(2026, 12, 3, 6, 30)
         val sciopero = AvvisoRfi("SCIOPERO NAZIONALE DEL TRASPORTO FERROVIARIO", "https://x", OraRoma.aEpoch(2026, 12, 2, 21, 0), "")
         val altro = AvvisoRfi("LINEA ROMA – AVEZZANO", "https://y", OraRoma.aEpoch(2026, 12, 3, 0, 0), "")
-        assertTrue(Sveglia.sciopero(listOf(sciopero), sveglia))
-        assertFalse(Sveglia.sciopero(listOf(altro), sveglia))
-        assertFalse(Sveglia.sciopero(listOf(sciopero), OraRoma.aEpoch(2026, 12, 5, 6, 30)))
+        assertTrue(Sveglia.sciopero(listOf(sciopero), sveglia, null))
+        assertFalse(Sveglia.sciopero(listOf(altro), sveglia, null))
+        assertFalse(Sveglia.sciopero(listOf(sciopero), OraRoma.aEpoch(2026, 12, 5, 6, 30), null))
     }
 
     @Test

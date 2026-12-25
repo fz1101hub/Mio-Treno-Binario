@@ -48,12 +48,17 @@ class Italo(private val client: HttpClient) {
             val risposta = client.get(base + percorso) { header("Accept", "application/json") }
             val codice = risposta.status.value
             if (codice !in 200..299) throw ErroreFonte("Italo risponde $codice a $percorso")
-            return risposta.bodyAsText().also { if (nonSonoDati(it)) throw ErroreFonte("Italo risponde con una pagina a $percorso") }
+            return risposta.bodyAsText().also {
+                if (nonSonoDati(it)) throw ErroreFonte("Italo risponde con una pagina a $percorso")
+                SaluteFonti.segna(SaluteFonti.ITALO, true)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ErroreFonte) {
+            SaluteFonti.segna(SaluteFonti.ITALO, false)
             throw e
         } catch (e: Throwable) {
+            SaluteFonti.segna(SaluteFonti.ITALO, false)
             throw ErroreFonte("Italo non raggiungibile: ${e.message}", e)
         }
     }

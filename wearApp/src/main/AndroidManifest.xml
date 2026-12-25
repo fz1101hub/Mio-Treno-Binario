@@ -13,10 +13,10 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault">
 
-        <!-- Funziona anche senza telefono vicino: scarica i dati da solo. -->
+        <!-- Orari e ritardi li scarica da solo, anche senza telefono vicino; ma tratte e stazioni si scelgono sul telefono. -->
         <meta-data
             android:name="com.google.android.wearable.standalone"
-            android:value="true" />
+            android:value="false" />
 
         <activity
             android:name=".MainActivity"

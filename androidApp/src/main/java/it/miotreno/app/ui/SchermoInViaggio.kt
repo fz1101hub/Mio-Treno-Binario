@@ -51,7 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
-import it.miotreno.core.modello.Andamento
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.ApriPianoB
 import it.miotreno.core.schermate.SchedaPianoB
@@ -261,7 +260,9 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     var locale by remember { mutableStateOf(anteprima) }
     val seguito = remember(statoApp) { app.dati.trenoSeguito(adessoMs()) }
     val treno = locale ?: seguito
-    var andamento by remember { mutableStateOf<Andamento?>(null) }
+    // In galleria: l'ultimo dato letto da chi segue il treno.
+    var andamento by remember(treno?.numero, treno?.dataPartenzaMs) { mutableStateOf(treno?.let(app::ultimoDi)) }
+    var errore by remember { mutableStateOf(false) }
     var stima by remember { mutableStateOf<Int?>(null) }
     var giro by remember { mutableIntStateOf(0) }
 
@@ -270,10 +271,12 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         while (true) {
             try {
                 andamento = app.viaggiaTreno.andamento(t.codiceOrigine, t.numero, t.dataPartenzaMs)
+                errore = false
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // Senza rete resta l'ultimo dato.
+                errore = true
             }
             delay(60_000)
         }
@@ -298,10 +301,24 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         if (esiti.values.any { it }) treno?.let { cambia(it.copy(opzioni = it.opzioni.copy(stima = true))) }
     }
 
+    val interrompi: () -> Unit = {
+        if (locale == null) {
+            app.dati.smettiDiSeguire()
+            ServizioSegui.ferma(contesto)
+        }
+        onIndietro()
+    }
     if (treno == null || a == null) {
         Column(Modifier.fillMaxSize().background(colori.sfondo)) {
-            TestataIndietro(Testi.t(Chiave.IN_VIAGGIO), onIndietro)
-            if (treno == null) Messaggio(Testi.t(Chiave.NESSUN_TRENO_SEGUITO)) else Attesa()
+            TestataIndietro(Testi.t(Chiave.IN_VIAGGIO), onIndietro, sottotitolo = treno?.let { it.sigla + " → " + it.destinazione })
+            when {
+                treno == null -> Messaggio(Testi.t(Chiave.NESSUN_TRENO_SEGUITO))
+                errore -> {
+                    Box(Modifier.weight(1f)) { Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA)) { giro++ } }
+                    PulsanteContorno(Testi.t(Chiave.INTERROMPI), null, interrompi, Modifier.fillMaxWidth().padding(16.dp))
+                }
+                else -> Attesa()
+            }
         }
         return
     }
@@ -316,13 +333,7 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         sveglia = treno.opzioni.sveglia,
         azioni = AzioniInViaggio(
             onIndietro = onIndietro,
-            onInterrompi = {
-                if (locale == null) {
-                    app.dati.smettiDiSeguire()
-                    ServizioSegui.ferma(contesto)
-                }
-                onIndietro()
-            },
+            onInterrompi = interrompi,
             onAggiorna = { giro++ },
             onStima = { acceso ->
                 if (acceso && !PosizioneTelefono.permesso(contesto)) {

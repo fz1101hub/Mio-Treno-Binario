@@ -1,5 +1,9 @@
 package it.miotreno.app
 
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.LaunchedEffect
+import it.miotreno.app.ui.temaScuro
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +32,16 @@ class MainActivity : ComponentActivity() {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         enableEdgeToEdge()
         // Solo all'avvio: girando il telefono non si riapre la schermata della notifica.
-        if (savedInstanceState == null) apri(intent)
+        // E non riaprendola dalle app recenti: Android ridà l'intent di allora.
+        if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) apri(intent)
         setContent {
             val chiaroScuro by app.locali.chiaroScuro.collectAsState()
+            // Ora e batteria si leggono anche con il tema dell'app diverso da quello del telefono.
+            val buio = temaScuro(chiaroScuro)
+            LaunchedEffect(buio) {
+                val barre = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { buio }
+                enableEdgeToEdge(barre, barre)
+            }
             TemaMioTreno(chiaroScuro) {
                 AppMioTreno(app)
             }
@@ -43,6 +54,8 @@ class MainActivity : ComponentActivity() {
         ServizioSegui.riprendi(this)
         // I viaggi per l'orologio valgono tre giorni: ogni volta che si apre l'app si controlla che siano freschi.
         (application as MioTrenoApp).preparaViaggi()
+        // La copia del giorno: il processo può restare vivo per giorni (widget, treno seguito).
+        (application as MioTrenoApp).allApertura()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -82,27 +95,13 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra(APRI)?.let { (application as MioTrenoApp).daAprire.value = it }
     }
 
-    /** Al massimo [quanti] byte: un file più grande non è di Mio Treno. */
-    private fun java.io.InputStream.leggiFinoA(quanti: Int): ByteArray {
-        val fuori = java.io.ByteArrayOutputStream()
-        val pezzo = ByteArray(16_384)
-        while (fuori.size() < quanti) {
-            val letti = read(pezzo)
-            if (letti < 0) break
-            fuori.write(pezzo, 0, letti)
-        }
-        return fuori.toByteArray()
-    }
-
     companion object {
-        private const val MASSIMO_FILE = 4_000_000
-
         const val APRI = "it.miotreno.app.APRI"
         const val APRI_IN_VIAGGIO = "inViaggio"
         const val APRI_MATTINO = "mattino"
 
         /** Le schermate che una notifica può aprire col loro nome. */
-        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia", "allinea", "agenda")
+        val APRIBILI = setOf(APRI_MATTINO, "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "sveglia", "allinea", "agenda", "cambioOrario")
 
         /** Seguite dall'id della tratta, o da «codice|nome» della stazione. */
         const val APRI_TRATTA = "tratta:"
@@ -118,4 +117,19 @@ class MainActivity : ComponentActivity() {
         /** «codice|nome|codice|nome|numero»: da dove, a dove e il treno che seguivi. */
         const val APRI_PIANO_B = "pianoB:"
     }
+}
+
+/** Un file di Mio Treno non arriva a tanto. */
+internal const val MASSIMO_FILE = 4_000_000
+
+/** Al massimo [quanti] byte: un file più grande non è di Mio Treno. */
+internal fun java.io.InputStream.leggiFinoA(quanti: Int): ByteArray {
+    val fuori = java.io.ByteArrayOutputStream()
+    val pezzo = ByteArray(16_384)
+    while (fuori.size() < quanti) {
+        val letti = read(pezzo)
+        if (letti < 0) break
+        fuori.write(pezzo, 0, letti)
+    }
+    return fuori.toByteArray()
 }

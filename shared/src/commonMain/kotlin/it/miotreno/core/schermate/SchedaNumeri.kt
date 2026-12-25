@@ -154,7 +154,7 @@ object Numeri {
         val finito = anno != oggi.anno || (oggi.mese == 12 && oggi.giorno == 31)
         return PaginaAnno(
             titolo = Testi.t(Chiave.ANNO_IN_TRENO, anno.toString()),
-            sottotitolo = if (finito) null else Testi.t(Chiave.ANNO_DAL, "${oggi.giorno} ${Formati.nomeMese(oggi.mese)}"),
+            sottotitolo = if (finito) null else Testi.t(Chiave.ANNO_DAL, Formati.giornoBreve(adessoMs)),
             viaggi = Testi.t(Chiave.ANNO_VIAGGI, Formati.migliaia(r.viaggi)),
             km = Testi.t(Chiave.ANNO_KM, Formati.migliaia(km)),
             paragone = when {

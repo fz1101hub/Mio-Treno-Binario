@@ -173,7 +173,10 @@ object PuntualitaTratta {
         val idA = leFrecce.idDi(a) ?: return emptyList()
         val d = OraRoma.daEpoch(adessoMs)
         val oggi = OraRoma.giorniDaData(d.anno, d.mese, d.giorno)
-        val martedi = (1..7).map { oggi + it }.first { OraRoma.giornoSettimana(it) == 2 }
+        // Il primo martedì che non è festa: a Natale o all'Immacolata girano altri treni.
+        val martedi = (1..28).map { oggi + it }.first { g ->
+            OraRoma.giornoSettimana(g) == 2 && OraRoma.daGiorni(g).let { (a, m, d) -> !OraRoma.festivo(OraRoma.aEpoch(a, m, d, 12, 0)) }
+        }
         val (anno, mese, giorno) = OraRoma.daGiorni(martedi)
         val mezzanotte = OraRoma.aEpoch(anno, mese, giorno, 0, 0)
         val fine = mezzanotte + finestra.second * 3_600_000L

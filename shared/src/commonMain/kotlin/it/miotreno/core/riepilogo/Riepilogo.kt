@@ -21,13 +21,13 @@ object Riepilogo {
     const val ORA = 7
     const val MINUTO = 30
 
-    /** Il prossimo giorno feriale (lunedì–venerdì) alle 7:30 ora italiana, dopo [adessoMs]. */
+    /** Il prossimo giorno feriale (lunedì–venerdì, feste escluse) alle 7:30 ora italiana, dopo [adessoMs]. */
     fun prossimoMs(adessoMs: Long): Long {
         var giorno = adessoMs
-        repeat(8) {
+        repeat(14) {
             val d = OraRoma.daEpoch(giorno)
             val candidato = OraRoma.aEpoch(d.anno, d.mese, d.giorno, ORA, MINUTO)
-            if (d.giornoSettimana <= 5 && candidato > adessoMs) return candidato
+            if (d.giornoSettimana <= 5 && candidato > adessoMs && !OraRoma.festivo(candidato)) return candidato
             giorno += 86_400_000L
         }
         return adessoMs + 86_400_000L

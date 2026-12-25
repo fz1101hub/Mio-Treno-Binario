@@ -80,9 +80,12 @@ class AzioniRisultati(
     val onRiprova: () -> Unit = {},
     /** Andata e ritorno: true = guarda il ritorno. */
     val onVerso: (Boolean) -> Unit = {},
+    /** La stella: salva la tratta, o la toglie. */
+    val onTratta: () -> Unit = {},
+    val onMostraTutti: () -> Unit = {},
 )
 
-private const val TITOLO_LUNGO = 30
+private const val TITOLO_LUNGO = 22
 
 /** I risultati come nella tavola M3-Risultati. */
 @Composable
@@ -99,11 +102,18 @@ fun ContenutoRisultati(
     azioni: AzioniRisultati,
     /** Con «Andata e ritorno», quale dei due si guarda (true = ritorno); null = solo andata. */
     ritorno: Boolean? = null,
+    /** La tratta è fra quelle salvate; null se non si può salvare (un indirizzo). */
+    trattaSalvata: Boolean? = false,
+    /** «5 treni nascosti: l'abbonamento non vale…», con «Mostra tutti». */
+    nascosti: String? = null,
+    /** Quante soluzioni sono arrivate, anche se il filtro non le mostra, e se ce ne sono altre da chiedere. */
+    arrivate: Int = schede.size,
+    ancora: Boolean = false,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -113,6 +123,9 @@ fun ContenutoRisultati(
                 if (titolo.length <= TITOLO_LUNGO) TestoTratta(titolo, stile(20, FontWeight.Medium, p.testo))
                 else TestoTratta(titolo, stile(15, FontWeight.Medium, p.testo), righe = 2)
                 Text(sottotitolo, style = stile(13, colore = p.testo2), maxLines = 1)
+            }
+            if (trattaSalvata != null) {
+                PulsanteIcona(if (trattaSalvata) Icone.StellaPieno else Icone.Stella, Testi.t(if (trattaSalvata) Chiave.TOGLI_TRATTA else Chiave.SALVA_TRATTA), azioni.onTratta)
             }
             PulsanteIcona(Icone.Segnalibro, Testi.t(Chiave.SALVA_ORARI_SENZA_RETE), azioni.onSalvaOrari)
             PulsanteIcona(Icone.Inverti, Testi.t(Chiave.INVERTI_DIREZIONE), azioni.onInverti)
@@ -165,16 +178,32 @@ fun ContenutoRisultati(
                             )
                         }
                     }
+                    if (nascosti != null) {
+                        item {
+                            Row(
+                                Modifier.fillMaxWidth().background(p.tonale, RoundedCornerShape(12.dp)).padding(start = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(nascosti, style = stile(13, colore = p.suTonale), modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+                                LinkFreccia(Testi.t(Chiave.MOSTRA_TUTTI), azioni.onMostraTutti)
+                            }
+                        }
+                    }
                     items(schede, key = { it.chiave }) { s ->
                         // Un viaggio solo con metro e bus non ha treni da mettere fra i preferiti.
                         SchedaSoluzioneTavola(s, { azioni.onDettagli(s.chiave) }, if (s.tratti.isEmpty()) null else ({ azioni.onPreferita(s.chiave) }))
                     }
                     item {
-                        LaunchedEffect(schede.size) { azioni.onAltre() }
+                        LaunchedEffect(schede.size, arrivate) { azioni.onAltre() }
                         if (nota != null) Text(nota, style = stile(12, colore = p.testo2), modifier = Modifier.padding(top = 4.dp))
                     }
                 }
                 caricamento -> Attesa()
+                // Il filtro non mostra niente, ma i treni dopo possono andare bene: si continua a cercare.
+                ancora && !errore -> {
+                    LaunchedEffect(arrivate) { azioni.onAltre() }
+                    Attesa()
+                }
                 errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA), azioni.onRiprova)
                 else -> Messaggio(Testi.t(Chiave.NESSUNA_SOLUZIONE))
             }
@@ -254,6 +283,9 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
     val binarioAOra = t.binarioA
     val ritardoOra = t.ritardo
     val p = colori
+    // Nella colonna stretta ci sta «parte alle 17:45»; quello che è più lungo va sotto, per intero.
+    val notaLunga = t.nota?.takeIf { it.length > NOTA_BREVE }
+    val notaBreve = t.nota.takeIf { notaLunga == null }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Column(
             Modifier.weight(1f).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = if (conLinea) 8.dp else 10.dp),
@@ -278,16 +310,19 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
         DivisoreTratteggiato()
         when {
             t.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
-            ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = t.nota)
+            ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = notaBreve)
             else -> ColonnaRitardo(
                 Testi.t(if (t.storico) Chiave.VOCE_DI_SOLITO else Chiave.VOCE_RITARDO),
                 numeroRitardo(ritardoOra),
                 coloreRitardo(p, ritardoOra, t.storico),
-                nota = t.nota,
+                nota = notaBreve,
             )
         }
     }
+    if (notaLunga != null) Text(notaLunga, style = stile(12, colore = p.testo2), modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
 }
+
+private const val NOTA_BREVE = 16
 
 @Composable
 private fun RigaOrario(ora: String, stazione: String, binario: @Composable () -> Unit) {
@@ -369,6 +404,7 @@ fun SchermataRisultati(
     var giroFatto by remember { mutableIntStateOf(0) }
     var ancora by remember { mutableIntStateOf(0) }
     var filtro by rememberSaveable { mutableStateOf(FiltroSoluzioni.TUTTI) }
+    var tutti by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(ricerca, giro) {
         if (da == null || a == null) {
@@ -401,18 +437,23 @@ fun SchermataRisultati(
     val stato by app.stato.collectAsStateWithLifecycle()
     val preferenze = remember(stato) { app.dati.preferenzeViaggioDa(stato) }
     val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) } || preferenze.sedia
-    val mostrate = remember(stato, soluzioni, filtro) { SceltaSoluzioni.mostrate(soluzioni, app.dati, da, a, filtro) }
+    val mostrate = remember(stato, soluzioni, filtro, tutti) { SceltaSoluzioni.mostrate(soluzioni, app.dati, da, a, filtro, tutti) }
 
     ContenutoRisultati(
         titolo = if (da != null && a != null) Luogo.titolo(da, a) else "",
         sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, piano.andataRitorno, adessoMs()),
-        aggiornato = quando?.let { Testi.t(Chiave.TEMPO_REALE_BREVE, OraRoma.oraMinuti(it)) },
+        // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
+        aggiornato = quando?.takeIf { soluzioni.any { v -> v.tratti.isNotEmpty() } }?.let { Testi.t(Chiave.TEMPO_REALE_BREVE, OraRoma.oraMinuti(it)) },
         filtro = filtro,
         schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici) },
         caricamento = caricamento,
         errore = errore,
         avviso = if (salaBlu) Testi.t(Chiave.SALA_BLU_PROMEMORIA) else null,
-        nota = Testi.t(Chiave.FONTE_LE_FRECCE),
+        nota = SceltaSoluzioni.nota(soluzioni),
+        trattaSalvata = if (da == null || a == null || Luogo.vale(da.codice) || Luogo.vale(a.codice)) null else app.dati.haTratta(da, a),
+        nascosti = if (tutti) null else SceltaSoluzioni.nascoste(soluzioni, app.dati, da, a),
+        arrivate = soluzioni.size,
+        ancora = soluzioni.isNotEmpty() && !ricerca.fine,
         ritorno = if (piano.andataRitorno) piano.alRitorno else null,
         azioni = AzioniRisultati(
             onIndietro = onIndietro,
@@ -438,6 +479,14 @@ fun SchermataRisultati(
             onAltre = { if (!ricerca.fine && !caricamento) ancora++ },
             onRiprova = { giro++ },
             onVerso = { piano.alRitorno = it },
+            onTratta = {
+                if (da != null && a != null) {
+                    val salvata = app.dati.tratte().firstOrNull { it.da.codice == da.codice && it.a.codice == a.codice }
+                    if (salvata == null) app.dati.aggiungiTratta(da, a) else app.dati.togliTratta(salvata.id)
+                    Toast.makeText(contesto, Testi.t(if (salvata == null) Chiave.TRATTA_NEI_TUOI else Chiave.TRATTA_TOLTA), Toast.LENGTH_SHORT).show()
+                }
+            },
+            onMostraTutti = { tutti = true },
         ),
     )
 }

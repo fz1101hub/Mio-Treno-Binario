@@ -117,7 +117,7 @@ object ProssimiTreni {
             emptyList()
         }
         val soluzioni = unisci(vendute, calcolate.await()).take(quanti)
-        val prossimi = soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s, adesso) } }
+        val prossimi = soluzioni.map { s -> async { prossimo(viaggiaTreno, tratta, s) } }
         // Con ViaggiaTreno lento quelli in ritardo si saltano: non devono far aspettare gli altri.
         val tardi = withTimeoutOrNull(4_000L) { inRitardo.await() } ?: emptyList<ProssimoTreno>().also { inRitardo.cancel() }
         if (soluzioni.isEmpty() && tardi.isEmpty()) errore?.let { throw it }
@@ -128,9 +128,16 @@ object ProssimiTreni {
     internal fun conRitardatari(prossimi: List<ProssimoTreno>, tardi: List<ProssimoTreno>, quanti: Int): List<ProssimoTreno> {
         val numeri = prossimi.mapNotNull { it.soluzione.tratte.firstOrNull()?.numero }.toSet()
         val limite = if (prossimi.size < quanti) Long.MAX_VALUE else prossimi.last().soluzione.partenzaMs
-        val utili = tardi.filter { t -> t.soluzione.tratte.first().numero !in numeri && t.soluzione.partenzaMs + (t.ritardo ?: 0) * 60_000L <= limite }
-        return (utili.sortedBy { it.soluzione.partenzaMs } + prossimi).take(quanti)
+        val utili = tardi.filter { t -> t.soluzione.tratte.first().numero !in numeri && prevista(t) <= limite }
+        // Ognuno al suo posto secondo la partenza vera: un treno puntuale fra dieci minuti viene prima di uno che parte fra
+        // quaranta. I prossimi restano in ordine d'orario: il Piano B guarda il primo, anche se è in ritardo.
+        val lista = prossimi.toMutableList()
+        for (t in utili.sortedBy { prevista(it) }) lista.add(lista.indexOfFirst { prevista(it) > prevista(t) }.let { if (it < 0) lista.size else it }, t)
+        return lista.take(quanti)
     }
+
+    /** Quando parte davvero; un treno soppresso resta alla sua ora. */
+    private fun prevista(t: ProssimoTreno): Long = t.soluzione.partenzaMs + (if (t.soppresso) 0 else t.ritardo ?: 0) * 60_000L
 
     /** I treni diretti della tratta che dovevano già essere partiti e non lo sono: dal tabellone, controllando dove vanno. */
     private suspend fun ritardatari(viaggiaTreno: ViaggiaTreno, tratta: Tratta, adesso: Long): List<ProssimoTreno> = try {
@@ -191,7 +198,7 @@ object ProssimiTreni {
         leFrecce.soluzioni(da, a, adesso)
     }
 
-    private suspend fun prossimo(viaggiaTreno: ViaggiaTreno, tratta: Tratta, s: Soluzione, adesso: Long): ProssimoTreno {
+    private suspend fun prossimo(viaggiaTreno: ViaggiaTreno, tratta: Tratta, s: Soluzione): ProssimoTreno {
         val andamento = try {
             s.tratte.firstOrNull()?.let { viaggiaTreno.andamentoDellaTappa(it) }
         } catch (e: CancellationException) {
@@ -201,7 +208,7 @@ object ProssimiTreni {
         }
         val fermata = andamento?.fermate?.firstOrNull { f -> LeFrecce.somiglianza(f.nome, tratta.da.nome) > 0.85 }
         // La sera i prossimi treni sono quelli di domani: ritardi e soppressioni di oggi non li riguardano.
-        val vivo = andamento?.takeIf { OraRoma.stessoGiorno(s.partenzaMs, adesso) }
+        val vivo = andamento?.takeIf { a -> s.tratte.firstOrNull()?.let { ViaggiaTreno.diQuestaCorsa(a, it) } == true }
         val effettivo = if (vivo == null) null else fermata?.binarioEffettivo
         val programmato = fermata?.binarioProgrammato
         return ProssimoTreno(

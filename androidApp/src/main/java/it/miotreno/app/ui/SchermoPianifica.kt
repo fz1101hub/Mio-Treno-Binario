@@ -2,9 +2,9 @@
 
 package it.miotreno.app.ui
 
+import androidx.compose.material3.SelectableDates
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.Saver
-import android.Manifest
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.widget.Toast
@@ -41,7 +41,6 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +75,7 @@ import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Un verso del viaggio: da dove, per dove, il giorno (da oggi) e l'ora scelta (null = adesso). */
@@ -89,8 +89,15 @@ class PianoViaggio {
     var da by mutableStateOf<Stazione?>(null)
     var a by mutableStateOf<Stazione?>(null)
 
+    /** Il giorno scelto, come data: riaprendo l'app dopo mezzanotte «domani» non si sposta avanti. Null = oggi. */
+    private var data by mutableStateOf<Int?>(null)
+
     /** Giorni da oggi: 0 = oggi, 1 = domani… */
-    var giorno by mutableIntStateOf(0)
+    var giorno: Int
+        get() = data?.let { (it - oggi()).coerceAtLeast(0) } ?: 0
+        set(valore) {
+            data = if (valore <= 0) null else oggi() + valore
+        }
 
     /** Ora e minuti scelti; null = adesso. */
     var ora by mutableStateOf<Pair<Int, Int>?>(null)
@@ -99,7 +106,12 @@ class PianoViaggio {
     var andataRitorno by mutableStateOf(false)
 
     /** Il giorno e l'ora scelti per il ritorno; null = quelli proposti. */
-    var tornaScelto by mutableStateOf<QuandoTorno?>(null)
+    var tornaScelto: QuandoTorno?
+        get() = torna?.let { (data, q) -> q.copy(giorno = (data - oggi()).coerceAtLeast(0)) }
+        set(valore) {
+            torna = valore?.let { oggi() + it.giorno to it }
+        }
+    private var torna by mutableStateOf<Pair<Int, QuandoTorno>?>(null)
 
     /** Nei risultati di un'andata e ritorno si guarda il ritorno. */
     var alRitorno by mutableStateOf(false)
@@ -139,7 +151,7 @@ class PianoViaggio {
 
     /** La ricerca del [verso]: tornando dal dettaglio o passando al ritorno i risultati (e quelli dopo) ci sono ancora. */
     fun ricerca(verso: VersoViaggio, nuova: () -> RicercaSoluzioni): RicercaSoluzioni {
-        val chiave = listOf(verso.da?.codice, verso.a?.codice, verso.giorno, verso.ora).joinToString("|")
+        val chiave = listOf(verso.da?.codice, verso.a?.codice, oggi() + verso.giorno, verso.ora).joinToString("|")
         val questa = ricerche.remove(chiave) ?: nuova()
         ricerche[chiave] = questa
         while (ricerche.size > 2) ricerche.remove(ricerche.keys.first())
@@ -147,12 +159,15 @@ class PianoViaggio {
     }
 
     companion object {
+        /** Il giorno di oggi in Italia, contato dal 1970. */
+        private fun oggi(): Int = OraRoma.daEpoch(adessoMs()).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) }.toInt()
+
         /** Stazioni, giorno e ora restano anche se Android ricrea la schermata o chiude l'app in background. */
         val Ricordo: Saver<PianoViaggio, Any> = listSaver(
             save = { p ->
                 listOf(
-                    p.da?.codice.orEmpty(), p.da?.nome.orEmpty(), p.a?.codice.orEmpty(), p.a?.nome.orEmpty(), p.giorno, p.ora?.first ?: -1, p.ora?.second ?: -1,
-                    p.andataRitorno, p.alRitorno, p.tornaScelto?.giorno ?: -1, p.tornaScelto?.ora ?: 0, p.tornaScelto?.minuto ?: 0,
+                    p.da?.codice.orEmpty(), p.da?.nome.orEmpty(), p.a?.codice.orEmpty(), p.a?.nome.orEmpty(), p.data ?: -1, p.ora?.first ?: -1, p.ora?.second ?: -1,
+                    p.andataRitorno, p.alRitorno, p.torna?.first ?: -1, p.torna?.second?.ora ?: 0, p.torna?.second?.minuto ?: 0,
                 )
             },
             restore = { v ->
@@ -160,11 +175,11 @@ class PianoViaggio {
                     fun stazione(i: Int) = (v[i] as String).ifEmpty { null }?.let { Stazione(it, v[i + 1] as String) }
                     da = stazione(0)
                     a = stazione(2)
-                    giorno = v[4] as Int
+                    data = (v[4] as Int).takeIf { it >= 0 }
                     ora = (v[5] as Int).takeIf { it >= 0 }?.let { it to v[6] as Int }
                     andataRitorno = v[7] as Boolean
                     alRitorno = v[8] as Boolean
-                    tornaScelto = (v[9] as Int).takeIf { it >= 0 }?.let { QuandoTorno(it, v[10] as Int, v[11] as Int) }
+                    torna = (v[9] as Int).takeIf { it >= 0 }?.let { it to QuandoTorno(0, v[10] as Int, v[11] as Int) }
                 }
             },
         )
@@ -382,16 +397,20 @@ fun SchermataPianifica(
             }
         }
     }
-    LaunchedEffect(tratte.map { it.id }) {
-        for (t in tratte.take(MASSIMO_TRATTE)) {
-            val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
-            prossimi[t.id] = try {
-                ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, verso, 1).firstOrNull()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
+    MentreSiVede(tratte.map { it.id }) {
+        while (true) {
+            for (t in tratte.take(MASSIMO_TRATTE)) {
+                val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
+                prossimi[t.id] = try {
+                    ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, verso, 1).firstOrNull()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Senza risposta resta quello di prima, finché non è partito.
+                    prossimi[t.id]?.takeIf { it.soluzione.partenzaMs > adessoMs() }
+                }
             }
+            delay(AGGIORNA_TRATTE_MS)
         }
     }
     val righe = tratte.take(MASSIMO_TRATTE).mapIndexed { i, t ->
@@ -406,7 +425,7 @@ fun SchermataPianifica(
     // Con «Porta a porta» accesa va bene anche un indirizzo («da via Ostiense 100 a Milano»).
     suspend fun cercaDettata(nome: String): Stazione? =
         app.viaggiaTreno.cercaStazioni(nome).firstOrNull() ?: app.stazioniDalTelefono(nome, 1).firstOrNull()
-            ?: if (app.dati.attiva(Funzione.PORTA)) Indirizzi.cerca(contesto, nome, 1).firstOrNull() else null
+            ?: if (app.dati.attiva(Funzione.PORTA)) Indirizzi.cerca(contesto, nome, 1)?.firstOrNull() else null
 
     // «Detta»: il riconoscimento vocale di Android, poi la frase diventa partenza, arrivo, giorno e ora.
     val dettatura = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { esito ->
@@ -441,9 +460,7 @@ fun SchermataPianifica(
             }
         }
     }
-    val permessoPosizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { esiti ->
-        if (esiti.values.any { it }) cercaVicina()
-    }
+    val permessoPosizione = rememberPermesso(*PERMESSI_POSIZIONE) { dato -> if (dato) cercaVicina() }
 
     ContenutoPianifica(
         da = piano.da?.nomeBello,
@@ -460,15 +477,16 @@ fun SchermataPianifica(
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     .putExtra(RecognizerIntent.EXTRA_PROMPT, Testi.t(Chiave.DETTA_DESCRIZIONE))
-                runCatching { dettatura.launch(intent) }
+                    // Nella lingua dell'app, che può non essere quella del telefono.
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Testi.lingua.codice)
+                runCatching { dettatura.launch(intent) }.onFailure { Toast.makeText(contesto, Testi.t(Chiave.DETTA_ASSENTE), Toast.LENGTH_LONG).show() }
             },
             onTreno = onCercaTreno,
             onStazione = onStazione,
             onDa = onScegliDa,
             onA = onScegliA,
             onVicina = {
-                if (PosizioneTelefono.permesso(contesto)) cercaVicina()
-                else permessoPosizione.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                if (PosizioneTelefono.permesso(contesto)) cercaVicina() else permessoPosizione()
             },
             onData = { mostraData = Campo.ANDATA },
             onOra = { mostraOra = Campo.ANDATA },
@@ -489,7 +507,12 @@ fun SchermataPianifica(
         val torna = piano.ritorno.takeIf { campo == Campo.RITORNO }
         // Il DatePicker lavora in UTC: si passa la mezzanotte UTC dello stesso giorno di calendario.
         val oggiUtc = OraRoma.daEpoch(adessoMs()).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) * 86_400_000L }
-        val statoData = rememberDatePickerState(initialSelectedDateMillis = oggiUtc + (torna?.giorno ?: piano.giorno) * 86_400_000L)
+        val daOggi = remember(oggiUtc) {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= oggiUtc
+            }
+        }
+        val statoData = rememberDatePickerState(initialSelectedDateMillis = oggiUtc + (torna?.giorno ?: piano.giorno) * 86_400_000L, selectableDates = daOggi)
         DatePickerDialog(
             onDismissRequest = { mostraData = null },
             confirmButton = {
@@ -534,3 +557,4 @@ fun SchermataPianifica(
 }
 
 private const val MASSIMO_TRATTE = SchedaPianifica.MASSIMO_TRATTE
+private const val AGGIORNA_TRATTE_MS = 2 * 60_000L

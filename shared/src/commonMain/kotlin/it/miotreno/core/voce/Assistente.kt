@@ -142,8 +142,7 @@ object FrasiVoce {
         val vicini = Scioperi.prossimi(elenco, adessoMs).filter { it.tocca(adessoMs, fine) }
         if (vicini.isEmpty()) return RispostaVoce(Testi.t(Chiave.VOCE_SCIOPERI_NESSUNO))
         val quando = vicini.take(3).map { s ->
-            val d = OraRoma.daEpoch(s.inizioMs ?: adessoMs)
-            val giorno = "${Formati.nomeGiorno(d.giornoSettimana)} ${d.giorno} ${Formati.nomeMese(d.mese)}"
+            val giorno = Formati.giornoEsteso(s.inizioMs ?: adessoMs, conAnno = false)
             if (s.nazionale) Testi.t(Chiave.VOCE_SCIOPERO_DEL, giorno) else giorno
         }.distinct()
         return RispostaVoce(Testi.t(Chiave.VOCE_SCIOPERI, quando.joinToString(", ")))
@@ -297,5 +296,11 @@ class Assistente(
         /** Linea d'aria allungata del 30%, al passo delle preferenze. */
         fun minutiAPiedi(tu: Posizione, stazione: Posizione, metriAlMinuto: Int): Int =
             (Stima.distanzaKm(tu, stazione) * 1000 * 1.3 / metriAlMinuto).roundToInt().coerceAtLeast(1)
+
+        /** Come [minutiAPiedi], ma null oltre un'ora e mezza: chi è in un'altra città non va in stazione a piedi. */
+        fun minutiUtili(tu: Posizione, stazione: Posizione, metriAlMinuto: Int): Int? =
+            minutiAPiedi(tu, stazione, metriAlMinuto).takeIf { it <= PIEDI_UTILI }
+
+        private const val PIEDI_UTILI = 90
     }
 }

@@ -1,6 +1,7 @@
 package it.miotreno.core.regole
 
 import it.miotreno.core.fonti.Francia
+import it.miotreno.core.fonti.Italo
 import it.miotreno.core.puntualita.StatistichePuntualita
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.testi.Chiave
@@ -82,6 +83,15 @@ data class EsitoIndennizzo(
 object IndennizzoTreno {
     const val TRENITALIA = "https://www.trenitalia.com/content/trenitalia/it/informazioni/la-guida-del-viaggiatore/indennita-per-ritardo.html"
     const val ITALO = "https://www.italotreno.com/it/contatti-supporto"
+    const val TRENORD = "https://www.trenord.it/assistenza/servizi/rimborsi-e-indennizzi/rimborso-per-altre-cause/"
+
+    fun italo(categoria: String): Boolean = categoria.trim().uppercase().let { it == "ITALO" || it == Italo.SIGLA }
+
+    /** Le linee S, i RegioExpress e il Malpensa Express sono di Trenord: Trenitalia non risponde dei suoi ritardi. */
+    fun trenord(categoria: String): Boolean = categoria.trim().uppercase() in setOf("S", "RE", "REX", "MXP", "SUB")
+
+    /** Dove si chiede l'indennizzo per un treno di questa categoria. */
+    fun link(categoria: String): String = if (italo(categoria)) ITALO else if (trenord(categoria)) TRENORD else TRENITALIA
 
     /** Solo per i treni arrivati: il ritardo che conta è quello all'arrivo. */
     fun esito(a: Andamento): EsitoIndennizzo? {

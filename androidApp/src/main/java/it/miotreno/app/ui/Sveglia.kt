@@ -1,9 +1,6 @@
 package it.miotreno.app.ui
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -132,7 +129,7 @@ fun ContenutoSveglia(
                             .selectable(selected = scelto, role = Role.RadioButton) { azioni.onMassimo(m) }.padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(Testi.t(Chiave.MINUTI_BREVE, m.toString()), style = stile(14, FontWeight.Medium, if (scelto) Color.White else p.suChip))
+                        Text(Testi.t(Chiave.MINUTI_BREVE, m.toString()), style = stile(14, FontWeight.Medium, if (scelto) p.suSelezione else p.suChip))
                     }
                 }
             }
@@ -184,6 +181,7 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
     val esatta = alRitorno { SvegliaAndroid.puoEsatta(contesto) }
     val conNotifiche = rememberConNotifiche()
     LaunchedEffect(Unit) { app.aggiornaScioperi() }
+    LaunchedEffect(accesa) { app.dati.confermaSveglia() }
 
     val v = remember(imp, tratta, scioperi) { SchedaSveglia.pagina(imp, tratta, scioperi, adessoMs()) }
     ContenutoSveglia(
@@ -203,11 +201,7 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
             onOra = { scegliOra = true },
             onTreno = { scegliTreno = true },
             onMassimo = { app.dati.sveglia = SchedaSveglia.conMassimo(imp, it) },
-            onPermesso = {
-                runCatching {
-                    contesto.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + contesto.packageName)))
-                }
-            },
+            onPermesso = { apriPermessoSveglie(contesto) },
         ),
     )
 
@@ -272,7 +266,7 @@ private fun SceltaTrenoMattina(app: MioTrenoApp, imp: ImpostazioniSveglia, tratt
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(iniziali.getOrElse(g - 1) { g.toString() }, style = stile(14, FontWeight.Medium, if (scelto) Color.White else p.suChip))
+                    Text(iniziali.getOrElse(g - 1) { g.toString() }, style = stile(14, FontWeight.Medium, if (scelto) p.suSelezione else p.suChip))
                 }
             }
         }

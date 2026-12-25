@@ -1,5 +1,14 @@
 {
   "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
+  "senzaOrario": [
+    ["Padova", 45.4077, 11.8734, 7], ["Vicenza", 45.5466, 11.5475, 6], ["Rovigo", 45.0700, 11.7900, 4], ["Belluno", 46.1400, 12.2170, 4], ["Verona", 45.4384, 10.9916, 8],
+    ["Udine", 46.0626, 13.2348, 5], ["Pordenone", 45.9564, 12.6605, 4], ["Modena", 44.6471, 10.9252, 6], ["Reggio Emilia", 44.6983, 10.6312, 6], ["Piacenza", 45.0526, 9.6930, 5],
+    ["Ravenna", 44.4184, 12.2035, 6], ["Faenza", 44.2857, 11.8833, 3], ["Forli", 44.2226, 12.0408, 5], ["Cesena", 44.1391, 12.2431, 5], ["Rimini", 44.0593, 12.5685, 7],
+    ["Asti", 44.9008, 8.2064, 4], ["Alessandria", 44.9130, 8.6150, 5], ["Cuneo", 44.3907, 7.5486, 4], ["Novara", 45.4469, 8.6222, 5], ["Vercelli", 45.3202, 8.4185, 4],
+    ["Pavia", 45.1850, 9.1582, 4], ["Lodi", 45.3145, 9.5037, 3], ["Como", 45.8081, 9.0852, 4], ["Bergamo", 45.6950, 9.6700, 5], ["Brescia", 45.5390, 10.2200, 7],
+    ["Cremona", 45.1336, 10.0220, 4], ["Mantova", 45.1564, 10.7914, 4], ["Savona", 44.3079, 8.4811, 4], ["La Spezia", 44.1024, 9.8241, 5], ["Salerno", 40.6740, 14.7697, 5],
+    ["Caserta", 41.0740, 14.3320, 4], ["Foggia", 41.4622, 15.5446, 5], ["Siracusa", 37.0690, 15.2870, 5], ["Latina", 41.4676, 12.9037, 5]
+  ],
   "citta": [
     {"id": "roma", "nome": "Roma", "linee": {"MEA": "A", "MEB": "B", "MEB1": "B1", "MEC": "C"}, "fonti": [
       {"url": ["https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"], "azienda": "ATAC", "attribuzione": "Roma Servizi per la Mobilità"}]},

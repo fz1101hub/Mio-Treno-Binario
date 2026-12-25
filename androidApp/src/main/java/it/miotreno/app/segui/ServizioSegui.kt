@@ -76,6 +76,8 @@ class ServizioSegui : Service() {
             fermati()
             return START_NOT_STICKY
         }
+        // Il telefono può essere stato svegliato solo per questo: resta acceso finché il primo giro non è finito.
+        tieniAcceso(this)
         creaCanale(this)
         val treno = app.dati.trenoSeguito(adessoMs())
         val partito = runCatching {
@@ -103,10 +105,15 @@ class ServizioSegui : Service() {
             val treno = app.dati.trenoSeguito(adessoMs()) ?: break
             val c = controllo?.takeIf { it.diTreno(treno) } ?: ControlloAvvisi.da(memoria.getString(MEMORIA, null), treno).also { ultimo = null }
             controllo = c
+            // Se il telefono si addormenta mentre si aspetta la rete, la sveglia di sistema lo riaccende.
+            prenota(ATTESA_RETE_MS)
             val fresco = senzaErrori { withTimeoutOrNull(25_000) { app.viaggiaTreno.andamento(treno.codiceOrigine, treno.numero, treno.dataPartenzaMs) } }
             // Mentre si aspettava la rete il treno può essere cambiato (o si è smesso di seguirlo).
             if (app.dati.trenoSeguito(adessoMs())?.let(c::diTreno) != true) continue
-            if (fresco != null) ultimo = fresco
+            if (fresco != null) {
+                ultimo = fresco
+                app.ultimoSeguito = adessoMs() to fresco
+            }
             val a = ultimo
             if (a != null) {
                 c.controlla(a, treno, adessoMs()).forEach { avvisa(it, pianoB(it, treno, a)) }
@@ -115,7 +122,7 @@ class ServizioSegui : Service() {
             if (fresco != null) {
                 // Viaggio con cambio: sceso dal primo treno, si segue il seguente con le stesse scelte.
                 val dopo = Seguito.trenoDopo(treno, fresco)
-                val altro = dopo?.let { senzaErrori { app.viaggiaTreno.andamentoDiOggi(it.numero) } }
+                val altro = dopo?.let { senzaErrori { app.viaggiaTreno.andamentoDelTratto(it) } }
                 if (dopo != null && altro != null) {
                     app.diario.registra(fresco, treno.sigla, treno.sali, treno.scendi)
                     app.dati.segui(Seguito.seguente(treno, dopo, altro))
@@ -163,15 +170,21 @@ class ServizioSegui : Service() {
     /** Aspetta [ms], o meno se arriva una richiesta; se il telefono dorme lo riaccende la sveglia di sistema. */
     private suspend fun aspetta(ms: Long) {
         val am = getSystemService(AlarmManager::class.java)
+        prenota(ms)
+        lasciaDormire()
+        // La sveglia di sistema fa partire il giro; il timer è di riserva, un po' dopo, così il giro è uno solo.
+        withTimeoutOrNull(if (esatte(am)) ms + 10_000L else ms) { giro.receive() }
+        am.cancel(intentoGiro(this))
+    }
+
+    /** La sveglia di sistema del prossimo giro, fra [ms]. */
+    private fun prenota(ms: Long) {
+        val am = getSystemService(AlarmManager::class.java) ?: return
         val quando = adessoMs() + ms
         runCatching {
             if (esatte(am)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intentoGiro(this))
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intentoGiro(this))
         }
-        lasciaDormire()
-        // La sveglia di sistema fa partire il giro; il timer è di riserva, un po' dopo, così il giro è uno solo.
-        withTimeoutOrNull(if (esatte(am)) ms + 10_000L else ms) { giro.receive() }
-        am.cancel(intentoGiro(this))
     }
 
     override fun onDestroy() {
@@ -189,15 +202,16 @@ class ServizioSegui : Service() {
 
     /** Un avviso che suona una volta: cambio di binario, ritardo che cresce, soppressione. */
     private fun avvisa(avviso: AvvisoSeguito, pianoB: String?) {
+        if (avviso.tipo == TipoAvvisoSeguito.SVEGLIA) {
+            // «Sveglia prima di scendere»: suona come una sveglia, anche se dormi. È una scelta fatta per questo treno:
+            // vale anche con gli avvisi spenti.
+            SvegliaAndroid.allarme(this, avviso.titolo, avviso.testo)
+            return
+        }
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
         val locali = (application as MioTrenoApp).locali
         // «Avvisi su questo dispositivo» spento: nessun avviso qui (la notifica fissa resta).
         if (!locali.avvisi) return
-        if (avviso.tipo == TipoAvvisoSeguito.SVEGLIA) {
-            // «Sveglia prima di scendere»: suona come una sveglia, anche se dormi.
-            SvegliaAndroid.allarme(this, avviso.titolo, avviso.testo)
-            return
-        }
         val apri = PendingIntent.getActivity(
             this, if (pianoB == null) 2 else 40,
             Intent(this, MainActivity::class.java).putExtra(MainActivity.APRI, pianoB ?: MainActivity.APRI_IN_VIAGGIO)
@@ -326,16 +340,20 @@ class ServizioSegui : Service() {
 
         private fun esatte(am: AlarmManager): Boolean = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
 
-        /** La sveglia di sistema: il telefono resta acceso il tempo di un giro. */
-        fun svegliato(context: Context) {
-            if (!attivo) {
-                riprendi(context)
-                return
-            }
+        /** Quanto si aspetta la rete prima che la sveglia di sistema faccia ripartire il giro. */
+        private const val ATTESA_RETE_MS = 60_000L
+
+        private fun tieniAcceso(context: Context) {
             val blocco = tieniSveglio ?: context.applicationContext.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MioTreno:segui").apply { setReferenceCounted(false) }.also { tieniSveglio = it }
             blocco.acquire(40_000L)
-            giro.trySend(Unit)
+        }
+
+        /** La sveglia di sistema: il telefono resta acceso il tempo di un giro. */
+        fun svegliato(context: Context) {
+            if (!attivo && (context.applicationContext as MioTrenoApp).dati.trenoSeguito(adessoMs()) == null) return
+            tieniAcceso(context)
+            if (attivo) giro.trySend(Unit) else riprendi(context)
         }
 
         /** Riprende il treno seguito se il servizio non gira: all'apertura dell'app, dopo un riavvio o un aggiornamento. */
@@ -382,12 +400,16 @@ class ServizioSegui : Service() {
             ContextCompat.startForegroundService(context, Intent(context, ServizioSegui::class.java))
         }
 
+        /** Oltre, una notifica fissa fino alla partenza e una richiesta ogni cinque minuti sono troppo. */
+        private const val LONTANO_MS = 2 * 3_600_000L
+
         /** Quanto prima della partenza compare la notifica. */
         private const val PRIMA_MS = 30 * 60_000L
 
         /**
          * Inizia a seguire: subito se manca poco alla partenza, altrimenti una sveglia esatta fa partire il servizio
-         * 30 minuti prima (più il tempo a piedi se c'è «Quando devo uscire»). Senza sveglie esatte parte subito.
+         * 30 minuti prima (più il tempo a piedi se c'è «Quando devo uscire»). Senza il permesso delle sveglie esatte parte
+         * subito; se però mancano ore, una sveglia inesatta chiede con una notifica di farlo partire.
          */
         fun programma(context: Context, treno: TrenoSeguito) {
             val am = context.getSystemService(AlarmManager::class.java)
@@ -399,8 +421,14 @@ class ServizioSegui : Service() {
             val partenza = treno.partenzaMs
             val piedi = if (treno.opzioni.uscire) (treno.minutiAPiedi ?: 0) + ControlloAvvisi.MARGINE_USCITA else 0
             val inizio = partenza?.let { it - PRIMA_MS - piedi * 60_000L }
-            if (inizio == null || inizio <= adessoMs() + 60_000L || am == null || !esatte(am)) {
+            if (inizio == null || inizio <= adessoMs() + 60_000L || am == null) {
                 avvia(context)
+                return
+            }
+            if (!esatte(am)) {
+                // Mezz'ora di margine: quella inesatta può arrivare tardi.
+                val presto = inizio - 30 * 60_000L
+                if (presto - adessoMs() < LONTANO_MS) avvia(context) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, presto, intento)
                 return
             }
             runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, inizio, intento) }.onFailure { avvia(context) }
@@ -440,6 +468,6 @@ class ServizioSegui : Service() {
 class RicevitoreSegui : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
-        if (intent.action == ServizioSegui.AZIONE_GIRO) ServizioSegui.svegliato(context) else ServizioSegui.riprendi(context)
+        ServizioSegui.svegliato(context)
     }
 }

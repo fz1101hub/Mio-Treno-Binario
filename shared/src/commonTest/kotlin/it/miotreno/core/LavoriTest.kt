@@ -6,6 +6,8 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tratte.Tratta
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class LavoriTest {
     private val xml = """
@@ -41,7 +43,18 @@ class LavoriTest {
         val adesso = 1796229000000 // 2 dicembre 2026
         // ORTE – CHIUSI è di più di 30 giorni fa; BRESCIA non c'entra
         assertEquals(listOf("LINEA ROMA – AVEZZANO"), Lavori.perTratte(avvisi, tratte, adesso).map { it.titolo })
-        assertEquals(setOf("ROMA", "OSTIENSE", "ORTE"), Lavori.parole(tratte))
+        assertEquals(listOf(listOf("roma"), listOf("ostiense")), Lavori.nomi("ROMA OSTIENSE"))
+        assertEquals(listOf(listOf("lamezia", "terme")), Lavori.nomi("LAMEZIA TERME CENTRALE"))
+        assertEquals(listOf(listOf("villa", "san", "giovanni")), Lavori.nomi("VILLA SAN GIOVANNI"))
+        assertEquals(listOf(listOf("torino")), Lavori.nomi("TORINO PORTA NUOVA"))
+        fun nomina(testo: String, stazione: String) = Lavori.nomina(testo, listOf(Stazione("S1", stazione)))
+        assertTrue(nomina("LINEA MILANO – RHO", "RHO"))
+        assertTrue(nomina("Lavori fra Rimini e Forlì", "FORLI'"))
+        assertTrue(nomina("Stazione Ostiense, lavori notturni", "ROMA OSTIENSE"))
+        assertFalse(nomina("LINEA PISTOIA – MONTECATINI TERME", "LAMEZIA TERME CENTRALE"))
+        assertFalse(nomina("LINEA MILANO – SESTO SAN GIOVANNI", "VILLA SAN GIOVANNI"))
+        assertFalse(nomina("LINEA MILANO – SESTO SAN GIOVANNI", "SAN GIOVANNI VALDARNO"))
+        assertFalse(nomina("Verona Porta Nuova: binari chiusi", "CHIUSI"))
     }
 
     @Test

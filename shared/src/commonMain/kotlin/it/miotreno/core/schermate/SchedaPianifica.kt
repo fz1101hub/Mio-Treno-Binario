@@ -85,7 +85,7 @@ object SchedaPianifica {
     fun testoGiorno(giorno: Int, adessoMs: Long): String = when (giorno) {
         0 -> Testi.t(Chiave.OGGI)
         1 -> Testi.t(Chiave.DOMANI)
-        else -> OraRoma.daEpoch(giornoMs(giorno, adessoMs)).let { "${it.giorno} ${Formati.nomeMese(it.mese)}" }
+        else -> Formati.giornoBreve(giornoMs(giorno, adessoMs))
     }
 
     /** «Adesso» o «8:30». */

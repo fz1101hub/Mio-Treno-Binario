@@ -158,14 +158,14 @@ class PortaAPortaTest {
         val c = CercaUrbana(ReteUrbana.leggi(pacco)!!)
         val da = Punto(41.8640, 12.4830)
         val a = Punto(41.9104, 12.5305)
-        // Quattro minuti a piedi, la metro delle 8:10 e un minuto per la stazione.
+        // Cinque minuti a piedi, uno prima della metro delle 8:10, e uno per la stazione.
         val v = assertNotNull(c.parti(da, a, giorno, 8 * 60))
-        assertEquals(listOf(486 to 490, 490 to 510, 510 to 511), v.pezzi.map { it.parte to it.arriva })
+        assertEquals(listOf(484 to 489, 490 to 510, 510 to 511), v.pezzi.map { it.parte to it.arriva })
         assertEquals(listOf(null, "B", null), v.pezzi.map { it.linea?.nome })
         assertEquals("Garbatella" to "Tiburtina FS", v.pezzi[1].da to v.pezzi[1].a)
-        // Per essere lì alle 9 serve la metro delle 8:30: si esce alle 8:26.
-        assertEquals(506 to 531, assertNotNull(c.arriva(da, a, giorno, 540)).let { it.parte to it.arriva })
-        assertEquals(listOf(25), c.minutiPer(da, listOf(a), giorno, 8 * 60 + 6, avanti = true).toList())
+        // Per essere lì alle 9 serve la metro delle 8:30: si esce alle 8:24.
+        assertEquals(504 to 531, assertNotNull(c.arriva(da, a, giorno, 540)).let { it.parte to it.arriva })
+        assertEquals(listOf(27), c.minutiPer(da, listOf(a), giorno, 8 * 60 + 4, avanti = true).toList())
         // A notte fonda non c'è niente, e un posto lontano non si raggiunge.
         assertNull(c.parti(da, a, giorno, 60))
         assertNull(c.parti(Punto(44.39, 7.54), a, giorno, 480))
@@ -190,16 +190,16 @@ class PortaAPortaTest {
         val coppie = PortaAPorta.coppie(casa, milano, ms(8, 0))
         assertEquals(listOf("S08409" to "S01700"), coppie.map { it.da.codice to it.a.codice })
         val s = PortaAPorta.completa(casa, milano, ms(8, 0), coppie.flatMap { c -> c.soluzioni.map { c to it } }).single()
-        // Il Frecciarossa è alle 8:45: con cinque minuti per il binario basta uscire alle 8:16.
-        assertEquals("8:16" to "12:00", s.partenza to s.arrivo)
+        // Il Frecciarossa è alle 8:45: con cinque minuti per il binario basta uscire alle 8:14.
+        assertEquals("8:14" to "12:00", s.partenza to s.arrivo)
         assertTrue(s.aTratti && s.dopo.isEmpty())
         assertEquals("Via Ostiense 100, Roma", s.origine)
         val strada = assertNotNull(SchedaUrbana.strada(s))
-        assertEquals("Esci alle 8:16 · Metro B", strada.brevePrima)
-        assertEquals(listOf("A piedi 4 min", "Metro B verso Rebibbia", "A piedi 2 min"), strada.prima.map { it.titolo })
+        assertEquals("Esci alle 8:14 · Metro B", strada.brevePrima)
+        assertEquals(listOf("A piedi 5 min", "Metro B verso Rebibbia", "A piedi 2 min"), strada.prima.map { it.titolo })
         assertEquals(listOf("fino a Garbatella · 260 m", "da Garbatella a Termini · 2 fermate", "fino a Roma Termini · 80 m"), strada.prima.map { it.sotto })
         val riga = rigaDa(ViaggioConCambio.soloOrario(s), preferita = false)
-        assertEquals("Esci alle 8:16 · Metro B", riga.prima)
+        assertEquals("Esci alle 8:14 · Metro B", riga.prima)
         assertEquals("Frecciarossa 9600", riga.treni)
         // Chi esce alle 8:20 il treno delle 8:45 non lo prende.
         assertEquals(emptyList(), PortaAPorta.completa(casa, milano, ms(8, 20), coppie.flatMap { c -> c.soluzioni.map { c to it } }))
@@ -208,7 +208,7 @@ class PortaAPortaTest {
     @Test
     fun senzaTreniCiSonoIMezziDellaCitta() = runTest {
         val trovati = PortaAPorta.inCitta(casa, tiburtina, ms(8, 0), 3)
-        assertEquals(listOf("8:06" to "8:31", "8:16" to "8:41", "8:26" to "8:51"), trovati.map { it.partenza to it.arrivo })
+        assertEquals(listOf("8:04" to "8:31", "8:14" to "8:41", "8:24" to "8:51"), trovati.map { it.partenza to it.arrivo })
         val riga = rigaDa(ViaggioConCambio.soloOrario(trovati.first()), preferita = false)
         assertEquals("Metro B", riga.treni)
         assertNull(riga.prima)
@@ -246,10 +246,10 @@ class PortaAPortaTest {
         dati.impostaFunzione(Funzione.PORTA, true)
         val metro = SchedaPianoB.inCitta(treni, tratta, dati, ms(8, 5))
         val p = assertNotNull(SchedaPianoB.pagina(treni, tratta, dati, ms(8, 5), metro))
-        assertEquals(listOf("8:27 → 8:44", "8:14 → 8:41", "8:42 → 8:59"), p.opzioni.map { it.orari })
-        assertEquals("Metro B da Piramide · 9 min a piedi", p.opzioni[1].mezzo)
+        assertEquals(listOf("8:27 → 8:44", "8:20 → 8:51", "8:42 → 8:59"), p.opzioni.map { it.orari })
+        assertEquals("Metro B da Piramide · 12 min a piedi", p.opzioni[1].mezzo)
         assertEquals("Serve un biglietto ATAC", p.opzioni[1].valido)
-        assertEquals("+12 min sul previsto", p.opzioni[1].sulPrevisto)
+        assertEquals("+22 min sul previsto", p.opzioni[1].sulPrevisto)
         assertEquals(listOf(false, true, false), p.opzioni.map { it.inCitta })
     }
 

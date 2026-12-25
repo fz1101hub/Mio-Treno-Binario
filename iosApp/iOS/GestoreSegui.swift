@@ -115,7 +115,7 @@ final class GestoreSegui {
 
         // Viaggi con cambio: sceso dal primo treno si passa da soli al seguente, nella stessa Live Activity.
         if let dopo = Seguito.shared.trenoDopo(treno: treno, a: a),
-           let altro = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: dopo.numero) {
+           let altro = try? await ambiente.viaggiaTreno.andamentoDelTratto(p: dopo) {
             guard !Task.isCancelled, inCorso == nil || inCorso == Self.nome(treno) else { return true }
             for avviso in avvisi { await notifica(avviso, apri: "inViaggio") }
             ambiente.diario.registra(andamento: a, sigla: treno.sigla, sali: treno.sali, scendi: treno.scendi)

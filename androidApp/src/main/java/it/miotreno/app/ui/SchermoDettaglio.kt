@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +51,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
@@ -66,6 +66,7 @@ import it.miotreno.core.schermate.DettaglioCorsa
 import it.miotreno.core.schermate.datiDettaglio
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.delay
 
 class AzioniDettaglio(
     val onIndietro: () -> Unit = {},
@@ -243,10 +244,10 @@ private fun RigaInGrassetto(etichetta: String, testo: String) {
 
 /** Pulsante con contorno da 48 dp e testo verde (Salva orario, Condividi). */
 @Composable
-fun PulsanteContorno(testo: String, icona: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier, descrizione: String? = null) {
+fun PulsanteContorno(testo: String, icona: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier, descrizione: String? = null, altezza: Dp = 48.dp) {
     val p = colori
     Row(
-        modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).border(1.dp, p.bordo, RoundedCornerShape(24.dp))
+        modifier.heightIn(min = altezza).clip(RoundedCornerShape(24.dp)).border(1.dp, p.bordo, RoundedCornerShape(24.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (descrizione != null) Modifier.clearAndSetSemantics { contentDescription = descrizione; role = Role.Button } else Modifier),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -293,12 +294,19 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     val stato by app.stato.collectAsStateWithLifecycle()
     val seguito = remember(stato) { app.dati.trenoSeguito(adessoMs()) }
 
-    LaunchedEffect(tappa.numero) {
-        val d = DettaglioCorsa.scarica(app.viaggiaTreno, app.puntualita(), tappa)
-        andamento = d.andamento
-        quando = d.quandoMs
-        affidabilita = d.affidabilita
-        co2 = d.co2
+    MentreSiVede(tappa.numero, tappa.partenzaMs) {
+        while (true) {
+            val d = DettaglioCorsa.scarica(app.viaggiaTreno, app.puntualita(), tappa)
+            // Senza rete resta l'ultimo dato, con la sua ora.
+            if (d.andamento != null || andamento == null) {
+                andamento = d.andamento
+                quando = d.quandoMs
+            }
+            affidabilita = d.affidabilita ?: affidabilita
+            co2 = d.co2 ?: co2
+            if (Agenda.futuro(tappa.partenzaMs, adessoMs())) break
+            delay(60_000)
+        }
     }
 
     val a = andamento

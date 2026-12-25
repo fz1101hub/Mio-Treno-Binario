@@ -13,8 +13,6 @@ import it.miotreno.core.tempo.adessoMs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -46,6 +44,11 @@ object ControlloRegistro {
         SveglieInesatte.metti(context, NOME, prossimo(adessoMs()), intento(context))
     }
 
+    /** Aprendo l'app la sera: se la sveglia delle 23:40 non arriva (telefono spento), qualcosa di oggi c'è già. */
+    suspend fun controllaAllApertura(context: Context) {
+        if (OraRoma.daEpoch(adessoMs()).ora >= 12) controlla(context)
+    }
+
     fun annulla(context: Context) {
         SveglieInesatte.togli(context, NOME, intento(context))
     }
@@ -66,16 +69,7 @@ object ControlloRegistro {
         val adesso = adessoMs()
         val treni = app.dati.treniPreferiti()
         if (treni.isEmpty()) return
-        val nuovi = withTimeoutOrNull(8_000) {
-            withContext(Dispatchers.IO) {
-                treni.map { t ->
-                    async {
-                        runCatching { app.viaggiaTreno.andamentoDiOggi(t.numero) }.getOrNull()
-                            ?.let { RegistroPreferiti.daAndamento(it, t, adesso) }
-                    }
-                }.awaitAll().filterNotNull()
-            }
-        }.orEmpty()
+        val nuovi = withTimeoutOrNull(8_000) { withContext(Dispatchers.IO) { RegistroPreferiti.diStasera(app.viaggiaTreno, treni, adesso) } }.orEmpty()
         if (nuovi.isEmpty()) return
         withContext(Dispatchers.IO) {
             val tutto = RegistroPreferiti.aggiungi(leggi(context), nuovi, adesso)

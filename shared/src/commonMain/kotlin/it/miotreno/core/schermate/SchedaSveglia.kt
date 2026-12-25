@@ -97,11 +97,12 @@ object SchedaSveglia {
         return imp.copy(numero = primo?.numero, sigla = primo?.nomeTreno ?: "", partenzaMinuti = d.ora * 60 + d.minuto)
     }
 
-    /** I treni della tratta di domani mattina, dopo l'ora della sveglia. */
+    /** I treni della tratta nel prossimo giorno di sveglia (il sabato sera quelli di lunedì), dopo l'ora scelta. */
     @Throws(Exception::class)
     suspend fun treni(leFrecce: LeFrecce, tratta: Tratta, imp: ImpostazioniSveglia, adessoMs: Long): List<Soluzione> {
         val domani = OraRoma.daEpoch(OraRoma.mezzanotte(adessoMs) + 30 * 3_600_000L)
-        val da = OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, imp.ora, imp.minuto) + 20 * 60_000L
+        val sveglia = Sveglia.prossima(imp, adessoMs) ?: OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, imp.ora, imp.minuto)
+        val da = sveglia + 20 * 60_000L
         return OrarioTratta.fra(leFrecce, tratta.da, tratta.a)?.soluzioni(da).orEmpty().take(6)
     }
 }

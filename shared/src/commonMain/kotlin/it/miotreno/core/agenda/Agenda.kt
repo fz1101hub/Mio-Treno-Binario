@@ -1,5 +1,6 @@
 package it.miotreno.core.agenda
 
+import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
@@ -45,13 +46,21 @@ data class ViaggioInProgramma(
 }
 
 object Agenda {
-    /** Un viaggio di un altro giorno: non si può ancora seguire (i treni dal vivo sono solo quelli di oggi), si mette in agenda. */
-    fun futuro(partenzaMs: Long, adessoMs: Long): Boolean = partenzaMs > adessoMs && !OraRoma.stessoGiorno(partenzaMs, adessoMs)
+    /**
+     * Un viaggio di un altro giorno: non si può ancora seguire (i treni dal vivo sono solo quelli di oggi), si mette in
+     * agenda. Quello delle 0:10 visto alle 23:50 si segue: è già in viaggio.
+     */
+    fun futuro(partenzaMs: Long, adessoMs: Long): Boolean = partenzaMs > adessoMs + VICINO_MS && !OraRoma.stessoGiorno(partenzaMs, adessoMs)
+
+    /** Entro queste ore il treno di dopo mezzanotte conta come di oggi. */
+    private const val VICINO_MS = 3 * 3_600_000L
 
     /** Mette in agenda i treni di [s]: il promemoria solo per il primo. False se nessuno ha un numero. */
     fun aggiungi(dati: DatiUtente, s: Soluzione, adessoMs: Long): Boolean {
         val treni = s.tratte.mapNotNull { ViaggioInProgramma.da(it) }
-        treni.forEachIndexed { i, v -> dati.salvaViaggio(if (i == 0) v else v.conPromemoria(0), adessoMs) }
+        // Il promemoria conta dal treno: se per arrivare in stazione ci vuole tanto («Porta a porta»), due ore prima.
+        val strada = s.prima.firstOrNull()?.let { ((s.tratte.first().partenzaMs - it.partenzaMs) / 60_000L).toInt() + it.minutiStimati.takeIf { _ -> it.tipo == TipoTratto.MAPPE }.let { m -> m ?: 0 } } ?: 0
+        treni.forEachIndexed { i, v -> dati.salvaViaggio(if (i > 0) v.conPromemoria(0) else if (strada > 45) v.conPromemoria(120) else v, adessoMs) }
         return treni.isNotEmpty()
     }
 }
@@ -89,12 +98,17 @@ object LettoreBiglietto {
     private val FRECCIA_NOMI = Regex("($NOME)\\s*(?:→|->|=>|–|—)\\s*($NOME)\\s*(?=[\\n,;(·|]|$HM|$)", I)
     private val PAROLE_VUOTE = Regex("^(?:da|a|il|dal|from|to|at|ore|alle|partenza|arrivo|departure|arrival|stazione di)\\s+", I)
 
+    private val NUMERO_DOPO = Regex("^\\s*(?:n(?:umero|\\.|°|º)?\\s*)?\\d{3,5}\\b", I)
+    private val MODELLO = Regex("\\b(frecciarossa|FR)\\s+1000(?=\\s*(?:n(?:umero|\\.|°|º)?\\s*)?\\d{3,5}\\b)", I)
+
     private val VUOTE = setOf("da", "a", "il", "dal", "alle", "ore", "at", "from", "to", "on", "h")
 
     fun leggi(testo: String, adessoMs: Long): ViaggioInProgramma? {
         // Spazi e righe vuote ripetuti (le mail ne sono piene) si riducono a uno: le ricerche qui sotto restano veloci.
         val t = testo.take(20_000).replace('\r', '\n').replace('\u00A0', ' ').replace(SPAZI, " ").replace(A_CAPO, "\n")
-        val treno = TRENO.find(t) ?: return null
+        // «Frecciarossa 1000 9530»: 1000 è il modello del treno, non il numero.
+        val treno = TRENO.findAll(t).firstOrNull { m -> m.groupValues[2] != "1000" || !NUMERO_DOPO.containsMatchIn(t.substring(m.range.last + 1)) }
+            ?: TRENO.find(t.replace(MODELLO, "$1     ")) ?: return null
         val numero = treno.groupValues[2].toIntOrNull() ?: return null
         val giorno = giorno(t, treno.range.first, adessoMs) ?: return null
         // Le date e i prezzi non sono orari: «04.12» e «49.90 €» si cancellano, lasciando le posizioni com'erano.

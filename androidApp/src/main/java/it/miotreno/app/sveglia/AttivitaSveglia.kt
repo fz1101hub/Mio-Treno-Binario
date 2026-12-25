@@ -11,13 +11,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +36,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -54,12 +60,20 @@ class AttivitaSveglia : ComponentActivity() {
         mostra(intent)
         setContent {
             val (titolo, motivo) = testi
+            var ora by remember { mutableStateOf(OraRoma.oraMinuti(adessoMs())) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    ora = OraRoma.oraMinuti(adessoMs())
+                    delay(1_000)
+                }
+            }
             Column(
-                Modifier.fillMaxSize().background(Color(0xFF003A28)).padding(32.dp),
+                // In orizzontale, o con il testo grande, si scorre: «Spegni» deve restare intero.
+                Modifier.fillMaxSize().background(Color(0xFF003A28)).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(OraRoma.oraMinuti(adessoMs()), color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Bold)
+                Text(ora, color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Bold)
                 Text(titolo, color = Color(0xFFC9F2E1), fontSize = 22.sp, textAlign = TextAlign.Center)
                 if (motivo.isNotEmpty()) {
                     Text(motivo, color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
@@ -69,7 +83,7 @@ class AttivitaSveglia : ComponentActivity() {
                         SvegliaAndroid.spegni(this@AttivitaSveglia)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7EE2B0), contentColor = Color(0xFF003A28)),
-                    modifier = Modifier.fillMaxWidth().padding(top = 48.dp).height(64.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 48.dp).heightIn(min = 64.dp),
                 ) { Text(Testi.t(Chiave.SVEGLIA_SPEGNI), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
             }
         }

@@ -21,8 +21,14 @@ import kotlinx.coroutines.CancellationException
 object ArrivoInStazione {
     const val RAGGIO_KM = 0.6
 
-    /** Non più di un controllo ogni tanto, per non cambiare scheda mentre usi l'app. */
+    /** Dopo aver aperto una stazione non se ne apre un'altra per un po', per non cambiare scheda mentre usi l'app. */
     const val INTERVALLO_MS = 15 * 60_000L
+
+    /** Se non ha trovato niente si riprova presto: guardi il ritardo a casa alle 8:00, alle 8:10 sei in stazione. */
+    const val RIPROVA_MS = 60_000L
+
+    /** È ora di guardare dove sei? [ultimaMs]: l'ultimo controllo, [aperta] se aveva aperto una stazione. */
+    fun daControllare(adessoMs: Long, ultimaMs: Long, aperta: Boolean): Boolean = adessoMs - ultimaMs >= if (aperta) INTERVALLO_MS else RIPROVA_MS
 
     /** Le stazioni da guardare: preferite e quelle delle tratte, senza doppioni; solo quelle con un tabellone. */
     fun stazioni(preferite: List<Stazione>, tratte: List<Tratta>): List<Stazione> =
@@ -90,14 +96,20 @@ object UltimoTreno {
             .takeLast(quanti)
     }
 
-    /** Scarica le soluzioni fino alla fine del servizio (al massimo 5 pagine da 10). */
+    /** Scarica le soluzioni fino alla fine del servizio (al massimo 5 pagine da 10): dalle 20, e se lì non c'è più niente da adesso. */
     @Throws(Exception::class)
     suspend fun cerca(leFrecce: LeFrecce, tratta: Tratta, adessoMs: Long, quanti: Int): List<Soluzione> {
         val orario = OrarioTratta.fra(leFrecce, tratta.da, tratta.a) ?: return emptyList()
         val fine = fineServizio(adessoMs)
         val d = OraRoma.daEpoch(adessoMs)
-        // Si parte dalle 20 (o da adesso, se è più tardi): gli ultimi treni non sono prima.
-        var da = maxOf(adessoMs, if (d.ora >= DALLE) OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0) else adessoMs)
+        // Dalle 20 di solito basta una pagina; ma su una linea piccola l'ultimo treno può essere quello delle 19:55.
+        val sera = if (d.ora >= DALLE) OraRoma.aEpoch(d.anno, d.mese, d.giorno, 20, 0) else adessoMs
+        val dopo = ultimi(scorri(orario, maxOf(adessoMs, sera), fine), adessoMs, quanti)
+        return if (dopo.size >= quanti || sera <= adessoMs) dopo else ultimi(scorri(orario, adessoMs, fine), adessoMs, quanti)
+    }
+
+    private suspend fun scorri(orario: OrarioTratta, daMs: Long, fine: Long): List<Soluzione> {
+        var da = daMs
         val tutte = mutableListOf<Soluzione>()
         for (pagina in 0 until 5) {
             val trovate = orario.soluzioni(da)
@@ -107,7 +119,7 @@ object UltimoTreno {
             if (ultima >= fine || ultima < da) break
             da = ultima + 60_000L
         }
-        return ultimi(tutte, adessoMs, quanti)
+        return tutte
     }
 
     /** "Ultimo treno per Roma Ostiense: 23:42 da Roma Tiburtina, arrivo 0:03 (REG 3290)". */

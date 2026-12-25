@@ -1,9 +1,11 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.agenda.Agenda
 import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.fonti.Sciopero
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.sveglia.FasciaGarantita
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
@@ -34,8 +36,6 @@ data class GruppoAgenda(
 )
 
 object SchedaAgenda {
-    private val REGIONALI = setOf("REG", "RV", "RE", "R", "")
-
     fun gruppi(viaggi: List<ViaggioInProgramma>, scioperi: List<Sciopero>, ricordaScioperi: Boolean, adessoMs: Long): List<GruppoAgenda> =
         viaggi.filter { it.arrivoMs > adessoMs }.sortedBy { it.partenzaMs }.groupBy { OraRoma.mezzanotte(it.partenzaMs) }.map { (_, delGiorno) ->
             val primo = delGiorno.first()
@@ -51,7 +51,7 @@ object SchedaAgenda {
     private fun riga(v: ViaggioInProgramma, adessoMs: Long) = RigaAgenda(
         id = v.id, parte = OraRoma.oraMinuti(v.partenzaMs), arriva = if (v.arrivoNoto) OraRoma.oraMinuti(v.arrivoMs) else "", treno = v.treno,
         tratta = listOf(v.da, v.a).filter { it.isNotEmpty() }.joinToString(" → "), promemoria = promemoria(v.promemoria), minuti = v.promemoria,
-        numeroOggi = v.numero.takeIf { OraRoma.stessoGiorno(v.partenzaMs, adessoMs) },
+        numeroOggi = v.numero.takeIf { OraRoma.stessoGiorno(v.partenzaMs, adessoMs) || !Agenda.futuro(v.partenzaMs, adessoMs) },
     )
 
     /** «Promemoria 1 ora prima». */
@@ -79,9 +79,9 @@ object SchedaAgenda {
     }
 
     private fun testo(v: ViaggioInProgramma, s: Sciopero, ricorda: Boolean, adessoMs: Long): String {
-        val regionale = v.sigla.uppercase() in REGIONALI
+        val regionale = (v.sigla.uppercase().isEmpty() || FasciaGarantita.regionale(v.sigla.uppercase()))
         val base = if (regionale) Testi.t(Chiave.AGENDA_SCIOPERO_REGIONALE) else Testi.t(Chiave.AGENDA_SCIOPERO_FRECCE, v.treno)
-        val quando = if (ricorda) Avvisi.promemoria(listOf(s.copy(titolo = s.titolo + " nazionale")), emptyList(), adessoMs).firstOrNull()?.quandoMs else null
+        val quando = if (ricorda) Avvisi.quandoPromemoria(s, adessoMs) else null
         return if (quando == null) base else base + " " + Testi.t(Chiave.AGENDA_SCIOPERO_RICORDO, Formati.nomeGiorno(OraRoma.daEpoch(quando).giornoSettimana))
     }
 

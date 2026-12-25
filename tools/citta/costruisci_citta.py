@@ -44,6 +44,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(QUI), "orari"))  # aggiorna_orari.py: lo scaricamento con i suoi limiti
 
 import aggiorna_orari as orari  # noqa: E402
+from calendario import modelli_dei_giorni  # noqa: E402
 
 FORMATO = "MTU2"
 GIORNI = 42
@@ -116,7 +117,7 @@ PICCOLE = {"di", "del", "della", "dello", "dei", "degli", "delle", "da", "dal", 
 PICCOLE.discard("san")
 SIGLE = {"FS", "FL1", "FL2", "FL3", "FL4", "FL5", "FL6", "FL7", "FL8", "QT8", "RAI", "INPS", "INAIL", "ASL", "USL", "ACI", "CNR", "CTO", "EUR", "GRA", "IKEA", "ENI", "ENEA", "IBM", "ITIS", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "M1", "M2", "M3", "M4", "M5"}
 CODICE = re.compile(r"^(?:fermata\s+)?\d+\s*-\s*(?=\S)", re.IGNORECASE)
-CODA = re.compile(r"\s*(?:/IMP\s*SPEC|_Asc\d*|\((?:MA|MB1?|MC)\)|\((?:capolinea|lav\.|lavori|provv)[^)]*\))\s*$", re.IGNORECASE)
+CODA = re.compile(r"\s*(?:/IMP\s*SPEC|_Asc\d*|\((?:(?:MA|MB1?|MC|FS|RL|RV|FL\d)[-/ ]?)+\)|\((?:capolinea|lav\.|lavori|provv)[^)]*\))\s*$", re.IGNORECASE)
 # «Facolta`», «Mondovi'» → «Facoltà», «Mondovì»; «Po'», «Ca' Foscari» e «Pra'» sono giusti così.
 ACCENTO = re.compile(r"\b([^\W\d_]*)([aeiouAEIOU])['`´](?=\W|$)")
 TRONCHE = {"po", "ca", "de", "pra", "vo", "fra", "mo", "to", "di", "da", "ne", "a", "be", "co", "su", "va", "sta", "que", "pe"}
@@ -127,7 +128,15 @@ PAROLA = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?|\d+[^\W_]*", re.UNICODE)
 
 def bello(nome):
     """«P.LE PRENESTINO» → «P.le Prenestino», «v.le lunigiana» → «V.le Lunigiana». I nomi già scritti bene restano."""
+    if "Ã" in nome or "â€" in nome:
+        # Scritto in UTF-8 e letto in Latin-1: «SolidarietÃ».
+        try:
+            nome = nome.encode("latin-1").decode("utf-8")
+        except UnicodeError:
+            pass
     nome = CODICE.sub("", CODA.sub("", " ".join(nome.split())))
+    if not any(c.isalpha() for c in nome):
+        return ""
     nome = ACCENTO.sub(lambda m: m.group(0) if (m.group(1) + m.group(2)).lower() in TRONCHE else m.group(1) + GRAVI[m.group(2)], nome)
     nome = maiuscole(nome)
     # Gli ultimi ritocchi, anche ai nomi scritti metà e metà: «Tiburtina F.s.», «S.agnese», «Parco Di Centocelle», «Eur».
@@ -136,6 +145,12 @@ def bello(nome):
     nome = re.sub(r"\bS\.([^\W\d_])(?=[^\W\d_]{2})", lambda m: "S. " + m.group(1).upper(), nome)
     nome = re.sub(r"\bEur\b", "EUR", nome)
     nome = re.sub(r"\b[Pp]\. ?([Zz]{1,2}[Aa])\b", lambda m: "P." + m.group(1).lower(), nome)
+    # «Staz.Ne», «C.Ne», «Q.Re», «F.Lli»: dopo il punto l'abbreviazione resta minuscola.
+    nome = re.sub(r"(?<=[^\W\d_]\.)(Ne|Re|Lli|Le|Za|Zza|So|Go|Lo|Ta|To|Ia|Te|No|Ni|Tto|Tta)(?![^\W_]|\.)", lambda m: m.group(1).lower(), nome)
+    # «Umberto i», «Z.i.», «Centro a2», «a.N.M.».
+    nome = re.sub(r"(?<=[^\W\d_]{3}) (i{1,3}|iv|vi{0,3}|ix)(?=$| -|\)|,|/)", lambda m: " " + m.group(1).upper(), nome)
+    nome = re.sub(r"\bZ\.\s?i\.", "Z.I.", nome)
+    nome = re.sub(r"\ba(?=\.[A-Z]\.|\d\b)", "A", nome)
     nome = re.sub(r"(?<= )D'([^\W\d_])", lambda m: "d'" + m.group(1).upper(), nome)
     return MINUSCOLE.sub(lambda m: m.group(1).lower(), nome)[:80]
 
@@ -178,27 +193,6 @@ def maiuscole(nome):
 def normale(nome):
     s = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode("ascii").casefold()
     return " ".join(re.findall(r"[a-z0-9]+", s))
-
-
-FESTE = {(1, 1), (1, 6), (4, 25), (5, 1), (6, 2), (8, 15), (10, 4), (11, 1), (12, 8), (12, 25), (12, 26)}
-
-
-def pasquetta(anno):
-    a, b, c = anno % 19, anno // 100, anno % 100
-    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
-    l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
-    s = h + l - 7 * ((a + 11 * h + 22 * l) // 451) + 114
-    return datetime.date(anno, s // 31, s % 31 + 1) + datetime.timedelta(days=1)
-
-
-def tipo_giorno(d):
-    if d.weekday() == 6 or (d.month, d.day) in FESTE or d == pasquetta(d.year):
-        return "festivo"
-    return "sabato" if d.weekday() == 5 else "feriale"
-
-
-def vigilia(d):
-    return (d.month, d.day) in {(12, 24), (12, 31)}
 
 
 def metri(a, b):
@@ -250,7 +244,7 @@ class Fonte:
             except ValueError:
                 continue
             if 35 <= la <= 48 and 6 <= lo <= 19:
-                self.fermate[s] = (bello(nome) or s, la, lo)
+                self.fermate[s] = (bello(nome) or "Fermata", la, lo)
         passaggi = defaultdict(list)
         for tid, arr, par, s, n in tabella(z, "stop_times.txt", ("trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence")):
             if tid in self.corse:
@@ -290,8 +284,8 @@ class Fonte:
     def prolunga(self, z, servizi, primo):
         """Molte città pubblicano l'orario per poche settimane, e a volte solo quello di alcune linee (a Roma le metro). Nei
         giorni senza orario vale quello dell'ultimo giorno uguale: stesso giorno della settimana, o almeno feriale, sabato o
-        festivo. Il conto è per linea (i bus tutti insieme); [ultimi] è l'ultimo giorno pubblicato, da [primo]: dopo, l'app dice
-        «orari indicativi». Restituisce i giorni di ogni (gruppo, servizio)."""
+        festivo ([modelli_dei_giorni]). Il conto è per linea (i bus tutti insieme); [ultimi] è l'ultimo giorno pubblicato, da
+        [primo]: dopo, l'app dice «orari indicativi». Restituisce i giorni di ogni (gruppo, servizio)."""
         corse = defaultdict(lambda: [0] * (PASSATO + GIORNI))
         usati = set()
         for rid, sid in tabella(z, "trips.txt", ("route_id", "service_id")):
@@ -302,24 +296,16 @@ class Fonte:
                     corse[self.gruppo(rid)][(g & -g).bit_length() - 1] += 1
                     g &= g - 1
         tutti = [primo + datetime.timedelta(days=n - PASSATO) for n in range(PASSATO + GIORNI)]
-        specie = [tipo_giorno(d) for d in tutti]
-        self.ultimi, modelli = {}, {}
+        self.ultimi, modelli, self.strani = {}, {}, []
         for gr, c in corse.items():
-            # Un paio di corse di prova non fanno un orario.
-            veri = [n for n, x in enumerate(c) if x > max(c) * 0.2]
-            da, a = veri[0], veri[-1]
-            self.ultimi[gr] = max(a - PASSATO, 0)
-            modelli[gr] = m = {}
-            if a - da < 6:
-                continue
-            for n in range(PASSATO, PASSATO + GIORNI):
-                if da <= n <= a:
-                    continue
-                # Anche un giorno pubblicato senza corse conta: chi la domenica non gira, non gira nemmeno le prossime.
-                uguali = [k for k in range(da, a + 1) if specie[k] == specie[n]] or veri
-                stesso = [k for k in uguali if tutti[k].weekday() == tutti[n].weekday()]
-                # La vigilia non è un giorno come gli altri: si sceglie solo se non c'è altro.
-                m[n] = max(stesso or uguali, key=lambda k: (not vigilia(tutti[k]), k))
+            a, copie, strani = modelli_dei_giorni(c, tutti)
+            strani = [n for n in strani if n >= PASSATO]
+            # Da un giorno rifatto in poi gli orari si dicono indicativi.
+            self.ultimi[gr] = max(min([a] + [n - 1 for n in strani]) - PASSATO, 0)
+            modelli[gr] = {n: k for n, k in copie.items() if n >= PASSATO}
+            if strani:
+                nome = "bus" if gr == "bus" else self.linee[gr][1] or self.linee[gr][2]
+                self.strani.append(f"{nome}: {len(strani)} giorni con poche corse, rifatti su giorni uguali ({', '.join(tutti[n].strftime('%d/%m') for n in strani[:6])})")
         fatti = {}
         for gr, sid in usati:
             g = servizi[sid]
@@ -416,14 +402,14 @@ class Rete:
                 continue
             m, nome, intero_ = self.nome(m, corto, lungo, nomi)
             linea = self.linee.setdefault((m, nome, intero_, az), len(self.linee))
-            self.ultimi[linea] = min(self.ultimi.get(linea, GIORNI), fonte.ultimi[fonte.gruppo(rid)])
+            self.ultimi[linea] = max(self.ultimi.get(linea, 0), fonte.ultimi[fonte.gruppo(rid)])
             # I colori della città, se quelli dell'archivio non sono quelli dei cartelli.
             colore = citta.get("colori", {}).get(nome, colore)
             if colore and colore.upper() not in ("FFFFFF", "000000"):
                 self.colori.setdefault(linea, int(colore, 16) + 1)
             diff = tuple((b - a) // 60 for a, b in zip([tempi[0]] * len(tempi), tempi))
             diff = tuple(b - a for a, b in zip(diff, diff[1:]))
-            direzione = bello(verso) or fonte.fermate[passaggi[-1][0]][0]
+            direzione = bello(re.sub(r"^(?:limitat[oa]|prolungat[oa]|deviat[oa])\s*[,:-]\s*", "", verso, flags=re.IGNORECASE)) or fonte.fermate[passaggi[-1][0]][0]
             prof = self.percorsi[(linea, direzione, tuple(fila))][diff]
             partenze = [tempi[0]]
             if tid in fonte.frequenze:
@@ -598,7 +584,8 @@ def main():
     archivi, uscita = arg
     os.makedirs(archivi, exist_ok=True)
     os.makedirs(uscita, exist_ok=True)
-    citta = json.load(open(os.path.join(QUI, "citta.json"), encoding="utf-8"))["citta"]
+    catalogo = json.load(open(os.path.join(QUI, "citta.json"), encoding="utf-8"))
+    citta = catalogo["citta"]
     definite = {f["id"]: f for c in citta for f in c["fonti"] if "id" in f and "url" in f}
     volte = defaultdict(int)
     for c in citta:
@@ -625,6 +612,7 @@ def main():
                     percorso, url = procura(chiave, conf, archivi, locale)
                     aperte[chiave] = Fonte(percorso, conf, primo)
                     da.append(url.split("/")[2] if "/" in url else url)
+                    note += [f"{chiave}: {x}" for x in aperte[chiave].strani[:6]]
                 rete.aggiungi(aperte[chiave], conf, c)
                 prese.append(chiave)
             except Exception as e:  # noqa: BLE001 - ogni fonte è a sé
@@ -636,15 +624,17 @@ def main():
         voce = {"id": c["id"], "nome": c["nome"]}
         file = os.path.join(uscita, c["id"] + ".bin")
         vecchio = vecchi.get(c["id"])
-        # Se manca una fonte che c'era, il pacchetto di prima vale di più.
-        meno = vecchio and vecchio["ultimo"] >= oggi.isoformat() and set(vecchio.get("fonti", [])) - set(prese)
+        # Il pacchetto di prima vale finché copre almeno dieci giorni: dopo l'ultimo giorno pubblicato i suoi orari sono indicativi.
+        copre = vecchio and datetime.date.fromisoformat(vecchio["primo"]) + datetime.timedelta(days=GIORNI - 10) >= oggi
+        # Se manca una fonte che c'era, vale di più lui.
+        meno = copre and set(vecchio.get("fonti", [])) - set(prese)
         if rete.percorsi and not meno:
             dati, misure = rete.byte(primo)
             open(file, "wb").write(dati)
             voce.update(fonti=prese, byte=len(dati), sha256=hashlib.sha256(dati).hexdigest(), primo=primo.isoformat(), ultimo=rete.ultimo_giorno(primo).isoformat(),
                         riquadro=misure.pop("riquadro"), aziende=sorted({a for a, _ in rete.aziende if a}), attribuzioni=[t for _, t in rete.aziende])
             esito = "nuovo"
-        elif vecchio and vecchio["ultimo"] >= oggi.isoformat():
+        elif copre:
             open(file, "wb").write(open(os.path.join(precedenti, c["id"] + ".bin"), "rb").read())
             voce, misure, esito = vecchio, {}, "tenuto il precedente"
         else:
@@ -663,7 +653,7 @@ def main():
         raise SystemExit("nessuna città")
     peso = sum(v["byte"] for v in indice)
     print("in tutto", len(indice), "città,", peso, "byte")
-    json.dump({"formato": FORMATO, "data": oggi.isoformat(), "citta": indice},
+    json.dump({"formato": FORMATO, "data": oggi.isoformat(), "fuori": [x[1:] for x in catalogo["senzaOrario"]], "citta": indice},
               open(os.path.join(uscita, "indice.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     md = [f"### Orari delle città, {oggi.isoformat()}", "", f"{len(indice)} città, {round(peso / 1024)} KB in tutto.", "",
           "| Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |", "|---|---|---|---|---|---|---|---|"] + tabella_md

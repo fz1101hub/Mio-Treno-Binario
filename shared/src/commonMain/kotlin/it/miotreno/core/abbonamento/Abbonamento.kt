@@ -3,9 +3,11 @@ package it.miotreno.core.abbonamento
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.regole.Indennizzo
 import it.miotreno.core.regole.Puntualita
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.riepilogo.TestoNotifica
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.viaggi.Viaggio
@@ -40,6 +42,10 @@ data class Abbonamento(
     val scadenzaMs: Long,
     /** Quanto è costato, se l'utente l'ha scritto. */
     val prezzoCentesimi: Int? = null,
+    /** Vale anche su Frecce, Italo e Intercity, non solo sui regionali. */
+    val veloce: Boolean = false,
+    /** Quando è stato pagato, se si sa: non dopo averlo aggiunto, né dopo l'inizio. */
+    val pagatoMs: Long? = null,
 ) {
     val tipoAbbonamento: TipoAbbonamento get() = TipoAbbonamento.entries.firstOrNull { it.name == tipo } ?: TipoAbbonamento.MENSILE
 
@@ -81,12 +87,18 @@ data class Abbonamento(
     fun notificaRinnovo(adessoMs: Long): TestoNotifica =
         TestoNotifica(Testi.t(Chiave.RINNOVO_TITOLO), Testi.t(Chiave.RINNOVO_TESTO, nome, stato(adessoMs)))
 
-    /** Anno (ora italiana) in cui è stato comprato: conta per il 730 di quell'anno. */
-    val annoAcquisto: Int get() = OraRoma.daEpoch(inizioMs).anno
+    /** Anno (ora italiana) in cui è stato pagato: conta per il 730 di quell'anno, anche se comincia a gennaio dell'anno dopo. */
+    val annoAcquisto: Int get() = OraRoma.daEpoch(pagatoMs ?: inizioMs).anno
+
+    /** «Annuale regionale», «Mensile alta velocità». */
+    val nomeTipo: String get() = Testi.t(if (veloce) Chiave.ABBONAMENTO_VELOCE else Chiave.ABBONAMENTO_REGIONALE, Testi.t(tipoAbbonamento.nome))
 
     companion object {
         /** Un abbonamento che inizia il giorno [inizioMs]: la scadenza si calcola dal tipo. */
-        fun nuovo(tipo: TipoAbbonamento, da: Stazione, a: Stazione, inizioMs: Long, prezzoCentesimi: Int?): Abbonamento {
+        fun nuovo(tipo: TipoAbbonamento, da: Stazione, a: Stazione, inizioMs: Long, prezzoCentesimi: Int?): Abbonamento =
+            nuovo(tipo, da, a, inizioMs, prezzoCentesimi, veloce = false)
+
+        fun nuovo(tipo: TipoAbbonamento, da: Stazione, a: Stazione, inizioMs: Long, prezzoCentesimi: Int?, veloce: Boolean): Abbonamento {
             val inizio = OraRoma.mezzanotte(inizioMs)
             val d = OraRoma.daEpoch(inizio)
             val scadenza = when (tipo) {
@@ -98,7 +110,7 @@ data class Abbonamento(
                     OraRoma.aEpoch(d.anno + 1, d.mese, minOf(d.giorno, OraRoma.giorniNelMese(d.anno + 1, d.mese)), 12, 0) - 86_400_000L,
                 )
             }
-            return Abbonamento("${da.codice}-${a.codice}-$inizio", tipo.name, da, a, inizio, scadenza, prezzoCentesimi)
+            return Abbonamento("${da.codice}-${a.codice}-$inizio", tipo.name, da, a, inizio, scadenza, prezzoCentesimi, veloce, minOf(adessoMs(), inizio))
         }
     }
 }
@@ -130,6 +142,8 @@ data class EsitoPeriodo(
     val spetta: Boolean,
     /** Il 10% del prezzo, se si conosce. */
     val importoCentesimi: Int?,
+    /** I ritardi basterebbero, ma sotto i 4 euro Trenitalia non paga. */
+    val sottoMinimo: Boolean,
     /** Da quando si può chiedere: il giorno dopo la scadenza. */
     val chiedibileDaMs: Long,
 )
@@ -177,15 +191,18 @@ object BonusAbbonamento {
         }
         val stimabile = validi.size >= MINIMO_VIAGGI
         val millesimi = if (validi.isEmpty()) 0 else disservizi * 1000 / validi.size
-        val spetta = stimabile && millesimi >= SOGLIA_PERCENTUALE * 10
+        val importo = abbonamento.prezzoCentesimi?.let { it * SOGLIA_PERCENTUALE / 100 }
+        val oltreSoglia = stimabile && millesimi >= SOGLIA_PERCENTUALE * 10
+        val sottoMinimo = oltreSoglia && importo != null && importo < Indennizzo.MINIMO_CENTESIMI
         return EsitoPeriodo(
             viaggi = validi.size,
             disservizi = disservizi,
             millesimi = millesimi,
             mesi = mesi,
             stimabile = stimabile,
-            spetta = spetta,
-            importoCentesimi = abbonamento.prezzoCentesimi?.let { it * SOGLIA_PERCENTUALE / 100 },
+            spetta = oltreSoglia && !sottoMinimo,
+            importoCentesimi = importo,
+            sottoMinimo = sottoMinimo,
             chiedibileDaMs = abbonamento.fineMs,
         )
     }

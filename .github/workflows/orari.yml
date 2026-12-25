@@ -3,16 +3,22 @@ name: Orari ufficiali
 # Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS, AMT Genova, Cotral, SNCF; Italo e
 # Trenitalia dalla conversione GTFS di Clément Desouche), li controlla e costruisce l'indice che le app mettono
 # dentro. L'indice e il rapporto vanno sul ramo ci-risultati, cartella orari/; le build Android lo prendono da lì.
-# Gli archivi restano nella cache: una fonte che non risponde o pubblica un file rotto lascia quello di prima.
+# Gli archivi restano nella cache: una fonte che non risponde o pubblica un file rotto lascia quello di prima. Due volte a
+# settimana, perché GitHub butta le cache non lette da sette giorni. Un indice peggiore di quello di prima non si pubblica
+# (tools/orari/controlla_indice.py) e il lavoro diventa rosso.
 on:
   schedule:
-    - cron: '41 3 * * 1'
+    - cron: '41 3 * * 1,4'
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['tools/orari/**', '.github/workflows/orari.yml']
 permissions:
   contents: write
+defaults:
+  run:
+    # Con pipefail: un errore di Python prima di «| tee» deve fermare il lavoro.
+    shell: bash
 concurrency:
   group: orari
   cancel-in-progress: false
@@ -35,6 +41,12 @@ jobs:
         run: python3 -I tools/orari/aggiorna_orari.py "$RUNNER_TEMP/archivi-orari" out
       - name: Costruisci l'indice
         run: python3 -I tools/orari/costruisci_orari.py "$RUNNER_TEMP/archivi-orari" out/orario.bin | tee out/costruzione.txt
+      - name: Controlla l'indice nuovo
+        run: |
+          if git fetch -q --depth 1 origin ci-risultati && git cat-file -e FETCH_HEAD:orari/orario.bin; then
+            git cat-file blob FETCH_HEAD:orari/orario.bin > "$RUNNER_TEMP/orario-prima.bin"
+          fi
+          python3 -I tools/orari/controlla_indice.py out/orario.bin "$RUNNER_TEMP/orario-prima.bin" | tee -a out/costruzione.txt
       - name: Riassunto
         if: always()
         run: |

@@ -24,11 +24,36 @@ object Testi {
     fun riempi(modello: String, valori: List<String>): String {
         var risultato = modello
         valori.forEachIndexed { i, valore -> risultato = risultato.replace("{$i}", valore) }
+        // «1 giorni» → «1 giorno», in ogni lingua: i testi hanno solo il plurale.
+        if (valori.any { it == "1" }) risultato = alSingolare(risultato)
         return if (lingua == Lingua.IT) conApostrofo(risultato) else risultato
     }
 
-    /** In italiano «il 8 dicembre» si scrive «l'8 dicembre», «al 11/01» «all'11/01». */
-    private fun conApostrofo(testo: String): String = PRIMA_DI_OTTO.replace(testo) { m ->
+    private fun alSingolare(testo: String): String {
+        val parole = SINGOLARI[lingua.ordinal]
+        return DOPO_UNO.replace(testo) { m ->
+            val prima = parole[m.groupValues[1]] ?: return@replace m.value
+            val spazio = m.groupValues[2]
+            val seconda = m.groupValues[3]
+            "1 $prima$spazio${parole[seconda] ?: seconda}"
+        }
+    }
+
+    /** «1 giorni feriali»: il numero da solo (non «11», «8:01», «+1»), la parola dopo e quella dopo ancora, se c'è. */
+    private val DOPO_UNO = Regex("(?<![\\p{L}\\p{N}.,:/+′-])1 (\\p{L}+)(\\s?)(\\p{L}*)")
+
+    /** Le parole che i testi scrivono dopo un numero, dal plurale al singolare, nell'ordine di [Lingua]. */
+    private val SINGOLARI: List<Map<String, String>> = listOf(
+        "minuti minuto giorni giorno ore ora viaggi viaggio volte volta avvisi avviso scioperi sciopero fermate fermata tratte tratta preferiti preferito soluzioni soluzione feriali feriale registrati registrato nominano nomina treni treno nascosti nascosto",
+        "minutes minute days day hours hour trips trip times time notices notice strikes strike stops stop routes route favourites favourite options option weekdays weekday name names trains train",
+        "minutes minute jours jour heures heure trajets trajet grèves grève arrêts arrêt favoris favori solutions solution voyages voyage perdues perdue enregistrés enregistré citent cite trains train masqués masqué",
+        "minutos minuto días día horas hora viajes viaje veces vez avisos aviso huelgas huelga paradas parada trayectos trayecto favoritos favorito opciones opción próximas próxima laborables laborable perdidos perdido registrados registrado nombran nombra trenes tren ocultos oculto",
+        "Minuten Minute Tagen Tag Tage Tag Stunden Stunde Fahrten Fahrt Reisen Reise Meldungen Meldung Streiks Streik Halten Halt Haltestellen Haltestelle Strecken Strecke Favoriten Favorit Verbindungen Verbindung Werktage Werktag stehen steht nennen nennt Züge Zug",
+        "minutos minuto dias dia horas hora viagens viagem vezes vez avisos aviso greves greve paragens paragem trajetos trajeto favoritos favorito soluções solução úteis útil perdidos perdido registadas registada nomeiam nomeia comboios comboio ocultos oculto",
+    ).map { riga -> riga.split(' ').chunked(2).associate { it[0] to it[1] } }
+
+    /** In italiano «il 8 dicembre» si scrive «l'8 dicembre», «al 11/01» «all'11/01», «il Intercity» «l'Intercity». */
+    private fun conApostrofo(testo: String): String = DA_ELIDERE.replace(testo) { m ->
         val articolo = when (m.groupValues[1]) {
             "Il" -> "L'"
             "il" -> "l'"
@@ -37,6 +62,8 @@ object Testi {
         articolo + m.groupValues[2]
     }
 
-    /** Solo davanti a una data («8 dicembre», «11/01/2027»), non a numeri di treno o a ore. */
-    private val PRIMA_DI_OTTO = Regex("\\b([Ii]l|[Dd]al|[Aa]l|[Dd]el) (8|11)(?=/| \\p{L})")
+    /** Davanti a una data («8 dicembre», «11/01/2027»), non a numeri di treno o a ore, e ai treni che cominciano per vocale. */
+    private val DA_ELIDERE = Regex(
+        "\\b([Ii]l|[Dd]al|[Aa]l|[Dd]el|[Ss]ul|[Nn]el) ((?:8|11)(?=/| \\p{L})|(?:Intercity|Interregionale|Italo|ITALO|ITA|Eurocity|Euronight|Eurostar|IC|ICN|IREG|EC|EN|ES|EAV|ARST|Alta)(?= |$))",
+    )
 }

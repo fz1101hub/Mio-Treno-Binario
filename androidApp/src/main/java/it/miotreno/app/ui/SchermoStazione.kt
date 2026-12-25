@@ -110,7 +110,7 @@ fun ContenutoStazione(
             )
             if (aggiornato != null) {
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(30.dp).background(p.tonale, RoundedCornerShape(15.dp))
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(min = 30.dp).background(p.tonale, RoundedCornerShape(15.dp))
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -129,8 +129,8 @@ fun ContenutoStazione(
             val mostrate = if (filtro == TipoTreno.TUTTI) righe else righe.filter { it.tipo == filtro }
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when {
-                    righe.isEmpty() && caricamento -> Attesa()
                     righe.isEmpty() && errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA), azioni.onRiprova)
+                    righe.isEmpty() && caricamento -> Attesa()
                     mostrate.isEmpty() -> Text(
                         Testi.t(Chiave.NESSUN_TRENO_TIPO),
                         style = stile(14, colore = p.testo2),
@@ -218,8 +218,9 @@ fun SchermataStazione(
     var filtro by rememberSaveable { mutableStateOf(TipoTreno.TUTTI) }
     var righe by remember(stazione.codice, tipo) { mutableStateOf<List<RigaTabellone>>(emptyList()) }
     var diSolito by remember(stazione.codice, tipo) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
-    var quando by remember { mutableStateOf<Long?>(null) }
-    var errore by remember { mutableStateOf(false) }
+    // Passando agli arrivi si aspetta la loro risposta: «nessun treno» prima sarebbe falso.
+    var quando by remember(stazione.codice, tipo) { mutableStateOf<Long?>(null) }
+    var errore by remember(stazione.codice, tipo) { mutableStateOf(false) }
     var giro by remember { mutableIntStateOf(0) }
     var dalMonitor by remember { mutableStateOf<RigaTabellone?>(null) }
     val tipoTabellone = if (tipo == 0) TipoTabellone.PARTENZE else TipoTabellone.ARRIVI
@@ -249,7 +250,7 @@ fun SchermataStazione(
         tipo = tipo,
         aggiornato = quando?.let { Testi.t(Chiave.SI_AGGIORNA_DA_SOLO, OraRoma.oraMinuti(it)) },
         filtro = filtro,
-        righe = righe.map { rigaStazione(it, diSolito[it.numero]) },
+        righe = righe.map { rigaStazione(it, diSolito[it.numero]) }.distinctBy { it.chiave },
         caricamento = quando == null,
         errore = errore,
         azioni = AzioniStazione(

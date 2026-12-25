@@ -2,10 +2,7 @@
 
 package it.miotreno.app.ui
 
-import android.Manifest
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +46,8 @@ import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.Indirizzi
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.citta.Luogo
+import it.miotreno.core.fonti.ErroreFonte
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.schermate.SchedaPianifica
@@ -83,19 +85,42 @@ fun RicercaStazione(
             else onScelta(Luogo.stazione(Testi.t(Chiave.TUA_POSIZIONE), tu.lat, tu.lon))
         }
     }
-    val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { esiti -> if (esiti.values.any { it }) daQui() }
-    var testo by remember { mutableStateOf("") }
+    val piuVicina: () -> Unit = {
+        ambito.launch {
+            val tu = PosizioneTelefono.attuale(contesto)
+            val vicina = try {
+                tu?.let { app.viaggiaTreno.stazionePiuVicina(it) }
+            } catch (e: ErroreFonte) {
+                Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            if (vicina != null) onScelta(vicina)
+            else Toast.makeText(contesto, Testi.t(if (tu == null) Chiave.STIMA_NO_POSIZIONE else Chiave.NESSUN_RISULTATO), Toast.LENGTH_SHORT).show()
+        }
+    }
+    val conPosizione = if (indirizzi) daQui else piuVicina
+    val permesso = rememberPermesso(*PERMESSI_POSIZIONE) { dato -> if (dato) conPosizione() }
+    var testo by rememberSaveable { mutableStateOf("") }
     var risultati by remember { mutableStateOf<List<Stazione>>(emptyList()) }
     var errore by remember { mutableStateOf(false) }
-    val preferite = remember(stato) { app.dati.stazioniPreferiteDa(stato) }
+    // «Nessun risultato» si dice solo quando la risposta è arrivata.
+    var cercoStazioni by remember { mutableStateOf(false) }
+    var cercoVie by remember { mutableStateOf(false) }
+    var vieNonLette by remember { mutableStateOf(false) }
+    // Le tue stazioni e quelle delle tue tratte, come su iPhone.
+    val preferite = remember(stato) { SchedaPianifica.stazioniSuggerite(app.dati).filter { ancheOrario || ViaggiaTreno.conosce(it.codice) } }
+    val campo = remember { FocusRequester() }
+    if (onIndietro != null) LaunchedEffect(Unit) { runCatching { campo.requestFocus() } }
 
     LaunchedEffect(testo) {
         errore = false
         if (testo.trim().length < 2) {
             risultati = emptyList()
             luoghi = emptyList()
+            cercoStazioni = false
             return@LaunchedEffect
         }
+        cercoStazioni = true
         delay(250)
         val dalTelefono = if (ancheOrario) app.stazioniDalTelefono(testo, 12) else emptyList()
         try {
@@ -104,17 +129,25 @@ fun RicercaStazione(
             throw e
         } catch (e: Exception) {
             // Senza rete restano le stazioni dell'orario sul telefono.
-            if (dalTelefono.isEmpty()) errore = true else risultati = dalTelefono
+            risultati = dalTelefono
+            errore = dalTelefono.isEmpty()
         }
+        cercoStazioni = false
     }
     LaunchedEffect(testo, indirizzi) {
+        vieNonLette = false
         if (!indirizzi || testo.trim().length < 4) {
             luoghi = emptyList()
+            cercoVie = false
             return@LaunchedEffect
         }
+        cercoVie = true
         // Più lento delle stazioni: si aspetta che si smetta di scrivere.
         delay(600)
-        luoghi = Indirizzi.cerca(contesto, testo)
+        val trovati = Indirizzi.cerca(contesto, testo)
+        luoghi = trovati.orEmpty()
+        vieNonLette = trovati == null
+        cercoVie = false
     }
 
     val p = colori
@@ -143,26 +176,32 @@ fun RicercaStazione(
                 if (testo.isNotEmpty()) PulsanteIcona(Icone.Chiudi, Testi.t(Chiave.CHIUDI), { testo = "" }, tinta = p.testo2)
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(campo),
         )
         val corto = testo.trim().length < 2
         val elenco = if (corto) preferite else risultati
         val vie = if (corto) recenti else luoghi
         when {
-            errore && vie.isEmpty() -> Messaggio(Testi.t(Chiave.ERRORE_RETE))
-            !corto && risultati.isEmpty() && vie.isEmpty() -> Text(
-                Testi.t(Chiave.NESSUN_RISULTATO),
+            errore && vie.isEmpty() && !cercoVie -> Messaggio(Testi.t(Chiave.ERRORE_RETE))
+            !corto && elenco.isEmpty() && vie.isEmpty() -> Text(
+                Testi.t(
+                    when {
+                        cercoStazioni -> Chiave.CERCO_STAZIONE
+                        cercoVie -> Chiave.CERCO_INDIRIZZO
+                        vieNonLette -> Chiave.ERRORE_RETE
+                        else -> Chiave.NESSUN_RISULTATO
+                    },
+                ),
                 style = stile(15, colore = p.testo2),
                 modifier = Modifier.padding(24.dp),
             )
-            elenco.isNotEmpty() || vie.isNotEmpty() || indirizzi -> Column(
+            else -> Column(
                 Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (corto && indirizzi) ElencoUnito {
-                    RigaLuogo(Icone.Mirino, Testi.t(Chiave.TUA_POSIZIONE)) {
-                        if (PosizioneTelefono.permesso(contesto)) daQui()
-                        else permesso.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                if (corto) ElencoUnito {
+                    RigaLuogo(Icone.Mirino, Testi.t(if (indirizzi) Chiave.TUA_POSIZIONE else Chiave.USA_STAZIONE_VICINA)) {
+                        if (PosizioneTelefono.permesso(contesto)) conPosizione() else permesso()
                     }
                 }
                 if (elenco.isNotEmpty()) {
@@ -172,6 +211,9 @@ fun RicercaStazione(
                 if (vie.isNotEmpty()) {
                     TitoloSezioneLink(Testi.t(if (corto) Chiave.INDIRIZZI_RECENTI else Chiave.INDIRIZZI))
                     ElencoUnito { for (l in vie) RigaLuogo(Icone.Luogo, l.nome) { scegliLuogo(l) } }
+                    if (corto) LinkFreccia(Testi.t(Chiave.CANCELLA_RECENTI), { app.dati.dimenticaLuoghi() })
+                } else if (cercoVie && !corto) {
+                    Text(Testi.t(Chiave.CERCO_INDIRIZZO), style = stile(14, colore = p.testo2), modifier = Modifier.padding(horizontal = 4.dp))
                 }
             }
         }

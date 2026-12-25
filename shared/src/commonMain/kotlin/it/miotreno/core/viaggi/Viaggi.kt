@@ -3,6 +3,7 @@ package it.miotreno.core.viaggi
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.regole.Puntualita
 import it.miotreno.core.sincro.Archivio
+import it.miotreno.core.sincro.Registro
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -93,6 +94,23 @@ class DiarioViaggi(private val archivio: Archivio) {
     /** Segna (o toglie) un viaggio come viaggio di lavoro, con il prezzo del biglietto se si conosce. */
     fun segnaLavoro(id: String, lavoro: Boolean, prezzoCentesimi: Int?) =
         cambia(elenco.map { if (it.id == id) it.copy(lavoro = lavoro, prezzoCentesimi = prezzoCentesimi) else it })
+
+    /** I viaggi di un file di «Esporta tutti i dati» che qui non ci sono; vero se ne ha aggiunti. */
+    fun unisciFile(testo: String): Boolean {
+        val qui = elenco.map { it.id }.toSet()
+        val nuovi = Registro.file(testo)?.viaggi.orEmpty().filter { it.id !in qui }.distinctBy { it.id }
+        if (nuovi.isNotEmpty()) cambia((elenco + nuovi).sortedByDescending { it.partenzaMs })
+        return nuovi.isNotEmpty()
+    }
+
+    /** Come [Registro.ricarica]. */
+    fun ricarica() {
+        val letti = carica()
+        if (letti.isEmpty()) return
+        val qui = letti.map { it.id }.toSet()
+        elenco = (letti + elenco.filter { it.id !in qui }).sortedByDescending { it.partenzaMs }
+        for (o in osservatori.toList()) o(elenco)
+    }
 
     private fun cambia(nuovo: List<Viaggio>) {
         elenco = nuovo

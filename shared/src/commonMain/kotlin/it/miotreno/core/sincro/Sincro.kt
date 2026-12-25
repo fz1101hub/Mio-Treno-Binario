@@ -1,8 +1,12 @@
 package it.miotreno.core.sincro
 
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.orari.OrariSalvati
+import it.miotreno.core.orari.OrarioSalvato
 import it.miotreno.core.schermate.PaginaFunzioni
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.viaggi.DiarioViaggi
+import it.miotreno.core.viaggi.Viaggio
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -87,8 +91,8 @@ data class StatoSincronizzato(
     fun marcaMassima(): Marca? = (voci.values.map { it.marca } + listOfNotNull(azzerato)).maxOrNull()
 
     companion object {
-        /** Le voci «Solo su questo dispositivo»: la Sveglia e le altre funzioni che usano permessi e servizi del telefono. */
-        private val SOLO_QUI: Set<String> by lazy { PaginaFunzioni.SOLO_QUI.map { DatiUtente.FUNZIONE + it.chiave }.toSet() + DatiUtente.SVEGLIA }
+        /** Le voci «Solo su questo dispositivo»: la Sveglia, le altre funzioni che usano permessi e servizi del telefono, gli indirizzi. */
+        private val SOLO_QUI: Set<String> by lazy { PaginaFunzioni.SOLO_QUI.map { DatiUtente.FUNZIONE + it.chiave }.toSet() + DatiUtente.SVEGLIA + DatiUtente.LUOGHI }
 
         /** [a] batte [b]? A parità di marca (non dovrebbe succedere) decide il valore, per restare deterministici. */
         fun vince(a: Voce, b: Voce): Boolean {
@@ -213,10 +217,16 @@ class Registro(
     /** Il file da passare a mano a un altro telefono (Allinea), riconoscibile come file di Mio Treno. */
     fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.daCondividere().copy(azzerato = null)))
 
+    /**
+     * «Esporta tutti i dati»: anche i viaggi fatti, gli orari salvati e quello che vale solo qui. Si reimporta come il file di
+     * Allinea (Registro, diario e orari prendono ognuno il suo pezzo).
+     */
+    fun esportaTutto(diario: DiarioViaggi, orari: OrariSalvati): String =
+        formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.copy(azzerato = null), diario.tutti(), orari.tutti()))
+
     /** Unisce un file creato da [esportaFile], anche da un'altra piattaforma. */
     fun unisciDaFile(testo: String): EsitoUnione {
-        val file = runCatching { formato.decodeFromString<FileMioTreno>(testo) }.getOrNull()
-        if (file == null || file.app != APP) return EsitoUnione.NON_VALIDO
+        val file = file(testo) ?: return EsitoUnione.NON_VALIDO
         return unisciAMano(file.stato)
     }
 
@@ -276,6 +286,16 @@ class Registro(
         ascoltatori.toList().forEach { it(nuovo) }
     }
 
+    /** Rilegge i dati dall'archivio: su iPhone, dopo un riavvio, il file si legge solo dal primo sblocco. */
+    fun ricarica() {
+        val letto = carica()
+        if (letto.voci.isEmpty() && letto.azzerato == null) return
+        letto.marcaMassima()?.let { orologio.osserva(it) }
+        val unito = letto.unisci(stato)
+        stato = unito
+        ascoltatori.toList().forEach { it(unito) }
+    }
+
     private fun carica(): StatoSincronizzato {
         val testo = archivio.leggi() ?: return StatoSincronizzato()
         val letto = runCatching { formato.decodeFromString<StatoSincronizzato>(testo) }.getOrNull()
@@ -291,6 +311,10 @@ class Registro(
         internal val formato = Json { ignoreUnknownKeys = true; encodeDefaults = true }
         private const val APP = "miotreno"
         private const val VERSIONE_FILE = 1
+
+        /** Il file di Mio Treno in [testo], o null se non è uno dei nostri. */
+        internal fun file(testo: String): FileMioTreno? =
+            runCatching { formato.decodeFromString<FileMioTreno>(testo) }.getOrNull()?.takeIf { it.app == APP }
     }
 }
 
@@ -301,4 +325,7 @@ internal data class FileMioTreno(
     val app: String,
     val versione: Int,
     val stato: StatoSincronizzato,
+    /** Solo in «Esporta tutti i dati». */
+    val viaggi: List<Viaggio> = emptyList(),
+    val orari: List<OrarioSalvato> = emptyList(),
 )

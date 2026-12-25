@@ -1,5 +1,6 @@
 package it.miotreno.core.fonti
 
+import it.miotreno.core.citta.TipoTratto
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Mutex
 import io.ktor.client.HttpClient
@@ -61,6 +62,8 @@ data class Tappa(
     val piediPrimaMinuti: Int? = null,
     /** Minuti a piedi dopo l'ultimo treno, da [destinazione] all'arrivo del viaggio. */
     val piediDopoMinuti: Int? = null,
+    /** L'orario di quel giorno non è ancora pubblicato dalla ferrovia: vale quello di un giorno uguale. */
+    val indicativo: Boolean = false,
 ) {
     /** "FR 9524", "REG 3214" o solo la sigla. */
     val nomeTreno: String get() = if (numero != null) "$sigla $numero" else sigla
@@ -86,11 +89,18 @@ data class Soluzione(
     val prima: List<TrattoUrbano> = emptyList(),
     val dopo: List<TrattoUrbano> = emptyList(),
 ) {
-    val cambi: Int get() = (tratte.size - 1).coerceAtLeast(0)
+    /** I cambi fra un treno e l'altro; senza treni, fra un mezzo della città e l'altro. */
+    val cambi: Int get() = ((if (tratte.isEmpty()) prima.count { it.tipo == TipoTratto.MEZZO } else tratte.size) - 1).coerceAtLeast(0)
 
     /** Si apre come viaggio a più tratti, non come la corsa di un treno solo. */
     val aTratti: Boolean get() = cambi > 0 || prima.isNotEmpty() || dopo.isNotEmpty()
     val durataMinuti: Int get() = ((arrivoMs - partenzaMs) / 60_000L).toInt()
+
+    /** Con un pezzo da fare con le mappe [durataMinuti] è solo quella del treno: per dire qual è il più veloce si stima anche la strada. */
+    val durataStimata: Int get() = durataMinuti + (prima + dopo).filter { it.tipo == TipoTratto.MAPPE }.sumOf { it.minutiStimati }
+
+    /** C'è un pezzo di strada di cui non si sa la durata. */
+    val conMappe: Boolean get() = (prima + dopo).any { it.tipo == TipoTratto.MAPPE }
 }
 
 /**
@@ -185,12 +195,17 @@ class LeFrecce(
             }
             val codice = risposta.status.value
             if (codice !in 200..299) throw ErroreFonte("lefrecce risponde $codice a $percorso")
-            return risposta.bodyAsText().also { if (nonSonoDati(it)) throw ErroreFonte("lefrecce risponde con una pagina a $percorso") }
+            return risposta.bodyAsText().also {
+                if (nonSonoDati(it)) throw ErroreFonte("lefrecce risponde con una pagina a $percorso")
+                SaluteFonti.segna(SaluteFonti.LEFRECCE, true)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ErroreFonte) {
+            SaluteFonti.segna(SaluteFonti.LEFRECCE, false)
             throw e
         } catch (e: Throwable) {
+            SaluteFonti.segna(SaluteFonti.LEFRECCE, false)
             throw ErroreFonte("lefrecce non raggiungibile: ${e.message}", e)
         }
     }

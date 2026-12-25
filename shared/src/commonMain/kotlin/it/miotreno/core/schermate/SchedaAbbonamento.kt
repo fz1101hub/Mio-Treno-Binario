@@ -73,7 +73,7 @@ object Abbonamenti {
         val anno = OraRoma.daEpoch(adessoMs).anno
         return PaginaAbbonamento(
             abbonamento = a,
-            tipo = Testi.t(Chiave.ABBONAMENTO_REGIONALE, Testi.t(a.tipoAbbonamento.nome)),
+            tipo = a.nomeTipo,
             stato = a.stato(adessoMs),
             giorni = a.giorniAllaScadenza(adessoMs),
             validoFino = Testi.t(Chiave.VALIDO_FINO_A, Formati.giornoEsteso(a.scadenzaMs, conAnno = true)),
@@ -92,6 +92,7 @@ object Abbonamenti {
     private fun statoBonus(e: EsitoPeriodo): String = when {
         !e.stimabile -> Testi.t(Chiave.BONUS_STATO_POCHI, BonusAbbonamento.MINIMO_VIAGGI.toString())
         e.spetta -> Testi.t(Chiave.BONUS_STATO_SPETTA, Formati.giornoBreve(e.chiedibileDaMs))
+        e.sottoMinimo -> Testi.t(Chiave.BONUS_SOTTO_MINIMO)
         else -> Testi.t(Chiave.BONUS_STATO_SOTTO, percentuale(e.millesimi))
     }
 
@@ -119,6 +120,7 @@ object Abbonamenti {
                 when {
                     !e.stimabile -> Chiave.BONUS_TITOLO_POCHI
                     e.spetta -> Chiave.BONUS_TITOLO_SPETTA
+                    e.sottoMinimo -> Chiave.BONUS_TITOLO_MINIMO
                     else -> Chiave.BONUS_TITOLO_SOTTO
                 },
             ),
@@ -128,6 +130,7 @@ object Abbonamenti {
                     if (importo != null && prezzo != null) Testi.t(Chiave.BONUS_CIRCA, Formati.euroBreve(importo), Formati.euroBreve(prezzo)) else null,
                     Testi.t(Chiave.BONUS_CHIEDI_DA, Formati.giornoEsteso(e.chiedibileDaMs, conAnno = false)),
                 )
+                e.sottoMinimo -> listOf(Testi.t(Chiave.BONUS_SOTTO_MINIMO))
                 else -> emptyList()
             },
             percentuale = percentuale(e.millesimi),
@@ -152,7 +155,7 @@ object Abbonamenti {
             sotto = Testi.t(if (totale > Spese730.TETTO_CENTESIMI) Chiave.SPESE_OLTRE_TETTO else Chiave.SPESE_HAI_SPESO, Formati.euroBreve(totale)),
             voci = abbonamenti.filter { it.annoAcquisto == anno }.sortedBy { it.inizioMs }.map { a ->
                 VoceSpesa(
-                    nome = "${Testi.t(Chiave.ABBONAMENTO_REGIONALE, Testi.t(a.tipoAbbonamento.nome))} ${trattaSenzaCitta(a)}",
+                    nome = "${a.nomeTipo} ${trattaSenzaCitta(a)}",
                     nota = Testi.t(Chiave.ABBONAMENTO_DAL, Formati.giornoBreve(a.inizioMs)) +
                         if (a.prezzoCentesimi == null) " · " + Testi.t(Chiave.PREZZO_DA_AGGIUNGERE) else "",
                     avviso = a.prezzoCentesimi == null,

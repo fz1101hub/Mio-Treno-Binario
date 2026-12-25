@@ -38,7 +38,15 @@ data class VoceCitta(
 )
 
 @Serializable
-private data class IndiceCitta(val formato: String, val citta: List<VoceCitta>)
+private data class IndiceCitta(
+    val formato: String,
+    val citta: List<VoceCitta>,
+    /**
+     * Le città che hanno mezzi loro, di cui non c'è l'orario: latitudine, longitudine e chilometri. Lì passa solo qualche corsa
+     * extraurbana di un'altra rete, e proporla come se fosse tutto farebbe aspettare un'ora un bus inutile.
+     */
+    val fuori: List<List<Double>> = emptyList(),
+)
 
 /** Le reti delle città: sceglie quella di un punto, la apre quando serve e, una volta a settimana, aggiorna quelle usate. */
 class RetiUrbane(private val archivio: ArchivioCitta) {
@@ -50,7 +58,9 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
     var cittaNuova: (() -> Unit)? = null
 
     /** Le città dentro l'app; vuoto se l'app non ha i pacchetti nel formato giusto. */
-    val citta: List<VoceCitta> by lazy { indice(archivio.dallApp(INDICE)?.decodeToString()) }
+    val citta: List<VoceCitta> get() = dentro?.citta.orEmpty()
+
+    private val dentro: IndiceCitta? by lazy { indice(archivio.dallApp(INDICE)?.decodeToString()) }
 
     /** Le città di cui si è già usato l'orario: solo queste si aggiornano. */
     private fun usate(): Set<String> = archivio.scaricato(USATE)?.decodeToString().orEmpty().split(' ').filter { it.isNotEmpty() }.toSet()
@@ -60,6 +70,7 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
         var migliore: CercaUrbana? = null
         var quante = 0
         var id = ""
+        if (dentro?.fuori.orEmpty().any { it.size == 3 && ReteUrbana.metri(punto, Punto(it[0], it[1])) <= it[2] * 1000 }) return@withLock null
         for (c in citta) {
             if (c.riquadro.size != 4 || punto.latitudine < c.riquadro[0] - ORLO || punto.latitudine > c.riquadro[1] + ORLO) continue
             if (punto.longitudine < c.riquadro[2] - ORLO || punto.longitudine > c.riquadro[3] + ORLO) continue
@@ -101,7 +112,7 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
     suspend fun aggiorna(client: HttpClient, indirizzo: String = INDIRIZZO): Boolean {
         val usate = blocco.withLock { usate() }
         if (usate.isEmpty()) return true
-        val nuove = scarica(client, indirizzo + INDICE) { it.decodeToString() }?.let { indice(it) } ?: return false
+        val nuove = scarica(client, indirizzo + INDICE) { it.decodeToString() }?.let { indice(it)?.citta } ?: return false
         for (c in nuove) {
             if (c.id !in usate || c.byte !in 1..MASSIMO_BYTE) continue
             val attuale = blocco.withLock {
@@ -136,9 +147,9 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
         null
     }
 
-    private fun indice(testo: String?): List<VoceCitta> = testo?.let {
-        runCatching { formato.decodeFromString(IndiceCitta.serializer(), it) }.getOrNull()?.takeIf { i -> i.formato == ReteUrbana.FORMATO }?.citta
-    }.orEmpty()
+    private fun indice(testo: String?): IndiceCitta? = testo?.let {
+        runCatching { formato.decodeFromString(IndiceCitta.serializer(), it) }.getOrNull()?.takeIf { i -> i.formato == ReteUrbana.FORMATO }
+    }
 
     private fun voce(testo: String): VoceCitta? = runCatching { formato.decodeFromString(VoceCitta.serializer(), testo) }.getOrNull()
 

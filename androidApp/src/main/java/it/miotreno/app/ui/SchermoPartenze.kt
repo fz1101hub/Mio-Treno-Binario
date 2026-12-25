@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.SchedaPianoB
@@ -256,7 +257,8 @@ private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: (
             Testi.t(if (c.preferito) Chiave.TOGLI_TRENO_PREFERITI else Chiave.AGGIUNGI_TRENO_PREFERITI, c.ora),
             onPreferito,
             tinta = p.primario,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 88.dp),
+            // La colonna del ritardo si allarga con il testo grande: il cuore resta fuori.
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 4.dp + 84.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)),
         )
     }
 }

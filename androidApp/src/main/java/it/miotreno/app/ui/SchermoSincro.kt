@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -35,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -69,15 +71,19 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeView
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
+import it.miotreno.app.MASSIMO_FILE
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.leggiFinoA
 import it.miotreno.core.schermate.RigaCopia
 import it.miotreno.core.schermate.SchedaCopie
 import it.miotreno.core.sincro.CodiceAllinea
-import it.miotreno.core.sincro.EsitoUnione
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // --- Sincronizzazione ------------------------------------------------------------------------------------
 
@@ -213,7 +219,7 @@ fun ContenutoAllinea(
                 Text(Testi.t(Chiave.FILE_COME_ANDROID), style = stile(14, colore = p.testo).copy(lineHeight = 19.6.sp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) { PulsantePienoLargo(Testi.t(Chiave.ESPORTA_FILE), azioni.onEsporta) }
-                    PulsanteContorno(Testi.t(Chiave.IMPORTA_FILE), null, azioni.onImporta, Modifier.weight(1f).height(52.dp))
+                    PulsanteContorno(Testi.t(Chiave.IMPORTA_FILE), null, azioni.onImporta, Modifier.weight(1f), altezza = 52.dp)
                 }
                 Text(Testi.t(Chiave.FILE_AVVISO), style = stile(12, colore = p.testo2).copy(lineHeight = 16.8.sp))
             }
@@ -255,7 +261,8 @@ fun SchermataAllinea(app: MioTrenoApp, onIndietro: () -> Unit) {
     val stato by app.stato.collectAsStateWithLifecycle()
     val arrivato by app.fileDaUnire.collectAsStateWithLifecycle()
     var modo by rememberSaveable { mutableIntStateOf(0) }
-    var messaggio by remember { mutableStateOf<String?>(null) }
+    var messaggio by rememberSaveable { mutableStateOf<String?>(null) }
+    val ambito = rememberCoroutineScope()
     var permesso by remember { mutableStateOf(ContextCompat.checkSelfPermission(contesto, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val codice = remember(stato) { CodiceAllinea.crea(stato) }
     val chiedi = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { si ->
@@ -264,12 +271,18 @@ fun SchermataAllinea(app: MioTrenoApp, onIndietro: () -> Unit) {
     }
     val importa = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            val testo = runCatching { contesto.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
-            messaggio = SchedaCopie.esito(if (testo == null) EsitoUnione.NON_VALIDO else app.copie.unisciFile(testo, adessoMs()), daCodice = false)
+            ambito.launch {
+                messaggio = Testi.t(Chiave.CARICAMENTO)
+                // Un file ancora su Drive arriva lentamente: non si legge dal thread dello schermo.
+                val testo = withContext(Dispatchers.IO) { runCatching { contesto.contentResolver.openInputStream(uri)?.use { it.leggiFinoA(MASSIMO_FILE).decodeToString() } }.getOrNull() }
+                messaggio = if (testo == null) Testi.t(Chiave.FILE_NON_LETTO) else SchedaCopie.esito(app.unisciFile(testo), daCodice = false)
+            }
         }
     }
     LaunchedEffect(modo) { if (modo == 1 && !permesso) chiedi.launch(Manifest.permission.CAMERA) }
-    DisposableEffect(Unit) { onDispose { app.fileDaUnire.value = null } }
+    // Girando il telefono il file arrivato resta: si dimentica solo uscendo dalla schermata.
+    val attivita = LocalActivity.current
+    DisposableEffect(Unit) { onDispose { if (attivita?.isChangingConfigurations != true) app.fileDaUnire.value = null } }
     ContenutoAllinea(
         modo = modo, codice = codice?.testo, contiene = codice?.let { SchedaCopie.contieneCodice(it.byte) }, messaggio = messaggio, fileArrivato = arrivato != null,
         azioni = AzioniAllinea(
@@ -281,7 +294,7 @@ fun SchermataAllinea(app: MioTrenoApp, onIndietro: () -> Unit) {
             onEsporta = { if (!mandaFile(contesto, app.dati.registro.esportaFile())) messaggio = Testi.t(Chiave.FILE_NON_SALVATO) },
             onImporta = { importa.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
             onUnisci = {
-                arrivato?.let { messaggio = SchedaCopie.esito(app.copie.unisciFile(it, adessoMs()), daCodice = false) }
+                arrivato?.let { messaggio = SchedaCopie.esito(app.unisciFile(it), daCodice = false) }
                 app.fileDaUnire.value = null
             },
         ),

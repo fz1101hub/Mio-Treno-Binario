@@ -17,8 +17,16 @@ data class CopiaSicurezza(val quandoMs: Long, val tipo: TipoCopia, val stato: St
  * ripristino. Restano sul telefono, in un file a parte, e non si sincronizzano.
  */
 class CopieSicurezza(private val archivio: Archivio, private val registro: Registro) {
-    private var copie: List<CopiaSicurezza> = archivio.leggi()
+    private var copie: List<CopiaSicurezza> = carica()
+
+    private fun carica(): List<CopiaSicurezza> = archivio.leggi()
         ?.let { t -> runCatching { Registro.formato.decodeFromString<List<CopiaSicurezza>>(t) }.getOrNull() }.orEmpty()
+
+    /** Come [Registro.ricarica]. */
+    fun ricarica() {
+        val lette = carica()
+        if (lette.isNotEmpty()) copie = (lette + copie).distinctBy { it.id }.sortedByDescending { it.quandoMs }
+    }
 
     init {
         // Il file dei dati non si leggeva (telefono spento a metà di una scrittura): si riparte dall'ultima copia.

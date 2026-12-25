@@ -5,7 +5,9 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
+import it.miotreno.core.schermate.SchedaUrbana
 import it.miotreno.core.sincro.Archivio
+import it.miotreno.core.sincro.Registro
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -64,9 +66,7 @@ data class OrarioSalvato(
             oggi -> Testi.t(Chiave.OGGI)
             OraRoma.mezzanotte(oggi + 36 * 3_600_000L) -> Testi.t(Chiave.DOMANI)
             OraRoma.mezzanotte(oggi - 3_600_000L) -> Testi.t(Chiave.IERI)
-            else -> OraRoma.daEpoch(g).let { d ->
-                "${Formati.nomeGiorno(d.giornoSettimana).replaceFirstChar { it.uppercase() }} ${d.giorno} ${Formati.nomeMese(d.mese)}"
-            }
+            else -> Formati.giornoEsteso(g, conAnno = false).replaceFirstChar { it.uppercase() }
         }
         return Testi.t(Chiave.GIORNO_SALVATO, giorno, salvato)
     }
@@ -74,8 +74,10 @@ data class OrarioSalvato(
     /** Il testo da condividere (solo testo, come deciso): l'orario fotografato, riga per riga. */
     fun testo(): String {
         val righeTesto = when (tipo) {
+            // Con «Porta a porta» si dicono le stazioni, mai gli indirizzi.
             TipoOrario.SOLUZIONI -> soluzioni.map { s ->
-                "${s.partenza} → ${s.arrivo} · " + s.tratte.joinToString(" + ") { t -> "${NomiTreni.lungo(t.sigla)} ${t.numero ?: ""}".trim() }
+                if (s.tratte.isEmpty()) "${s.partenza} → ${s.arrivo} · " + SchedaUrbana.mezzi(s.prima)
+                else "${s.tratte.first().partenza} → ${s.tratte.last().arrivo} · " + s.tratte.joinToString(" + ") { t -> "${NomiTreni.lungo(t.sigla)} ${t.numero ?: ""}".trim() }
             }
             TipoOrario.TABELLONE -> righe.map { r ->
                 listOfNotNull(r.orario, r.sigla, NomiStazioni.bello(r.luogo), (r.binarioEffettivo ?: r.binarioProgrammato)?.let { Testi.t(Chiave.BINARIO, it) })
@@ -165,6 +167,23 @@ class OrariSalvati(private val archivio: Archivio) {
     private fun aggiungi(orario: OrarioSalvato): OrarioSalvato {
         cambia((listOf(orario) + elenco.filterNot { it.id == orario.id }).take(MASSIMO))
         return orario
+    }
+
+    /** Gli orari di un file di «Esporta tutti i dati» che qui non ci sono; vero se ne ha aggiunti. */
+    fun unisciFile(testo: String): Boolean {
+        val qui = elenco.map { it.id }.toSet()
+        val nuovi = Registro.file(testo)?.orari.orEmpty().filter { it.id !in qui }.distinctBy { it.id }
+        if (nuovi.isNotEmpty()) cambia((elenco + nuovi).sortedByDescending { it.salvatoMs }.take(MASSIMO))
+        return nuovi.isNotEmpty()
+    }
+
+    /** Come [Registro.ricarica]. */
+    fun ricarica() {
+        val letti = carica()
+        if (letti.isEmpty()) return
+        val qui = letti.map { it.id }.toSet()
+        elenco = (letti + elenco.filter { it.id !in qui }).take(MASSIMO)
+        for (o in osservatori.toList()) o(elenco)
     }
 
     private fun cambia(nuovo: List<OrarioSalvato>) {

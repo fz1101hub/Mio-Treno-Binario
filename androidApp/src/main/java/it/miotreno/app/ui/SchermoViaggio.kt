@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +48,7 @@ import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.delay
 
 class AzioniViaggio(
     val onIndietro: () -> Unit = {},
@@ -174,13 +174,18 @@ fun SchermataViaggio(
     var alternative by remember { mutableStateOf<Map<Int, Soluzione>>(emptyMap()) }
     var co2 by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(soluzione) {
-        // Senza ViaggiaTreno o lefrecce.it si vede l'orario della soluzione.
-        val d = ViaggioConCambio.scarica(app.leFrecce, app.viaggiaTreno, app.puntualita(), soluzione) ?: return@LaunchedEffect
-        viva = d.viva
-        andamenti = d.andamenti
-        alternative = d.alternative
-        co2 = d.co2
+    MentreSiVede(soluzione) {
+        // Senza ViaggiaTreno o lefrecce.it si vede l'orario della soluzione, o l'ultimo dato avuto.
+        while (true) {
+            ViaggioConCambio.scarica(app.leFrecce, app.viaggiaTreno, app.puntualita(), soluzione)?.let { d ->
+                viva = d.viva
+                andamenti = d.andamenti
+                alternative = d.alternative
+                co2 = d.co2
+            }
+            if (Agenda.futuro(soluzione.partenzaMs, adessoMs())) break
+            delay(60_000)
+        }
     }
 
     val v = viva ?: SoluzioneViva(

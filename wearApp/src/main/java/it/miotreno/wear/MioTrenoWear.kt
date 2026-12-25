@@ -8,6 +8,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUp
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
+import com.google.android.gms.wearable.DataMap
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
@@ -52,6 +53,24 @@ class MioTrenoWear : Application() {
         dati = DatiUtente(registro)
         registro.osserva { _stato.value = it }
         usaViaggi()
+        // Appena installata: il telefono ha già lasciato i dati e non li rimanda finché non cambiano.
+        Wearable.getDataClient(this).dataItems.addOnSuccessListener { elementi ->
+            for (e in elementi) runCatching { ricevi(e.uri.path, DataMapItem.fromDataItem(e).dataMap) }
+            elementi.release()
+        }
+    }
+
+    /** I dati arrivati dal telefono; vero se era roba per noi. Dal thread principale, come quando li tocca l'utente. */
+    fun ricevi(percorso: String?, mappa: DataMap): Boolean {
+        when (percorso) {
+            "/registro" -> dati.registro.unisciDa(mappa.getString("json") ?: return false)
+            "/viaggi" -> salvaViaggi(mappa.getString("testo") ?: return false)
+            else -> return false
+        }
+        // Tile e complicazione mostrano la tratta o la stazione appena arrivate.
+        TileService.getUpdater(this).requestUpdate(TilePartenze::class.java)
+        ComplicationDataSourceUpdateRequester.create(this, ComponentName(this, ComplicazionePartenza::class.java)).requestUpdateAll()
+        return true
     }
 
     private val fileViaggi by lazy { ArchivioFile(File(filesDir, "viaggi.txt")) }
@@ -159,18 +178,7 @@ class RicevitoreDati : WearableListenerService() {
             if (evento.type != DataEvent.TYPE_CHANGED) continue
             val elemento = evento.dataItem
             val mappa = DataMapItem.fromDataItem(elemento).dataMap
-            when (elemento.uri.path) {
-                "/registro" -> {
-                    val json = mappa.getString("json") ?: continue
-                    // I dati si cambiano solo dal thread principale, come quando li tocca l'utente.
-                    runBlocking { withContext(Dispatchers.Main) { app.dati.registro.unisciDa(json) } }
-                }
-                "/viaggi" -> app.salvaViaggi(mappa.getString("testo") ?: continue)
-                else -> continue
-            }
-            // Tile e complicazione mostrano la tratta o la stazione appena arrivate.
-            TileService.getUpdater(this).requestUpdate(TilePartenze::class.java)
-            ComplicationDataSourceUpdateRequester.create(this, ComponentName(this, ComplicazionePartenza::class.java)).requestUpdateAll()
+            runBlocking { withContext(Dispatchers.Main) { app.ricevi(elemento.uri.path, mappa) } }
         }
     }
 }

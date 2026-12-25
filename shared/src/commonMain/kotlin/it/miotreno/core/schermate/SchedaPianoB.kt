@@ -99,7 +99,7 @@ object SchedaPianoB {
         val treni = ProssimiTreni.cerca(leFrecce, viaggiaTreno, tratta, 6)
         if (numero == null) return treni
         val problema = treni.firstOrNull { it.soluzione.tratte.firstOrNull()?.numero == numero }
-            ?: viaggiaTreno.andamentoDiOggi(numero)?.let { daAndamento(it, tratta) } ?: return treni
+            ?: ViaggiaTreno.scegli(viaggiaTreno.andamentiDiOggi(numero), tratta.da, null)?.let { daAndamento(it, tratta) } ?: return treni
         return listOf(problema) + treni.filter { it !== problema && it.soluzione.partenzaMs >= problema.soluzione.partenzaMs - 30 * MINUTO }
     }
 
@@ -156,7 +156,8 @@ object SchedaPianoB {
             verso = Testi.t(Chiave.PIANO_VERSO, tratta.a.nomeBello),
             opzioni = alternative.map { t ->
                 val ritardo = t.ritardo
-                val veloce = t.soluzione.tratte.any { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.FRECCE || PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO }
+                val veloce = abbonamento?.veloce != true &&
+                    t.soluzione.tratte.any { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.FRECCE || PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO }
                 OpzionePianoB(
                     chiave = chiaveSoluzione(t.soluzione),
                     orari = "${OraRoma.oraMinuti(t.soluzione.partenzaMs)} → ${OraRoma.oraMinuti(t.soluzione.arrivoMs)}",

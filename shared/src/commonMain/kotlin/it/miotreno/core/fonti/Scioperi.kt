@@ -8,6 +8,9 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Formati
 import kotlinx.coroutines.CancellationException
 
+/** Il testo è un feed? Un Wi-Fi che chiede di accedere risponde con una sua pagina: non vuol dire «nessuno sciopero». */
+internal fun feedRss(testo: String): Boolean = testo.take(2_000).let { "<rss" in it || "<channel" in it || "<rdf" in it.lowercase() }
+
 /** Uno sciopero del settore ferroviario dal calendario del Ministero dei Trasporti. */
 data class Sciopero(
     val titolo: String,
@@ -19,7 +22,12 @@ data class Sciopero(
     val pubblicatoMs: Long?,
 ) {
     /** Sciopero nazionale: tocca tutti i treni. */
-    val nazionale: Boolean get() = (titolo + " " + testo).lowercase().contains("nazional")
+    val nazionale: Boolean get() {
+        val tutto = (titolo + " " + testo).lowercase()
+        // Il Ministero scrive «Rilevanza: Regionale»; le «segreterie nazionali» e l'«aeroporto internazionale» non c'entrano.
+        RILEVANZA.find(tutto)?.let { return it.groupValues[1].startsWith("nazional") }
+        return NAZIONALE.containsMatchIn(tutto)
+    }
 
     /** Quando finisce: come scritto; se non c'è, a fine giornata, o la sera dopo per uno che comincia la sera. */
     val finoAMs: Long? get() {
@@ -37,6 +45,11 @@ data class Sciopero(
         val inizio = inizioMs ?: return false
         return inizio < aMs && (finoAMs ?: inizio) > daMs
     }
+
+    private companion object {
+        val RILEVANZA = Regex("rilevanza\\s*:?\\s*([a-zà-ü]+)")
+        val NAZIONALE = Regex("(?<!segreteria )(?<![a-zà-ü])nazionale(?![a-zà-ü])")
+    }
 }
 
 /**
@@ -51,14 +64,17 @@ class Scioperi(private val client: HttpClient) {
         val testo = try {
             val risposta = client.get(FEED) { header("Accept", "application/rss+xml, application/xml, text/xml") }
             if (risposta.status.value !in 200..299) throw ErroreFonte("MIT risponde ${risposta.status.value}")
-            risposta.bodyAsText()
+            risposta.bodyAsText().also { if (!feedRss(it)) throw ErroreFonte("MIT non dà il calendario") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: ErroreFonte) {
+            SaluteFonti.segna(SaluteFonti.MINISTERO, false)
             throw e
         } catch (e: Throwable) {
+            SaluteFonti.segna(SaluteFonti.MINISTERO, false)
             throw ErroreFonte("Calendario scioperi non raggiungibile: ${e.message}", e)
         }
+        SaluteFonti.segna(SaluteFonti.MINISTERO, true)
         return InterpreteScioperi.ferroviari(testo)
     }
 
@@ -84,7 +100,7 @@ class Scioperi(private val client: HttpClient) {
         /** Il periodo in parole: «21 · 3 dicembre – 21 · 4 dicembre»; se l'avviso non dice le ore, solo i giorni. */
         fun periodo(s: Sciopero): String? {
             val inizio = s.inizioMs ?: return null
-            fun giorno(ms: Long) = OraRoma.daEpoch(ms).let { "${it.giorno} ${Formati.nomeMese(it.mese)}" }
+            fun giorno(ms: Long) = Formati.giornoBreve(ms)
             fun quando(ms: Long): String {
                 val d = OraRoma.daEpoch(ms)
                 return (if (d.minuto == 0) d.ora.toString() else OraRoma.oraMinuti(ms)) + " · " + giorno(ms)

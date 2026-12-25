@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,8 +89,12 @@ fun ContenutoPreferenze(
             SezionePref(Testi.t(Chiave.METTI_PRIMA)) {
                 Unito(
                     listOf(Testi.t(Chiave.FILTRO_VELOCI), Testi.t(Chiave.FILTRO_CAMBI), Testi.t(Chiave.ORDINE_PIEDI)),
-                    Ordine.entries.indexOf(p.ordine),
-                ) { onCambia(p.copy(ordine = Ordine.entries[it])) }
+                    listOf(Ordine.VELOCI, Ordine.CAMBI, Ordine.PIEDI).indexOf(p.ordine),
+                ) { i ->
+                    val nuovo = listOf(Ordine.VELOCI, Ordine.CAMBI, Ordine.PIEDI)[i]
+                    onCambia(p.copy(ordine = if (nuovo == p.ordine) Ordine.PARTENZA else nuovo))
+                }
+                Text(Testi.t(Chiave.ORDINE_NOTA), style = stile(12, colore = c.testo2))
             }
             SezionePref(Testi.t(Chiave.PASSO_PIEDI)) {
                 Unito(
@@ -132,7 +137,7 @@ fun ContenutoPreferenze(
                             nome,
                         )
                         Row(
-                            Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(sfondo).border(1.dp, bordo, RoundedCornerShape(18.dp))
+                            Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).background(sfondo).border(1.dp, bordo, RoundedCornerShape(18.dp))
                                 .clickable(role = Role.Button) { onCambia(p.tocca(tipo)) }
                                 .clearAndSetSemantics {
                                     contentDescription = parola
@@ -200,7 +205,7 @@ private fun SezionePref(titolo: String, contenuto: @Composable () -> Unit) {
 private fun Unito(voci: List<String>, scelta: Int, onScegli: (Int) -> Unit) {
     val c = colori
     Row(
-        Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, c.bordo, RoundedCornerShape(22.dp)).selectableGroup(),
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).height(IntrinsicSize.Min).clip(RoundedCornerShape(22.dp)).border(1.dp, c.bordo, RoundedCornerShape(22.dp)).selectableGroup(),
     ) {
         voci.forEachIndexed { i, voce ->
             if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(c.bordo))

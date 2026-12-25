@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,13 +110,13 @@ fun ContenutoTreno(d: DatiTreno, azioni: AzioniTreno, extra: @Composable () -> U
                 }
             }
             val future = d.fermate.filter { !it.passata && !it.soppressa && it.prevista != null }
-            if (future.isNotEmpty()) ACheOraArriva(future)
+            if (future.isNotEmpty()) ACheOraArriva(d.titolo, future)
             Column(Modifier.padding(top = 4.dp)) {
                 d.fermate.forEachIndexed { i, f -> RigaFermataTreno(f, ultima = i == d.fermate.lastIndex) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
-                    Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(p.tonale)
+                    Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(p.tonale)
                         .clickable(role = Role.Button, onClick = azioni.onAvvisami),
                     horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +128,8 @@ fun ContenutoTreno(d: DatiTreno, azioni: AzioniTreno, extra: @Composable () -> U
                     Testi.t(if (d.preferito) Chiave.TOGLI_PREFERITI else Chiave.NEI_PREFERITI),
                     if (d.preferito) Icone.StellaPieno else Icone.Stella,
                     azioni.onPreferito,
-                    Modifier.weight(1f).height(44.dp),
+                    Modifier.weight(1f),
+                    altezza = 44.dp,
                 )
             }
             extra()
@@ -136,9 +138,10 @@ fun ContenutoTreno(d: DatiTreno, azioni: AzioniTreno, extra: @Composable () -> U
 }
 
 @Composable
-private fun ACheOraArriva(future: List<FermataTreno>) {
+private fun ACheOraArriva(treno: String, future: List<FermataTreno>) {
     val p = colori
-    var scelta by remember(future.map { it.nome }) { mutableStateOf(future.last().nome) }
+    // La stazione scelta resta mentre il treno va avanti.
+    var scelta by rememberSaveable(treno) { mutableStateOf(future.last().nome) }
     var aperto by remember { mutableStateOf(false) }
     val f = future.firstOrNull { it.nome == scelta } ?: future.last()
     Row(
@@ -148,7 +151,7 @@ private fun ACheOraArriva(future: List<FermataTreno>) {
     ) {
         Box(Modifier.weight(1f)) {
             Row(
-                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(12.dp)).background(p.superficie)
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp)).background(p.superficie)
                     .border(1.dp, p.bordo, RoundedCornerShape(12.dp))
                     .clickable(role = Role.DropdownList) { aperto = true }
                     .padding(start = 12.dp, end = 10.dp),

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lo sfondo della finestra prima che l'app disegni: quello della palette scura, non un lampo bianco. -->
+    <color name="sfondo">#0B1511</color>
+</resources>

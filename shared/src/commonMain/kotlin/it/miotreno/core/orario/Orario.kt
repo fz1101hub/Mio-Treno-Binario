@@ -14,7 +14,7 @@ import it.miotreno.core.tratte.CalcoloSalvato
  * Formato «MTO2», little endian:
  * - intestazione: "MTO2", i32 primo giorno (giorni dal 1970-01-01), u16 numero di giorni;
  * - stringhe: u32 quante, poi per ognuna u16 lunghezza e UTF-8;
- * - pack: u16 quanti, poi id, nome, attribuzione (indici di stringa u32), i32 ultimo giorno con corse e u8 locale
+ * - pack: u16 quanti, poi id, nome, attribuzione (indici di stringa u32), i32 ultimo giorno pubblicato e u8 locale
  *   (1: ferrovia del posto, che vince quando lo stesso treno è anche in un pack nazionale);
  * - nodi (stazioni): u32 quanti, poi codice (stringa: il codice ViaggiaTreno o del catalogo di Binario, oppure
  *   "pack:fermata" per una fermata fuori catalogo), nome, i32 latitudine e longitudine in milionesimi di grado, u8
@@ -76,6 +76,9 @@ class Orario private constructor(
     fun bus(corsa: Int): Boolean = corsaModo[corsa].toInt() == 1
     fun packDi(corsa: Int): PackOrario = pack[corsaPack[corsa].toInt() and 0xFF]
 
+    /** Nel giorno [giorno] l'orario di questa ferrovia non è ancora pubblicato: la corsa è quella di un giorno uguale. */
+    fun indicativa(corsa: Int, giorno: Int): Boolean = packDi(corsa).let { it.locale && giorno > it.ultimoGiorno }
+
     /** La corsa numero [numero] del pack [pack] che parte nel giorno [giorno] (giorni dal 1970-01-01), o null. */
     fun corsa(pack: String, numero: Int, giorno: Int): CorsaOrario? {
         for (k in 0 until corse) if (corsaNumero[k] == numero && attiva(k, giorno) && packDi(k).id == pack) return corsaIntera(k, giorno)
@@ -112,6 +115,7 @@ class Orario private constructor(
                 val arriva = istante(g, fermataArrivo[scende])
                 val tappa = Tappa(
                     nodi[origine].nome, nodi[arrivo].nome, parte, arriva, OraRoma.oraMinuti(parte), OraRoma.oraMinuti(arriva), sigla(k), NomiTreni.lungo(sigla(k)), numero(k),
+                    indicativo = indicativa(k, g),
                 )
                 trovati[chiave] = locale to CalcoloSalvato.viaggio(tappa.origine, tappa.destinazione, parte, arriva, listOf(tappa))
             }

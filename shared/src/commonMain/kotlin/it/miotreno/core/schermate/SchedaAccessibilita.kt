@@ -13,8 +13,8 @@ import it.miotreno.core.tratte.Tratta
 
 // «Accessibilità e Sala Blu», uguale su Android e iPhone.
 
-/** Una stazione nei chip: [guasto] accende il pallino arancione. */
-data class StazioneAccessibile(val nome: String, val guasto: Boolean)
+/** Una stazione nei chip: [guasto] accende il pallino arancione; null se RFI non ha risposto e non si sa. */
+data class StazioneAccessibile(val nome: String, val guasto: Boolean?)
 
 /** Un avviso della tavola: «Ascensore per i binari 7 e 8 fermo». */
 data class AvvisoAscensore(val titolo: String, val testo: String)
@@ -30,8 +30,8 @@ object Accessibilita {
     fun stazioni(preferite: List<Stazione>, tratte: List<Tratta>): List<Stazione> =
         (preferite + tratte.flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.filter { ViaggiaTreno.conosce(it.codice) }.take(6)
 
-    fun chip(stazioni: List<Stazione>, guasti: List<GuastoRfi>): List<StazioneAccessibile> =
-        nomiCorti(stazioni).zip(stazioni) { nome, s -> StazioneAccessibile(nome, InterpreteAccessibilita.di(guasti, s.nome).isNotEmpty()) }
+    fun chip(stazioni: List<Stazione>, guasti: List<GuastoRfi>?): List<StazioneAccessibile> =
+        nomiCorti(stazioni).zip(stazioni) { nome, s -> StazioneAccessibile(nome, guasti?.let { InterpreteAccessibilita.di(it, s.nome).isNotEmpty() }) }
 
     fun guastiDi(guasti: List<GuastoRfi>, s: Stazione): List<GuastoRfi> = InterpreteAccessibilita.di(guasti, s.nome)
 
@@ -59,14 +59,16 @@ object Accessibilita {
         AvvisoAscensore(titolo, Testi.t(Chiave.RIPARAZIONE_ENTRO, quando))
     }
 
-    /** Le righe di «Come si arriva ai binari» dalla scheda di RFI e dai guasti di adesso. */
-    fun righe(s: SchedaAccessibilita, guasti: List<GuastoRfi>): List<RigaAccesso> {
+    /** Le righe di «Come si arriva ai binari» dalla scheda di RFI e dai guasti di adesso; [guasti] null: non si sa come stanno gli ascensori. */
+    fun righe(s: SchedaAccessibilita, guasti: List<GuastoRfi>?): List<RigaAccesso> {
         val si = Testi.t(Chiave.VALORE_SI)
         val no = Testi.t(Chiave.VALORE_NO)
         fun riga(chiave: Chiave, binari: List<String>) =
             RigaAccesso(Testi.t(chiave), if (binari.isEmpty()) no else si, if (binari.isEmpty()) StatoAccesso.NO else StatoAccesso.SI)
-        val fermi = guasti.flatMap { it.binari }.toSet()
-        val ascensore = if (s.ascensore.any { it in fermi }) {
+        val fermi = guasti.orEmpty().flatMap { it.binari }.toSet()
+        val ascensore = if (guasti == null && s.ascensore.isNotEmpty()) {
+            RigaAccesso(Testi.t(Chiave.PERCORSO_ASCENSORE), Testi.t(Chiave.DA_VERIFICARE), StatoAccesso.IN_PARTE)
+        } else if (s.ascensore.any { it in fermi }) {
             RigaAccesso(Testi.t(Chiave.PERCORSO_ASCENSORE), Testi.t(Chiave.IN_PARTE_FERMO), StatoAccesso.IN_PARTE)
         } else {
             riga(Chiave.PERCORSO_ASCENSORE, s.ascensore)

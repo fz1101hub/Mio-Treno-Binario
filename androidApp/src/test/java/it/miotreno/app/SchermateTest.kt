@@ -869,7 +869,7 @@ class SchermateTest {
                 ),
                 "Chiedilo a Trenitalia", "", "",
             ),
-            ricordato = false, onChiedi = {}, onRicorda = {}, onIndietro = {},
+            ricordato = null, onChiedi = {}, onRicorda = {}, onIndietro = {},
         )
     }
 

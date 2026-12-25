@@ -79,7 +79,7 @@ data class Fermata(
     val nomeBello: String get() = NomiStazioni.bello(nome)
     val binario: String? get() = binarioEffettivo ?: binarioProgrammato
 
-    /** Il treno è già passato di qui. */
+    /** Il treno è già arrivato qui (o è già ripartito): per chi sale conta [Andamento.ripartito]. */
     val passata: Boolean get() = arrivoRealeMs != null || partenzaRealeMs != null
 
     /** Orario da mostrare: partenza, o arrivo per il capolinea. */
@@ -117,6 +117,16 @@ data class Andamento(
 
     /** Il treno ha già superato [f]: è segnata, o lo è una fermata dopo. */
     fun superata(f: Fermata): Boolean = fermate.indexOf(f).let { i -> i >= 0 && i <= fermate.indexOfLast { it.passata } }
+
+    /**
+     * Il treno è già ripartito da [f]: fermo al binario si può ancora prendere, e in una grande stazione la sosta può durare
+     * un quarto d'ora. ViaggiaTreno a volte segna l'arrivo e non la partenza: qualche minuto dopo l'ora vale come partito.
+     */
+    fun ripartito(f: Fermata, adessoMs: Long): Boolean {
+        if (f.partenzaRealeMs != null || fermate.indexOf(f).let { i -> i >= 0 && i < fermate.indexOfLast { it.passata } }) return true
+        val arrivato = f.arrivoRealeMs ?: return false
+        return adessoMs > maxOf(f.partenzaProgrammataMs ?: arrivato, arrivato + 60_000L) + 3 * 60_000L
+    }
 }
 
 /** Una corsa trovata cercando un numero di treno. */

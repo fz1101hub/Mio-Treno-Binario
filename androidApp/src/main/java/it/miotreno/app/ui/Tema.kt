@@ -85,12 +85,15 @@ private val scuro = darkColorScheme(
 )
 
 @Composable
+fun temaScuro(chiaroScuro: it.miotreno.app.ChiaroScuro): Boolean = when (chiaroScuro) {
+    it.miotreno.app.ChiaroScuro.SISTEMA -> isSystemInDarkTheme()
+    it.miotreno.app.ChiaroScuro.CHIARO -> false
+    it.miotreno.app.ChiaroScuro.SCURO -> true
+}
+
+@Composable
 fun TemaMioTreno(chiaroScuro: it.miotreno.app.ChiaroScuro = it.miotreno.app.ChiaroScuro.SISTEMA, contenuto: @Composable () -> Unit) {
-    val buio = when (chiaroScuro) {
-        it.miotreno.app.ChiaroScuro.SISTEMA -> isSystemInDarkTheme()
-        it.miotreno.app.ChiaroScuro.CHIARO -> false
-        it.miotreno.app.ChiaroScuro.SCURO -> true
-    }
+    val buio = temaScuro(chiaroScuro)
     val palette = if (buio) PaletteScura else PaletteChiara
     val schema = (if (buio) scuro else chiaro).copy(
         background = palette.sfondo,

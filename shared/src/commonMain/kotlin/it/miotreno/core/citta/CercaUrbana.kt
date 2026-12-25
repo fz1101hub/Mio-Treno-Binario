@@ -1,6 +1,7 @@
 package it.miotreno.core.citta
 
 import it.miotreno.core.citta.ReteUrbana.Companion.punto
+import kotlin.math.ceil
 
 /** Un pezzo di viaggio in città, in minuti dalla mezzanotte del giorno cercato. [linea] null: a piedi. */
 data class PezzoUrbano(
@@ -29,12 +30,30 @@ data class ViaggioUrbano(val pezzi: List<PezzoUrbano>) {
 }
 
 /**
+ * Come si cammina: il passo e quanto al massimo per ogni tratto, dalle preferenze di viaggio. Il massimo vale se c'è un'altra
+ * strada: chi abita a venti minuti dalla prima fermata deve comunque arrivarci.
+ */
+data class Cammino(val metriMinuto: Int = 60, val massimoMinuti: Int = 15) {
+    /** I minuti per [metri] in linea d'aria. */
+    fun minuti(metri: Double): Int = ceil(metri * ReteUrbana.GIRO / metriMinuto).toInt()
+
+    /** Il massimo per un tratto, in metri in linea d'aria. */
+    val metri: Double get() = massimoMinuti * metriMinuto / ReteUrbana.GIRO
+}
+
+/**
  * Cerca il viaggio in città con metro, tram, bus e un po' di strada a piedi (RAPTOR: un giro per ogni mezzo preso). In avanti
  * trova l'arrivo più presto partendo a una certa ora; all'indietro l'uscita più tardi per arrivare entro un'ora.
  */
 class CercaUrbana(val rete: ReteUrbana) {
     /** Le fermate vicine a ogni fermata, a piedi: si calcolano la prima volta che servono. */
     private val piedi = arrayOfNulls<IntArray>(rete.fermate.size)
+
+    var cammino = Cammino()
+        set(valore) {
+            if (valore != field) piedi.fill(null)
+            field = valore
+        }
 
     /** [da] → [a] partendo dalle [minuti] del [giorno] (dal 1970-01-01), o null. */
     fun parti(da: Punto, a: Punto, giorno: Int, minuti: Int): ViaggioUrbano? {
@@ -50,6 +69,16 @@ class CercaUrbana(val rete: ReteUrbana) {
     fun arriva(da: Punto, a: Punto, giorno: Int, minuti: Int): ViaggioUrbano? = Ricerca(a, da, giorno, minuti, avanti = false).viaggio()
 
     /**
+     * Come [arriva], ma uscendo alla stessa ora si prende la strada migliore: cercando all'indietro si può restare sul bus una
+     * fermata di troppo e tornare a piedi alla stazione.
+     */
+    fun entro(da: Punto, a: Punto, giorno: Int, minuti: Int): ViaggioUrbano? {
+        val v = arriva(da, a, giorno, minuti) ?: return null
+        val diretto = Ricerca(da, a, giorno, v.parte, avanti = true).viaggio() ?: return v
+        return if (diretto.arriva <= minuti && peso(diretto) < peso(v)) diretto else v
+    }
+
+    /**
      * Quanti minuti servono da [da] a ognuno dei [punti] uscendo alle [minuti], attese comprese (o, con [avanti] falso, da
      * ognuno dei [punti] a [da] arrivando entro le [minuti]): per scegliere la stazione. -1 se non ci si arriva.
      */
@@ -59,8 +88,8 @@ class CercaUrbana(val rete: ReteUrbana) {
     }
 
     private fun vicineA(s: Int): IntArray = piedi[s] ?: run {
-        val vicine = rete.vicine(rete.fermate[s].punto, CAMBIO_METRI).filter { it.first != s }
-        IntArray(vicine.size * 2) { i -> vicine[i / 2].let { (f, m) -> if (i % 2 == 0) f else ReteUrbana.minutiAPiedi(m) } }.also { piedi[s] = it }
+        val vicine = rete.vicine(rete.fermate[s].punto, minOf(CAMBIO_METRI, cammino.metri)).filter { it.first != s }
+        IntArray(vicine.size * 2) { i -> vicine[i / 2].let { (f, m) -> if (i % 2 == 0) f else cammino.minuti(m) } }.also { piedi[s] = it }
     }
 
     /**
@@ -88,8 +117,9 @@ class CercaUrbana(val rete: ReteUrbana) {
         private var arrivo = INFINITO
 
         private fun aPiedi(p: Punto): List<Pair<Int, Int>> =
-            rete.vicine(p, ACCESSO_METRI).ifEmpty { rete.vicine(p, ACCESSO_LONTANO).sortedBy { it.second }.take(4) }
-                .map { (f, m) -> f to ReteUrbana.minutiAPiedi(m) }
+            rete.vicine(p, minOf(ACCESSO_METRI, cammino.metri)).ifEmpty { rete.vicine(p, ACCESSO_METRI) }
+                .ifEmpty { rete.vicine(p, ACCESSO_LONTANO).sortedBy { it.second }.take(4) }
+                .map { (f, m) -> f to cammino.minuti(m) }
 
         init {
             if (giornata != null) cerca(giornata)
@@ -97,7 +127,9 @@ class CercaUrbana(val rete: ReteUrbana) {
 
         private fun cerca(g: ReteUrbana.Giornata) {
             var nuove = BooleanArray(n)
-            for ((f, m) in aPiedi(inizio)) {
+            for ((f, piedi) in aPiedi(inizio)) {
+                // Alla prima fermata si è un minuto prima del mezzo; all'indietro da qui si finisce, senza aspettare niente.
+                val m = piedi + if (avanti) ANTICIPO else 0
                 costo[0][f] = m
                 aPiediDa[0][f] = INIZIO
                 migliore[f] = m
@@ -207,13 +239,12 @@ class CercaUrbana(val rete: ReteUrbana) {
         /** Il costo per arrivare a [p] e da dove: (minuti, giro, fermata); fermata [NIENTE] se si va solo a piedi. */
         fun versoPunto(p: Punto, vicine: List<Pair<Int, Int>> = aPiedi(p)): Triple<Int, Int, Int>? {
             val d = ReteUrbana.metri(inizio, p)
-            val soloPiedi = if (d <= SOLO_PIEDI_METRI) ReteUrbana.minutiAPiedi(d) else INFINITO
+            val soloPiedi = if (d <= SOLO_PIEDI_METRI) cammino.minuti(d) else INFINITO
             var meglio: Triple<Int, Int, Int>? = null
             var voto = INFINITO
             for (giro in 1..GIRI) for ((f, m) in vicine) {
                 // Si cammina da dove si scende, non da una fermata raggiunta già a piedi.
-                val c = costoMezzo[giro][f]
-                if (c == INFINITO) continue
+                val c = if (costoMezzo[giro][f] == INFINITO) continue else costoMezzo[giro][f] + if (avanti) 0 else ANTICIPO
                 // Un cambio in più deve far risparmiare qualche minuto, e un minuto a piedi pesa più di uno seduti.
                 val v = c + m + m / 2 + (giro - 1) * PESO_CAMBIO
                 if (v < voto) {
@@ -229,7 +260,7 @@ class CercaUrbana(val rete: ReteUrbana) {
             val (_, giroFine, fermataFine) = versoPunto(p, verso) ?: return null
             if (fermataFine == NIENTE) {
                 val d = ReteUrbana.metri(inizio, p)
-                val m = ReteUrbana.minutiAPiedi(d)
+                val m = cammino.minuti(d)
                 val (da, a) = if (avanti) inizio to p else p to inizio
                 val parte = if (avanti) minuti else minuti - m
                 return ViaggioUrbano(listOf(PezzoUrbano(null, "", "", "", parte, parte + m, 0, ReteUrbana.strada(d), da, a)))
@@ -238,12 +269,12 @@ class CercaUrbana(val rete: ReteUrbana) {
             val pezzi = ArrayList<PezzoUrbano>()
             var giro = giroFine
             var s = fermataFine
-            pezzi += cammino(rete.fermate[s], null, p, orologio(costoMezzo[giro][s]), ReteUrbana.metri(rete.fermate[s].punto, p))
+            pezzi += strada(rete.fermate[s], null, p, orologio(costoMezzo[giro][s] + if (avanti) 0 else ANTICIPO), ReteUrbana.metri(rete.fermate[s].punto, p))
             while (giro > 0) {
                 val da = aPiediDa[giro][s]
                 if (da != NIENTE && giro < giroFine) {
                     val x = rete.fermate[da]
-                    pezzi += cammino(x, rete.fermate[s], rete.fermate[s].punto, orologio(costoMezzo[giro][da]), ReteUrbana.metri(x.punto, rete.fermate[s].punto))
+                    pezzi += strada(x, rete.fermate[s], rete.fermate[s].punto, orologio(costoMezzo[giro][da]), ReteUrbana.metri(x.punto, rete.fermate[s].punto))
                     s = da
                 }
                 val pr = profilo[giro][s]
@@ -265,9 +296,9 @@ class CercaUrbana(val rete: ReteUrbana) {
             }
             // La camminata dall'inizio: si esce giusto in tempo per il primo mezzo (o si arriva appena si può).
             val d = ReteUrbana.metri(inizio, rete.fermate[s].punto)
-            val m = ReteUrbana.minutiAPiedi(d)
+            val m = cammino.minuti(d)
             if (avanti) {
-                val parte = pezzi.last().parte
+                val parte = pezzi.last().parte - ANTICIPO
                 pezzi += PezzoUrbano(null, "", "", rete.fermate[s].nome, parte - m, parte, 0, ReteUrbana.strada(d), inizio, rete.fermate[s].punto)
                 pezzi.reverse()
             } else {
@@ -278,8 +309,8 @@ class CercaUrbana(val rete: ReteUrbana) {
         }
 
         /** Una camminata fra una fermata e un punto; all'indietro va nell'altro verso. */
-        private fun cammino(da: FermataUrbana, a: FermataUrbana?, punto: Punto, quando: Int, d: Double): PezzoUrbano {
-            val m = ReteUrbana.minutiAPiedi(d)
+        private fun strada(da: FermataUrbana, a: FermataUrbana?, punto: Punto, quando: Int, d: Double): PezzoUrbano {
+            val m = cammino.minuti(d)
             return if (avanti) PezzoUrbano(null, "", da.nome, a?.nome.orEmpty(), quando, quando + m, 0, ReteUrbana.strada(d), da.punto, punto)
             else PezzoUrbano(null, "", a?.nome.orEmpty(), da.nome, quando - m, quando, 0, ReteUrbana.strada(d), punto, da.punto)
         }
@@ -310,6 +341,9 @@ class CercaUrbana(val rete: ReteUrbana) {
         private const val CAMBIO_METRI = 350.0
         private const val SOLO_PIEDI_METRI = 1_600.0
         private const val CAMBIO_MINUTI = 2
+
+        /** Quanti minuti prima del primo mezzo si è alla fermata. */
+        private const val ANTICIPO = 1
 
         /** L'attesa più lunga a una fermata. */
         private const val ATTESA = 90

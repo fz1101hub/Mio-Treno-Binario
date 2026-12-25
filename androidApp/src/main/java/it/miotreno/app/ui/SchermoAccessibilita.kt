@@ -71,6 +71,9 @@ fun ContenutoAccessibilita(
     onVerde: () -> Unit,
     onOnline: () -> Unit,
     onIndietro: () -> Unit,
+    /** RFI non risponde: dello stato degli ascensori non si sa niente. */
+    nonSiSa: Boolean = false,
+    onRiprova: () -> Unit = {},
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -83,6 +86,15 @@ fun ContenutoAccessibilita(
             if (stazioni.isNotEmpty()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     stazioni.forEachIndexed { i, s -> ChipStazione(s, i == scelta) { onScegli(i) } }
+                }
+            }
+            if (nonSiSa) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.avvisoSfondo)
+                        .border(1.dp, p.avvisoBordo, RoundedCornerShape(16.dp)).padding(start = 14.dp, end = 4.dp, top = 12.dp),
+                ) {
+                    Text(Testi.t(Chiave.ACCESSIBILITA_NON_LETTA), style = stile(14, colore = p.avviso).copy(lineHeight = 20.sp), modifier = Modifier.padding(end = 10.dp))
+                    Box(Modifier.align(Alignment.End)) { LinkFreccia(Testi.t(Chiave.RIPROVA), onRiprova) }
                 }
             }
             avvisi.forEach { a ->
@@ -168,7 +180,16 @@ private fun ChipStazione(s: StazioneAccessibile, scelto: Boolean, onClick: () ->
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(8.dp).background(if (s.guasto) p.avvisoBordo else p.ok.copy(alpha = 0.7f), CircleShape))
+        Box(
+            Modifier.size(8.dp).background(
+                when (s.guasto) {
+                    true -> p.avvisoBordo
+                    false -> p.ok.copy(alpha = 0.7f)
+                    null -> p.trattino
+                },
+                CircleShape,
+            ),
+        )
         Text(s.nome, style = stile(15, FontWeight.Medium, if (scelto) p.suSelezione else p.testo))
     }
 }
@@ -185,20 +206,22 @@ fun SchermataAccessibilita(app: MioTrenoApp, stato: StatoSincronizzato, onIndiet
     var controllato by remember { mutableStateOf<Long?>(null) }
     var schede by remember { mutableStateOf<Map<String, SchedaAccessibilita?>>(emptyMap()) }
     var errore by remember { mutableStateOf(false) }
+    var giro by remember { mutableIntStateOf(0) }
     var ricorda by remember { mutableStateOf(app.dati.attiva(Funzione.SALA_BLU)) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(giro) {
+        errore = false
         try {
             guasti = app.accessibilitaRfi.guasti()
             controllato = adessoMs()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            guasti = emptyList()
+            // Non si sa: non vuol dire che gli ascensori funzionano.
             errore = true
         }
     }
     val corrente: Stazione? = stazioni.getOrNull(scelta)
-    LaunchedEffect(corrente) {
+    LaunchedEffect(corrente, giro) {
         val s = corrente ?: return@LaunchedEffect
         if (schede.containsKey(s.codice)) return@LaunchedEffect
         val scheda = try {
@@ -215,14 +238,18 @@ fun SchermataAccessibilita(app: MioTrenoApp, stato: StatoSincronizzato, onIndiet
     val apri = { url: String -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
     ContenutoAccessibilita(
         sotto = controllato?.let { Testi.t(Chiave.ACCESSIBILITA_SOTTO, OraRoma.oraMinuti(it)) },
-        stazioni = Accessibilita.chip(stazioni, tutti),
+        stazioni = Accessibilita.chip(stazioni, guasti),
+        nonSiSa = errore && corrente != null,
+        onRiprova = {
+            schede = schede.filterValues { it != null }
+            giro++
+        },
         scelta = scelta,
         avvisi = Accessibilita.avvisi(delle),
-        righe = corrente?.let { s -> if (schede.containsKey(s.codice)) schede[s.codice]?.let { Accessibilita.righe(it, delle) } else null },
+        righe = corrente?.let { s -> if (schede.containsKey(s.codice)) schede[s.codice]?.let { Accessibilita.righe(it, guasti?.let { delle }) } else null },
         messaggio = when {
             corrente == null -> Testi.t(Chiave.ACCESSIBILITA_SENZA_STAZIONI)
             schede.containsKey(corrente.codice) && schede[corrente.codice] == null -> Testi.t(Chiave.SCHEDA_NON_LETTA)
-            errore && guasti == null -> Testi.t(Chiave.ERRORE_RETE)
             else -> null
         },
         ricorda = ricorda,

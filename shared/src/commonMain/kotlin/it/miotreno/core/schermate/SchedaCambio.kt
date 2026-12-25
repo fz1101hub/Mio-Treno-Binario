@@ -45,7 +45,23 @@ data class PaginaCambio(
     val notaPulsante: String?,
 )
 
+/** Una notifica già scritta, da mettere a [quandoMs]. */
+data class AvvisoPronto(val quandoMs: Long, val titolo: String, val testo: String)
+
 object CambioDeiTuoi {
+    /** Il promemoria del prossimo cambio: due settimane prima, alle 18:30, quando gli orari nuovi di solito ci sono già. */
+    fun promemoria(adessoMs: Long): AvvisoPronto {
+        val anno = OraRoma.daEpoch(adessoMs).anno
+        val cambi = listOf(CambioOrario.data(anno, 6), CambioOrario.data(anno, 12), CambioOrario.data(anno + 1, 6))
+        val (cambio, quando) = cambi.map { c ->
+            val d = OraRoma.daEpoch(c - GIORNI_PROMEMORIA * 86_400_000L + 3 * 3_600_000L)
+            c to OraRoma.aEpoch(d.anno, d.mese, d.giorno, 18, 30)
+        }.first { it.second > adessoMs }
+        return AvvisoPronto(quando, Testi.t(Chiave.CAMBIO_NOTIFICA_TITOLO, Formati.giornoBreve(cambio)), Testi.t(Chiave.CAMBIO_NOTIFICA_TESTO))
+    }
+
+    private const val GIORNI_PROMEMORIA = 14L
+
     fun cambioMs(adessoMs: Long): Long = CambioOrario.inEvidenza(adessoMs) ?: CambioOrario.data(OraRoma.daEpoch(adessoMs).anno, 12)
 
     /** Il treno della sveglia e i preferiti delle tratte salvate. */
@@ -125,14 +141,20 @@ object CambioDeiTuoi {
 
     /** «Aggiorna sveglia e preferiti»: i treni che cambiano prendono il numero e l'orario nuovi. */
     fun aggiorna(dati: DatiUtente, r: CambioTuoi) {
+        val preferiti = dati.treniPreferiti()
+        val vecchi = mutableListOf<Int>()
+        val nuovi = mutableListOf<TrenoPreferito>()
         for (c in r.treni) {
             if (c.esito != EsitoCambio.CAMBIA) continue
             val n = c.nuovo ?: continue
             val numero = n.numero ?: continue
             if (c.tuo.sveglia) dati.sveglia = dati.sveglia.copy(numero = numero, sigla = n.treno, partenzaMinuti = n.minuti)
-            val vecchio = dati.treniPreferiti().firstOrNull { it.numero == c.tuo.numero } ?: continue
-            dati.togliTrenoPreferito(vecchio.numero)
-            dati.aggiungiTrenoPreferito(TrenoPreferito(numero, n.treno, n.orario, vecchio.da, vecchio.a))
+            val vecchio = preferiti.firstOrNull { it.numero == c.tuo.numero } ?: continue
+            vecchi += vecchio.numero
+            nuovi += TrenoPreferito(numero, n.treno, n.orario, vecchio.da, vecchio.a)
         }
+        // Prima si tolgono tutti e poi si aggiungono: il numero nuovo di uno può essere quello vecchio di un altro.
+        (vecchi - nuovi.map { it.numero }.toSet()).forEach { dati.togliTrenoPreferito(it) }
+        nuovi.forEach { dati.aggiungiTrenoPreferito(it) }
     }
 }

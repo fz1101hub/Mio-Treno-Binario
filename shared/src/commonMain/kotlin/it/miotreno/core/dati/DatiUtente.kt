@@ -31,8 +31,11 @@ class DatiUtente(val registro: Registro) {
 
     fun attiva(funzione: Funzione): Boolean = registro.valore(FUNZIONE + funzione.chiave) == "1"
 
-    fun impostaFunzione(funzione: Funzione, accesa: Boolean) =
+    fun impostaFunzione(funzione: Funzione, accesa: Boolean) {
         registro.imposta(FUNZIONE + funzione.chiave, if (accesa) "1" else "0")
+        // Spenta «Porta a porta», gli indirizzi cercati non servono più a niente.
+        if (funzione == Funzione.PORTA && !accesa) dimenticaLuoghi()
+    }
 
     /** Quante funzioni sono accese tra quelle già disponibili. */
     fun numeroFunzioniAttive(): Int = Funzione.entries.count { it.disponibile && attiva(it) }
@@ -60,7 +63,7 @@ class DatiUtente(val registro: Registro) {
 
     // --- Indirizzi di «Porta a porta» ---------------------------------------------------------
 
-    /** Gli ultimi indirizzi usati in Pianifica, dal più recente. */
+    /** Gli ultimi indirizzi usati in Pianifica, dal più recente. Restano su questo dispositivo: di solito c'è casa. */
     fun luoghiRecenti(): List<Stazione> =
         registro.valore(LUOGHI)?.let { runCatching { json.decodeFromString<List<Stazione>>(it) }.getOrNull() }.orEmpty()
 
@@ -70,7 +73,10 @@ class DatiUtente(val registro: Registro) {
         registro.imposta(LUOGHI, json.encodeToString((listOf(luogo) + altri).take(MASSIMO_LUOGHI)))
     }
 
-    fun dimenticaLuoghi() = registro.imposta(LUOGHI, null)
+    /** «Cancella» accanto a «Indirizzi recenti». */
+    fun dimenticaLuoghi() {
+        if (registro.valore(LUOGHI) != null) registro.imposta(LUOGHI, null)
+    }
 
     // --- Preferenze di viaggio ----------------------------------------------------------------
 
@@ -149,22 +155,40 @@ class DatiUtente(val registro: Registro) {
 
     fun tratte(): List<Tratta> = tratteDa(registro.stato)
 
-    fun tratteDa(stato: StatoSincronizzato): List<Tratta> =
-        stato.chiavi(TRATTA).mapNotNull { chiave ->
+    /**
+     * Le tratte: per prima quella di sempre (la prima salvata, o quella scelta con [mettiPerPrima]), poi le altre in ordine
+     * alfabetico. Sveglia, riepilogo, widget e Vista semplice usano la prima: aggiungerne una non deve cambiarla.
+     */
+    fun tratteDa(stato: StatoSincronizzato): List<Tratta> {
+        val prima = stato.valore(PRIMA_TRATTA)
+        return stato.chiavi(TRATTA).mapNotNull { chiave ->
             stato.valore(chiave)?.let { runCatching { json.decodeFromString<Tratta>(it) }.getOrNull() }
-        }.sortedBy { it.nome }
+        }.sortedWith(compareBy({ it.id != prima }, { it.nome }))
+    }
 
     /** Salva la tratta da → a (se non c'è già) e la restituisce. */
     fun aggiungiTratta(da: Stazione, a: Stazione): Tratta {
-        tratte().firstOrNull { it.da.codice == da.codice && it.a.codice == a.codice }?.let { return it }
+        val salvate = tratte()
+        salvate.firstOrNull { it.da.codice == da.codice && it.a.codice == a.codice }?.let { return it }
         val tratta = Tratta("${da.codice}-${a.codice}", da, a)
         registro.imposta(TRATTA + tratta.id, json.encodeToString(tratta))
+        // La prima resta quella che era.
+        mettiPerPrima((salvate.firstOrNull() ?: tratta).id)
         return tratta
+    }
+
+    /** «Metti per prima»: la tratta di tutti i giorni. */
+    fun mettiPerPrima(id: String) {
+        if (registro.valore(PRIMA_TRATTA) != id) registro.imposta(PRIMA_TRATTA, id)
     }
 
     fun haTratta(da: Stazione, a: Stazione): Boolean = tratte().any { it.da.codice == da.codice && it.a.codice == a.codice }
 
-    fun togliTratta(id: String) = registro.cancella(TRATTA + id)
+    fun togliTratta(id: String) {
+        val altre = tratte().filter { it.id != id }
+        registro.cancella(TRATTA + id)
+        if (registro.valore(PRIMA_TRATTA) == id) registro.imposta(PRIMA_TRATTA, altre.firstOrNull()?.id)
+    }
 
     // --- Abbonamenti -------------------------------------------------------------------------
 
@@ -216,6 +240,14 @@ class DatiUtente(val registro: Registro) {
         get() = registro.valore(SVEGLIA)?.let { runCatching { json.decodeFromString<ImpostazioniSveglia>(it) }.getOrNull() }
             ?: ImpostazioniSveglia()
         set(valore) = registro.imposta(SVEGLIA, json.encodeToString(valore))
+
+    /** L'ora della sveglia è stata vista: finché non lo è (funzione accesa al primo avvio, per curiosità) non suona. */
+    val svegliaConfermata: Boolean get() = registro.valore(SVEGLIA) != null
+
+    /** La schermata della sveglia è aperta e la funzione è accesa: da adesso suona all'ora che si vede. */
+    fun confermaSveglia() {
+        if (!svegliaConfermata && attiva(Funzione.SVEGLIA)) sveglia = sveglia
+    }
 
     fun svegliaDa(stato: StatoSincronizzato): ImpostazioniSveglia =
         stato.valore(SVEGLIA)?.let { runCatching { json.decodeFromString<ImpostazioniSveglia>(it) }.getOrNull() }
@@ -278,6 +310,7 @@ class DatiUtente(val registro: Registro) {
         }
 
         const val TRATTA = "tratte/"
+        const val PRIMA_TRATTA = "app/primaTratta"
         const val TRENO_PREFERITO = "preferiti/treni/"
         const val AGENDA = "agenda/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
@@ -307,4 +340,7 @@ data class TrenoPreferito(
     /** Stazione dove lo prendi e stazione dove scendi, se si sa. */
     val da: Stazione? = null,
     val a: Stazione? = null,
-)
+) {
+    /** "FR" di "FR 9518". */
+    val sigla: String get() = nome.substringBeforeLast(' ', "").trim()
+}

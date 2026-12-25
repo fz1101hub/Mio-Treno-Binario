@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.schermate.Semplice
@@ -54,6 +56,7 @@ import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.voce.Assistente
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -143,22 +146,31 @@ private fun Riquadro(v: VistaSempliceDati, ora: String) {
 @Composable
 fun VistaSemplice(app: MioTrenoApp, tratta: Tratta, onEsci: () -> Unit) {
     val contesto = LocalContext.current
-    var ritorno by remember { mutableStateOf(OraRoma.daEpoch(adessoMs()).ora >= Tratta.ORA_RITORNO) }
+    var adesso by remember { mutableStateOf(adessoMs()) }
+    // Il verso del momento, a meno che non se ne sia appena scelto un altro: riaprendo l'app la sera si vede il ritorno.
+    var scelto by remember { mutableStateOf<Boolean?>(null) }
+    var lasciata by remember { mutableStateOf(0L) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lasciata = adessoMs() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        adesso = adessoMs()
+        if (lasciata > 0L && adesso - lasciata > 5 * 60_000L) scelto = null
+    }
+    val ritorno = scelto ?: (app.dati.ritornoDalle13 && OraRoma.daEpoch(adesso).ora >= Tratta.ORA_RITORNO)
     val mostrata = if (ritorno) tratta.ritorno() else tratta
-    var prossimo by remember(mostrata.id) { mutableStateOf<ProssimoTreno?>(null) }
+    var treni by remember(mostrata.id) { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
     var stato by remember(mostrata.id) { mutableStateOf(0) }
     var piedi by remember(mostrata.id) { mutableStateOf<Int?>(null) }
-    var adesso by remember { mutableStateOf(adessoMs()) }
 
     MentreSiVede(mostrata.id) {
         while (true) {
             try {
-                prossimo = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, mostrata, 1).firstOrNull()
+                // Più di uno: se il primo è soppresso si dice quando parte quello dopo.
+                treni = ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, mostrata, 3)
                 stato = 1
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (prossimo == null) stato = 2
+                if (treni.isEmpty()) stato = 2
             }
             adesso = adessoMs()
             delay(60_000)
@@ -169,21 +181,21 @@ fun VistaSemplice(app: MioTrenoApp, tratta: Tratta, onEsci: () -> Unit) {
         try {
             val stazione = app.viaggiaTreno.posizioneStazione(mostrata.da.codice) ?: return@LaunchedEffect
             val tu = PosizioneTelefono.attuale(contesto) ?: return@LaunchedEffect
-            piedi = minutiAPiedi(tu, stazione, app.dati.preferenzeViaggio.passo.metriAlMinuto)
+            piedi = Assistente.minutiUtili(tu, stazione, app.dati.preferenzeViaggio.passo.metriAlMinuto)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // Senza posizione non si dice quando uscire.
         }
     }
-    val v = Semplice.vista(tratta, ritorno, prossimo, piedi, adesso)
+    val v = Semplice.vista(tratta, ritorno, treni, piedi, adesso)
     ContenutoSemplice(
         v, stato,
         onAvvisa = {
             val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, v.messaggio.orEmpty())
             runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
         },
-        onAltro = { ritorno = !ritorno },
+        onAltro = { scelto = !ritorno },
         onEsci = onEsci,
     )
 }
