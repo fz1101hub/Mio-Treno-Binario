@@ -1,33 +1,33 @@
-roma nuovo 407422 {"fermate": 5759, "linee": 429, "percorsi": 1150, "profili": 18486, "passaggi": 3913604, "estratto": 1048922, "ferro": 7, "bus": 422} 36s
-milano nuovo 96680 {"fermate": 2697, "linee": 154, "percorsi": 587, "profili": 4996, "passaggi": 785876, "estratto": 277152, "ferro": 22, "bus": 132} 13s
-torino nuovo 186286 {"fermate": 4492, "linee": 214, "percorsi": 1449, "profili": 8965, "passaggi": 1392913, "estratto": 555812, "ferro": 11, "bus": 203} 21s
-napoli nuovo 66417 {"fermate": 1946, "linee": 105, "percorsi": 240, "profili": 3826, "passaggi": 273948, "estratto": 190483, "ferro": 8, "bus": 97} 5s
-genova nuovo 79700 {"fermate": 2506, "linee": 150, "percorsi": 572, "profili": 3974, "passaggi": 349379, "estratto": 217170, "ferro": 3, "bus": 147} 7s
-bologna nuovo 110482 {"fermate": 3640, "linee": 234, "percorsi": 1581, "profili": 3914, "passaggi": 580256, "estratto": 302007, "ferro": 1, "bus": 233} 11s
-ferrara nuovo 40011 {"fermate": 1665, "linee": 76, "percorsi": 698, "profili": 924, "passaggi": 63997, "estratto": 89486, "ferro": 0, "bus": 76} 5s
-firenze nuovo 143678 {"fermate": 4130, "linee": 164, "percorsi": 1400, "profili": 5793, "passaggi": 858084, "estratto": 385388, "ferro": 2, "bus": 162} 318s
-pisa nuovo 15564 {"fermate": 841, "linee": 39, "percorsi": 207, "profili": 216, "passaggi": 58435, "estratto": 33798, "ferro": 0, "bus": 39} 1s
-livorno nuovo 10390 {"fermate": 471, "linee": 27, "percorsi": 128, "profili": 179, "passaggi": 50779, "estratto": 23495, "ferro": 0, "bus": 27} 1s
-lucca nuovo 14750 {"fermate": 710, "linee": 41, "percorsi": 187, "profili": 250, "passaggi": 33138, "estratto": 31455, "ferro": 0, "bus": 41} 1s
-siena nuovo 22768 {"fermate": 642, "linee": 130, "percorsi": 532, "profili": 695, "passaggi": 57972, "estratto": 52295, "ferro": 0, "bus": 130} 1s
-arezzo nuovo 15739 {"fermate": 616, "linee": 37, "percorsi": 169, "profili": 337, "passaggi": 32246, "estratto": 35072, "ferro": 0, "bus": 37} 1s
+roma nuovo 406899 {"fermate": 5717, "linee": 429, "percorsi": 1150, "profili": 18486, "passaggi": 3913604, "estratto": 1047589, "ferro": 7, "bus": 422} 36s
+milano nuovo 96675 {"fermate": 2697, "linee": 154, "percorsi": 587, "profili": 4996, "passaggi": 785876, "estratto": 277218, "ferro": 22, "bus": 132} 12s
+torino nuovo 186219 {"fermate": 4492, "linee": 214, "percorsi": 1449, "profili": 8965, "passaggi": 1392913, "estratto": 555820, "ferro": 11, "bus": 203} 17s
+napoli nuovo 66007 {"fermate": 1936, "linee": 100, "percorsi": 230, "profili": 3816, "passaggi": 264948, "estratto": 185623, "ferro": 8, "bus": 92} 4s
+genova nuovo 79688 {"fermate": 2506, "linee": 150, "percorsi": 571, "profili": 3972, "passaggi": 349379, "estratto": 217066, "ferro": 3, "bus": 147} 6s
+bologna nuovo 110491 {"fermate": 3640, "linee": 234, "percorsi": 1581, "profili": 3914, "passaggi": 580256, "estratto": 302059, "ferro": 1, "bus": 233} 9s
+ferrara nuovo 40009 {"fermate": 1665, "linee": 76, "percorsi": 698, "profili": 924, "passaggi": 63997, "estratto": 89499, "ferro": 0, "bus": 76} 3s
+firenze nuovo 143664 {"fermate": 4130, "linee": 164, "percorsi": 1400, "profili": 5793, "passaggi": 858084, "estratto": 385394, "ferro": 2, "bus": 162} 209s
+pisa nuovo 15560 {"fermate": 841, "linee": 39, "percorsi": 207, "profili": 216, "passaggi": 58435, "estratto": 33799, "ferro": 0, "bus": 39} 1s
+livorno nuovo 10384 {"fermate": 471, "linee": 27, "percorsi": 128, "profili": 179, "passaggi": 50779, "estratto": 23473, "ferro": 0, "bus": 27} 1s
+lucca nuovo 14736 {"fermate": 710, "linee": 41, "percorsi": 187, "profili": 250, "passaggi": 33138, "estratto": 31509, "ferro": 0, "bus": 41} 1s
+siena nuovo 22766 {"fermate": 642, "linee": 130, "percorsi": 532, "profili": 695, "passaggi": 57972, "estratto": 52297, "ferro": 0, "bus": 130} 1s
+arezzo nuovo 15742 {"fermate": 616, "linee": 37, "percorsi": 169, "profili": 337, "passaggi": 32246, "estratto": 35099, "ferro": 0, "bus": 37} 1s
 prato-pistoia nuovo 44952 {"fermate": 1928, "linee": 78, "percorsi": 646, "profili": 861, "passaggi": 146506, "estratto": 99547, "ferro": 0, "bus": 78} 2s
-venezia nuovo 43631 {"fermate": 1517, "linee": 118, "percorsi": 964, "profili": 1056, "passaggi": 168919, "estratto": 99833, "ferro": 2, "bus": 94} 17s
-treviso nuovo 68635 {"fermate": 2869, "linee": 133, "percorsi": 1092, "profili": 1531, "passaggi": 114717, "estratto": 162999, "ferro": 0, "bus": 133} 3s
-trento nuovo 21550 {"fermate": 759, "linee": 36, "percorsi": 496, "profili": 504, "passaggi": 88206, "estratto": 51455, "ferro": 1, "bus": 35} 2s
-bolzano nuovo 28959 {"fermate": 971, "linee": 97, "percorsi": 515, "profili": 711, "passaggi": 149283, "estratto": 68224, "ferro": 5, "bus": 92} 5s
-parma nuovo 64496 {"fermate": 2594, "linee": 155, "percorsi": 925, "profili": 1224, "passaggi": 143159, "estratto": 154177, "ferro": 0, "bus": 155} 4s
-varese nuovo 42893 {"fermate": 1692, "linee": 41, "percorsi": 609, "profili": 946, "passaggi": 86422, "estratto": 113006, "ferro": 0, "bus": 41} 4s
-bari nuovo 21429 {"fermate": 962, "linee": 41, "percorsi": 109, "profili": 455, "passaggi": 142889, "estratto": 50686, "ferro": 0, "bus": 41} 3s
-lecce nuovo 5480 {"fermate": 214, "linee": 20, "percorsi": 46, "profili": 77, "passaggi": 21250, "estratto": 8837, "ferro": 0, "bus": 20} 2s
+venezia nuovo 43638 {"fermate": 1517, "linee": 118, "percorsi": 964, "profili": 1056, "passaggi": 168919, "estratto": 99838, "ferro": 2, "bus": 94} 13s
+treviso nuovo 68589 {"fermate": 2868, "linee": 133, "percorsi": 1092, "profili": 1531, "passaggi": 114717, "estratto": 163004, "ferro": 0, "bus": 133} 2s
+trento nuovo 21571 {"fermate": 759, "linee": 36, "percorsi": 496, "profili": 504, "passaggi": 88206, "estratto": 51538, "ferro": 1, "bus": 35} 2s
+bolzano nuovo 28959 {"fermate": 971, "linee": 97, "percorsi": 515, "profili": 711, "passaggi": 149283, "estratto": 68228, "ferro": 5, "bus": 92} 4s
+parma nuovo 64496 {"fermate": 2594, "linee": 155, "percorsi": 925, "profili": 1224, "passaggi": 143159, "estratto": 154186, "ferro": 0, "bus": 155} 3s
+varese nuovo 42902 {"fermate": 1692, "linee": 41, "percorsi": 609, "profili": 946, "passaggi": 86422, "estratto": 113076, "ferro": 0, "bus": 41} 3s
+bari nuovo 21412 {"fermate": 962, "linee": 41, "percorsi": 109, "profili": 455, "passaggi": 142889, "estratto": 50711, "ferro": 0, "bus": 41} 2s
+lecce nuovo 5480 {"fermate": 214, "linee": 20, "percorsi": 46, "profili": 77, "passaggi": 21250, "estratto": 8841, "ferro": 0, "bus": 20} 1s
 taranto mancante taranto-0: ValueError nessuna corsa nei prossimi giorni
-brindisi nuovo 8024 {"fermate": 332, "linee": 14, "percorsi": 41, "profili": 125, "passaggi": 23139, "estratto": 25480, "ferro": 0, "bus": 13} 3s
-palermo nuovo 44317 {"fermate": 1298, "linee": 66, "percorsi": 154, "profili": 2048, "passaggi": 287149, "estratto": 116747, "ferro": 4, "bus": 62} 4s
-catania nuovo 29172 {"fermate": 1393, "linee": 50, "percorsi": 103, "profili": 566, "passaggi": 113861, "estratto": 64055, "ferro": 0, "bus": 50} 6s catania-1: ValueError nessuna linea urbana
-messina nuovo 26119 {"fermate": 1208, "linee": 72, "percorsi": 299, "profili": 405, "passaggi": 95233, "estratto": 66272, "ferro": 0, "bus": 72} 3s
-cagliari nuovo 34923 {"fermate": 952, "linee": 55, "percorsi": 196, "profili": 1660, "passaggi": 214993, "estratto": 113298, "ferro": 2, "bus": 53} 7s
-sassari nuovo 305 {"fermate": 8, "linee": 1, "percorsi": 4, "profili": 4, "passaggi": 669, "estratto": 405, "ferro": 1, "bus": 0} 1s sassari-0: RuntimeError atpsassari.it: RuntimeError HTTP 301
-olbia nuovo 7755 {"fermate": 404, "linee": 15, "percorsi": 65, "profili": 95, "passaggi": 13352, "estratto": 16398, "ferro": 0, "bus": 15} 2s
-nuoro mancante nuoro-0: RuntimeError www.atpnuoro.it: RuntimeError HTTP 301
-calabria nuovo 127807 {"fermate": 4733, "linee": 674, "percorsi": 2806, "profili": 3236, "passaggi": 55156, "estratto": 306208, "ferro": 0, "bus": 674} 5s
-ferro 58631 {"fermate": 1236, "linee": 69, "percorsi": 292, "profili": 2774, "passaggi": 779495, "estratto": 163072, "ferro": 69, "bus": 0}
+brindisi nuovo 8021 {"fermate": 332, "linee": 14, "percorsi": 41, "profili": 125, "passaggi": 23139, "estratto": 25480, "ferro": 0, "bus": 13} 2s
+palermo nuovo 44316 {"fermate": 1298, "linee": 66, "percorsi": 154, "profili": 2048, "passaggi": 287149, "estratto": 116732, "ferro": 4, "bus": 62} 3s
+catania tenuto il precedente 29172 {} 5s catania-1: ValueError nessuna linea urbana, solo 3 23M, 3 27M, 3 28M, 3 29M, 3 3, 3 1, 3 3A, 3 3B
+messina nuovo 26103 {"fermate": 1208, "linee": 72, "percorsi": 299, "profili": 405, "passaggi": 95233, "estratto": 66318, "ferro": 0, "bus": 72} 2s
+cagliari nuovo 34920 {"fermate": 952, "linee": 55, "percorsi": 196, "profili": 1660, "passaggi": 214993, "estratto": 113310, "ferro": 2, "bus": 53} 5s
+sassari tenuto il precedente 305 {} 2s sassari-0: RuntimeError atpsassari.it: RuntimeError HTTP 301; www.atpsassari.it: RuntimeError HTTP 301; www.sardegnamobilita.it: RuntimeError HTTP 404
+olbia nuovo 7754 {"fermate": 404, "linee": 15, "percorsi": 65, "profili": 95, "passaggi": 13352, "estratto": 16418, "ferro": 0, "bus": 15} 1s
+nuoro mancante nuoro-0: RuntimeError www.atpnuoro.it: RuntimeError HTTP 301; atpnuoro.it: RuntimeError HTTP 301; www.sardegnamobilita.it: RuntimeError HTTP 404
+calabria nuovo 127691 {"fermate": 4733, "linee": 674, "percorsi": 2806, "profili": 3236, "passaggi": 55156, "estratto": 306059, "ferro": 0, "bus": 674} 4s
+in tutto 30 città, 1829121 byte
