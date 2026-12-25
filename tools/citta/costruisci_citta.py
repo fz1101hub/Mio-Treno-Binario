@@ -13,10 +13,10 @@ in numeri a lunghezza variabile (7 bit per volta, prima i bassi; «z» = con seg
 - primo giorno (dal 1970-01-01), numero di giorni;
 - testi: quanti, poi lunghezza in byte e UTF-8;
 - servizi: quanti, poi i byte dei giorni (un bit per giorno, prima i bassi);
-- aziende: quante, poi nome (testo), attribuzione (testo) e ultimo giorno pubblicato (dal primo; dopo gli orari sono quelli
-  della settimana prima, quindi indicativi);
+- aziende: quante, poi nome (testo) e attribuzione (testo);
 - linee: quante, poi modo (0 tram, 1 metro, 2 bus, 3 battello, 4 funicolare, 5 ascensore, 6 navetta), nome (testo), nome intero
-  (testo, vuoto se è «modo + nome»), azienda, colore (0 = nessuno, altrimenti RGB + 1);
+  (testo, vuoto se è «modo + nome»), azienda, colore (0 = nessuno, altrimenti RGB + 1), ultimo giorno pubblicato (dal primo: dopo
+  gli orari sono quelli dell'ultimo giorno uguale, quindi indicativi);
 - fermate: quante, poi nome (testo), latitudine e longitudine in centomillesimi di grado (z, differenza dalla fermata prima);
 - percorsi: quanti, poi linea, direzione (testo), numero di fermate, fermate (z, differenza dalla fermata prima), numero di
   profili; ogni profilo: i minuti fra una fermata e la successiva, il numero di gruppi di partenze, e per gruppo il servizio,
@@ -46,6 +46,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(QUI), "orari"))  # aggiorna_orar
 import aggiorna_orari as orari  # noqa: E402
 
 GIORNI = 42
+# Per i giorni senza orario si guarda anche indietro.
+PASSATO = 14
 MASSIMO_ESTRATTO = 6 * 1024 * 1024 * 1024
 TRAM, METRO, BUS, BATTELLO, FUNICOLARE, ASCENSORE, NAVETTA = range(7)
 FERRO = {TRAM, METRO, FUNICOLARE, ASCENSORE, NAVETTA}
@@ -177,6 +179,27 @@ def normale(nome):
     return " ".join(re.findall(r"[a-z0-9]+", s))
 
 
+FESTE = {(1, 1), (1, 6), (4, 25), (5, 1), (6, 2), (8, 15), (10, 4), (11, 1), (12, 8), (12, 25), (12, 26)}
+
+
+def pasquetta(anno):
+    a, b, c = anno % 19, anno // 100, anno % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    s = h + l - 7 * ((a + 11 * h + 22 * l) // 451) + 114
+    return datetime.date(anno, s // 31, s % 31 + 1) + datetime.timedelta(days=1)
+
+
+def tipo_giorno(d):
+    if d.weekday() == 6 or (d.month, d.day) in FESTE or d == pasquetta(d.year):
+        return "festivo"
+    return "sabato" if d.weekday() == 5 else "feriale"
+
+
+def vigilia(d):
+    return (d.month, d.day) in {(12, 24), (12, 31)}
+
+
 def metri(a, b):
     dy = (a[0] - b[0]) * 111195.0
     dx = (a[1] - b[1]) * 111195.0 * math.cos(math.radians((a[0] + b[0]) / 2))
@@ -212,12 +235,11 @@ class Fonte:
             self.linee[rid] = (m, corto, lungo, colore if re.fullmatch(r"[0-9A-Fa-f]{6}", colore) else "", aziende.get(ag, ""))
         if not self.linee:
             raise ValueError("nessuna linea urbana, solo " + ", ".join(list(visti)[:8]))
-        servizi = self.giorni(z, primo)
+        servizi = self.prolunga(z, self.giorni(z, primo), primo)
         self.corse = {}
-        self.prolunga(z, servizi)
         for tid, rid, sid, verso in tabella(z, "trips.txt", ("trip_id", "route_id", "service_id", "trip_headsign")):
-            if rid in self.linee and servizi.get(sid):
-                self.corse[tid] = (rid, servizi[sid], verso)
+            if rid in self.linee and servizi.get((self.gruppo(rid), sid)):
+                self.corse[tid] = (rid, servizi[(self.gruppo(rid), sid)], verso)
         if not self.corse:
             raise ValueError("nessuna corsa nei prossimi giorni")
         self.fermate = {}
@@ -264,32 +286,55 @@ class Fonte:
         if not self.passaggi:
             raise ValueError("corse senza fermate")
 
-    def prolunga(self, z, servizi):
-        """Molte città pubblicano l'orario solo per poche settimane: dopo l'ultimo giorno vero vale quello dello stesso
-        giorno della settimana prima. [ultimo] è l'ultimo giorno vero, da [primo]: dopo, l'app dice «orari indicativi»."""
-        corse = [0] * GIORNI
+    def prolunga(self, z, servizi, primo):
+        """Molte città pubblicano l'orario per poche settimane, e a volte solo quello di alcune linee (a Roma le metro). Nei
+        giorni senza orario vale quello dell'ultimo giorno uguale: stesso giorno della settimana, o almeno feriale, sabato o
+        festivo. Il conto è per linea (i bus tutti insieme); [ultimi] è l'ultimo giorno pubblicato, da [primo]: dopo, l'app dice
+        «orari indicativi». Restituisce i giorni di ogni (gruppo, servizio)."""
+        corse = defaultdict(lambda: [0] * (PASSATO + GIORNI))
+        usati = set()
         for rid, sid in tabella(z, "trips.txt", ("route_id", "service_id")):
-            g = servizi.get(sid, 0) if rid in self.linee else 0
-            while g:
-                n = (g & -g).bit_length() - 1
-                corse[n] += 1
-                g &= g - 1
-        soglia = max(corse) * 0.2
-        self.ultimo = max((n for n, c in enumerate(corse) if c > soglia), default=0)
-        if self.ultimo < 6:
-            return
-        for s in servizi:
-            g = servizi[s] & ((1 << (self.ultimo + 1)) - 1)
-            for n in range(self.ultimo + 1, GIORNI):
-                if g >> (n - 7) & 1:
-                    g |= 1 << n
-            servizi[s] = g
+            if rid in self.linee and servizi.get(sid):
+                usati.add((self.gruppo(rid), sid))
+                g = servizi[sid]
+                while g:
+                    corse[self.gruppo(rid)][(g & -g).bit_length() - 1] += 1
+                    g &= g - 1
+        tutti = [primo + datetime.timedelta(days=n - PASSATO) for n in range(PASSATO + GIORNI)]
+        specie = [tipo_giorno(d) for d in tutti]
+        self.ultimi, modelli = {}, {}
+        for gr, c in corse.items():
+            # Un paio di corse di prova non fanno un orario.
+            veri = [n for n, x in enumerate(c) if x > max(c) * 0.2]
+            da, a = veri[0], veri[-1]
+            self.ultimi[gr] = max(a - PASSATO, 0)
+            modelli[gr] = m = {}
+            if a - da < 6:
+                continue
+            for n in range(PASSATO, PASSATO + GIORNI):
+                if da <= n <= a:
+                    continue
+                uguali = [k for k in veri if specie[k] == specie[n]] or veri
+                stesso = [k for k in uguali if tutti[k].weekday() == tutti[n].weekday()]
+                # La vigilia non è un giorno come gli altri: si sceglie solo se non c'è altro.
+                m[n] = max(stesso or uguali, key=lambda k: (not vigilia(tutti[k]), k))
+        fatti = {}
+        for gr, sid in usati:
+            g = servizi[sid]
+            for n, k in modelli[gr].items():
+                g = g & ~(1 << n) | (g >> k & 1) << n
+            fatti[(gr, sid)] = g >> PASSATO
+        return fatti
+
+    def gruppo(self, rid):
+        return "bus" if self.linee[rid][0] == BUS else rid
 
     @staticmethod
     def giorni(z, primo):
-        """Per ogni servizio i giorni in cui viaggia, un bit per giorno da [primo]."""
+        """Per ogni servizio i giorni in cui viaggia, un bit per giorno da [PASSATO] giorni prima di [primo]."""
         bit = defaultdict(int)
         ultimo = primo + datetime.timedelta(days=GIORNI - 1)
+        primo = primo - datetime.timedelta(days=PASSATO)
 
         def giorno(t):
             return datetime.date(int(t[0:4]), int(t[4:6]), int(t[6:8]))
@@ -309,7 +354,7 @@ class Fonte:
                 n = (giorno(d) - primo).days
             except (ValueError, IndexError):
                 continue
-            if 0 <= n < GIORNI:
+            if 0 <= n < PASSATO + GIORNI:
                 if tipo == "1":
                     bit[s] |= 1 << n
                 else:
@@ -322,7 +367,7 @@ class Fonte:
 class Rete:
     def __init__(self):
         self.aziende = {}      # (nome, attribuzione) → posto
-        self.ultimi = {}       # azienda → ultimo giorno pubblicato (da primo)
+        self.ultimi = {}       # linea → ultimo giorno pubblicato (da primo)
         self.linee = {}        # (modo, nome, intero, azienda) → posto
         self.colori = {}
         self.fermate = []      # (nome, lat, lon)
@@ -351,7 +396,6 @@ class Rete:
         riquadro = citta.get("riquadro")
         nomi = {**citta.get("linee", {}), **conf.get("linee", {})}
         az = self.aziende.setdefault((conf.get("azienda", ""), conf["attribuzione"]), len(self.aziende))
-        self.ultimi[az] = fonte.ultimo
         dentro = {s: riquadro is None or (riquadro[0] <= la <= riquadro[1] and riquadro[2] <= lo <= riquadro[3]) for s, (_, la, lo) in fonte.fermate.items()}
         for tid, passaggi in fonte.passaggi.items():
             rid, giorni, verso = fonte.corse[tid]
@@ -370,6 +414,7 @@ class Rete:
                 continue
             m, nome, intero_ = self.nome(m, corto, lungo, nomi)
             linea = self.linee.setdefault((m, nome, intero_, az), len(self.linee))
+            self.ultimi[linea] = min(self.ultimi.get(linea, GIORNI), fonte.ultimi[fonte.gruppo(rid)])
             if colore and colore.upper() not in ("FFFFFF", "000000"):
                 self.colori.setdefault(linea, int(colore, 16) + 1)
             diff = tuple((b - a) // 60 for a, b in zip([tempi[0]] * len(tempi), tempi))
@@ -424,10 +469,9 @@ class Rete:
 
         testo("")
         v(len(self.aziende))
-        for i, (nome, attr) in enumerate(self.aziende):
+        for nome, attr in self.aziende:
             v(testo(nome))
             v(testo(attr))
-            v(self.ultimi[i])
         usate = sorted({f for _, _, fila in self.percorsi for f in fila}, key=lambda i: (round(self.fermate[i][1], 2), self.fermate[i][2]))
         posto = {f: i for i, f in enumerate(usate)}
         v(len(self.linee))
@@ -437,6 +481,7 @@ class Rete:
             v(testo(intero_))
             v(az)
             v(self.colori.get(i, 0))
+            v(self.ultimi[i])
         v(len(usate))
         la0 = lo0 = 0
         for f in usate:
@@ -497,7 +542,7 @@ class Rete:
         }
 
     def ultimo_giorno(self, primo):
-        """Il primo giorno in cui finisce l'orario pubblicato di un'azienda della città."""
+        """Il primo giorno in cui finisce l'orario pubblicato di una linea della città."""
         return primo + datetime.timedelta(days=min(self.ultimi.values(), default=0))
 
 
