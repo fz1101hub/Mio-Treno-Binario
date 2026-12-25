@@ -1,53 +1,23 @@
-> Task :shared:compileJvmMainJava NO-SOURCE
-> Task :shared:jvmMainClasses
-> Task :shared:jvmJar
-> Task :shared:compressAndroidMainJavaRes
-> Task :shared:bundleAndroidMainClassesToCompileJar
-> Task :shared:bundleAndroidMainClassesToRuntimeJar
-> Task :shared:bundleLibRuntimeToDirAndroidMain
-> Task :wearApp:compileDebugKotlin
-> Task :wearApp:compileDebugJavaWithJavac NO-SOURCE
-> Task :wearApp:compressDebugJavaRes FROM-CACHE
-> Task :wearApp:mergeDebugJavaResource
-> Task :shared:compileTestKotlinJvm
-> Task :shared:compileJvmTestJava NO-SOURCE
-> Task :shared:jvmTestClasses
-> Task :shared:jvmTest
-> Task :wearApp:dexBuilderDebug
-> Task :androidApp:mergeLibDexDebug
-> Task :wearApp:mergeProjectDexDebug
-> Task :wearApp:mergeLibDexDebug
-> Task :androidApp:compileDebugKotlin
-> Task :wearApp:packageDebug
-> Task :wearApp:createDebugApkListingFileRedirect
-> Task :wearApp:assembleDebug
+> Task :androidApp:assembleDebug
 
-> Task :androidApp:compileDebugKotlin FAILED
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:35 Unresolved reference 'dopo' on receiver of type 'VistaDelMattino'.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:41 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:41 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:45 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368:62 Unresolved reference 'soluzione'.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:158:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:158:28 Unresolved reference 'mutableIntStateOf'.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:268:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoRitardi.kt:268:28 Unresolved reference 'mutableIntStateOf'.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Stile.kt:302:106 Unresolved reference 'IntrinsicSize'.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Stile.kt:337:62 Unresolved reference 'IntrinsicSize'.
-e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/Treno.kt:72:5 Unresolved reference 'LaunchedEffect'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798179706767.json
+> Task :androidApp:compileDebugUnitTestKotlin
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:622:17 No value passed for parameter 'chiedibileDaMs'.
+e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:622:70 Argument type mismatch: actual type is 'Long', but 'Boolean' was expected.
+
+> Task :androidApp:compileDebugUnitTestKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798180367516.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':androidApp:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
+   > Kotlin compiler: NO_VALUE_FOR_PARAMETER
        Kotlin compiler error
-         Unresolved reference 'dopo' on receiver of type 'VistaDelMattino'.
-         Location: /home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoMattino.kt:368
+         No value passed for parameter 'chiedibileDaMs'.
+         Location: /home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:622
 
 * Try:
 > Run with --info or --debug option to get more log output.
@@ -55,7 +25,7 @@ Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin
 > Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':androidApp:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':androidApp:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
@@ -82,6 +52,36 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':android
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
+	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
+	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
+	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
+	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:322)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
@@ -202,8 +202,8 @@ Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionExcept
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 25 more
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'dopo' on receiver of type 'VistaDelMattino'.
+	... 55 more
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: No value passed for parameter 'chiedibileDaMs'.
 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
 	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
@@ -246,5 +246,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 28s
-91 actionable tasks: 63 executed, 28 from cache
+BUILD FAILED in 1m 45s
+101 actionable tasks: 60 executed, 41 from cache

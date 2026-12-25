@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ProssimiTreniTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:23:04.938Z" hostname="runnervmee2he" time="0.13">
+<testsuite name="ProssimiTreniTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:33:59.762Z" hostname="runnervmee2he" time="0.077">
   <properties/>
-  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.072"/>
-  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.049"/>
-  <testcase name="unTrenoInRitardoSullaTratta[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="aQuelleDelSitoSiAggiungonoIDirettiCheNonVende[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
-  <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.045"/>
+  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.028"/>
+  <testcase name="unTrenoInRitardoSullaTratta[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="aQuelleDelSitoSiAggiungonoIDirettiCheNonVende[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
+  <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <testcase name="senzaIlSitoBastanoQuelleDelTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <testcase name="ilTrenoInRitardoSiPrendeAncora[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

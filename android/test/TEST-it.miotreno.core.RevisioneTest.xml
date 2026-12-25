@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RevisioneTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:23:05.094Z" hostname="runnervmee2he" time="0.089">
+<testsuite name="RevisioneTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:33:59.850Z" hostname="runnervmee2he" time="0.059">
   <properties/>
-  <testcase name="unaPaginaDiAccessoNonEUnCalendario[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.019"/>
-  <testcase name="articoliESingolari[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.006"/>
-  <testcase name="arrivoInStazione[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.005"/>
+  <testcase name="unaPaginaDiAccessoNonEUnCalendario[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.01"/>
+  <testcase name="articoliESingolari[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.005"/>
+  <testcase name="arrivoInStazione[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
   <testcase name="gliIndirizziRestanoSuQuestoTelefono[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="leDateNelleAltreLingue[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.004"/>
-  <testcase name="ilTrenoFermoAlBinarioSiPuoAncoraPrendere[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.01"/>
-  <testcase name="fraDueTreniConLoStessoNumeroQuelloGiusto[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.007"/>
-  <testcase name="leOttoDiSera[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.019"/>
-  <testcase name="nazionaleSoloSeLoE[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="abbonamenti[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.007"/>
+  <testcase name="leDateNelleAltreLingue[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
+  <testcase name="ilTrenoFermoAlBinarioSiPuoAncoraPrendere[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.013"/>
+  <testcase name="fraDueTreniConLoStessoNumeroQuelloGiusto[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
+  <testcase name="leOttoDiSera[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.02"/>
+  <testcase name="nazionaleSoloSeLoE[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
+  <testcase name="abbonamenti[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
   <testcase name="laPrimaTrattaRestaQuellaDiSempre[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
-  <testcase name="biglietto[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.008"/>
+  <testcase name="biglietto[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

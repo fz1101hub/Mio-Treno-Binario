@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CambioOrarioTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:22:58.055Z" hostname="runnervmee2he" time="0.008">
+<testsuite name="CambioOrarioTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:33:54.105Z" hostname="runnervmee2he" time="0.01">
   <properties/>
-  <testcase name="date[jvm]" classname="it.miotreno.core.CambioOrarioTest" time="0.007"/>
+  <testcase name="date[jvm]" classname="it.miotreno.core.CambioOrarioTest" time="0.01"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
