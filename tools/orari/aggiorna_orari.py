@@ -40,6 +40,7 @@ AGENTE = "MioTreno-orari/1.0 (aggiornamento settimanale degli orari aperti per l
 MASSIMO_BYTE = 400 * 1024 * 1024
 MASSIMO_ESTRATTO = 3 * 1024 * 1024 * 1024
 ATTESA_SECONDI = 120
+MASSIMO_SECONDI = 300
 TENTATIVI = 3
 GIORNI_CONTROLLO = 14
 FERROVIARI = {2} | set(range(100, 200))
@@ -67,15 +68,19 @@ APRI = urllib.request.build_opener(SoloWeb())
 
 def scarica(url, destinazione, intestazioni=None):
     ultimo = None
+    # Un sito che manda un byte ogni tanto non fa scattare l'attesa della rete: c'è un tempo massimo per tutto il file.
+    fine = time.time() + MASSIMO_SECONDI
     for tentativo in range(TENTATIVI):
         try:
             richiesta = urllib.request.Request(url, headers={"User-Agent": AGENTE, **(intestazioni or {})})
             with APRI.open(richiesta, timeout=ATTESA_SECONDI) as r, open(destinazione, "wb") as out:
                 letti = 0
                 while True:
-                    blocco = r.read(1 << 20)
+                    blocco = r.read1(1 << 20)
                     if not blocco:
                         break
+                    if time.time() > fine:
+                        raise TimeoutError(f"oltre {MASSIMO_SECONDI // 60} minuti")
                     letti += len(blocco)
                     if letti > MASSIMO_BYTE:
                         raise ValueError(f"oltre {MASSIMO_BYTE // (1024 * 1024)} MB")
@@ -87,6 +92,8 @@ def scarica(url, destinazione, intestazioni=None):
                 break
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
             ultimo = f"{type(e).__name__}: {pulito(getattr(e, 'reason', e))}"
+        if time.time() > fine:
+            break
         time.sleep(5 * (tentativo + 1))
     raise RuntimeError(ultimo or "non scaricato")
 
