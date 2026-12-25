@@ -8,7 +8,7 @@ l'app. «indice.json» elenca i pacchetti con riquadro, peso, impronta e ultimo 
 città che non si scarica o non passa i controlli tiene il pacchetto di prima (--precedenti), finché vale. Con --locale non si
 scarica niente: valgono gli archivi già nella cartella.
 
-Formato «MTU1»: la firma, u32 little endian con la lunghezza estratta, poi un flusso deflate (senza intestazione zlib) con,
+Formato «MTU2»: la firma, u32 little endian con la lunghezza estratta, poi un flusso deflate (senza intestazione zlib) con,
 in numeri a lunghezza variabile (7 bit per volta, prima i bassi; «z» = con segno, zigzag):
 - primo giorno (dal 1970-01-01), numero di giorni;
 - testi: quanti, poi lunghezza in byte e UTF-8;
@@ -45,6 +45,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(QUI), "orari"))  # aggiorna_orar
 
 import aggiorna_orari as orari  # noqa: E402
 
+FORMATO = "MTU2"
 GIORNI = 42
 # Per i giorni senza orario si guarda anche indietro.
 PASSATO = 14
@@ -234,7 +235,7 @@ class Fonte:
                 continue
             self.linee[rid] = (m, corto, lungo, colore if re.fullmatch(r"[0-9A-Fa-f]{6}", colore) else "", aziende.get(ag, ""))
         if not self.linee:
-            raise ValueError("nessuna linea urbana, solo " + ", ".join(list(visti)[:8]))
+            raise ValueError("nessuna linea urbana: " + ", ".join(sorted(visti, key=lambda x: x.startswith("3 "))[:12]))
         servizi = self.prolunga(z, self.giorni(z, primo), primo)
         self.corse = {}
         for tid, rid, sid, verso in tabella(z, "trips.txt", ("trip_id", "route_id", "service_id", "trip_headsign")):
@@ -535,15 +536,16 @@ class Rete:
         tipi = defaultdict(int)
         for m, *_ in self.linee:
             tipi[m] += 1
-        return b"MTU1" + struct.pack("<I", len(tutto)) + compresso, {
+        return FORMATO.encode() + struct.pack("<I", len(tutto)) + compresso, {
             "fermate": len(usate), "linee": len(self.linee), "percorsi": len(self.percorsi), "profili": profili, "passaggi": passaggi,
             "estratto": len(tutto), "ferro": sum(n for m, n in tipi.items() if m in FERRO), "bus": tipi[BUS],
             "riquadro": [round(f(self.fermate[i][k] for i in usate), 4) for f, k in ((min, 1), (max, 1), (min, 2), (max, 2))] if usate else None,
         }
 
     def ultimo_giorno(self, primo):
-        """Il primo giorno in cui finisce l'orario pubblicato di una linea della città."""
-        return primo + datetime.timedelta(days=min(self.ultimi.values(), default=0))
+        """Il giorno in cui finisce l'orario pubblicato, per metà delle linee."""
+        tutti = sorted(self.ultimi.values())
+        return primo + datetime.timedelta(days=tutti[len(tutti) // 2] if tutti else 0)
 
 
 # --- Scaricamento --------------------------------------------------------------------------------------------------
@@ -604,13 +606,14 @@ def main():
     vecchi = {}
     if precedenti:
         try:
-            vecchi = {v["id"]: v for v in json.load(open(os.path.join(precedenti, "indice.json"), encoding="utf-8"))["citta"]}
+            prima = json.load(open(os.path.join(precedenti, "indice.json"), encoding="utf-8"))
+            vecchi = {v["id"]: v for v in prima["citta"] if prima["formato"] == FORMATO}
         except (OSError, ValueError, KeyError):
             pass
     indice, tabella_md, avvisi, aperte = [], [], [], {}
     for c in citta:
         inizio = time.time()
-        rete, note, da = Rete(), [], []
+        rete, note, da, prese = Rete(), [], [], []
         for i, f in enumerate(c["fonti"]):
             chiave = f.get("id") or f"{c['id']}-{i}"
             conf = definite.get(chiave, f)
@@ -620,6 +623,7 @@ def main():
                     aperte[chiave] = Fonte(percorso, conf, primo)
                     da.append(url.split("/")[2] if "/" in url else url)
                 rete.aggiungi(aperte[chiave], conf, c)
+                prese.append(chiave)
             except Exception as e:  # noqa: BLE001 - ogni fonte è a sé
                 note.append(f"{chiave}: {type(e).__name__} {orari.pulito(e)}")
                 aperte.pop(chiave, None)
@@ -629,10 +633,12 @@ def main():
         voce = {"id": c["id"], "nome": c["nome"]}
         file = os.path.join(uscita, c["id"] + ".bin")
         vecchio = vecchi.get(c["id"])
-        if rete.percorsi and not (note and vecchio and vecchio["ultimo"] >= oggi.isoformat()):
+        # Se manca una fonte che c'era, il pacchetto di prima vale di più.
+        meno = vecchio and vecchio["ultimo"] >= oggi.isoformat() and set(vecchio.get("fonti", [])) - set(prese)
+        if rete.percorsi and not meno:
             dati, misure = rete.byte(primo)
             open(file, "wb").write(dati)
-            voce.update(byte=len(dati), sha256=hashlib.sha256(dati).hexdigest(), primo=primo.isoformat(), ultimo=rete.ultimo_giorno(primo).isoformat(),
+            voce.update(fonti=prese, byte=len(dati), sha256=hashlib.sha256(dati).hexdigest(), primo=primo.isoformat(), ultimo=rete.ultimo_giorno(primo).isoformat(),
                         riquadro=misure.pop("riquadro"), aziende=sorted({a for a, _ in rete.aziende if a}), attribuzioni=[t for _, t in rete.aziende])
             esito = "nuovo"
         elif vecchio and vecchio["ultimo"] >= oggi.isoformat():
@@ -654,7 +660,7 @@ def main():
         raise SystemExit("nessuna città")
     peso = sum(v["byte"] for v in indice)
     print("in tutto", len(indice), "città,", peso, "byte")
-    json.dump({"formato": "MTU1", "data": oggi.isoformat(), "citta": indice},
+    json.dump({"formato": FORMATO, "data": oggi.isoformat(), "citta": indice},
               open(os.path.join(uscita, "indice.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     md = [f"### Orari delle città, {oggi.isoformat()}", "", f"{len(indice)} città, {round(peso / 1024)} KB in tutto.", "",
           "| Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |", "|---|---|---|---|---|---|---|---|"] + tabella_md

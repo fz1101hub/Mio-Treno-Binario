@@ -63,12 +63,12 @@
       {"url": ["https://www.ctmcagliari.it/open_data/GTFS.zip"], "azienda": "CTM", "attribuzione": "CTM S.p.A. Cagliari, CC BY 3.0"},
       {"id": "arst", "url": ["https://arstspa.info/arst-cagliari-it.zip"], "azienda": "ARST", "attribuzione": "ARST S.p.A., CC BY 4.0", "ferro": true}]},
     {"id": "sassari", "nome": "Sassari", "riquadro": [40.68, 40.86, 8.3, 8.64], "linee": {"METROSS": "=Metrosassari"}, "fonti": [
-      {"url": ["https://atpsassari.it/media/files/atpss-gtfs.zip", "https://www.atpsassari.it/media/files/atpss-gtfs.zip", "https://www.sardegnamobilita.it/opendata/dati_atpss.zip"], "azienda": "ATP Sassari", "attribuzione": "ATP Sassari, CC BY 4.0"},
+      {"url": ["https://atpsassari.it/media/files/atpss-gtfs.zip", "http://atpsassari.it/media/files/atpss-gtfs.zip", "http://www.atpsassari.it/media/files/atpss-gtfs.zip"], "azienda": "ATP Sassari", "attribuzione": "ATP Sassari, CC BY 4.0"},
       {"id": "arst"}]},
     {"id": "olbia", "nome": "Olbia", "fonti": [
       {"url": ["https://www.aspo.it/wp-content/uploads/open_data.zip"], "azienda": "ASPO", "attribuzione": "ASPO Olbia, CC BY 4.0"}]},
     {"id": "nuoro", "nome": "Nuoro", "fonti": [
-      {"url": ["https://www.atpnuoro.it/media/files/dati_atpnu.zip", "https://atpnuoro.it/media/files/dati_atpnu.zip", "https://www.sardegnamobilita.it/opendata/dati_atpnu.zip"], "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro, CC BY 4.0"}]},
+      {"url": ["https://www.atpnuoro.it/media/files/dati_atpnu.zip", "http://www.atpnuoro.it/media/files/dati_atpnu.zip"], "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro, CC BY 4.0"}]},
     {"id": "calabria", "nome": "Calabria", "fonti": [
       {"url": ["https://mobilita.regione.calabria.it/gtfs/otp_gtfs.zip"], "azienda": "", "attribuzione": "Regione Calabria", "senza": ["Trenitalia"]}]}
   ]
