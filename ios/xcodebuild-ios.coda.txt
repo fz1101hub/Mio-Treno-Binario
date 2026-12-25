@@ -1,120 +1,120 @@
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-watchsimulator/MioTrenoWatch.app /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Watch
-
-ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Info.plist /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Info.plist (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Treno.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    builtin-infoPlistUtility /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/PlugIns/MioTrenoWidget.appex -scanforprivacyfile /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Watch/MioTrenoWatch.app -o /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Info.plist
+    
 
-ExtractAppIntentsMetadata (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/ViaggiLavoroVista.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8VLcO1/Metal.xctoolchain --module-name MioTreno --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 18.0 --bundle-identifier it.miotreno.app --output /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/MioTreno --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents
-2026-12-25 04:58:16.294 appintentsmetadataprocessor[14158:41898] Starting appintentsmetadataprocessor export
-2026-12-25 04:58:16.378 appintentsmetadataprocessor[14158:41898] Writing Metadata.appintents
-2026-12-25 04:58:16.378 appintentsmetadataprocessor[14158:41898] Metadata root: /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Metadata.appintents
+    
 
-CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/MioTreno.debug.dylib --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.8VLcO1/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
-Ignoring --strip-bitcode because --sign was not passed
+    
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift:81:37: error: incorrect argument label in call (have 'tratta:ritorno:treno:piedi:adessoMs:', expected 'tratta:ritorno:treni:piedi:adessoMs:')
+            v: Semplice.shared.vista(tratta: tratta, ritorno: ritorno, treno: prossimo, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: adesso()),
+                                    ^                                  ~~~~~
+                                                                       treni
+/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift:81:79: error: cannot convert value of type 'ProssimoTreno?' to expected argument type '[ProssimoTreno]'
+            v: Semplice.shared.vista(tratta: tratta, ritorno: ritorno, treno: prossimo, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: adesso()),
+                                                                              ^
 
-ValidateEmbeddedBinary /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Watch/MioTrenoWatch.app (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/WidgetComune.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Watch/MioTrenoWatch.app -info-plist-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Info.plist
+    
 
-ValidateEmbeddedBinary /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/PlugIns/MioTrenoWidget.appex (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/PlugIns/MioTrenoWidget.appex -info-plist-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Info.plist
+    
 
-ValidateAppShortcutStringsMetadata (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 Compiling\ Impostazioni.swift,\ Informazioni.swift,\ LavoriVista.swift,\ LettoreCalendario.swift,\ Locali.swift,\ Mattino.swift,\ MioTrenoApp.swift,\ Numeri.swift,\ Orari.swift,\ OrarioSulTelefono.swift,\ Partenze.swift,\ PerTe.swift,\ Pianifica.swift,\ PianoBVista.swift,\ PortaAPorta.swift,\ PosizioneTelefono.swift,\ Preferenze.swift,\ Preferiti.swift,\ PrimoUltimo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Impostazioni.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Informazioni.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LavoriVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LettoreCalendario.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Locali.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Mattino.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/MioTrenoApp.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Numeri.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Orari.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/OrarioSulTelefono.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Partenze.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PerTe.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Pianifica.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PianoBVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PortaAPorta.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PosizioneTelefono.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferiti.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PrimoUltimo.swift (in target 'MioTreno' from project 'MioTreno')
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Impostazioni.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appshortcutstringsprocessor --source-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Lingue/de.lproj/AppShortcuts.strings --input-data-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Metadata.appintents --platform-family iOS --deployment-target 18.0 --validate-assistant-intents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno.DependencyMetadataFileList
+    
 
-AppIntentsSSUTraining (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Informazioni.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/ssu --bundle-id it.miotreno.app --product-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno.DependencyMetadataFileList --source-file /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Info.plist --source-file /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Lingue/de.lproj/AppShortcuts.strings --archive-ssu-assets
-2026-12-25 04:58:16.509 appintentsnltrainingprocessor[14162:41905] Parsing options for appintentsnltrainingprocessor
-2026-12-25 04:58:16.510 appintentsnltrainingprocessor[14162:41905] Starting AppIntents SSU YAML Generation
-2026-12-25 04:58:16.564 appintentsnltrainingprocessor[14162:41905] Training 'Prochain train avec ${+applicationName}|Prochain train pour ${VersoSiri} avec ${+applicationName}|Quand part mon train avec ${+applicationName}|Quand part mon train pour ${VersoSiri} avec ${+applicationName}' for fr
-2026-12-25 04:58:16.565 appintentsnltrainingprocessor[14162:41905] Training 'Next train with ${+applicationName}|Next train for ${VersoSiri} with ${+applicationName}|When does my train leave with ${+applicationName}|When does my train for ${VersoSiri} leave with ${+applicationName}' for en
-2026-12-25 04:58:16.568 appintentsnltrainingprocessor[14162:41905] Training 'Nächster Zug mit ${+applicationName}|Nächster Zug für ${VersoSiri} mit ${+applicationName}|Wann fährt mein Zug mit ${+applicationName}|Wann fährt mein Zug für ${VersoSiri} mit ${+applicationName}' for de
-2026-12-25 04:58:16.568 appintentsnltrainingprocessor[14162:41905] Training 'Próximo tren con ${+applicationName}|Próximo tren para ${VersoSiri} con ${+applicationName}|Cuándo sale mi tren con ${+applicationName}|Cuándo sale mi tren para ${VersoSiri} con ${+applicationName}' for es
-2026-12-25 04:58:16.569 appintentsnltrainingprocessor[14162:41905] Training 'Prossimo treno con ${+applicationName}|Prossimo treno per ${VersoSiri} con ${+applicationName}|Quando parte il mio treno con ${+applicationName}|Quando parte il mio treno per ${VersoSiri} con ${+applicationName}' for it
-2026-12-25 04:58:16.570 appintentsnltrainingprocessor[14162:41905] Training 'Próximo comboio com ${+applicationName}|Próximo comboio para ${VersoSiri} com ${+applicationName}|Quando parte o meu comboio com ${+applicationName}|Quando parte o meu comboio para ${VersoSiri} com ${+applicationName}' for pt
-2026-12-25 04:58:16.571 appintentsnltrainingprocessor[14162:41905] Training 'Mon train est-il en retard avec ${+applicationName}|Le train pour ${VersoSiri} est-il en retard avec ${+applicationName}|Demande à ${+applicationName} si mon train est en retard' for fr
-2026-12-25 04:58:16.572 appintentsnltrainingprocessor[14162:41905] Training 'Is my train late with ${+applicationName}|Is the train for ${VersoSiri} late with ${+applicationName}|Ask ${+applicationName} if my train is late' for en
-2026-12-25 04:58:16.573 appintentsnltrainingprocessor[14162:41905] Training 'Hat mein Zug Verspätung mit ${+applicationName}|Hat der Zug für ${VersoSiri} Verspätung mit ${+applicationName}|Frag ${+applicationName}, ob mein Zug Verspätung hat' for de
-2026-12-25 04:58:16.573 appintentsnltrainingprocessor[14162:41905] Training 'Mi tren va con retraso con ${+applicationName}|El tren para ${VersoSiri} va con retraso con ${+applicationName}|Pregunta a ${+applicationName} si mi tren va con retraso' for es
-2026-12-25 04:58:16.574 appintentsnltrainingprocessor[14162:41905] Training 'Il mio treno è in ritardo con ${+applicationName}|Il treno per ${VersoSiri} è in ritardo con ${+applicationName}|Chiedi a ${+applicationName} se il mio treno è in ritardo' for it
-2026-12-25 04:58:16.574 appintentsnltrainingprocessor[14162:41905] Training 'O meu comboio está atrasado com ${+applicationName}|O comboio para ${VersoSiri} está atrasado com ${+applicationName}|Pergunta ao ${+applicationName} se o meu comboio está atrasado' for pt
-2026-12-25 04:58:16.574 appintentsnltrainingprocessor[14162:41905] Training 'Quelle voie avec ${+applicationName}|Demande à ${+applicationName} de quelle voie part mon train' for fr
-2026-12-25 04:58:16.575 appintentsnltrainingprocessor[14162:41905] Training 'Which platform with ${+applicationName}|Ask ${+applicationName} which platform my train leaves from' for en
-2026-12-25 04:58:16.575 appintentsnltrainingprocessor[14162:41905] Training 'Von welchem Gleis mit ${+applicationName}|Frag ${+applicationName}, von welchem Gleis mein Zug fährt' for de
-2026-12-25 04:58:16.576 appintentsnltrainingprocessor[14162:41905] Training 'De qué vía sale con ${+applicationName}|Pregunta a ${+applicationName} de qué vía sale mi tren' for es
-2026-12-25 04:58:16.577 appintentsnltrainingprocessor[14162:41905] Training 'Da che binario parte con ${+applicationName}|Chiedi a ${+applicationName} da che binario parte il mio treno' for it
-2026-12-25 04:58:16.577 appintentsnltrainingprocessor[14162:41905] Training 'De que linha parte com ${+applicationName}|Pergunta ao ${+applicationName} de que linha parte o meu comboio' for pt
-2026-12-25 04:58:16.578 appintentsnltrainingprocessor[14162:41905] Training 'Quand dois-je partir avec ${+applicationName}|Demande à ${+applicationName} quand je dois partir' for fr
-2026-12-25 04:58:16.578 appintentsnltrainingprocessor[14162:41905] Training 'When should I leave with ${+applicationName}|Ask ${+applicationName} when I should leave' for en
-2026-12-25 04:58:16.578 appintentsnltrainingprocessor[14162:41905] Training 'Wann muss ich los mit ${+applicationName}|Frag ${+applicationName}, wann ich los muss' for de
-2026-12-25 04:58:16.579 appintentsnltrainingprocessor[14162:41905] Training 'Cuándo tengo que salir con ${+applicationName}|Pregunta a ${+applicationName} cuándo tengo que salir' for es
-2026-12-25 04:58:16.579 appintentsnltrainingprocessor[14162:41905] Training 'Quando devo uscire con ${+applicationName}|Chiedi a ${+applicationName} quando devo uscire' for it
-2026-12-25 04:58:16.579 appintentsnltrainingprocessor[14162:41905] Training 'Quando devo sair com ${+applicationName}|Pergunta ao ${+applicationName} quando devo sair' for pt
-2026-12-25 04:58:16.579 appintentsnltrainingprocessor[14162:41905] Training 'Suis un train avec ${+applicationName}|Suis mon train avec ${+applicationName}' for fr
-2026-12-25 04:58:16.580 appintentsnltrainingprocessor[14162:41905] Training 'Follow a train with ${+applicationName}|Follow my train with ${+applicationName}' for en
-2026-12-25 04:58:16.580 appintentsnltrainingprocessor[14162:41905] Training 'Verfolge einen Zug mit ${+applicationName}|Verfolge meinen Zug mit ${+applicationName}' for de
-2026-12-25 04:58:16.580 appintentsnltrainingprocessor[14162:41905] Training 'Sigue un tren con ${+applicationName}|Sigue mi tren con ${+applicationName}' for es
-2026-12-25 04:58:16.580 appintentsnltrainingprocessor[14162:41905] Training 'Segui un treno con ${+applicationName}|Segui il mio treno con ${+applicationName}' for it
-2026-12-25 04:58:16.581 appintentsnltrainingprocessor[14162:41905] Training 'Segue um comboio com ${+applicationName}|Segue o meu comboio com ${+applicationName}' for pt
-2026-12-25 04:58:16.581 appintentsnltrainingprocessor[14162:41905] Training 'Y a-t-il des grèves avec ${+applicationName}|Demande à ${+applicationName} s'il y a des grèves cette semaine' for fr
-2026-12-25 04:58:16.581 appintentsnltrainingprocessor[14162:41905] Training 'Are there strikes with ${+applicationName}|Ask ${+applicationName} if there are strikes this week' for en
-2026-12-25 04:58:16.581 appintentsnltrainingprocessor[14162:41905] Training 'Gibt es Streiks mit ${+applicationName}|Frag ${+applicationName}, ob es diese Woche Streiks gibt' for de
-2026-12-25 04:58:16.581 appintentsnltrainingprocessor[14162:41905] Training 'Hay huelgas con ${+applicationName}|Pregunta a ${+applicationName} si hay huelgas esta semana' for es
-2026-12-25 04:58:16.582 appintentsnltrainingprocessor[14162:41905] Training 'Ci sono scioperi con ${+applicationName}|Chiedi a ${+applicationName} se ci sono scioperi questa settimana' for it
-2026-12-25 04:58:16.582 appintentsnltrainingprocessor[14162:41905] Training 'Há greves com ${+applicationName}|Pergunta ao ${+applicationName} se há greves esta semana' for pt
-2026-12-25 04:58:16.582 appintentsnltrainingprocessor[14162:41905] Training 'Premier train de demain avec ${+applicationName}|À quelle heure est le premier train de demain avec ${+applicationName}' for fr
-2026-12-25 04:58:16.583 appintentsnltrainingprocessor[14162:41905] Training 'First train tomorrow with ${+applicationName}|What time is the first train tomorrow with ${+applicationName}' for en
-2026-12-25 04:58:16.583 appintentsnltrainingprocessor[14162:41905] Training 'Erster Zug morgen mit ${+applicationName}|Wann fährt morgen der erste Zug mit ${+applicationName}' for de
-2026-12-25 04:58:16.584 appintentsnltrainingprocessor[14162:41905] Training 'Primer tren de mañana con ${+applicationName}|A qué hora sale el primer tren de mañana con ${+applicationName}' for es
-2026-12-25 04:58:16.584 appintentsnltrainingprocessor[14162:41905] Training 'Primo treno di domani con ${+applicationName}|A che ora è il primo treno di domani con ${+applicationName}' for it
-2026-12-25 04:58:16.585 appintentsnltrainingprocessor[14162:41905] Training 'Primeiro comboio de amanhã com ${+applicationName}|A que horas é o primeiro comboio de amanhã com ${+applicationName}' for pt
-2026-12-25 04:58:16.585 appintentsnltrainingprocessor[14162:41905] Training Negative Phrases '' for fr
-2026-12-25 04:58:16.586 appintentsnltrainingprocessor[14162:41905] Training Negative Phrases '' for en
-2026-12-25 04:58:16.586 appintentsnltrainingprocessor[14162:41905] Training Negative Phrases '' for de
-2026-12-25 04:58:16.586 appintentsnltrainingprocessor[14162:41905] Training Negative Phrases '' for es
-2026-12-25 04:58:16.586 appintentsnltrainingprocessor[14162:41905] Training Negative Phrases '' for it
-2026-12-25 04:58:16.586 appintentsnltrainingprocessor[14162:41905] Training Negative Phrases '' for pt
-2026-12-25 04:58:16.587 appintentsnltrainingprocessor[14162:41905] Application name 'Mio Treno' for fr
-2026-12-25 04:58:16.588 appintentsnltrainingprocessor[14162:41905] Application name 'Mio Treno' for en
-2026-12-25 04:58:16.588 appintentsnltrainingprocessor[14162:41905] Application name 'Mio Treno' for de
-2026-12-25 04:58:16.588 appintentsnltrainingprocessor[14162:41905] Application name 'Mio Treno' for es
-2026-12-25 04:58:16.589 appintentsnltrainingprocessor[14162:41905] Application name 'Mio Treno' for it
-2026-12-25 04:58:16.589 appintentsnltrainingprocessor[14162:41905] Application name 'Mio Treno' for pt
-2026-12-25 04:58:16.696 appintentsnltrainingprocessor[14162:41905] Generated AppIntents SSU YAML files in file:///Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/ssu/
-2026-12-25 04:58:16.696 appintentsnltrainingprocessor[14162:41905] Copied AppIntents SSU YAML files to file:///Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/Metadata.appintents/
-Archiving all locales.
-[------------------------------------------------------------] 0% archiving it[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------------------------------------] 16% archived it[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------------------------------------] 16% archiving pt[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------------------------------------] 33% archived pt[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------------------------------------] 33% archiving fr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------------------] 50% archived fr[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢------------------------------] 50% archiving en[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------] 66% archived en[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢--------------------] 66% archiving de[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------] 83% archived de[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢----------] 83% archiving es[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived es[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 6 locales/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/it.lproj/nlu.appintents
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/it.lproj/nlu.appintents/0fc57cce8fc3e7ed07959003f68cf614.version
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/pt.lproj/nlu.appintents
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/pt.lproj/nlu.appintents/0fff45b2ae68c441b1663c019484dcfe.version
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/fr.lproj/nlu.appintents
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/fr.lproj/nlu.appintents/305c9a14dd4c7f8c74b4ccf463420271.version
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/en.lproj/nlu.appintents
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/en.lproj/nlu.appintents/c96c58cf94e5a9f0bcdf365b3e8007a3.version
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/de.lproj/nlu.appintents
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/de.lproj/nlu.appintents/143fcd84581c836462fde72f6e5736b7.version
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/es.lproj/nlu.appintents
-/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app/es.lproj/nlu.appintents/c9cb97e61115181efca72bdf78511d86.version
+    
 
-
-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LavoriVista.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app
+    
 
-Validate /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LettoreCalendario.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app -shallow-bundle -infoplist-subpath Info.plist
+    
 
-Touch /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app (in target 'MioTreno' from project 'MioTreno')
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Locali.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/MioTreno.app
+    
 
-** BUILD SUCCEEDED **
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Mattino.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
 
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/MioTrenoApp.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Numeri.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Orari.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/OrarioSulTelefono.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Partenze.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PerTe.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Pianifica.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PianoBVista.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PortaAPorta.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PosizioneTelefono.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferiti.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PrimoUltimo.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for MioTreno (in target 'MioTreno' from project 'MioTreno')
+
+SwiftDriver\ Compilation\ Requirements MioTreno normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MioTreno -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator -F ../shared/build/XCFrameworks/debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/MioTreno-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/Objects-normal/arm64/MioTreno-Swift.h -working-directory /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp -experimental-emit-module-separately -disable-cmo
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AccessibilitaVista.swift (in target 'MioTreno' from project 'MioTreno')
+	SwiftCompile normal arm64 Compiling\ Abbonamento.swift,\ AccessibilitaVista.swift,\ AgendaVista.swift,\ Ambiente.swift,\ ApriMioTreno.swift,\ AttivitaTreno.swift,\ Avvisi.swift,\ CambioOrarioVista.swift,\ Collegamento.swift,\ Componenti.swift,\ Dettaglio.swift,\ Dettatura.swift,\ FerrovieVista.swift,\ GestoreLavori.swift,\ GestoreRegistro.swift,\ GestoreRiepilogo.swift,\ GestoreRinnovo.swift,\ GestoreScioperi.swift,\ GestoreSegui.swift,\ GestoreSveglia.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Abbonamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AccessibilitaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AgendaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Avvisi.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/CambioOrarioVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Collegamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Componenti.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Dettaglio.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Dettatura.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/FerrovieVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreLavori.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRegistro.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRiepilogo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRinnovo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreScioperi.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSegui.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSveglia.swift (in target 'MioTreno' from project 'MioTreno')
+	SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift (in target 'MioTreno' from project 'MioTreno')
+	Building project MioTreno with scheme MioTreno and configuration Debug
+(4 failures)

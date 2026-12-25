@@ -1,2 +1,5 @@
-1952:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:109:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
-2185:** BUILD SUCCEEDED **
+1668:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AccessibilitaVista.swift:73:63: error: optional type 'KotlinBoolean?' cannot be used as a boolean; test for '!= nil' instead
+1765:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:109:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
+1816:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift:81:37: error: incorrect argument label in call (have 'tratta:ritorno:treno:piedi:adessoMs:', expected 'tratta:ritorno:treni:piedi:adessoMs:')
+1820:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift:81:79: error: cannot convert value of type 'ProssimoTreno?' to expected argument type '[ProssimoTreno]'
+1916:** BUILD FAILED **
