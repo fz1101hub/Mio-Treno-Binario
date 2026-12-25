@@ -5,7 +5,7 @@
 114:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 115:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 116:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
-117:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:356:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+117:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:359:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
 120:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:314:35 Redundant creation of Json format. Creating instances for each use can be slow.
 121:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
 122:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/risultati/Risultati.kt:156:34 Unnecessary safe call on a non-null receiver of type 'Andamento'.
@@ -13,4 +13,4 @@
 124:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:83:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 125:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:128:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 126:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
-127:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:356:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.
+127:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/seguito/Seguito.kt:359:51 Unnecessary safe call on a non-null receiver of type 'Fermata'.

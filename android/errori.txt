@@ -1,7 +1,1 @@
-164:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:622:17 No value passed for parameter 'chiedibileDaMs'.
-165:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/test/java/it/miotreno/app/SchermateTest.kt:622:70 Argument type mismatch: actual type is 'Long', but 'Boolean' was expected.
-167:> Task :androidApp:compileDebugUnitTestKotlin FAILED
-174:* What went wrong:
-247:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-366:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: No value passed for parameter 'chiedibileDaMs'.
-409:BUILD FAILED in 1m 45s
+178:BUILD SUCCESSFUL in 2m 19s

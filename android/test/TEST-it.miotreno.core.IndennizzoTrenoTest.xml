@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="IndennizzoTrenoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:33:54.402Z" hostname="runnervmee2he" time="0.077">
+<testsuite name="IndennizzoTrenoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:48:15.153Z" hostname="runnervmee2he" time="0.101">
   <properties/>
-  <testcase name="cambioPerTreno[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
-  <testcase name="accessibilitaRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.034"/>
-  <testcase name="puntualitaDellaTratta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.012"/>
-  <testcase name="migliaia[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.0"/>
-  <testcase name="registroPreferiti[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.005"/>
+  <testcase name="cambioPerTreno[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
+  <testcase name="accessibilitaRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.024"/>
+  <testcase name="puntualitaDellaTratta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.01"/>
+  <testcase name="migliaia[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
+  <testcase name="registroPreferiti[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.009"/>
   <testcase name="cancellaTutto[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.0"/>
-  <testcase name="lApostrofoDavantiAOttoEUndici[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.0"/>
-  <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.001"/>
-  <testcase name="monitorRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.022"/>
+  <testcase name="lApostrofoDavantiAOttoEUndici[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.003"/>
+  <testcase name="quantoSpetta[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.002"/>
+  <testcase name="monitorRfi[jvm]" classname="it.miotreno.core.IndennizzoTrenoTest" time="0.038"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
