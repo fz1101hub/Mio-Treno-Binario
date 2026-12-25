@@ -112,20 +112,15 @@ class ViaggiaTrenoTest {
     }
 
     @Test
-    fun ripiegaSuHttp() = runTest {
+    fun maiInChiaro() = runTest {
         val chiamate = mutableListOf<String>()
         val motore = MockEngine { richiesta ->
             chiamate += richiesta.url.toString()
-            if (richiesta.url.protocol.name == "https") {
-                respond("", HttpStatusCode.InternalServerError)
-            } else {
-                respond("ROMA TERMINI|S08409", HttpStatusCode.OK)
-            }
+            respond("", HttpStatusCode.InternalServerError)
         }
         val vt = ViaggiaTreno(HttpClient(motore))
-        val stazioni = vt.cercaStazioni("roma t")
-        assertEquals(1, stazioni.size)
-        assertEquals(2, chiamate.size)
+        assertTrue(runCatching { vt.cercaStazioni("roma t") }.isFailure)
+        assertEquals(1, chiamate.size)
         assertTrue(chiamate[0].startsWith("https://"))
         assertTrue(chiamate[0].endsWith("/autocompletaStazione/roma%20t"), chiamate[0])
     }

@@ -47,6 +47,7 @@ jobs:
         run: |
           set -e
           python3 -I tools/citta/controlla_citta.py "$RUNNER_TEMP/citta" "$RUNNER_TEMP/precedenti"
+          cp LICENZE-DATI.md "$RUNNER_TEMP/citta/"
           cd "$RUNNER_TEMP/citta"
           git init -q -b orari-citta
           git config user.name "github-actions[bot]"

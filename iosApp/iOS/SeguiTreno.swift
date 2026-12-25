@@ -241,7 +241,7 @@ struct VistaInViaggio: View {
         .toolbar {
             if anteprima == nil, treno != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(t(.interrompi), role: .destructive) {
+                    Button(t(.interrompi)) {
                         GestoreSegui.shared.smetti(ambiente: ambiente)
                         chiudi()
                     }

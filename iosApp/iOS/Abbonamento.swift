@@ -51,7 +51,7 @@ struct ContenutoAbbonamento: View {
             }
             Nota(testo: t(.abbonamentoRinnovaNota)).padding(.horizontal, 12)
             PulsantePrimario(testo: t(.cercaUnTreno), azione: onCerca).padding(.top, 4)
-            Button(t(.abbonamentoTogli), role: .destructive, action: onRimuovi)
+            Button(t(.abbonamentoTogli), action: onRimuovi)
                 .font(.body).tint(Binario.errore).frame(maxWidth: .infinity, minHeight: 44)
         }
     }

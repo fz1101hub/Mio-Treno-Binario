@@ -116,7 +116,9 @@ class ServizioSegui : Service() {
             }
             val a = ultimo
             if (a != null) {
-                c.controlla(a, treno, adessoMs()).forEach { avvisa(it, pianoB(it, treno, a)) }
+                val avvisi = c.controllaConCambio(app.viaggiaTreno, a, treno, adessoMs())
+                if (app.dati.trenoSeguito(adessoMs())?.let(c::diTreno) != true) continue
+                avvisi.forEach { avvisa(it, pianoB(it, treno, a)) }
                 memoria.edit().putString(MEMORIA, c.salva()).apply()
             }
             if (fresco != null) {

@@ -2,7 +2,7 @@
 
 App gratuita e open source per chi viaggia in treno in Italia: orari, ritardi in tempo reale, binari, avvisi e abbonamento. Niente pubblicità, niente account, niente server nostri.
 
-Piattaforme, tutte con le stesse funzioni e l'aspetto nativo di ognuna:
+iPhone e Android hanno le stesse funzioni, ognuno con il suo aspetto; gli orologi mostrano quello che serve al polso (treno seguito, prossime partenze, preferiti):
 
 | Piattaforma | Cartella | Interfaccia |
 |---|---|---|
@@ -18,7 +18,8 @@ Lingue: italiano, inglese, francese, spagnolo, tedesco, portoghese.
 
 - **Nessun server.** L'app parla direttamente con le fonti pubbliche (ViaggiaTreno, lefrecce.it, Italo, avvisi RFI, orari ufficiali, aziende di trasporto delle città…). I tuoi dati restano sui tuoi dispositivi; tra dispositivi Apple si sincronizzano con il tuo iCloud se lo accendi, con gli altri telefoni si allineano con un codice QR o un file.
 - **Tutto spento al primo avvio.** Scegli tu le funzioni che ti servono.
-- **Fonti dichiarate.** Ogni dato dice da dove viene e quando è stato letto. Mio Treno non è un'app ufficiale di Trenitalia, RFI, Italo o di altre aziende di trasporto.
+- **Fonti dichiarate.** Ogni dato dice da dove viene e quando è stato letto. Mio Treno non è un'app ufficiale di Trenitalia, RFI, Italo, di altre aziende di trasporto o di enti pubblici.
+- **Nessun dato raccolto.** Chi riceve che cosa è scritto voce per voce in [PRIVACY.md](PRIVACY.md).
 
 ## Provare l'app
 
@@ -44,4 +45,4 @@ Lo stato del lavoro e le decisioni prese sono in [SVILUPPO.md](SVILUPPO.md).
 
 ## Licenza
 
-Apache License 2.0: vedi [LICENSE](LICENSE) e [NOTICE](NOTICE).
+Il codice è Apache License 2.0: vedi [LICENSE](LICENSE) e [NOTICE](NOTICE). Gli orari hanno le licenze di chi li pubblica: vedi [LICENZE-DATI.md](LICENZE-DATI.md).

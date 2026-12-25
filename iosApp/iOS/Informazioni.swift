@@ -3,12 +3,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
 
-private let indirizzoCodice = "https://github.com/fz1101hub/Mio-Treno-Binario"
+private let indirizzoCodice = Progetto.shared.CODICE
 
 struct VistaInformazioni: View {
     @EnvironmentObject private var ambiente: Ambiente
     @Binding var percorso: [DestinazionePerTe]
     @State private var presentazione = false
+    @State private var licenze = false
 
     static var versione: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
 
@@ -31,7 +32,7 @@ struct VistaInformazioni: View {
             GruppoRighe {
                 Button { percorso.append(.fonti) } label: { RigaMenu(titolo: t(.fontiDati), sotto: t(.fontiNota)) }.buttonStyle(.plain)
                 Button { percorso.append(.privacy) } label: { RigaMenu(titolo: t(.privacyDati), sotto: t(.privacyNota)) }.buttonStyle(.plain)
-                RigaMenu(titolo: t(.licenzeSoftware), sotto: t(.licenza), freccia: false)
+                Button { licenze = true } label: { RigaMenu(titolo: t(.licenzeSoftware), sotto: t(.licenza)) }.buttonStyle(.plain)
             }
             Nota(testo: t(.infoIndipendente)).padding(.horizontal, 12)
             Button(t(.rivediPresentazione)) { presentazione = true }
@@ -40,6 +41,7 @@ struct VistaInformazioni: View {
         .navigationTitle(t(.informazioni))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $presentazione) { Presentazione() }
+        .navigationDestination(isPresented: $licenze) { VistaLicenze() }
     }
 
     private func esterna(_ titolo: String, _ nota: String, azione: @escaping () -> Void) -> some View {
@@ -50,6 +52,22 @@ struct VistaInformazioni: View {
     private func segnala() {
         let corpo = "\n\n---\nMio Treno \(Self.versione) · iOS \(UIDevice.current.systemVersion)"
         Apri.link(indirizzoCodice + "/issues/new?body=" + (corpo.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""))
+    }
+}
+
+/// Le librerie dentro l'app, ognuna con la sua licenza e il collegamento al progetto.
+private struct VistaLicenze: View {
+    var body: some View {
+        Schermata {
+            GruppoRighe {
+                ForEach(Licenze.shared.iphone, id: \.nome) { l in
+                    Button { Apri.link(l.link) } label: { RigaMenu(titolo: l.nome, sotto: l.licenza, esterno: true) }.buttonStyle(.plain)
+                }
+                Button { Apri.link(Licenze.shared.TESTO_APACHE) } label: { RigaMenu(titolo: "Apache License 2.0", coloreTitolo: Binario.verdeTesto, esterno: true) }.buttonStyle(.plain)
+            }
+        }
+        .navigationTitle(t(.licenzeSoftware))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -88,7 +106,7 @@ struct ContenutoFonti: View {
             Text(t(.fontiIntro)).font(.subheadline).foregroundStyle(Binario.testo2).padding(.horizontal, 4)
             GruppoRighe {
                 ForEach(fonti, id: \.nome) { f in
-                    HStack(spacing: 12) {
+                    Button { if let link = f.link { Apri.link(link) } } label: { HStack(spacing: 12) {
                         Circle().fill(f.risponde?.boolValue == false ? Binario.avviso : f.risponde == nil ? Binario.testo2.opacity(0.4) : Binario.verdeTesto).frame(width: 8, height: 8).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(f.nome).font(.callout).foregroundStyle(Binario.testo)
@@ -97,7 +115,8 @@ struct ContenutoFonti: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         if let stato = f.stato { Text(stato).font(.footnote.weight(.semibold)).foregroundStyle(f.risponde?.boolValue == false ? Binario.avviso : Binario.ok) }
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 56)
+                    .padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 56).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).allowsHitTesting(f.link != nil)
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -150,6 +169,7 @@ struct VistaPrivacy: View {
             TitoloGruppo(testo: t(.richiesteFonti))
             GruppoRighe {
                 Button { percorso.append(.fonti) } label: { RigaMenu(titolo: t(.partonoIphone), sotto: t(.partonoTelefonoNota)) }.buttonStyle(.plain)
+                Button { Apri.link(Progetto.shared.PRIVACY) } label: { RigaMenu(titolo: t(.informativaPrivacy), sotto: t(.informativaNota), esterno: true) }.buttonStyle(.plain)
             }
             TitoloGruppo(testo: t(.tuoiDati))
             GruppoRighe {

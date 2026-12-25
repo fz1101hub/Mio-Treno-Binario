@@ -43,6 +43,8 @@ Pods/
 *.jks
 *.keystore
 *.p12
+*.p8
+*.cer
 *.mobileprovision
 google-services.json
 GoogleService-Info.plist

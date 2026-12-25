@@ -31,6 +31,15 @@ for tentativo in 1 2 3 4 5; do
   rm -rf "$LAVORO/ris/$DEST"
   mkdir -p "$LAVORO/ris/$DEST"
   cp -R "$SORGENTE"/. "$LAVORO/ris/$DEST"/
+  if [ "${GITHUB_WORKFLOW:-}" = "Rilascio" ]; then
+    # Il ramo è pubblico: xcodebuild scrive il nome di chi firma, il Team ID e gli identificativi della chiave.
+    find "$LAVORO/ris/$DEST" -type f -name '*.txt' -exec sed -i.originale -E \
+      -e 's/(DEVELOPMENT_TEAM|DevelopmentTeam|teamID|TeamIdentifier)("?[ =:]+"?)[A-Z0-9]{10}/\1\2***/g' \
+      -e 's/((Apple|iPhone|Mac) (Development|Distribution|Developer|Installer)): [^"]*/\1: ***/g' \
+      -e 's/(-authenticationKey(ID|IssuerID|Path)) *[^ ]+/\1 ***/g' \
+      -e 's/\(([A-Z0-9]{10})\)/(***)/g' {} +
+    find "$LAVORO/ris/$DEST" -type f -name '*.originale' -delete
+  fi
   {
     echo "commit: ${GITHUB_SHA:-?}"
     echo "workflow: ${GITHUB_WORKFLOW:-?} / job: ${GITHUB_JOB:-?}"

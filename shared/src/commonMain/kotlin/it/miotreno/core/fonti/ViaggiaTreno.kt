@@ -65,10 +65,8 @@ class ViaggiaTreno(
     /** Con Italo e i treni francesi; per Swift, che non vede i valori predefiniti dei parametri. */
     constructor() : this(creaClientHttp(), Italo(), Francia.condivisa)
 
-    private val basi = listOf(
-        "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
-        "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno",
-    )
+    /** Solo HTTPS: in chiaro, chi controlla la rete Wi-Fi potrebbe inventare un treno soppresso. */
+    private val base = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
 
     @Throws(Exception::class)
     suspend fun cercaStazioni(testo: String): List<Stazione> {
@@ -272,25 +270,22 @@ class ViaggiaTreno(
     }
 
     private suspend fun scarica(percorso: String): String {
-        var ultimo: Throwable? = null
-        for (base in basi) {
-            try {
-                val (codice, testo) = porta.withPermit {
-                    val risposta = client.get("$base/$percorso") {
-                        header("Accept", "application/json, text/plain, */*")
-                    }
-                    risposta.status.value to risposta.bodyAsText()
+        val errore: Throwable = try {
+            val (codice, testo) = porta.withPermit {
+                val risposta = client.get("$base/$percorso") {
+                    header("Accept", "application/json, text/plain, */*")
                 }
-                if (codice in 200..299 && !nonSonoDati(testo)) return testo.also { SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, true) }
-                ultimo = ErroreFonte("ViaggiaTreno risponde $codice a $percorso")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                ultimo = e
+                risposta.status.value to risposta.bodyAsText()
             }
+            if (codice in 200..299 && !nonSonoDati(testo)) return testo.also { SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, true) }
+            ErroreFonte("ViaggiaTreno risponde $codice a $percorso")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            e
         }
         SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, false)
-        throw ErroreFonte("ViaggiaTreno non raggiungibile: ${ultimo?.message}", ultimo)
+        throw ErroreFonte("ViaggiaTreno non raggiungibile: ${errore.message}", errore)
     }
 
     private fun chiave(r: RigaTabellone) = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}"

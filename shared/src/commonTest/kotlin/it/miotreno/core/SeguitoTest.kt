@@ -64,6 +64,18 @@ class SeguitoTest {
     private val soloCambiamenti = OpzioniSegui(primaDellaPartenza = false, uscire = false, sveglia = false)
 
     @Test
+    fun laCoincidenzaContaAncheIlRitardoDelTrenoDopo() {
+        val f = arrayOf(fermata("A", 0), fermata("B", 30))
+        val dopo = it.miotreno.core.seguito.TrattoSeguente(2027, "REG 2027", BASE + 38 * 60_000L, "S-B", null)
+        val t = Seguito.daAndamento(treno(0, *f)).copy(opzioni = soloCambiamenti.copy(ritardo = false, coincidenza = true), seguenti = listOf(dopo))
+        val c = ControlloAvvisi(t)
+        assertEquals(0, c.controlla(treno(0, *f), t, BASE - 60_000L).size) // otto minuti, come previsto
+        assertEquals(0, c.controlla(treno(6, *f), t, BASE - 60_000L, 10).size) // il secondo ritarda di più: si prende
+        assertEquals(1, c.controlla(treno(6, *f), t, BASE - 60_000L, 0).size)
+        assertEquals(0, c.controlla(treno(6, *f), t, BASE - 60_000L, 0).size)
+    }
+
+    @Test
     fun ilRitardoAvvisaDaCinqueMinutiEPoiOgniCinque() {
         val f = arrayOf(fermata("A", 0), fermata("B", 30), fermata("C", 60))
         val t = Seguito.daAndamento(treno(3, *f)).copy(opzioni = soloCambiamenti)

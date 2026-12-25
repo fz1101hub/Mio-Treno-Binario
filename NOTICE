@@ -2,13 +2,17 @@ Mio Treno
 Copyright 2026 Francesca
 
 This product includes software developed as part of the Mio Treno project
-(https://github.com/fz1101hub/mio-treno-binario), licensed under the
+(https://github.com/fz1101hub/Mio-Treno-Binario), licensed under the
 Apache License, Version 2.0.
 
-Train data comes from public sources (ViaggiaTreno / RFI, Trenitalia,
-Cotral and other operators). Mio Treno is not affiliated with Trenitalia,
-RFI, Italo, Cotral or any other operator.
+The apps include Kotlin, kotlinx.coroutines, kotlinx.serialization and Ktor
+(JetBrains, Apache License 2.0). The Android and Wear OS apps also include
+AndroidX and Jetpack Compose (The Android Open Source Project, Apache 2.0),
+OkHttp and Okio (Square, Apache 2.0), ZXing (https://github.com/zxing/zxing)
+and ZXing Android Embedded (https://github.com/journeyapps/zxing-android-embedded),
+both Apache 2.0, SLF4J (QOS.ch, MIT) and Protocol Buffers (Google, BSD 3-Clause).
 
-The Android app includes ZXing (https://github.com/zxing/zxing) and ZXing
-Android Embedded (https://github.com/journeyapps/zxing-android-embedded),
-both licensed under the Apache License, Version 2.0.
+Timetable data belongs to whoever publishes it, each under its own licence:
+see LICENZE-DATI.md. Data source for Turin: GTT S.p.A. - Gruppo Torinese
+Trasporti. Mio Treno is not affiliated with Trenitalia, RFI, Italo, any other
+transport company or any public body.

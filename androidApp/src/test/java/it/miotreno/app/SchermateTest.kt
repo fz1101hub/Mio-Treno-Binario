@@ -619,7 +619,7 @@ class SchermateTest {
         val mesi = percento.mapIndexed { i, pc -> MeseBonus(if (i == 0) 2025 else 2026, if (i == 0) 12 else i, 100, pc) }
         ContenutoBonus(
             etichetta = "ANNUALE · OSTIENSE ↔ TIBURTINA",
-            e = EsitoPeriodo(3912, 446, 114, mesi, true, true, 2500, it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 8, 0, 0)),
+            e = EsitoPeriodo(3912, 446, 114, mesi, true, true, 2500, false, it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 8, 0, 0)),
             prezzoCentesimi = 25000, ricorda = true, onRicorda = {}, onSito = {}, onIndietro = {},
         )
     }

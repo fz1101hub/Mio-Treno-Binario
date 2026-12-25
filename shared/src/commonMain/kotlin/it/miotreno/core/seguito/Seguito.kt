@@ -1,5 +1,6 @@
 package it.miotreno.core.seguito
 
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
@@ -8,6 +9,8 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -382,8 +385,41 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         return avvisi
     }
 
-    /** Tutti gli avvisi di «Segui il treno», secondo le scelte. */
-    fun controlla(a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoSeguito> {
+    /**
+     * Come [controlla], ma se la coincidenza sembra a rischio guarda prima quanto ritarda il treno dopo: se aspetta anche lui
+     * non c'è niente da dire.
+     */
+    @Throws(Exception::class)
+    suspend fun controllaConCambio(viaggiaTreno: ViaggiaTreno, a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoSeguito> {
+        val prossimo = treno.seguenti.firstOrNull()
+        val daChiedere = prossimo != null && treno.opzioni.coincidenza && "coincidenza-${prossimo.numero}" !in memoria.fatti &&
+            minutiPerCambiare(a, treno, 0)?.let { (restano, servono) -> restano < servono } == true
+        val ritardo = if (!daChiedere) 0 else withTimeoutOrNull(6_000) {
+            try {
+                viaggiaTreno.andamentoDelTratto(prossimo)?.takeIf { !it.soppresso }?.ritardo
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        } ?: 0
+        return controlla(a, treno, adessoMs, ritardo.coerceAtLeast(0))
+    }
+
+    /** I minuti che restano per il cambio e quelli che servono, se il treno dopo parte con [ritardoDopo] minuti di ritardo. */
+    private fun minutiPerCambiare(a: Andamento, treno: TrenoSeguito, ritardoDopo: Int): Pair<Int, Int>? {
+        val prossimo = treno.seguenti.firstOrNull() ?: return null
+        val scendi = Seguito.doveScendi(a, treno.scendi) ?: return null
+        val arrivo = Seguito.arrivoStimato(a, treno.scendi) ?: return null
+        val programmato = scendi.arrivoProgrammatoMs ?: scendi.orarioProgrammatoMs ?: arrivo
+        val previsti = ((prossimo.partenzaMs - programmato) / 60_000L).toInt()
+        return ((prossimo.partenzaMs - arrivo) / 60_000L).toInt() + ritardoDopo to minOf(TEMPO_CAMBIO, previsti)
+    }
+
+    fun controlla(a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoSeguito> = controlla(a, treno, adessoMs, 0)
+
+    /** Tutti gli avvisi di «Segui il treno», secondo le scelte; [ritardoDopo] è il ritardo del treno della coincidenza. */
+    fun controlla(a: Andamento, treno: TrenoSeguito, adessoMs: Long, ritardoDopo: Int): List<AvvisoSeguito> {
         val o = treno.opzioni
         // Sceso: quello che succede al treno dopo non ti riguarda più.
         if (Seguito.sceso(a, treno) && !a.soppresso) return emptyList()
@@ -429,10 +465,8 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val arrivo = Seguito.arrivoStimato(a, treno.scendi)
         val prossimo = treno.seguenti.firstOrNull()
         if (o.coincidenza && prossimo != null && scendi != null && arrivo != null) {
-            val programmato = scendi.arrivoProgrammatoMs ?: scendi.orarioProgrammatoMs ?: arrivo
-            val previsti = ((prossimo.partenzaMs - programmato) / minuto).toInt()
-            val restano = ((prossimo.partenzaMs - arrivo) / minuto).toInt()
-            if (restano < minOf(TEMPO_CAMBIO, previsti) && nuovo("coincidenza-" + prossimo.numero)) {
+            val (restano, servono) = minutiPerCambiare(a, treno, ritardoDopo) ?: (0 to 0)
+            if (restano < servono && nuovo("coincidenza-" + prossimo.numero)) {
                 avvisi += AvvisoSeguito(
                     Testi.t(Chiave.COINCIDENZA_RISCHIO, scendi.nomeBello),
                     Testi.t(Chiave.AVVISO_COINCIDENZA, OraRoma.oraMinuti(arrivo), restano.coerceAtLeast(0).toString(), prossimo.sigla),

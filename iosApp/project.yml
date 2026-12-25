@@ -48,7 +48,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSSupportsLiveActivities: true
         NSAlarmKitUsageDescription: "Mio Treno usa una sveglia di sistema per la funzione Sveglia, e la anticipa se il treno della mattina salta o c'è sciopero."
-        NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione, solo con l'app aperta, per la stazione vicina, il viaggio da dove sei, quando uscire, l'arrivo in stazione e la stima del ritardo. Resta sul telefono."
+        NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione, solo con l'app aperta, per la stazione vicina, il viaggio da dove sei, quando uscire, l'arrivo in stazione, la stima del ritardo e la sveglia di fermata. Resta sul telefono."
         NSSpeechRecognitionUsageDescription: "Mio Treno trasforma in testo la ricerca che detti, per esempio «da Roma a Milano domani alle 8»."
         # Il file di «Allinea», aperto da Messaggi, File o AirDrop.
         CFBundleDocumentTypes:
@@ -75,11 +75,6 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSAppTransportSecurity:
-          NSExceptionDomains:
-            viaggiatreno.it:
-              NSIncludesSubdomains: true
-              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app
@@ -132,11 +127,6 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        NSAppTransportSecurity:
-          NSExceptionDomains:
-            viaggiatreno.it:
-              NSIncludesSubdomains: true
-              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.widget
@@ -167,11 +157,6 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        NSAppTransportSecurity:
-          NSExceptionDomains:
-            viaggiatreno.it:
-              NSIncludesSubdomains: true
-              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.watchkitapp.widget
@@ -200,11 +185,6 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         WKApplication: true
         WKCompanionAppBundleIdentifier: it.miotreno.app
-        NSAppTransportSecurity:
-          NSExceptionDomains:
-            viaggiatreno.it:
-              NSIncludesSubdomains: true
-              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

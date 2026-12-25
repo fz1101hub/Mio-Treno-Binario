@@ -22,8 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.schermate.Fonti
+import it.miotreno.core.schermate.Licenze
+import it.miotreno.core.schermate.Progetto
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -81,6 +85,8 @@ fun ContenutoInformazioni(
     onIndietro: () -> Unit,
 ) {
     val p = colori
+    var licenze by remember { mutableStateOf(false) }
+    if (licenze) FoglioLicenze { licenze = false }
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.INFORMAZIONI), onIndietro, altezza = 60.dp)
         Column(
@@ -110,7 +116,7 @@ fun ContenutoInformazioni(
             GruppoRighe {
                 RigaLink(Testi.t(Chiave.FONTI_DATI), Testi.t(Chiave.FONTI_NOTA), true, Icone.Avanti, onFonti)
                 RigaLink(Testi.t(Chiave.PRIVACY_DATI), Testi.t(Chiave.PRIVACY_NOTA), false, Icone.Avanti, onPrivacy)
-                RigaLink(Testi.t(Chiave.LICENZE_SOFTWARE), Testi.t(Chiave.LICENZA), false, null, null)
+                RigaLink(Testi.t(Chiave.LICENZE_SOFTWARE), Testi.t(Chiave.LICENZA), false, Icone.Avanti) { licenze = true }
             }
             Text(
                 Testi.t(Chiave.INFO_INDIPENDENTE), style = stile(13, colore = p.testo2).copy(lineHeight = 18.9.sp),
@@ -127,6 +133,26 @@ fun ContenutoInformazioni(
             }
         }
     }
+}
+
+/** Le librerie dentro l'app, ognuna con la sua licenza e il collegamento al progetto. */
+@Composable
+private fun FoglioLicenze(onChiudi: () -> Unit) {
+    val p = colori
+    val contesto = LocalContext.current
+    val apri: (String) -> Unit = { link -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } }
+    AlertDialog(
+        onDismissRequest = onChiudi,
+        containerColor = p.superficie,
+        title = { Text(Testi.t(Chiave.LICENZE_SOFTWARE), style = stile(20, FontWeight.Bold, p.testo)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                for (l in Licenze.android) RigaLink(l.nome, l.licenza, true, Icone.Esterno) { apri(l.link) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onChiudi) { Text(Testi.t(Chiave.CHIUDI), style = stile(14, FontWeight.Medium, p.primario)) } },
+        dismissButton = { TextButton(onClick = { apri(Licenze.TESTO_APACHE) }) { Text("Apache 2.0", style = stile(14, FontWeight.Medium, p.primario)) } },
+    )
 }
 
 @Composable
@@ -159,6 +185,8 @@ fun ContenutoFonti(
     onIndietro: () -> Unit,
 ) {
     val p = colori
+    val contesto = LocalContext.current
+    val apri: (String) -> Unit = { link -> runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } }
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.FONTI_DATI), onIndietro, altezza = 60.dp)
         Column(
@@ -169,8 +197,10 @@ fun ContenutoFonti(
             GruppoRighe {
                 Fonti.elenco(dataOrario).forEachIndexed { i, f ->
                     Separatore(i == 0)
+                    val link = f.link
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth().then(if (link != null) Modifier.clickable(role = Role.Button) { apri(link) } else Modifier)
+                            .heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -198,6 +228,7 @@ fun ContenutoPrivacy(
     onEsporta: () -> Unit,
     onCancella: () -> Unit,
     onIndietro: () -> Unit,
+    onInformativa: () -> Unit = {},
 ) {
     val p = colori
     var conferma by remember { mutableStateOf(false) }
@@ -231,6 +262,7 @@ fun ContenutoPrivacy(
             TitoloGruppo(Testi.t(Chiave.RICHIESTE_FONTI), sopra = 4)
             GruppoRighe {
                 RigaLink(Testi.t(Chiave.PARTONO_TELEFONO), Testi.t(Chiave.PARTONO_TELEFONO_NOTA), true, Icone.Avanti, onFonti)
+                RigaLink(Testi.t(Chiave.INFORMATIVA_PRIVACY), Testi.t(Chiave.INFORMATIVA_NOTA), false, Icone.Esterno, onInformativa)
             }
             TitoloGruppo(Testi.t(Chiave.TUOI_DATI), sopra = 4)
             Column(
@@ -268,6 +300,7 @@ fun SchermataPrivacy(app: MioTrenoApp, onFonti: () -> Unit, onIndietro: () -> Un
     }
     ContenutoPrivacy(
         messaggio = messaggio,
+        onInformativa = { runCatching { contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Progetto.PRIVACY))) } },
         onFonti = onFonti,
         onEsporta = { esporta.launch("mio-treno.json") },
         onCancella = {

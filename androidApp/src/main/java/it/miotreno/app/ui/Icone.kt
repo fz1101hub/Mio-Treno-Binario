@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Le icone delle tavole «Stile Binario 2.0», copiate dai loro SVG: 24×24, tratto di 2, estremi tondi.
- * File generato da strumenti/icone/genera.py: non modificarlo a mano.
+ * Tracciati ricavati dai disegni delle tavole; lo script che li ha generati non è nel repository, si modificano qui.
  */
 object Icone {
     val Indietro: ImageVector by lazy { icona("Indietro", "M19 12H5M11 6l-6 6 6 6") }

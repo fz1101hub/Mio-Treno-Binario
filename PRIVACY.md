@@ -1,0 +1,100 @@
+# Informativa sulla privacy di Mio Treno
+
+*Ultimo aggiornamento: 25 dicembre 2026 · [English version below](#mio-treno-privacy-policy)*
+
+Mio Treno è un'app gratuita e open source, senza pubblicità, senza account e senza server propri. Chi la sviluppa **non riceve
+nessun dato** su di te: non ci sono statistiche d'uso, identificativi pubblicitari o rapporti di errore.
+
+## Che cosa resta sul telefono
+
+Tratte, stazioni e treni preferiti, viaggi fatti e in programma, orari salvati, abbonamenti, indirizzi cercati di recente e
+impostazioni stanno solo sul tuo dispositivo. Escono solo se lo decidi tu:
+
+- con il **backup di Android** o di **iCloud** del telefono, se lo usi;
+- con **iCloud**, se accendi la sincronizzazione su iPhone (indirizzi recenti esclusi);
+- verso il tuo **orologio**, tramite Google Play Services (Wear OS) o WatchConnectivity (Apple Watch);
+- con un **codice QR** o un **file**, se li mandi tu da «Allinea» o «Esporta tutti i dati».
+
+Puoi cancellare tutto da Per te › Impostazioni › Informazioni › Privacy e dati › **Cancella tutto**, e gli indirizzi recenti anche da soli,
+dalla ricerca.
+
+## Che cosa parte dal telefono
+
+Le richieste vanno direttamente a chi pubblica i dati. Come ogni sito, chi risponde vede anche il tuo indirizzo IP.
+
+| A chi | Che cosa riceve | Quando |
+|---|---|---|
+| ViaggiaTreno (Trenitalia/RFI) | stazioni, numeri dei treni, il nome della stazione che cerchi | orari, ritardi e binari |
+| lefrecce.it (Trenitalia) | stazioni di partenza e arrivo, giorno e ora | Pianifica e Partenze |
+| Italo in Viaggio | stazioni e numeri dei treni | treni Italo |
+| RFI | stazione o numero del treno | binari, avvisi, accessibilità |
+| Ministero dei Trasporti | niente oltre alla richiesta | calendario degli scioperi |
+| Open-Meteo | le coordinate della **stazione**, non le tue | meteo del mattino |
+| transport.opendata.ch, transport.data.gouv.fr | il nome della stazione svizzera; niente per i treni francesi | treni all'estero |
+| GitHub | quali città usi (il nome del file di orari) | aggiornamento degli orari |
+| Google (Android) o Apple (iPhone) | l'**indirizzo che scrivi** | solo con «Porta a porta» accesa |
+| Servizio vocale del telefono (di solito Google) o Apple | la tua **voce** | solo mentre usi «Detta» |
+| Google Maps o Mappe | la stazione o il punto da cui parti | solo se apri le mappe |
+
+## Permessi
+
+Si chiedono solo quando accendi la funzione che li usa, e l'app funziona anche senza.
+
+- **Posizione** (solo con l'app aperta): stazione più vicina, minuti a piedi e «quando uscire», viaggio da dove sei, arrivo in stazione,
+  stima del ritardo, stazioni vicine su Android Auto. Resta sul telefono: esce solo il punto di partenza, se apri tu le mappe.
+- **Notifiche e sveglie**: avvisi, promemoria e sveglia.
+- **Calendario** (sola lettura): il treno per i tuoi appuntamenti. Gli appuntamenti non escono dal telefono; a lefrecce.it va solo la tratta.
+- **Fotocamera**: per inquadrare il codice QR di «Allinea». Nessuna immagine viene salvata.
+- **Microfono e riconoscimento vocale** (iPhone): «Detta».
+- **Foto** (iPhone, solo aggiunta): per salvare il riepilogo di un ritardo.
+
+## Minori, modifiche, contatti
+
+L'app non raccoglie dati di nessuno, nemmeno dei minori. Se questa pagina cambia, le versioni precedenti restano nella storia del repository.
+Per domande: [apri una segnalazione](https://github.com/fz1101hub/Mio-Treno-Binario/issues).
+
+---
+
+# Mio Treno privacy policy
+
+*Last updated: 25 December 2026*
+
+Mio Treno is a free, open-source app with no ads, no account and no servers of its own. Its developer **receives no data** about you: there
+are no usage statistics, advertising identifiers or crash reports.
+
+## What stays on your phone
+
+Routes, favourite stations and trains, past and planned trips, saved timetables, season tickets, recent addresses and settings are stored only
+on your device. They leave it only if you choose so: with your phone's **Android or iCloud backup**; with **iCloud**, if you turn on sync on
+iPhone (recent addresses excluded); to your own **watch**; or with a **QR code** or **file** that you send yourself.
+
+You can delete everything from For you › Settings › About › Privacy and data › **Delete everything**, and recent addresses on their own from the search.
+
+## What leaves your phone
+
+Requests go straight to whoever publishes the data. As with any website, they also see your IP address.
+
+| To | What it receives | When |
+|---|---|---|
+| ViaggiaTreno (Trenitalia/RFI) | stations, train numbers, the station name you search for | times, delays, platforms |
+| lefrecce.it (Trenitalia) | departure and arrival stations, day and time | Plan and Departures |
+| Italo in Viaggio | stations and train numbers | Italo trains |
+| RFI | station or train number | platforms, notices, accessibility |
+| Italian Ministry of Transport | nothing beyond the request | strike calendar |
+| Open-Meteo | the coordinates of the **station**, not yours | morning weather |
+| transport.opendata.ch, transport.data.gouv.fr | the Swiss station name; nothing for French trains | trains abroad |
+| GitHub | which cities you use (the timetable file name) | timetable updates |
+| Google (Android) or Apple (iPhone) | the **address you type** | only with “Door to door” on |
+| Your phone's speech service (usually Google) or Apple | your **voice** | only while using “Dictate” |
+| Google Maps or Maps | the station or point you start from | only if you open maps |
+
+## Permissions
+
+They are requested only when you turn on the feature that uses them, and the app works without them: **location** (only while the app is open),
+**notifications and alarms**, **calendar** (read only), **camera** (to scan the QR code), **microphone and speech recognition** (iPhone), **photos**
+(iPhone, add only).
+
+## Children, changes, contact
+
+The app collects no data about anyone, children included. Earlier versions of this page stay in the repository's history. Questions:
+[open an issue](https://github.com/fz1101hub/Mio-Treno-Binario/issues).

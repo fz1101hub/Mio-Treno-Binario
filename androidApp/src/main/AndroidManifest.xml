@@ -7,7 +7,7 @@
     <!-- Solo per la funzione «Sveglia». -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <!-- Solo per la funzione «Stima», chiesta quando si tocca «Stima il ritardo dalla mia posizione». -->
+    <!-- Stazione vicina, viaggio da dove sei, Quando uscire, Arrivo in stazione, Stima, sveglia di fermata, Android Auto: si chiede quando serve. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Solo per "Segui un treno": notifica fissa aggiornata ogni minuto. -->
@@ -36,7 +36,6 @@
         android:localeConfig="@xml/locales_config"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.MioTreno">
         <activity

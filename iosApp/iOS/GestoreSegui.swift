@@ -122,7 +122,10 @@ final class GestoreSegui {
         // Quelli a orario arrivano da soli, dalle notifiche programmate; se il treno ha recuperato e l'ora è già passata, si
         // mandano adesso (programmaAvvisi).
         let aOrario: [TipoAvvisoSeguito] = [.partenza, .uscire, .arrivo, .sveglia]
-        let tutti = c.controlla(a: a, treno: treno, adessoMs: adesso())
+        let tutti = (try? await c.controllaConCambio(viaggiaTreno: ambiente.viaggiaTreno, a: a, treno: treno, adessoMs: adesso())) ?? []
+        // La coincidenza può aver chiesto alla rete: nel frattempo si può aver smesso.
+        guard !Task.isCancelled, ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome) == Self.nome(treno)
+        else { return ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil }
         let avvisi = tutti.filter { !aOrario.contains($0.tipo) }
         let scattati = tutti.filter { aOrario.contains($0.tipo) }
         UserDefaults.standard.set(c.salva(), forKey: Self.chiaveMemoria)

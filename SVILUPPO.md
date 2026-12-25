@@ -17,11 +17,17 @@ Tutto gira su GitHub Actions (nell'ambiente di sviluppo mancano Android SDK e Xc
 |---|---|---|
 | `android.yml` | test del core (JVM), APK Android e Wear OS | `android/` (ESITO.txt, errori.txt, coda.txt, test/) |
 | `ios.yml` | XCFramework del core, XcodeGen, build simulatori iPhone e Watch | `ios/` (ESITO.txt, *.errori.txt, *.coda.txt) |
+| `orari.yml` | orario ferroviario per Pianifica (lunedì e giovedì) | `orari/` (rapporto.md, orario.bin) |
+| `citta.yml` | orari di metro, tram e bus (lunedì) | `citta/`, pacchetti sul ramo `orari-citta` |
 | `ricognizione.yml` | versioni disponibili di librerie, Xcode e simulatori | `ricognizione/` |
 | `rilascio.yml` | build di rilascio firmate (se ci sono i secret), TestFlight | `rilascio/android`, `rilascio/ios` |
 
 Leggere un esito: `git fetch origin ci-risultati && git show origin/ci-risultati:android/ESITO.txt`.
 Gli APK di prova sono negli artifact del workflow Android («mio-treno-apk-debug»).
+
+Per compilare in locale con gli orari dentro l'app (servono `gh` e `GITHUB_REPOSITORY=fz1101hub/Mio-Treno-Binario`):
+`bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario.bin` e
+`bash .github/scripts/citta-pubblicate.sh androidApp/src/main/assets/citta` (le cartelle esatte sono in `android.yml` e `ios.yml`).
 
 ## Versioni
 
@@ -191,7 +197,7 @@ Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesc
   GTFS elencati in `tools/citta/citta.json` da chi li pubblica e `costruisci_citta.py` li riduce a un pacchetto «MTU2» per città: le
   corse con lo stesso percorso e gli stessi tempi sono un profilo solo, di cui restano le partenze. Roma con tutti i bus pesa 0,4 MB,
   le 30 città 1,9 MB: stanno dentro l'app (`.github/scripts/citta-pubblicate.sh`). I pacchetti sono sul ramo `orari-citta` (un commit
-  solo), il rapporto su `ci-risultati/citta/`. Mancano Taranto (orario scaduto), Nuoro e i bus di Sassari (i siti rimandano a http).
+  solo), il rapporto su `ci-risultati/citta/`. Mancano Taranto (orario scaduto), Nuoro e i bus di Sassari (i siti rimandano alla pagina di Google).
 - **Giorni non pubblicati.** Molte città pubblicano poche settimane, a volte solo alcune linee (le metro di Roma): dopo l'ultimo giorno
   vale quello dell'ultimo giorno uguale, linea per linea, e l'app dice che gli orari sono indicativi.
 - **Core** (`core/citta`): `Estrai` (deflate senza librerie), `ReteUrbana` (lettura e giornate), `CercaUrbana` (RAPTOR in avanti e
@@ -209,6 +215,24 @@ Tre revisioni indipendenti (core, Android e Wear OS, iPhone e Apple Watch), un c
 treno seguito, sveglie e promemoria, dati, schermate Android, schermate iPhone, fonti e calcoli. Una quarta revisione ha poi
 controllato solo le correzioni: 15 punti, corretti. Restano fuori: la firma fissa degli
 APK di prova (serve un secret, vedi PUBBLICARE.md) e le condizioni che dipendono dalle fonti (il motivo dei ritardi su ViaggiaTreno).
+
+### Audit del 25 dicembre 2026
+
+Sei revisioni indipendenti, ognuna su una parte sola: Porta a porta e orari delle città, core, Android, iPhone e Apple Watch, schermate
+contro le tavole, pubblicazione (licenze, privacy, CI). Corrette in ordine: core e orari, Android, iPhone, CI e documenti; poi una settima
+revisione solo sulle correzioni. Le regole nuove da ricordare:
+
+- **Giorni di festa.** Un orario di città che dichiara i festivi si rispetta; se finisce prima, i giorni mancanti si copiano dall'ultimo
+  giorno uguale (festivo con festivo) e sono «indicativi».
+- **Navigazione Android.** Si passa sempre da `indietro()` e `vai()`: controllano che la schermata sia viva, un doppio tocco non svuota la pila.
+- **Aggiornamenti a schermo.** `MentreSiVede` (Android) e `.mentreSiVede` (iPhone) sono l'unico modo di rileggere una fonte: si fermano fuori
+  dalla schermata.
+- **iPhone bloccato.** `ArchivioFile.bloccato`: a telefono mai sbloccato i dati non si leggono, quindi non si scrivono.
+- **Rilasci.** `orario-pubblicato.sh` e `citta-pubblicate.sh` fermano «Rilascio» se gli orari mancano o hanno più di dieci giorni.
+
+**Quando una fonte cambia.** Il rapporto (`ci-risultati/orari/rapporto.md`, `ci-risultati/citta/rapporto.md`) dice quale non risponde o non si legge.
+L'indirizzo si cambia in `tools/orari/pack.json` o `tools/citta/citta.json`, l'attribuzione anche in `LICENZE-DATI.md`; il push rifà gli orari. I codici delle
+linee regionali senza ViaggiaTreno sono in `LineeRegionali.kt`: se una fonte cambia i `route_id`, vanno rivisti lì.
 
 ## Prossimi passi
 
@@ -228,7 +252,7 @@ APK di prova (serve un secret, vedi PUBBLICARE.md) e le condizioni che dipendono
 - iOS: gruppo condiviso `group.it.miotreno.app` tra app, widget e complicazioni (serve abilitarlo
   nel proprio team Apple quando si firma l'app).
 
-- Orario sul telefono: il workflow «Orari ufficiali» (`.github/workflows/orari.yml`, ogni lunedì e a mano) scarica
+- Orario sul telefono: il workflow «Orari ufficiali» (`.github/workflows/orari.yml`, ogni lunedì e giovedì, e a mano) scarica
   le fonti di `tools/orari/pack.json` direttamente da chi le pubblica (`tools/orari/aggiorna_orari.py`): Trenord
   (Regione Lombardia), Alto Adige (Open Data Hub), EAV, TFT (Regione Toscana), Trento–Malè (Trentino Trasporti),
   ARST, Genova–Casella (AMT, copia https di MobilityData), Cotral, SNCF (solo le corse vicine all'Italia), FAL, Ferrotramviaria, Ferrovie del Gargano e Mi.Co.Tra.

@@ -144,12 +144,28 @@ object PaginaFunzioni {
 }
 
 /** Una fonte dei dati: nome, a cosa serve e se ha risposto l'ultima volta ([risponde] null: non si è ancora chiesto). */
-data class FonteDati(val nome: String, val nota: String, val risponde: Boolean? = null) {
+data class FonteDati(val nome: String, val nota: String, val risponde: Boolean? = null, val link: String? = null) {
     /** «attiva» o «non risponde»; null se non si sa. */
     val stato: String? get() = risponde?.let { Testi.t(if (it) Chiave.ATTIVA else Chiave.FONTE_NON_RISPONDE) }
 }
 
 object Fonti {
+    /** La pagina di ogni fonte: chi legge deve poter controllare. */
+    private val PAGINE = mapOf(
+        "ViaggiaTreno" to "https://www.viaggiatreno.it",
+        "lefrecce.it" to "https://www.lefrecce.it",
+        "Orario ufficiale (NAP CCISS)" to "https://www.cciss.it/nap/mmtis/public",
+        "Italo in Viaggio" to "https://italoinviaggio.italotreno.com",
+        "RFI Infomobilità" to "https://www.rfi.it/it/news-e-media/infomobilita.html",
+        "RFI Monitor Arrivi e Partenze" to "https://iechub.rfi.it/ArriviPartenze",
+        "RFI Accessibilità" to "https://www.rfi.it/it/stazioni/pagine-stazioni/accessibilita.html",
+        "Ministero dei Trasporti" to "https://scioperi.mit.gov.it",
+        "Statistiche Binario" to "https://github.com/fz1101hub/binario",
+        "Open-Meteo" to "https://open-meteo.com",
+        "transport.opendata.ch" to "https://transport.opendata.ch",
+        "SNCF, Trenitalia France" to "https://transport.data.gouv.fr",
+    )
+
     /** Le fonti che Mio Treno usa davvero; [dataOrario] è il giorno dell'orario sul telefono in uso. */
     fun elenco(dataOrario: String?): List<FonteDati> = listOf(
         "ViaggiaTreno" to Chiave.FONTE_VIAGGIA_TRENO,
@@ -167,7 +183,7 @@ object Fonti {
         "SNCF, Trenitalia France" to Chiave.FONTE_FRANCIA,
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
-        FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty(), SaluteFonti.risponde(nome))
+        FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty(), SaluteFonti.risponde(nome), PAGINE[nome])
     }.let { altre ->
         // Le aziende di trasporto delle città che l'app ha davvero, subito dopo le ferrovie.
         val aziende = PortaAPorta.reti?.citta.orEmpty().flatMap { it.attribuzioni }.distinct()
