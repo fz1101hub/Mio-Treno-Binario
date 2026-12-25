@@ -1,2 +1,2 @@
-1759:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Abbonamento.swift:332:21: error: cannot call value of non-function type 'Tratta?'
-1923:** BUILD FAILED **
+1773:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:111:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
+2207:** BUILD SUCCEEDED **
