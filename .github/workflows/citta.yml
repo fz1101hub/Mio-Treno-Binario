@@ -1,0 +1,50 @@
+name: Orari delle città
+# Ogni settimana scarica gli orari di metro, tram, funicolari, bus e vaporetti da chi li pubblica (tools/citta/citta.json)
+# e li riduce a un pacchetto piccolissimo per città, per «Porta a porta» e Piano B. I pacchetti vanno sul ramo orari-citta
+# (un commit solo, sostituito ogni volta); quello su ferro di tutte le città (ferro.bin) finisce dentro l'app, gli altri si
+# scaricano quando servono. Il rapporto va sul ramo ci-risultati, cartella citta/.
+on:
+  schedule:
+    - cron: '11 4 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/citta/**', '.github/workflows/citta.yml']
+permissions:
+  contents: write
+concurrency:
+  group: citta
+  cancel-in-progress: false
+jobs:
+  citta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pacchetti della settimana prima
+        run: |
+          mkdir -p "$RUNNER_TEMP/precedenti"
+          if git fetch -q --depth 1 origin orari-citta; then git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/precedenti"; fi
+          ls "$RUNNER_TEMP/precedenti" | wc -l
+      - name: Scarica e costruisci
+        # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
+        run: python3 -I tools/citta/costruisci_citta.py "$RUNNER_TEMP/archivi-citta" "$RUNNER_TEMP/citta" --precedenti "$RUNNER_TEMP/precedenti" | tee "$RUNNER_TEMP/costruzione.txt"
+      - name: Rapporto
+        if: always()
+        run: |
+          mkdir -p out
+          cp "$RUNNER_TEMP/citta/rapporto.md" "$RUNNER_TEMP/citta/indice.json" "$RUNNER_TEMP/costruzione.txt" out/ || true
+          [ -f out/rapporto.md ] && cat out/rapporto.md >> "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/pubblica-esito.sh out citta
+      - name: Pacchetti sul ramo orari-citta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/citta"
+          git init -q -b orari-citta
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Orari delle città, $(date -u '+%Y-%m-%d')"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" orari-citta

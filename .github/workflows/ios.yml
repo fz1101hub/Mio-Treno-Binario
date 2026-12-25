@@ -4,7 +4,7 @@ name: iPhone e Apple Watch
 on:
   push:
     branches: [main]
-    paths-ignore: ['androidApp/**', 'wearApp/**', '**.md', 'LICENSE', 'NOTICE']
+    paths-ignore: ['androidApp/**', 'wearApp/**', '**.md', 'LICENSE', 'NOTICE', 'tools/citta/**', 'tools/orari/**', '.github/workflows/citta.yml', '.github/workflows/orari.yml']
   workflow_dispatch:
 permissions:
   contents: write

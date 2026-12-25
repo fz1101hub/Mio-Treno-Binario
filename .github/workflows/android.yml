@@ -4,7 +4,7 @@ name: Android e Wear OS
 on:
   push:
     branches: [main]
-    paths-ignore: ['iosApp/**', '**.md', 'LICENSE', 'NOTICE']
+    paths-ignore: ['iosApp/**', '**.md', 'LICENSE', 'NOTICE', 'tools/citta/**', 'tools/orari/**', '.github/workflows/citta.yml', '.github/workflows/orari.yml']
   workflow_dispatch:
 permissions:
   contents: write
