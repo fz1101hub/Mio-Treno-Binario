@@ -1,5 +1,6 @@
 package it.miotreno.core.modello
 
+import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.Francia
 import kotlinx.serialization.Serializable
 
@@ -10,7 +11,7 @@ data class Stazione(
     val nome: String,
 ) {
     /** "ROMA TERMINI" → "Roma Termini"; "S. MARIA" → "S. Maria". */
-    val nomeBello: String get() = NomiStazioni.bello(nome)
+    val nomeBello: String get() = if (Luogo.vale(codice)) nome else NomiStazioni.bello(nome)
 }
 
 @Serializable

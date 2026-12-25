@@ -17,13 +17,16 @@ import platform.posix.memcpy
  */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 object FileOrario {
-    fun leggi(percorso: String): Orario? {
+    fun leggi(percorso: String): Orario? = byte(percorso)?.let { Orario.leggi(it) }
+
+    /** I byte di un file, o null se non c'è o è vuoto. */
+    internal fun byte(percorso: String): ByteArray? {
         val dati = NSData.dataWithContentsOfFile(percorso) ?: return null
         val n = dati.length.toInt()
         if (n <= 0) return null
         val byte = ByteArray(n)
         byte.usePinned { memcpy(it.addressOf(0), dati.bytes, n.convert()) }
-        return Orario.leggi(byte)
+        return byte
     }
 
     /** Salva [dati] in [percorso] (scrive prima una copia e poi la sposta). */

@@ -10,6 +10,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import it.miotreno.core.citta.TrattoUrbano
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import kotlinx.coroutines.CancellationException
@@ -81,8 +82,14 @@ data class Soluzione(
     val prezzoCentesimi: Int?,
     /** "SALEABLE", "NOT_AVAILABLE"… */
     val stato: String,
+    /** «Porta a porta»: la strada fino alla stazione e quella dopo. Senza treni, tutto il viaggio in città è in [prima]. */
+    val prima: List<TrattoUrbano> = emptyList(),
+    val dopo: List<TrattoUrbano> = emptyList(),
 ) {
     val cambi: Int get() = (tratte.size - 1).coerceAtLeast(0)
+
+    /** Si apre come viaggio a più tratti, non come la corsa di un treno solo. */
+    val aTratti: Boolean get() = cambi > 0 || prima.isNotEmpty() || dopo.isNotEmpty()
     val durataMinuti: Int get() = ((arrivoMs - partenzaMs) / 60_000L).toInt()
 }
 

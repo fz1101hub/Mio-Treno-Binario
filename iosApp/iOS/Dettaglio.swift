@@ -278,17 +278,27 @@ struct ContenutoViaggio: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .scheda()
+            if let strada = scheda.urbano, !strada.prima.isEmpty { StradaVista(righe: strada.prima) }
             ForEach(Array(scheda.tratti.enumerated()), id: \.offset) { i, tratto in
                 if i > 0, i - 1 < scheda.cambi.count { cambio(i - 1, scheda.cambi[i - 1]) }
                 TrattoVista(tratto: tratto)
             }
-            GruppoRighe {
-                Button(action: onPoi) {
-                    RigaMenu(titolo: t(.poiFinoDestinazione), sotto: t(Apri.googleMaps ? .comeArrivoSotto : .comeArrivoGoogle), icona: ("mappin.and.ellipse", Binario.verde), esterno: true)
-                }
-                .buttonStyle(.plain)
+            if let strada = scheda.urbano {
+                if !strada.dopo.isEmpty { StradaVista(righe: strada.dopo) }
+                if let nota = strada.nota { Nota(testo: nota + ".") }
             }
-            PulsantePrimario(testo: t(futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
+            // Se la strada dopo il treno c'è già, le mappe non servono; senza treni non c'è niente da seguire.
+            if !scheda.tratti.isEmpty {
+                if scheda.urbano?.dopo.isEmpty != false {
+                    GruppoRighe {
+                        Button(action: onPoi) {
+                            RigaMenu(titolo: t(.poiFinoDestinazione), sotto: t(Apri.googleMaps ? .comeArrivoSotto : .comeArrivoGoogle), icona: ("mappin.and.ellipse", Binario.verde), esterno: true)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                PulsantePrimario(testo: t(futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
+            }
             PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)
         }
     }
@@ -382,7 +392,7 @@ struct VistaViaggio: View {
             }
         )
         .refreshable { await carica() }
-        .navigationTitle(t(.viaggioConCambio))
+        .navigationTitle(t(soluzione.prima.isEmpty && soluzione.dopo.isEmpty ? .viaggioConCambio : .viaggioPorta))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -391,7 +401,7 @@ struct VistaViaggio: View {
             }
         }
         .navigationDestination(item: $alternativa) { s in
-            if s.cambi > 0 { VistaViaggio(soluzione: s, da: da, a: a) } else { VistaDettaglio(soluzione: s) }
+            if s.aTratti { VistaViaggio(soluzione: s, da: da, a: a) } else { VistaDettaglio(soluzione: s) }
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .avvisino($messaggio)

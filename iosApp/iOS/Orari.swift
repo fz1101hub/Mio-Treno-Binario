@@ -125,7 +125,7 @@ struct VistaOrarioSalvato: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { TitoloBarra(titolo: orario?.nome ?? "", sotto: orario?.quandoCompleto(adessoMs: adesso())) }
         .navigationDestination(item: $soluzione) { s in
-            if s.cambi > 0 { VistaViaggio(soluzione: s, da: orario?.da, a: orario?.a) } else { VistaDettaglio(soluzione: s) }
+            if s.aTratti { VistaViaggio(soluzione: s, da: orario?.da, a: orario?.a) } else { VistaDettaglio(soluzione: s) }
         }
         .navigationDestination(item: $corsa) { r in VistaCorsa(codiceOrigine: r.codiceOrigine, numero: r.numero, dataPartenzaMs: r.dataPartenzaMs) }
     }

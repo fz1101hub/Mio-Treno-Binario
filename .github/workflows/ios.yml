@@ -62,6 +62,7 @@ jobs:
             echo "::warning::Statistiche di Binario non scaricate"
           fi
           bash .github/scripts/orario-pubblicato.sh iosApp/iOS/Risorse/orario.bin
+          bash .github/scripts/citta-pubblicate.sh iosApp/iOS/Risorse
       - name: Progetto Xcode (XcodeGen)
         id: gen
         run: |

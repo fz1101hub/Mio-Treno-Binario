@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.schermate.Mattino
 import it.miotreno.core.schermate.OpzionePianoB
 import it.miotreno.core.schermate.PaginaPianoB
@@ -151,6 +152,7 @@ fun SchermataPianoB(
     val contesto = LocalContext.current
     val ambito = rememberCoroutineScope()
     var treni by remember { mutableStateOf<List<ProssimoTreno>?>(null) }
+    var inCitta by remember { mutableStateOf<List<Soluzione>>(emptyList()) }
     var errore by remember { mutableStateOf(false) }
     var giro by remember { mutableIntStateOf(0) }
     var scelta by remember { mutableStateOf<String?>(null) }
@@ -162,7 +164,9 @@ fun SchermataPianoB(
         }
         errore = false
         try {
-            treni = SchedaPianoB.carica(app.leFrecce, app.viaggiaTreno, tratta, numero)
+            val trovati = SchedaPianoB.carica(app.leFrecce, app.viaggiaTreno, tratta, numero)
+            treni = trovati
+            inCitta = SchedaPianoB.inCitta(trovati, tratta, app.dati, adessoMs())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -170,9 +174,12 @@ fun SchermataPianoB(
         }
     }
     val elenco = treni
-    val v = if (elenco != null && tratta != null) SchedaPianoB.pagina(elenco, tratta, app.dati, adessoMs()) else null
+    val v = if (elenco != null && tratta != null) SchedaPianoB.pagina(elenco, tratta, app.dati, adessoMs(), inCitta) else null
     val chiave = scelta ?: v?.opzioni?.firstOrNull()?.chiave
     val alternativa = elenco?.firstOrNull { chiaveSoluzione(it.soluzione) == chiave }
+    // Metro e bus non si seguono: il percorso si apre nelle mappe, come nella tavola.
+    val conMezzi = v?.opzioni?.firstOrNull { it.chiave == chiave }?.inCitta == true
+    val apriMappa: () -> Unit = { if (tratta != null) apriPercorso(contesto, tratta.da.nomeBello, tratta.a.nomeBello) }
 
     richiesta?.let { r ->
         FoglioAvvisami(app, r, onChiudi = { richiesta = null }) { t ->
@@ -182,11 +189,12 @@ fun SchermataPianoB(
     }
     ContenutoPianoB(
         v = v, scelta = chiave, caricamento = elenco == null, errore = errore,
-        segui = alternativa?.soluzione?.tratte?.firstOrNull()?.let { Testi.t(Chiave.SEGUI_IL_TRENO, "${it.categoria} ${it.numero ?: ""}".trim()) },
+        segui = if (conMezzi) Testi.t(Chiave.PIANO_MAPPE_NOTA) else alternativa?.soluzione?.tratte?.firstOrNull()?.let { Testi.t(Chiave.SEGUI_IL_TRENO, "${it.categoria} ${it.numero ?: ""}".trim()) },
         azioni = AzioniPianoB(
             onIndietro = onIndietro,
             onScegli = { scelta = it },
             onSegui = segui@{
+                if (conMezzi) return@segui apriMappa()
                 val t = alternativa ?: return@segui
                 val n = t.soluzione.tratte.firstOrNull()?.numero ?: return@segui
                 ambito.launch {
@@ -199,7 +207,7 @@ fun SchermataPianoB(
                     }
                 }
             },
-            onMappe = { if (tratta != null) apriPercorso(contesto, tratta.da.nomeBello, tratta.a.nomeBello) },
+            onMappe = apriMappa,
             onAvvisa = {
                 val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, v?.messaggio.orEmpty())
                 runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }

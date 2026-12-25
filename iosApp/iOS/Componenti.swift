@@ -622,6 +622,12 @@ enum Apri {
         link(googleMaps ? "https://www.google.com/maps/dir/?api=1&origin=\(da)&destination=\(a)&travelmode=transit" : "https://maps.apple.com/?saddr=\(da)&daddr=\(a)&dirflg=r")
     }
 
+    /// Un pezzo di strada fra due punti («41.87,12.48»).
+    static func strada(da: String, a: String, aPiedi: Bool) {
+        link(googleMaps ? "https://www.google.com/maps/dir/?api=1&origin=\(da)&destination=\(a)&travelmode=\(aPiedi ? "walking" : "transit")"
+            : "https://maps.apple.com/?saddr=\(da)&daddr=\(a)&dirflg=\(aPiedi ? "w" : "r")")
+    }
+
     static func cerca(_ luogo: String) {
         let nome = luogo.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
         link(googleMaps ? "https://www.google.com/maps/search/?api=1&query=\(nome)" : "https://maps.apple.com/?q=\(nome)")

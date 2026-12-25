@@ -183,6 +183,7 @@ struct VistaPrivacy: View {
         GestoreRegistro.shared.cancellaTutto()
         SincroICloud.shared.svuota()
         Locali.azzera()
+        OrarioSulTelefono.shared.dimenticaCitta()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         messaggio = t(.cancellato)

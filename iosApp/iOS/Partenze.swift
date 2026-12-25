@@ -241,7 +241,7 @@ struct VistaPartenze: View {
                 }
             }
             .navigationDestination(item: $aperta) { s in
-                if s.cambi > 0 { VistaViaggio(soluzione: s, da: mostrata?.da, a: mostrata?.a) } else { VistaDettaglio(soluzione: s) }
+                if s.aTratti { VistaViaggio(soluzione: s, da: mostrata?.da, a: mostrata?.a) } else { VistaDettaglio(soluzione: s) }
             }
         }
         .avvisino($messaggio)

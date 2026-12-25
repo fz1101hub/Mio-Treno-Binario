@@ -162,7 +162,8 @@ fun ContenutoRisultati(
                         }
                     }
                     items(schede, key = { it.chiave }) { s ->
-                        SchedaSoluzioneTavola(s, { azioni.onDettagli(s.chiave) }, { azioni.onPreferita(s.chiave) })
+                        // Un viaggio solo con metro e bus non ha treni da mettere fra i preferiti.
+                        SchedaSoluzioneTavola(s, { azioni.onDettagli(s.chiave) }, if (s.tratti.isEmpty()) null else ({ azioni.onPreferita(s.chiave) }))
                     }
                     item {
                         LaunchedEffect(schede.size) { azioni.onAltre() }
@@ -180,13 +181,14 @@ fun ContenutoRisultati(
 @Composable
 internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, onPreferita: (() -> Unit)?) {
     val p = colori
-    val descrizione = s.tratti.joinToString(". ") { t ->
+    val urbano = s.urbano
+    val descrizione = listOfNotNull(urbano?.brevePrima).plus(s.tratti.map { t ->
         listOfNotNull(
             t.cambio?.let { listOfNotNull(it.titolo, it.sotto, it.storico).joinToString(", ") },
             t.treno, Testi.t(Chiave.ALLE_ORE, t.parte), t.da, t.binarioDa?.let { Testi.t(Chiave.BINARIO, it) },
             t.a, Testi.t(Chiave.ALLE_ORE, t.arriva), ritardoAParole(t.ritardo, t.storico, t.soppresso),
         ).joinToString(", ")
-    } + ". " + listOfNotNull(s.durata, s.cambi, s.prezzo).joinToString(", ")
+    }).plus(listOfNotNull(urbano?.breveDopo)).joinToString(". ") + ". " + listOfNotNull(s.durata, s.cambi, s.prezzo).joinToString(", ")
     Column(Modifier.fillMaxWidth().scheda(p, 20.dp)) {
         Column(
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onDettagli)
@@ -195,10 +197,12 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
                     role = Role.Button
                 },
         ) {
+            if (s.tratti.isEmpty()) RigheStrada(urbano?.prima.orEmpty(), onMappe = null) else urbano?.brevePrima?.let { FasciaStrada(it) }
             for (t in s.tratti) {
                 t.cambio?.let { FasciaCambioVista(it) }
                 RigaTrattoScheda(t)
             }
+            urbano?.breveDopo?.let { FasciaStrada(it) }
         }
         Row(
             Modifier.fillMaxWidth().height(48.dp).background(p.divisore).padding(top = 1.dp).background(p.superficie)
@@ -224,7 +228,7 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            val parte = s.tratti.firstOrNull()?.parte ?: ""
+            val parte = s.tratti.firstOrNull()?.parte ?: urbano?.prima?.firstOrNull()?.parte ?: ""
             if (onPreferita != null) {
                 PulsanteIcona(
                     if (s.preferita) Icone.CuorePieno else Icone.Cuore,

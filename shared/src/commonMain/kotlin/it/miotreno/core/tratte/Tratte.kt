@@ -10,7 +10,9 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.orario.AccessoStazione
 import it.miotreno.core.orario.Orario
+import it.miotreno.core.orario.SoluzionePorta
 import it.miotreno.core.orario.UnisciSoluzioni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -77,6 +79,9 @@ interface CalcoloSulTelefono {
 
     /** L'orario intero, per i treni di cui la fonte dà solo i ritardi (quelli francesi); null se non c'è. Può leggere un file: mai dal main. */
     val orario: Orario? get() = null
+
+    /** «Porta a porta»: i treni da più stazioni a più stazioni (vedi Pianificatore.soluzioniPorta). */
+    fun soluzioniPorta(da: List<AccessoStazione>, a: List<AccessoStazione>, partenzaMs: Long, quante: Int): List<SoluzionePorta> = emptyList()
 }
 
 object ProssimiTreni {

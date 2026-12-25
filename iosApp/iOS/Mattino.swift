@@ -192,7 +192,7 @@ struct VistaMattino: View {
         .navigationDestination(isPresented: $avvisi) { VistaAvvisi() }
         .navigationDestination(isPresented: $rimborsi) { VistaIndennizzo() }
         .navigationDestination(item: $aperta) { s in
-            if s.cambi > 0 { VistaViaggio(soluzione: s, da: tratta?.da, a: tratta?.a) } else { VistaDettaglio(soluzione: s) }
+            if s.aTratti { VistaViaggio(soluzione: s, da: tratta?.da, a: tratta?.a) } else { VistaDettaglio(soluzione: s) }
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .refreshable { await carica() }

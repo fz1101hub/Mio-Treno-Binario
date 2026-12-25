@@ -14,6 +14,7 @@ struct MioTrenoApp: App {
         _ = Ambiente.condiviso
         Tocchi.shared.avvia()
         ProssimiTreni.shared.calcolo = CalcoloIphone()
+        PortaAPorta.shared.reti = OrarioSulTelefono.shared.reti
     }
 
     var body: some Scene {

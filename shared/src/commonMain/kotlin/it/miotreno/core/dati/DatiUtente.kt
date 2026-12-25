@@ -1,5 +1,6 @@
 package it.miotreno.core.dati
 
+import it.miotreno.core.citta.Luogo
 import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.funzioni.Funzione
@@ -56,6 +57,20 @@ class DatiUtente(val registro: Registro) {
     var ultimaStazione: Stazione?
         get() = registro.valore(ULTIMA_STAZIONE)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
         set(valore) = registro.imposta(ULTIMA_STAZIONE, valore?.let { json.encodeToString(it) })
+
+    // --- Indirizzi di «Porta a porta» ---------------------------------------------------------
+
+    /** Gli ultimi indirizzi usati in Pianifica, dal più recente. */
+    fun luoghiRecenti(): List<Stazione> =
+        registro.valore(LUOGHI)?.let { runCatching { json.decodeFromString<List<Stazione>>(it) }.getOrNull() }.orEmpty()
+
+    fun usaLuogo(luogo: Stazione) {
+        if (!Luogo.vale(luogo.codice)) return
+        val altri = luoghiRecenti().filter { it.codice != luogo.codice && it.nome != luogo.nome }
+        registro.imposta(LUOGHI, json.encodeToString((listOf(luogo) + altri).take(MASSIMO_LUOGHI)))
+    }
+
+    fun dimenticaLuoghi() = registro.imposta(LUOGHI, null)
 
     // --- Preferenze di viaggio ----------------------------------------------------------------
 
@@ -250,6 +265,8 @@ class DatiUtente(val registro: Registro) {
         const val FUNZIONE = "funzioni/"
         const val STAZIONE = "preferiti/stazioni/"
         const val ULTIMA_STAZIONE = "app/ultimaStazione"
+        const val LUOGHI = "app/luoghiRecenti"
+        private const val MASSIMO_LUOGHI = 5
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"
 

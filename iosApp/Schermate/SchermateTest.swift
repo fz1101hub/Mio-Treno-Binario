@@ -69,18 +69,18 @@ final class SchermateTest: XCTestCase {
                 RigaRisultato(
                     chiave: "1", parte: "17:40", arriva: "22:05", treni: "Frecciarossa 9518", binario: "12", statoBinario: .confermato, binarioPrima: nil,
                     ritardo: self.k(5), storico: false, soppresso: false, durata: "4h 25m", cambi: "diretto", statoCambi: nil, nota: "parte 17:45",
-                    prezzo: "da 49 €", preferita: true, avviso: nil
+                    prezzo: "da 49 €", preferita: true, avviso: nil, prima: nil, dopo: nil
                 ),
                 RigaRisultato(
                     chiave: "2", parte: "17:57", arriva: "23:05", treni: "Intercity 597 + Regionale 2027", binario: "7", statoBinario: .cambiato, binarioPrima: "5",
                     ritardo: self.k(12), storico: false, soppresso: false, durata: "5h 08m", cambi: "1 cambio a rischio", statoCambi: .rischio, nota: "parte 18:09",
                     prezzo: "da 29 €", preferita: false,
-                    avviso: FasciaCambio(stato: .rischio, titolo: "Coincidenza a rischio a Milano Centrale", sotto: "Restano 4 minuti per cambiare", storico: "Di solito riesce 8 volte su 10")
+                    avviso: FasciaCambio(stato: .rischio, titolo: "Coincidenza a rischio a Milano Centrale", sotto: "Restano 4 minuti per cambiare", storico: "Di solito riesce 8 volte su 10"), prima: nil, dopo: nil
                 ),
                 RigaRisultato(
                     chiave: "3", parte: "18:40", arriva: "23:05", treni: "Frecciarossa 9520", binario: "9", statoBinario: .previsto, binarioPrima: nil,
                     ritardo: self.k(2), storico: true, soppresso: false, durata: "4h 25m", cambi: "diretto", statoCambi: nil, nota: nil,
-                    prezzo: "da 59 €", preferita: false, avviso: nil
+                    prezzo: "da 59 €", preferita: false, avviso: nil, prima: nil, dopo: nil
                 ),
             ])
         }
@@ -467,8 +467,9 @@ final class SchermateTest: XCTestCase {
                 p: PaginaPianoB(
                     titolo: "Regionale 3214 soppresso", sotto: "Partenza delle 8:12 · giovedì 10 dicembre", soppresso: true, verso: "Per arrivare a Roma Tiburtina",
                     opzioni: [
-                        OpzionePianoB(chiave: "1", orari: "8:27 → 8:44", sulPrevisto: "+15 min sul previsto", mezzo: "Regionale 3216 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0)),
-                        OpzionePianoB(chiave: "2", orari: "8:42 → 8:59", sulPrevisto: "+30 min sul previsto", mezzo: "Regionale 3220 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0)),
+                        OpzionePianoB(chiave: "1", orari: "8:27 → 8:44", sulPrevisto: "+15 min sul previsto", mezzo: "Regionale 3216 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0), inCitta: false),
+                        OpzionePianoB(chiave: "3", orari: "8:15 → 8:33", sulPrevisto: "+4 min sul previsto", mezzo: "Metro B da Piramide · 4 min a piedi", valido: "Serve un biglietto ATAC", vale: false, ritardo: nil, inCitta: true),
+                        OpzionePianoB(chiave: "2", orari: "8:42 → 8:59", sulPrevisto: "+30 min sul previsto", mezzo: "Regionale 3220 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0), inCitta: false),
                     ],
                     messaggio: ""
                 ),
@@ -576,7 +577,7 @@ final class SchermateTest: XCTestCase {
 
     private var treniFrancesi: [RigaFrancia] {
         func soluzione(_ da: String, _ a: String) -> Soluzione {
-            Soluzione(origine: da, destinazione: a, partenzaMs: 0, arrivoMs: 0, partenza: "", arrivo: "", durata: "", tratte: [], prezzoCentesimi: nil, stato: "")
+            Soluzione(origine: da, destinazione: a, partenzaMs: 0, arrivoMs: 0, partenza: "", arrivo: "", durata: "", tratte: [], prezzoCentesimi: nil, stato: "", prima: [], dopo: [])
         }
         return [
             RigaFrancia(
@@ -603,9 +604,59 @@ final class SchermateTest: XCTestCase {
                 RigaRisultato(
                     chiave: "1", parte: "18:00", arriva: "22:20", treni: "Frecciarossa 9551", binario: "17", statoBinario: .previsto, binarioPrima: nil,
                     ritardo: self.k(3), storico: true, soppresso: false, durata: "4h 20m", cambi: "diretto", statoCambi: nil, nota: "26/30 in orario",
-                    prezzo: "da 49 €", preferita: false, avviso: nil
+                    prezzo: "da 49 €", preferita: false, avviso: nil, prima: nil, dopo: nil
                 ),
             ])
+        }
+    }
+
+    private var strada: StradaUrbana {
+        func riga(_ tipo: TipoTratto, _ modo: ModoUrbano, _ titolo: String, _ sotto: String, _ parte: String, _ arriva: String, _ colore: Int32? = nil) -> RigaUrbana {
+            RigaUrbana(tipo: tipo, modo: modo, titolo: titolo, sotto: sotto, parte: parte, arriva: arriva, colore: colore.map { KotlinInt(int: $0) }, puntoDa: "", puntoA: "")
+        }
+        return StradaUrbana(
+            prima: [
+                riga(.piedi, .bus, "A piedi 7 min", "fino a Garbatella · 450 m", "8:18", "8:25"),
+                riga(.mezzo, .metro, "Metro B verso Rebibbia", "da Garbatella a Termini · 5 fermate", "8:25", "8:34", 0x0570B5),
+                riga(.piedi, .bus, "A piedi 4 min", "fino a Roma Termini · 230 m", "8:34", "8:38"),
+            ],
+            dopo: [
+                riga(.mezzo, .metro, "Metro M2 verso Abbiategrasso", "da Centrale FS a P.ta Genova FS · 8 fermate", "12:12", "12:25", 0x73FF01),
+                riga(.mezzo, .bus, "Bus 47 verso Bisceglie", "da P.ta Genova FS a Via Vigevano · 2 fermate", "12:28", "12:31"),
+            ],
+            brevePrima: "Esci alle 8:18 · Metro B", breveDopo: "Poi Metro M2 + Bus 47 · sei lì alle 12:31", nota: "Orari previsti di metro e bus, senza ritardi"
+        )
+    }
+
+    func testPortaRisultati() {
+        dentro("iOS-PortaRisultati", "Via Ostiense → Via Vigevano") {
+            ContenutoRisultati(aggiornato: "Tempo reale · 8:02", filtro: .constant(.tutti), righe: [
+                RigaRisultato(
+                    chiave: "1", parte: "8:18", arriva: "12:31", treni: "Frecciarossa 9618", binario: "4", statoBinario: .confermato, binarioPrima: nil,
+                    ritardo: self.k(0), storico: false, soppresso: false, durata: "4h 13m", cambi: "diretto", statoCambi: nil, nota: nil,
+                    prezzo: "da 49 €", preferita: false, avviso: nil, prima: "Esci alle 8:18 · Metro B", dopo: "Poi Metro M2 + Bus 47 · sei lì alle 12:31"
+                ),
+                RigaRisultato(
+                    chiave: "2", parte: "8:36", arriva: "12:45", treni: "Italo 9974", binario: "9", statoBinario: .previsto, binarioPrima: nil,
+                    ritardo: self.k(3), storico: true, soppresso: false, durata: "4h 09m", cambi: "diretto", statoCambi: nil, nota: nil,
+                    prezzo: nil, preferita: false, avviso: nil, prima: "Esci alle 8:36 · Metro B", dopo: "Poi Metro M2 · sei lì alle 12:45"
+                ),
+            ])
+        }
+    }
+
+    func testPortaViaggio() {
+        dentro("iOS-PortaViaggio", t(.viaggioPorta)) {
+            ContenutoViaggio(scheda: SchedaViaggio(
+                titolo: "Via Ostiense 100, Roma → Via Vigevano 20, Milano", sottotitolo: "Oggi · 4h 13m · diretto",
+                tratti: [
+                    TrattoScheda(
+                        treno: "Frecciarossa 9618", parte: "8:45", da: "Roma Termini", binarioDa: "4", statoBinarioDa: .confermato, binarioDaPrima: nil, arriva: "12:01",
+                        a: "Milano Centrale", binarioA: "14", ritardo: self.k(0), storico: false, soppresso: false, nota: nil, cambio: nil, bici: false
+                    ),
+                ],
+                cambi: [], urbano: self.strada
+            ))
         }
     }
 }

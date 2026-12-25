@@ -37,7 +37,9 @@ jobs:
         # L'indice degli orari ufficiali che il workflow «Orari ufficiali» scarica ogni settimana da chi li pubblica.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin
+        run: |
+          bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin
+          bash .github/scripts/citta-pubblicate.sh androidApp/src/main/assets/citta
       - name: Chiave degli APK di prova
         # Sempre la stessa firma, così un APK di prova si installa sopra quello di prima. Senza il secret Gradle ne crea
         # una nuova a ogni build (vedi PUBBLICARE.md).

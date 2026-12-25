@@ -84,8 +84,8 @@ fun AppMioTreno(app: MioTrenoApp) {
     var soluzioneAperta by rememberSaveable(stateSaver = ricordo(Soluzione.serializer())) { mutableStateOf<Soluzione?>(null) }
     val apriDettaglio: (Soluzione) -> Unit = { s ->
         soluzioneAperta = s
-        // Con un cambio o più: la tavola «Viaggio con cambio»; diretto: il Dettaglio corsa.
-        nav.navigate(if (s.cambi > 0) "viaggio" else "dettaglio")
+        // Con un cambio, o da porta a porta: la tavola «Viaggio con cambio»; un treno solo: il Dettaglio corsa.
+        nav.navigate(if (s.aTratti) "viaggio" else "dettaglio")
     }
 
     // «Anteprima» di Segui il treno: la schermata In viaggio del treno che si sta per seguire.
@@ -239,6 +239,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onIndietro = { nav.popBackStack() },
                     // Il tabellone della stazione viene da ViaggiaTreno; per un viaggio vanno bene anche Nizza o Ostia.
                     ancheOrario = campo != "stazione",
+                    // Gli indirizzi solo per il viaggio da cercare: tratte, casa e lavoro restano stazioni.
+                    indirizzi = campo in listOf("da", "a") && dati.attiva(Funzione.PORTA),
                     onScelta = { s ->
                         when (campo) {
                             "a" -> piano.a = s

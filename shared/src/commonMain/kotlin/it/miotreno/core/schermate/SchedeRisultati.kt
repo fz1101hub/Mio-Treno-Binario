@@ -1,5 +1,8 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.citta.Luogo
+import it.miotreno.core.citta.PortaAPorta
+import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.LeFrecce
@@ -24,6 +27,9 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 // Quello che si vede nei risultati, uguale su Android e iPhone: ogni piattaforma lo disegna con il suo stile.
 
@@ -62,6 +68,8 @@ data class SchedaRisultato(
     val statoCambi: StatoCoincidenza?,
     val prezzo: String?,
     val preferita: Boolean = false,
+    /** «Porta a porta»: la strada in città; senza treni è tutto il viaggio. */
+    val urbano: StradaUrbana? = null,
 )
 
 internal fun nomeLungo(t: TrattoVivo): String {
@@ -136,6 +144,7 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): Sched
     }
     val peggiore = v.coincidenzaPeggiore
     val cambi = when {
+        s.tratte.isEmpty() -> cambiInCitta(s)
         peggiore?.stato == StatoCoincidenza.PERSA -> Formati.cambi(s.cambi) + " · " + Testi.t(Chiave.COINCIDENZA_PERSA_BREVE)
         peggiore?.stato == StatoCoincidenza.RISCHIO && s.cambi == 1 -> Testi.t(Chiave.UN_CAMBIO_RISCHIO)
         peggiore?.stato == StatoCoincidenza.RISCHIO -> Testi.t(Chiave.CAMBI_UNO_RISCHIO, s.cambi.toString())
@@ -149,7 +158,14 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): Sched
         statoCambi = peggiore?.stato,
         prezzo = s.prezzoCentesimi?.let { Testi.t(Chiave.PREZZO_DA, Formati.euro(it)) },
         preferita = preferita,
+        urbano = SchedaUrbana.strada(s),
     )
+}
+
+/** Un viaggio senza treni: «Diretto», «1 cambio», o «A piedi». */
+internal fun cambiInCitta(s: Soluzione): String {
+    val mezzi = s.prima.count { it.tipo == TipoTratto.MEZZO }
+    return if (mezzi == 0) Testi.t(Chiave.URBANO_SOLO_PIEDI) else Formati.cambi(mezzi - 1)
 }
 
 fun chiaveSoluzione(s: Soluzione): String = "${s.partenzaMs}-${s.arrivoMs}-${s.tratte.joinToString("+") { (it.numero ?: 0).toString() }}"
@@ -176,15 +192,18 @@ data class RigaRisultato(
     val preferita: Boolean,
     /** La coincidenza a rischio o persa. */
     val avviso: FasciaCambio?,
+    /** «Porta a porta»: «Esci alle 7:52 · Metro B» e «Poi Bus 64 · sei lì alle 9:10»; null senza. */
+    val prima: String? = null,
+    val dopo: String? = null,
 )
 
 fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
     val scheda = schedaDa(v, preferita)
-    val primo = scheda.tratti.first()
+    val primo = scheda.tratti.firstOrNull()
     val s = v.soluzione
     val note = listOfNotNull(
-        primo.nota,
-        scheda.tratti.drop(1).lastOrNull()?.nota?.takeIf { s.tratte.last().piediDopoMinuti != null },
+        primo?.nota,
+        scheda.tratti.drop(1).lastOrNull()?.nota?.takeIf { s.tratte.lastOrNull()?.piediDopoMinuti != null },
         Testi.t(Chiave.ARRIVO_DOMANI).takeIf { !OraRoma.stessoGiorno(s.partenzaMs, s.arrivoMs) },
     )
     val avviso = scheda.tratti.mapNotNull { it.cambio }
@@ -194,12 +213,13 @@ fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
         chiave = scheda.chiave,
         parte = s.partenza,
         arriva = s.arrivo,
-        treni = scheda.tratti.joinToString(" + ") { it.treno },
-        binario = primo.binarioDa,
-        statoBinario = primo.statoBinarioDa,
-        binarioPrima = primo.binarioDaPrima,
-        ritardo = primo.ritardo,
-        storico = primo.storico,
+        // Senza treni: «Metro B + Bus 64».
+        treni = if (primo == null) SchedaUrbana.mezzi(s.prima) else scheda.tratti.joinToString(" + ") { it.treno },
+        binario = primo?.binarioDa,
+        statoBinario = primo?.statoBinarioDa ?: StatoBinario.PREVISTO,
+        binarioPrima = primo?.binarioDaPrima,
+        ritardo = primo?.ritardo,
+        storico = primo?.storico == true,
         soppresso = scheda.tratti.any { it.soppresso },
         durata = scheda.durata,
         cambi = scheda.cambi,
@@ -208,6 +228,8 @@ fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
         prezzo = scheda.prezzo,
         preferita = preferita,
         avviso = avviso,
+        prima = scheda.urbano?.brevePrima?.takeIf { primo != null },
+        dopo = scheda.urbano?.breveDopo,
     )
 }
 
@@ -234,7 +256,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         private set
 
     /** Da quando cercare le prossime (serve per chiedere all'orario sul telefono). */
-    val prossimaPartenzaMs: Long? get() = trovate.lastOrNull()?.let { it.soluzione.partenzaMs + 60_000L }
+    val prossimaPartenzaMs: Long? get() = trovate.lastOrNull { it.tratti.isNotEmpty() }?.let { it.soluzione.partenzaMs + 60_000L }
 
     /**
      * Come Binario: le soluzioni di lefrecce (Trenitalia, con il prezzo) più quelle calcolate sul telefono
@@ -247,16 +269,9 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     ): Boolean {
         ids = null
         pagine = 0
-        val dalSito = protetta {
-            // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce non le vende: solo il telefono.
-            val vendute = ViaggiaTreno.conosce(da.codice) && ViaggiaTreno.conosce(a.codice)
-            val idDa = if (vendute) leFrecce.idDi(da) else null
-            val idA = if (vendute) leFrecce.idDi(a) else null
-            if (idDa == null || idA == null) null else {
-                ids = idDa to idA
-                leFrecce.soluzioni(idDa, idA, partenzaMs)
-            }
-        }
+        porta = (da to a).takeIf { Luogo.vale(da.codice) || Luogo.vale(a.codice) }
+        if (porta != null) return primePorta(da, a, partenzaMs, statistiche)
+        val dalSito = protetta { daLeFrecce(da, a, partenzaMs) { ids = it } }
         val unite = UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono)
         if (unite.isEmpty() && dalSito == null) return false
         val vive = protetta { Risultati.arricchisci(viaggiaTreno, statistiche, unite) } ?: return false
@@ -267,15 +282,57 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         return true
     }
 
+    /** Le soluzioni di lefrecce.it; null se una stazione non la vende. */
+    private suspend fun daLeFrecce(da: Stazione, a: Stazione, partenzaMs: Long, conId: (Pair<Long, Long>) -> Unit = {}): List<Soluzione>? {
+        // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce non le vende: solo il telefono.
+        val vendute = ViaggiaTreno.conosce(da.codice) && ViaggiaTreno.conosce(a.codice)
+        val idDa = (if (vendute) leFrecce.idDi(da) else null) ?: return null
+        val idA = leFrecce.idDi(a) ?: return null
+        conId(idDa to idA)
+        return leFrecce.soluzioni(idDa, idA, partenzaMs)
+    }
+
+    /** Gli indirizzi di «Porta a porta», o null se si cerca fra due stazioni. */
+    private var porta: Pair<Stazione, Stazione>? = null
+
+    private suspend fun primePorta(da: Stazione, a: Stazione, partenzaMs: Long, statistiche: StatistichePuntualita?): Boolean {
+        val inCitta = protetta { PortaAPorta.inCitta(da, a, partenzaMs, MASSIMO_IN_CITTA) }.orEmpty()
+        val (treni, risposta) = treniPorta(da, a, partenzaMs)
+        if (treni.isEmpty() && inCitta.isEmpty() && !risposta) return false
+        // Dentro una città il treno si propone solo se ci mette più o meno quanto la metro.
+        val veloce = inCitta.minOfOrNull { it.durataMinuti }
+        val utili = if (veloce == null) treni else treni.filter { it.durataMinuti <= veloce + 5 }
+        val vive = protetta { Risultati.arricchisci(viaggiaTreno, statistiche, (inCitta + utili).sortedBy { it.partenzaMs }) } ?: return false
+        trovate.clear()
+        trovate += vive
+        quandoMs = adessoMs()
+        fine = utili.isEmpty()
+        return true
+    }
+
+    /** I viaggi con i treni, dalla porta alla porta; falso se nessuna fonte ha risposto. */
+    private suspend fun treniPorta(da: Stazione, a: Stazione, partenzaMs: Long): Pair<List<Soluzione>, Boolean> {
+        val coppie = protetta { PortaAPorta.coppie(da, a, partenzaMs) }.orEmpty()
+        val dalSito = coroutineScope { coppie.map { c -> async { protetta { daLeFrecce(c.da, c.a, c.partenzaMs) } } }.awaitAll() }
+        val treni = coppie.zip(dalSito) { c, sito -> UnisciSoluzioni.unisci(sito.orEmpty(), c.soluzioni).map { c to it } }.flatten()
+        return protetta { PortaAPorta.completa(da, a, partenzaMs, treni) }.orEmpty() to (coppie.any { it.soluzioni.isNotEmpty() } || dalSito.any { it != null })
+    }
+
     /** Aggiunge le soluzioni dopo l'ultima (al massimo [MASSIMO_PAGINE] volte). */
     @Throws(Exception::class)
     suspend fun altre(dalTelefono: List<Soluzione>, statistiche: StatistichePuntualita?) {
         val dopo = prossimaPartenzaMs
         if (fine || dopo == null || pagine >= MASSIMO_PAGINE) return
         pagine++
-        val dalSito = ids?.let { (idDa, idA) -> protetta { leFrecce.soluzioni(idDa, idA, dopo) } }
         val viste = trovate.map { chiaveSoluzione(it.soluzione) }.toSet()
-        val nuove = UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono).filter { chiaveSoluzione(it) !in viste }
+        val nuove = porta?.let { (da, a) ->
+            // Lo stesso treno può tornare con un'altra strada in città: vale quello già mostrato.
+            val treni = trovate.map { v -> v.soluzione.tratte.map { it.numero to it.partenzaMs } }.toSet()
+            treniPorta(da, a, dopo).first.filter { s -> s.tratte.map { it.numero to it.partenzaMs } !in treni }
+        } ?: run {
+            val dalSito = ids?.let { (idDa, idA) -> protetta { leFrecce.soluzioni(idDa, idA, dopo) } }
+            UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono).filter { chiaveSoluzione(it) !in viste }
+        }
         val vive = protetta { Risultati.arricchisci(viaggiaTreno, statistiche, nuove) }
         if (vive.isNullOrEmpty()) fine = true else trovate += vive
         if (pagine >= MASSIMO_PAGINE) fine = true
@@ -292,6 +349,9 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     companion object {
         /** Quante volte al massimo si caricano altre soluzioni scorrendo. */
         const val MASSIMO_PAGINE = 4
+
+        /** Quanti viaggi solo con i mezzi della città. */
+        private const val MASSIMO_IN_CITTA = 3
     }
 }
 

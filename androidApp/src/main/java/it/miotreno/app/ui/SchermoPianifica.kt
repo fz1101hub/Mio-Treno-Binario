@@ -60,8 +60,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.posizione.Indirizzi
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.fonti.ErroreFonte
+import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.ricerca.Dettato
 import it.miotreno.core.schermate.QuandoTorno
@@ -401,8 +403,10 @@ fun SchermataPianifica(
     var mostraOra by remember { mutableStateOf<Campo?>(null) }
 
     // Come nella ricerca: prima ViaggiaTreno, poi le stazioni delle ferrovie regionali, dall'orario sul telefono.
+    // Con «Porta a porta» accesa va bene anche un indirizzo («da via Ostiense 100 a Milano»).
     suspend fun cercaDettata(nome: String): Stazione? =
         app.viaggiaTreno.cercaStazioni(nome).firstOrNull() ?: app.stazioniDalTelefono(nome, 1).firstOrNull()
+            ?: if (app.dati.attiva(Funzione.PORTA)) Indirizzi.cerca(contesto, nome, 1).firstOrNull() else null
 
     // «Detta»: il riconoscimento vocale di Android, poi la frase diventa partenza, arrivo, giorno e ora.
     val dettatura = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { esito ->

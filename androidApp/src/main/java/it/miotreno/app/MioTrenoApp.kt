@@ -7,11 +7,16 @@ import android.net.ConnectivityManager
 import it.miotreno.app.agenda.PromemoriaAgenda
 import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.testi.Formati
+import it.miotreno.core.citta.ArchivioCitta
+import it.miotreno.core.citta.PortaAPorta
+import it.miotreno.core.citta.RetiUrbane
+import it.miotreno.core.orario.AccessoStazione
 import it.miotreno.core.orario.AggiornamentoOrario
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.orario.Orario
+import it.miotreno.core.orario.SoluzionePorta
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -136,6 +141,8 @@ class MioTrenoApp : Application() {
         val consumo = runCatching { getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered }.getOrNull() ?: true
         if (consumo && passati < 2 * SETTIMANA_MS) return
         ambito.launch(Dispatchers.IO) {
+            // Anche metro e bus, ma solo delle città già usate con «Porta a porta».
+            runCatching { reti.aggiorna() }
             val esito = aggiornamento.controlla(orario)
             if (esito !is AggiornamentoOrario.Esito.NonRaggiungibile) {
                 preferenze.edit().putLong("controlloMs", System.currentTimeMillis()).apply()
@@ -180,6 +187,29 @@ class MioTrenoApp : Application() {
             val p = pianificatore ?: return emptyList()
             return synchronized(p) { runCatching { p.soluzioni(da, a, partenzaMs, quante = 8) }.getOrDefault(emptyList()) }
         }
+
+        override fun soluzioniPorta(da: List<AccessoStazione>, a: List<AccessoStazione>, partenzaMs: Long, quante: Int): List<SoluzionePorta> {
+            val p = pianificatore ?: return emptyList()
+            return synchronized(p) { p.soluzioniPorta(da, a, partenzaMs, quante) }
+        }
+    }
+
+    /** Gli orari di metro, tram e bus: quelli dentro l'app e quelli scaricati dopo, fuori dal backup. */
+    private val archivioCitta = object : ArchivioCitta {
+        override fun dallApp(nome: String): ByteArray? = runCatching { assets.open("citta/$nome").use { it.readBytes() } }.getOrNull()
+
+        override fun scaricato(nome: String): ByteArray? = runCatching { File(cartellaCitta, nome).takeIf { it.exists() }?.readBytes() }.getOrNull()
+
+        override fun salva(nome: String, dati: ByteArray): Boolean = runCatching {
+            cartellaCitta.mkdirs()
+            val temporaneo = File(cartellaCitta, "$nome.tmp")
+            temporaneo.writeBytes(dati)
+            check(temporaneo.renameTo(File(cartellaCitta, nome)))
+        }.isSuccess
+    }
+    private val cartellaCitta: File get() = File(noBackupFilesDir, "citta")
+    private val reti by lazy {
+        RetiUrbane(archivioCitta).also { r -> r.cittaNuova = { ambito.launch(Dispatchers.IO) { runCatching { r.aggiorna() } } } }
     }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
@@ -256,6 +286,7 @@ class MioTrenoApp : Application() {
         // Prima di tutto: anche i promemoria preparati qui sotto si scrivono nella lingua del telefono.
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         ProssimiTreni.calcolo = calcolo
+        PortaAPorta.reti = reti
         aggiornaOrarioSeServe()
         val registro = Registro(ArchivioFile(File(filesDir, "dati.json")), idDispositivo(this))
         dati = DatiUtente(registro)
@@ -355,6 +386,7 @@ class MioTrenoApp : Application() {
             getSharedPreferences(nome, Context.MODE_PRIVATE).edit().clear().apply()
         }
         File(cacheDir, "condivisi").deleteRecursively()
+        cartellaCitta.deleteRecursively()
         NotificationManagerCompat.from(this).cancelAll()
     }
 

@@ -245,7 +245,7 @@ struct VistaPianifica: View {
             switch f {
             case .da, .a, .stazione:
                 NavigationStack {
-                    RicercaStazione(titolo: t(f == .da ? .partenzaDa : f == .a ? .arrivoA : .cercaStazione), ancheOrario: f != .stazione) { s in
+                    RicercaStazione(titolo: t(f == .da ? .partenzaDa : f == .a ? .arrivoA : .cercaStazione), ancheOrario: f != .stazione, indirizzi: f != .stazione && ambiente.dati.attiva(funzione: .porta)) { s in
                         foglio = nil
                         switch f {
                         case .da: piano.da = s
@@ -339,7 +339,9 @@ struct VistaPianifica: View {
 
     private func trova(_ nome: String) async throws -> Stazione? {
         if let s = try await ambiente.viaggiaTreno.cercaStazioni(testo: nome).first { return s }
-        return await OrarioSulTelefono.shared.stazioni(testo: nome, quante: 1).first
+        if let s = await OrarioSulTelefono.shared.stazioni(testo: nome, quante: 1).first { return s }
+        // Con «Porta a porta» accesa va bene anche un indirizzo («da via Ostiense 100 a Milano»).
+        return ambiente.dati.attiva(funzione: .porta) ? await Indirizzi.cerca(nome, quanti: 1).first : nil
     }
 }
 
@@ -423,7 +425,10 @@ struct RicercaStazione: View {
     let titolo: String
     /// Anche le stazioni delle ferrovie regionali, dall'orario sul telefono.
     var ancheOrario = false
+    /// «Porta a porta»: anche gli indirizzi e la tua posizione.
+    var indirizzi = false
     let onScelta: (Stazione) -> Void
+    @State private var luoghi: [Stazione] = []
     @State private var testo = ""
     @State private var risultati: [Stazione] = []
     @State private var errore = false
@@ -440,6 +445,13 @@ struct RicercaStazione: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(cercoVicina)
+                    if indirizzi {
+                        Button { Task { await daQui() } } label: {
+                            RigaMenu(titolo: t(.tuaPosizione), icona: ("mappin", Binario.verde), freccia: false)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(cercoVicina)
+                    }
                 }
                 // Il tabellone c'è solo per le stazioni di ViaggiaTreno.
                 let suggerite = SchedaPianifica.shared.stazioniSuggerite(dati: ambiente.dati).filter { ancheOrario || ViaggiaTreno.companion.conosce(codice: $0.codice) }
@@ -447,26 +459,50 @@ struct RicercaStazione: View {
                     TitoloGruppo(testo: t(.mieStazioni))
                     elenco(suggerite)
                 }
-            } else if errore {
-                StatoVuoto(caso: .testo(t(.erroreRete)))
-            } else if risultati.isEmpty {
-                StatoVuoto(caso: .testo(t(.nessunRisultato)))
+                let recenti = indirizzi ? ambiente.dati.luoghiRecenti() : []
+                if !recenti.isEmpty {
+                    TitoloGruppo(testo: t(.indirizziRecenti))
+                    elenco(recenti)
+                }
             } else {
-                elenco(risultati)
+                if errore && luoghi.isEmpty {
+                    StatoVuoto(caso: .testo(t(.erroreRete)))
+                } else if risultati.isEmpty && luoghi.isEmpty {
+                    StatoVuoto(caso: .testo(t(.nessunRisultato)))
+                }
+                if !risultati.isEmpty { elenco(risultati) }
+                if !luoghi.isEmpty {
+                    TitoloGruppo(testo: t(.indirizzi))
+                    elenco(luoghi)
+                }
             }
         }
         .navigationTitle(titolo)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(.cercaStazione))
+        .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(indirizzi ? .cercaIndirizzo : .cercaStazione))
         .autocorrectionDisabled()
         .avvisino($messaggio)
         .task(id: testo) { await cerca() }
+        .task(id: testo) {
+            guard indirizzi, testo.trimmingCharacters(in: .whitespaces).count >= 4 else {
+                luoghi = []
+                return
+            }
+            // Più lento delle stazioni: si aspetta che si smetta di scrivere.
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            if Task.isCancelled { return }
+            let trovati = await Indirizzi.cerca(testo)
+            if !Task.isCancelled { luoghi = trovati }
+        }
     }
 
     private func elenco(_ stazioni: [Stazione]) -> some View {
         GruppoRighe {
             ForEach(stazioni, id: \.codice) { s in
-                Button { onScelta(s) } label: {
+                Button {
+                    ambiente.dati.usaLuogo(luogo: s)
+                    onScelta(s)
+                } label: {
                     Text(s.nomeBello).font(.body).foregroundStyle(Binario.testo)
                         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                         .padding(.horizontal, 16)
@@ -495,6 +531,17 @@ struct RicercaStazione: View {
             risultati = dalTelefono
             errore = dalTelefono.isEmpty
         }
+    }
+
+    /// Non finisce fra gli indirizzi recenti: domani «La tua posizione» è un'altra.
+    private func daQui() async {
+        cercoVicina = true
+        defer { cercoVicina = false }
+        guard let tu = await PosizioneTelefono.shared.attuale() else {
+            messaggio = t(.stimaNoPosizione)
+            return
+        }
+        onScelta(Luogo.shared.stazione(nome: t(.tuaPosizione), latitudine: tu.lat, longitudine: tu.lon))
     }
 
     private func vicina() async {

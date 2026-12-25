@@ -1,5 +1,6 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.citta.PortaAPorta
 import it.miotreno.core.cambio.CambioOrario
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.AvvisoRfi
@@ -156,5 +157,10 @@ object Fonti {
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
         FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty())
+    }.let { altre ->
+        // Le aziende di trasporto delle città che l'app ha davvero, subito dopo le ferrovie.
+        val aziende = PortaAPorta.reti?.citta.orEmpty().flatMap { it.attribuzioni }.distinct()
+        if (aziende.isEmpty()) altre else altre.take(4) + FonteDati(Testi.t(Chiave.FONTE_CITTA), Testi.t(Chiave.FONTE_CITTA_NOTA, aziende.joinToString("; "))) +
+            FonteDati(Testi.t(Chiave.INDIRIZZI), Testi.t(Chiave.FONTE_INDIRIZZI)) + altre.drop(4)
     }
 }

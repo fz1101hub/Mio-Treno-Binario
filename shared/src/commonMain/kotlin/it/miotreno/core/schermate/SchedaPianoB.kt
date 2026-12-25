@@ -1,8 +1,11 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.citta.PortaAPorta
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Stazione
@@ -32,6 +35,8 @@ data class OpzionePianoB(
     val valido: String?,
     val vale: Boolean,
     val ritardo: Int?,
+    /** Metro e bus: invece di «Segui» si apre il percorso nelle mappe. */
+    val inCitta: Boolean = false,
 )
 
 data class PaginaPianoB(
@@ -119,27 +124,43 @@ object SchedaPianoB {
         return treni.drop(1).filter { !it.soppresso && (primo.soppresso || arrivo(it) < arrivo(primo)) }.take(QUANTE)
     }
 
-    fun pagina(treni: List<ProssimoTreno>, tratta: Tratta, dati: DatiUtente, adessoMs: Long): PaginaPianoB? {
+    /**
+     * Con «Porta a porta» accesa: la stessa tratta con metro e bus, dal treno che salta (o da adesso) in poi. Vuota se il Piano
+     * B non serve o fra le due stazioni non ci sono mezzi di città.
+     */
+    @Throws(Exception::class)
+    suspend fun inCitta(treni: List<ProssimoTreno>, tratta: Tratta, dati: DatiUtente, adessoMs: Long): List<Soluzione> {
+        val primo = treni.firstOrNull()?.takeIf { serve(treni) && dati.attiva(Funzione.PORTA) } ?: return emptyList()
+        return PortaAPorta.inCitta(tratta.da, tratta.a, maxOf(adessoMs, primo.soluzione.partenzaMs), 1)
+            .filter { primo.soppresso || it.arrivoMs < arrivo(primo) }
+    }
+
+    fun pagina(treni: List<ProssimoTreno>, tratta: Tratta, dati: DatiUtente, adessoMs: Long, inCitta: List<Soluzione> = emptyList()): PaginaPianoB? {
         val invito = invito(treni) ?: return null
         val primo = treni.first()
         val abbonamento = dati.abbonamentoAttuale(adessoMs)?.takeIf {
             setOf(it.da.codice, it.a.codice) == setOf(tratta.da.codice, tratta.a.codice)
         }
-        val alternative = alternative(treni)
-        val scelta = alternative.firstOrNull()
+        val mezzi = inCitta.mapNotNull { s -> SchedaUrbana.opzione(s)?.let { s to it } }.take(1)
+        val alternative = alternative(treni).take(QUANTE - mezzi.size)
+        // Senza altri treni si arriva con la metro.
+        val arrivoScelta = alternative.firstOrNull()?.let { arrivo(it) } ?: mezzi.firstOrNull()?.first?.arrivoMs
+        fun sulPrevisto(arrivoMs: Long): String {
+            val dopo = ((arrivoMs - primo.soluzione.arrivoMs) / MINUTO).toInt()
+            return if (dopo <= 0) Testi.t(Chiave.PIANO_COME_PREVISTO) else Testi.t(Chiave.PIANO_SUL_PREVISTO, dopo.toString())
+        }
         return PaginaPianoB(
             titolo = invito,
             sotto = Testi.t(Chiave.PIANO_SOTTO, primo.soluzione.partenza, Formati.giornoEsteso(primo.soluzione.partenzaMs, conAnno = false)),
             soppresso = primo.soppresso,
             verso = Testi.t(Chiave.PIANO_VERSO, tratta.a.nomeBello),
             opzioni = alternative.map { t ->
-                val dopo = ((arrivo(t) - primo.soluzione.arrivoMs) / MINUTO).toInt()
                 val ritardo = t.ritardo
                 val veloce = t.soluzione.tratte.any { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.FRECCE || PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO }
                 OpzionePianoB(
                     chiave = chiaveSoluzione(t.soluzione),
                     orari = "${OraRoma.oraMinuti(t.soluzione.partenzaMs)} → ${OraRoma.oraMinuti(t.soluzione.arrivoMs)}",
-                    sulPrevisto = if (dopo <= 0) Testi.t(Chiave.PIANO_COME_PREVISTO) else Testi.t(Chiave.PIANO_SUL_PREVISTO, dopo.toString()),
+                    sulPrevisto = sulPrevisto(arrivo(t)),
                     mezzo = listOfNotNull(
                         nome(t), t.binario?.let { Testi.t(Chiave.BINARIO_NUMERO, it) },
                         when {
@@ -152,9 +173,15 @@ object SchedaPianoB {
                     vale = !veloce,
                     ritardo = ritardo,
                 )
+            }.toMutableList().apply {
+                // Come nella tavola: dopo il primo treno.
+                for ((s, testi) in mezzi) add(
+                    minOf(1, size),
+                    OpzionePianoB(chiaveSoluzione(s), "${s.partenza} → ${s.arrivo}", sulPrevisto(s.arrivoMs), testi.first, testi.second, vale = false, ritardo = null, inCitta = true),
+                )
             },
-            messaggio = if (scelta == null) Testi.t(Chiave.PIANO_MESSAGGIO_SOLO, invito) else {
-                Testi.t(Chiave.PIANO_MESSAGGIO, invito, OraRoma.oraMinuti(arrivo(scelta)))
+            messaggio = if (arrivoScelta == null) Testi.t(Chiave.PIANO_MESSAGGIO_SOLO, invito) else {
+                Testi.t(Chiave.PIANO_MESSAGGIO, invito, OraRoma.oraMinuti(arrivoScelta))
             },
         )
     }

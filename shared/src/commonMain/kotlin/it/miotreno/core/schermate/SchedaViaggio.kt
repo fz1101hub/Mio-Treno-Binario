@@ -1,5 +1,6 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.citta.TrattoUrbano
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
@@ -30,6 +31,8 @@ data class SchedaViaggio(
     val tratti: List<TrattoScheda>,
     /** Il cambio tra il treno i e il treno i + 1. */
     val cambi: List<CambioViaggio>,
+    /** «Porta a porta»: la strada fino alla stazione e quella dopo il treno. */
+    val urbano: StradaUrbana? = null,
 )
 
 /** Il viaggio con i dati di adesso; [alternative]: per ogni cambio a rischio, il primo treno dopo. */
@@ -83,9 +86,10 @@ object ViaggioConCambio {
         val tratti = schedaDa(v, false, bici).tratti
         val giorno = if (OraRoma.stessoGiorno(s.partenzaMs, adessoMs)) Testi.t(Chiave.OGGI) else OraRoma.data(s.partenzaMs)
         return SchedaViaggio(
-            titolo = "${NomiStazioni.bello(s.origine)} → ${NomiStazioni.bello(s.destinazione)}",
-            sottotitolo = listOfNotNull(giorno, Formati.durata(s.durataMinuti), Formati.cambi(s.cambi), co2).joinToString(" · "),
+            titolo = "${nomePorta(s.origine, s.prima)} → ${nomePorta(s.destinazione, s.dopo.ifEmpty { if (s.tratte.isEmpty()) s.prima else emptyList() })}",
+            sottotitolo = listOfNotNull(giorno, Formati.durata(s.durataMinuti), if (s.tratte.isEmpty()) cambiInCitta(s) else Formati.cambi(s.cambi), co2).joinToString(" · "),
             tratti = tratti.map { it.copy(cambio = null) },
+            urbano = SchedaUrbana.strada(s),
             cambi = tratti.drop(1).mapIndexed { i, t ->
                 CambioViaggio(
                     t.cambio ?: FasciaCambio(StatoCoincidenza.ORARIO, Testi.t(Chiave.CAMBIO_A, NomiStazioni.bello(s.tratte[i].destinazione)), "", null),
@@ -95,11 +99,14 @@ object ViaggioConCambio {
         )
     }
 
+    /** Un indirizzo resta com'è scritto; una stazione prende il nome bello. */
+    private fun nomePorta(nome: String, strada: List<TrattoUrbano>): String = if (strada.isEmpty()) NomiStazioni.bello(nome) else nome
+
     fun testoCondivisione(s: Soluzione): String {
-        val ultima = s.tratte.lastOrNull()
-        return Testi.t(
-            Chiave.TESTO_CONDIVISIONE, ultima?.nomeTreno ?: "", s.arrivo, NomiStazioni.bello(s.destinazione), (ultima?.numero ?: 0).toString(),
-        )
+        val ultima = s.tratte.lastOrNull() ?: return Testi.t(Chiave.PIANO_MESSAGGIO, SchedaUrbana.mezzi(s.prima), s.arrivo)
+        // Con «Porta a porta» si dice la stazione, mai l'indirizzo.
+        val arrivo = if (s.dopo.isEmpty()) s.arrivo to s.destinazione else ultima.arrivo to ultima.destinazione
+        return Testi.t(Chiave.TESTO_CONDIVISIONE, ultima.nomeTreno, arrivo.first, NomiStazioni.bello(arrivo.second), (ultima.numero ?: 0).toString())
     }
 
     /** Si segue il primo treno ([primo]); sceso al cambio, l'app passa da sola a quello dopo. */

@@ -94,6 +94,10 @@ import it.miotreno.app.ui.ContenutoWidget
 import it.miotreno.app.ui.ContenutoRiepilogoRitardo
 import it.miotreno.core.schermate.FasciaIndennizzo
 import it.miotreno.core.schermate.OpzionePianoB
+import it.miotreno.core.schermate.RigaUrbana
+import it.miotreno.core.schermate.StradaUrbana
+import it.miotreno.core.citta.ModoUrbano
+import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.schermate.PaginaIndennizzo
 import it.miotreno.core.schermate.PaginaPianoB
 import it.miotreno.core.schermate.RiepilogoRitardo
@@ -320,6 +324,43 @@ class SchermateTest {
                 ),
             ),
             azioni = AzioniViaggio(),
+        )
+    }
+
+    private val strada = StradaUrbana(
+        prima = listOf(
+            RigaUrbana(TipoTratto.PIEDI, ModoUrbano.BUS, "A piedi 7 min", "fino a Garbatella · 450 m", "8:18", "8:25", null, "", ""),
+            RigaUrbana(TipoTratto.MEZZO, ModoUrbano.METRO, "Metro B verso Rebibbia", "da Garbatella a Termini · 5 fermate", "8:25", "8:34", 0x0570B5, "", ""),
+            RigaUrbana(TipoTratto.PIEDI, ModoUrbano.BUS, "A piedi 4 min", "fino a Roma Termini · 230 m", "8:34", "8:38", null, "", ""),
+        ),
+        dopo = listOf(
+            RigaUrbana(TipoTratto.MEZZO, ModoUrbano.METRO, "Metro M2 verso Abbiategrasso", "da Centrale FS a P.ta Genova FS · 8 fermate", "12:12", "12:25", 0x73FF01, "", ""),
+            RigaUrbana(TipoTratto.MEZZO, ModoUrbano.BUS, "Bus 47 verso Bisceglie", "da P.ta Genova FS a Via Vigevano · 2 fermate", "12:28", "12:31", null, "", ""),
+        ),
+        brevePrima = "Esci alle 8:18 · Metro B", breveDopo = "Poi Metro M2 + Bus 47 · sei lì alle 12:31", nota = "Orari previsti di metro e bus, senza ritardi",
+    )
+    private val trenoPorta = TrattoScheda(
+        "Frecciarossa 9618", "8:45", "Roma Termini", "4", StatoBinario.CONFERMATO, null, "12:01", "Milano Centrale", "14", 0, false, false, "parte 8:45",
+    )
+
+    @Test
+    fun portaRisultati() = foto("M3-PortaRisultati", 0) {
+        ContenutoRisultati(
+            titolo = "Via Ostiense 100, Roma → Via Vigevano 20, Milano", sottotitolo = "Oggi · Solo andata", aggiornato = "Tempo reale · aggiornati alle 8:02",
+            filtro = FiltroSoluzioni.TUTTI,
+            schede = listOf(
+                SchedaRisultato("1", listOf(trenoPorta), "4h 13m", "Diretto", null, "da 49 €", urbano = strada),
+                SchedaRisultato("2", emptyList(), "20 min", "Diretto", null, null, urbano = strada.copy(breveDopo = null, dopo = emptyList())),
+            ),
+            caricamento = false, errore = false, avviso = null, nota = null, azioni = AzioniRisultati(),
+        )
+    }
+
+    @Test
+    fun portaViaggio() = foto("M3-PortaViaggio", null) {
+        ContenutoViaggio(
+            titolo = "Via Ostiense 100, Roma → Via Vigevano 20, Milano", sottotitolo = "Oggi · 4h 13m · diretto", tratti = listOf(trenoPorta), cambi = emptyList(),
+            azioni = AzioniViaggio(), urbano = strada,
         )
     }
 
@@ -807,6 +848,7 @@ class SchermateTest {
                 "Regionale 3214 soppresso", "Partenza delle 8:12 · giovedì 10 dicembre", true, "Per arrivare a Roma Tiburtina",
                 listOf(
                     OpzionePianoB("1", "8:27 → 8:44", "+15 min sul previsto", "Regionale 3216 · binario 5 · in orario", "Vale il tuo abbonamento", true, 0),
+                    OpzionePianoB("3", "8:15 → 8:33", "+4 min sul previsto", "Metro B da Piramide · 4 min a piedi", "Serve un biglietto ATAC", false, null, inCitta = true),
                     OpzionePianoB("2", "8:42 → 8:59", "+30 min sul previsto", "Regionale 3220 · binario 5 · in orario", "Vale il tuo abbonamento", true, 0),
                 ),
                 "",

@@ -18,6 +18,7 @@ struct SchedaRisultatoVista: View {
                     EtichettaMinuti.ritardo(r.ritardo?.int32Value, soppresso: r.soppresso, storico: r.storico)
                 }
             }
+            if let prima = r.prima { RigaStrada(testo: prima) }
             HStack(spacing: 8) {
                 Text(r.treni).font(.subheadline).foregroundStyle(Binario.testo).lineLimit(1)
                 Spacer(minLength: 4)
@@ -25,6 +26,7 @@ struct SchedaRisultatoVista: View {
                     ChipBinario(numero: binario, prima: r.binarioPrima, confermato: r.statoBinario == .confermato)
                 }
             }
+            if let dopo = r.dopo { RigaStrada(testo: dopo) }
             sotto.font(.footnote).foregroundStyle(Binario.testo2)
             if let avviso = r.avviso {
                 Riquadro(
@@ -169,7 +171,7 @@ struct VistaRisultati: View {
             }
         }
         .navigationDestination(item: $aperta) { s in
-            if s.cambi > 0 { VistaViaggio(soluzione: s, da: verso.da, a: verso.a) } else { VistaDettaglio(soluzione: s) }
+            if s.aTratti { VistaViaggio(soluzione: s, da: verso.da, a: verso.a) } else { VistaDettaglio(soluzione: s) }
         }
         .avvisino($messaggio)
         .task(id: chiave) {
@@ -199,7 +201,8 @@ struct VistaRisultati: View {
             let soluzioni = questa.soluzioni
             if let da = piano.verso.da, let a = piano.verso.a {
                 let salvata = ambiente.dati.haTratta(da: da, a: a)
-                Button {
+                // Una tratta è fra due stazioni: un indirizzo non si salva.
+                if !Luogo.shared.vale(codice: da.codice), !Luogo.shared.vale(codice: a.codice) { Button {
                     if salvata, let tr = ambiente.dati.tratte().first(where: { $0.da.codice == da.codice && $0.a.codice == a.codice }) {
                         ambiente.dati.togliTratta(id: tr.id)
                     } else {
@@ -207,7 +210,7 @@ struct VistaRisultati: View {
                     }
                 } label: {
                     Label(t(salvata ? .togliTratta : .salvaTratta), systemImage: salvata ? "star.slash" : "star")
-                }
+                } }
                 Button {
                     _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: soluzioni.map(\.soluzione), adessoMs: adesso())
                     messaggio = t(.orarioSalvato)

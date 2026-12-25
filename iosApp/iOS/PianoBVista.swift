@@ -95,6 +95,8 @@ struct VistaPianoB: View {
     let tratta: Tratta
     var numero: Int32?
     @State private var treni: [ProssimoTreno]?
+    /// La stessa tratta con metro e bus, se «Porta a porta» è accesa.
+    @State private var inCitta: [Soluzione] = []
     @State private var errore = false
     @State private var giro = 0
     @State private var scelta: String?
@@ -102,14 +104,18 @@ struct VistaPianoB: View {
     @State private var riepilogo: Int32?
 
     var body: some View {
-        let p = treni.flatMap { SchedaPianoB.shared.pagina(treni: $0, tratta: tratta, dati: ambiente.dati, adessoMs: adesso()) }
+        let p = treni.flatMap { SchedaPianoB.shared.pagina(treni: $0, tratta: tratta, dati: ambiente.dati, adessoMs: adesso(), inCitta: inCitta) }
         let chiave = scelta ?? p?.opzioni.first?.chiave
         let alternativa = treni?.first { SchedeRisultatiKt.chiaveSoluzione(s: $0.soluzione) == chiave }
+        // Metro e bus non si seguono: il percorso si apre nelle mappe, come nella tavola.
+        let conMezzi = p?.opzioni.first { $0.chiave == chiave }?.inCitta == true
         ContenutoPianoB(
             p: p, scelta: chiave, caricamento: treni == nil, errore: errore,
-            segui: alternativa?.soluzione.tratte.first.map { t(.seguiIlTreno, "\($0.categoria) \($0.numero.map { String($0.intValue) } ?? "")") },
+            segui: conMezzi ? t(.pianoMappeNota) : alternativa?.soluzione.tratte.first.map { t(.seguiIlTreno, "\($0.categoria) \($0.numero.map { String($0.intValue) } ?? "")") },
             onScegli: { scelta = $0 },
-            onSegui: { if let alternativa { Task { await segui(alternativa) } } },
+            onSegui: {
+                if conMezzi { Apri.percorso(da: tratta.da.nomeBello, a: tratta.a.nomeBello) } else if let alternativa { Task { await segui(alternativa) } }
+            },
             onMappe: { Apri.percorso(da: tratta.da.nomeBello, a: tratta.a.nomeBello) },
             onRiepilogo: { riepilogo = numero ?? treni?.first?.soluzione.tratte.first?.numero?.int32Value },
             onRiprova: { giro += 1 }
@@ -125,9 +131,11 @@ struct VistaPianoB: View {
     private func carica() async {
         errore = false
         do {
-            treni = try await SchedaPianoB.shared.carica(
+            let trovati = try await SchedaPianoB.shared.carica(
                 leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, tratta: tratta, numero: numero.map { KotlinInt(int: $0) }
             )
+            treni = trovati
+            inCitta = (try? await SchedaPianoB.shared.inCitta(treni: trovati, tratta: tratta, dati: ambiente.dati, adessoMs: adesso())) ?? []
         } catch {
             if !Task.isCancelled { errore = treni == nil }
         }

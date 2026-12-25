@@ -53,6 +53,39 @@ final class OrarioSulTelefono: @unchecked Sendable {
         coda.sync { self.calcola(da: da, a: a, partenzaMs: partenzaMs) }
     }
 
+    /// «Porta a porta»: i treni da più stazioni a più stazioni, per il core.
+    func soluzioniPortaAspettando(da: [AccessoStazione], a: [AccessoStazione], partenzaMs: Int64, quante: Int32) -> [SoluzionePorta] {
+        coda.sync {
+            carica()
+            guard let orario else { return [] }
+            if pianificatore == nil { pianificatore = Pianificatore(orario: orario) }
+            return pianificatore?.soluzioniPorta(da: da, a: a, partenzaMs: partenzaMs, quante: quante) ?? []
+        }
+    }
+
+    /// Gli orari di metro, tram e bus: quelli dentro l'app e quelli scaricati dopo, fuori dal backup.
+    private static let cartellaCitta: URL = {
+        var cartella = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("citta", isDirectory: true)
+        try? FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
+        var valori = URLResourceValues()
+        valori.isExcludedFromBackup = true
+        try? cartella.setResourceValues(valori)
+        return cartella
+    }()
+
+    let reti: RetiUrbane = {
+        let reti = RetiUrbane(archivio: CittaSuFile(cartella: OrarioSulTelefono.cartellaCitta.path))
+        // La prima volta che si usa una città si guarda subito se c'è un orario più fresco di quello dentro l'app.
+        reti.cittaNuova = { [weak reti] in Task { @MainActor in _ = try? await reti?.aggiorna() } }
+        return reti
+    }()
+
+    /// «Cancella tutto»: anche quali città hai usato.
+    func dimenticaCitta() {
+        let file = (try? FileManager.default.contentsOfDirectory(at: Self.cartellaCitta, includingPropertiesForKeys: nil)) ?? []
+        for f in file { try? FileManager.default.removeItem(at: f) }
+    }
+
     /// L'orario intero per il core, letto se serve; non cambia più, quindi si può usare da ogni thread.
     func orarioAspettando() -> Orario? {
         coda.sync {
@@ -144,6 +177,8 @@ final class OrarioSulTelefono: @unchecked Sendable {
         Task { @MainActor in
             let consumo = await Self.reteAConsumo()
             if consumo && passati < 2 * Self.settimana { return }
+            // Anche metro e bus, ma solo delle città già usate con «Porta a porta».
+            _ = try? await reti.aggiorna()
             let attuale = await esegui { self.carica(); return self.orario }
             let aggiornamento = AggiornamentoSuFile(percorso: fileScaricato.path)
             guard let codice = try? await aggiornamento.controlla(attuale: attuale) else { return }
@@ -186,5 +221,9 @@ final class CalcoloIphone: NSObject, CalcoloSulTelefono {
 
     func soluzioni(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
         OrarioSulTelefono.shared.soluzioniAspettando(da: da, a: a, partenzaMs: partenzaMs)
+    }
+
+    func soluzioniPorta(da: [AccessoStazione], a: [AccessoStazione], partenzaMs: Int64, quante: Int32) -> [SoluzionePorta] {
+        OrarioSulTelefono.shared.soluzioniPortaAspettando(da: da, a: a, partenzaMs: partenzaMs, quante: quante)
     }
 }

@@ -29,6 +29,17 @@ fun apriMappe(contesto: Context, luogo: String, percorso: Percorso) {
     }
 }
 
+/** Un pezzo di strada fra due punti («41.87,12.48»): a piedi o con i mezzi. */
+fun apriStrada(contesto: Context, da: String, a: String, aPiedi: Boolean) {
+    val uri = if (contesto.app.locali.googleMaps) {
+        Uri.parse("https://www.google.com/maps/dir/?api=1&origin=$da&destination=$a&travelmode=${if (aPiedi) "walking" else "transit"}")
+    } else {
+        Uri.parse("geo:0,0?q=$a")
+    }
+    val intento = Intent(Intent.ACTION_VIEW, uri)
+    runCatching { contesto.startActivity(if (contesto.app.locali.googleMaps) intento else Intent.createChooser(intento, null)) }
+}
+
 /** Il percorso tra due stazioni con bus e metro (Google Maps), o la stazione d'arrivo nella app di mappe scelta. */
 fun apriPercorso(contesto: Context, da: String, a: String) {
     if (!contesto.app.locali.googleMaps) return apriMappe(contesto, "$a stazione", Percorso.CERCA)

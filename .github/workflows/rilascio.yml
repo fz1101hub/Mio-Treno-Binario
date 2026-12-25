@@ -62,7 +62,9 @@ jobs:
         # L'indice degli orari ufficiali che il workflow «Orari ufficiali» scarica ogni settimana da chi li pubblica.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin
+        run: |
+          bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin
+          bash .github/scripts/citta-pubblicate.sh androidApp/src/main/assets/citta
       - name: Build di rilascio
         id: build
         env:
@@ -148,6 +150,7 @@ jobs:
             echo "::warning::Statistiche di Binario non scaricate"
           fi
           bash .github/scripts/orario-pubblicato.sh iosApp/iOS/Risorse/orario.bin
+          bash .github/scripts/citta-pubblicate.sh iosApp/iOS/Risorse
       - name: Progetto Xcode (XcodeGen)
         id: gen
         run: |

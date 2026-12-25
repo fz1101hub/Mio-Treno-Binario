@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.RigaUrbana
+import it.miotreno.core.schermate.StradaUrbana
 import it.miotreno.core.schermate.ViaggioConCambio
 import android.content.Intent
 import android.widget.Toast
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.agenda.Agenda
+import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
@@ -54,9 +57,11 @@ class AzioniViaggio(
     val onPoi: () -> Unit = {},
     val onSegui: () -> Unit = {},
     val onSalva: () -> Unit = {},
+    /** Un pezzo di strada in città, nelle mappe. */
+    val onStrada: (RigaUrbana) -> Unit = {},
 )
 
-/** «Viaggio con cambio» come nella tavola M3-Viaggio. */
+/** «Viaggio con cambio» come nella tavola M3-Viaggio; con [urbano] anche la strada fino alla stazione e quella dopo. */
 @Composable
 fun ContenutoViaggio(
     titolo: String,
@@ -65,10 +70,11 @@ fun ContenutoViaggio(
     cambi: List<CambioViaggio>,
     azioni: AzioniViaggio,
     futuro: Boolean = false,
+    urbano: StradaUrbana? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
-        TestataIndietro(Testi.t(Chiave.VIAGGIO_CON_CAMBIO), azioni.onIndietro) {
+        TestataIndietro(Testi.t(if (urbano == null) Chiave.VIAGGIO_CON_CAMBIO else Chiave.VIAGGIO_PORTA), azioni.onIndietro) {
             PulsanteIcona(Icone.Condividi, Testi.t(Chiave.CONDIVIDI_DESCRIZIONE), azioni.onCondividi, tinta = p.testo)
         }
         Column(
@@ -79,11 +85,15 @@ fun ContenutoViaggio(
                 TestoTratta(titolo, stile(20, FontWeight.Bold, p.testo), righe = 2)
                 Text(sottotitolo, style = stile(13, colore = p.testo2))
             }
+            SchedaStrada(urbano?.prima.orEmpty(), azioni.onStrada)
             tratti.forEachIndexed { i, t ->
                 if (i > 0) cambi.getOrNull(i - 1)?.let { RiquadroCambio(it) { azioni.onSeLaPerdi(i - 1) } }
                 Column(Modifier.fillMaxWidth().scheda(p, 20.dp)) { RigaTrattoScheda(t, conLinea = false) }
             }
-            Column(
+            SchedaStrada(urbano?.dopo.orEmpty(), azioni.onStrada)
+            urbano?.nota?.let { Text("$it.", style = stile(12, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp)) }
+            // Se la strada dopo il treno c'è già, le mappe non servono.
+            if (tratti.isNotEmpty() && urbano?.dopo.isNullOrEmpty()) Column(
                 Modifier.fillMaxWidth().scheda(p, 16.dp).clickable(role = Role.Button, onClick = azioni.onPoi)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -96,7 +106,7 @@ fun ContenutoViaggio(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
+                if (tratti.isNotEmpty()) Row(
                     Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(p.primario)
                         .clickable(role = Role.Button, onClick = azioni.onSegui),
                     horizontalArrangement = Arrangement.Center,
@@ -195,6 +205,7 @@ fun SchermataViaggio(
         tratti = scheda.tratti,
         cambi = scheda.cambi,
         futuro = futuro,
+        urbano = scheda.urbano,
         azioni = AzioniViaggio(
             onIndietro = onIndietro,
             onCondividi = {
@@ -203,6 +214,7 @@ fun SchermataViaggio(
                 runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
             },
             onSeLaPerdi = { i -> alternative[i]?.let(onAlternativa) },
+            onStrada = { r -> apriStrada(contesto, r.puntoDa, r.puntoA, aPiedi = r.tipo == TipoTratto.PIEDI) },
             onPoi = {
                 apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
             },
