@@ -112,6 +112,7 @@ targets:
       - path: Comune/WidgetComune.swift
       - path: Comune/AttivitaTreno.swift
       - path: Comune/ApriMioTreno.swift
+      - path: Comune/AzioniSegui.swift
     dependencies:
       - framework: ../shared/build/XCFrameworks/debug/Shared.xcframework
         embed: false
