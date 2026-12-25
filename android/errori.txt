@@ -1,1 +1,6 @@
-160:BUILD SUCCESSFUL in 25s
+147:PortaAPortaTest[jvm] > daCasaAlTreno[jvm] FAILED
+150:PortaAPortaTest[jvm] > senzaTreniCiSonoIMezziDellaCitta[jvm] FAILED
+159:> Task :shared:jvmTest FAILED
+188:* What went wrong:
+255:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/reports/tests/jvmTest/index.html
+372:BUILD FAILED in 2m 21s

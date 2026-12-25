@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SvegliaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:44:56.097Z" hostname="runnervmee2he" time="0.042">
+<testsuite name="SvegliaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:31:26.051Z" hostname="runnervmee2he" time="0.059">
   <properties/>
-  <testcase name="loScioperoToccaSoloIlMattinoGiusto[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.01"/>
-  <testcase name="fasciaGarantita[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.0"/>
+  <testcase name="loScioperoToccaSoloIlMattinoGiusto[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.019"/>
+  <testcase name="fasciaGarantita[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
   <testcase name="impostazioni[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
-  <testcase name="anticipoESciopero[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
+  <testcase name="anticipoESciopero[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.007"/>
   <testcase name="prossimaSveglia[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.0"/>
-  <testcase name="loScioperoAnticipaAncheSenzaRispostaDeiTreni[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.026"/>
+  <testcase name="loScioperoAnticipaAncheSenzaRispostaDeiTreni[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.031"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

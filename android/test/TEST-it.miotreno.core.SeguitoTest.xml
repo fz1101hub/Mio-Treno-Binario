@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SeguitoTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:44:55.665Z" hostname="runnervmee2he" time="0.05">
+<testsuite name="SeguitoTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:31:25.721Z" hostname="runnervmee2he" time="0.063">
   <properties/>
-  <testcase name="ilBinarioSiGuardaDoveSaliEPoiDoveScendi[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.013"/>
-  <testcase name="laMemoriaSopravviveAllaRipartenza[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.006"/>
-  <testcase name="avvisiDellOra[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.008"/>
+  <testcase name="ilBinarioSiGuardaDoveSaliEPoiDoveScendi[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.015"/>
+  <testcase name="laMemoriaSopravviveAllaRipartenza[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.002"/>
+  <testcase name="avvisiDellOra[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.011"/>
   <testcase name="conMoltoRitardoSiSegueAncora[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.0"/>
   <testcase name="scesoOFinito[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.001"/>
   <testcase name="inViaggio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.012"/>
   <testcase name="soppressoEConcluso[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.0"/>
-  <testcase name="unBinarioChePrimaMancavaNonEUnCambio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.001"/>
-  <testcase name="seguireEScadere[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.007"/>
+  <testcase name="unBinarioChePrimaMancavaNonEUnCambio[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.0"/>
+  <testcase name="seguireEScadere[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.012"/>
   <testcase name="laFermataSaltataSiDiceSubito[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.001"/>
   <testcase name="ilRitardoAvvisaDaCinqueMinutiEPoiOgniCinque[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.001"/>
-  <testcase name="partenzaUscitaECoincidenza[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.0"/>
+  <testcase name="partenzaUscitaECoincidenza[jvm]" classname="it.miotreno.core.SeguitoTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
