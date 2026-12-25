@@ -1,8 +1,5 @@
 package it.miotreno.app.ui
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -87,6 +84,8 @@ fun ContenutoInViaggio(
     azioni: AzioniInViaggio,
     /** «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative. */
     pianoB: String? = null,
+    /** Sotto la sveglia: le notifiche sono spente, quindi non suonerebbe. */
+    avviso: @Composable () -> Unit = {},
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -152,6 +151,7 @@ fun ContenutoInViaggio(
                 Icone.Sveglia, Testi.t(Chiave.SVEGLIA_PRIMA_DI, v.scendi), Testi.t(Chiave.SVEGLIA_PRIMA_SOTTO), sveglia,
                 Testi.t(Chiave.OPZ_SVEGLIA), tonale = false, onCambia = azioni.onSveglia,
             )
+            if (sveglia) avviso()
             if (v.fermate.isNotEmpty()) {
                 Column(Modifier.padding(top = 4.dp)) {
                     v.fermate.forEachIndexed { i, f -> RigaFermataViaggio(f, ultima = i == v.fermate.lastIndex) }
@@ -297,9 +297,10 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     val cambia: (TrenoSeguito) -> Unit = { nuovo ->
         if (locale != null) locale = nuovo else app.dati.segui(nuovo)
     }
-    val posizione = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { esiti ->
-        if (esiti.values.any { it }) treno?.let { cambia(it.copy(opzioni = it.opzioni.copy(stima = true))) }
+    val posizione = rememberPermesso(*PERMESSI_POSIZIONE) { dato ->
+        if (dato) treno?.let { cambia(it.copy(opzioni = it.opzioni.copy(stima = true))) }
     }
+    val conNotifiche = rememberConNotifiche()
 
     val interrompi: () -> Unit = {
         if (locale == null) {
@@ -337,14 +338,18 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
             onAggiorna = { giro++ },
             onStima = { acceso ->
                 if (acceso && !PosizioneTelefono.permesso(contesto)) {
-                    posizione.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    posizione()
                 } else {
                     cambia(treno.copy(opzioni = treno.opzioni.copy(stima = acceso)))
                 }
             },
-            onSveglia = { acceso -> cambia(treno.copy(opzioni = treno.opzioni.copy(sveglia = acceso))) },
+            onSveglia = { acceso ->
+                val nuovo = treno.copy(opzioni = treno.opzioni.copy(sveglia = acceso))
+                if (acceso) conNotifiche { cambia(nuovo) } else cambia(nuovo)
+            },
             onPianoB = { SchedaPianoB.indirizzo(treno, a)?.let { SchedaPianoB.daIndirizzo(it) }?.let(onPianoB) },
         ),
         pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
+        avviso = { RiquadroNotificheSpente() },
     )
 }

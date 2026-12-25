@@ -142,7 +142,7 @@ class ReteUrbana private constructor(
         // 1970-01-01 era giovedì: per le feste vale una domenica, per gli altri giorni l'ultimo uguale che non sia una festa.
         val settimana = if (festivo(giorno)) 6 else (giorno + 3) % 7
         val uguali = (giorni - 1 downTo 0).filter { (primoGiorno + it + 3) % 7 == settimana }
-        return uguali.firstOrNull { settimana == 6 || !festivo(primoGiorno + it) } ?: uguali.first()
+        return uguali.firstOrNull { settimana == 6 || !festivo(primoGiorno + it) } ?: uguali.firstOrNull() ?: (giorni - 1)
     }
 
     /** L'orario di [linea] per [giorno] non è ancora pubblicato: vale quello dell'ultimo giorno uguale. */

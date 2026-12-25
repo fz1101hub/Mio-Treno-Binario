@@ -39,7 +39,7 @@ final class SincroICloud {
         }
     }
 
-    /// Quando i dati sono partiti o arrivati l'ultima volta (solo su questo iPhone); nil se non ancora.
+    /// Quando iCloud ha risposto l'ultima volta (solo su questo iPhone); nil se non ancora.
     var ultima: Int64? { (UserDefaults.standard.object(forKey: "sincroUltima") as? NSNumber)?.int64Value }
 
     private func segna() { UserDefaults.standard.set(NSNumber(value: adesso()), forKey: "sincroUltima") }
@@ -62,8 +62,8 @@ final class SincroICloud {
 
     func invia() {
         guard attiva, let registro else { return }
+        // Qui si scrive solo nella copia dell'iPhone: quando parte lo decide iOS. «Allineato» si dice quando iCloud risponde.
         negozio.set(registro.esporta(), forKey: chiave)
-        if !senzaAccesso { segna() }
     }
 
     private func ricevi() {

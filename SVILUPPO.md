@@ -222,8 +222,10 @@ Sei revisioni indipendenti, ognuna su una parte sola: Porta a porta e orari dell
 contro le tavole, pubblicazione (licenze, privacy, CI). Corrette in ordine: core e orari, Android, iPhone, CI e documenti; poi una settima
 revisione solo sulle correzioni. Le regole nuove da ricordare:
 
-- **Giorni di festa.** Un orario di città che dichiara i festivi si rispetta; se finisce prima, i giorni mancanti si copiano dall'ultimo
-  giorno uguale (festivo con festivo) e sono «indicativi».
+- **Giorni di festa** (`tools/orari/calendario.py`). Vale sempre quello che la fonte dichiara, anche un orario ridotto alla vigilia o a Santo
+  Stefano. Si copiano, dal giorno uguale più vicino, solo i giorni dopo la fine dell'orario e, per metro, tram e bus di città, quelli
+  quasi vuoti in mezzo (la metro M1 di Torino di gennaio): da lì in poi l'app dice «orari indicativi». Le ferrovie in mezzo non si toccano.
+- **Stesso numero, treni diversi.** `ViaggiaTreno.scegli` vuole la stazione: se nessun treno con quel numero ci passa, è null.
 - **Navigazione Android.** Si passa sempre da `indietro()` e `vai()`: controllano che la schermata sia viva, un doppio tocco non svuota la pila.
 - **Aggiornamenti a schermo.** `MentreSiVede` (Android) e `.mentreSiVede` (iPhone) sono l'unico modo di rileggere una fonte: si fermano fuori
   dalla schermata.

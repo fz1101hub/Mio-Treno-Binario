@@ -159,12 +159,16 @@ class ViaggiaTreno(
         return scegli(andamentiPerSigla(tappa.sigla, numero), tappa)
     }
 
-    /** La corsa di quel treno partita il giorno di [giornoMs], anche se è già arrivata; null se quel giorno non c'era. */
+    /**
+     * La corsa di quel treno partita il giorno di [giornoMs], anche se è già arrivata; null se quel giorno non c'era. Fra due con lo
+     * stesso numero quella che passa da [stazione] alle [ora].
+     */
     @Throws(Exception::class)
-    suspend fun andamentoDelGiorno(sigla: String, numero: Int, giornoMs: Long): Andamento? {
+    suspend fun andamentoDelGiorno(sigla: String, numero: Int, giornoMs: Long, stazione: Stazione?, ora: String): Andamento? {
         val corse = if (sigla == Italo.SIGLA || sigla in Francia.SIGLE || sigla in SENZA_VIAGGIATRENO) emptyList() else cercaTreno(numero)
-        if (corse.isEmpty()) return andamentiPerSigla(sigla, numero).firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, giornoMs) }
-        return corse.firstOrNull { OraRoma.stessoGiorno(it.dataPartenzaMs, giornoMs) }?.let { andamento(it.codiceOrigine, it.numero, it.dataPartenzaMs) }
+        val delGiorno = if (corse.isEmpty()) andamentiPerSigla(sigla, numero).filter { OraRoma.stessoGiorno(it.dataPartenzaMs, giornoMs) }
+        else corse.filter { OraRoma.stessoGiorno(it.dataPartenzaMs, giornoMs) }.map { andamento(it.codiceOrigine, it.numero, it.dataPartenzaMs) }
+        return scegliAlle(delGiorno, stazione, ora)
     }
 
     /** Il treno dopo un cambio: la corsa che parte da lì proprio a quell'ora di quel giorno; null se non si trova (si riprova). */
@@ -176,6 +180,14 @@ class ViaggiaTreno(
                 scarto <= TOLLERANZA_MS || f.codice == p.sali && scarto <= 4 * TOLLERANZA_MS
             }
         }
+
+    /** Proprio la corsa [corsa] («origine/data», [chiaveCorsa]) di quel treno; senza, quello di oggi con quel numero. */
+    @Throws(Exception::class)
+    suspend fun andamentoDellaCorsa(numero: Int, corsa: String?): Andamento? {
+        val origine = corsa?.substringBefore('/').orEmpty()
+        val data = corsa?.substringAfter('/', "")?.toLongOrNull()
+        return if (origine.isEmpty() || data == null || origine == Italo.ORIGINE || origine == Francia.ORIGINE) andamentoDiOggi(numero) else andamento(origine, numero, data)
+    }
 
     /** Il treno di oggi con quel numero, il primo di [andamentiDiOggi]; null se nessuna fonte lo conosce. */
     @Throws(Exception::class)
@@ -301,16 +313,25 @@ class ViaggiaTreno(
 
         private const val TOLLERANZA_MS = 5 * 60_000L
 
+        /** Quale dei treni con lo stesso numero: vedi [andamentoDellaCorsa]. */
+        fun chiaveCorsa(a: Andamento): String = "${a.codiceOrigine}/${a.dataPartenzaMs}"
+
         /** Fra i treni con lo stesso numero quello della [tappa]: prima la corsa di quel giorno, poi quella che ci somiglia ([corrisponde]). */
         fun scegli(andamenti: List<Andamento>, tappa: Tappa): Andamento? =
             andamenti.filter { corrisponde(it, tappa) }.let { validi -> validi.firstOrNull { diQuestaCorsa(it, tappa) } ?: validi.firstOrNull() }
 
-        /** Fra i treni con lo stesso numero quello che passa da [stazione] verso le [minuti] (dalla mezzanotte); senza indizi, il primo. */
+        /**
+         * Fra i treni con lo stesso numero quello che passa da [stazione] verso le [minuti] (dalla mezzanotte); null se nessuno passa
+         * da quella città: è un altro treno con lo stesso numero (l'S 716 di Milano non è l'Intercity 716 di Bari).
+         */
         fun scegli(andamenti: List<Andamento>, stazione: Stazione?, minuti: Int?): Andamento? {
-            if (andamenti.size < 2 || stazione == null) return andamenti.firstOrNull()
+            if (stazione == null) return andamenti.firstOrNull()
             fun ferma(a: Andamento) = a.fermate.filter { f -> stazione.codice.isNotEmpty() && f.codice == stazione.codice || LeFrecce.somiglianza(f.nome, stazione.nome) > 0.85 }
             val alloraGiusta = andamenti.firstOrNull { a -> ferma(a).any { f -> f.orarioProgrammatoMs?.let { minuti != null && vicini(minutoDelGiorno(it), minuti) } == true } }
-            return alloraGiusta ?: andamenti.firstOrNull { ferma(it).isNotEmpty() } ?: andamenti.first()
+            // Italo e i treni francesi sono già scelti dalla loro fonte, che scrive i nomi a modo suo.
+            return alloraGiusta ?: andamenti.firstOrNull { ferma(it).isNotEmpty() } ?: andamenti.firstOrNull { a ->
+                a.fermate.isEmpty() || a.codiceOrigine == Italo.ORIGINE || a.codiceOrigine == Francia.ORIGINE || a.fermate.any { stessaCitta(it.nome, stazione.nome) }
+            }
         }
 
         /** Come [scegli] dalla stazione, con l'ora scritta («17:40»). */

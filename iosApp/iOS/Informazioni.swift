@@ -174,7 +174,9 @@ struct VistaPrivacy: View {
             TitoloGruppo(testo: t(.tuoiDati))
             GruppoRighe {
                 Button {
-                    documento = DocumentoMioTreno(testo: ambiente.registro.esportaTutto(diario: ambiente.diario, orari: ambiente.orari))
+                    documento = DocumentoMioTreno(testo: ambiente.registro.esportaTutto(
+                        diario: ambiente.diario, orari: ambiente.orari, preferiti: RegistroPreferiti.shared.scrivi(registro: GestoreRegistro.shared.leggi())
+                    ))
                     esporta = true
                 } label: { RigaMenu(titolo: t(.esportaTutto), freccia: false, coloreTitolo: Binario.verdeTesto) }
                 .buttonStyle(.plain)

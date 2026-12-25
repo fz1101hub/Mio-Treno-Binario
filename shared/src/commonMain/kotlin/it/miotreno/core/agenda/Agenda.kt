@@ -57,9 +57,10 @@ object Agenda {
 
     /** Mette in agenda i treni di [s]: il promemoria solo per il primo. False se nessuno ha un numero. */
     fun aggiungi(dati: DatiUtente, s: Soluzione, adessoMs: Long): Boolean {
+        val primo = s.tratte.firstOrNull() ?: return false
         val treni = s.tratte.mapNotNull { ViaggioInProgramma.da(it) }
         // Il promemoria conta dal treno: se per arrivare in stazione ci vuole tanto («Porta a porta»), due ore prima.
-        val strada = s.prima.firstOrNull()?.let { ((s.tratte.first().partenzaMs - it.partenzaMs) / 60_000L).toInt() + it.minutiStimati.takeIf { _ -> it.tipo == TipoTratto.MAPPE }.let { m -> m ?: 0 } } ?: 0
+        val strada = s.prima.firstOrNull()?.let { ((primo.partenzaMs - it.partenzaMs) / 60_000L).toInt() + it.minutiStimati.takeIf { _ -> it.tipo == TipoTratto.MAPPE }.let { m -> m ?: 0 } } ?: 0
         treni.forEachIndexed { i, v -> dati.salvaViaggio(if (i > 0) v.conPromemoria(0) else if (strada > 45) v.conPromemoria(120) else v, adessoMs) }
         return treni.isNotEmpty()
     }

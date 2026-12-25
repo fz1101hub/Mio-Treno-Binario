@@ -218,16 +218,22 @@ class Registro(
     fun esportaFile(): String = formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.daCondividere().copy(azzerato = null)))
 
     /**
-     * «Esporta tutti i dati»: anche i viaggi fatti, gli orari salvati e quello che vale solo qui. Si reimporta come il file di
-     * Allinea (Registro, diario e orari prendono ognuno il suo pezzo).
+     * «Esporta tutti i dati»: anche i viaggi fatti, gli orari salvati, il registro dei [preferiti] e quello che vale solo qui. Si
+     * reimporta come il file di Allinea (Registro, diario, orari e registro dei preferiti prendono ognuno il suo pezzo).
      */
-    fun esportaTutto(diario: DiarioViaggi, orari: OrariSalvati): String =
-        formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.copy(azzerato = null), diario.tutti(), orari.tutti()))
+    fun esportaTutto(diario: DiarioViaggi, orari: OrariSalvati, preferiti: String): String =
+        formato.encodeToString(FileMioTreno(APP, VERSIONE_FILE, stato.copy(azzerato = null), diario.tutti(), orari.tutti(), preferiti))
 
     /** Unisce un file creato da [esportaFile], anche da un'altra piattaforma. */
     fun unisciDaFile(testo: String): EsitoUnione {
         val file = file(testo) ?: return EsitoUnione.NON_VALIDO
-        return unisciAMano(file.stato)
+        val esito = unisciAMano(file.stato)
+        // Quello che vale solo su un telefono (la sveglia, la vista semplice) c'è solo in «Esporta tutti i dati»: serve a chi cambia
+        // telefono, e non tocca quello che qui è già scelto.
+        val soloSuo = file.stato.voci.filter { (chiave, voce) -> voce.valore != null && chiave !in file.stato.daCondividere().voci && stato.valore(chiave) == null }
+        if (soloSuo.isEmpty()) return esito
+        aggiorna(stato.copy(voci = stato.voci + soloSuo.mapValues { (_, voce) -> voce.copy(marca = orologio.prossima()) }))
+        return EsitoUnione.UNITI
     }
 
     /** Unisce i dati di un codice QR di «Allinea». */
@@ -328,4 +334,6 @@ internal data class FileMioTreno(
     /** Solo in «Esporta tutti i dati». */
     val viaggi: List<Viaggio> = emptyList(),
     val orari: List<OrarioSalvato> = emptyList(),
+    /** Il registro di puntualità dei preferiti, com'è nel suo file. */
+    val preferiti: String = "",
 )

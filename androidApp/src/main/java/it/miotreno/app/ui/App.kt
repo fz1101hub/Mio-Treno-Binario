@@ -2,6 +2,7 @@
 
 package it.miotreno.app.ui
 
+import android.content.ContextWrapper
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,7 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.NavBackStackEntry
+import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.Andamento
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.fonti.Soluzione
 import androidx.compose.foundation.layout.imePadding
@@ -267,7 +271,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     // Gli indirizzi solo per il viaggio da cercare: tratte, casa e lavoro restano stazioni.
                     indirizzi = campo in listOf("da", "a") && dati.attiva(Funzione.PORTA),
                     onScelta = scelta@{ s ->
-                        if (voceScelta.lifecycle.currentState != Lifecycle.State.RESUMED) return@scelta
+                        if (!nav.ferma() || nav.currentBackStackEntry?.id != voceScelta.id) return@scelta
                         when (campo) {
                             "a" -> piano.a = s
                             "casa" -> casaPrimoAvvio = s
@@ -458,12 +462,12 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onAnteprima = anteprima,
                 )
             }
-            composable("indennizzo?numero={numero}", arguments = listOf(facoltativo("numero"))) { v ->
-                SchermataIndennizzo(app, v.arguments?.getString("numero")?.toIntOrNull(), onIndietro = { nav.indietro() })
+            composable("indennizzo?numero={numero}&corsa={corsa}", arguments = listOf(facoltativo("numero"), facoltativo("corsa"))) { v ->
+                SchermataIndennizzo(app, v.arguments?.getString("numero")?.toIntOrNull(), v.arguments?.getString("corsa"), onIndietro = { nav.indietro() })
             }
-            composable("riepilogoRitardo?id={id}&numero={numero}", arguments = listOf(facoltativo("id"), facoltativo("numero"))) { v ->
+            composable("riepilogoRitardo?id={id}&numero={numero}&corsa={corsa}", arguments = listOf(facoltativo("id"), facoltativo("numero"), facoltativo("corsa"))) { v ->
                 SchermataRiepilogoRitardo(
-                    app, v.arguments?.getString("id"), v.arguments?.getString("numero")?.toIntOrNull(),
+                    app, v.arguments?.getString("id"), v.arguments?.getString("numero")?.toIntOrNull(), v.arguments?.getString("corsa"),
                     onRimborsi = { nav.vai("indennizzo") }, onIndietro = { nav.indietro() },
                 )
             }
@@ -520,7 +524,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 val numero = voceTreno.arguments?.getString("numero")?.toIntOrNull() ?: 0
                 SchermataTrenoNumero(
                     app = app, numero = numero, onIndietro = { nav.indietro() },
-                    onIndennizzo = { n -> nav.vai("indennizzo?numero=$n") }, onRiepilogo = { n -> nav.vai("riepilogoRitardo?numero=$n") },
+                    onIndennizzo = { a -> nav.vai("indennizzo?" + corsaDi(a)) }, onRiepilogo = { a -> nav.vai("riepilogoRitardo?" + corsaDi(a)) },
                 )
             }
             composable("impostazioni") {
@@ -610,8 +614,8 @@ fun AppMioTreno(app: MioTrenoApp) {
                     numero = argomenti?.getString("numero")?.toIntOrNull() ?: 0,
                     dataPartenzaMs = argomenti?.getString("data")?.toLongOrNull() ?: 0L,
                     onIndietro = { nav.indietro() },
-                    onIndennizzo = { n -> nav.vai("indennizzo?numero=$n") },
-                    onRiepilogo = { n -> nav.vai("riepilogoRitardo?numero=$n") },
+                    onIndennizzo = { a -> nav.vai("indennizzo?" + corsaDi(a)) },
+                    onRiepilogo = { a -> nav.vai("riepilogoRitardo?" + corsaDi(a)) },
                 )
             }
         } }
@@ -624,17 +628,30 @@ private fun TornaIndietro(nav: NavHostController) = LaunchedEffect(Unit) { nav.p
 
 /** Indietro una volta sola: un secondo tocco mentre la schermata sta uscendo toglierebbe anche quella sotto, fino alla pagina bianca. */
 private fun NavHostController.indietro() {
-    if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED && previousBackStackEntry != null) popBackStack()
+    if (ferma() && previousBackStackEntry != null) popBackStack()
+}
+
+/**
+ * La schermata è ferma, non sta entrando o uscendo. La risposta a un permesso arriva quando l'attività non è ancora in primo
+ * piano: lì basta che la schermata sia allo stesso punto, altrimenti la pagina dopo non si aprirebbe mai.
+ */
+private fun NavHostController.ferma(): Boolean {
+    val schermata = currentBackStackEntry?.lifecycle?.currentState ?: return false
+    val attivita = generateSequence(context) { (it as? ContextWrapper)?.baseContext }.firstNotNullOfOrNull { it as? LifecycleOwner }
+    return schermata.isAtLeast(Lifecycle.State.STARTED) && schermata >= (attivita?.lifecycle?.currentState ?: Lifecycle.State.RESUMED)
 }
 
 /** Apre [rotta], se la schermata è ferma: due tocchi in fretta non la aprono due volte. */
 private fun NavHostController.vai(rotta: String): Boolean {
-    val pronta = currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
+    val pronta = ferma()
     if (pronta) navigate(rotta)
     return pronta
 }
 
 private const val DISSOLVENZA_MS = 200
+
+/** Per aprire l'indennizzo o il riepilogo proprio di questa corsa, e non di un altro treno con lo stesso numero. */
+private fun corsaDi(a: Andamento) = "numero=${a.numero}&corsa=" + android.net.Uri.encode(ViaggiaTreno.chiaveCorsa(a))
 
 /** La soluzione con cui è stata aperta questa voce del Dettaglio o del Viaggio. */
 @Composable

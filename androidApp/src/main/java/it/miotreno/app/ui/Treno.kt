@@ -8,6 +8,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.schermate.datiTreno
 import it.miotreno.core.schermate.trenoPreferitoDa
@@ -105,19 +106,19 @@ fun SchermataCorsa(
     numero: Int,
     dataPartenzaMs: Long,
     onIndietro: () -> Unit,
-    onIndennizzo: (Int) -> Unit = {},
-    onRiepilogo: (Int) -> Unit = {},
+    onIndennizzo: (Andamento) -> Unit = {},
+    onRiepilogo: (Andamento) -> Unit = {},
 ) = SchermataAndamento(app, numero, onIndietro, onIndennizzo, onRiepilogo) { app.viaggiaTreno.andamento(codiceOrigine, numero, dataPartenzaMs) }
 
 /** Un treno aperto da una soluzione di viaggio: la corsa di oggi con quel numero. */
 @Composable
 fun SchermataTrenoNumero(
-    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit = {}, onRiepilogo: (Int) -> Unit = {},
+    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Andamento) -> Unit = {}, onRiepilogo: (Andamento) -> Unit = {},
 ) {
     // Due imprese possono dare lo stesso numero a due treni: si mostra il primo e si offre l'altro.
     var trovati by remember(numero) { mutableStateOf<List<Andamento>>(emptyList()) }
     var scelto by rememberSaveable(numero) { mutableStateOf<String?>(null) }
-    fun chiave(a: Andamento) = "${a.codiceOrigine}/${a.dataPartenzaMs}"
+    fun chiave(a: Andamento) = ViaggiaTreno.chiaveCorsa(a)
     key(scelto) {
         SchermataAndamento(
             app, numero, onIndietro, onIndennizzo, onRiepilogo,
@@ -131,7 +132,7 @@ fun SchermataTrenoNumero(
 
 @Composable
 private fun SchermataAndamento(
-    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Int) -> Unit, onRiepilogo: (Int) -> Unit,
+    app: MioTrenoApp, numero: Int, onIndietro: () -> Unit, onIndennizzo: (Andamento) -> Unit, onRiepilogo: (Andamento) -> Unit,
     /** Gli altri treni con lo stesso numero, oggi. */
     altri: List<Pair<Andamento, () -> Unit>> = emptyList(),
     carica: suspend () -> Andamento?,
@@ -217,8 +218,8 @@ private fun SchermataAndamento(
                         if (spetta != null || a.soppresso || (a.arrivato && a.ritardo >= 5)) {
                             Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                                 GruppoRighe {
-                                    if (spetta != null) RigaVoce(spetta.titolo, spetta.condizione, true, coloreNota = p.testo2) { onIndennizzo(a.numero) }
-                                    RigaVoce(Testi.t(Chiave.RITARDO_TITOLO), Testi.t(Chiave.RITARDO_APRI), spetta == null) { onRiepilogo(a.numero) }
+                                    if (spetta != null) RigaVoce(spetta.titolo, spetta.condizione, true, coloreNota = p.testo2) { onIndennizzo(a) }
+                                    RigaVoce(Testi.t(Chiave.RITARDO_TITOLO), Testi.t(Chiave.RITARDO_APRI), spetta == null) { onRiepilogo(a) }
                                 }
                             }
                         }

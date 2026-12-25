@@ -273,13 +273,14 @@ class MioTrenoApp : Application() {
     fun ultimoDi(treno: TrenoSeguito): Andamento? =
         ultimoSeguito?.second?.takeIf { it.numero == treno.numero && it.dataPartenzaMs == treno.dataPartenzaMs }
 
-    /** Unisce un file di Mio Treno: i dati condivisi e, se è quello di «Esporta tutti i dati», anche viaggi e orari salvati. */
+    /** Unisce un file di Mio Treno: i dati condivisi e, se è quello di «Esporta tutti i dati», anche viaggi, orari salvati e registro. */
     fun unisciFile(testo: String): EsitoUnione {
         val esito = copie.unisciFile(testo, adessoMs())
         if (esito == EsitoUnione.NON_VALIDO) return esito
         val viaggi = diario.unisciFile(testo)
         val salvati = orari.unisciFile(testo)
-        return if (viaggi || salvati) EsitoUnione.UNITI else esito
+        val giorni = ControlloRegistro.unisciFile(this, testo)
+        return if (viaggi || salvati || giorni) EsitoUnione.UNITI else esito
     }
 
     /** Ogni volta che si apre l'app: la copia del giorno e, se è acceso, il registro dei treni preferiti. */
@@ -350,7 +351,7 @@ class MioTrenoApp : Application() {
                 ambito.launch { WidgetPartenze.aggiorna(this@MioTrenoApp) }
             }
             // Il widget della tratta mostra la prima tratta salvata, o quella scelta.
-            val perWidgetTratta = it.chiavi(DatiUtente.TRATTA).joinToString(",") + "|" + it.valore(DatiUtente.RITORNO)
+            val perWidgetTratta = it.valore(DatiUtente.PRIMA_TRATTA) + "|" + it.chiavi(DatiUtente.TRATTA).joinToString(",") + "|" + it.valore(DatiUtente.RITORNO)
             if (perWidgetTratta != ultimaTrattaWidget) {
                 ultimaTrattaWidget = perWidgetTratta
                 ambito.launch { WidgetTratta.aggiorna(this@MioTrenoApp) }

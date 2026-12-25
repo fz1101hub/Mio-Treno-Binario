@@ -69,6 +69,8 @@ struct VoceTratta: TimelineEntry {
     var trattaId: String?
     /// Quando sono arrivati i dati (la voce può essere quella preparata per dopo).
     var letti: Date?
+    /// L'ultimo giro non è riuscito: si mostrano i treni di prima, e si riprova presto.
+    var vecchia = false
 
     func alle(_ ms: Int64) -> VoceTratta {
         VoceTratta(date: Date(timeIntervalSince1970: Double(ms) / 1000), pagina: pagina.alle(ms: ms), binario: binario, trattaId: trattaId, letti: letti ?? date)
@@ -105,7 +107,7 @@ struct FornitoreTratta: AppIntentTimelineProvider {
         // Nelle ore dei pendolari ogni quarto d'ora, altrimenti ogni tre quarti.
         var tra = min(SchedaWidget.shared.prossimoAggiornamentoMs(adessoMs: adesso()) - adesso(), 45 * 60_000)
         // Senza rete si riprova presto, non fra tre quarti d'ora.
-        if voce.pagina.errore { tra = min(tra, 8 * 60_000) }
+        if voce.pagina.errore || voce.vecchia { tra = min(tra, 8 * 60_000) }
         // Una voce per ogni partenza: i treni partiti spariscono da soli.
         let dopo = voce.pagina.cambi(dopoMs: adesso()).map { voce.alle($0.int64Value) }
         return Timeline(entries: [voce] + dopo, policy: .after(Date().addingTimeInterval(Double(tra) / 1000)))
@@ -122,7 +124,8 @@ struct FornitoreTratta: AppIntentTimelineProvider {
         let chiave = "\(o.codifica())-\(pagina?.titolo ?? "")"
         if pagina?.errore != false, let ultima = Self.ultime[chiave], Date().timeIntervalSince(ultima.date) < 3 * 3_600 {
             // Restano gli ultimi treni letti che devono ancora partire, con la loro ora.
-            let ancora = ultima.alle(adesso())
+            var ancora = ultima.alle(adesso())
+            ancora.vecchia = true
             if !ancora.pagina.corse.isEmpty { return ancora }
         }
         let nuova = VoceTratta(

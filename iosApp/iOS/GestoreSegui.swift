@@ -30,6 +30,8 @@ final class GestoreSegui {
         let nuovo = ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome)
         guard nuovo != inCorso else { return }
         inCorso = nuovo
+        // Smesso da un altro dispositivo: riseguendolo la Live Activity torna.
+        if nuovo == nil { UserDefaults.standard.removeObject(forKey: Self.chiaveAttivita) }
         if nuovo != nil { riprendi(ambiente: ambiente) } else { ferma() }
     }
 
@@ -49,6 +51,17 @@ final class GestoreSegui {
         riprendi(ambiente: ambiente)
     }
 
+    /// «Segui» dall'Apple Watch: il treno è già nei dati. Vero se la fonte ha risposto e gli avvisi sono programmati.
+    func seguiDaOrologio(ambiente: Ambiente) async -> Bool {
+        guard let treno = ambiente.dati.trenoSeguito(adessoMs: adesso()) else { return false }
+        let prima = ultimoDato
+        ultimoDato = nil
+        _ = await aggiornaUnaVolta(ambiente: ambiente)
+        let letto = ultimoDato?.chi == Self.nome(treno)
+        if ultimoDato == nil { ultimoDato = prima }
+        return letto
+    }
+
     private func comincia(_ treno: TrenoSeguito, ambiente: Ambiente) {
         // Un altro treno: gli avvisi a orario di quello di prima non valgono più, la Live Activity passa al nuovo.
         if let inCorso, inCorso != Self.nome(treno) { togliAvvisi() }
@@ -59,6 +72,7 @@ final class GestoreSegui {
 
     func smetti(ambiente: Ambiente) {
         inCorso = nil
+        UserDefaults.standard.removeObject(forKey: Self.chiaveAttivita)
         dimenticaMemoria()
         ambiente.dati.smettiDiSeguire()
         ferma()
@@ -124,8 +138,11 @@ final class GestoreSegui {
         let aOrario: [TipoAvvisoSeguito] = [.partenza, .uscire, .arrivo, .sveglia]
         let tutti = (try? await c.controllaConCambio(viaggiaTreno: ambiente.viaggiaTreno, a: a, treno: treno, adessoMs: adesso())) ?? []
         // La coincidenza può aver chiesto alla rete: nel frattempo si può aver smesso.
-        guard !Task.isCancelled, ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome) == Self.nome(treno)
-        else { return ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil }
+        guard !Task.isCancelled, ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome) == Self.nome(treno) else {
+            // Gli avvisi trovati non sono partiti: si riparte dalla memoria salvata, che non li dà per fatti.
+            controllo = nil
+            return ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil
+        }
         let avvisi = tutti.filter { !aOrario.contains($0.tipo) }
         let scattati = tutti.filter { aOrario.contains($0.tipo) }
         UserDefaults.standard.set(c.salva(), forKey: Self.chiaveMemoria)

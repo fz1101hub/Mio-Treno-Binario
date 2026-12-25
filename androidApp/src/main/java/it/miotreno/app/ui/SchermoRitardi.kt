@@ -149,7 +149,7 @@ fun ContenutoIndennizzo(v: PaginaIndennizzo, ricordato: String?, onChiedi: () ->
 
 /** L'indennizzo dell'ultimo viaggio in ritardo, o del treno [numero] aperto nell'app; senza, la regola. */
 @Composable
-fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, onIndietro: () -> Unit) {
+fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, corsa: String?, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     var delTreno by remember { mutableStateOf<PaginaIndennizzo?>(null) }
@@ -162,7 +162,7 @@ fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, onIndietro: () -> Unit) 
         caricamento = true
         errore = false
         try {
-            delTreno = app.viaggiaTreno.andamentoDiOggi(numero)?.let { Ritardi.indennizzo(it, adessoMs()) }
+            delTreno = app.viaggiaTreno.andamentoDellaCorsa(numero, corsa)?.let { Ritardi.indennizzo(it, adessoMs()) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -260,7 +260,7 @@ private fun RigaDato(nome: String, valore: String, forte: Boolean) {
 
 /** Il riepilogo di un viaggio del diario ([idViaggio]) o del treno di oggi [numero]. */
 @Composable
-fun SchermataRiepilogoRitardo(app: MioTrenoApp, idViaggio: String?, numero: Int?, onRimborsi: () -> Unit, onIndietro: () -> Unit) {
+fun SchermataRiepilogoRitardo(app: MioTrenoApp, idViaggio: String?, numero: Int?, corsa: String?, onRimborsi: () -> Unit, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     var v by remember { mutableStateOf<RiepilogoRitardo?>(null) }
     var caricamento by remember { mutableStateOf(true) }
@@ -274,7 +274,7 @@ fun SchermataRiepilogoRitardo(app: MioTrenoApp, idViaggio: String?, numero: Int?
         if (v == null && numero != null) {
             val seguito = app.dati.trenoSeguito(adessoMs())?.takeIf { it.numero == numero }
             v = try {
-                app.viaggiaTreno.andamentoDiOggi(numero)?.let { Ritardi.riepilogo(it, seguito?.sali, seguito?.scendi) }
+                app.viaggiaTreno.andamentoDellaCorsa(numero, corsa)?.let { Ritardi.riepilogo(it, seguito?.sali, seguito?.scendi) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -13,6 +13,7 @@ import it.miotreno.core.fonti.Scioperi
 import it.miotreno.core.fonti.Sciopero
 import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.Stazione
@@ -225,5 +226,54 @@ class RevisioneTest {
         assertTrue(ArrivoInStazione.daControllare(10 * minuto, 0L, aperta = false))
         assertFalse(ArrivoInStazione.daControllare(10 * minuto, 0L, aperta = true))
         assertTrue(ArrivoInStazione.daControllare(15 * minuto, 0L, aperta = true))
+    }
+
+    /** Un regionale resta anche se una Freccia parte dopo e arriva prima: costa meno, o c'è l'abbonamento. */
+    @Test
+    fun iRegionaliRestanoAccantoAlleFrecce() {
+        fun viaggio(sigla: String, numero: Int, parte: Int, arriva: Int): it.miotreno.core.fonti.Soluzione {
+            val t = Tappa("Milano Centrale", "Torino Porta Nuova", parte * 60_000L, arriva * 60_000L, "", "", sigla, sigla, numero)
+            return it.miotreno.core.fonti.Soluzione("casa", "là", parte * 60_000L, arriva * 60_000L, "", "", "${arriva - parte}min", listOf(t), null, "SALEABLE")
+        }
+        val scelti = it.miotreno.core.citta.PortaAPorta.migliori(listOf(viaggio("RV", 2010, 0, 115), viaggio("FR", 9510, 20, 80), viaggio("RV", 2012, 10, 100), viaggio("FR", 9500, 15, 95)))
+        assertEquals(listOf(2012, 9510), scelti.map { it.tratte.last().numero })
+    }
+
+    @Test
+    fun loStessoNumeroDiUnAltraCitta() {
+        val milano = Andamento(
+            716, "S", "Camnago", "Milano Cadorna", 12, soppresso = false, variato = false, arrivato = false, nonPartito = false, ultimoRilevamentoLuogo = null,
+            ultimoRilevamentoMs = null,
+            fermate = listOf(Fermata("S01064", "SEVESO", "F", 1L, 1L, null, null, 0, null, null, false)), codiceOrigine = "S01063", dataPartenzaMs = 1L,
+        )
+        assertEquals(null, ViaggiaTreno.scegliAlle(listOf(milano), Stazione("S11119", "Bari Centrale"), "7:40"))
+        assertEquals(716, ViaggiaTreno.scegliAlle(listOf(milano), Stazione("S01064", "Seveso"), "9:40")?.numero)
+    }
+
+    @Test
+    fun tuttiIDatiTornanoSuUnAltroTelefono() {
+        val vecchio = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        vecchio.impostaFunzione(Funzione.SVEGLIA, true)
+        vecchio.sveglia = vecchio.sveglia.copy(ora = 5, minuto = 45)
+        val file = vecchio.registro.esportaTutto(
+            it.miotreno.core.viaggi.DiarioViaggi(ArchivioInMemoria()), it.miotreno.core.orari.OrariSalvati(ArchivioInMemoria()), "",
+        )
+        val nuovo = DatiUtente(Registro(ArchivioInMemoria(), "b"))
+        nuovo.registro.unisciDaFile(file)
+        assertEquals(true, nuovo.attiva(Funzione.SVEGLIA))
+        assertEquals(5 to 45, nuovo.sveglia.ora to nuovo.sveglia.minuto)
+        val altro = DatiUtente(Registro(ArchivioInMemoria(), "c"))
+        altro.registro.unisciDaFile(vecchio.registro.esportaFile())
+        assertEquals(false, altro.attiva(Funzione.SVEGLIA))
+    }
+
+    @Test
+    fun gliAvvisiNominanoISantiEReggio() {
+        fun nomina(testo: String, stazione: String) = it.miotreno.core.fonti.Lavori.nomina(testo, listOf(Stazione("S1", stazione)))
+        assertEquals(true, nomina("Linea Ancona – San Benedetto del Tronto", "S. Benedetto del Tronto"))
+        assertEquals(true, nomina("Linea Rosarno – Reggio Calabria", "Reggio di Calabria Centrale"))
+        assertEquals(true, nomina("Modifiche alla Spezia Centrale", "La Spezia Centrale"))
+        assertEquals(false, nomina("Lavori a Novi Ligure", "Vado Ligure"))
+        assertEquals(false, nomina("Linea Genova – San Giovanni Valdarno", "Sesto San Giovanni"))
     }
 }

@@ -41,7 +41,9 @@ object PromemoriaScioperi {
     }
 
     fun programma(context: Context) {
-        SveglieInesatte.metti(context, NOME, prossimo(adessoMs()), intento(context))
+        val prossimo = prossimo(adessoMs())
+        // Se il processo riparte mentre si aspetta un secondo tentativo, quello resta.
+        SveglieInesatte.metti(context, NOME, SveglieInesatte.primaDi(context, NOME, prossimo) ?: prossimo, intento(context))
     }
 
     fun cancella(context: Context) {

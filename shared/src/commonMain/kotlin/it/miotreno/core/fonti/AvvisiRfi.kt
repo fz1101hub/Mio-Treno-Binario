@@ -124,6 +124,13 @@ object Lavori {
         "del", "della", "dei", "delle", "di", "terme", "campo", "marte", "ponte", "fiera", "lido", "mare", "garibaldi", "vittoria", "maria", "novella",
         "sotterranea", "superficie", "nord", "sud", "est", "ovest", "principe", "brignole", "parco", "ospedale", "universita", "stadio", "av", "fs", "p", "c",
     )
+    /** Da sole dicono la zona, non la stazione: «Novi Ligure» non è «Vado Ligure», «Casale Monferrato» non è «Nizza Monferrato». */
+    private val ZONE = setOf(
+        "ligure", "monferrato", "marittima", "marittimo", "veneto", "veneta", "canavese", "lomellina", "brianza", "emilia", "romagna", "umbra", "umbro", "sabina",
+        "scrivia", "valdarno", "irpino", "irpina", "salentina", "garfagnana", "versilia", "ionica", "jonica", "ionico", "jonico", "tirreno", "adriatico", "valle", "alta", "alto",
+        "piave", "tronto", "adige", "trentino", "sesia", "ticino", "oglio", "adda", "paese", "citta", "vecchia", "vecchio",
+    )
+    private val ARTICOLI = setOf("la", "l")
     private val SANTI = setOf("san", "santa", "santo", "sant", "santi", "s", "ss")
 
     /** Prime parole che vogliono anche la seguente: «Reggio Emilia», «Villa San Giovanni», «La Spezia». */
@@ -135,9 +142,11 @@ object Lavori {
     /** Una parola di un testo, senza accenti; [nome] se comincia con la maiuscola (i binari «chiusi» non sono Chiusi). */
     private class Parola(val testo: String, val nome: Boolean)
 
+    /** «S. Benedetto» e «San Benedetto», «Reggio di Calabria» e «Reggio Calabria» sono la stessa cosa. */
     private fun parole(testo: String): List<Parola> = Regex("[\\p{L}\\p{N}]+").findAll(testo).map { m ->
-        Parola(m.value.lowercase().map { SENZA_ACCENTI[it] ?: it }.joinToString(""), m.value.first().isUpperCase())
-    }.toList()
+        val parola = m.value.lowercase().map { SENZA_ACCENTI[it] ?: it }.joinToString("")
+        Parola(if (parola in SANTI) "san" else parola, m.value.first().isUpperCase())
+    }.toList().let { tutte -> tutte.filterIndexed { i, p -> !(p.testo == "di" && i > 0 && tutte[i - 1].testo == "reggio") } }
 
     private val SENZA_ACCENTI = mapOf('à' to 'a', 'á' to 'a', 'è' to 'e', 'é' to 'e', 'ì' to 'i', 'í' to 'i', 'ò' to 'o', 'ó' to 'o', 'ö' to 'o', 'ù' to 'u', 'ú' to 'u', 'ü' to 'u', 'ä' to 'a')
 
@@ -153,8 +162,11 @@ object Lavori {
         // «San Giovanni Valdarno» non è «Sesto San Giovanni»: per i santi vale il nome intero.
         if (tutte[0] in SANTI) while (fine < tutte.size && tutte[fine] !in GENERICHE) fine++
         val resto = tutte.drop(fine)
-        val dice = resto.isNotEmpty() && resto[0] !in SANTI && resto.any { it.length >= 4 && it !in GENERICHE }
-        return listOfNotNull(tutte.take(fine), resto.takeIf { dice })
+        val dice = resto.isNotEmpty() && resto[0] !in SANTI && resto.any { it.length >= 4 && it !in GENERICHE && it !in ZONE }
+        // «Alla Spezia», «dell'Aquila»: senza l'articolo, se quello che resta è un nome lungo.
+        val citta = tutte.take(fine)
+        val senzaArticolo = citta.drop(1).takeIf { citta[0] in ARTICOLI && it.size == 1 && it[0].length >= 6 }
+        return listOfNotNull(citta, senzaArticolo, resto.takeIf { dice })
     }
 
     /** Il testo nomina una di queste stazioni, o la sua città? */

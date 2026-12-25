@@ -71,4 +71,22 @@ class DettatoTest {
         val b = Dettato.interpreta("da Borgo a Trento")
         assertEquals("Borgo" to "Trento", b.da to b.a)
     }
+
+    @Test
+    fun laNotteIlMezzogiornoEIMinuti() {
+        fun d(frase: String, ora: Int = 21) = Dettato.interpreta(frase, 5, ora).let { it.giorno to it.ora }
+        assertEquals(1 to (2 to 0), d("stanotte alle 2 da Roma a Napoli"))
+        assertEquals(0 to (2 to 0), d("stanotte alle 2 da Roma a Napoli", ora = 1))
+        assertEquals(0 to (23 to 0), d("stanotte alle 11 da Roma a Napoli"))
+        assertEquals(1 to (2 to 0), d("da Roma a Napoli alle 2 di notte"))
+        assertEquals(1 to (12 to 0), d("domani mattina alle 12 da Roma a Napoli"))
+        assertEquals(1 to (0 to 0), d("da Napoli a Bari alle 12 di sera"))
+        assertEquals(0 to (20 to 0), d("tonight at 8 from Rome to Naples"))
+        assertEquals(1 to (0 to 0), d("from Milan to Rome tomorrow at 12 am"))
+        assertEquals(null to (12 to 0), d("from Milan to Rome at 12 pm"))
+        val r = Dettato.interpreta("da Orte a Roma alle 7 e 5", 5)
+        assertEquals(7 to 5, r.ora)
+        assertEquals("Roma", r.a)
+        assertEquals(7 to 50, Dettato.interpreta("da Roma a Milano alle 8 meno dieci", 5).ora)
+    }
 }

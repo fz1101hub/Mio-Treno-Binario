@@ -101,14 +101,21 @@ final class Collegamento: NSObject, WCSessionDelegate {
         if message["segui"] != nil, let json = message["json"] as? String {
             // iOS concede pochi secondi: se ne chiedono altri, il tempo di programmare gli avvisi.
             Task { @MainActor in
-                let tempo = UIApplication.shared.beginBackgroundTask()
+                var tempo = UIBackgroundTaskIdentifier.invalid
+                func fine() {
+                    guard tempo != .invalid else { return }
+                    UIApplication.shared.endBackgroundTask(tempo)
+                    tempo = .invalid
+                }
+                tempo = UIApplication.shared.beginBackgroundTask { fine() }
                 if let registro = self.registro {
                     _ = registro.unisciDa(json: json)
                     if registro.haQualcosaPer(json: json) { self.invia() }
                 }
-                _ = await GestoreSegui.shared.aggiornaUnaVolta(ambiente: .condiviso)
-                replyHandler(["risposta": "si"])
-                UIApplication.shared.endBackgroundTask(tempo)
+                // «Sì» solo se il treno si è letto davvero, e quindi gli avvisi sono programmati.
+                let fatto = await GestoreSegui.shared.seguiDaOrologio(ambiente: .condiviso)
+                replyHandler(fatto ? ["risposta": "si"] : [:])
+                fine()
             }
             return
         }

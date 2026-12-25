@@ -122,7 +122,7 @@ fun ContenutoRisultati(
                 // Due indirizzi non stanno su una riga sola.
                 if (titolo.length <= TITOLO_LUNGO) TestoTratta(titolo, stile(20, FontWeight.Medium, p.testo))
                 else TestoTratta(titolo, stile(15, FontWeight.Medium, p.testo), righe = 2)
-                Text(sottotitolo, style = stile(13, colore = p.testo2), maxLines = 1)
+                Text(sottotitolo, style = stile(13, colore = p.testo2), maxLines = 2)
             }
             if (trattaSalvata != null) {
                 PulsanteIcona(if (trattaSalvata) Icone.StellaPieno else Icone.Stella, Testi.t(if (trattaSalvata) Chiave.TOGLI_TRATTA else Chiave.SALVA_TRATTA), azioni.onTratta)

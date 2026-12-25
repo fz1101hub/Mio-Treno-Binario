@@ -229,6 +229,8 @@ struct VistaRiepilogoRitardo: View {
     @EnvironmentObject private var ambiente: Ambiente
     var viaggio: String?
     var numero: Int32?
+    /// La corsa già aperta: fra due treni con lo stesso numero, proprio quella.
+    var andamento: Andamento?
     @State private var r: RiepilogoRitardo?
     @State private var caricamento = true
     @State private var errore = false
@@ -262,11 +264,15 @@ struct VistaRiepilogoRitardo: View {
         guard let numero else { return }
         errore = false
         let trovato: Andamento?
-        do {
-            trovato = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
-        } catch {
-            errore = !Task.isCancelled
-            return
+        if let andamento {
+            trovato = andamento
+        } else {
+            do {
+                trovato = try await ambiente.viaggiaTreno.andamentoDiOggi(numero: numero)
+            } catch {
+                errore = !Task.isCancelled
+                return
+            }
         }
         guard let a = trovato else { return }
         let seguito = ambiente.dati.trenoSeguito(adessoMs: adesso()).flatMap { $0.numero == numero ? $0 : nil }

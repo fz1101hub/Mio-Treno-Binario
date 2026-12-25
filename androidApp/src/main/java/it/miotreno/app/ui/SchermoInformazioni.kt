@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.miotreno.app.BuildConfig
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.registro.ControlloRegistro
+import it.miotreno.core.puntualita.RegistroPreferiti
 import it.miotreno.core.schermate.Fonti
 import it.miotreno.core.schermate.Licenze
 import it.miotreno.core.schermate.Progetto
@@ -293,7 +295,7 @@ fun SchermataPrivacy(app: MioTrenoApp, onFonti: () -> Unit, onIndietro: () -> Un
     val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             messaggio = runCatching {
-                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(app.dati.registro.esportaTutto(app.diario, app.orari).toByteArray()) }
+                contesto.contentResolver.openOutputStream(uri, "wt")?.use { it.write(app.dati.registro.esportaTutto(app.diario, app.orari, RegistroPreferiti.scrivi(ControlloRegistro.leggi(app))).toByteArray()) }
                 Testi.t(Chiave.FILE_SALVATO)
             }.getOrElse { Testi.t(Chiave.FILE_NON_SALVATO) }
         }

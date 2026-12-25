@@ -4,6 +4,7 @@ import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.sincro.Registro
 import it.miotreno.core.tempo.OraRoma
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -72,17 +73,25 @@ object RegistroPreferiti {
             .sortedWith(compareBy({ it.giorno }, { it.numero }))
     }
 
+    /** Il registro di un file di «Esporta tutti i dati» unito a [qui]; null se non aggiunge niente. */
+    fun unisciFile(testo: String, qui: List<GiornoTreno>, adessoMs: Long): List<GiornoTreno>? {
+        val presenti = qui.map { it.giorno to it.numero }.toSet()
+        val nuovi = leggi(Registro.file(testo)?.preferiti.orEmpty()).filter { (it.giorno to it.numero) !in presenti }
+        return if (nuovi.isEmpty()) null else aggiungi(qui, nuovi, adessoMs)
+    }
+
     /**
      * Le corse di oggi dei preferiti già arrivate; nelle prime ore quelle partite ieri (il controllo della sera può arrivare
      * dopo mezzanotte).
      */
+    @Throws(Exception::class)
     suspend fun diStasera(viaggiaTreno: ViaggiaTreno, treni: List<TrenoPreferito>, adessoMs: Long): List<GiornoTreno> = coroutineScope {
         val quando = if (OraRoma.daEpoch(adessoMs).ora < 4) adessoMs - 5 * 3_600_000L else adessoMs
         treni.map { t ->
             async {
                 withTimeoutOrNull(7_000) {
                     try {
-                        viaggiaTreno.andamentoDelGiorno(t.sigla, t.numero, quando)
+                        viaggiaTreno.andamentoDelGiorno(t.sigla, t.numero, quando, t.da, t.partenza)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

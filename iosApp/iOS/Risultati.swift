@@ -118,7 +118,9 @@ struct ContenutoRisultati: View {
                                 Label(t(r.preferita ? .togliPreferiti : .aggiungiPreferiti), systemImage: r.preferita ? "heart.slash" : "heart")
                             } }
                         }
-                        .accessibilityAction(named: t(r.preferita ? .togliPreferiti : .aggiungiPreferiti)) { onPreferita(r.chiave) }
+                        .accessibilityActions {
+                            if r.conTreno { Button(t(r.preferita ? .togliPreferiti : .aggiungiPreferiti)) { onPreferita(r.chiave) } }
+                        }
                 }
                 if !righe.isEmpty {
                     if !finite {

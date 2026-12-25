@@ -155,7 +155,12 @@ final class Ambiente: ObservableObject {
         guard esito != .nonValido else { return esito }
         let nuoviViaggi = diario.unisciFile(testo: testo)
         let nuoviOrari = orari.unisciFile(testo: testo)
-        return nuoviViaggi || nuoviOrari ? .uniti : esito
+        #if os(iOS)
+        let nuoviGiorni = GestoreRegistro.shared.unisciFile(testo)
+        #else
+        let nuoviGiorni = false
+        #endif
+        return nuoviViaggi || nuoviOrari || nuoviGiorni ? .uniti : esito
     }
 
     /// Widget e complicazioni mostrano la stazione aperta per ultima, o la prima preferita.

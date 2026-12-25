@@ -119,6 +119,7 @@ struct ContenutoAllinea<Camera: View>: View {
     var onEsporta: () -> Void = {}
     var onImporta: () -> Void = {}
     var onUnisci: () -> Void = {}
+    var onLascia: () -> Void = {}
     @ViewBuilder let fotocamera: Camera
 
     var body: some View {
@@ -128,6 +129,7 @@ struct ContenutoAllinea<Camera: View>: View {
                     Text(t(.fileArrivato)).font(.body.weight(.semibold)).foregroundStyle(Binario.ok)
                     Text(t(.codicePrima)).font(.footnote).foregroundStyle(Binario.testo3)
                     PulsantePrimario(testo: t(.fileUnisci), azione: onUnisci)
+                    Button(t(.annulla), action: onLascia).font(.callout.weight(.semibold)).tint(Binario.verdeTesto).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(16)
                 .background(Binario.okSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -208,6 +210,7 @@ struct VistaAllinea: View {
                 if let testo = ambiente.fileDaUnire { unisci(testo) }
                 ambiente.fileDaUnire = nil
             },
+            onLascia: { ambiente.fileDaUnire = nil },
             fotocamera: { if permesso { Fotocamera(onCodice: letto) } }
         )
         .navigationTitle(t(.allineaTitolo))

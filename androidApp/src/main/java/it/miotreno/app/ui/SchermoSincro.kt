@@ -263,6 +263,8 @@ fun SchermataAllinea(app: MioTrenoApp, onIndietro: () -> Unit) {
     var modo by rememberSaveable { mutableIntStateOf(0) }
     var messaggio by rememberSaveable { mutableStateOf<String?>(null) }
     val ambito = rememberCoroutineScope()
+    // Girando il telefono mentre un file arrivava, la lettura si è fermata: si dice, invece di «Un attimo…» per sempre.
+    LaunchedEffect(Unit) { if (messaggio == Testi.t(Chiave.CARICAMENTO)) messaggio = Testi.t(Chiave.FILE_NON_LETTO) }
     var permesso by remember { mutableStateOf(ContextCompat.checkSelfPermission(contesto, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val codice = remember(stato) { CodiceAllinea.crea(stato) }
     val chiedi = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { si ->

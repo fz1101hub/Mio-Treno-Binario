@@ -33,6 +33,10 @@ object SveglieInesatte {
         if (!messa) allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, intento)
     }
 
+    /** C'è già una sveglia [nome] più vicina di [quandoMs] (un secondo tentativo): ripartendo il processo non va spostata. */
+    fun primaDi(context: Context, nome: String, quandoMs: Long): Long? =
+        preferenze(context).getLong(nome, 0L).takeIf { it > adessoMs() && it < quandoMs }
+
     private fun scaduta(context: Context, nome: String, adesso: Long): Boolean =
         preferenze(context).getLong(nome, 0L) in (adesso - MASSIMO_RITARDO)..adesso
 

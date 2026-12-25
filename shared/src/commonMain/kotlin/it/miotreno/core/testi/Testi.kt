@@ -47,7 +47,7 @@ object Testi {
 
     /** Le parole che i testi scrivono dopo un numero, dal plurale al singolare, nell'ordine di [Lingua]. */
     private val SINGOLARI: List<Map<String, String>> = listOf(
-        "minuti minuto giorni giorno ore ora viaggi viaggio volte volta avvisi avviso scioperi sciopero fermate fermata tratte tratta preferiti preferito soluzioni soluzione feriali feriale registrati registrato nominano nomina treni treno nascosti nascosto",
+        "minuti minuto giorni giorno ore ora viaggi viaggio volte volta avvisi avviso scioperi sciopero fermate fermata tratte tratta preferiti preferito soluzioni soluzione feriali feriale registrati registrato nominano nomina treni treno nascosti nascosto persi perso",
         "minutes minute days day hours hour trips trip times time notices notice strikes strike stops stop routes route favourites favourite options option weekdays weekday name names trains train",
         "minutes minute jours jour heures heure trajets trajet grèves grève arrêts arrêt favoris favori solutions solution voyages voyage perdues perdue enregistrés enregistré citent cite trains train masqués masqué",
         "minutos minuto días día horas hora viajes viaje veces vez avisos aviso huelgas huelga paradas parada trayectos trayecto favoritos favorito opciones opción próximas próxima laborables laborable perdidos perdido registrados registrado nombran nombra trenes tren ocultos oculto",

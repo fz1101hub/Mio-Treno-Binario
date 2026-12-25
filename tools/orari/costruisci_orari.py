@@ -502,16 +502,14 @@ class Indice:
                     g &= g - 1
             if any(corse):
                 tutti = [datetime.date(1970, 1, 1) + datetime.timedelta(days=zero + i) for i in range(quanti)]
-                fine, copie, strani = modelli_dei_giorni(corse, tutti)
+                # In mezzo si crede alla fonte: un treno in meno dichiarato vale più di uno copiato da un altro giorno.
+                fine, copie, _ = modelli_dei_giorni(corse, tutti, rifai=False)
                 copie = {n: k for n, k in copie.items() if PASSATO <= n <= fine + PROLUNGA}
                 for s, g in interi.items():
                     for n, k in copie.items():
                         g = g & ~(1 << n) | (g >> k & 1) << n
                     interi[s] = g
                 ultimo = zero + fine
-                rifatti = [tutti[n].isoformat() for n in strani if n >= PASSATO]
-                if rifatti:
-                    print(f"{pack['id']}: giorni con poche corse, rifatti su giorni uguali: {', '.join(rifatti[:8])}")
                 if any(n > fine for n in copie):
                     print(f"{pack['id']}: orario pubblicato fino al {tutti[fine]}, poi indicativo")
         for s, g in interi.items():

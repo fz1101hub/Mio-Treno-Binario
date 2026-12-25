@@ -36,6 +36,8 @@ struct VoceWidget: TimelineEntry {
     let errore: Bool
     /// Quando sono arrivati i dati (la voce può essere quella preparata per dopo).
     var letti: Date?
+    /// L'ultimo giro non è riuscito: si mostrano i treni di prima, e si riprova presto.
+    var vecchia = false
 
     func alle(_ ms: Int64) -> VoceWidget {
         VoceWidget(
@@ -86,7 +88,7 @@ struct FornitorePartenze: TimelineProvider {
             #if os(iOS)
             ControlCenter.shared.reloadAllControls()
             #endif
-            completion(Timeline(entries: [voce] + dopo.map(voce.alle), policy: .after(Date().addingTimeInterval((voce.errore ? 8 : 20) * 60))))
+            completion(Timeline(entries: [voce] + dopo.map(voce.alle), policy: .after(Date().addingTimeInterval((voce.errore || voce.vecchia ? 8 : 20) * 60))))
         }
     }
 
@@ -117,7 +119,8 @@ struct FornitorePartenze: TimelineProvider {
         } catch {
             // Restano gli ultimi treni letti che devono ancora partire, con la loro ora.
             if let ultima = Self.ultima, ultima.stazione == stazione.nomeBello, Date().timeIntervalSince(ultima.date) < 3 * 3_600 {
-                let ancora = ultima.alle(adesso())
+                var ancora = ultima.alle(adesso())
+                ancora.vecchia = true
                 if !ancora.righe.isEmpty { return ancora }
             }
             return VoceWidget(date: Date(), stazione: stazione.nomeBello, righe: [], errore: true)

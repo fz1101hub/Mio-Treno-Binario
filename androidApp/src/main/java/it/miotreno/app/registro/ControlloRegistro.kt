@@ -31,6 +31,13 @@ object ControlloRegistro {
     fun leggi(context: Context): List<GiornoTreno> =
         runCatching { RegistroPreferiti.leggi(file(context).readText()) }.getOrDefault(emptyList())
 
+    /** Aggiunge i giorni di un file di «Esporta tutti i dati»; vero se ce n'erano di nuovi. */
+    fun unisciFile(context: Context, testo: String): Boolean {
+        val insieme = RegistroPreferiti.unisciFile(testo, leggi(context), adessoMs()) ?: return false
+        file(context).writeText(RegistroPreferiti.scrivi(insieme))
+        return true
+    }
+
     fun cancellaTutto(context: Context) {
         file(context).delete()
     }

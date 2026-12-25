@@ -298,7 +298,8 @@ class Fonte:
         tutti = [primo + datetime.timedelta(days=n - PASSATO) for n in range(PASSATO + GIORNI)]
         self.ultimi, modelli, self.strani = {}, {}, []
         for gr, c in corse.items():
-            a, copie, strani = modelli_dei_giorni(c, tutti)
+            # Una metro non sparisce il martedì: è un buco. Un battello o una funicolare senza corse invece è fermo.
+            a, copie, strani = modelli_dei_giorni(c, tutti, gr == "bus" or self.linee[gr][0] in (METRO, TRAM))
             strani = [n for n in strani if n >= PASSATO]
             # Da un giorno rifatto in poi gli orari si dicono indicativi.
             self.ultimi[gr] = max(min([a] + [n - 1 for n in strani]) - PASSATO, 0)

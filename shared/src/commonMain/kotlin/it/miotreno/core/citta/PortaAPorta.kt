@@ -7,6 +7,7 @@ import it.miotreno.core.orario.AccessoStazione
 import it.miotreno.core.orario.NodoOrario
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.preferenze.PreferenzeViaggio
+import it.miotreno.core.preferenze.TipoPreferenza
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.Dispatchers
@@ -172,14 +173,19 @@ object PortaAPorta {
 
     /**
      * Uno solo per ogni ultimo treno (lo stesso Frecciarossa si prende a Termini e a Tiburtina: vale quello che dura meno), e
-     * niente viaggi che partono prima e arrivano dopo di un altro.
+     * niente viaggi che partono prima e arrivano dopo di un altro. Un regionale resta anche se una Freccia fa meglio: costa meno.
      */
     internal fun migliori(trovati: List<Soluzione>): List<Soluzione> {
         val uno = trovati.groupBy { ultimoTreno(it) }.values.map { stessi -> stessi.minWith(compareBy({ it.durataStimata + 10 * it.cambi }, { it.partenzaMs })) }
         return uno.filter { v ->
-            uno.none { w -> w !== v && w.partenzaMs >= v.partenzaMs && w.arrivoMs <= v.arrivoMs && w.durataStimata < v.durataStimata && w.cambi <= v.cambi }
+            uno.none { w ->
+                w !== v && w.partenzaMs >= v.partenzaMs && w.arrivoMs <= v.arrivoMs && w.durataStimata < v.durataStimata && w.cambi <= v.cambi &&
+                    (tipi(w) - tipi(v) - TipoPreferenza.REGIONALI).isEmpty()
+            }
         }.sortedBy { it.partenzaMs }
     }
+
+    private fun tipi(s: Soluzione): Set<TipoPreferenza?> = s.tratte.map { PreferenzeViaggio.tipoDi(it) }.toSet()
 
     /** L'ultimo treno di un viaggio, per riconoscerlo da qualunque stazione si parta. */
     internal fun ultimoTreno(s: Soluzione): Any? = s.tratte.lastOrNull()?.let { t -> t.numero?.let { it to t.arrivoMs / GIORNO } ?: (t.sigla to t.arrivoMs) }

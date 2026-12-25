@@ -28,29 +28,37 @@ def grande(d):
     return (d.month, d.day) in {(12, 25), (1, 1), (5, 1), (8, 15)} or d == pasquetta(d.year) - datetime.timedelta(days=1)
 
 
-def modelli_dei_giorni(corse, tutti):
+def modelli_dei_giorni(corse, tutti, rifai=True):
     """Da quante corse ci sono ogni giorno in [tutti]: (posto dell'ultimo giorno pubblicato bene, {posto: posto del giorno da
-    copiare}, i giorni strani). Si copiano i giorni oltre la fine e quelli bucati in mezzo: meno della metà delle corse di un
-    giorno come quello, per meno di cinque giorni di fila (di più è una linea chiusa davvero)."""
+    copiare}, i giorni strani). Si copiano i giorni oltre la fine e, con [rifai], quelli bucati in mezzo: molte meno corse di un
+    giorno come quello, per meno di cinque giorni di fila (di più è una linea chiusa davvero). Un orario festivo o ridotto che
+    la fonte dichiara (la vigilia, Santo Stefano, uno sciopero) non è un buco: vale quello."""
     specie = [tipo_giorno(d) for d in tutti]
     con = [n for n, x in enumerate(corse) if x]
     normali = {}
     for s in set(specie):
-        valori = sorted(corse[n] for n in range(con[0], con[-1] + 1) if specie[n] == s and not grande(tutti[n]) and not vigilia(tutti[n]))
+        soliti = [n for n in range(con[0], con[-1] + 1) if specie[n] == s and not grande(tutti[n]) and not vigilia(tutti[n])]
+        # Una festa in mezzo alla settimana qualcuno la fa da feriale: il festivo di tutti è la domenica.
+        valori = sorted(corse[n] for n in [n for n in soliti if s != "festivo" or tutti[n].weekday() == 6] or soliti)
         normali[s] = valori[len(valori) // 2] if valori else 0
-    tetto = max(corse)
+    tetto, festivo = max(corse), normali.get("festivo", 0)
 
-    def buono(n):
-        # Un paio di corse di prova non fanno un orario.
-        return corse[n] > 0 and (corse[n] >= normali[specie[n]] * 0.5 and corse[n] > tetto * 0.02)
+    def basso(n):
+        solito, d = normali[specie[n]], tutti[n]
+        if vigilia(d) or (d.month, d.day) in FESTE:
+            return corse[n] < solito * 0.15
+        if solito * 0.2 <= festivo and corse[n] >= festivo * 0.8 and corse[n]:
+            return False
+        return corse[n] < solito * 0.5
 
-    veri = [n for n in range(con[0], con[-1] + 1) if buono(n)]
+    # Dove comincia e finisce l'orario: un paio di corse di prova non bastano.
+    veri = [n for n in range(con[0], con[-1] + 1) if corse[n] > tetto * 0.02 and not basso(n)]
     if not veri:
         return con[-1], {}, []
     da, a = veri[0], veri[-1]
     if a - da < 6:
         return a, {}, []
-    bassi = [n for n in range(da, a + 1) if not buono(n) and normali[specie[n]] > 0]
+    bassi = [n for n in range(da, a + 1) if basso(n)] if rifai else []
     strani = []
     for n in bassi:
         i = j = n
@@ -66,6 +74,6 @@ def modelli_dei_giorni(corse, tutti):
     for n in list(range(da)) + strani + list(range(a + 1, len(tutti))):
         uguali = [k for k in sani if specie[k] == specie[n]] or [k for k in veri if k in sani] or veri
         stesso = [k for k in uguali if tutti[k].weekday() == tutti[n].weekday()]
-        # La vigilia non è un giorno come gli altri: si sceglie solo se non c'è altro.
-        copie[n] = max(stesso or uguali, key=lambda k: (not vigilia(tutti[k]), k))
+        # La vigilia non è un giorno come gli altri: si sceglie solo se non c'è altro. Poi il giorno più vicino.
+        copie[n] = min(stesso or uguali, key=lambda k: (vigilia(tutti[k]), abs(k - n)))
     return a, copie, strani

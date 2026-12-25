@@ -20,6 +20,18 @@ final class Dettatura: ObservableObject {
     private var silenzio: Task<Void, Never>?
     private var fine: ((String) -> Void)?
 
+    private var inizio = Date()
+
+    /// La lingua dell'app con il paese, come la vuole il riconoscimento: quello del telefono se la lingua è la stessa.
+    private static func lingua() -> Locale {
+        let codice = Testi.shared.lingua.codice
+        let sue = SFSpeechRecognizer.supportedLocales()
+        func uguale(_ l: Locale) -> Bool { l.language.languageCode?.identifier == codice }
+        if uguale(.current), let c = Locale.current.region?.identifier, let l = sue.first(where: { uguale($0) && $0.region?.identifier == c }) { return l }
+        let paese = ["it": "IT", "en": "GB", "fr": "FR", "es": "ES", "de": "DE", "pt": "PT"][codice] ?? "IT"
+        return sue.first { uguale($0) && $0.region?.identifier == paese } ?? sue.first(where: uguale) ?? Locale(identifier: "\(codice)-\(paese)")
+    }
+
     func comincia(_ fine: @escaping (String) -> Void) async {
         guard !attiva else { return }
         self.fine = fine
@@ -30,7 +42,7 @@ final class Dettatura: ObservableObject {
             negata = true
             return
         }
-        guard let riconoscitore = SFSpeechRecognizer(locale: Locale(identifier: Testi.shared.lingua.codice)), riconoscitore.isAvailable else {
+        guard let riconoscitore = SFSpeechRecognizer(locale: Self.lingua()), riconoscitore.isAvailable else {
             assente = true
             return
         }
@@ -53,12 +65,14 @@ final class Dettatura: ObservableObject {
             motore.prepare()
             try motore.start()
             attiva = true
+            inizio = Date()
             attendi(6)
             compito = Self.riconosci(riconoscitore, r) { [weak self] frase, finita in
                 Task { @MainActor in
                     guard let self, self.attiva else { return }
                     if let frase { self.testo = frase }
-                    if finita, self.testo.isEmpty { self.assente = true } // errore prima di una parola: si dice, non si chiude
+                    // Un errore subito, prima di una parola: si dice. Più tardi è solo silenzio, e si chiude.
+                    if finita, self.testo.isEmpty, Date().timeIntervalSince(self.inizio) < 2 { self.assente = true }
                     if finita { self.chiudi(usa: true) } else { self.attendi(1.6) }
                 }
             }

@@ -17,6 +17,13 @@ final class GestoreRegistro {
 
     func cancellaTutto() { archivio.scrivi(testo: "") }
 
+    /// Aggiunge i giorni di un file di «Esporta tutti i dati»; vero se ce n'erano di nuovi.
+    func unisciFile(_ testo: String) -> Bool {
+        guard let insieme = RegistroPreferiti.shared.unisciFile(testo: testo, qui: leggi(), adessoMs: adesso()) else { return false }
+        archivio.scrivi(testo: RegistroPreferiti.shared.scrivi(registro: insieme))
+        return true
+    }
+
     /// Verso le 23:40, quando le corse di oggi sono finite.
     func programmaInBackground() {
         if acceso { Sfondo.chiedi(.registro, quandoMs: Sfondo.prossime(ora: 23, minuto: 40)) } else { Sfondo.togli(.registro) }
@@ -33,13 +40,7 @@ final class GestoreRegistro {
         guard acceso else { return }
         let ora = adesso()
         ultimoControllo = ora
-        var nuovi: [GiornoTreno] = []
-        for x in ambiente.dati.treniPreferiti() {
-            guard let a = try? await ambiente.viaggiaTreno.andamentoDiOggi(numero: x.numero),
-                  OraRoma.shared.stessoGiorno(a: a.dataPartenzaMs, b: ora),
-                  let giorno = RegistroPreferiti.shared.daAndamento(a: a, t: x, adessoMs: ora) else { continue }
-            nuovi.append(giorno)
-        }
+        let nuovi = (try? await RegistroPreferiti.shared.diStasera(viaggiaTreno: ambiente.viaggiaTreno, treni: ambiente.dati.treniPreferiti(), adessoMs: ora)) ?? []
         guard !nuovi.isEmpty else { return }
         archivio.scrivi(testo: RegistroPreferiti.shared.scrivi(registro: RegistroPreferiti.shared.aggiungi(registro: leggi(), nuovi: nuovi, adessoMs: ora)))
     }

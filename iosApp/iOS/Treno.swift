@@ -50,9 +50,19 @@ struct VistaCorsa: View {
 /// Un treno aperto da una soluzione di viaggio: la corsa di oggi con quel numero.
 struct VistaTrenoNumero: View {
     let numero: Int32
+    /// Due imprese possono dare lo stesso numero a due treni: si mostra il primo e si offre l'altro.
+    @State private var trovati: [Andamento] = []
+    @State private var scelto: String?
 
     var body: some View {
-        VistaAndamento(numero: numero) { vt in try await vt.andamentoDiOggi(numero: numero) }
+        let chiave = { (a: Andamento) in ViaggiaTreno.companion.chiaveCorsa(a: a) }
+        let aperto = scelto ?? trovati.first.map(chiave)
+        VistaAndamento(numero: numero, altri: trovati.filter { chiave($0) != aperto }, onAltro: { scelto = chiave($0) }) { vt in
+            let tutti = try await vt.andamentiDiOggi(numero: numero)
+            trovati = tutti
+            return tutti.first { chiave($0) == scelto } ?? tutti.first
+        }
+        .id(scelto)
     }
 }
 
@@ -161,6 +171,9 @@ struct ContenutoTreno<Extra: View>: View {
 private struct VistaAndamento: View {
     @EnvironmentObject private var ambiente: Ambiente
     let numero: Int32
+    /// Gli altri treni con lo stesso numero, oggi.
+    var altri: [Andamento] = []
+    var onAltro: (Andamento) -> Void = { _ in }
     let carica: (ViaggiaTreno) async throws -> Andamento?
     @State private var caricamento: Caricamento<Andamento?> = .inCorso
     @State private var giro = 0
@@ -187,6 +200,14 @@ private struct VistaAndamento: View {
                         else { messaggio = t(a.soppresso ? .trenoNonSiSegue : .trenoGiaArrivato) }
                     }
                 ) {
+                    if !altri.isEmpty {
+                        GruppoRighe {
+                            ForEach(altri, id: \.dataPartenzaMs) { x in
+                                let parte = x.fermate.first?.partenzaProgrammataMs.map { oraMinuti($0.int64Value) } ?? ""
+                                Button { onAltro(x) } label: { RigaMenu(titolo: "\(x.origineBella) → \(x.destinazioneBella)", sotto: t(.stessoNumero, parte)) }.buttonStyle(.plain)
+                            }
+                        }
+                    }
                     // Funzione «Stima»: solo se il treno è tra due fermate.
                     if ambiente.dati.attiva(funzione: .stima), Stima.shared.tratto(a: a) != nil { RigaStima(andamento: a) }
                     // Treno arrivato in ritardo (o soppresso): il riepilogo da mostrare e che cosa spetta con un biglietto singolo.
@@ -229,7 +250,7 @@ private struct VistaAndamento: View {
         .navigationDestination(item: $dopo) { d in
             switch d {
             case .indennizzo: VistaIndennizzo(andamento: caricato)
-            case .riepilogo: VistaRiepilogoRitardo(numero: numero)
+            case .riepilogo: VistaRiepilogoRitardo(numero: numero, andamento: caricato)
             }
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }

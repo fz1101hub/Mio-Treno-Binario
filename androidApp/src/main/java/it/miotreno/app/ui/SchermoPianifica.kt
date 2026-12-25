@@ -401,20 +401,21 @@ fun SchermataPianifica(
         while (true) {
             for (t in tratte.take(MASSIMO_TRATTE)) {
                 val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
-                prossimi[t.id] = try {
+                prossimi[verso.id] = try {
                     ProssimiTreni.cerca(app.leFrecce, app.viaggiaTreno, verso, 1).firstOrNull()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     // Senza risposta resta quello di prima, finché non è partito.
-                    prossimi[t.id]?.takeIf { it.soluzione.partenzaMs > adessoMs() }
+                    prossimi[verso.id]?.takeIf { it.soluzione.partenzaMs > adessoMs() }
                 }
             }
             delay(AGGIORNA_TRATTE_MS)
         }
     }
     val righe = tratte.take(MASSIMO_TRATTE).mapIndexed { i, t ->
-        SchedaPianifica.riga(t, t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13), prossimi[t.id], i == 0)
+        val verso = t.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
+        SchedaPianifica.riga(t, verso, prossimi[verso.id], i == 0)
     }
 
     val scioperi = scioperiInArrivo(app)
