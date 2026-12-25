@@ -9,7 +9,7 @@ object SalaBlu {
     const val TELEFONO = "+39 02 32 32 32"
 
     /** Numero verde gratuito, solo da telefono fisso in Italia. */
-    const val NUMERO_VERDE = "800 90 60 60"
+    const val NUMERO_VERDE = "800\u00A090\u00A060\u00A060"
 
     const val ONLINE = "https://salabluonline.rfi.it"
     const val ASCENSORI = "https://www.rfi.it/it/stazioni/pagine-stazioni/accessibilita/infoaccessibilita.html"

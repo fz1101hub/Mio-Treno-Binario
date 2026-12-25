@@ -228,6 +228,8 @@ revisione solo sulle correzioni. Le regole nuove da ricordare:
 - **Aggiornamenti a schermo.** `MentreSiVede` (Android) e `.mentreSiVede` (iPhone) sono l'unico modo di rileggere una fonte: si fermano fuori
   dalla schermata.
 - **iPhone bloccato.** `ArchivioFile.bloccato`: a telefono mai sbloccato i dati non si leggono, quindi non si scrivono.
+- **Mail del biglietto su iPhone.** L'estensione `iosApp/Condividi` legge il testo e lo lascia nel gruppo condiviso (`DatiWidget.biglietto`): i dati li scrive
+  solo l'app, che apre «Viaggi in programma» da confermare. Su Android è l'intent `SEND` di `MainActivity`.
 - **Rilasci.** `orario-pubblicato.sh` e `citta-pubblicate.sh` fermano «Rilascio» se gli orari mancano o hanno più di dieci giorni.
 
 **Quando una fonte cambia.** Il rapporto (`ci-risultati/orari/rapporto.md`, `ci-risultati/citta/rapporto.md`) dice quale non risponde o non si legge.

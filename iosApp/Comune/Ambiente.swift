@@ -14,6 +14,8 @@ final class Ambiente: ObservableObject {
     let copie: CopieSicurezza
     /// Il file di Mio Treno arrivato da un'altra app, in attesa della conferma in «Allinea».
     @Published var fileDaUnire: String?
+    /// La conferma del biglietto condivisa da Mail o Messaggi, da leggere in «Viaggi in programma».
+    @Published var testoBiglietto: String?
     let viaggiaTreno = ViaggiaTreno()
     let leFrecce = LeFrecce()
     let monitorRfi = MonitorRfi()

@@ -84,6 +84,8 @@ fun AppMioTreno(app: MioTrenoApp) {
     val apriTreno: (Int) -> Unit = { numero -> nav.vai("trenoNumero/$numero") }
     // La tratta aperta in «Le tue partenze» (da Pianifica, Per te o i widget); null = la prima.
     var trattaAttiva by rememberSaveable { mutableStateOf<String?>(null) }
+    // Il verso scelto da una scorciatoia dell'icona («ritorno» o «andata», e quando); null = quello del momento.
+    var versoChiesto by rememberSaveable { mutableStateOf<String?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
     var casaPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var lavoroPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
@@ -125,14 +127,11 @@ fun AppMioTreno(app: MioTrenoApp) {
                 nav.navigate("inViaggio") { launchSingleTop = true }
             }
             richiesta in MainActivity.APRIBILI -> nav.navigate(richiesta) { launchSingleTop = true }
-            // Dalle scorciatoie dell'icona: i treni di adesso, nel verso scelto.
+            // Dalle scorciatoie dell'icona: le partenze di adesso, nel verso scelto (come su iPhone).
             richiesta.startsWith(MainActivity.APRI_TRATTA) || richiesta.startsWith(MainActivity.APRI_RITORNO) -> {
-                val tratta = dati.tratte().firstOrNull { it.id == richiesta.substringAfter(':') } ?: return@LaunchedEffect
-                val verso = if (richiesta.startsWith(MainActivity.APRI_RITORNO)) tratta.ritorno() else tratta
-                piano.da = verso.da
-                piano.a = verso.a
-                piano.adesso()
-                nav.navigate("risultati") { launchSingleTop = true }
+                trattaAttiva = richiesta.substringAfter(':')
+                versoChiesto = (if (richiesta.startsWith(MainActivity.APRI_RITORNO)) "ritorno " else "andata ") + adessoMs()
+                vaiAScheda(nav, Scheda.PARTENZE.rotta)
             }
             // Dalla notifica «soppresso» o «molto in ritardo» del treno seguito.
             richiesta.startsWith(MainActivity.APRI_PIANO_B) -> {
@@ -146,6 +145,7 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             richiesta.startsWith(MainActivity.APRI_PARTENZE) -> {
                 trattaAttiva = richiesta.substringAfter(':').ifEmpty { null }
+                versoChiesto = null
                 vaiAScheda(nav, Scheda.PARTENZE.rotta)
             }
             richiesta.startsWith(MainActivity.APRI_STAZIONE) -> {
@@ -242,6 +242,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onVediTutte = { vaiAScheda(nav, Scheda.PARTENZE.rotta) },
                     onTratta = { id ->
                         trattaAttiva = id
+                        versoChiesto = null
                         vaiAScheda(nav, Scheda.PARTENZE.rotta)
                     },
                 )
@@ -300,6 +301,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataLeTuePartenze(
                     app = app,
                     attiva = trattaAttiva,
+                    versoChiesto = versoChiesto,
                     onAvvisi = { nav.vai("avvisi") },
                     onCorsa = { t -> apriDettaglio(t.soluzione) },
                     onPrimoUltimo = { t -> nav.vai("primoUltimo/${t.id}") },
@@ -383,6 +385,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     },
                     onApriTratta = { t ->
                         trattaAttiva = t.id
+                        versoChiesto = null
                         vaiAScheda(nav, Scheda.PARTENZE.rotta)
                     },
                     onAggiungiTratta = { nav.vai("scegli/nuovaDa") },

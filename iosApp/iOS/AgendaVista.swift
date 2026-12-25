@@ -37,6 +37,7 @@ struct ContenutoAgenda: View {
             Text(t(.agendaIncolla)).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.testo)
             TextField(t(.agendaIncolla), text: testo, axis: .vertical).lineLimit(4...10).font(.callout).textInputAutocapitalization(.never)
                 .padding(12).background(Binario.riempimento, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            if testo.wrappedValue.isEmpty { Text(t(.agendaCondividi)).font(.footnote).foregroundStyle(Binario.testo2) }
             if !testo.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(trovato ?? t(.agendaNonTrovato)).font(.footnote.weight(.semibold)).foregroundStyle(trovato != nil ? Binario.ok : Binario.avviso)
             }
@@ -135,6 +136,11 @@ struct VistaAgenda: View {
         }
         .navigationDestination(item: $treno) { n in VistaTrenoNumero(numero: n) }
         .task { await ambiente.aggiornaScioperi() }
+        .onChange(of: ambiente.testoBiglietto, initial: true) { _, nuovo in
+            guard let nuovo else { return }
+            testo = nuovo
+            ambiente.testoBiglietto = nil
+        }
     }
 }
 

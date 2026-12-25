@@ -105,6 +105,12 @@ enum DatiWidget {
     /// Da chiamare nei widget e sull'orologio prima di cercare i treni.
     static func usaSoluzioni() { ProssimiTreni.shared.calcolo = CalcoloSalvato(testo: soluzioni()) }
 
+    /// La conferma del biglietto condivisa da un'altra app (estensione Condividi), finché l'app non la prende.
+    static var biglietto: String? {
+        get { UserDefaults(suiteName: gruppo)?.string(forKey: "biglietto.condiviso") }
+        set { UserDefaults(suiteName: gruppo)?.set(newValue, forKey: "biglietto.condiviso") }
+    }
+
     /// Salva la stazione del widget; restituisce true se è cambiata.
     static func salva(_ stazione: Stazione?) -> Bool {
         guard let archivio = UserDefaults(suiteName: gruppo) else { return false }

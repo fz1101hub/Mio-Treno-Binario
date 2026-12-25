@@ -70,11 +70,11 @@ object Formati {
         return if (Testi.lingua == Lingua.EN) testo.replace(',', '.') else testo
     }
 
-    /** 1990 → "19,90 €" (in inglese "€19.90"). */
+    /** 1990 → "19,90 €" (in inglese "€19.90"), con uno spazio che non va a capo. */
     fun euro(centesimi: Int): String {
         val intero = centesimi / 100
         val resto = centesimi % 100
         val decimali = if (resto < 10) "0$resto" else resto.toString()
-        return if (Testi.lingua == Lingua.EN) "€$intero.$decimali" else "$intero,$decimali €"
+        return if (Testi.lingua == Lingua.EN) "€$intero.$decimali" else "$intero,$decimali\u00A0€"
     }
 }

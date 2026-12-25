@@ -269,6 +269,8 @@ fun SchermataLeTuePartenze(
     app: MioTrenoApp,
     /** La tratta da mostrare (id); null = la prima. */
     attiva: String?,
+    /** Da una scorciatoia dell'icona: comincia con «ritorno» o «andata»; null = il verso del momento. */
+    versoChiesto: String? = null,
     onAvvisi: () -> Unit,
     onCorsa: (ProssimoTreno) -> Unit,
     onPrimoUltimo: (Tratta) -> Unit,
@@ -280,10 +282,13 @@ fun SchermataLeTuePartenze(
     val stato by app.stato.collectAsStateWithLifecycle()
     val tratte = remember(stato) { app.dati.tratteDa(stato) }
     val preferiti = remember(stato) { app.dati.treniPreferitiDa(stato).map { it.numero }.toSet() }
-    var girata by rememberSaveable(attiva) { mutableStateOf(false) }
     var quanti by rememberSaveable { mutableIntStateOf(QUANTI_INIZIALI) }
     var giro by remember { mutableIntStateOf(0) }
     val base = tratte.firstOrNull { it.id == attiva } ?: tratte.firstOrNull()
+    var girata by rememberSaveable(attiva, versoChiesto) {
+        val delRitorno = base != null && base.versoDelMomento(adessoMs(), app.dati.ritornoDalle13).id != base.id
+        mutableStateOf(versoChiesto != null && delRitorno != versoChiesto.startsWith("ritorno"))
+    }
     val tratta = base?.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)?.let { if (girata) Tratta(it.id + "-girata", it.a, it.da) else it }
 
     var treni by remember { mutableStateOf<List<ProssimoTreno>>(emptyList()) }

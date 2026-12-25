@@ -100,8 +100,8 @@ class LeFrecceTest {
         assertEquals("45 min", Formati.durata(45))
         assertEquals("Diretto", Formati.cambi(0))
         assertEquals("2 cambi", Formati.cambi(2))
-        assertEquals("19,90 €", Formati.euro(1990))
-        assertEquals("4,05 €", Formati.euro(405))
+        assertEquals("19,90\u00A0€", Formati.euro(1990))
+        assertEquals("4,05\u00A0€", Formati.euro(405))
         Testi.lingua = Lingua.EN
         assertEquals("€19.90", Formati.euro(1990))
         Testi.lingua = Lingua.IT
