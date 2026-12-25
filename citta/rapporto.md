@@ -46,7 +46,7 @@
 - Taranto: taranto-0: ValueError nessuna corsa nei prossimi giorni
 - Brindisi: orario solo fino al 2026-12-31
 - Palermo: orario solo fino al 2026-12-31
-- Catania: catania-1: ValueError nessuna linea urbana: 3 23M, 3 27M, 3 28M, 3 29M, 3 3, 3 1, 3 3A, 3 3B, 3 3C, 3 4, 3 4A, 3 5A
+- Catania: catania-1: ValueError nessuna corsa nei prossimi giorni
 - Messina: orario solo fino al 2026-12-31
-- Sassari: sassari-0: RuntimeError atpsassari.it: RuntimeError HTTP 301; atpsassari.it: RuntimeError HTTP 301; www.atpsassari.it: RuntimeError HTTP 301
-- Nuoro: nuoro-0: RuntimeError www.atpnuoro.it: RuntimeError HTTP 301; www.atpnuoro.it: RuntimeError HTTP 301
+- Sassari: sassari-0: RuntimeError atpsassari.it: RuntimeError HTTP 301 verso http://www.google.com/; atpsassari.it: RuntimeError HTTP 301 verso http://www.google.com/; www.atpsassari.it: RuntimeError HTTP 301 verso http://www.google.c
+- Nuoro: nuoro-0: RuntimeError www.atpnuoro.it: RuntimeError HTTP 301 verso http://www.google.com/; www.atpnuoro.it: RuntimeError HTTP 301 verso http://www.google.com/
