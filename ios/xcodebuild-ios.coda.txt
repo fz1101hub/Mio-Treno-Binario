@@ -1,3 +1,89 @@
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/FerrovieVista.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreLavori.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRegistro.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRiepilogo.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRinnovo.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreScioperi.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSegui.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 Compiling\ PuntualitaVista.swift,\ Risultati.swift,\ RitardiVista.swift,\ Scorciatoie.swift,\ SeguiTreno.swift,\ Sfondo.swift,\ SincroICloud.swift,\ SincroVista.swift,\ Siri.swift,\ Stazione.swift,\ Stile.swift,\ SvegliaVista.swift,\ Testo.swift,\ Tratte.swift,\ Treno.swift,\ ViaggiLavoroVista.swift,\ VistaSemplice.swift,\ WidgetComune.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PuntualitaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Risultati.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/RitardiVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Scorciatoie.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Sfondo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SincroICloud.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SincroVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Siri.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Stazione.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SvegliaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Testo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Tratte.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Treno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/ViaggiLavoroVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/WidgetComune.swift /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'MioTreno' from project 'MioTreno')
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PuntualitaVista.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Risultati.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/RitardiVista.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Scorciatoie.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Sfondo.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SincroICloud.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SincroVista.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Siri.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Stazione.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Stile.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SvegliaVista.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Testo.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Tratte.swift (in target 'MioTreno' from project 'MioTreno')
+    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
+    
+
 SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Treno.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
@@ -9,97 +95,12 @@ SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario
 SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
-/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift:81:37: error: incorrect argument label in call (have 'tratta:ritorno:treno:piedi:adessoMs:', expected 'tratta:ritorno:treni:piedi:adessoMs:')
-            v: Semplice.shared.vista(tratta: tratta, ritorno: ritorno, treno: prossimo, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: adesso()),
-                                    ^                                  ~~~~~
-                                                                       treni
-/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift:81:79: error: cannot convert value of type 'ProssimoTreno?' to expected argument type '[ProssimoTreno]'
-            v: Semplice.shared.vista(tratta: tratta, ritorno: ritorno, treno: prossimo, piedi: piedi.map { KotlinInt(int: $0) }, adessoMs: adesso()),
-                                                                              ^
 
 SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/WidgetComune.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
 
 SwiftCompile normal arm64 /Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Build/Intermediates.noindex/MioTreno.build/Debug-iphonesimulator/MioTreno.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 Compiling\ Impostazioni.swift,\ Informazioni.swift,\ LavoriVista.swift,\ LettoreCalendario.swift,\ Locali.swift,\ Mattino.swift,\ MioTrenoApp.swift,\ Numeri.swift,\ Orari.swift,\ OrarioSulTelefono.swift,\ Partenze.swift,\ PerTe.swift,\ Pianifica.swift,\ PianoBVista.swift,\ PortaAPorta.swift,\ PosizioneTelefono.swift,\ Preferenze.swift,\ Preferiti.swift,\ PrimoUltimo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Impostazioni.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Informazioni.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LavoriVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LettoreCalendario.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Locali.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Mattino.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/MioTrenoApp.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Numeri.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Orari.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/OrarioSulTelefono.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Partenze.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PerTe.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Pianifica.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PianoBVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PortaAPorta.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PosizioneTelefono.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferiti.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PrimoUltimo.swift (in target 'MioTreno' from project 'MioTreno')
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Impostazioni.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Informazioni.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LavoriVista.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/LettoreCalendario.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Locali.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Mattino.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/MioTrenoApp.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Numeri.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Orari.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/OrarioSulTelefono.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Partenze.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PerTe.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Pianifica.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PianoBVista.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PortaAPorta.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PosizioneTelefono.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferiti.swift (in target 'MioTreno' from project 'MioTreno')
-    cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
-    
-
-SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/PrimoUltimo.swift (in target 'MioTreno' from project 'MioTreno')
     cd /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp
     
 
@@ -113,8 +114,7 @@ SwiftDriver\ Compilation\ Requirements MioTreno normal arm64 com.apple.xcode.too
 
 
 The following build commands failed:
-	SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AccessibilitaVista.swift (in target 'MioTreno' from project 'MioTreno')
-	SwiftCompile normal arm64 Compiling\ Abbonamento.swift,\ AccessibilitaVista.swift,\ AgendaVista.swift,\ Ambiente.swift,\ ApriMioTreno.swift,\ AttivitaTreno.swift,\ Avvisi.swift,\ CambioOrarioVista.swift,\ Collegamento.swift,\ Componenti.swift,\ Dettaglio.swift,\ Dettatura.swift,\ FerrovieVista.swift,\ GestoreLavori.swift,\ GestoreRegistro.swift,\ GestoreRiepilogo.swift,\ GestoreRinnovo.swift,\ GestoreScioperi.swift,\ GestoreSegui.swift,\ GestoreSveglia.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Abbonamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AccessibilitaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AgendaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Avvisi.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/CambioOrarioVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Collegamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Componenti.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Dettaglio.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Dettatura.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/FerrovieVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreLavori.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRegistro.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRiepilogo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRinnovo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreScioperi.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSegui.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSveglia.swift (in target 'MioTreno' from project 'MioTreno')
-	SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/VistaSemplice.swift (in target 'MioTreno' from project 'MioTreno')
+	SwiftCompile normal arm64 Compiling\ Abbonamento.swift,\ AccessibilitaVista.swift,\ AgendaVista.swift,\ Ambiente.swift,\ ApriMioTreno.swift,\ AttivitaTreno.swift,\ Avvisi.swift,\ AzioniSegui.swift,\ CambioOrarioVista.swift,\ Collegamento.swift,\ Componenti.swift,\ Dettaglio.swift,\ Dettatura.swift,\ FerrovieVista.swift,\ GestoreLavori.swift,\ GestoreRegistro.swift,\ GestoreRiepilogo.swift,\ GestoreRinnovo.swift,\ GestoreScioperi.swift,\ GestoreSegui.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Abbonamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AccessibilitaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/AgendaVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Ambiente.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/ApriMioTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AttivitaTreno.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Avvisi.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/AzioniSegui.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/CambioOrarioVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Comune/Collegamento.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Componenti.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Dettaglio.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Dettatura.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/FerrovieVista.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreLavori.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRegistro.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRiepilogo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreRinnovo.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreScioperi.swift /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/GestoreSegui.swift (in target 'MioTreno' from project 'MioTreno')
+	SwiftCompile normal arm64 /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Abbonamento.swift (in target 'MioTreno' from project 'MioTreno')
 	Building project MioTreno with scheme MioTreno and configuration Debug
-(4 failures)
+(3 failures)
