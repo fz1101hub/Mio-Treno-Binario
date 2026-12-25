@@ -3,10 +3,10 @@
 Uso (in CI, workflow «Orari delle città»; sempre con python3 -I, quello che si scarica sono dati non fidati):
     python3 -I tools/citta/costruisci_citta.py <cartella-archivi> <cartella-uscita> [--precedenti <cartella>] [--locale]
 
-Per ogni città di citta.json scrive <uscita>/<id>.bin (tutti i mezzi) e, per tutte insieme, <uscita>/ferro.bin (solo metro,
-tram, funicolari, ascensori e navette su rotaia: sta dentro l'app). «indice.json» elenca i pacchetti con riquadro, peso,
-impronta e ultimo giorno; «rapporto.md» dice com'è andata. Una città che non si scarica o non passa i controlli tiene il
-pacchetto di prima (--precedenti), finché vale. Con --locale non si scarica niente: valgono gli archivi già nella cartella.
+Per ogni città di citta.json scrive <uscita>/<id>.bin, con tutti i mezzi: in tutto sono un paio di MB, quindi stanno dentro
+l'app. «indice.json» elenca i pacchetti con riquadro, peso, impronta e ultimo giorno; «rapporto.md» dice com'è andata. Una
+città che non si scarica o non passa i controlli tiene il pacchetto di prima (--precedenti), finché vale. Con --locale non si
+scarica niente: valgono gli archivi già nella cartella.
 
 Formato «MTU1»: la firma, u32 little endian con la lunghezza estratta, poi un flusso deflate (senza intestazione zlib) con,
 in numeri a lunghezza variabile (7 bit per volta, prima i bassi; «z» = con segno, zigzag):
@@ -113,17 +113,35 @@ PICCOLE = {"di", "del", "della", "dello", "dei", "degli", "delle", "da", "dal", 
 PICCOLE.discard("san")
 SIGLE = {"FS", "FL1", "FL2", "FL3", "FL4", "FL5", "FL6", "FL7", "FL8", "QT8", "RAI", "INPS", "INAIL", "ASL", "USL", "ACI", "CNR", "CTO", "EUR", "GRA", "IKEA", "ENI", "ENEA", "IBM", "ITIS", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "M1", "M2", "M3", "M4", "M5"}
 CODICE = re.compile(r"^(?:fermata\s+)?\d+\s*-\s*(?=\S)", re.IGNORECASE)
-CODA = re.compile(r"\s*(?:/IMP\s*SPEC|\((?:capolinea|lav\.|lavori|provv)[^)]*\))\s*$", re.IGNORECASE)
+CODA = re.compile(r"\s*(?:/IMP\s*SPEC|_Asc\d*|\((?:MA|MB1?|MC)\)|\((?:capolinea|lav\.|lavori|provv)[^)]*\))\s*$", re.IGNORECASE)
+# «Facolta`», «Mondovi'» → «Facoltà», «Mondovì»; «Po'», «Ca' Foscari» e «Pra'» sono giusti così.
+ACCENTO = re.compile(r"\b([^\W\d_]*)([aeiouAEIOU])['`´](?=\W|$)")
+TRONCHE = {"po", "ca", "de", "pra", "vo", "fra", "mo", "to", "di", "da", "ne", "a", "be", "co", "su", "va", "sta", "que", "pe"}
+GRAVI = dict(zip("aeiouAEIOU", "àèìòùÀÈÌÒÙ"))
+MINUSCOLE = re.compile(r"(?<=[^\W\d_] )(Di|Del|Della|Dello|Dei|Degli|Delle|Da|Dal|Dalla|Al|Alla|Ai|Alle|Ed|Con)(?= )")
 PAROLA = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?|\d+[^\W_]*", re.UNICODE)
 
 
 def bello(nome):
     """«P.LE PRENESTINO» → «P.le Prenestino», «v.le lunigiana» → «V.le Lunigiana». I nomi già scritti bene restano."""
     nome = CODICE.sub("", CODA.sub("", " ".join(nome.split())))
+    nome = ACCENTO.sub(lambda m: m.group(0) if (m.group(1) + m.group(2)).lower() in TRONCHE else m.group(1) + GRAVI[m.group(2)], nome)
+    nome = maiuscole(nome)
+    # Gli ultimi ritocchi, anche ai nomi scritti metà e metà: «Tiburtina F.s.», «S.agnese», «Parco Di Centocelle», «Eur».
+    nome = re.sub(r"\bF\.\s?[sS]\.?(?=\W|$)", "FS", nome)
+    nome = re.sub(r"\bS\.m\.", "S.M.", nome)
+    nome = re.sub(r"\bS\.([^\W\d_])(?=[^\W\d_]{2})", lambda m: "S. " + m.group(1).upper(), nome)
+    nome = re.sub(r"\bEur\b", "EUR", nome)
+    nome = re.sub(r"\b[Pp]\. ?([Zz]{1,2}[Aa])\b", lambda m: "P." + m.group(1).lower(), nome)
+    nome = re.sub(r"(?<= )D'([^\W\d_])", lambda m: "d'" + m.group(1).upper(), nome)
+    return MINUSCOLE.sub(lambda m: m.group(1).lower(), nome)[:80]
+
+
+def maiuscole(nome):
     lettere = [c for c in nome if c.isalpha()]
     if not lettere or not (all(c.isupper() for c in lettere) or all(c.islower() for c in lettere)):
         # «QT8» o «Stazione di Mestre»: è già a posto (se una parola sola è tutta maiuscola è una sigla).
-        return nome[:80]
+        return nome
     if len(lettere) <= 3 and nome.isupper() and " " not in nome:
         return nome
 
@@ -151,7 +169,7 @@ def bello(nome):
             return giu
         return giu.capitalize()
 
-    return PAROLA.sub(parola, nome)[:80]
+    return PAROLA.sub(parola, nome)
 
 
 def normale(nome):
@@ -181,8 +199,11 @@ class Fonte:
         aziende = {a: n for a, n in tabella(z, "agency.txt", ("agency_id", "agency_name"))}
         senza = [normale(x) for x in conf.get("senza", [])]
         self.linee = {}
+        tipi = {int(k): v for k, v in conf.get("tipi", {}).items()}
+        visti = defaultdict(int)
         for rid, ag, corto, lungo, tipo, colore in tabella(z, "routes.txt", ("route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color")):
-            m = modo(intero(tipo))
+            visti[f"{tipo} {corto}"[:20]] += 1
+            m = tipi.get(intero(tipo), modo(intero(tipo)))
             if m is None or (conf.get("ferro") and m not in FERRO):
                 continue
             nome_az = normale(aziende.get(ag, next(iter(aziende.values()), "") if len(aziende) == 1 else ""))
@@ -190,7 +211,7 @@ class Fonte:
                 continue
             self.linee[rid] = (m, corto, lungo, colore if re.fullmatch(r"[0-9A-Fa-f]{6}", colore) else "", aziende.get(ag, ""))
         if not self.linee:
-            raise ValueError("nessuna linea urbana")
+            raise ValueError("nessuna linea urbana, solo " + ", ".join(list(visti)[:8]))
         servizi = self.giorni(z, primo)
         self.corse = {}
         self.prolunga(z, servizi)
@@ -326,7 +347,7 @@ class Rete:
         self.legate[chiave] = len(self.fermate) - 1
         return len(self.fermate) - 1
 
-    def aggiungi(self, fonte, conf, citta, solo=None):
+    def aggiungi(self, fonte, conf, citta):
         riquadro = citta.get("riquadro")
         nomi = {**citta.get("linee", {}), **conf.get("linee", {})}
         az = self.aziende.setdefault((conf.get("azienda", ""), conf["attribuzione"]), len(self.aziende))
@@ -335,8 +356,6 @@ class Rete:
         for tid, passaggi in fonte.passaggi.items():
             rid, giorni, verso = fonte.corse[tid]
             m, corto, lungo, colore, azienda = fonte.linee[rid]
-            if solo and m not in solo:
-                continue
             utili = [(s, t) for s, t in passaggi if dentro[s]]
             if len(utili) < 2:
                 continue
@@ -349,7 +368,7 @@ class Rete:
                 tempi.append(t)
             if len(fila) < 2:
                 continue
-            nome, intero_ = self.nome(m, corto, lungo, nomi)
+            m, nome, intero_ = self.nome(m, corto, lungo, nomi)
             linea = self.linee.setdefault((m, nome, intero_, az), len(self.linee))
             if colore and colore.upper() not in ("FFFFFF", "000000"):
                 self.colori.setdefault(linea, int(colore, 16) + 1)
@@ -367,15 +386,16 @@ class Rete:
 
     @staticmethod
     def nome(m, corto, lungo, nomi):
-        """Il nome della linea e, se «Metro B» non basta, quello intero («Funicolare di Mergellina», «Marconi Express»)."""
+        """Il modo, il nome della linea e, se «Metro B» non basta, quello intero («Marconi Express»). In citta.json: «B», «=nome
+        intero» o «5=nome intero» se anche il modo è sbagliato."""
         for k in (f"{m}:{corto}", corto):
             if k in nomi:
-                v = nomi[k]
-                return (v, "") if not v.startswith("=") else ("", v[1:])
+                prima, uguale, v = nomi[k].partition("=")
+                return (int(prima or m), "", v) if uguale else (m, prima, "")
         corto = " ".join(corto.split())[:16]
         if m in (ASCENSORE, FUNICOLARE, NAVETTA) and lungo:
-            return corto, bello(lungo)[:60]
-        return corto or bello(lungo)[:24], ""
+            return m, corto, bello(lungo)[:60]
+        return m, corto or bello(lungo)[:24], ""
 
     # --- Scrittura ---
 
@@ -542,7 +562,6 @@ def main():
             vecchi = {v["id"]: v for v in json.load(open(os.path.join(precedenti, "indice.json"), encoding="utf-8"))["citta"]}
         except (OSError, ValueError, KeyError):
             pass
-    ferro = Rete()
     indice, tabella_md, avvisi, aperte = [], [], [], {}
     for c in citta:
         inizio = time.time()
@@ -556,7 +575,6 @@ def main():
                     aperte[chiave] = Fonte(percorso, conf, primo)
                     da.append(url.split("/")[2] if "/" in url else url)
                 rete.aggiungi(aperte[chiave], conf, c)
-                ferro.aggiungi(aperte[chiave], conf, c, solo=FERRO)
             except Exception as e:  # noqa: BLE001 - ogni fonte è a sé
                 note.append(f"{chiave}: {type(e).__name__} {orari.pulito(e)}")
                 aperte.pop(chiave, None)
@@ -587,15 +605,13 @@ def main():
         tabella_md.append(f"| {c['nome']} | {esito} | {round(voce['byte'] / 1024)} | {misure.get('fermate', '')} | {misure.get('ferro', '')} + {misure.get('bus', '')} | "
                           f"{misure.get('profili', '')} | {voce['ultimo']} | {', '.join(da)} |")
         print(c["id"], esito, voce["byte"], json.dumps(misure), f"{time.time() - inizio:.0f}s", *note, flush=True)
-    if not ferro.percorsi:
-        raise SystemExit("nessuna rete su ferro")
-    dati, misure = ferro.byte(primo)
-    misure.pop("riquadro")
-    open(os.path.join(uscita, "ferro.bin"), "wb").write(dati)
-    print("ferro", len(dati), json.dumps(misure))
-    json.dump({"formato": "MTU1", "data": oggi.isoformat(), "ferro": {"byte": len(dati), "sha256": hashlib.sha256(dati).hexdigest(), "ultimo": ferro.ultimo_giorno(primo).isoformat()}, "citta": indice},
+    if not indice:
+        raise SystemExit("nessuna città")
+    peso = sum(v["byte"] for v in indice)
+    print("in tutto", len(indice), "città,", peso, "byte")
+    json.dump({"formato": "MTU1", "data": oggi.isoformat(), "citta": indice},
               open(os.path.join(uscita, "indice.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    md = [f"### Orari delle città, {oggi.isoformat()}", "", f"Metro, tram e funicolari di tutte: {round(len(dati) / 1024)} KB, {misure['linee']} linee, {misure['fermate']} fermate.", "",
+    md = [f"### Orari delle città, {oggi.isoformat()}", "", f"{len(indice)} città, {round(peso / 1024)} KB in tutto.", "",
           "| Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |", "|---|---|---|---|---|---|---|---|"] + tabella_md
     if avvisi:
         md += ["", "**Da guardare**", ""] + [f"- {a}" for a in avvisi]

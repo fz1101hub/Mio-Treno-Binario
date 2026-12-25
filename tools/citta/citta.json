@@ -1,15 +1,15 @@
 {
-  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
+  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «linee»: i nomi da mostrare al posto delle sigle. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
   "citta": [
-    {"id": "roma", "nome": "Roma", "fonti": [
+    {"id": "roma", "nome": "Roma", "linee": {"MEA": "A", "MEB": "B", "MEB1": "B1", "MEC": "C"}, "fonti": [
       {"url": ["https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"], "azienda": "ATAC", "attribuzione": "Roma Servizi per la Mobilità"}]},
-    {"id": "milano", "nome": "Milano", "fonti": [
+    {"id": "milano", "nome": "Milano", "linee": {"1:1": "M1", "1:2": "M2", "1:3": "M3", "1:4": "M4", "1:5": "M5"}, "fonti": [
       {"url": ["https://dati.comune.milano.it/gtfs.zip", "https://dati.comune.milano.it/dataset/ae3f3db9-de61-45b7-94e7-9395c0e3ef53/resource/6251f156-4c74-4a0b-904e-01bcb701a686/download/gtfs.zip"], "azienda": "ATM", "attribuzione": "Comune di Milano / AMAT, dati ATM, CC BY 4.0"}]},
-    {"id": "torino", "nome": "Torino", "fonti": [
+    {"id": "torino", "nome": "Torino", "linee": {"4:79": "=Dentera Sassi–Superga"}, "fonti": [
       {"url": ["https://www.gtt.to.it/open_data/gtt_gtfs.zip", "https://files.mobilitydatabase.org/mdb-2687/latest.zip"], "azienda": "GTT", "attribuzione": "GTT S.p.A."}]},
-    {"id": "napoli", "nome": "Napoli", "fonti": [
+    {"id": "napoli", "nome": "Napoli", "linee": {"L1": "1", "L6": "6", "F1": "=Funicolare di Chiaia", "F2": "=Funicolare di Montesanto", "F3": "=Funicolare Centrale", "F4": "=Funicolare di Mergellina", "CHIAIA": "5=Ascensore Chiaia", "ACTON": "5=Ascensore Acton", "ECHIA": "5=Ascensore Monte Echia", "VENTA": "5=Ascensore Ventaglieri", "SANITA": "5=Ascensore Sanità", "ALIB": "=Alibus"}, "fonti": [
       {"url": ["https://www.anm.it/google/google-transit.zip"], "azienda": "ANM", "attribuzione": "ANM Azienda Napoletana Mobilità", "senza": ["FS", "Trenitalia"]}]},
-    {"id": "genova", "nome": "Genova", "fonti": [
+    {"id": "genova", "nome": "Genova", "linee": {"MM": "=Metropolitana di Genova", "FGR": "=Ferrovia Principe–Granarolo", "FRI": "=Funicolare Zecca–Righi", "VLB": "=Volabus"}, "fonti": [
       {"url": ["https://www.amt.genova.it/amt/GTFS/GTFS_AMT_GENOVA.zip", "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip"], "azienda": "AMT", "attribuzione": "AMT Genova / Comune di Genova, CC BY 4.0"}]},
     {"id": "bologna", "nome": "Bologna", "fonti": [
       {"pagina": "https://solweb.tper.it/web/tools/open-data/open-data.aspx", "modello": "filename=gommagtfsbo&(?:amp;)?version=(\\d{8})", "url": ["https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsbo&version={versione}&format=zip"], "versione": "20261006", "azienda": "TPER", "attribuzione": "TPER S.p.A., CC BY 3.0 IT"},
@@ -19,20 +19,26 @@
     {"id": "firenze", "nome": "Firenze", "riquadro": [43.66, 43.92, 11.0, 11.42], "fonti": [
       {"id": "gest", "url": ["https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/1f62d551-65f4-49f8-9a99-e19b02077be3/download/gest.gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / GEST S.p.A., CC BY 4.0"},
       {"id": "toscana", "url": ["https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / Autolinee Toscane, CC BY 4.0", "senza": ["GEST", "Trenitalia", "TFT", "Trasporto Ferroviario Toscano"]}]},
-    {"id": "pisa", "nome": "Pisa", "riquadro": [43.64, 43.79, 10.25, 10.52], "fonti": [{"id": "toscana"}]},
-    {"id": "livorno", "nome": "Livorno", "riquadro": [43.46, 43.62, 10.27, 10.41], "fonti": [{"id": "toscana"}]},
-    {"id": "lucca", "nome": "Lucca", "riquadro": [43.80, 43.90, 10.42, 10.62], "fonti": [{"id": "toscana"}]},
-    {"id": "siena", "nome": "Siena", "riquadro": [43.27, 43.37, 11.25, 11.41], "fonti": [{"id": "toscana"}]},
-    {"id": "arezzo", "nome": "Arezzo", "riquadro": [43.42, 43.52, 11.80, 11.95], "fonti": [{"id": "toscana"}]},
-    {"id": "prato-pistoia", "nome": "Prato e Pistoia", "riquadro": [43.82, 43.98, 10.85, 11.16], "fonti": [{"id": "toscana"}]},
+    {"id": "pisa", "nome": "Pisa", "riquadro": [43.64, 43.79, 10.25, 10.52], "fonti": [
+      {"id": "toscana"}]},
+    {"id": "livorno", "nome": "Livorno", "riquadro": [43.46, 43.62, 10.27, 10.41], "fonti": [
+      {"id": "toscana"}]},
+    {"id": "lucca", "nome": "Lucca", "riquadro": [43.8, 43.9, 10.42, 10.62], "fonti": [
+      {"id": "toscana"}]},
+    {"id": "siena", "nome": "Siena", "riquadro": [43.27, 43.37, 11.25, 11.41], "fonti": [
+      {"id": "toscana"}]},
+    {"id": "arezzo", "nome": "Arezzo", "riquadro": [43.42, 43.52, 11.8, 11.95], "fonti": [
+      {"id": "toscana"}]},
+    {"id": "prato-pistoia", "nome": "Prato e Pistoia", "riquadro": [43.82, 43.98, 10.85, 11.16], "fonti": [
+      {"id": "toscana"}]},
     {"id": "venezia", "nome": "Venezia e Mestre", "fonti": [
       {"url": ["https://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_aut.zip"], "azienda": "ACTV", "attribuzione": "ACTV S.p.A."},
       {"url": ["https://actv.avmspa.it/sites/default/files/attachments/opendata/navigazione/actv_nav.zip"], "azienda": "ACTV", "attribuzione": "ACTV S.p.A."}]},
     {"id": "treviso", "nome": "Treviso", "fonti": [
       {"url": ["https://mobilitadimarca.it/treviso/google_transit.zip"], "azienda": "Mobilità di Marca", "attribuzione": "Mobilità di Marca, CC BY 4.0"}]},
-    {"id": "trento", "nome": "Trento e Rovereto", "fonti": [
+    {"id": "trento", "nome": "Trento e Rovereto", "linee": {"0:Fu": "5=Funivia Trento–Sardagna"}, "fonti": [
       {"url": ["https://www.trentinotrasporti.it/opendata/google_transit_urbano_tte.zip"], "azienda": "Trentino Trasporti", "attribuzione": "Trentino Trasporti, CC BY 4.0"}]},
-    {"id": "bolzano", "nome": "Bolzano e Merano", "riquadro": [46.40, 46.72, 11.08, 11.42], "fonti": [
+    {"id": "bolzano", "nome": "Bolzano e Merano", "riquadro": [46.4, 46.72, 11.08, 11.42], "fonti": [
       {"url": ["https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw"], "azienda": "südtirolmobil", "attribuzione": "Open Data Hub Alto Adige / STA, CC0"}]},
     {"id": "parma", "nome": "Parma", "fonti": [
       {"url": ["https://temporeale.cl.tep.pr.it/temporeale/gtfs.zip"], "azienda": "TEP", "attribuzione": "TEP S.p.A., CC BY 4.0"}]},
@@ -46,23 +52,23 @@
       {"url": ["https://www.kymamobilita.it/wp-content/uploads/2022/12/google_transit.zip"], "azienda": "Kyma Mobilità", "attribuzione": "Kyma Mobilità AMAT Taranto"}]},
     {"id": "brindisi", "nome": "Brindisi", "fonti": [
       {"url": ["https://www.stpbrindisi.it/attachments/article/963/Urbano_Brindisi.zip"], "azienda": "STP Brindisi", "attribuzione": "STP Brindisi, CC BY 4.0"}]},
-    {"id": "palermo", "nome": "Palermo", "fonti": [
+    {"id": "palermo", "nome": "Palermo", "linee": {"TRAM1": "1", "TRAM2": "2", "TRAM3": "3", "TRAM4": "4"}, "fonti": [
       {"url": ["https://opendata.comune.palermo.it/js/server/uploads/dataset/gtfs/amat_gtfs.zip"], "azienda": "AMAT", "attribuzione": "AMAT Palermo / Comune di Palermo, CC BY 4.0"}]},
-    {"id": "catania", "nome": "Catania", "fonti": [
+    {"id": "catania", "nome": "Catania", "linee": {"ALIB": "=Alibus"}, "fonti": [
       {"url": ["https://www.amts.ct.it/GTFS/AMTCT.zip"], "azienda": "AMTS", "attribuzione": "AMTS Catania"},
-      {"url": ["https://www.circumetnea.it/download/general-transit-feed-specification-fce-01-02-2025-28-02-2028/?wpdmdl=17798"], "azienda": "FCE", "attribuzione": "Ferrovia Circumetnea", "ferro": true}]},
+      {"url": ["https://www.circumetnea.it/download/general-transit-feed-specification-fce-01-02-2025-28-02-2028/?wpdmdl=17798"], "azienda": "FCE", "attribuzione": "Ferrovia Circumetnea", "ferro": true, "tipi": {"2": 1}}]},
     {"id": "messina", "nome": "Messina", "fonti": [
       {"url": ["https://www.atmmessinaspa.it/GTFS/GTFS_ATM_SPA.zip"], "azienda": "ATM Messina", "attribuzione": "ATM Messina S.p.A., CC BY 4.0"}]},
-    {"id": "cagliari", "nome": "Cagliari", "fonti": [
+    {"id": "cagliari", "nome": "Cagliari", "riquadro": [39.15, 39.36, 8.98, 9.32], "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3"}, "fonti": [
       {"url": ["https://www.ctmcagliari.it/open_data/GTFS.zip"], "azienda": "CTM", "attribuzione": "CTM S.p.A. Cagliari, CC BY 3.0"},
-      {"id": "arst", "url": ["https://arstspa.info/arst-cagliari-it.zip"], "azienda": "ARST", "attribuzione": "ARST S.p.A., CC BY 4.0", "ferro": true}], "riquadro": [39.15, 39.36, 8.98, 9.32]},
-    {"id": "sassari", "nome": "Sassari", "riquadro": [40.68, 40.86, 8.30, 8.64], "fonti": [
-      {"url": ["https://atpsassari.it/media/files/atpss-gtfs.zip"], "azienda": "ATP Sassari", "attribuzione": "ATP Sassari, CC BY 4.0"},
+      {"id": "arst", "url": ["https://arstspa.info/arst-cagliari-it.zip"], "azienda": "ARST", "attribuzione": "ARST S.p.A., CC BY 4.0", "ferro": true}]},
+    {"id": "sassari", "nome": "Sassari", "riquadro": [40.68, 40.86, 8.3, 8.64], "linee": {"METROSS": "=Metrosassari"}, "fonti": [
+      {"url": ["https://atpsassari.it/media/files/atpss-gtfs.zip", "https://www.atpsassari.it/media/files/atpss-gtfs.zip", "https://www.sardegnamobilita.it/opendata/dati_atpss.zip"], "azienda": "ATP Sassari", "attribuzione": "ATP Sassari, CC BY 4.0"},
       {"id": "arst"}]},
     {"id": "olbia", "nome": "Olbia", "fonti": [
       {"url": ["https://www.aspo.it/wp-content/uploads/open_data.zip"], "azienda": "ASPO", "attribuzione": "ASPO Olbia, CC BY 4.0"}]},
     {"id": "nuoro", "nome": "Nuoro", "fonti": [
-      {"url": ["https://www.atpnuoro.it/media/files/dati_atpnu.zip"], "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro, CC BY 4.0"}]},
+      {"url": ["https://www.atpnuoro.it/media/files/dati_atpnu.zip", "https://atpnuoro.it/media/files/dati_atpnu.zip", "https://www.sardegnamobilita.it/opendata/dati_atpnu.zip"], "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro, CC BY 4.0"}]},
     {"id": "calabria", "nome": "Calabria", "fonti": [
       {"url": ["https://mobilita.regione.calabria.it/gtfs/otp_gtfs.zip"], "azienda": "", "attribuzione": "Regione Calabria", "senza": ["Trenitalia"]}]}
   ]
