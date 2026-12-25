@@ -329,8 +329,8 @@ struct VistaNuovoAbbonamento: View {
                 // Su quali treni vale: i risultati, il piano B e l'indennizzo dipendono da questo.
                 TitoloGruppo(testo: t(.valeSu))
                 GruppoRighe {
-                    scelta(t(.valeSuRegionali), !veloce) { veloce = false }
-                    scelta(t(.valeSuVeloci), veloce) { veloce = true }
+                    rigaScelta(t(.valeSuRegionali), !veloce) { veloce = false }
+                    rigaScelta(t(.valeSuVeloci), veloce) { veloce = true }
                 }
                 TitoloGruppo(testo: t(.abbonamentoScegliTratta))
                 if tratte.isEmpty {
@@ -371,7 +371,7 @@ struct VistaNuovoAbbonamento: View {
         }
     }
 
-    private func scelta(_ nome: String, _ scelto: Bool, _ azione: @escaping () -> Void) -> some View {
+    private func rigaScelta(_ nome: String, _ scelto: Bool, _ azione: @escaping () -> Void) -> some View {
         Button(action: azione) {
             HStack {
                 Text(nome).font(.callout).foregroundStyle(Binario.testo)
