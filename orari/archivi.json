@@ -8,7 +8,7 @@
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
     "esito": "uguale",
-    "secondi": 0,
+    "secondi": 1,
     "byte": 5956353
   },
   "trenitalia": {
@@ -20,7 +20,7 @@
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 3,
     "byte": 5313507
   },
   "sta": {
@@ -31,8 +31,8 @@
     "attive": 522,
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
-    "esito": "nuovo",
-    "secondi": 3,
+    "esito": "uguale",
+    "secondi": 4,
     "byte": 41649501
   },
   "arst": {
@@ -44,7 +44,7 @@
     "primo": "2026-01-01",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 4,
     "byte": 20659423
   },
   "eav": {
@@ -68,7 +68,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 5,
     "byte": 2836756
   },
   "tft": {
@@ -92,7 +92,7 @@
     "primo": "2026-09-10",
     "ultimo": "2027-06-25",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 3,
     "byte": 11108124
   },
   "fal": {
@@ -104,7 +104,7 @@
     "primo": "2026-09-07",
     "ultimo": "2026-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 3,
     "byte": 40068
   },
   "fnb": {
@@ -151,7 +151,7 @@
     "attive": 139,
     "primo": "2026-12-24",
     "ultimo": "2027-02-12",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 1,
     "byte": 10450021
   },
@@ -164,7 +164,7 @@
     "primo": "2026-12-10",
     "ultimo": "2027-01-10",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 263725
   },
   "sncf": {
@@ -175,8 +175,8 @@
     "attive": 17308,
     "primo": "2026-12-24",
     "ultimo": "2027-05-31",
-    "esito": "nuovo",
-    "secondi": 2,
+    "esito": "uguale",
+    "secondi": 3,
     "byte": 4825283
   }
 }

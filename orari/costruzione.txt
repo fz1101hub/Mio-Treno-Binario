@@ -1,27 +1,42 @@
   italo: 140 corse copia di un'altra, 61 tolte del tutto
 italo: 246 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
 trenitalia: 16362 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
+sta: orario pubblicato fino al 2027-12-11, poi indicativo
 sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
+arst: orario pubblicato fino al 2027-12-31, poi indicativo
 arst: 117 corse, 31 stazioni del catalogo su 32 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Sassari S.m.b.
+eav: giorni con poche corse, rifatti su giorni uguali: 2026-12-26, 2026-12-31
+eav: orario pubblicato fino al 2027-12-31, poi indicativo
 eav: 1113 corse, 112 stazioni del catalogo su 129 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Afragola Alta Velocità Rfi, Aversa RFI, Cancello RFI, Caserta RFI, Casoria Arpino - Volla, Maddaloni Inferiore RFI, Napoli Centrale RFI, Napoli P. Garibaldi, Napoli Porta Nolana, Piscinola Scampia, Portici Via Liberta', S. Angelo in Formis …
+trenord: orario pubblicato fino al 2027-12-11, poi indicativo
 trenord: 3028 corse, 491 stazioni del catalogo su 504 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Borgo Val Taro, Capolago-Riva S.Vitale, Gordola, Lesmo, Madesano, Malpensa Aeroporto T2, Mendrisio S. Martino, Paradiso, Pregnana M., Ranzo-S. Abbondio, S.Antonino, S.Nazzaro …
+tft: orario pubblicato fino al 2027-06-10, poi indicativo
 tft: 62 corse, 12 stazioni del catalogo su 25 (0 fermate per codice), ultimo giorno 2027-06-10
   fuori catalogo: Albergo, Arezzo Cc1, Arezzo Rfi, Baciano, Calbenzano, Civitella Bp, Foiano, Memmenano, Puglia - Ceciliano, Santa Mama, Sinalunga Rfi, Stia …
+trentino: orario pubblicato fino al 2027-06-25, poi indicativo
 trentino: 64 corse, 10 stazioni del catalogo su 38 (0 fermate per codice), ultimo giorno 2027-06-25
   fuori catalogo: Caldes Ferrovia, Cassana Ferrovia, Cavizzana Ferrovia, Cles Ferrovia, Croviana Ftm, Daolasa Ferrovia, Dermulo Ferrovia, Dimaro Ferrovia, Gardolo-Ferrovia, Grumo-S.Michele A/A., Lavis Ftm, Male' Ferrovia …
+fal: orario pubblicato fino al 2026-12-31, poi indicativo
 fal: 240 corse, 33 stazioni del catalogo su 36 (0 fermate per codice), ultimo giorno 2026-12-31
   fuori catalogo: Irsina Fermata (SA), Palo del Colle, Taccone Fermata (SA)
+fnb: orario pubblicato fino al 2027-12-31, poi indicativo
 fnb: 240 corse, 12 stazioni del catalogo su 22 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Cecilia, Europa, Fesca San Girolamo, Francesco Crispi, Medici, Quintino Sella, San Paolo Cittadella, San Paolo Ospedale, San Paolo S.Gabriele, San Paolo Tesoro
+fdg: orario pubblicato fino al 2027-12-31, poi indicativo
 fdg: 125 corse, 13 stazioni del catalogo su 15 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Fermata Portone Perrone, Vico - San Menaio
-micotra: 0 corse, 0 stazioni del catalogo su 0 (0 fermate per codice), ultimo giorno 2026-12-24
+micotra: orario pubblicato fino al 2026-12-12, poi indicativo
+micotra: 9 corse, 14 stazioni del catalogo su 18 (0 fermate per codice), ultimo giorno 2026-12-12
+  fuori catalogo: Furnitz, Tarvisio Bosco Verde, Thorl-maglern, Villach Warmbad
+casella: orario pubblicato fino al 2027-02-12, poi indicativo
 casella: 98 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo giorno 2027-02-12
+cotral: orario pubblicato fino al 2027-01-10, poi indicativo
 cotral: 972 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
 sncf: 1724 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-05-31
-orario: 2820 nodi, 25272 corse, 298372 fermate, 2828 servizi, 248 percorsi a piedi, 2958013 byte
+orario: 2826 nodi, 25281 corse, 298457 fermate, 2832 servizi, 250 percorsi a piedi, 2959425 byte
+controllo: 146198 corse nei prossimi 14 giorni, prima 144334
