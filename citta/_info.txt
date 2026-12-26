@@ -1,4 +1,4 @@
-commit: 56ce7793e3fd386c908cb1a22ae1a9f85a15b047
+commit: 3f1d66b32cc44f808e78d096f460b979acdcadf2
 workflow: Orari delle città / job: citta
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/51881221725
-data: 2026-12-26 02:09:45 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/51885082407
+data: 2026-12-26 03:17:08 UTC
