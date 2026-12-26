@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LavoriTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:04:24.488Z" hostname="ip-10-0-133-34" time="0.026">
+<testsuite name="LavoriTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:40:02.874Z" hostname="runnervmee2he" time="0.054">
   <properties/>
-  <testcase name="soloQuelliDelleTueTratte[jvm]" classname="it.miotreno.core.LavoriTest" time="0.012"/>
-  <testcase name="regioniEAnticipo[jvm]" classname="it.miotreno.core.LavoriTest" time="0.005"/>
-  <testcase name="leggeIlFeed[jvm]" classname="it.miotreno.core.LavoriTest" time="0.001"/>
-  <testcase name="notifica[jvm]" classname="it.miotreno.core.LavoriTest" time="0.005"/>
+  <testcase name="soloQuelliDelleTueTratte[jvm]" classname="it.miotreno.core.LavoriTest" time="0.027"/>
+  <testcase name="regioniEAnticipo[jvm]" classname="it.miotreno.core.LavoriTest" time="0.01"/>
+  <testcase name="leggeIlFeed[jvm]" classname="it.miotreno.core.LavoriTest" time="0.008"/>
+  <testcase name="notifica[jvm]" classname="it.miotreno.core.LavoriTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

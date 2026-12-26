@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="DettatoTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:04:24.119Z" hostname="ip-10-0-133-34" time="0.046">
+<testsuite name="DettatoTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:40:02.260Z" hostname="runnervmee2he" time="0.091">
   <properties/>
-  <testcase name="tedesco[jvm]" classname="it.miotreno.core.DettatoTest" time="0.012"/>
-  <testcase name="ordineInverso[jvm]" classname="it.miotreno.core.DettatoTest" time="0.002"/>
-  <testcase name="dopodomaniSenzaOra[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
-  <testcase name="laNotteIlMezzogiornoEIMinuti[jvm]" classname="it.miotreno.core.DettatoTest" time="0.016"/>
-  <testcase name="alDentroIlNomeDellaStazione[jvm]" classname="it.miotreno.core.DettatoTest" time="0.006"/>
+  <testcase name="tedesco[jvm]" classname="it.miotreno.core.DettatoTest" time="0.024"/>
+  <testcase name="ordineInverso[jvm]" classname="it.miotreno.core.DettatoTest" time="0.004"/>
+  <testcase name="dopodomaniSenzaOra[jvm]" classname="it.miotreno.core.DettatoTest" time="0.004"/>
+  <testcase name="laNotteIlMezzogiornoEIMinuti[jvm]" classname="it.miotreno.core.DettatoTest" time="0.02"/>
+  <testcase name="alDentroIlNomeDellaStazione[jvm]" classname="it.miotreno.core.DettatoTest" time="0.023"/>
   <testcase name="fraseCompletaInItaliano[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
-  <testcase name="soloArrivo[jvm]" classname="it.miotreno.core.DettatoTest" time="0.004"/>
-  <testcase name="inglese[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
+  <testcase name="soloArrivo[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
+  <testcase name="inglese[jvm]" classname="it.miotreno.core.DettatoTest" time="0.006"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

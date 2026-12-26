@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PuntualitaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:04:28.863Z" hostname="ip-10-0-133-34" time="0.005">
+<testsuite name="PuntualitaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:40:09.328Z" hostname="runnervmee2he" time="0.002">
   <properties/>
   <testcase name="pocheRilevazioniNiente[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.001"/>
   <testcase name="regionaleInOrarioEntro15[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
   <testcase name="fermataConDiSolito[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
   <testcase name="leggeIntestazioneETreni[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
   <testcase name="formatoSconosciuto[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.001"/>
-  <testcase name="coincidenzaEntroIMinuti[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.003"/>
+  <testcase name="coincidenzaEntroIMinuti[jvm]" classname="it.miotreno.core.PuntualitaTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
