@@ -2,6 +2,7 @@ package it.miotreno.app.ui
 
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick
+import it.miotreno.core.fonti.SaluteFonti
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.SchedaPianoB
 import kotlinx.coroutines.delay
@@ -52,7 +53,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.dati.TrenoPreferito
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -329,7 +329,7 @@ fun SchermataLeTuePartenze(
     ContenutoPartenze(
         da = tratta?.da?.nomeBello,
         a = tratta?.a?.nomeBello,
-        aggiornato = quando?.let { Testi.t(Chiave.TEMPO_REALE_ALLE, OraRoma.oraMinuti(it)) },
+        aggiornato = quando?.let { SaluteFonti.aggiornati(it, breve = false) },
         prossima = prossima,
         altre = altre,
         caricamento = caricamento,

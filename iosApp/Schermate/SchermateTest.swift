@@ -652,7 +652,7 @@ final class SchermateTest: XCTestCase {
                 tratti: [
                     TrattoScheda(
                         treno: "Frecciarossa 9618", parte: "8:45", da: "Roma Termini", binarioDa: "4", statoBinarioDa: .confermato, binarioDaPrima: nil, arriva: "12:01",
-                        a: "Milano Centrale", binarioA: "14", ritardo: self.k(0), storico: false, soppresso: false, nota: nil, cambio: nil, bici: false
+                        a: "Milano Centrale", binarioA: "14", ritardo: self.k(0), storico: false, soppresso: false, nota: nil, cambio: nil, bici: false, inCitta: false
                     ),
                 ],
                 cambi: [], urbano: self.strada

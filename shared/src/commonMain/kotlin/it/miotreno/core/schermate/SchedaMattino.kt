@@ -97,7 +97,7 @@ object Mattino {
                     mancano <= 0 -> Testi.t(Chiave.ESCI_ADESSO)
                     else -> Testi.t(Chiave.ESCI_TRA)
                 },
-                minuti = if (piedi != null && mancano <= 0) null else Testi.t(Chiave.MINUTI_BREVE, mancano.coerceAtLeast(0).toString()),
+                minuti = if (piedi != null && mancano <= 0) null else (if (mancano >= 100) Formati.durata(mancano) else Testi.t(Chiave.MINUTI_BREVE, mancano.coerceAtLeast(0).toString())),
                 sotto = if (piedi != null) {
                     Testi.t(Chiave.ESCI_ALLE_PIEDI, OraRoma.oraMinuti(esci), camminata.toString())
                 } else {

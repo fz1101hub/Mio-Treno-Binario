@@ -196,7 +196,7 @@ struct VistaPartenze: View {
             let visti = Array(treni.prefix(quanti))
             ContenutoPartenze(
                 da: mostrata?.da.nomeBello, a: mostrata?.a.nomeBello,
-                aggiornato: quando.map { t(.tempoRealeBreve, oraMinuti($0)) },
+                aggiornato: quando.map { SaluteFonti.shared.aggiornati(quandoMs: $0, breve: true) },
                 prossima: visti.first.map { corsa($0, 0, preferiti) },
                 altre: visti.dropFirst().enumerated().map { corsa($1, $0 + 1, preferiti) },
                 caricamento: caricamento, errore: errore,

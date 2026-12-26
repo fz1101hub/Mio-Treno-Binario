@@ -168,8 +168,7 @@ struct VistaRisultati: View {
         let r = questa
         let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a, filtro: filtro, tutti: tutti)
         ContenutoRisultati(
-            // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
-            aggiornato: r.soluzioni.contains { !$0.tratti.isEmpty } ? r.quando.map { t(.tempoRealeBreve, oraMinuti($0)) } : nil,
+            aggiornato: r.quando == nil ? nil : r.ricerca?.aggiornati,
             filtro: $filtro,
             ritorno: piano.andataRitorno ? $piano.alRitorno : nil,
             righe: mostrate.map { SchedeRisultatiKt.rigaDa(v: $0, preferita: SceltaSoluzioni.shared.preferita(s: $0.soluzione, dati: ambiente.dati)) },

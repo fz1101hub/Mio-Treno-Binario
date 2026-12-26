@@ -63,7 +63,6 @@ import it.miotreno.core.schermate.chiaveSoluzione
 import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.StatoCoincidenza
-import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -443,8 +442,7 @@ fun SchermataRisultati(
     ContenutoRisultati(
         titolo = if (da != null && a != null) Luogo.titolo(da, a) else "",
         sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, piano.andataRitorno, adessoMs()),
-        // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
-        aggiornato = quando?.takeIf { soluzioni.any { v -> v.tratti.isNotEmpty() } }?.let { Testi.t(Chiave.TEMPO_REALE_BREVE, OraRoma.oraMinuti(it)) },
+        aggiornato = quando?.let { ricerca.aggiornati },
         filtro = filtro,
         schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici) },
         caricamento = caricamento,

@@ -74,7 +74,7 @@ class Telefono:
                 continue
             a, b, c, d = map(int, m.groups())
             fuori.append(((n.get("text") or "").replace("\u00a0", " "), (n.get("content-desc") or "").replace("\u00a0", " "), n.get("class") or "",
-                          ((a + c) // 2, (b + d) // 2), (a, b, c, d), n.get("checked") == "true", n.get("package") or ""))
+                          ((a + c) // 2, (b + d) // 2), (a, b, c, d), n.get("checked") == "true", n.get("package") or "", n.get("checkable") == "true"))
         return fuori
 
     def trova(self, cosa, secondi=12, schermo=None):
@@ -302,12 +302,28 @@ def main():
         t.apri("sveglia")
         if not t.trova(re.compile(re.escape(T["funzioneSveglia"])), 10):
             raise Problema("non si apre la sveglia")
-        interruttore = next((x for x in t.schermo() if "Switch" in x[2] or x[2].endswith("ToggleButton")), None)
-        if interruttore:
-            shell(f"input tap {interruttore[3][0]} {interruttore[3][1]}")
+        def interruttore():
+            return next((x for x in t.schermo() if x[7] and x[4][3] < t.misure()[1] // 2), None)
+        prima = interruttore()
+        if prima is None:
+            raise Problema("manca l'interruttore della sveglia")
+        if not prima[5]:
+            shell(f"input tap {prima[3][0]} {prima[3][1]}")
             time.sleep(1)
-            t.consenti()
+            for _ in range(3):
+                if not t.consenti():
+                    break
             time.sleep(3)
+            t.foto("sveglia-accesa")
+            # Android può aprire la pagina «Sveglie e promemoria»: si torna indietro.
+            for _ in range(2):
+                if t.trova(re.compile(re.escape(T["funzioneSveglia"])), 2):
+                    break
+                t.indietro()
+            dopo = interruttore()
+            if dopo is None or not dopo[5]:
+                visti = [v for x in t.schermo() for v in x[:2] if v]
+                raise Problema("la sveglia non si accende; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:400])
         if APP not in shell("dumpsys alarm | grep -m5 -A2 " + APP):
             raise Problema("nessuna sveglia programmata nel telefono")
 
@@ -362,6 +378,8 @@ def main():
                 t.indietro()
             # Un'altra tratta: quella di prima ce l'ha ancora in memoria.
             cerca(("bologna centrale", "Bologna Centrale"), ("verona porta nuova", "Verona Porta Nuova"))
+            if not t.trova(re.compile(re.escape(T["soloOrarioAlle"].split(" · ")[0])), 5):
+                raise Problema("senza rete i risultati non dicono che è solo l'orario")
         finally:
             t.foto("senza-rete")
             shell("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable")

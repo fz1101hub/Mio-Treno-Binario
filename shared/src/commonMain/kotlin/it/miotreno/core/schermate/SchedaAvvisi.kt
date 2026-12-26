@@ -72,8 +72,8 @@ object Avvisi {
         val nessunAvviso = vuoto(rfi, Chiave.NESSUN_AVVISO)
         val sullaLinea = Lavori.perTratte(avvisi, tratte, adessoMs)
         val nelleStazioni = Lavori.perStazioni(avvisi, stazioni, adessoMs).filter { it !in sullaLinea }
-        val regione = (sullaLinea + nelleStazioni).groupingBy { it.regione }.eachCount().maxByOrNull { it.value }?.key?.takeIf { it.isNotBlank() }
-        val diRegione = if (regione != null) avvisi.filter { it.regione.equals(regione, ignoreCase = true) } else avvisi
+        val regione = (sullaLinea + nelleStazioni).flatMap { it.regioni }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+        val diRegione = if (regione != null) avvisi.filter { a -> a.regioni.any { it.equals(regione, ignoreCase = true) } } else avvisi
         val gruppoScioperi = GruppoAvvisi(
             Testi.t(Chiave.GRUPPO_SCIOPERI),
             Scioperi.prossimi(scioperi, adessoMs).take(6).map { s ->

@@ -1348,3 +1348,5 @@ mezziUrbani	Mezzi urbani	City transit	Transports urbains	Transporte urbano	Stadt
 seguiNonAncora	Questo treno non è ancora in tempo reale: è nei viaggi in programma	This train isn't live yet: it's in your planned trips	Ce train n'est pas encore en temps réel : il est dans vos voyages prévus	Este tren aún no está en tiempo real: está en tus viajes programados	Dieser Zug ist noch nicht in Echtzeit: er steht bei deinen geplanten Reisen	Este comboio ainda não está em tempo real: está nas viagens programadas
 
 bigliettoSeparato	biglietto a parte	separate ticket	billet à part	billete aparte	eigenes Ticket	bilhete à parte
+
+soloOrarioAlle	Senza tempo reale · solo orario, {0}	No live data · timetable only, {0}	Sans temps réel · horaires seuls, {0}	Sin tiempo real · solo horario, {0}	Ohne Echtzeit · nur Fahrplan, {0}	Sem tempo real · só horário, {0}

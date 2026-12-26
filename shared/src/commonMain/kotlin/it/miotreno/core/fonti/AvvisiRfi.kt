@@ -30,9 +30,12 @@ data class AvvisoRfi(
             if (lettere.count { it.isLowerCase() } * 4 > lettere.length) return titolo.replaceFirstChar { it.uppercase() }
             var prima = true
             return NomiStazioni.bello(titolo).split(' ').joinToString(" ") { p ->
-                (if (!prima && p.trim(',', ':', '.', ';', '(', ')').lowercase() in COMUNI) p.lowercase() else p).also { if (p.any { c -> c.isLetter() }) prima = false }
+                (if (!prima && p.trim(',', ':', ';', '(', ')').lowercase() in COMUNI) p.lowercase() else p).also { if (p.any { c -> c.isLetter() }) prima = false }
             }
         }
+
+    /** «Lazio, Calabria, Emilia Romagna» → le tre regioni. */
+    val regioni: List<String> get() = regione.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
     /** "23/11/2026". */
     val data: String get() = OraRoma.data(dataMs)
@@ -230,9 +233,11 @@ object Lavori {
      */
     fun regionali(avvisi: List<AvvisoRfi>, tratte: List<Tratta>, adessoMs: Long): Pair<List<String>, List<Voce>> {
         val tuoi = primi(avvisi, tratte, adessoMs, 50)
-        val regioni = tuoi.map { it.regione }.filter { it.isNotBlank() }.distinct()
+        // Un avviso su mezza Italia nomina dieci regioni: valgono quelle di almeno metà dei tuoi avvisi, al massimo tre.
+        val conto = tuoi.flatMap { it.regioni }.groupingBy { it }.eachCount()
+        val regioni = conto.entries.filter { it.value * 2 >= tuoi.size }.sortedByDescending { it.value }.take(3).map { it.key }
         val limite = adessoMs - GIORNI * 86_400_000L
-        val altri = avvisi.filter { it.dataMs >= limite && it.regione in regioni && it !in tuoi }.sortedBy { it.dataMs }
+        val altri = avvisi.filter { it.dataMs >= limite && it.regioni.any { r -> r in regioni } && it !in tuoi }.sortedBy { it.dataMs }
         fun nominate(a: AvvisoRfi): List<String> = nominate(a.titolo + " " + a.testo, stazioni(tratte)).map { it.nomeBello }
         return regioni to (tuoi.sortedBy { it.dataMs }.map { Voce(it, true, nominate(it)) } + altri.take(20).map { Voce(it, false) })
     }

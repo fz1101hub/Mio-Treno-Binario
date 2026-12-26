@@ -6,12 +6,12 @@ import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.SaluteFonti
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.orario.UnisciSoluzioni
-import it.miotreno.core.preferenze.Ordine
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.preferenze.TipoPreferenza
 import it.miotreno.core.puntualita.StatistichePuntualita
@@ -267,6 +267,17 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     var quandoMs: Long? = null
         private set
 
+    /** «Tempo reale · aggiornati alle 8:12», com'era quando sono arrivati; null se non ci sono treni. */
+    var aggiornati: String? = null
+        private set
+
+    private fun arrivati() {
+        val ora = adessoMs()
+        quandoMs = ora
+        // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
+        aggiornati = if (trovate.any { it.tratti.isNotEmpty() }) SaluteFonti.aggiornati(ora, breve = true) else null
+    }
+
     /** Non ce ne sono altre da caricare. */
     var fine: Boolean = false
         private set
@@ -295,7 +306,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val vive = protetta { Risultati.arricchisci(viaggiaTreno, statistiche, unite) } ?: return false
         trovate.clear()
         trovate += vive
-        quandoMs = adessoMs()
+        arrivati()
         fine = unite.isEmpty()
         return true
     }
@@ -322,7 +333,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val vive = protetta { arricchisciPorta(tutte, statistiche) } ?: return false
         trovate.clear()
         trovate += vive
-        quandoMs = adessoMs()
+        arrivati()
         fine = tutte.isEmpty()
         return true
     }
