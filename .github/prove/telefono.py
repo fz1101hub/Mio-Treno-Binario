@@ -259,6 +259,9 @@ def main():
         time.sleep(3)
 
     def dettaglio():
+        # La prima soluzione cambia con l'ora: un viaggio con cambio ha un'altra pagina, senza «Segui questo viaggio».
+        t.tocca(T["filtroDiretti"], 5)
+        time.sleep(1)
         ora = re.compile(r"^\d{1,2}:\d\d$")
         righe = [e for e in t.schermo() if e[6] == APP and ora.match(e[0]) or re.search(r"\d{1,2}:\d\d.*\d{1,2}:\d\d", e[1])]
         if not righe:

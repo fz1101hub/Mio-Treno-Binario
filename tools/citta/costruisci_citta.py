@@ -231,7 +231,8 @@ class Fonte:
         tipi = {int(k): v for k, v in conf.get("tipi", {}).items()}
         visti = defaultdict(int)
         for rid, ag, corto, lungo, tipo, colore in tabella(z, "routes.txt", ("route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color")):
-            corto = "" if corto in ("None", "null") else corto  # chi converte male i suoi dati
+            if corto in ("None", "null"):  # numero perso da chi ha convertito i dati: basta il mezzo, la direzione la dice già
+                corto = lungo = ""
             visti[f"{tipo} {corto}"[:20]] += 1
             m = tipi.get(intero(tipo), modo(intero(tipo)))
             for cerca, metti in conf.get("nomi", []):
@@ -452,7 +453,7 @@ class Rete:
             # basta il mezzo, che la direzione la dice già.
             numero = re.match(r"(?:linea\s+)?([A-Z]{0,2}\d{1,3}(?:/?[A-Z]{1,2})?/?)(?=\s|:|-|$)", " ".join(lungo.split()), re.IGNORECASE)
             corto = numero.group(1).upper() if numero else "" if len(lungo) > 12 else lungo.strip()
-        elif re.search(r"[A-ZÀ-Ù]{5}", corto) or len(corto) > 8 and " " in corto:
+        elif re.search(r"[A-ZÀ-Ù]{5}|[A-ZÀ-Ù]{4}-[A-ZÀ-Ù]{4}", corto) or len(corto) > 8 and " " in corto:
             corto = re.sub(r" ([a-z])$", lambda x: " " + x.group(1).upper(), bello(corto))  # «BLU FERIALE», «CIRCOLARE A»
         return m, corto[:24].strip(), ""
 
