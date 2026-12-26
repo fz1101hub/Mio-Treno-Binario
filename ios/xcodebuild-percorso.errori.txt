@@ -1,0 +1,2 @@
+662:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Percorso/PercorsoTest.swift:98: error: -[MioTrenoPercorso.PercorsoTest test1_primoAvvioERicerca] : XCTAssertTrue failed - nessun risultato
+911:** TEST FAILED **
