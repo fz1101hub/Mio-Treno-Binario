@@ -1,2 +1,0 @@
-199:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Schermate/SchermateTest.swift:655:152: error: missing argument for parameter 'inCitta' in call
-331:** TEST FAILED **
