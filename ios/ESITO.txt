@@ -2,5 +2,5 @@ kmp: success
 xcodegen: success
 ios: success
 watch: success
-schermate: success
+schermate: failure
 percorso: success
