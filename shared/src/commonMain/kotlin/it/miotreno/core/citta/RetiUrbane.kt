@@ -132,16 +132,22 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
 
     /** La rete della città in cui si trova [punto]: quella con più fermate lì intorno; null dove non ci sono orari, o se non si possono scaricare. */
     suspend fun per(punto: Punto): CercaUrbana? = blocco.withLock {
-        val e = elenco ?: return@withLock null
-        if (e.fuori.any { it.size == 3 && ReteUrbana.metri(punto, Punto(it[0], it[1])) <= it[2] * 1000 }) return@withLock null
-        val fermate = e.citta.map { it to it.fermateVicine(punto) }.filter { it.second > 0 }
-        val piu = fermate.maxOfOrNull { it.second } ?: return@withLock null
-        // Al confine fra due reti si guardano tutte e due; le altre non si scaricano.
-        val (scelta, rete) = fermate.filter { it.second * 2 >= piu }.sortedByDescending { it.second }
-            .mapNotNull { (c, _) -> (apri(c) ?: scaricaCitta(c))?.let { c to it } }
+        var vicine = vicine(punto)
+        // Una città aggiunta dopo questa versione dell'app: dove non c'è niente si guarda l'elenco di adesso, una volta al giorno.
+        if (vicine.isEmpty() && adessoMs() - elencoMs > GIORNO_MS && conRete { nuovoElenco(it, indirizzo) } != null) vicine = vicine(punto)
+        val (scelta, rete) = vicine.mapNotNull { c -> (apri(c) ?: scaricaCitta(c))?.let { c to it } }
             .maxByOrNull { (_, r) -> r.rete.vicine(punto, VICINO_METRI).size }?.takeIf { (_, r) -> r.rete.vicine(punto, VICINO_METRI).isNotEmpty() } ?: return@withLock null
         if (scelta.id !in usate()) archivio.salva(USATE, (usate() + scelta.id).joinToString(" ").encodeToByteArray())
         rete
+    }
+
+    /** Le città con più fermate intorno a [punto], secondo l'elenco: quasi sempre una; al confine fra due reti, tutte e due. */
+    private fun vicine(punto: Punto): List<VoceCitta> {
+        val e = elenco ?: return emptyList()
+        if (e.fuori.any { it.size == 3 && ReteUrbana.metri(punto, Punto(it[0], it[1])) <= it[2] * 1000 }) return emptyList()
+        val fermate = e.citta.map { it to it.fermateVicine(punto) }.filter { it.second > 0 }
+        val piu = fermate.maxOfOrNull { it.second } ?: return emptyList()
+        return fermate.filter { it.second * 2 >= piu }.sortedByDescending { it.second }.map { it.first }
     }
 
     private fun apri(c: VoceCitta): CercaUrbana? {
@@ -161,22 +167,29 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
     /** La voce del pacchetto già scaricato, o null. */
     private fun scaricato(id: String): VoceCitta? = archivio.scaricato("$id.json")?.let { voce(it.decodeToString()) }
 
-    /** Gli orari di [c] presi adesso: null senza rete, e per un minuto non si riprova. */
+    /** Gli orari di [c] presi adesso; null senza rete. */
     private suspend fun scaricaCitta(c: VoceCitta): CercaUrbana? {
-        val ora = adessoMs()
-        if (ora - fallitoMs >= RIPROVA_MS) {
-            val client = cliente()
-            try {
-                // L'elenco dentro l'app può essere di mesi fa, e l'impronta non tornerebbe: vale quello di adesso.
-                val oggi = if (ora - elencoMs < ELENCO_VALE_MS) elenco else nuovoElenco(client, indirizzo)
-                oggi?.citta?.firstOrNull { it.id == c.id }?.let { if (prendi(client, indirizzo, it)) return apri(it) }
-            } finally {
-                client.close()
-            }
-            fallitoMs = adessoMs()
+        val presa = conRete { client ->
+            // L'elenco dentro l'app può essere di mesi fa, e l'impronta non tornerebbe: vale quello di adesso.
+            val oggi = if (adessoMs() - elencoMs < ELENCO_VALE_MS) elenco else nuovoElenco(client, indirizzo)
+            oggi?.citta?.firstOrNull { it.id == c.id }?.takeIf { prendi(client, indirizzo, it) }
         }
+        if (presa != null) return apri(presa)
         nonScaricate = nonScaricate + c.nome
         return null
+    }
+
+    /** Una richiesta a GitHub; se non riesce, per un minuto non si riprova: chi cerca un viaggio non deve aspettare ogni volta. */
+    private suspend fun <T> conRete(richiesta: suspend (HttpClient) -> T?): T? {
+        if (adessoMs() - fallitoMs < RIPROVA_MS) return null
+        val client = cliente()
+        val esito = try {
+            richiesta(client)
+        } finally {
+            client.close()
+        }
+        if (esito == null) fallitoMs = adessoMs()
+        return esito
     }
 
     private suspend fun nuovoElenco(client: HttpClient, indirizzo: String): IndiceCitta? {
@@ -249,6 +262,7 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
         private const val VICINO_METRI = 1_200.0
         private const val RIPROVA_MS = 60_000L
         private const val ELENCO_VALE_MS = 3_600_000L
+        private const val GIORNO_MS = 86_400_000L
 
         /** Chi cerca un viaggio aspetta: con una rete che non va si passa presto alle mappe. */
         private fun clientBreve(): HttpClient = HttpClient {

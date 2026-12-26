@@ -121,13 +121,16 @@ class PortaAPortaTest {
         """{"formato":"$formato","data":"$primo","citta":[{"id":"prova","nome":"Prova","byte":${pacco.size},"sha256":"$impronta","primo":"$primo","ultimo":"2027-01-18",
             "riquadro":[41.8656,41.9104,12.476,12.53],"aziende":["ATAC"],"attribuzioni":["Dati di prova"]}]}""".encodeToByteArray()
 
+    /** Le reti in [a], con GitHub che non risponde: una prova non deve dipendere dagli orari veri. */
+    private fun senzaRete(a: ArchivioCitta) = RetiUrbane(a, "https://esempio.invalid/") { HttpClient(MockEngine { throw IllegalStateException("senza rete") }) }
+
     private fun archivio() = Archivio(mapOf("indice.json" to indice(), "prova.bin" to pacco))
 
     @BeforeTest
     fun prepara() {
         Testi.lingua = Lingua.IT
         usa(orario)
-        PortaAPorta.reti = RetiUrbane(archivio())
+        PortaAPorta.reti = senzaRete(archivio())
     }
 
     private fun usa(o: Orario) {
@@ -276,7 +279,7 @@ class PortaAPortaTest {
     @Test
     fun gliOrariNuoviSoloDelleCittaUsate() = runTest {
         val a = archivio()
-        val reti = RetiUrbane(a)
+        val reti = senzaRete(a)
         var chieste = 0
         fun client(testo: ByteArray) = HttpClient(MockEngine { r ->
             chieste++
@@ -311,10 +314,7 @@ class PortaAPortaTest {
                 respond(if (r.url.encodedPath.endsWith("indice.json")) indice() else pacco, HttpStatusCode.OK)
             })
         }
-        assertNull(reti.per(Punto(45.0, 9.0)))
-        assertEquals(emptyList(), chieste)
         // Senza rete si va a piedi, si dice quale città manca e non si insiste a ogni ricerca.
-        assertNull(reti.per(Punto(41.8640, 12.4830)))
         assertNull(reti.per(Punto(41.8640, 12.4830)))
         assertEquals(listOf("indice.json"), chieste)
         assertEquals(setOf("Prova"), reti.nonScaricate)
@@ -327,6 +327,25 @@ class PortaAPortaTest {
         assertTrue(nuove.nonScaricate.isEmpty())
         val dopo = RetiUrbane(a, "https://esempio.invalid/") { throw IllegalStateException("non serve") }
         assertNotNull(dopo.per(Punto(41.8640, 12.4830)))
+    }
+
+    @Test
+    fun unaCittaAggiuntaDopoSiTrova() = runTest {
+        // L'elenco dentro l'app non ha ancora nessuna città: dove non c'è niente si guarda quello di adesso, una volta al giorno.
+        val a = Archivio(mapOf("indice.json" to """{"formato":"${ReteUrbana.FORMATO}","data":"2026-11-20","citta":[]}""".encodeToByteArray()))
+        val chieste = ArrayList<String>()
+        val reti = RetiUrbane(a, "https://esempio.invalid/") {
+            HttpClient(MockEngine { r ->
+                chieste += r.url.encodedPath.substringAfterLast('/')
+                respond(if (r.url.encodedPath.endsWith("indice.json")) indice() else pacco, HttpStatusCode.OK)
+            })
+        }
+        assertNotNull(reti.per(Punto(41.8640, 12.4830)))
+        assertEquals(listOf("indice.json", "prova.bin"), chieste)
+        assertNull(reti.per(Punto(45.0, 9.0)))
+        assertEquals(2, chieste.size)
+        assertEquals(listOf("Prova"), reti.citta.map { it.nome })
+        assertTrue(reti.nonScaricate.isEmpty())
     }
 
     @Test
