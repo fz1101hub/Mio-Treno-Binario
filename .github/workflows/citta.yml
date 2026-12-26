@@ -13,6 +13,10 @@ on:
         description: 'Invece di fare i pacchetti, guarda che orari ci sono nel catalogo nazionale (rapporto citta/esplora.md)'
         type: boolean
         default: false
+      guarda:
+        description: 'Con «esplora»: solo come sono scritti gli orari di questi nomi del catalogo (separati da spazi)'
+        type: string
+        default: ''
   push:
     branches: [main]
     paths: ['tools/citta/**', '.github/workflows/citta.yml']
@@ -23,7 +27,7 @@ defaults:
     # Con pipefail: un errore di Python prima di «| tee» deve fermare il lavoro.
     shell: bash
 concurrency:
-  group: citta
+  group: citta-${{ inputs.esplora && 'esplora' || 'pacchetti' }}
   cancel-in-progress: false
 jobs:
   esplora:
@@ -34,8 +38,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Catalogo nazionale
         # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
+        env:
+          GUARDA: ${{ inputs.guarda }}
         run: |
           mkdir -p out
+          if [ -n "$GUARDA" ]; then
+            read -ra NOMI <<< "$GUARDA"
+            python3 -I tools/citta/catalogo_nap.py guarda "$RUNNER_TEMP/esplora" "${NOMI[@]}" | tee out/guarda.txt
+            exit 0
+          fi
           python3 -I tools/citta/catalogo_nap.py catalogo out/catalogo-nap.json | tee out/catalogo.txt
           python3 -I tools/citta/catalogo_nap.py esplora out/catalogo-nap.json "$RUNNER_TEMP/esplora" out/esplora.md $(cat tools/citta/altre-fonti.txt)
       - name: Rapporto

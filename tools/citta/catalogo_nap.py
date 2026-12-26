@@ -8,6 +8,9 @@ Uso (in CI, sempre con python3 -I; quello che si scarica sono dati non fidati):
         scarica gli orari dei bus del catalogo e degli indirizzi in più, e per ognuno dice aziende, linee, corse, giorni e zona:
         serve a scegliere cosa mettere in citta.json. Non pubblica niente.
 
+    python3 -I tools/citta/catalogo_nap.py guarda <cartella-archivi> <nome…>
+        stampa qualche linea e qualche fermata così come sono scritte: serve per i nomi in citta.json.
+
 Quando un'azienda manda un orario nuovo il numero del file può cambiare, il nome no: per questo si guarda ogni volta.
 """
 import html
@@ -133,6 +136,59 @@ def leggi_catalogo():
     return fuori
 
 
+def accorcia(x, quanto=5):
+    """La forma di un JSON: poche voci per elenco, testi corti, niente traduzioni."""
+    if isinstance(x, dict):
+        return {k: accorcia(v, quanto - 1) if quanto else "…" for k, v in list(x.items())[:25] if k not in ("_nextI18Next", "initialI18nStore")}
+    if isinstance(x, list):
+        return [accorcia(v, quanto - 1) if quanto else "…" for v in x[:2]] + ([f"… {len(x)}"] if len(x) > 2 else [])
+    return x[:80] if isinstance(x, str) else x
+
+
+def guarda(archivi, nomi):
+    """Com'è scritto un orario: qualche linea e qualche fermata, così come sono nel NeTEx."""
+    import gzip
+    os.makedirs(archivi, exist_ok=True)
+    try:
+        testo = pagina(ELENCO, archivi)
+        dati = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', testo, re.DOTALL).group(1))
+        print("DATI DELLA PAGINA:", json.dumps(accorcia(dati), ensure_ascii=False)[:6000])
+    except Exception as e:  # noqa: BLE001 - è solo per guardare
+        print("pagina:", type(e).__name__, orari.pulito(e, 300))
+    nap = {**noti(), **leggi_o_niente()}
+    for nome in nomi:
+        grezzo = os.path.join(archivi, "guarda.grezzo")
+        print("=====", nome)
+        try:
+            orari.scarica(FILE.format(nap[nome]["file"], "checkedResource"), grezzo)
+            dati = open(grezzo, "rb").read(3)
+            f = gzip.open(grezzo, "rt", encoding="utf-8", errors="replace") if dati[:2] == b"\x1f\x8b" else open(grezzo, encoding="utf-8", errors="replace")
+            conto, blocco, dentro = Counter(), "", ""
+            with f:
+                while (pezzo := f.read(1 << 16)):
+                    blocco += pezzo
+                    for m in re.finditer(r"<(Line|ScheduledStopPoint|StopPlace|ServiceJourney|DestinationDisplay)\b[^>]*>.*?</\1>", blocco, re.DOTALL):
+                        conto[m.group(1)] += 1
+                        if conto[m.group(1)] in (1, 2, 5, 9, 14) or (m.group(1) == "Line" and conto["Line"] < 40 and conto["Line"] % 6 == 0):
+                            print(" ".join(m.group(0).split())[:900])
+                        dentro = m.end()
+                    if dentro:
+                        blocco, dentro = blocco[dentro:], ""
+                    if sum(conto.values()) > 20000 or len(blocco) > 40_000_000:
+                        break
+            print(dict(conto))
+        except Exception as e:  # noqa: BLE001 - si passa al prossimo
+            print(type(e).__name__, orari.pulito(e, 300))
+
+
+def leggi_o_niente():
+    try:
+        return leggi_catalogo()
+    except Exception as e:  # noqa: BLE001 - valgono i numeri noti
+        print("catalogo non letto:", type(e).__name__, orari.pulito(e))
+        return {}
+
+
 def scarica_netex(numero, nome, grezzo, gtfs):
     """L'ultimo file controllato dal NAP, o se manca l'ultimo ricevuto; convertito in GTFS."""
     errori = []
@@ -206,5 +262,7 @@ if __name__ == "__main__":
         catalogo(sys.argv[2])
     elif len(sys.argv) >= 5 and sys.argv[1] == "esplora":
         esplora(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
+    elif len(sys.argv) >= 4 and sys.argv[1] == "guarda":
+        guarda(sys.argv[2], sys.argv[3:])
     else:
         raise SystemExit(__doc__)

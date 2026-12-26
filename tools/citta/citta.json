@@ -1,5 +1,5 @@
 {
-  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «nap»: il nome del file nel National Access Point (NeTEx, convertito qui), «nomi»: sostituzioni nei nomi delle linee ([espressione, testo]). «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «senzaOrario»: le città con mezzi loro (nome, centro, chilometri) e, se c'è, il pacchetto che le copre: senza quel pacchetto lì si va a piedi, perché qualche corsa extraurbana di un'altra rete farebbe aspettare un'ora un bus inutile. «parziale»: manca un pezzo della rete. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
+  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «nap»: il nome del file nel National Access Point (NeTEx, convertito qui), «nomi» e «fermate»: sostituzioni nei nomi delle linee e delle fermate ([espressione, testo]). «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «senzaOrario»: le città con mezzi loro (nome, centro, chilometri) e, se c'è, il pacchetto che le copre: senza quel pacchetto lì si va a piedi, perché qualche corsa extraurbana di un'altra rete farebbe aspettare un'ora un bus inutile. «parziale»: manca un pezzo della rete. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
   "senzaOrario": [
     ["Padova", 45.4077, 11.8734, 7, "padova"], ["Vicenza", 45.5466, 11.5475, 6], ["Rovigo", 45.07, 11.79, 4], ["Belluno", 46.14, 12.217, 4],
     ["Verona", 45.4384, 10.9916, 8], ["Udine", 46.0626, 13.2348, 5], ["Pordenone", 45.9564, 12.6605, 4], ["Modena", 44.6471, 10.9252, 6, "emilia"],
@@ -7,7 +7,7 @@
     ["Faenza", 44.2857, 11.8833, 3, "romagna"], ["Forlì", 44.2226, 12.0408, 5, "romagna"], ["Cesena", 44.1391, 12.2431, 5, "romagna"],
     ["Rimini", 44.0593, 12.5685, 7, "romagna"], ["Asti", 44.9008, 8.2064, 4, "asti"], ["Alessandria", 44.913, 8.615, 5, "alessandria"],
     ["Cuneo", 44.3907, 7.5486, 4, "cuneo"], ["Novara", 45.4469, 8.6222, 5, "novara"], ["Vercelli", 45.3202, 8.4185, 4, "biella"],
-    ["Pavia", 45.185, 9.1582, 4, "pavia"], ["Lodi", 45.3145, 9.5037, 3, "lodi"], ["Como", 45.8081, 9.0852, 4, "como"],
+    ["Pavia", 45.185, 9.1582, 4, "pavia"], ["Lodi", 45.3145, 9.5037, 3, "lodi"], ["Como", 45.8081, 9.0852, 4],
     ["Bergamo", 45.695, 9.67, 5, "bergamo"], ["Brescia", 45.539, 10.22, 7, "brescia"], ["Cremona", 45.1336, 10.022, 4, "cremona"],
     ["Mantova", 45.1564, 10.7914, 4, "mantova"], ["Savona", 44.3079, 8.4811, 4], ["La Spezia", 44.1024, 9.8241, 5],
     ["Salerno", 40.674, 14.7697, 5, "salerno"], ["Caserta", 41.074, 14.332, 4, "campania"], ["Foggia", 41.4622, 15.5446, 5, "foggia"],
@@ -39,7 +39,7 @@
       {"pagina": "https://solweb.tper.it/web/tools/open-data/open-data.aspx", "modello": "filename=gommagtfsfe&(?:amp;)?version=(\\d{8})", "url": ["https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsfe&version={versione}&format=zip"], "versione": "20260904", "azienda": "TPER", "attribuzione": "TPER S.p.A., CC BY 3.0 IT"}]},
     {"id": "firenze", "nome": "Firenze", "riquadro": [43.66, 43.92, 11.0, 11.42], "fonti": [
       {"id": "gest", "url": ["https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/1f62d551-65f4-49f8-9a99-e19b02077be3/download/gest.gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / GEST S.p.A., CC BY 4.0"},
-      {"id": "toscana", "url": ["https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / Autolinee Toscane, CC BY 4.0", "senza": ["GEST", "Trenitalia", "TFT", "Trasporto Ferroviario Toscano"]}]},
+      {"id": "toscana", "nomi": [["^0g(?=\\d)", "G"]], "url": ["https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / Autolinee Toscane, CC BY 4.0", "senza": ["GEST", "Trenitalia", "TFT", "Trasporto Ferroviario Toscano"]}]},
     {"id": "pisa", "nome": "Pisa", "riquadro": [43.64, 43.79, 10.25, 10.52], "fonti": [
       {"id": "toscana"}]},
     {"id": "livorno", "nome": "Livorno", "riquadro": [43.46, 43.62, 10.27, 10.41], "fonti": [
@@ -73,7 +73,7 @@
     {"id": "lecce", "nome": "Lecce", "fonti": [
       {"url": ["https://www.sgmlecce.it/images/Servizi_trasparenti/GTFS/google_transit.zip", "https://dati.comune.lecce.it/trasporti/gtfs/google_transit.zip"], "azienda": "SGM", "attribuzione": "SGM S.p.A. Lecce, CC BY 4.0"}]},
     {"id": "taranto", "nome": "Taranto", "fonti": [
-      {"nap": "IT-ITF4-KYMA", "url": ["https://www.kymamobilita.it/wp-content/uploads/2022/12/google_transit.zip"], "azienda": "Kyma Mobilità", "attribuzione": "Kyma Mobilità AMAT Taranto (NAP CCISS)"}]},
+      {"nap": "IT-ITF4-KYMA", "url": ["https://www.kymamobilita.it/wp-content/uploads/2022/12/google_transit.zip"], "azienda": "Kyma Mobilità", "nomi": [["^0+(?=\\d)", ""]], "attribuzione": "Kyma Mobilità AMAT Taranto (NAP CCISS)"}]},
     {"id": "brindisi", "nome": "Brindisi", "fonti": [
       {"url": ["https://www.stpbrindisi.it/attachments/article/963/Urbano_Brindisi.zip"], "azienda": "STP Brindisi", "attribuzione": "STP Brindisi, CC BY 4.0"}]},
     {"id": "palermo", "nome": "Palermo", "linee": {"TRAM1": "1", "TRAM2": "2", "TRAM3": "3", "TRAM4": "4"}, "fonti": [
@@ -96,36 +96,36 @@
     {"id": "calabria", "nome": "Calabria", "fonti": [
       {"url": ["https://mobilita.regione.calabria.it/gtfs/otp_gtfs.zip"], "azienda": "", "attribuzione": "Regione Calabria", "senza": ["Trenitalia"]}]},
     {"id": "emilia", "nome": "Modena, Reggio Emilia e Piacenza", "fonti": [
-      {"nap": "IT-ITH5-SETA-MOREPC", "azienda": "SETA", "attribuzione": "SETA (NAP CCISS)"}]},
-    {"id": "romagna", "nome": "Romagna", "fonti": [
-      {"nap": "IT-ITH5-START-RN", "azienda": "Start Romagna", "attribuzione": "Start Romagna (NAP CCISS)"},
+      {"nap": "IT-ITH5-SETA-MOREPC", "azienda": "SETA", "nomi": [["^0+(?=\\d)", ""]], "fermate": [["^CIM\\d+$", "CIM"], [" - Capolinea$", ""]], "attribuzione": "SETA (NAP CCISS)"}]},
+    {"id": "romagna", "nome": "Romagna", "linee": {"9311": "=Metromare"}, "fonti": [
+      {"nap": "IT-ITH5-START-RN", "azienda": "Start Romagna", "fermate": [["^\\d+ (?=\\D)", ""], ["\\s*\\(pens\\.[^)]*\\)", ""]], "attribuzione": "Start Romagna (NAP CCISS)"},
       {"nap": "IT-ITH5-START-FC", "azienda": "Start Romagna", "attribuzione": "Start Romagna (NAP CCISS)"},
       {"nap": "IT-ITH5-START-RA", "azienda": "Start Romagna", "attribuzione": "Start Romagna (NAP CCISS)"}]},
-    {"id": "bergamo", "nome": "Bergamo", "fonti": [
-      {"nap": "IT-ITC4-ATB_45", "azienda": "ATB", "attribuzione": "ATB (NAP CCISS)"},
-      {"nap": "IT-ITC4-TEB_288", "azienda": "TEB", "attribuzione": "TEB (NAP CCISS)"},
+    {"id": "bergamo", "nome": "Bergamo", "linee": {"FUN.C": "=Funicolare di Città Alta", "FSV": "=Funicolare di San Vigilio"}, "fonti": [
+      {"nap": "IT-ITC4-ATB_45", "azienda": "ATB", "fermate": [["^\\d+ (?=\\D)", ""], [" (?:fermata|fr\\.?) ?\\d+$", ""], ["^Staz\\.Inf\\.Fun\\.\\s*(.*)$", "Funicolare \\1, stazione bassa"], ["^Staz\\.Sup\\.Fun\\.\\s*(.*)$", "Funicolare \\1, stazione alta"]], "attribuzione": "ATB (NAP CCISS)"},
+      {"nap": "IT-ITC4-TEB_288", "azienda": "TEB", "fermate": [["^\\d+ (?=\\D)", ""]], "attribuzione": "TEB (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-EST_211", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-OV_212", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-SUD_213", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"}]},
-    {"id": "brescia", "nome": "Brescia", "fonti": [
-      {"nap": "IT-ITC4-BRESCIATRASP_204", "azienda": "Brescia Mobilità", "attribuzione": "Brescia Mobilità (NAP CCISS)", "nomi": [["^L0*(?=\\d)", ""]]},
+    {"id": "brescia", "nome": "Brescia", "linee": {"LM1": "=Metro di Brescia"}, "fonti": [
+      {"nap": "IT-ITC4-BRESCIATRASP_204", "azienda": "Brescia Mobilità", "attribuzione": "Brescia Mobilità (NAP CCISS)", "nomi": [["^L0*(?=\\d)", ""]], "fermate": [["^Brescia, ?", ""], [",? ?Metro$", ""]]},
       {"nap": "IT-ITC4-TRASPBS-NORD_216", "azienda": "Arriva Brescia", "attribuzione": "Arriva Brescia (NAP CCISS)"},
       {"nap": "IT-ITC4-TRASPBS-SUD_217", "azienda": "Arriva Brescia", "attribuzione": "Arriva Brescia (NAP CCISS)"}]},
     {"id": "mantova", "nome": "Mantova", "fonti": [
-      {"nap": "IT-ITC4-APAM_202", "azienda": "APAM", "attribuzione": "APAM (NAP CCISS)"}]},
+      {"nap": "IT-ITC4-APAM_202", "azienda": "APAM", "fermate": [["^([A-Z0-9 .'À-Ù]{4,}?)\\s*-\\s.*$", "\\1"]], "attribuzione": "APAM (NAP CCISS)"}]},
     {"id": "cremona", "nome": "Cremona", "fonti": [
       {"nap": "IT-ITC4-ARRIVA-ITA_892", "azienda": "Arriva Italia", "attribuzione": "Arriva Italia (NAP CCISS)"}]},
     {"id": "pavia", "nome": "Pavia", "riquadro": [45.0, 45.47, 8.85, 9.45], "fonti": [
       {"nap": "IT-ITC4-AUTOGUIDOVIE_201", "azienda": "Autoguidovie", "attribuzione": "Autoguidovie (NAP CCISS)", "id": "autoguidovie"}]},
     {"id": "monza", "nome": "Monza e Brianza", "riquadro": [45.5, 45.76, 9.1, 9.56], "fonti": [
-      {"nap": "IT-ITC4-NET_151", "azienda": "NET", "attribuzione": "NET (NAP CCISS)"},
+      {"nap": "IT-ITC4-NET_151", "azienda": "NET", "nomi": [["^Z(\\d+) [AR]$", "z\\1"]], "attribuzione": "NET (NAP CCISS)"},
       {"id": "autoguidovie"}]},
     {"id": "lodi", "nome": "Lodi e Crema", "riquadro": [45.1, 45.52, 9.25, 9.9], "fonti": [
       {"nap": "IT-ITC4-STAR-MOB_206", "azienda": "Star Mobility", "attribuzione": "Star Mobility (NAP CCISS)"},
       {"id": "autoguidovie"}]},
     {"id": "lecco", "nome": "Lecco", "fonti": [
       {"nap": "IT-ITC4-LECCOTRASP_196", "azienda": "Lecco Trasporti", "attribuzione": "Lecco Trasporti (NAP CCISS)"}]},
-    {"id": "como", "nome": "Como", "fonti": [
+    {"id": "como", "nome": "Como", "parziale": true, "fonti": [
       {"nap": "IT-ITC4-STECAV_198", "azienda": "ASF Autolinee", "attribuzione": "ASF Autolinee (NAP CCISS)"},
       {"nap": "IT-ITC4-FNMA_268", "azienda": "FNM Autoservizi", "attribuzione": "FNM Autoservizi (NAP CCISS)"}]},
     {"id": "sondrio", "nome": "Sondrio", "fonti": [
@@ -137,11 +137,12 @@
     {"id": "novara", "nome": "Novara", "fonti": [
       {"nap": "IT-ITC1-CCA-NO", "azienda": "SUN", "attribuzione": "SUN (NAP CCISS)"}]},
     {"id": "cuneo", "nome": "Cuneo, Alba e Bra", "fonti": [
-      {"nap": "IT-ITC1-CCA-CN", "azienda": "Consorzio Granda Bus", "attribuzione": "Consorzio Granda Bus (NAP CCISS)"}]},
+      {"nap": "IT-ITC1-CCA-CN", "azienda": "Consorzio Granda Bus", "nomi": [["^GB0*(?=\\d)", ""], ["^0*(\\d+)CN$", "\\1"]], "attribuzione": "Consorzio Granda Bus (NAP CCISS)"}]},
     {"id": "asti", "nome": "Asti", "fonti": [
       {"nap": "IT-ITC1-CCA-AT", "azienda": "ASP", "attribuzione": "ASP (NAP CCISS)"}]},
-    {"id": "alessandria", "nome": "Alessandria e Casale", "fonti": [
-      {"nap": "IT-ITC1-CCA-AMG", "azienda": "AMAG Mobilità", "attribuzione": "AMAG Mobilità (NAP CCISS)"},
+    {"id": "alessandria", "nome": "Alessandria", "fonti": [
+      {"nap": "IT-ITC1-CCA-AMG", "azienda": "AMAG Mobilità", "attribuzione": "AMAG Mobilità (NAP CCISS)"}]},
+    {"id": "casale", "nome": "Casale Monferrato", "fonti": [
       {"nap": "IT-ITC1-CCA-AMC", "azienda": "AMC", "attribuzione": "AMC (NAP CCISS)"}]},
     {"id": "biella", "nome": "Biella e Vercelli", "fonti": [
       {"url": ["http://www.magellanoprogetti.it/atap/google_transit.zip"], "azienda": "ATAP", "attribuzione": "ATAP S.p.A."}]},

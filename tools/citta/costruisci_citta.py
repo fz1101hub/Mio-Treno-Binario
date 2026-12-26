@@ -39,6 +39,7 @@ import unicodedata
 import zipfile
 import zlib
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(QUI), "orari"))  # aggiorna_orari.py: lo scaricamento con i suoi limiti
@@ -120,7 +121,7 @@ PICCOLE = {"di", "del", "della", "dello", "dei", "degli", "delle", "da", "dal", 
 PICCOLE.discard("san")
 SIGLE = {"FS", "FL1", "FL2", "FL3", "FL4", "FL5", "FL6", "FL7", "FL8", "QT8", "RAI", "INPS", "INAIL", "ASL", "USL", "ACI", "CNR", "CTO", "EUR", "GRA", "IKEA", "ENI", "ENEA", "IBM", "ITIS", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "M1", "M2", "M3", "M4", "M5"}
 CODICE = re.compile(r"^(?:fermata\s+)?\d+\s*-\s*(?=\S)", re.IGNORECASE)
-CODA = re.compile(r"\s*(?:/IMP\s*SPEC|_Asc\d*|\((?:(?:MA|MB1?|MC|FS|RL|RV|FL\d)[-/ ]?)+\)|\((?:capolinea|lav\.|lavori|provv)[^)]*\))\s*$", re.IGNORECASE)
+CODA = re.compile(r"\s*(?:/IMP\s*SPEC|_Asc\d*|\((?:(?:MA|MB1?|MC|FS|RL|RV|FL\d)[-/ ]?)+\)|\((?:capolinea|lav\.|lavori|provv)[^)]*\)|\(\d{4,}\))\s*$", re.IGNORECASE)
 # «Facolta`», «Mondovi'» → «Facoltà», «Mondovì»; «Po'», «Ca' Foscari» e «Pra'» sono giusti così.
 ACCENTO = re.compile(r"\b([^\W\d_]*)([aeiouAEIOU])['`´](?=\W|$)")
 TRONCHE = {"po", "ca", "de", "pra", "vo", "fra", "mo", "to", "di", "da", "ne", "a", "be", "co", "su", "va", "sta", "que", "pe"}
@@ -156,6 +157,11 @@ def bello(nome):
     nome = re.sub(r"\ba(?=\.[A-Z]\.|\d\b)", "A", nome)
     nome = re.sub(r"(?<= )D'([^\W\d_])", lambda m: "d'" + m.group(1).upper(), nome)
     return MINUSCOLE.sub(lambda m: m.group(1).lower(), nome)[:80]
+
+
+def gridate(nome):
+    """«MONZA Cairoli», «BRESCIA Autostazione»: in un nome scritto bene le parole tutte maiuscole sono città, non sigle."""
+    return re.sub(r"(?<![\w.'’])[A-ZÀ-Ù]{5,}(?![\w.])", lambda m: m.group(0) if m.group(0) in SIGLE else m.group(0).capitalize(), nome)
 
 
 def maiuscole(nome):
@@ -249,7 +255,9 @@ class Fonte:
             except ValueError:
                 continue
             if 35 <= la <= 48 and 6 <= lo <= 19:
-                self.fermate[s] = (bello(nome) or "Fermata", la, lo)
+                for cerca, metti in conf.get("fermate", []):
+                    nome = re.sub(cerca, metti, nome.strip())
+                self.fermate[s] = (gridate(bello(nome)) or "Fermata", la, lo)
         passaggi = defaultdict(list)
         for tid, arr, par, s, n in tabella(z, "stop_times.txt", ("trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence")):
             if tid in self.corse:
@@ -433,10 +441,17 @@ class Rete:
             if k in nomi:
                 prima, uguale, v = nomi[k].partition("=")
                 return (int(prima or m), "", v) if uguale else (m, prima, "")
-        corto = " ".join(corto.split())[:16]
+        corto = re.sub(r"^linea\s+(?=\S)", "", " ".join(corto.split()), flags=re.IGNORECASE)
         if m in (ASCENSORE, FUNICOLARE, NAVETTA) and lungo:
-            return m, corto, bello(lungo)[:60]
-        return m, corto or bello(lungo)[:24], ""
+            return m, corto[:16], bello(lungo)[:60]
+        if not corto:
+            # Solo il percorso («Pescara Terminal bus - Colle Renazzo»): il nome è il numero, se comincia con quello; se no
+            # basta il mezzo, che la direzione la dice già.
+            numero = re.match(r"(?:linea\s+)?([A-Z]{0,2}\d{1,3}(?:/?[A-Z]{1,2})?/?)(?=\s|:|-|$)", " ".join(lungo.split()), re.IGNORECASE)
+            corto = numero.group(1).upper() if numero else "" if len(lungo) > 12 else lungo.strip()
+        elif len(corto) > 8 and " " in corto:
+            corto = re.sub(r" ([a-z])$", lambda x: " " + x.group(1).upper(), bello(corto))  # «BLU FERIALE», «CIRCOLARE A»
+        return m, corto[:24].strip(), ""
 
     # --- Scrittura ---
 
@@ -572,6 +587,26 @@ def nap():
 NAP = {}
 
 
+def procura_o_errore(lavoro):
+    try:
+        return procura(*lavoro), None
+    except Exception as e:  # noqa: BLE001 - si dice nel rapporto, accanto alla sua città
+        return None, f"{type(e).__name__} {e}"
+
+
+def procura_tutte(citta, archivi, locale):
+    """Ogni fonte scaricata (e convertita, se è NeTEx) una volta sola, tre alla volta: molti siti sono lenti."""
+    lavori = {}
+    for c in citta:
+        for i, f in enumerate(c["fonti"]):
+            if "url" in f or "nap" in f:
+                lavori[f.get("id") or f"{c['id']}-{i}"] = f
+    if any("nap" in f for f in lavori.values()) and not locale:
+        nap()  # prima dei processi, così il catalogo si legge una volta
+    with ProcessPoolExecutor(3) as gruppo:
+        return dict(zip(lavori, gruppo.map(procura_o_errore, [(k, f, archivi, locale) for k, f in lavori.items()])))
+
+
 def procura(chiave, conf, archivi, locale):
     percorso = os.path.join(archivi, chiave + ".zip")
     if locale:
@@ -628,6 +663,8 @@ def main():
         except (OSError, ValueError, KeyError):
             pass
     indice, tabella_md, avvisi, aperte = [], [], [], {}
+    pronte = procura_tutte(citta, archivi, locale)
+    print(f"fonti scaricate: {sum(1 for x, _ in pronte.values() if x)} su {len(pronte)}", flush=True)
     for c in citta:
         inizio = time.time()
         rete, note, da, prese = Rete(), [], [], []
@@ -636,7 +673,10 @@ def main():
             conf = definite.get(chiave, f)
             try:
                 if chiave not in aperte:
-                    percorso, url = procura(chiave, conf, archivi, locale)
+                    presa, errore = pronte[chiave]
+                    if presa is None:
+                        raise RuntimeError(errore)
+                    percorso, url = presa
                     aperte[chiave] = Fonte(percorso, conf, primo)
                     da.append(url.split("/")[2] if "/" in url else url)
                     note += [f"{chiave}: {x}" for x in aperte[chiave].strani[:6]]
