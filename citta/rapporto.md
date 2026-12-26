@@ -22,13 +22,13 @@
 | Viareggio | nuovo | 10 | 433 | 0 + 22 | 216 | 2027-01-15 |  |
 | Prato e Pistoia | nuovo | 44 | 1928 | 0 + 78 | 861 | 2027-01-15 |  |
 | Venezia e Mestre | nuovo | 43 | 1516 | 2 + 94 | 1056 | 2027-01-31 | actv.avmspa.it, actv.avmspa.it |
-| Treviso | nuovo | 67 | 2868 | 0 + 133 | 1531 | 2027-02-04 | mobilitadimarca.it |
+| Treviso | tenuto il precedente | 67 |  |  +  |  | 2027-02-04 |  |
 | Trento e Rovereto | nuovo | 21 | 759 | 1 + 35 | 504 | 2027-02-04 | www.trentinotrasporti.it |
 | Bolzano e Merano | nuovo | 28 | 971 | 5 + 92 | 710 | 2027-02-04 | gtfs.api.opendatahub.com |
 | Parma | nuovo | 63 | 2594 | 0 + 155 | 1224 | 2027-02-04 | temporeale.cl.tep.pr.it |
 | Varese | nuovo | 42 | 1692 | 0 + 41 | 946 | 2027-02-04 | www.ctpi.it |
 | Bari | nuovo | 21 | 962 | 0 + 41 | 458 | 2026-12-31 | www.amtabservizio.it |
-| Lecce | nuovo | 5 | 214 | 0 + 20 | 77 | 2027-02-04 | www.sgmlecce.it |
+| Lecce | tenuto il precedente | 5 |  |  +  |  | 2027-02-04 |  |
 | Taranto | nuovo | 23 | 858 | 0 + 27 | 328 | 2026-12-31 | www.cciss.it |
 | Brindisi | nuovo | 9 | 354 | 0 + 13 | 165 | 2026-12-31 | www.stpbrindisi.it |
 | Palermo | nuovo | 44 | 1298 | 4 + 62 | 2096 | 2026-12-31 | opendata.comune.palermo.it |
@@ -78,7 +78,9 @@ Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, C
 - Napoli: napoli-0: 412: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
 - Napoli: orario solo fino al 2026-12-31
 - Genova: orario solo fino al 2026-12-28
+- Treviso: treviso-0: RuntimeError RuntimeError mobilitadimarca.it: BadZipFile File is not a zip file
 - Bari: orario solo fino al 2026-12-31
+- Lecce: lecce-0: ValueError nessuna corsa nei prossimi giorni
 - Taranto: orario solo fino al 2026-12-31
 - Brindisi: orario solo fino al 2026-12-31
 - Palermo: orario solo fino al 2026-12-31
