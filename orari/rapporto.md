@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | Italo | uguale | 237 | 2027-06-12 | 5.7 | raw.githubusercontent.com |
 | Trenitalia | uguale | 11417 | 2027-06-12 | 5.1 | raw.githubusercontent.com |
-| Alto Adige (STA) | nuovo | 524 | 2027-12-11 | 39.7 | gtfs.api.opendatahub.com |
+| Alto Adige (STA) | uguale | 524 | 2027-12-11 | 39.7 | gtfs.api.opendatahub.com |
 | ARST | uguale | 116 | 2027-12-31 | 19.7 | arstspa.info |
 | EAV | uguale | 964 | 2027-12-31 | 4.8 | www.wimob.it |
 | Trenord | uguale | 2921 | 2027-12-11 | 2.7 | www.dati.lombardia.it |
@@ -16,7 +16,7 @@
 | Mi.Co.Tra. | uguale | 0 | 2026-12-12 | 0.0 | www.cciss.it |
 | Genova–Casella | uguale | 131 | 2027-02-12 | 10.0 | files.mobilitydatabase.org |
 | Cotral | uguale | 776 | 2027-01-10 | 0.3 | travel.mob.cotralspa.it:7777 |
-| SNCF | nuovo | 17488 | 2027-05-31 | 4.6 | eu.ftp.opendatasoft.com |
+| SNCF | uguale | 17488 | 2027-05-31 | 4.6 | eu.ftp.opendatasoft.com |
 
 **Da guardare**
 

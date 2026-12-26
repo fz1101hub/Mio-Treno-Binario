@@ -1,8 +1,8 @@
 {
   "sncf": {
-    "byteInRete": 3918,
-    "byte": 22546,
-    "corse": 25,
+    "byteInRete": 15045,
+    "byte": 82374,
+    "corse": 120,
     "avvisi": 0,
     "esempi": [
       {
@@ -351,19 +351,21 @@
     ],
     "campione": [],
     "imprese": {
-      "OCESN": 25
+      "OCESN": 116,
+      "OCEBO": 2,
+      "OCESA": 2
     },
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798250535
+      "3": 1798256883
     }
   },
   "sncf-avvisi": {
-    "byteInRete": 105942,
-    "byte": 627564,
+    "byteInRete": 111712,
+    "byte": 714117,
     "corse": 0,
-    "avvisi": 295,
+    "avvisi": 311,
     "esempi": [
       {
         "corse": [
@@ -492,7 +494,7 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798250609
+      "3": 1798256891
     }
   },
   "trenitalia-france": {
@@ -1192,7 +1194,7 @@
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798250610
+      "3": 1798256910
     }
   },
   "monitor": {
@@ -1204,8 +1206,8 @@
     "VENTIMIGLIA": {
       "numero": 339,
       "partenze": {
-        "byteInRete": 89499,
-        "byte": 89499,
+        "byteInRete": 130058,
+        "byte": 130058,
         "righe": [
           [
             "INTERCITY",
@@ -1268,7 +1270,7 @@
             "SAVONA",
             "07:00",
             "",
-            "7"
+            "2"
           ],
           [
             "SNCF",
@@ -1289,64 +1291,64 @@
             "4"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "RV",
+            "3361",
+            "GENOVA BRIGNOLE",
+            "07:57",
             "",
-            "",
-            "",
-            "",
-            ""
+            "2"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86016",
+            "GRASSE",
+            "08:11",
             "",
-            "",
-            "",
-            "",
-            ""
+            "5"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86018",
+            "GRASSE",
+            "08:41",
             "",
-            "",
-            "",
-            "",
-            ""
+            "5"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86022",
+            "GRASSE",
+            "09:08",
             "",
-            "",
-            "",
-            "",
-            ""
+            "5"
           ],
           [
-            "?",
-            "?",
+            "INTERCITY",
+            "INTERCITY",
+            "631",
+            "MILANO CENTRALE",
+            "09:10",
             "",
-            "",
-            "",
-            "",
-            ""
+            "4"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "REG",
+            "12293",
+            "SAVONA",
+            "09:25",
             "",
-            "",
-            "",
-            "",
-            ""
+            "7"
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 39980,
-        "byte": 39980,
+        "byteInRete": 70766,
+        "byte": 70766,
         "righe": [
           [
             "SNCF",
@@ -1367,58 +1369,58 @@
             "5"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "RV",
+            "3356",
+            "GENOVA BRIGNOLE",
+            "08:03",
             "",
-            "",
-            "",
-            "",
-            ""
+            "1"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86007",
+            "CANNES LA BOCCA",
+            "08:17",
             "",
-            "",
-            "",
-            "",
-            ""
+            "3"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86009",
+            "GRASSE",
+            "08:47",
             "",
-            "",
-            "",
-            "",
-            ""
+            "5"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "RV",
+            "3358",
+            "GENOVA BRIGNOLE",
+            "09:03",
             "",
-            "",
-            "",
-            "",
-            ""
+            "7"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86013",
+            "GRASSE",
+            "09:17",
             "",
-            "",
-            "",
-            "",
-            ""
+            "3"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "REG",
+            "12256",
+            "SAVONA",
+            "09:25",
             "",
-            "",
-            "",
-            "",
-            ""
+            "4"
           ],
           [
             "?",
@@ -1489,8 +1491,8 @@
     "MILANO PORTA GARIBALDI": {
       "numero": 1715,
       "partenze": {
-        "byteInRete": 302389,
-        "byte": 302389,
+        "byteInRete": 302353,
+        "byte": 302353,
         "righe": [
           [
             "TRENORD",
@@ -1661,7 +1663,7 @@
             "DOMODOSSOLA",
             "06:10",
             "",
-            ""
+            "2"
           ],
           [
             "TRENORD",
@@ -1720,18 +1722,9 @@
         ]
       },
       "arrivi": {
-        "byteInRete": 229076,
-        "byte": 229076,
+        "byteInRete": 227692,
+        "byte": 227692,
         "righe": [
-          [
-            "TRENORD",
-            "RE",
-            "2519",
-            "PORTO CERESIO",
-            "10:28",
-            "RITARDO",
-            "5"
-          ],
           [
             "TRENORD",
             "RE",
@@ -1947,6 +1940,15 @@
             "06:44",
             "",
             "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "S11",
+            "25019",
+            "COMO S.GIOVANNI",
+            "06:51",
+            "",
+            ""
           ]
         ]
       }
@@ -1954,8 +1956,8 @@
     "TORINO PORTA SUSA": {
       "numero": 3163,
       "partenze": {
-        "byteInRete": 211705,
-        "byte": 211705,
+        "byteInRete": 339476,
+        "byte": 339476,
         "righe": [
           [
             "TRENITALIA",
@@ -2185,8 +2187,8 @@
         ]
       },
       "arrivi": {
-        "byteInRete": 168760,
-        "byte": 168760,
+        "byteInRete": 266198,
+        "byte": 266198,
         "righe": [
           [
             "TRENITALIA",
