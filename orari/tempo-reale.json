@@ -1,10 +1,397 @@
 {
   "sncf": {
-    "byteInRete": 15045,
-    "byte": 82374,
-    "corse": 120,
+    "byteInRete": 24717,
+    "byte": 138012,
+    "corse": 196,
     "avvisi": 0,
     "esempi": [
+      {
+        "trip": {
+          "trip_id": "OCESA86003F5111_F:TER:FR:Line::0c436faa-ccd8-4cb5-9b79-1c8a701364c4::87756056:83045013:12:647:20270531",
+          "start_time": "05:52:00",
+          "start_date": "20261226"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798260720
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756056"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798260900
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261020
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756353"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261140
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261200
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756361"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261320
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261380
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756379"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261620
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261680
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756387"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261920
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261980
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756395"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798262160
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262340
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756403"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798262580
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262640
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756460"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798262820
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262880
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756478"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798263000
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798263060
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756486"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798263240
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798263300
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756494"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798264020
+            },
+            "stop_id": "StopPoint:OCETrain TER-83045013"
+          }
+        ]
+      },
+      {
+        "trip": {
+          "trip_id": "OCESA86004F5111_F:TER:FR:Line::0c436faa-ccd8-4cb5-9b79-1c8a701364c4::87756486:87757724:23:752:20270529",
+          "start_time": "06:01:00",
+          "start_date": "20261226"
+        },
+        "stop_time_update": [
+          {
+            "departure": {
+              "delay": 0,
+              "time": 1798261260
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756486"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261380
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261440
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756478"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261560
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798261620
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756460"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798261920
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262100
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756403"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798262280
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262340
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756395"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798262520
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262580
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756387"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798262820
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798262880
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756379"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798263000
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798263060
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756361"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798263180
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798263300
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756353"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798263540
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798263720
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756056"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798264080
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798264200
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756254"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798264380
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798264440
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756346"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798264620
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798264680
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756320"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798264860
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798264920
+            },
+            "stop_id": "StopPoint:OCETrain TER-87756304"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798265220
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798265280
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757674"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798265400
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798265460
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757666"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798265640
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798265700
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757641"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798266000
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798266120
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757625"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798266480
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798266660
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757757"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798266780
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798266840
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757740"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798266960
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798267020
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757732"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798267440
+            },
+            "departure": {
+              "delay": 0,
+              "time": 1798267500
+            },
+            "stop_id": "StopPoint:OCETrain TER-87401323"
+          },
+          {
+            "arrival": {
+              "delay": 0,
+              "time": 1798267920
+            },
+            "stop_id": "StopPoint:OCETrain TER-87757724"
+          }
+        ]
+      },
       {
         "trip": {
           "trip_id": "OCESN3970F1187_F:ICN:OCESN-87611483-87547000:87611483:87547000:20:3116:20270321",
@@ -349,23 +736,183 @@
         ]
       }
     ],
-    "campione": [],
+    "campione": [
+      [
+        "OCESA86003F5111_F:",
+        "20261226",
+        [
+          1798260720,
+          1798261020,
+          1798261200,
+          1798261380,
+          1798261680,
+          1798261980,
+          1798262340,
+          1798262640,
+          1798262880,
+          1798263060,
+          1798263300,
+          1798264020
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "OCESA86004F5111_F:",
+        "20261226",
+        [
+          1798261260,
+          1798261440,
+          1798261620,
+          1798262100,
+          1798262340,
+          1798262580,
+          1798262880,
+          1798263060,
+          1798263300,
+          1798263720,
+          1798264200,
+          1798264440,
+          1798264680,
+          1798264920,
+          1798265280,
+          1798265460,
+          1798265700,
+          1798266120,
+          1798266660,
+          1798266840,
+          1798267020,
+          1798267500,
+          1798267920
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "OCESN9242F1187_F:O",
+        "20261226",
+        [
+          1798261500,
+          1798267200,
+          1798270440,
+          1798272960,
+          1798274520,
+          1798276980,
+          1798286880
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        "OCESA86005F5111_F:",
+        "20261226",
+        [
+          1798261560,
+          1798261920,
+          1798262280,
+          1798262520,
+          1798262700,
+          1798263000,
+          1798263300,
+          1798263540,
+          1798263840,
+          1798264380,
+          1798264680,
+          1798264860,
+          1798265040,
+          1798265340,
+          1798265640,
+          1798266060,
+          1798266360,
+          1798266600,
+          1798266780,
+          1798267020,
+          1798267620
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
     "imprese": {
-      "OCESN": 116,
+      "OCESN": 186,
       "OCEBO": 2,
-      "OCESA": 2
+      "OCESA": 7,
+      "OCEEA": 1
     },
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798256883
+      "3": 1798258003
     }
   },
   "sncf-avvisi": {
-    "byteInRete": 111712,
-    "byte": 714117,
+    "byteInRete": 112555,
+    "byte": 715982,
     "corse": 0,
-    "avvisi": 311,
+    "avvisi": 313,
     "esempi": [
       {
         "corse": [
@@ -494,7 +1041,7 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798256891
+      "3": 1798258017
     }
   },
   "trenitalia-france": {
@@ -1194,7 +1741,7 @@
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798256910
+      "3": 1798258050
     }
   },
   "monitor": {
@@ -1206,18 +1753,9 @@
     "VENTIMIGLIA": {
       "numero": 339,
       "partenze": {
-        "byteInRete": 130058,
-        "byte": 130058,
+        "byteInRete": 136718,
+        "byte": 136718,
         "righe": [
-          [
-            "INTERCITY",
-            "INTERCITY",
-            "653",
-            "MILANO CENTRALE",
-            "04:45",
-            "",
-            "5"
-          ],
           [
             "TRENITALIA",
             "RV",
@@ -1343,12 +1881,30 @@
             "09:25",
             "",
             "7"
+          ],
+          [
+            "SNCF",
+            "REG",
+            "86024",
+            "GRASSE",
+            "09:41",
+            "",
+            "4"
+          ],
+          [
+            "TRENITALIA",
+            "BUS",
+            "TO076",
+            "BREIL SUR ROYA",
+            "10:00",
+            "",
+            "PE"
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 70766,
-        "byte": 70766,
+        "byteInRete": 79699,
+        "byte": 79699,
         "righe": [
           [
             "SNCF",
@@ -1423,22 +1979,22 @@
             "4"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86015",
+            "GRASSE",
+            "09:47",
             "",
-            "",
-            "",
-            "",
-            ""
+            "5"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "BUS",
+            "TO065",
+            "BREIL SUR ROYA",
+            "09:58",
             "",
-            "",
-            "",
-            "",
-            ""
+            "PE"
           ],
           [
             "?",
@@ -1491,18 +2047,9 @@
     "MILANO PORTA GARIBALDI": {
       "numero": 1715,
       "partenze": {
-        "byteInRete": 302353,
-        "byte": 302353,
+        "byteInRete": 303214,
+        "byte": 303214,
         "righe": [
-          [
-            "TRENORD",
-            "RE",
-            "2914",
-            "GALLARATE",
-            "05:05",
-            "",
-            ""
-          ],
           [
             "TRENORD",
             "S9",
@@ -1510,7 +2057,7 @@
             "SARONNO",
             "05:15",
             "",
-            ""
+            "6"
           ],
           [
             "TRENORD",
@@ -1519,7 +2066,7 @@
             "LECCO",
             "05:22",
             "",
-            ""
+            "17"
           ],
           [
             "TRENORD",
@@ -1546,7 +2093,7 @@
             "PONTE S.PIETRO",
             "05:31",
             "",
-            ""
+            "16"
           ],
           [
             "TRENORD",
@@ -1555,7 +2102,7 @@
             "PORTO CERESIO",
             "05:32",
             "",
-            ""
+            "4"
           ],
           [
             "TRENORD",
@@ -1718,22 +2265,22 @@
             "06:26",
             "",
             "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2917",
+            "MILANO CENTRALE",
+            "06:26",
+            "",
+            ""
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 227692,
-        "byte": 227692,
+        "byteInRete": 228197,
+        "byte": 228197,
         "righe": [
-          [
-            "TRENORD",
-            "RE",
-            "2914",
-            "MILANO CENTRALE",
-            "05:04",
-            "",
-            ""
-          ],
           [
             "TRENORD",
             "S5",
@@ -1949,6 +2496,15 @@
             "06:51",
             "",
             ""
+          ],
+          [
+            "TRENORD",
+            "S5",
+            "24517",
+            "VARESE",
+            "06:54",
+            "",
+            "1 SOT"
           ]
         ]
       }
@@ -1956,18 +2512,9 @@
     "TORINO PORTA SUSA": {
       "numero": 3163,
       "partenze": {
-        "byteInRete": 339476,
-        "byte": 339476,
+        "byteInRete": 342677,
+        "byte": 342677,
         "righe": [
-          [
-            "TRENITALIA",
-            "RV",
-            "2011",
-            "MILANO CENTRALE",
-            "05:05",
-            "",
-            "4"
-          ],
           [
             "TRENITALIA",
             "FM4",
@@ -2183,22 +2730,22 @@
             "07:58",
             "",
             "6"
+          ],
+          [
+            "TRENITALIA",
+            "RV",
+            "2017",
+            "MILANO CENTRALE",
+            "08:05",
+            "",
+            "4"
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 266198,
-        "byte": 266198,
+        "byteInRete": 267531,
+        "byte": 267531,
         "righe": [
-          [
-            "TRENITALIA",
-            "RV",
-            "2011",
-            "TORINO PORTA NUOVA",
-            "05:03",
-            "",
-            "4"
-          ],
           [
             "TRENITALIA",
             "FM4",
@@ -2414,6 +2961,15 @@
             "07:57",
             "",
             "6"
+          ],
+          [
+            "TRENITALIA",
+            "RV",
+            "2017",
+            "TORINO PORTA NUOVA",
+            "08:03",
+            "",
+            "4"
           ]
         ]
       }

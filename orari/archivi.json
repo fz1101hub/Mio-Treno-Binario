@@ -68,7 +68,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 4,
     "byte": 2836756
   },
   "tft": {
@@ -104,7 +104,7 @@
     "primo": "2026-09-07",
     "ultimo": "2026-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 40068
   },
   "fnb": {
@@ -116,7 +116,7 @@
     "primo": "2026-12-16",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 26995
   },
   "fdg": {
@@ -128,7 +128,7 @@
     "primo": "2026-12-14",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 7829
   },
   "micotra": {
@@ -140,7 +140,7 @@
     "primo": "2025-12-14",
     "ultimo": "2026-12-12",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 3557
   },
   "casella": {
