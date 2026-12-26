@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="it.miotreno.app.PortaVeraTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:25:08.310Z" hostname="runnervmee2he" time="2.2">
+<testsuite name="it.miotreno.app.PortaVeraTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:55:01.565Z" hostname="ip-10-0-133-217" time="1.864">
   <properties/>
-  <testcase name="tutteLeCitta" classname="it.miotreno.app.PortaVeraTest" time="0.425"/>
-  <testcase name="daCasaACasa" classname="it.miotreno.app.PortaVeraTest" time="1.772"/>
+  <testcase name="tutteLeCitta" classname="it.miotreno.app.PortaVeraTest" time="0.578"/>
+  <testcase name="daCasaACasa" classname="it.miotreno.app.PortaVeraTest" time="1.283"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

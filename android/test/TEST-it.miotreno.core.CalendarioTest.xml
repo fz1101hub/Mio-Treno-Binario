@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CalendarioTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:24:27.334Z" hostname="runnervmee2he" time="0.035">
+<testsuite name="CalendarioTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:54:24.858Z" hostname="ip-10-0-133-217" time="0.021">
   <properties/>
-  <testcase name="treno[jvm]" classname="it.miotreno.core.CalendarioTest" time="0.012"/>
-  <testcase name="cittaDalLuogo[jvm]" classname="it.miotreno.core.CalendarioTest" time="0.021"/>
-  <testcase name="stessaCitta[jvm]" classname="it.miotreno.core.CalendarioTest" time="0.002"/>
+  <testcase name="treno[jvm]" classname="it.miotreno.core.CalendarioTest" time="0.009"/>
+  <testcase name="cittaDalLuogo[jvm]" classname="it.miotreno.core.CalendarioTest" time="0.009"/>
+  <testcase name="stessaCitta[jvm]" classname="it.miotreno.core.CalendarioTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

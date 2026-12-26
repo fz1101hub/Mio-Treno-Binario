@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LeFrecceTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:24:28.063Z" hostname="runnervmee2he" time="0.083">
+<testsuite name="LeFrecceTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:54:25.394Z" hostname="ip-10-0-133-217" time="0.057">
   <properties/>
-  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.014"/>
-  <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
-  <testcase name="gliAccentiNonContano[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
-  <testcase name="iRegionaliHannoIlLoroNomeEIMezziUrbaniDaSoliNonSonoPartenze[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.01"/>
-  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.052"/>
-  <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.004"/>
-  <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
+  <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.006"/>
+  <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
+  <testcase name="gliAccentiNonContano[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
+  <testcase name="iRegionaliHannoIlLoroNomeEIMezziUrbaniDaSoliNonSonoPartenze[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.005"/>
+  <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.035"/>
+  <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
+  <testcase name="istanti[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
