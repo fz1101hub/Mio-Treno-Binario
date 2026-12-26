@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OrarioVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T02:40:03.205Z" hostname="runnervmee2he" time="5.404">
+<testsuite name="OrarioVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T03:13:47.528Z" hostname="runnervmee2he" time="4.158">
   <properties/>
-  <testcase name="viaggiVeri[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="2.151"/>
-  <testcase name="lineeRegionali[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="0.703"/>
-  <testcase name="svizzeraVera[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="2.544"/>
-  <system-out><![CDATA[orario: 2826 nodi, 25134 corse, letto in 188 ms
+  <testcase name="viaggiVeri[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="1.519"/>
+  <testcase name="lineeRegionali[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="0.345"/>
+  <testcase name="svizzeraVera[jvm]" classname="it.miotreno.core.OrarioVeroTest" time="2.293"/>
+  <system-out><![CDATA[orario: 2826 nodi, 25134 corse, letto in 88 ms
   pack italo: fino al (2027, 6, 12)
   pack trenitalia: fino al (2027, 6, 12)
   pack sta: fino al (2027, 12, 11) (del posto)
@@ -20,69 +20,69 @@
   pack casella: fino al (2027, 2, 12) (del posto)
   pack cotral: fino al (2027, 1, 10) (del posto)
   pack sncf: fino al (2027, 5, 31)
-Roma–Milano (30/12) in 416 ms
+Roma–Milano (30/12) in 238 ms
    7:00–10:16 ITA 9968 Roma Termini 7:00 → Milano Centrale 10:16
    7:15–10:31 FR 9610 Roma Termini 7:15 → Milano Centrale 10:31
    7:25–10:46 ITA 9970 Roma Termini 7:25 → Milano Centrale 10:46
    7:45–11:01 FR 9612 Roma Termini 7:45 → Milano Centrale 11:01
-Napoli–Torino (30/12) in 174 ms
+Napoli–Torino (30/12) in 155 ms
    7:09–13:30 ITA 9916 Napoli Centrale 7:09 → Torino Porta Nuova 13:30
    7:45–14:20 FR 9520 Napoli Centrale 7:45 → Roma Termini 8:58 | FR 9308 Roma Termini 9:15 → Torino Porta Nuova 14:20
    8:15–14:40 ITA 9920 Napoli Centrale 8:15 → Torino Porta Nuova 14:40
    9:15–15:15 ITA 9924 Napoli Centrale 9:15 → Napoli Afragola 9:27 | FR 9635 Napoli Afragola 9:37 → Torino Porta Nuova 15:15
-Milano Cadorna–Como Lago (Trenord) (30/12) in 41 ms
+Milano Cadorna–Como Lago (Trenord) (30/12) in 37 ms
    7:43–8:44 R 117 Milano Nord Cadorna 7:43 → Como Lago 8:44
    8:43–9:44 R 123 Milano Nord Cadorna 8:43 → Como Lago 9:44
    9:13–10:14 R 2125 Milano Nord Cadorna 9:13 → Como Lago 10:14
    9:43–10:44 R 129 Milano Nord Cadorna 9:43 → Como Lago 10:44
-Bolzano–Merano (Alto Adige) (30/12) in 30 ms
+Bolzano–Merano (Alto Adige) (30/12) in 20 ms
    7:35–8:15 Regionale 16264 Bolzano Bozen 7:35 → Merano Meran 8:15
    8:01–8:45 Regionale 17129 Bolzano Bozen 8:01 → Merano Meran 8:45
    8:35–9:15 Regionale 16287 Bolzano Bozen 8:35 → Merano Meran 9:15
    9:01–9:45 Regionale 17131 Bolzano Bozen 9:01 → Merano Meran 9:45
-Napoli Centrale–Sorrento (EAV) (30/12) in 49 ms
+Napoli Centrale–Sorrento (EAV) (30/12) in 29 ms
    7:28–8:45 a piedi 5' → EAV 1073 Napoli P. Garibaldi 7:33 → Sorrento 8:45
    7:58–9:15 a piedi 5' → EAV 1081 Napoli P. Garibaldi 8:03 → Sorrento 9:15
    8:28–9:45 a piedi 5' → EAV 1083 Napoli P. Garibaldi 8:33 → Sorrento 9:45
    8:58–10:15 a piedi 5' → EAV 1091 Napoli P. Garibaldi 9:03 → Sorrento 10:15
-Bari Centrale–Matera (FAL) (30/12) in 75 ms
+Bari Centrale–Matera (FAL) (30/12) in 70 ms
    7:34–9:36 a piedi 4' → FAL 107 Bari Centrale FAL 7:38 → Altamura FAL 9:03 | FAL 13 Altamura FAL 9:09 → Matera Centrale FAL 9:36
    9:44–11:47 a piedi 4' → FAL 111 Bari Centrale FAL 9:48 → Altamura FAL 11:10 | FAL 25 Altamura FAL 11:17 → Matera Centrale FAL 11:47
    11:23–13:32 a piedi 4' → FAL 115 Bari Centrale FAL 11:27 → Altamura FAL 12:56 | FAL 31 Altamura FAL 13:03 → Matera Centrale FAL 13:32
    12:29–14:31 a piedi 4' → FAL 117 Bari Centrale FAL 12:33 → Altamura FAL 13:54 | FAL 35 Altamura FAL 14:02 → Matera Centrale FAL 14:31
-Bari Centrale–Ruvo (Ferrotramviaria) (30/12) in 39 ms
+Bari Centrale–Ruvo (Ferrotramviaria) (30/12) in 48 ms
    7:48–8:39 a piedi 3' → FNB 91308 Bari 7:51 → Ruvo Di Puglia 8:39
    7:57–8:53 a piedi 3' → FNB 91008 Bari 8:00 → Ruvo Di Puglia 8:53
    8:50–9:40 a piedi 3' → FNB 91310 Bari 8:53 → Ruvo Di Puglia 9:40
    9:01–9:56 a piedi 3' → FNB 91010 Bari 9:04 → Ruvo Di Puglia 9:56
-San Severo–Peschici (Gargano) (30/12) in 170 ms
+San Severo–Peschici (Gargano) (30/12) in 206 ms
    7:19–9:35 FDG 92528 San Severo 7:19 → San Nicandro Garganico 7:42 | FDG 40 San Nicandro Garganico 8:10 → Peschici Calenella 9:35
    14:33–17:30 FDG 92542 San Severo 14:33 → Cagnano Varano 15:16 | FDG 92544 Cagnano Varano 16:30 → Peschici Calenella 17:30
    15:47–19:20 FDG 92544 San Severo 15:47 → Cagnano Varano 16:28 | FDG 46 Cagnano Varano 18:20 → Peschici Calenella 19:20
-Arezzo–Stia (TFT) (30/12) in 43 ms
+Arezzo–Stia (TFT) (30/12) in 36 ms
    8:01–9:15 a piedi 4' → TFT Arezzo Rfi 8:05 → Stia 9:15
    8:52–10:05 a piedi 4' → TFT Arezzo Rfi 8:56 → Stia 10:05
    11:14–12:21 a piedi 4' → TFT Arezzo Rfi 11:18 → Stia 12:21
    12:14–13:22 a piedi 4' → TFT Arezzo Rfi 12:18 → Stia 13:22
-Trento–Malè (30/12) in 68 ms
+Trento–Malè (30/12) in 41 ms
    7:04–8:55 a piedi 6' → FTM Trento Ftm 7:10 → Male' Ferrovia 8:55
    8:04–9:48 a piedi 6' → FTM Trento Ftm 8:10 → Male' Ferrovia 9:48
    9:26–11:07 a piedi 6' → FTM Trento Ftm 9:32 → Male' Ferrovia 11:07
    10:15–11:55 a piedi 6' → FTM Trento Ftm 10:21 → Male' Ferrovia 11:55
-Udine–Villach (Mi.Co.Tra.) (30/12) in 71 ms
+Udine–Villach (Mi.Co.Tra.) (30/12) in 35 ms
    7:14–8:58 FUC 1820 Udine 7:14 → Villach Hbf 8:58
    17:15–19:01 FUC 1822 Udine 17:15 → Villach Hbf 19:01
-Genova Manin–Casella (30/12) in 48 ms
+Genova Manin–Casella (30/12) in 31 ms
    7:31–8:38 FGC Genova Piazza Manin 7:31 → Casella Paese 8:38
    9:03–10:10 FGC Genova Piazza Manin 9:03 → Casella Paese 10:10
    10:30–11:37 FGC Genova Piazza Manin 10:30 → Casella Paese 11:37
    12:06–13:13 FGC Genova Piazza Manin 12:06 → Casella Paese 13:13
-Sassari–Alghero (ARST) (30/12) in 39 ms
+Sassari–Alghero (ARST) (30/12) in 35 ms
    7:43–8:32 a piedi 9' → ARST Sassari S.m.b. 7:52 → Alghero 8:32
    8:58–9:47 a piedi 9' → ARST Sassari S.m.b. 9:07 → Alghero 9:47
    11:13–12:02 a piedi 9' → ARST Sassari S.m.b. 11:22 → Alghero 12:02
    12:33–13:22 a piedi 9' → ARST Sassari S.m.b. 12:42 → Alghero 13:22
-Milano Centrale–Merano (30/12) in 231 ms
+Milano Centrale–Merano (30/12) in 208 ms
    7:14–11:45 FR 9705 Milano Centrale 7:14 → Brescia 7:51 | RE 2693 Brescia 7:58 → Bolzano Bozen 10:31 | Regionale 17147 Bolzano Bozen 11:01 → Merano Meran 11:45
    8:44–12:45 FR 9710 Milano Centrale 8:44 → Verona Porta Nuova 9:58 | FR 8502 Verona Porta Nuova 10:20 → Bolzano Bozen 11:56 | Regionale 17149 Bolzano Bozen 12:01 → Merano Meran 12:45
    8:54–13:15 RE 2930 Milano Centrale 8:54 → Milano Porta Garibaldi 9:04 | FR 9715 Milano Porta Garibaldi 9:13 → Verona Porta Nuova 10:28 | ITA 8954 Verona Porta Nuova 10:50 → Bolzano Bozen 12:23 | Regionale 22433 Bolzano Bozen 12:35 → Merano Meran 13:15
@@ -108,14 +108,13 @@ Renon: Soprabolzano → Collalbo · STA · Primo 7:38 · ultimo 23:00 · Da Sopr
 Sassari–Alghero: Sassari → Alghero · ARST · Primo 8:50 · ultimo 21:00 · Da Sassari, oggi · 8:50–9:31, 10:30–11:11, 12:10–12:51, 13:50–14:31, 15:30–16:11, 17:10–17:51, 19:00–19:41
 Sassari–Sorso: Sassari → Sorso · ARST · Primo 5:50 · ultimo 21:00 · Da Sassari, lunedì · 5:50–6:05, 7:00–7:15, 8:00–8:15, 9:00–9:15, 10:00–10:15, 12:40–12:55, 13:40–13:55
 Macomer–Nuoro: Macomer → Nuoro · ARST · Primo 5:55 · ultimo 17:05 · Da Macomer, lunedì · 5:55–7:22, 6:30–7:58, 8:27–9:57, 12:28–13:58, 15:03–16:36, 17:05–18:35
-Bari–Gravina: Bari Centrale → Gravina in Puglia · Ferrovie Appulo Lucane · Primo 4:06 · ultimo 21:57 · Da Bari Centrale, oggi · 4:06–5:37, 4:58–6:30, 6:09–7:45, 7:38–9:16, 9:48–11:22, 10:36–12:16, 11:27–13:08
+Bari–Gravina: Bari Centrale → Gravina in Puglia · Ferrovie Appulo Lucane · Primo 4:06 · ultimo 21:57 · Da Bari Centrale, oggi · 4:58–6:30, 6:09–7:45, 7:38–9:16, 9:48–11:22, 10:36–12:16, 11:27–13:08, 12:33–14:06
 Altamura–Matera: Altamura → Matera Centrale · Ferrovie Appulo Lucane · Primo 6:21 · ultimo 22:40 · Da Altamura, oggi · 6:21–6:49, 7:01–7:32, 7:42–8:15, 9:09–9:36, 9:56–10:28, 10:29–10:56, 11:17–11:47
 Potenza–Avigliano: Potenza Santa Maria → Avigliano Città · Ferrovie Appulo Lucane · Primo 5:11 · ultimo 21:29 · Da Potenza Santa Maria, oggi · 5:11–5:41, 5:43–6:19, 5:57–7:17, 7:00–7:59, 8:02–8:37, 9:19–9:48, 10:24–10:55
 Bari–Andria: Bari → Andria Sud · Ferrotramviaria · Primo 4:43 · ultimo 22:06 · Da Bari, oggi · 4:43–5:58, 4:53–6:10, 5:26–6:46, 6:00–7:15, 6:48–8:05, 6:59–8:15, 7:51–9:05
 Foggia–Lucera: Foggia → Lucera · Ferrovie del Gargano · Primo 7:00 · ultimo 21:40 · Da Foggia, oggi · 7:00–7:20, 8:00–8:20, 9:30–9:50, 12:00–12:20, 13:00–13:20, 16:00–16:20, 17:30–17:50
 Genova–Casella: Genova Piazza Manin → Casella Paese · AMT Genova · Primo 7:31 · ultimo 19:33 · Da Genova Piazza Manin, lunedì · 7:31–8:38, 9:03–10:10, 10:30–11:37, 12:06–13:13, 13:22–14:29, 14:30–15:37, 16:48–17:55
 Svizzera: Lugano, 10 treni
-   RigaEstero(chiave=1798253700000-S10-Chiasso, ora=3:55, luogo=Chiasso, treno=S10 · arriva alle 4:26, binario=2, binarioPrima=null, ritardo=0)
    RigaEstero(chiave=1798255920000-S10-Biasca, ora=4:32, luogo=Biasca, treno=S10 · arriva alle 5:24, binario=3, binarioPrima=null, ritardo=0)
    RigaEstero(chiave=1798257960000-S10-Como Camerlata, ora=5:06, luogo=Como Camerlata, treno=S10 · arriva alle 5:27, binario=2, binarioPrima=null, ritardo=0)
    RigaEstero(chiave=1798258920000-S10-Biasca, ora=5:22, luogo=Biasca, treno=S10 · arriva alle 6:10, binario=3, binarioPrima=null, ritardo=0)
@@ -125,6 +124,7 @@ Svizzera: Lugano, 10 treni
    RigaEstero(chiave=1798261380000-S10-Biasca, ora=6:03, luogo=Biasca, treno=S10 · arriva alle 6:37, binario=4, binarioPrima=null, ritardo=0)
    RigaEstero(chiave=1798261500000-RE80-Locarno, ora=6:05, luogo=Locarno, treno=RegioExpress 80 · arriva alle 6:38, binario=3, binarioPrima=null, ritardo=0)
    RigaEstero(chiave=1798261560000-S10-Como S. Giovanni, ora=6:06, luogo=Como S. Giovanni, treno=S10 · arriva alle 6:27, binario=1, binarioPrima=null, ritardo=0)
+   RigaEstero(chiave=1798261680000-S90-Bellinzona, ora=6:08, luogo=Bellinzona, treno=S90 · arriva alle 6:39, binario=4, binarioPrima=null, ritardo=0)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
