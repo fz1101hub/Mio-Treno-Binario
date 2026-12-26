@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RevisioneTest[jvm]" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:54:29.855Z" hostname="ip-10-0-133-217" time="0.086">
+<testsuite name="RevisioneTest[jvm]" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-26T15:34:51.884Z" hostname="ip-10-0-143-3" time="0.034">
   <properties/>
-  <testcase name="unaPaginaDiAccessoNonEUnCalendario[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.018"/>
-  <testcase name="articoliESingolari[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="casaELavoroHannoIlLoroNome[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.015"/>
-  <testcase name="arrivoInStazione[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
+  <testcase name="unaPaginaDiAccessoNonEUnCalendario[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.006"/>
+  <testcase name="articoliESingolari[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
+  <testcase name="casaELavoroHannoIlLoroNome[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.003"/>
+  <testcase name="arrivoInStazione[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
   <testcase name="iRegionaliRestanoAccantoAlleFrecce[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="gliIndirizziRestanoSuQuestoTelefono[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.003"/>
+  <testcase name="gliIndirizziRestanoSuQuestoTelefono[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
   <testcase name="leDateNelleAltreLingue[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
-  <testcase name="tuttiIDatiTornanoSuUnAltroTelefono[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.008"/>
-  <testcase name="ilTrenoFermoAlBinarioSiPuoAncoraPrendere[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.013"/>
+  <testcase name="tuttiIDatiTornanoSuUnAltroTelefono[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.002"/>
+  <testcase name="ilTrenoFermoAlBinarioSiPuoAncoraPrendere[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.004"/>
   <testcase name="fraDueTreniConLoStessoNumeroQuelloGiusto[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
-  <testcase name="leOttoDiSera[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.016"/>
+  <testcase name="leOttoDiSera[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.005"/>
   <testcase name="nazionaleSoloSeLoE[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="abbonamenti[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="iNumeriNonSiSpezzanoAFineRiga[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
+  <testcase name="abbonamenti[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
+  <testcase name="iNumeriNonSiSpezzanoAFineRiga[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
   <testcase name="loStessoNumeroDiUnAltraCitta[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.0"/>
-  <testcase name="gliAvvisiNominanoISantiEReggio[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.006"/>
-  <testcase name="laPrimaTrattaRestaQuellaDiSempre[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
+  <testcase name="gliAvvisiNominanoISantiEReggio[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.003"/>
+  <testcase name="laPrimaTrattaRestaQuellaDiSempre[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.002"/>
   <testcase name="biglietto[jvm]" classname="it.miotreno.core.RevisioneTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
