@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="StimaTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:09:01.969Z" hostname="runnervmee2he" time="0.002">
+<testsuite name="StimaTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:21:59.698Z" hostname="ip-10-0-129-65" time="0.002">
   <properties/>
   <testcase name="aMetaStrada[jvm]" classname="it.miotreno.core.StimaTest" time="0.001"/>
   <testcase name="testoEDistanza[jvm]" classname="it.miotreno.core.StimaTest" time="0.001"/>
