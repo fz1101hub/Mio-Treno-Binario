@@ -1,119 +1,119 @@
-    t =    48.54s     Wait for it.miotreno.app to idle
-    t =    50.33s Checking existence of `Button (First Match)`
-    t =    50.43s Find the Button (First Match)
-    t =    50.57s Tap "gearshape" Button
-    t =    50.57s     Wait for it.miotreno.app to idle
-    t =    50.58s     Find the "gearshape" Button
-    t =    50.67s     Check for interrupting elements affecting "gearshape" Button
-    t =    50.74s     Synthesize event
-    t =    51.07s     Wait for it.miotreno.app to idle
-    t =    53.61s Checking existence of `Button (First Match)`
-    t =    53.73s Find the Button (First Match)
-    t =    53.87s Tap "Funzioni, Scegli cosa attivare · 0 attive su 19" Button
-    t =    53.87s     Wait for it.miotreno.app to idle
-    t =    53.87s     Find the "Funzioni, Scegli cosa attivare · 0 attive su 19" Button
-    t =    53.98s     Check for interrupting elements affecting "Funzioni, Scegli cosa attivare · 0 attive su 19" Button
-    t =    54.07s     Synthesize event
-    t =    54.37s     Wait for it.miotreno.app to idle
-    t =    55.71s Tear Down
-Test Case '-[MioTrenoPercorso.PercorsoTest test2_schedeEImpostazioni]' passed (55.993 seconds).
+    t =    46.70s Find the Button (First Match)
+    t =    46.82s Tap "gearshape" Button
+    t =    46.82s     Wait for it.miotreno.app to idle
+    t =    46.82s     Find the "gearshape" Button
+    t =    46.91s     Check for interrupting elements affecting "gearshape" Button
+    t =    47.00s     Synthesize event
+    t =    47.31s     Wait for it.miotreno.app to idle
+    t =    49.66s Checking existence of `Button (First Match)`
+    t =    49.85s Find the Button (First Match)
+    t =    49.99s Tap "Funzioni, Scegli cosa attivare · 0 attive su 19" Button
+    t =    49.99s     Wait for it.miotreno.app to idle
+    t =    49.99s     Find the "Funzioni, Scegli cosa attivare · 0 attive su 19" Button
+    t =    50.10s     Check for interrupting elements affecting "Funzioni, Scegli cosa attivare · 0 attive su 19" Button
+    t =    50.18s     Synthesize event
+    t =    50.48s     Wait for it.miotreno.app to idle
+    t =    51.87s Tear Down
+Test Case '-[MioTrenoPercorso.PercorsoTest test2_schedeEImpostazioni]' passed (52.166 seconds).
 Test Case '-[MioTrenoPercorso.PercorsoTest test3_giratoESparita]' started.
-    t =     0.00s Start Test at 2026-12-26 04:46:50.186
-    t =     0.06s Set Up
-    t =     0.06s Open it.miotreno.app
-    t =     0.06s     Launch it.miotreno.app
-    t =     0.06s         Terminate it.miotreno.app:33233
-2026-12-26 04:46:51.292 xcodebuild[26533:75913] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
-2026-12-26 04:46:51.292 xcodebuild[26533:75913] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     2.08s         Setting up automation session
-    t =     4.12s         Wait for it.miotreno.app to idle
-    t =     6.56s Waiting 20.0s for "Pianifica" Button to exist
-    t =     7.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
-    t =     7.58s         Checking existence of `"Pianifica" Button`
-    t =     7.78s Setting device orientation to Landscape Left
-    t =     7.79s     Device orientation changed to Landscape Left
-    t =     7.97s     Interface orientation changed to Landscape Right
-    t =     8.02s     Wait for it.miotreno.app to idle
-    t =    11.16s Setting device orientation to Portrait
-    t =    11.16s     Device orientation changed to Portrait
-    t =    11.27s     Interface orientation changed to Portrait
-    t =    11.27s     Wait for it.miotreno.app to idle
-    t =    13.33s Pressing Home button
-    t =    15.83s Open it.miotreno.app
-    t =    15.83s     Activate it.miotreno.app
-    t =    16.12s         Wait for it.miotreno.app to idle
-    t =    16.13s Waiting 15.0s for "Pianifica" Button to exist
-    t =    17.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
-    t =    17.25s         Checking existence of `"Pianifica" Button`
-    t =    17.42s Terminate it.miotreno.app:35727
-    t =    18.43s Open it.miotreno.app
-    t =    18.43s     Launch it.miotreno.app
-2026-12-26 04:47:08.626 xcodebuild[26533:75913] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
-2026-12-26 04:47:08.626 xcodebuild[26533:75913] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =    19.43s         Setting up automation session
-    t =    21.06s         Wait for it.miotreno.app to idle
-    t =    23.80s Waiting 20.0s for "Pianifica" Button to exist
-    t =    24.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
-    t =    24.83s         Checking existence of `"Pianifica" Button`
-    t =    25.06s Checking existence of `Button (First Match)`
-    t =    25.32s Checking existence of `StaticText (First Match)`
-    t =    26.08s Tear Down
-Test Case '-[MioTrenoPercorso.PercorsoTest test3_giratoESparita]' passed (26.410 seconds).
+    t =     0.00s Start Test at 2026-12-26 05:14:14.417
+    t =     0.05s Set Up
+    t =     0.05s Open it.miotreno.app
+    t =     0.05s     Launch it.miotreno.app
+    t =     0.05s         Terminate it.miotreno.app:26473
+2026-12-26 05:14:15.495 xcodebuild[21493:64083] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 05:14:15.496 xcodebuild[21493:64083] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.28s         Setting up automation session
+    t =     3.87s         Wait for it.miotreno.app to idle
+    t =     6.49s Waiting 20.0s for "Pianifica" Button to exist
+    t =     7.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
+    t =     7.50s         Checking existence of `"Pianifica" Button`
+    t =     7.62s Setting device orientation to Landscape Left
+    t =     7.63s     Device orientation changed to Landscape Left
+    t =     7.76s     Interface orientation changed to Landscape Right
+    t =     7.76s     Wait for it.miotreno.app to idle
+    t =    11.27s Setting device orientation to Portrait
+    t =    11.27s     Device orientation changed to Portrait
+    t =    11.37s     Interface orientation changed to Portrait
+    t =    11.37s     Wait for it.miotreno.app to idle
+    t =    13.63s Pressing Home button
+    t =    16.28s Open it.miotreno.app
+    t =    16.28s     Activate it.miotreno.app
+    t =    16.79s         Wait for it.miotreno.app to idle
+    t =    16.80s Waiting 15.0s for "Pianifica" Button to exist
+    t =    17.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
+    t =    17.84s         Checking existence of `"Pianifica" Button`
+    t =    17.91s Terminate it.miotreno.app:28863
+    t =    18.94s Open it.miotreno.app
+    t =    18.94s     Launch it.miotreno.app
+2026-12-26 05:14:33.375 xcodebuild[21493:64083] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 05:14:33.376 xcodebuild[21493:64083] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    19.41s         Setting up automation session
+    t =    20.71s         Wait for it.miotreno.app to idle
+    t =    22.67s Waiting 20.0s for "Pianifica" Button to exist
+    t =    23.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
+    t =    23.70s         Checking existence of `"Pianifica" Button`
+    t =    23.83s Checking existence of `Button (First Match)`
+    t =    23.98s Checking existence of `StaticText (First Match)`
+    t =    24.61s Checking existence of `Button (First Match)`
+    t =    24.82s Checking existence of `StaticText (First Match)`
+    t =    25.52s Tear Down
+Test Case '-[MioTrenoPercorso.PercorsoTest test3_giratoESparita]' passed (25.805 seconds).
 Test Case '-[MioTrenoPercorso.PercorsoTest test4_caratteriGrandissimiEScuro]' started.
-    t =     0.00s Start Test at 2026-12-26 04:47:16.597
-    t =     0.04s Set Up
-    t =     0.04s Setting appearance mode to Dark
-    t =     2.06s     Wait for it.miotreno.app to idle
-    t =     2.06s Open it.miotreno.app
-    t =     2.06s     Launch it.miotreno.app
-    t =     2.07s         Terminate it.miotreno.app:36329
-2026-12-26 04:47:19.685 xcodebuild[26533:75913] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
-2026-12-26 04:47:19.685 xcodebuild[26533:75913] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     3.69s         Setting up automation session
-    t =     5.67s         Wait for it.miotreno.app to idle
-    t =     8.11s Waiting 20.0s for "Pianifica" Button to exist
-    t =     9.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
-    t =     9.17s         Checking existence of `"Pianifica" Button`
-    t =     9.35s Tap "Pianifica" Button
-    t =     9.35s     Wait for it.miotreno.app to idle
-    t =     9.36s     Find the "Pianifica" Button
-    t =     9.44s     Check for interrupting elements affecting "Pianifica" Button
-    t =     9.50s     Synthesize event
-    t =     9.80s     Wait for it.miotreno.app to idle
-    t =    12.87s Waiting 20.0s for "Partenze" Button to exist
-    t =    13.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Partenze" Button`
-    t =    13.91s         Checking existence of `"Partenze" Button`
-    t =    14.01s Tap "Partenze" Button
-    t =    14.01s     Wait for it.miotreno.app to idle
-    t =    14.02s     Find the "Partenze" Button
-    t =    14.07s     Check for interrupting elements affecting "Partenze" Button
-    t =    14.12s     Synthesize event
-    t =    14.44s     Wait for it.miotreno.app to idle
-    t =    19.35s Waiting 20.0s for "Per te" Button to exist
-    t =    20.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Per te" Button`
-    t =    20.38s         Checking existence of `"Per te" Button`
-    t =    20.49s Tap "Per te" Button
-    t =    20.49s     Wait for it.miotreno.app to idle
-    t =    20.49s     Find the "Per te" Button
-    t =    20.56s     Check for interrupting elements affecting "Per te" Button
-    t =    20.61s     Synthesize event
-    t =    20.95s     Wait for it.miotreno.app to idle
-    t =    24.99s Setting appearance mode to Light
-    t =    27.00s     Wait for it.miotreno.app to idle
-    t =    27.01s Tear Down
-Test Case '-[MioTrenoPercorso.PercorsoTest test4_caratteriGrandissimiEScuro]' passed (27.278 seconds).
-Test Suite 'PercorsoTest' passed at 2026-12-26 04:47:43.875.
-	 Executed 4 tests, with 0 failures (0 unexpected) in 229.803 (229.809) seconds
-Test Suite 'MioTrenoPercorso.xctest' passed at 2026-12-26 04:47:43.877.
-	 Executed 4 tests, with 0 failures (0 unexpected) in 229.803 (229.812) seconds
-Test Suite 'All tests' passed at 2026-12-26 04:47:43.878.
-	 Executed 4 tests, with 0 failures (0 unexpected) in 229.803 (229.815) seconds
-2026-12-26 04:47:45.454 xcodebuild[26533:75913] [MT] IDETestOperationsObserverDebug: 391.842 elapsed -- Testing started completed.
-2026-12-26 04:47:45.454 xcodebuild[26533:75913] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-26 04:47:45.454 xcodebuild[26533:75913] [MT] IDETestOperationsObserverDebug: 391.842 sec, +391.842 sec -- end
+    t =     0.00s Start Test at 2026-12-26 05:14:40.223
+    t =     0.03s Set Up
+    t =     0.03s Setting appearance mode to Dark
+    t =     2.05s     Wait for it.miotreno.app to idle
+    t =     2.05s Open it.miotreno.app
+    t =     2.05s     Launch it.miotreno.app
+    t =     2.05s         Terminate it.miotreno.app:29240
+2026-12-26 05:14:43.355 xcodebuild[21493:64083] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-26 05:14:43.355 xcodebuild[21493:64083] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.61s         Setting up automation session
+    t =     4.94s         Wait for it.miotreno.app to idle
+    t =     7.24s Waiting 20.0s for "Pianifica" Button to exist
+    t =     8.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Pianifica" Button`
+    t =     8.29s         Checking existence of `"Pianifica" Button`
+    t =     8.44s Tap "Pianifica" Button
+    t =     8.44s     Wait for it.miotreno.app to idle
+    t =     8.45s     Find the "Pianifica" Button
+    t =     8.54s     Check for interrupting elements affecting "magnifyingglass" Button
+    t =     8.59s     Synthesize event
+    t =     8.89s     Wait for it.miotreno.app to idle
+    t =    11.82s Waiting 20.0s for "Partenze" Button to exist
+    t =    12.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Partenze" Button`
+    t =    12.85s         Checking existence of `"Partenze" Button`
+    t =    12.90s Tap "Partenze" Button
+    t =    12.90s     Wait for it.miotreno.app to idle
+    t =    12.90s     Find the "Partenze" Button
+    t =    13.02s     Check for interrupting elements affecting "clock" Button
+    t =    13.19s     Synthesize event
+    t =    13.54s     Wait for it.miotreno.app to idle
+    t =    18.38s Waiting 20.0s for "Per te" Button to exist
+    t =    19.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Per te" Button`
+    t =    19.44s         Checking existence of `"Per te" Button`
+    t =    19.57s Tap "Per te" Button
+    t =    19.57s     Wait for it.miotreno.app to idle
+    t =    19.58s     Find the "Per te" Button
+    t =    19.63s     Check for interrupting elements affecting "person" Button
+    t =    19.69s     Synthesize event
+    t =    20.03s     Wait for it.miotreno.app to idle
+    t =    24.04s Setting appearance mode to Light
+    t =    26.05s     Wait for it.miotreno.app to idle
+    t =    26.06s Tear Down
+Test Case '-[MioTrenoPercorso.PercorsoTest test4_caratteriGrandissimiEScuro]' passed (26.317 seconds).
+Test Suite 'PercorsoTest' passed at 2026-12-26 05:15:06.540.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 179.183 (179.187) seconds
+Test Suite 'MioTrenoPercorso.xctest' passed at 2026-12-26 05:15:06.541.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 179.183 (179.188) seconds
+Test Suite 'All tests' passed at 2026-12-26 05:15:06.542.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 179.183 (179.195) seconds
+2026-12-26 05:15:07.581 xcodebuild[21493:64083] [MT] IDETestOperationsObserverDebug: 332.255 elapsed -- Testing started completed.
+2026-12-26 05:15:07.581 xcodebuild[21493:64083] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 05:15:07.581 xcodebuild[21493:64083] [MT] IDETestOperationsObserverDebug: 332.255 sec, +332.255 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTrenoPercorso-2026.12.26_04-40-50-+0000.xcresult
+	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTrenoPercorso-2026.12.26_05-09-23-+0000.xcresult
 
 ** TEST SUCCEEDED **
 
