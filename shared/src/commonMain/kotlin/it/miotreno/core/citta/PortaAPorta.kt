@@ -146,7 +146,7 @@ object PortaAPorta {
     private fun piuComode(x: Porta, y: Porta, o: Orario, partenzaMs: Long): CoppiaPorta? {
         if (listOf(x, y).none { p -> p.punto?.let(o::incompletoVicino) == true }) return null
         fun comoda(p: Porta, ms: Long, avanti: Boolean) = accessi(p, o, ms, avanti, senzaOrario = true).filter { ViaggiaTreno.conosce(it.codice) }
-            .minByOrNull { it.minuti - if (o.nodi[o.nodo(it.codice)!!].cambio >= 10) CENTRALE_MINUTI else 0 }
+            .minByOrNull { x -> x.minuti - o.nodi[o.nodo(x.codice)!!].let { if (it.cambio >= 10) CENTRALE_MINUTI else if (it.conTreni) CENTRALE_MINUTI / 2 else 0 } }
         val prima = comoda(x, partenzaMs, true) ?: return null
         val ultima = comoda(y, partenzaMs + ARRIVO_FRA_MS, false) ?: return null
         if (prima.codice == ultima.codice) return null
@@ -353,7 +353,8 @@ object PortaAPorta {
     private const val MINUTO = 60_000L
     private const val QUANTE = 8
     private const val MASSIMO_COPPIE = 2
-    /** Quanti minuti in più si fanno volentieri per la stazione grande: ci sono molti più treni. */
+
+    /** Quanti minuti in più si fanno volentieri per la stazione grande: ci sono molti più treni. Metà per una dove passano anche quelli nazionali. */
     private const val CENTRALE_MINUTI = 10
     private const val MASSIMO_ACCESSI = 30
     private const val MASSIMO_MINUTI = 100

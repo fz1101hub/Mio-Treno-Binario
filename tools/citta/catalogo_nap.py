@@ -8,7 +8,7 @@ Uso (in CI, sempre con python3 -I; quello che si scarica sono dati non fidati):
         scarica gli orari dei bus del catalogo che non sono in nap.json e degli indirizzi in più, e per ognuno dice aziende, linee, corse, giorni e zona:
         serve a scegliere cosa mettere in citta.json. Non pubblica niente.
 
-    python3 -I tools/citta/catalogo_nap.py guarda <cartella-archivi> <nome…>
+    python3 -I tools/citta/catalogo_nap.py guarda <cartella-archivi> <nome…, o nome@resource>
         stampa qualche linea e qualche fermata così come sono scritte: serve per i nomi in citta.json.
 
 Quando un'azienda manda un orario nuovo il numero del file può cambiare, il nome no: per questo si guarda ogni volta.
@@ -137,8 +137,9 @@ def guarda(archivi, nomi):
     for nome in nomi:
         grezzo = os.path.join(archivi, "guarda.grezzo")
         print("=====", nome)
+        nome, _, quale = nome.partition("@")  # «IT-ITH3-DOLOMITIBUS@resource»: l'ultimo ricevuto, anche se il NAP non l'ha controllato
         try:
-            orari.scarica(FILE.format(nap[nome]["file"], "checkedResource"), grezzo)
+            orari.scarica(FILE.format(nap[nome]["file"], quale or "checkedResource"), grezzo)
             dati = open(grezzo, "rb").read(3)
             f = gzip.open(grezzo, "rt", encoding="utf-8", errors="replace") if dati[:2] == b"\x1f\x8b" else open(grezzo, encoding="utf-8", errors="replace")
             conto, blocco, dentro = Counter(), "", ""
@@ -162,7 +163,9 @@ def guarda(archivi, nomi):
             copie = os.environ.get("COPIE")
             if copie:  # il file già convertito, per provarlo: sono dati pubblici
                 gtfs = os.path.join(archivi, "guarda.zip")
-                scarica_netex(nap[nome]["file"], nome, grezzo, gtfs)
+                print("preso da", scarica_netex(nap[nome]["file"], nome, grezzo, gtfs, quali=(quale,) if quale else QUALI))
+                z = zipfile.ZipFile(gtfs)
+                print("calendario:", sorted(set(re.findall(r",(\d{8}),(\d{8})", z.read("calendar.txt").decode())), key=lambda x: x[1])[-5:] if "calendar.txt" in z.namelist() else "solo date")
                 if os.path.getsize(gtfs) < 8_000_000:
                     os.replace(gtfs, os.path.join(copie, nome + ".zip"))
         except Exception as e:  # noqa: BLE001 - si passa al prossimo
@@ -228,10 +231,13 @@ def correggi_nomi(grezzo, gtfs, campi):
     os.replace(gtfs + ".nomi", gtfs)
 
 
-def scarica_netex(numero, nome, grezzo, gtfs, campi=None):
+QUALI = ("checkedResource", "resource")
+
+
+def scarica_netex(numero, nome, grezzo, gtfs, campi=None, quali=QUALI):
     """L'ultimo file controllato dal NAP, o se manca l'ultimo ricevuto; convertito in GTFS."""
     errori = []
-    for quale in ("checkedResource", "resource"):
+    for quale in quali:
         try:
             orari.scarica(FILE.format(numero, quale), grezzo)
             # Per i treni un numero da solo è un codice interno; per un autobus è il nome della linea.

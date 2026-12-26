@@ -1,7 +1,8 @@
 # Da dove vengono i dati e con quale licenza
 
 Il codice di Mio Treno è Apache 2.0; i dati no: ognuno resta di chi lo pubblica, con la sua licenza. Questo elenco vale per
-`orari/orario.bin` (ramo `ci-risultati`), per i pacchetti del ramo `orari-citta` e per l'app, che li contiene. L'elenco completo, con gli
+`orario.bin` (rami `dati-treni` e `ci-risultati`), per i pacchetti dei rami `dati-citta` e `orari-citta` e per l'app, che contiene il primo e scarica
+gli altri quando servono. L'elenco completo, con gli
 indirizzi, è in [tools/orari/pack.json](tools/orari/pack.json) e [tools/citta/citta.json](tools/citta/citta.json); nell'app è in «Fonti dei dati».
 
 I file sono **rielaborati**: si tengono solo le corse dei prossimi giorni, si raggruppano gli orari uguali e i nomi delle fermate sono abbreviati.
@@ -24,18 +25,21 @@ La parte SNCF di `orario.bin` è una banca dati derivata sotto [Open Database Li
 riusa deve citare SNCF e condividere allo stesso modo quella parte. Lo script che la ricava è
 [tools/orari/costruisci_orari.py](tools/orari/costruisci_orari.py).
 
-## Metro, tram e bus (`orari-citta`)
+## Metro, tram e bus (`dati-citta`)
 
 | Fonte | Licenza |
 |---|---|
 | Roma: Roma Servizi per la Mobilità | CC BY 3.0 IT |
 | Milano: Comune di Milano / AMAT, dati ATM | CC BY 4.0 |
 | Torino: *Data source: GTT S.p.A. – Gruppo Torinese Trasporti* ([licenza](https://www.gtt.to.it/gtt_gtfs_license.html)) | uso non commerciale, citando la fonte |
-| Genova, Parma, Treviso, Trento, Palermo, Messina, Lecce, Brindisi, Olbia, Sassari, Toscana, ARST | CC BY 4.0 |
+| Genova, Parma, Treviso, Trento, Palermo, Messina, Lecce, Brindisi, Olbia, Toscana, ARST | CC BY 4.0 |
 | Bologna e Ferrara (TPER, Marconi Express) | CC BY 3.0 IT |
 | Cagliari (CTM) | CC BY 3.0 |
 | Alto Adige (STA) | CC0 |
-| Napoli (ANM), Venezia (ACTV), Varese (CTPI), Bari (AMTAB), Catania (AMTS), Calabria (Regione) | pubblicati come dati aperti, senza una licenza scritta; si cita la fonte |
+| Napoli (ANM), Venezia (ACTV), Varese (CTPI), Bari (AMTAB), Catania (AMTS), Calabria (Regione), Biella e Vercelli (ATAP), tram di Padova (Busitalia Veneto) | pubblicati come dati aperti, senza una licenza scritta; si cita la fonte |
+| Tutte le altre, con «(NAP CCISS)» accanto al nome in [citta.json](tools/citta/citta.json): Emilia, Romagna, Lombardia fuori Milano e Varese, Piemonte fuori Torino, Liguria fuori Genova, Verona, Padova, Veneto orientale, Friuli Venezia Giulia, Abruzzo, Molise, Campania fuori Napoli, Foggia, Trani, Taranto, Sassari, Nuoro, ARST: National Access Point CCISS (NeTEx) | dati aperti del punto di accesso nazionale (Reg. UE 2017/1926) |
+
+Le Marche ci sono nel punto di accesso nazionale, ma la Regione li pubblica come «non commerciale, non opere derivate»: qui non si usano.
 
 Mio Treno è gratuita e senza pubblicità: chi ne ricava qualcosa di commerciale deve togliere i dati di GTT o chiedere a loro.
 

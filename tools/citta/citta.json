@@ -2,7 +2,7 @@
   "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «nap»: il nome del file nel National Access Point (NeTEx, convertito qui), «campi»: da quale campo del NeTEx prendere il nome di linee («linea») e fermate («fermata»), se quello solito è un codice. «nomi» e «fermate»: sostituzioni nei nomi delle linee e delle fermate ([espressione, testo]). «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «senzaOrario»: le città con mezzi loro (nome, centro, chilometri) e, se c'è, il pacchetto che le copre: senza quel pacchetto lì si va a piedi, perché qualche corsa extraurbana di un'altra rete farebbe aspettare un'ora un bus inutile. «parziale»: manca un pezzo della rete. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
   "senzaOrario": [
     ["Padova", 45.4077, 11.8734, 7, "padova"], ["Vicenza", 45.5466, 11.5475, 6], ["Rovigo", 45.07, 11.79, 4], ["Belluno", 46.14, 12.217, 4],
-    ["Verona", 45.4384, 10.9916, 8], ["Udine", 46.0626, 13.2348, 5], ["Pordenone", 45.9564, 12.6605, 4], ["Modena", 44.6471, 10.9252, 6, "emilia"],
+    ["Verona", 45.4384, 10.9916, 8, "verona"], ["Udine", 46.0626, 13.2348, 5, "udine"], ["Pordenone", 45.9564, 12.6605, 4, "pordenone"], ["Modena", 44.6471, 10.9252, 6, "emilia"],
     ["Reggio Emilia", 44.6983, 10.6312, 6, "emilia"], ["Piacenza", 45.0526, 9.693, 5, "emilia"], ["Ravenna", 44.4184, 12.2035, 6, "romagna"],
     ["Faenza", 44.2857, 11.8833, 3, "romagna"], ["Forlì", 44.2226, 12.0408, 5, "romagna"], ["Cesena", 44.1391, 12.2431, 5, "romagna"],
     ["Rimini", 44.0593, 12.5685, 7, "romagna"], ["Asti", 44.9008, 8.2064, 4, "asti"], ["Alessandria", 44.913, 8.615, 5, "alessandria"],
@@ -13,8 +13,8 @@
     ["Salerno", 40.674, 14.7697, 5, "salerno"], ["Caserta", 41.074, 14.332, 4, "campania"], ["Foggia", 41.4622, 15.5446, 5, "foggia"],
     ["Siracusa", 37.069, 15.287, 5], ["Latina", 41.4676, 12.9037, 5], ["Taranto", 40.4715, 17.243, 5, "taranto"], ["Nuoro", 40.3202, 9.3281, 4, "nuoro"],
     ["Sassari", 40.7259, 8.5557, 4, "sassari"], ["Pescara", 42.4643, 14.2142, 5, "pescara"], ["Chieti", 42.3512, 14.1675, 4, "pescara"],
-    ["Avellino", 40.9146, 14.7906, 4, "campania"], ["Benevento", 41.1297, 14.7826, 4, "campania"], ["Trieste", 45.6495, 13.7768, 6],
-    ["Gorizia", 45.941, 13.622, 3], ["Aosta", 45.737, 7.3206, 4], ["Imperia", 43.8893, 8.0393, 4, "imperia"], ["Sanremo", 43.8175, 7.776, 4, "imperia"],
+    ["Avellino", 40.9146, 14.7906, 4, "campania"], ["Benevento", 41.1297, 14.7826, 4, "campania"], ["Trieste", 45.6495, 13.7768, 6, "trieste"],
+    ["Gorizia", 45.941, 13.622, 3, "trieste"], ["Aosta", 45.737, 7.3206, 4], ["Imperia", 43.8893, 8.0393, 4, "imperia"], ["Sanremo", 43.8175, 7.776, 4, "imperia"],
     ["Perugia", 43.1107, 12.3908, 7], ["Terni", 42.5636, 12.6427, 5], ["Ancona", 43.6158, 13.5189, 6], ["Pesaro", 43.91, 12.9133, 5],
     ["Macerata", 43.2984, 13.4535, 4], ["Fermo", 43.1604, 13.7181, 3], ["Ascoli Piceno", 42.8536, 13.5749, 4], ["L'Aquila", 42.3498, 13.3995, 5],
     ["Teramo", 42.6589, 13.7042, 4], ["Campobasso", 41.5603, 14.6627, 4], ["Potenza", 40.6404, 15.8056, 4], ["Matera", 40.6664, 16.6043, 4],
@@ -51,6 +51,16 @@
     {"id": "arezzo", "nome": "Arezzo", "riquadro": [43.42, 43.52, 11.8, 11.95], "fonti": [
       {"id": "toscana"}]},
     {"id": "grosseto", "nome": "Grosseto", "riquadro": [42.70, 42.83, 11.04, 11.19], "fonti": [{"id": "toscana"}]},
+    {"id": "empoli", "nome": "Empoli e Valdelsa", "riquadro": [43.38, 43.78, 10.8, 11.2], "fonti": [{"id": "toscana"}]},
+    {"id": "pontedera", "nome": "Pontedera e Volterra", "riquadro": [43.36, 43.72, 10.52, 10.9], "fonti": [{"id": "toscana"}]},
+    {"id": "piombino", "nome": "Piombino, Cecina e isola d'Elba", "riquadro": [42.7, 43.46, 10.08, 10.75], "fonti": [{"id": "toscana"}]},
+    {"id": "follonica", "nome": "Follonica, Orbetello e Maremma", "riquadro": [42.35, 42.99, 10.72, 11.7], "fonti": [{"id": "toscana"}]},
+    {"id": "montecatini", "nome": "Montecatini e Pescia", "riquadro": [43.82, 43.98, 10.62, 10.88], "fonti": [{"id": "toscana"}]},
+    {"id": "valdarno", "nome": "Valdarno", "riquadro": [43.44, 43.68, 11.42, 11.72], "fonti": [{"id": "toscana"}]},
+    {"id": "chiusi", "nome": "Chiusi, Chianciano e Montepulciano", "riquadro": [42.95, 43.2, 11.65, 12.02], "fonti": [{"id": "toscana"}]},
+    {"id": "mugello", "nome": "Mugello", "riquadro": [43.88, 44.12, 11.2, 11.62], "fonti": [{"id": "toscana"}]},
+    {"id": "garfagnana", "nome": "Garfagnana", "riquadro": [43.92, 44.25, 10.2, 10.66], "fonti": [{"id": "toscana"}]},
+    {"id": "lunigiana", "nome": "Lunigiana", "riquadro": [44.1, 44.48, 9.75, 10.25], "fonti": [{"id": "toscana"}]},
     {"id": "massa", "nome": "Massa e Carrara", "riquadro": [44.00, 44.12, 10.00, 10.20], "fonti": [{"id": "toscana"}]},
     {"id": "viareggio", "nome": "Viareggio", "riquadro": [43.83, 43.98, 10.18, 10.31], "fonti": [{"id": "toscana"}]},
     {"id": "prato-pistoia", "nome": "Prato e Pistoia", "riquadro": [43.82, 43.98, 10.85, 11.16], "fonti": [
@@ -86,13 +96,11 @@
     {"id": "cagliari", "nome": "Cagliari", "riquadro": [39.15, 39.36, 8.98, 9.32], "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3"}, "fonti": [
       {"url": ["https://www.ctmcagliari.it/open_data/GTFS.zip"], "azienda": "CTM", "attribuzione": "CTM S.p.A. Cagliari, CC BY 3.0"},
       {"id": "arst", "url": ["https://arstspa.info/arst-cagliari-it.zip"], "azienda": "ARST", "attribuzione": "ARST S.p.A., CC BY 4.0", "ferro": true}]},
-    {"id": "sassari", "nome": "Sassari", "riquadro": [40.68, 40.86, 8.3, 8.64], "linee": {"METROSS": "=Metrosassari"}, "fonti": [
-      {"url": ["https://atpsassari.it/media/files/atpss-gtfs.zip", "https://files.mobilitydatabase.org/mdb-2009/latest.zip", "http://atpsassari.it/media/files/atpss-gtfs.zip", "http://www.atpsassari.it/media/files/atpss-gtfs.zip"], "azienda": "ATP Sassari", "attribuzione": "ATP Sassari, CC BY 4.0"},
-      {"id": "arst"}]},
+    {"id": "sassari", "nome": "Sassari", "riquadro": [40.68, 40.86, 8.3, 8.64], "linee": {"METROSS": "=Metrosassari"}, "fonti": [{"nap": "IT-ITG2-ATP_SASSARI", "azienda": "ATP Sassari", "attribuzione": "ATP Sassari (NAP CCISS)"}, {"id": "arst"}]},
     {"id": "olbia", "nome": "Olbia", "fonti": [
       {"url": ["https://www.aspo.it/wp-content/uploads/open_data.zip"], "azienda": "ASPO", "attribuzione": "ASPO Olbia, CC BY 4.0"}]},
-    {"id": "nuoro", "nome": "Nuoro", "fonti": [
-      {"url": ["https://www.atpnuoro.it/media/files/dati_atpnu.zip", "http://www.atpnuoro.it/media/files/dati_atpnu.zip"], "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro, CC BY 4.0"}]},
+    {"id": "nuoro", "nome": "Nuoro", "fonti": [{"nap": "IT-ITG2-ATP_NUORO", "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro (NAP CCISS)"}]},
+    {"id": "sardegna", "nome": "Oristano, Alghero e il resto della Sardegna", "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3", "METROSS": "=Metrosassari"}, "fonti": [{"nap": "IT-ITG2-ARST", "azienda": "ARST", "nomi": [["^Linea (\\S+).*$", "\\1"]], "attribuzione": "ARST (NAP CCISS)"}]},
     {"id": "calabria", "nome": "Calabria", "fonti": [
       {"url": ["https://mobilita.regione.calabria.it/gtfs/otp_gtfs.zip"], "azienda": "", "attribuzione": "Regione Calabria", "senza": ["Trenitalia"]}]},
     {"id": "emilia", "nome": "Modena, Reggio Emilia e Piacenza", "fonti": [
@@ -158,8 +166,14 @@
       {"nap": "IT-ITF3-AIR", "azienda": "AIR Campania", "attribuzione": "AIR Campania (NAP CCISS)"}]},
     {"id": "foggia", "nome": "Foggia", "fonti": [
       {"nap": "IT-ITF4-ATAF", "campi": {"linea": "Description"}, "azienda": "ATAF", "attribuzione": "ATAF (NAP CCISS)"}]},
-    {"id": "padova", "nome": "Padova", "parziale": true, "fonti": [
-      {"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}]},
+    {"id": "padova", "nome": "Padova", "fonti": [{"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}, {"nap": "IT-ITH3-BIV", "campi": {"linea": "Description", "fermata": "Description"}, "azienda": "Busitalia Veneto", "nomi": [["^LINEA (?:URBANA|CONURBATA) (\\S+).*$", "\\1"], [" \\(.*$", ""]], "fermate": [["\\s+R$", ""]], "attribuzione": "Busitalia Veneto (NAP CCISS)"}]},
+    {"id": "verona", "nome": "Verona", "fonti": [{"nap": "IT-ITH3-ATV", "azienda": "ATV", "fermate": [["\\s+(?:[AB]|[A-F]\\d)$", ""]], "attribuzione": "ATV Verona (NAP CCISS)"}]},
+    {"id": "jesolo", "nome": "San Donà, Jesolo e Portogruaro", "fonti": [{"nap": "IT-ITH3-ATVO", "azienda": "ATVO", "nomi": [["^.{9,}$", "ATVO"]], "fermate": [["\\s*\\*+$", ""]], "attribuzione": "ATVO (NAP CCISS)"}]},
+    {"id": "trieste", "nome": "Trieste e Gorizia", "riquadro": [45.57, 46.02, 13.36, 13.95], "fonti": [{"id": "fvg", "nap": "IT-ITH4-TPLFVG", "azienda": "TPL FVG", "attribuzione": "TPL FVG (NAP CCISS)"}]},
+    {"id": "udine", "nome": "Udine", "riquadro": [45.62, 46.7, 12.93, 13.7], "fonti": [{"id": "fvg"}]},
+    {"id": "pordenone", "nome": "Pordenone", "riquadro": [45.7, 46.5, 12.3, 13.0], "fonti": [{"id": "fvg"}]},
+    {"id": "molise", "nome": "Molise", "parziale": true, "fonti": [{"nap": "IT-ITF2-REGIONEMOLISE", "azienda": "Autolinee del Molise", "attribuzione": "Regione Molise (NAP CCISS)"}]},
+    {"id": "trani", "nome": "Trani", "fonti": [{"nap": "IT-ITF4-AMET", "azienda": "AMET", "fermate": [["^TRANI\\s*-\\s*", ""], ["\\s*\\*+$", ""], [" civico ", " "]], "attribuzione": "AMET Trani (NAP CCISS)"}]},
     {"id": "laspezia", "nome": "La Spezia", "fonti": [
       {"nap": "IT-ITC3-ATC", "azienda": "ATC", "attribuzione": "ATC (NAP CCISS)"}]},
     {"id": "savona", "nome": "Savona", "fonti": [

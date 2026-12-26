@@ -25,9 +25,8 @@ Lingue: italiano, inglese, francese, spagnolo, tedesco, portoghese.
 
 - **Android**: dal telefono apri
   [mio-treno-telefono.apk](https://github.com/fz1101hub/Mio-Treno-Binario/raw/apk-prova/mio-treno-telefono.apk)
-  e installalo (Android chiede di consentire le app da questa fonte). È l'ultima build verde di `main`, in versione di
-  prova; l'APK per l'orologio Wear OS è nello stesso ramo `apk-prova`. Gli stessi file sono anche nell'artifact
-  `mio-treno-apk-debug` del workflow «Android e Wear OS».
+  e installalo (Android chiede di consentire le app da questa fonte). È la versione ottimizzata dell'ultima `main` che i
+  telefoni virtuali hanno usato senza errori; l'APK per l'orologio Wear OS è nello stesso ramo `apk-prova`.
 - **iPhone e Apple Watch**: serve un Mac con Xcode 26. Dopo `./gradlew :shared:assembleSharedDebugXCFramework`
   e `cd iosApp && xcodegen generate`, apri `MioTreno.xcodeproj`, scegli il tuo Apple ID in «Signing» e avvia sul telefono.
   Per TestFlight serve l'account sviluppatore Apple.

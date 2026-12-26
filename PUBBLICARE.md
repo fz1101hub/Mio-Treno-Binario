@@ -42,7 +42,8 @@ non vanno mai scritte nei file, nelle issue o in chat.
 
 ### Gli APK di prova
 
-Gli APK del ramo `apk-prova` si aggiornano uno sull'altro solo se hanno la stessa firma. Serve una chiave di prova (non è quella
+Gli APK del ramo `apk-prova` sono la versione ottimizzata (R8), come quella degli store: li mette lì il workflow «Telefono virtuale», solo se
+l'app funziona su Android 8, 12, 14 e 16 e sull'orologio. Si aggiornano uno sull'altro solo se hanno la stessa firma. Serve una chiave di prova (non è quella
 degli store) nel secret `ANDROID_PROVA_KEYSTORE_BASE64`:
 
 ```

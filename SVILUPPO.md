@@ -17,13 +17,22 @@ Tutto gira su GitHub Actions (nell'ambiente di sviluppo mancano Android SDK e Xc
 |---|---|---|
 | `android.yml` | test del core (JVM), APK Android e Wear OS | `android/` (ESITO.txt, errori.txt, coda.txt, test/) |
 | `ios.yml` | XCFramework del core, XcodeGen, build simulatori iPhone e Watch | `ios/` (ESITO.txt, *.errori.txt, *.coda.txt) |
-| `orari.yml` | orario ferroviario per Pianifica (lunedì e giovedì) | `orari/` (rapporto.md, orario.bin) |
-| `citta.yml` | orari di metro, tram e bus (lunedì) | `citta/`, pacchetti sul ramo `orari-citta` |
+| `telefono.yml` | «Telefono virtuale»: l'app ottimizzata (R8) usata davvero su Android 8, 12, 14 e 16 e su Wear OS | `telefono/` (esito.md e immagini di ogni passo); se va tutto bene gli APK vanno sul ramo `apk-prova` |
+| `orari.yml` | orario ferroviario per Pianifica (lunedì e giovedì) | `orari/` (rapporto.md, orario.bin); per le app sul ramo `dati-treni` |
+| `citta.yml` | orari di metro, tram e bus (lunedì); con «esplora» guarda che cosa c'è nel catalogo nazionale | `citta/`, pacchetti sul ramo `orari-citta`; per le app sul ramo `dati-citta` |
 | `ricognizione.yml` | versioni disponibili di librerie, Xcode e simulatori | `ricognizione/` |
 | `rilascio.yml` | build di rilascio firmate (se ci sono i secret), TestFlight | `rilascio/android`, `rilascio/ios` |
 
 Leggere un esito: `git fetch origin ci-risultati && git show origin/ci-risultati:android/ESITO.txt`.
-Gli APK di prova sono negli artifact del workflow Android («mio-treno-apk-debug»).
+Gli APK di prova sono sul ramo `apk-prova`: la versione ottimizzata, pubblicata solo se i telefoni virtuali la usano senza errori. Anche
+`ios.yml` usa l'app su un iPhone simulato (`iosApp/Percorso`, immagini in `telefono/iphone`).
+
+**Dati per le app.** I rami `dati-treni` e `dati-citta` hanno una cartella per formato (`MTO2`, `MTU2`) e un commit solo
+(`.github/scripts/pubblica-dati.sh`): un'app vecchia continua a trovare il suo formato. Se una fonte sta per finire o non si aggiorna più,
+`tools/orari/controlla_scadenze.py` fa diventare rosso il lavoro e GitHub manda una mail.
+
+**Versione ottimizzata.** R8 è acceso per entrambe le app nel `build.gradle.kts` della radice, con le regole in `gradle/r8.pro`: senza quelle
+regole WorkManager e i widget si chiudono all'avvio, e se ne accorgono solo i telefoni virtuali.
 
 Per compilare in locale con gli orari dentro l'app (servono `gh` e `GITHUB_REPOSITORY=fz1101hub/Mio-Treno-Binario`):
 `bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario.bin` e
@@ -195,19 +204,30 @@ Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesc
 
 - **Dati.** Il workflow «Orari delle città» (`.github/workflows/citta.yml`, ogni lunedì e a ogni modifica di `tools/citta/`) scarica i
   GTFS elencati in `tools/citta/citta.json` da chi li pubblica e `costruisci_citta.py` li riduce a un pacchetto «MTU2» per città: le
-  corse con lo stesso percorso e gli stessi tempi sono un profilo solo, di cui restano le partenze. Roma con tutti i bus pesa 0,4 MB,
-  le 30 città 1,9 MB: stanno dentro l'app (`.github/scripts/citta-pubblicate.sh`). I pacchetti sono sul ramo `orari-citta` (un commit
-  solo), il rapporto su `ci-risultati/citta/`. Mancano Taranto (orario scaduto), Nuoro e i bus di Sassari (i siti rimandano alla pagina di Google).
+  corse con lo stesso percorso e gli stessi tempi sono un profilo solo, di cui restano le partenze. Roma con tutti i bus pesa 0,4 MB, quasi
+  tutte le altre meno di 0,15. I pacchetti sono sui rami `orari-citta` e `dati-citta`, il rapporto su `ci-risultati/citta/`.
+- **Nell'app c'è solo l'elenco** (deciso con Francesca il 26 dicembre 2026): `indice.json`, 30 KB compressi, con dove sono le fermate di ogni
+  città a caselle di due chilometri (`celle`). `RetiUrbane` sceglie da lì la città di un punto e scarica il suo pacchetto la prima volta che
+  serve; poi resta sul telefono e si aggiorna una volta a settimana. Così il numero di città non pesa sull'app. Senza rete si va a piedi o con
+  le mappe, e sotto i risultati c'è scritto quale città manca (`RicercaSoluzioni.manca`). Di una stazione lontana la città non si scarica.
+- **Fonti.** Oltre ai GTFS delle aziende, il National Access Point (`"nap"` in `citta.json`, NeTEx convertiti qui). `catalogo_nap.py` legge
+  tutto il catalogo: `esplora` dice che cosa c'è di nuovo rispetto a `nap.json`, `guarda` come sono scritti i nomi e lascia il GTFS convertito in
+  `ci-risultati/citta-esplora/`. Senza orario pubblicato, scaduto o con una licenza che non lo permette (le Marche: non commerciale, nessuna
+  opera derivata): l'elenco è `senzaOrario` in `citta.json`, e nell'app in «Fonti dei dati».
 - **Giorni non pubblicati.** Molte città pubblicano poche settimane, a volte solo alcune linee (le metro di Roma): dopo l'ultimo giorno
   vale quello dell'ultimo giorno uguale, linea per linea, e l'app dice che gli orari sono indicativi.
 - **Core** (`core/citta`): `Estrai` (deflate senza librerie), `ReteUrbana` (lettura e giornate), `CercaUrbana` (RAPTOR in avanti e
   all'indietro, al massimo 4 mezzi, a piedi 4,5 km/h con un terzo di strada in più), `RetiUrbane` (sceglie la città di un punto,
-  aggiorna ogni settimana solo le città usate), `PortaAPorta` (le stazioni le sceglie `Pianificatore.soluzioniPorta`, che parte e
+  scarica e aggiorna solo quelle usate), `PortaAPorta` (le stazioni le sceglie `Pianificatore.soluzioniPorta`, che parte e
   arriva in più stazioni insieme). Un indirizzo è una `Stazione` con codice «luogo:lat,lon» (`Luogo`).
 - **Schermate.** `Soluzione.prima` e `dopo` sono la strada in città, `SchedaUrbana` la scrive; senza treni il viaggio è tutto in
   `prima`. Gli indirizzi li cerca il servizio del telefono: `Indirizzi.kt` (Geocoder) e `PortaAPorta.swift` (MKLocalSearch).
 - **Piano B** aggiunge la stessa tratta con metro e bus se la funzione è accesa.
-- `PortaVeraTest` prova il giro Roma–Milano con gli orari veri messi nell'app.
+- `PortaVeraTest` prova il giro Roma–Milano scaricando gli orari veri, come un telefono, e apre tutti i pacchetti.
+- **Emilia-Romagna.** Trenitalia Tper, che fa i regionali, non pubblica l'orario come dati aperti (cercato il 26 dicembre 2026: non è nei dati di
+  Trenitalia, della Regione o del NAP). Le sue stazioni sono nell'indice dei treni senza corse e con il cambio a 0 («senzaOrario» in
+  `pack.json`): lì vicino `PortaAPorta.piuComode` chiede a lefrecce.it anche fra le due stazioni più comode, e senza rete i risultati dicono che
+  quei treni mancano.
 
 ### Audit del 24 dicembre 2026
 
@@ -268,7 +288,7 @@ linee regionali senza ViaggiaTreno sono in `LineeRegionali.kt`: se una fonte cam
   `.github/scripts/orario-pubblicato.sh` solo se il formato è quello che `Orario.kt` legge. Cambiando formato, il
   push su `tools/orari/` rifà l'indice.
 - Aggiornamento nell'app: una volta a settimana (due con rete a consumo) `MioTrenoApp.aggiornaOrarioSeServe` legge
-  `orari/orario.json` su raw.githubusercontent.com (repository pubblico, nessun server nostro) e, se `primoGiorno`
+  `MTO2/orario.json` del ramo `dati-treni` su raw.githubusercontent.com (repository pubblico, nessun server nostro) e, se `primoGiorno`
   è più nuovo dell'orario in uso, scarica `orario.bin` (`core/orario/AggiornamentoOrario.kt`): vale solo se formato,
   lunghezza e SHA-256 tornano, `Orario.leggi` lo accetta (ogni riferimento nei limiti) e non ha meno della metà
   delle corse. Si salva in `noBackupFilesDir/orario/` e si usa subito; all'avvio vince il più nuovo fra questo e
