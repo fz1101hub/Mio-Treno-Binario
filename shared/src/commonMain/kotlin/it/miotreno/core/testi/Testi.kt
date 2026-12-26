@@ -53,12 +53,24 @@ object Testi {
             if (testo[i] != ' ') continue
             val prima = testo.substring(0, i).takeLastWhile { it.isDigit() }
             val dopo = testo.substring(i + 1).takeWhile { it.isDigit() }
-            val numeroPrima = prima in numeri && testo[i + 1].isLetter() && testo.getOrNull(i - prima.length - 1)?.let { it in ":.,/" } != true
-            val numeroDopo = dopo in numeri && testo[i - 1].isLetter() && testo.getOrNull(i + 1 + dopo.length)?.let { it in ":.,/" } != true
-            if (numeroPrima || numeroDopo) lettere[i] = '\u00A0'
+            // «12 min»: il numero con la sua parola. «Regionale 3214 delle»: la parola con il suo numero.
+            val conMisura = prima in numeri && misura(testo, i + 1) && testo.getOrNull(i - prima.length - 1)?.let { it in ":.,/" } != true
+            val seguito = i + 1 + dopo.length
+            val conNumero = dopo in numeri && testo[i - 1].isLetter() && testo.getOrNull(seguito)?.let { it in ":.,/" } != true &&
+                !(testo.getOrNull(seguito) == ' ' && misura(testo, seguito + 1))
+            if (conMisura || conNumero) lettere[i] = '\u00A0'
         }
         return lettere.concatToString()
     }
+
+    /** Da [i] comincia una parola che si conta: «minuti», «fermate», «km». */
+    private fun misura(testo: String, i: Int): Boolean {
+        val parola = testo.substring(i).takeWhile { it.isLetter() }
+        val conosciute = SINGOLARI[lingua.ordinal]
+        return parola in MISURE || parola in conosciute || conosciute.containsValue(parola)
+    }
+
+    private val MISURE = setOf("min", "km", "kg", "h", "m")
 
     private fun alSingolare(testo: String): String {
         val parole = SINGOLARI[lingua.ordinal]
