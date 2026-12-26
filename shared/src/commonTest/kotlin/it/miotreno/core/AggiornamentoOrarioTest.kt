@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class AggiornamentoOrarioTest {
     private val giorno = OraRoma.giorniDaData(2026, 12, 9).toInt()
@@ -70,5 +71,11 @@ class AggiornamentoOrarioTest {
         // Troncato o con byte in più nemmeno.
         assertNull(Orario.leggi(dati.copyOf(dati.size - 1)))
         assertNull(Orario.leggi(dati + byteArrayOf(0)))
+    }
+
+    @Test
+    fun gliIndirizziDeiDatiSonoQuelliDelFormatoCheSiLegge() {
+        assertTrue(AggiornamentoOrario.INDIRIZZO.endsWith("/${Orario.FORMATO}/"))
+        assertTrue(it.miotreno.core.citta.RetiUrbane.INDIRIZZO.endsWith("/${it.miotreno.core.citta.ReteUrbana.FORMATO}/"))
     }
 }

@@ -15,6 +15,7 @@ on:
     paths: ['tools/orari/**', '.github/workflows/orari.yml']
 permissions:
   contents: write
+  actions: write  # solo per restare acceso (tieni-acceso.sh)
 defaults:
   run:
     # Con pipefail: un errore di Python prima di «| tee» deve fermare il lavoro.
@@ -27,9 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Archivi della settimana prima
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/archivi-orari
           key: orari-archivi-${{ github.run_id }}
@@ -55,10 +56,25 @@ jobs:
             { echo; echo '```'; tail -n 40 out/costruzione.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Pubblica l'indice
-        run: bash .github/scripts/pubblica-esito.sh out orari
+        # Sul ramo ci-risultati per le build, sul ramo dati-treni per le app già installate.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dati-treni"
+          cp out/orario.bin out/orario.json "$RUNNER_TEMP/dati-treni/"
+          bash .github/scripts/pubblica-dati.sh dati-treni "$(head -c 4 out/orario.bin)" "$RUNNER_TEMP/dati-treni"
+          bash .github/scripts/pubblica-esito.sh out orari
       - name: Conserva gli archivi
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/archivi-orari
           key: orari-archivi-${{ github.run_id }}
+      - name: Resta acceso
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/tieni-acceso.sh orari.yml citta.yml
+      - name: Scadenze
+        # Rosso (e quindi una mail di GitHub) se gli orari stanno per finire o una fonte importante è ferma.
+        run: python3 -I tools/orari/controlla_scadenze.py out/archivi.json

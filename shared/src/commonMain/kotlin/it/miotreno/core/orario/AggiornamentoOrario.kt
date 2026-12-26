@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * L'orario sul telefono si aggiorna da solo: ogni settimana il workflow «Orari ufficiali» scarica le fonti da chi le
- * pubblica e mette l'indice su GitHub (ramo ci-risultati, cartella orari/, repository pubblico); l'app guarda il
+ * pubblica e mette l'indice su GitHub (ramo dati-treni, una cartella per formato, repository pubblico); l'app guarda il
  * piccolo «orario.json» e, se c'è un orario più nuovo del suo, scarica «orario.bin». Nessun server di Mio Treno:
  * GitHub vede la richiesta come per qualunque sito.
  *
@@ -76,7 +76,8 @@ class AggiornamentoOrario(private val client: HttpClient, private val indirizzo:
     }
 
     companion object {
-        const val INDIRIZZO = "https://raw.githubusercontent.com/fz1101hub/Mio-Treno-Binario/ci-risultati/orari/"
+        /** La cartella del [Orario.FORMATO]: resta anche quando esce un formato nuovo, per chi non aggiorna l'app. */
+        const val INDIRIZZO = "https://raw.githubusercontent.com/fz1101hub/Mio-Treno-Binario/dati-treni/MTO2/"
         const val MASSIMO_BYTE = 30 * 1024 * 1024
 
         private val formato = Json { ignoreUnknownKeys = true }

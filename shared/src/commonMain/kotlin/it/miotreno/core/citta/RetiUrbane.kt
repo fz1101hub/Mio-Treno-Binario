@@ -105,7 +105,7 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
     }
 
     /**
-     * Scarica da GitHub (ramo orari-citta) gli orari nuovi delle città usate. Vale solo un file con la lunghezza e l'impronta
+     * Scarica da GitHub (ramo dati-citta, cartella del formato) gli orari nuovi delle città usate. Vale solo un file con la lunghezza e l'impronta
      * dell'indice, che si legge. Falso se GitHub non risponde.
      */
     @Throws(Exception::class)
@@ -154,7 +154,7 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
     private fun voce(testo: String): VoceCitta? = runCatching { formato.decodeFromString(VoceCitta.serializer(), testo) }.getOrNull()
 
     companion object {
-        const val INDIRIZZO = "https://raw.githubusercontent.com/fz1101hub/Mio-Treno-Binario/orari-citta/"
+        const val INDIRIZZO = "https://raw.githubusercontent.com/fz1101hub/Mio-Treno-Binario/dati-citta/MTU2/"
         private const val INDICE = "indice.json"
         private const val USATE = "usate.txt"
         private const val MASSIMO_BYTE = 5 * 1024 * 1024

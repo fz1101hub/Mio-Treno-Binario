@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Catalogo nazionale
         # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
         run: |
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Pacchetti della settimana prima
         run: |
           mkdir -p "$RUNNER_TEMP/precedenti"
@@ -76,3 +76,13 @@ jobs:
           git add .
           git commit -qm "Orari delle città, $(date -u '+%Y-%m-%d')"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" orari-citta
+      - name: Pacchetti per le app già installate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dati-citta"
+          cp "$RUNNER_TEMP"/citta/*.bin "$RUNNER_TEMP/citta/indice.json" "$RUNNER_TEMP/dati-citta/"
+          bash .github/scripts/pubblica-dati.sh dati-citta "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["formato"])' "$RUNNER_TEMP/citta/indice.json")" "$RUNNER_TEMP/dati-citta"
+      - name: Fonti ferme
+        # Rosso (e quindi una mail di GitHub) se una città ha ancora i pacchetti di tre settimane fa.
+        run: python3 -I tools/orari/controlla_scadenze.py --citta "$RUNNER_TEMP/citta/indice.json"

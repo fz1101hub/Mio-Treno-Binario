@@ -58,6 +58,21 @@ def pagine_elenco(cartella):
 
 
 def catalogo(uscita):
+    """Il catalogo di oggi sopra quello già noto (nap.json): se il sito non risponde vale quello."""
+    noto = json.load(open(os.path.join(QUI, "nap.json"), encoding="utf-8"))
+    try:
+        oggi = leggi_catalogo()
+    except Exception as e:  # noqa: BLE001 - senza il sito si va avanti con quello noto
+        print("catalogo non letto:", type(e).__name__, orari.pulito(e))
+        oggi = {}
+    for n in sorted(oggi):
+        if n not in noto or noto[n]["file"] != oggi[n]["file"]:
+            print("nuovo" if n not in noto else "cambiato", n, oggi[n])
+    json.dump({**noto, **oggi}, open(uscita, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
+    print(len(oggi), "aziende nel catalogo di oggi,", len(noto), "già note")
+
+
+def leggi_catalogo():
     cartella = os.environ.get("RUNNER_TEMP", "/tmp")
     elenco = pagine_elenco(cartella)
     dataset = {}
@@ -90,9 +105,8 @@ def catalogo(uscita):
         print(next(iter(elenco.values()), "")[:3000])
         posto = testo.find("blob/Asset/") if dataset else -1
         print(testo[max(posto - 3000, 0):posto + 300] if posto >= 0 else "nessun file nella pagina")
-        raise SystemExit("nessuna azienda nel catalogo")
-    json.dump(fuori, open(uscita, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
-    print(len(fuori), "aziende con l'orario di livello 1")
+        raise RuntimeError("nessuna azienda nella pagina")
+    return fuori
 
 
 def scarica_netex(numero, nome, grezzo, gtfs):

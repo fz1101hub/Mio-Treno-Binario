@@ -1,0 +1,413 @@
+"""Usa Mio Treno su un telefono Android virtuale come farebbe una persona, e si segna quello che non va.
+
+Uso (workflow «Telefono virtuale»): python3 -I .github/prove/telefono.py <app.apk> <cartella-uscita> <completa|breve>
+Guida lo schermo con adb e uiautomator: niente librerie di prova dentro l'app, che è quella di rilascio. Fotografa ogni passo e
+alla fine scrive esito.md; esce con errore se l'app si è chiusa da sola, si è bloccata o un passo non si è potuto fare.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+APP = "it.miotreno.app"
+RADICE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def testi():
+    fuori = {}
+    for riga in open(os.path.join(RADICE, "shared/testi/testi.tsv"), encoding="utf-8"):
+        c = riga.rstrip("\n").split("\t")
+        if len(c) > 2 and not riga.startswith("#"):
+            fuori[c[0]] = c[1].replace("\u00a0", " ")
+    return fuori
+
+
+T = testi()
+
+
+def adb(*arg, attesa=60, binario=False):
+    try:
+        r = subprocess.run(["adb", *arg], capture_output=True, timeout=attesa)
+    except subprocess.TimeoutExpired:
+        return b"" if binario else ""
+    return r.stdout if binario else r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
+
+
+def shell(comando, attesa=60):
+    return adb("shell", comando, attesa=attesa)
+
+
+class Problema(Exception):
+    pass
+
+
+class Telefono:
+    def __init__(self, uscita):
+        self.uscita = uscita
+        self.numero = 0
+        self.passi = []
+        self.problemi = []
+
+    # --- Guardare ---
+
+    def schermo(self):
+        """Gli elementi sullo schermo: (testo, descrizione, classe, centro, riquadro, acceso)."""
+        for _ in range(4):
+            shell("rm -f /sdcard/schermo.xml; uiautomator dump /sdcard/schermo.xml", 40)
+            grezzo = shell("cat /sdcard/schermo.xml")
+            inizio = grezzo.find("<?xml")
+            if inizio >= 0 and "</hierarchy>" in grezzo:
+                try:
+                    radice = ET.fromstring(grezzo[inizio:grezzo.rindex("</hierarchy>") + 12])
+                    break
+                except ET.ParseError:
+                    pass
+            time.sleep(1.5)
+        else:
+            return []
+        fuori = []
+        for n in radice.iter("node"):
+            m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", n.get("bounds", ""))
+            if not m:
+                continue
+            a, b, c, d = map(int, m.groups())
+            fuori.append(((n.get("text") or "").replace("\u00a0", " "), (n.get("content-desc") or "").replace("\u00a0", " "), n.get("class") or "",
+                          ((a + c) // 2, (b + d) // 2), (a, b, c, d), n.get("checked") == "true", n.get("package") or ""))
+        return fuori
+
+    def trova(self, cosa, secondi=12, schermo=None):
+        """Il primo elemento con quel testo o quella descrizione (uguale, o che la contiene se è un'espressione regolare)."""
+        fine = time.time() + secondi
+        while True:
+            elementi = schermo if schermo is not None else self.schermo()
+            for e in elementi:
+                for v in e[:2]:
+                    if v and (cosa.search(v) if hasattr(cosa, "search") else v == cosa):
+                        if e[4][2] > e[4][0] and e[4][3] > e[4][1]:
+                            return e
+            if schermo is not None or time.time() > fine:
+                return None
+            time.sleep(0.7)
+
+    def foto(self, nome):
+        self.numero += 1
+        dati = adb("exec-out", "screencap", "-p", binario=True)
+        if dati[:4] == b"\x89PNG":
+            open(os.path.join(self.uscita, f"{self.numero:02d}-{nome}.png"), "wb").write(dati)
+
+    # --- Toccare ---
+
+    def tocca(self, cosa, secondi=12, scorri=0):
+        e = self.trova(cosa, secondi)
+        while e is None and scorri > 0:
+            self.scorri()
+            scorri -= 1
+            e = self.trova(cosa, 1)
+        if e is None:
+            visti = [v for x in self.schermo() for v in x[:2] if v]
+            raise Problema(f"non trovo «{getattr(cosa, 'pattern', cosa)}»; sullo schermo: {' · '.join(dict.fromkeys(visti))[:500]}")
+        shell(f"input tap {e[3][0]} {e[3][1]}")
+        time.sleep(1.0)
+        return e
+
+    def scorri(self, su=True):
+        l, h = self.misure()
+        a, b = int(h * 0.72), int(h * 0.35)
+        shell(f"input swipe {l // 2} {a if su else b} {l // 2} {b if su else a} 350")
+        time.sleep(0.8)
+
+    def misure(self):
+        m = re.findall(r"(\d+)x(\d+)", shell("wm size"))
+        l, h = map(int, m[-1])
+        giro = re.search(r"mCurrentRotation=ROTATION_(\d+)|SurfaceOrientation: (\d)", shell("dumpsys window displays | grep -m1 mCurrentRotation"))
+        if giro and (giro.group(1) in ("90", "270")):
+            l, h = h, l
+        return l, h
+
+    def scrivi(self, testo):
+        shell("input text '" + testo.replace(" ", "%s") + "'")
+        time.sleep(1.2)
+
+    def indietro(self):
+        shell("input keyevent 4")
+        time.sleep(1.0)
+
+    # --- Stare attenti ---
+
+    def pid(self):
+        return shell(f"pidof {APP}").strip()
+
+    def guai(self):
+        """Le chiusure improvvise e i blocchi scritti nel registro da quando si è svuotato."""
+        r = adb("logcat", "-d", "-b", "crash,main,system", "-v", "brief", attesa=90)
+        fuori = []
+        righe = r.splitlines()
+        for i, l in enumerate(righe):
+            if "FATAL EXCEPTION" in l or f"ANR in {APP}" in l or ("Fatal signal" in l and "miotreno" in l):
+                blocco = "\n".join(x.split("): ", 1)[-1] for x in righe[i:i + 14])
+                if APP in blocco or "miotreno" in blocco:
+                    fuori.append(blocco)
+        return fuori
+
+    def passo(self, nome, fai):
+        inizio = time.time()
+        adb("logcat", "-c")
+        try:
+            fai()
+            esito = "bene"
+        except Problema as e:
+            esito = str(e)
+        except Exception as e:  # noqa: BLE001 - un passo che va storto non ferma gli altri
+            esito = f"{type(e).__name__}: {e}"
+        self.foto(re.sub(r"\W+", "-", nome.lower()).strip("-"))
+        g = self.guai()
+        if g:
+            esito = "L'APP SI È CHIUSA O BLOCCATA\n" + "\n\n".join(g[:3])
+        if esito != "bene":
+            self.problemi.append(f"{nome}: {esito}")
+        self.passi.append((nome, esito, time.time() - inizio))
+        print(f"[{time.time() - inizio:5.0f} s] {nome}: {esito}", flush=True)
+
+    def apri(self, cosa=None):
+        extra = f" --es {APP}.APRI {cosa}" if cosa else ""
+        shell(f"am start -W -n {APP}/.MainActivity{extra}", 90)
+        time.sleep(1.5)
+
+    def consenti(self):
+        """La domanda di Android per un permesso, se c'è."""
+        e = self.trova(re.compile(r"^(Consenti|Allow|Mentre usi l.app|While using the app)$"), 3)
+        if e:
+            shell(f"input tap {e[3][0]} {e[3][1]}")
+            time.sleep(1)
+        return e is not None
+
+    def scegli_stazione(self, scritto, nome):
+        campo = None
+        for _ in range(8):
+            campo = next((x for x in self.schermo() if x[2].endswith("EditText")), None)
+            if campo:
+                break
+            time.sleep(1)
+        if campo is None:
+            raise Problema("manca il campo della stazione")
+        shell(f"input tap {campo[3][0]} {campo[3][1]}")
+        self.scrivi(scritto)
+        # La riga sotto il campo, non quello che si è scritto.
+        for _ in range(15):
+            e = next((x for x in self.schermo() if x[0] == nome and not x[2].endswith("EditText") and x[4][1] > campo[4][3]), None)
+            if e:
+                shell(f"input tap {e[3][0]} {e[3][1]}")
+                time.sleep(1.2)
+                return
+            time.sleep(1)
+        raise Problema(f"cercando «{scritto}» non esce {nome}")
+
+
+def main():
+    if len(sys.argv) != 4:
+        raise SystemExit(__doc__)
+    apk, uscita, quanto = sys.argv[1:]
+    os.makedirs(uscita, exist_ok=True)
+    t = Telefono(uscita)
+    android = shell("getprop ro.build.version.sdk").strip()
+    vivo = {}
+
+    def installa():
+        r = adb("install", "-r", apk, attesa=240)
+        if "Success" not in r:
+            raise Problema(r[-400:])
+
+    def primo_avvio():
+        t.apri()
+        t.tocca(T["iniziamo"], 40)
+        t.tocca(re.compile("^" + T["casa"] + ": "))
+        t.scegli_stazione("roma ostiense", "Roma Ostiense")
+        t.tocca(re.compile("^" + T["lavoro"] + ": "))
+        t.scegli_stazione("roma tiburtina", "Roma Tiburtina")
+        t.foto("casa-e-lavoro")
+        t.tocca(T["avanti"])
+        t.foto("funzioni")
+        t.tocca(T["avanti"])
+        t.foto("dati")
+        t.tocca(T["fatto"])
+        if not t.trova(T["doveAndiamo"], 15):
+            raise Problema("dopo «Fatto» non si arriva a Pianifica")
+
+    def cerca():
+        t.tocca(T["schedaPianifica"], 15)
+        t.tocca(re.compile("^" + T["partenzaDa"] + "($|[ :,])"))
+        t.scegli_stazione("milano centrale", "Milano Centrale")
+        t.tocca(re.compile("^" + T["arrivoA"] + "($|[ :,])"))
+        t.scegli_stazione("roma termini", "Roma Termini")
+        t.tocca(T["cercaSoluzioni"])
+        if not t.trova(re.compile(r"\b\d\d:\d\d\b.*"), 45):
+            raise Problema("nessun risultato")
+        time.sleep(3)
+
+    def dettaglio():
+        ora = re.compile(r"^\d\d:\d\d$")
+        righe = [e for e in t.schermo() if ora.match(e[0]) or re.search(r"\d\d:\d\d.*\d\d:\d\d", e[1])]
+        if not righe:
+            raise Problema("non trovo una soluzione da aprire")
+        shell(f"input tap {righe[0][3][0]} {righe[0][3][1]}")
+        time.sleep(3)
+        if not t.trova(re.compile(re.escape(T["seguiViaggio"]) + "|" + re.escape(T["agendaMetti"])), 15):
+            t.scorri()
+            if not t.trova(re.compile(re.escape(T["seguiViaggio"]) + "|" + re.escape(T["agendaMetti"])), 3):
+                raise Problema("nel dettaglio manca «Segui il viaggio»")
+
+    def segui():
+        t.tocca(re.compile(re.escape(T["seguiViaggio"]) + "|" + re.escape(T["agendaMetti"])), 5, scorri=3)
+        t.consenti()
+        time.sleep(3)
+
+    def scheda(chiave):
+        def fai():
+            t.apri()
+            for _ in range(4):
+                e = t.trova(T[chiave], 2)
+                if e:
+                    break
+                t.indietro()
+            t.tocca(T[chiave], 5)
+            time.sleep(2)
+        return fai
+
+    def pagina(nome):
+        def fai():
+            t.apri(nome)
+            time.sleep(1.5)
+            if len([x for x in t.schermo() if x[0]]) < 2:
+                raise Problema("la schermata è vuota")
+        return fai
+
+    def sveglia():
+        t.apri("sveglia")
+        time.sleep(1)
+        interruttore = next((x for x in t.schermo() if "Switch" in x[2] or x[2].endswith("ToggleButton")), None)
+        if interruttore:
+            shell(f"input tap {interruttore[3][0]} {interruttore[3][1]}")
+            time.sleep(1)
+            t.consenti()
+            time.sleep(3)
+        if APP not in shell("dumpsys alarm | grep -m5 -A2 " + APP):
+            raise Problema("nessuna sveglia programmata nel telefono")
+
+    def ruota():
+        shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+        time.sleep(4)
+        t.foto("in-orizzontale")
+        if not t.pid():
+            raise Problema("girando il telefono l'app si chiude")
+        shell("settings put system user_rotation 0")
+        time.sleep(3)
+
+    def grande():
+        shell("settings put system font_scale 2.0")
+        time.sleep(3)
+        t.apri()
+        t.foto("caratteri-doppi")
+        for nome in ("sveglia", "avvisi"):
+            t.apri(nome)
+            t.foto("caratteri-doppi-" + nome)
+        shell("settings put system font_scale 1.0")
+        time.sleep(3)
+
+    def scuro():
+        shell("cmd uimode night yes")
+        time.sleep(3)
+        t.apri()
+        t.foto("tema-scuro")
+        shell("cmd uimode night no")
+        time.sleep(2)
+
+    def chiusa_dal_sistema():
+        t.apri("avvisi")
+        shell("input keyevent 3")
+        time.sleep(2)
+        prima = t.pid()
+        shell(f"am kill {APP}")
+        time.sleep(2)
+        vivo["ucciso"] = t.pid() != prima
+        t.apri()
+        if not t.pid() or not t.schermo():
+            raise Problema("dopo che Android l'ha chiusa non riparte")
+
+    def senza_rete():
+        shell("svc wifi disable; svc data disable; cmd connectivity airplane-mode enable")
+        time.sleep(4)
+        try:
+            t.apri()
+            for _ in range(4):
+                if t.trova(T["schedaPianifica"], 2):
+                    break
+                t.indietro()
+            cerca()
+        finally:
+            t.foto("senza-rete")
+            shell("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable")
+            time.sleep(5)
+
+    def lingua():
+        """Android 12 e precedenti: la lingua si sceglie dentro l'app."""
+        t.apri()
+        for _ in range(4):
+            if t.trova(T["schedaPerTe"], 2):
+                break
+            t.indietro()
+        t.tocca(T["schedaPerTe"])
+        t.tocca(T["schedaImpostazioni"], 5, scorri=3)
+        t.tocca(T["lingua"], 5, scorri=6)
+        t.foto("scelta-lingua")
+        t.tocca("English", 5)
+        time.sleep(3)
+        t.foto("in-inglese")
+        if not t.trova(re.compile("^Settings$|^Language$"), 5):
+            raise Problema("scelto l'inglese, l'app resta in italiano")
+        t.tocca("Language", 5, scorri=6)
+        t.tocca("Italiano", 5)
+        time.sleep(2)
+
+    def a_caso(quanti, seme):
+        def fai():
+            shell(f"monkey -p {APP} -s {seme} --throttle 60 --pct-syskeys 0 --pct-appswitch 2 --pct-anyevent 0 --ignore-security-exceptions {quanti}", 420)
+            time.sleep(2)
+        return fai
+
+    t.passo("installa", installa)
+    t.passo("primo avvio", primo_avvio)
+    t.passo("cerca Milano Roma", cerca)
+    t.passo("dettaglio", dettaglio)
+    t.passo("segui", segui)
+    t.passo("Partenze", scheda("schedaPartenze"))
+    t.passo("Per te", scheda("schedaPerTe"))
+    if int(android or 0) < 33:
+        t.passo("lingua dentro l'app", lingua)
+    t.passo("sveglia", sveglia)
+    t.passo("senza rete", senza_rete)
+    if quanto == "completa":
+        for nome in ("allinea", "agenda", "cambioOrario", "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "mattino", "inViaggio"):
+            t.passo("pagina " + nome, pagina(nome))
+        t.passo("gira il telefono", ruota)
+        t.passo("caratteri al doppio", grande)
+        t.passo("tema scuro", scuro)
+        t.passo("chiusa da Android", chiusa_dal_sistema)
+        for seme in (7, 21, 42):
+            t.passo(f"tocchi a caso {seme}", a_caso(1500, seme))
+    else:
+        t.passo("tocchi a caso", a_caso(800, 5))
+
+    memoria = re.search(r"TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)", shell(f"dumpsys meminfo {APP}"))
+    with open(os.path.join(uscita, "esito.md"), "w", encoding="utf-8") as f:
+        f.write(f"### Telefono virtuale, Android API {android}\n\n{len(t.passi)} passi, {len(t.problemi)} da guardare")
+        f.write(f"; memoria {int(memoria.group(1) or memoria.group(2)) // 1024} MB.\n\n" if memoria else ".\n\n")
+        for nome, esito, s in t.passi:
+            f.write(f"- {'✅' if esito == 'bene' else '❌'} {nome} ({s:.0f} s)" + ("" if esito == "bene" else "\n\n```\n" + esito + "\n```\n") + "\n")
+    if t.problemi:
+        raise SystemExit(f"{len(t.problemi)} passi da guardare")
+
+
+if __name__ == "__main__":
+    main()

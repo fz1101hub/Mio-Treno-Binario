@@ -96,6 +96,19 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.schermate
+  # L'app usata davvero, su un iPhone virtuale (in CI): vedi Percorso/PercorsoTest.swift.
+  MioTrenoPercorso:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Percorso
+    dependencies:
+      - target: MioTreno
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.percorso
+        TEST_TARGET_NAME: MioTreno
   MioTrenoWidget:
     type: app-extension
     platform: iOS
@@ -236,3 +249,14 @@ schemes:
       region: IT
       targets:
         - MioTrenoSchermate
+  MioTrenoPercorso:
+    build:
+      targets:
+        MioTreno: all
+        MioTrenoPercorso: [test]
+    test:
+      config: Debug
+      language: it
+      region: IT
+      targets:
+        - MioTrenoPercorso

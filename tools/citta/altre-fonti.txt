@@ -1,7 +1,5 @@
 padova=https://gtfs-biv.fsbusitalia.com/GTFS-BIV/gtfs-biv.zip
 padova-tram=https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip
 atap-biella=http://www.magellanoprogetti.it/atap/google_transit.zip
-sardegna-mare=http://www.sardegnamobilita.it/opendata/dati_mare.zip
-sardegna-privati=http://www.sardegnamobilita.it/opendata/dati_privati.zip
 sardegna-nuoro=http://www.sardegnamobilita.it/opendata/dati_atpnu.zip
 sardegna-sassari=http://www.sardegnamobilita.it/opendata/dati_atpss.zip
