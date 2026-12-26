@@ -167,6 +167,9 @@ object Fonti {
         "SNCF, Trenitalia France" to "https://transport.data.gouv.fr",
     )
 
+    /** Come finisce in citta.json l'attribuzione di un'azienda presa dal National Access Point. */
+    private const val DAL_NAP = " (NAP CCISS)"
+
     /** Le fonti che Mio Treno usa davvero; [dataOrario] è il giorno dell'orario sul telefono in uso. */
     fun elenco(dataOrario: String?): List<FonteDati> = listOf(
         "ViaggiaTreno" to Chiave.FONTE_VIAGGIA_TRENO,
@@ -190,9 +193,12 @@ object Fonti {
         // Le aziende di trasporto delle città che l'app ha davvero, subito dopo le ferrovie.
         val reti = PortaAPorta.reti
         val aziende = reti?.citta.orEmpty().flatMap { it.attribuzioni }.distinct()
+        // Quelle del punto di accesso nazionale sono tante: la fonte si scrive una volta sola.
+        val (nap, dirette) = aziende.partition { it.endsWith(DAL_NAP) }
+        val chi = dirette + nap.takeIf { it.isNotEmpty() }?.let { l -> "National Access Point CCISS: " + l.joinToString(", ") { it.removeSuffix(DAL_NAP) } }.let(::listOfNotNull)
         // Dove l'orario non c'è o è a metà si dice: chi non vede il suo bus deve sapere perché.
         val nota = listOfNotNull(
-            Testi.t(Chiave.FONTE_CITTA_NOTA, aziende.joinToString("; ")),
+            Testi.t(Chiave.FONTE_CITTA_NOTA, reti?.citta.orEmpty().size.toString(), chi.joinToString("; ")),
             reti?.citta.orEmpty().filter { it.parziale }.takeIf { it.isNotEmpty() }?.let { l -> Testi.t(Chiave.CITTA_PARZIALI, l.joinToString(", ") { it.nome }) },
             reti?.mancano.orEmpty().takeIf { it.isNotEmpty() }?.let { Testi.t(Chiave.CITTA_MANCANO, it.joinToString(", ")) },
         ).joinToString("\n")
