@@ -155,10 +155,11 @@ def guarda(archivi, nomi):
         propri = {k: v for k, v in dati["props"]["pageProps"].items() if k not in ("enumerations", "types", "searchResults", "dataType")}
         print("DATI DELLA PAGINA:", json.dumps(accorcia(propri), ensure_ascii=False)[:2500], json.dumps(accorcia(dati.get("query")), ensure_ascii=False))
         # Come la pagina chiede le altre: i numeri in fondo non sono collegamenti.
+        print("INDIRIZZI:", json.dumps(dati.get("runtimeConfig"), ensure_ascii=False)[:1500])
         for x in re.findall(r'src="([^"]*_next/static/chunks/[^"]*\.js)"', testo):
             codice = pagina(BASE + x if x.startswith("/") else x, archivi)
-            for m in list(re.finditer(r"pageNumber|currentPage|pageIndex|offset=|page_size|pageSize", codice))[:6]:
-                print("CODICE", x.rsplit("/", 1)[-1], ":", " ".join(codice[max(m.start() - 160, 0):m.start() + 200].split()))
+            for m in list(re.finditer(r"extPublicApiEndpoint|searchResults|maxResults|orderBy|/search", codice))[:12]:
+                print("CODICE", x.rsplit("/", 1)[-1], ":", " ".join(codice[max(m.start() - 200, 0):m.start() + 300].split()))
     except Exception as e:  # noqa: BLE001 - è solo per guardare
         print("pagina:", type(e).__name__, orari.pulito(e, 300))
     nap = {**noti(), **leggi_o_niente()}
@@ -183,6 +184,12 @@ def guarda(archivi, nomi):
                     if sum(conto.values()) > 20000 or len(blocco) > 40_000_000:
                         break
             print(dict(conto))
+            copie = os.environ.get("COPIE")
+            if copie:  # il file già convertito, per provarlo: sono dati pubblici
+                gtfs = os.path.join(archivi, "guarda.zip")
+                scarica_netex(nap[nome]["file"], nome, grezzo, gtfs)
+                if os.path.getsize(gtfs) < 8_000_000:
+                    os.replace(gtfs, os.path.join(copie, nome + ".zip"))
         except Exception as e:  # noqa: BLE001 - si passa al prossimo
             print(type(e).__name__, orari.pulito(e, 300))
 

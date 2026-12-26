@@ -449,7 +449,7 @@ class Rete:
             # basta il mezzo, che la direzione la dice già.
             numero = re.match(r"(?:linea\s+)?([A-Z]{0,2}\d{1,3}(?:/?[A-Z]{1,2})?/?)(?=\s|:|-|$)", " ".join(lungo.split()), re.IGNORECASE)
             corto = numero.group(1).upper() if numero else "" if len(lungo) > 12 else lungo.strip()
-        elif len(corto) > 8 and " " in corto:
+        elif re.search(r"[A-ZÀ-Ù]{5}", corto) or len(corto) > 8 and " " in corto:
             corto = re.sub(r" ([a-z])$", lambda x: " " + x.group(1).upper(), bello(corto))  # «BLU FERIALE», «CIRCOLARE A»
         return m, corto[:24].strip(), ""
 

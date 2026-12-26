@@ -40,6 +40,7 @@ jobs:
         # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
         env:
           GUARDA: ${{ inputs.guarda }}
+          COPIE: out
         run: |
           mkdir -p out
           if [ -n "$GUARDA" ]; then

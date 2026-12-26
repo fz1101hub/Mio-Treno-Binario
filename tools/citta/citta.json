@@ -112,7 +112,7 @@
       {"nap": "IT-ITC4-TRASPBS-NORD_216", "azienda": "Arriva Brescia", "attribuzione": "Arriva Brescia (NAP CCISS)"},
       {"nap": "IT-ITC4-TRASPBS-SUD_217", "azienda": "Arriva Brescia", "attribuzione": "Arriva Brescia (NAP CCISS)"}]},
     {"id": "mantova", "nome": "Mantova", "fonti": [
-      {"nap": "IT-ITC4-APAM_202", "azienda": "APAM", "fermate": [["^([A-Z0-9 .'À-Ù]{4,}?)\\s*-\\s.*$", "\\1"]], "attribuzione": "APAM (NAP CCISS)"}]},
+      {"nap": "IT-ITC4-APAM_202", "azienda": "APAM", "fermate": [["^([A-Z0-9 .'()À-Ù]{4,}?)\\s*-\\s.*$", "\\1"]], "attribuzione": "APAM (NAP CCISS)"}]},
     {"id": "cremona", "nome": "Cremona", "fonti": [
       {"nap": "IT-ITC4-ARRIVA-ITA_892", "azienda": "Arriva Italia", "attribuzione": "Arriva Italia (NAP CCISS)"}]},
     {"id": "pavia", "nome": "Pavia", "riquadro": [45.0, 45.47, 8.85, 9.45], "fonti": [

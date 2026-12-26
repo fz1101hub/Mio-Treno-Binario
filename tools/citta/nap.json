@@ -319,6 +319,26 @@
   "file": 5818,
   "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
  },
+ "IT-ITH5-TEP-PR": {
+  "dataset": 1561,
+  "file": 5855,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-TPER-BO": {
+  "dataset": 1561,
+  "file": 5633,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-TPER-FE": {
+  "dataset": 1561,
+  "file": 5892,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-TRENITALIA-RER": {
+  "dataset": 1561,
+  "file": 399807,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
  "IT-ITH5-VALMABUS-RN": {
   "dataset": 1561,
   "file": 399844,
