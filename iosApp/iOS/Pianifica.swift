@@ -123,6 +123,7 @@ struct ContenutoPianifica: View {
     var onDetta: () -> Void = {}
     var onCerca: () -> Void = {}
     var onTratta: (String) -> Void = { _ in }
+    @Environment(\.dynamicTypeSize) private var caratteri
 
     var body: some View {
         Schermata(spazio: 12) {
@@ -135,7 +136,7 @@ struct ContenutoPianifica: View {
                     }
                     Button(action: onScambia) {
                         Image(systemName: "arrow.up.arrow.down").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
-                            .frame(width: 44, height: 44).background(Binario.riempimento, in: Circle())
+                            .inScatola().frame(width: 44, height: 44).background(Binario.riempimento, in: Circle())
                     }
                     .buttonStyle(.plain)
                     .padding(.trailing, 12)
@@ -175,8 +176,10 @@ struct ContenutoPianifica: View {
     private func campo(_ etichetta: String, _ nome: String?, _ azione: @escaping () -> Void) -> some View {
         Button(action: azione) {
             HStack(spacing: 0) {
-                Text(etichetta).font(.footnote).foregroundStyle(Binario.testo2).frame(width: 38, alignment: .leading)
-                Text(nome ?? t(.scegliStazione)).font(.body).foregroundStyle(nome == nil ? Binario.testo2 : Binario.testo).lineLimit(1)
+                Text(etichetta).font(.footnote).foregroundStyle(Binario.testo2).fixedSize().frame(minWidth: 38, alignment: .leading)
+                    .padding(.trailing, caratteri.isAccessibilitySize ? 8 : 0)
+                Text(nome ?? t(.scegliStazione)).font(.body).foregroundStyle(nome == nil ? Binario.testo2 : Binario.testo)
+                    .lineLimit(caratteri.isAccessibilitySize ? 3 : 1).multilineTextAlignment(.leading)
                 Spacer(minLength: 60)
             }
             .padding(.leading, 16)

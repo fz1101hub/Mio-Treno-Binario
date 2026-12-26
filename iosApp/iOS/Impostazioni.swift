@@ -81,7 +81,7 @@ struct ContenutoImpostazioni: View {
         Button(action: azione) {
             HStack(spacing: 12) {
                 Image(systemName: icona).font(.callout.weight(.semibold)).foregroundStyle(Binario.ok)
-                    .frame(width: 40, height: 40).background(Binario.okSfondo, in: Circle())
+                    .inScatola().frame(width: 40, height: 40).background(Binario.okSfondo, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(titolo).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
                     Text(nota).font(.footnote).foregroundStyle(Binario.testo2).multilineTextAlignment(.leading)
@@ -273,7 +273,7 @@ struct VistaPrimoAvvio: View {
                 .accessibilityLabel(t(.passoDi, String(passo + 1), "4"))
                 HStack {
                     if passo > 0 {
-                        Button { withAnimation { passo -= 1 } } label: { Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44) }
+                        Button { withAnimation { passo -= 1 } } label: { Image(systemName: "chevron.left").font(.body.weight(.semibold)).inScatola().frame(width: 44, height: 44) }
                             .accessibilityLabel(t(.indietro))
                     }
                     Spacer()

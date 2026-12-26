@@ -43,7 +43,10 @@ from collections import defaultdict
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(QUI), "orari"))  # aggiorna_orari.py: lo scaricamento con i suoi limiti
 
+sys.path.insert(0, QUI)
+
 import aggiorna_orari as orari  # noqa: E402
+import catalogo_nap  # noqa: E402
 from calendario import modelli_dei_giorni  # noqa: E402
 
 FORMATO = "MTU2"
@@ -222,6 +225,8 @@ class Fonte:
         for rid, ag, corto, lungo, tipo, colore in tabella(z, "routes.txt", ("route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color")):
             visti[f"{tipo} {corto}"[:20]] += 1
             m = tipi.get(intero(tipo), modo(intero(tipo)))
+            for cerca, metti in conf.get("nomi", []):
+                corto = re.sub(cerca, metti, corto)
             if m is None or (conf.get("ferro") and m not in FERRO):
                 continue
             nome_az = normale(aziende.get(ag, next(iter(aziende.values()), "") if len(aziende) == 1 else ""))
@@ -553,6 +558,20 @@ def indirizzi(conf):
     return [u.replace("{versione}", versione) for u in conf["url"]]
 
 
+def nap():
+    """I numeri dei file del National Access Point: quelli noti (nap.json) e, se il sito risponde, quelli di oggi."""
+    if not NAP:
+        NAP.update(catalogo_nap.noti())
+        try:
+            NAP.update(catalogo_nap.leggi_catalogo())
+        except Exception as e:  # noqa: BLE001 - valgono quelli noti
+            print("catalogo nazionale non letto:", type(e).__name__, orari.pulito(e))
+    return NAP
+
+
+NAP = {}
+
+
 def procura(chiave, conf, archivi, locale):
     percorso = os.path.join(archivi, chiave + ".zip")
     if locale:
@@ -560,7 +579,14 @@ def procura(chiave, conf, archivi, locale):
             raise RuntimeError("archivio locale assente")
         return percorso, "locale"
     errori = []
-    for u in indirizzi(conf):
+    if conf.get("nap"):
+        try:
+            u = catalogo_nap.scarica_netex(nap()[conf["nap"]]["file"], conf["azienda"], percorso + ".grezzo", percorso + ".nuovo")
+            os.replace(percorso + ".nuovo", percorso)
+            return percorso, u
+        except Exception as e:  # noqa: BLE001 - se c'è, si prova anche l'archivio GTFS
+            errori.append(f"NAP {conf['nap']}: {type(e).__name__} {orari.pulito(e, 200)}")
+    for u in indirizzi(conf) if conf.get("url") else []:
         try:
             orari.scarica(u, percorso + ".nuovo")
             with zipfile.ZipFile(percorso + ".nuovo") as z:
@@ -587,7 +613,7 @@ def main():
     os.makedirs(uscita, exist_ok=True)
     catalogo = json.load(open(os.path.join(QUI, "citta.json"), encoding="utf-8"))
     citta = catalogo["citta"]
-    definite = {f["id"]: f for c in citta for f in c["fonti"] if "id" in f and "url" in f}
+    definite = {f["id"]: f for c in citta for f in c["fonti"] if "id" in f and ("url" in f or "nap" in f)}
     volte = defaultdict(int)
     for c in citta:
         for i, f in enumerate(c["fonti"]):
@@ -632,6 +658,8 @@ def main():
         if rete.percorsi and not meno:
             dati, misure = rete.byte(primo)
             open(file, "wb").write(dati)
+            if c.get("parziale") or len(prese) < len(c["fonti"]):
+                voce["parziale"] = True
             voce.update(fonti=prese, byte=len(dati), sha256=hashlib.sha256(dati).hexdigest(), primo=primo.isoformat(), ultimo=rete.ultimo_giorno(primo).isoformat(),
                         riquadro=misure.pop("riquadro"), aziende=sorted({a for a, _ in rete.aziende if a}), attribuzioni=[t for _, t in rete.aziende])
             esito = "nuovo"
@@ -654,10 +682,13 @@ def main():
         raise SystemExit("nessuna città")
     peso = sum(v["byte"] for v in indice)
     print("in tutto", len(indice), "città,", peso, "byte")
-    json.dump({"formato": FORMATO, "data": oggi.isoformat(), "fuori": [x[1:] for x in catalogo["senzaOrario"]], "citta": indice},
+    ci_sono = {v["id"] for v in indice}
+    mancano = [x for x in catalogo["senzaOrario"] if len(x) < 5 or x[4] not in ci_sono]
+    json.dump({"formato": FORMATO, "data": oggi.isoformat(), "fuori": [x[1:4] for x in mancano], "mancano": sorted(x[0] for x in mancano), "citta": indice},
               open(os.path.join(uscita, "indice.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     md = [f"### Orari delle città, {oggi.isoformat()}", "", f"{len(indice)} città, {round(peso / 1024)} KB in tutto.", "",
           "| Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |", "|---|---|---|---|---|---|---|---|"] + tabella_md
+    md += ["", "Senza orario: " + ", ".join(sorted(x[0] for x in mancano)) + "."]
     if avvisi:
         md += ["", "**Da guardare**", ""] + [f"- {a}" for a in avvisi]
     open(os.path.join(uscita, "rapporto.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")

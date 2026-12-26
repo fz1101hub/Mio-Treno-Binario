@@ -162,6 +162,13 @@ class Telefono:
         except Exception as e:  # noqa: BLE001 - un passo che va storto non ferma gli altri
             esito = f"{type(e).__name__}: {e}"
         self.foto(re.sub(r"\W+", "-", nome.lower()).strip("-"))
+        # «L'app Mio Treno continua a interrompersi»: si chiude la finestra, ma il passo non è andato.
+        avviso = self.trova(re.compile(r"(si è interrotta|continua a interrompersi|non risponde|keeps stopping|has stopped|isn.t responding)"), 0, self.schermo())
+        if avviso:
+            esito = "Android dice: " + (avviso[0] or avviso[1])
+            chiudi = self.trova(re.compile(r"^(Chiudi app|Chiudi|Close app|OK)$"), 2)
+            if chiudi:
+                shell(f"input tap {chiudi[3][0]} {chiudi[3][1]}")
         g = self.guai()
         if g:
             esito = "L'APP SI È CHIUSA O BLOCCATA\n" + "\n\n".join(g[:3])
@@ -242,13 +249,13 @@ def main():
         t.tocca(re.compile("^" + T["arrivoA"] + "($|[ :,])"))
         t.scegli_stazione("roma termini", "Roma Termini")
         t.tocca(T["cercaSoluzioni"])
-        if not t.trova(re.compile(r"\b\d\d:\d\d\b.*"), 45):
+        if not t.trova(re.compile(r"\b\d{1,2}:\d\d\b.*"), 45):
             raise Problema("nessun risultato")
         time.sleep(3)
 
     def dettaglio():
-        ora = re.compile(r"^\d\d:\d\d$")
-        righe = [e for e in t.schermo() if ora.match(e[0]) or re.search(r"\d\d:\d\d.*\d\d:\d\d", e[1])]
+        ora = re.compile(r"^\d{1,2}:\d\d$")
+        righe = [e for e in t.schermo() if ora.match(e[0]) or re.search(r"\d{1,2}:\d\d.*\d{1,2}:\d\d", e[1])]
         if not righe:
             raise Problema("non trovo una soluzione da aprire")
         shell(f"input tap {righe[0][3][0]} {righe[0][3][1]}")

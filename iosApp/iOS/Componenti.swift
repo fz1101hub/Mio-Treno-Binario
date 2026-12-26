@@ -341,6 +341,11 @@ struct TitoloGruppo: View {
     }
 }
 
+extension View {
+    /// Un'icona o una lettera in un riquadro di misura fissa: con i caratteri grandissimi si ferma prima di uscirne.
+    func inScatola() -> some View { dynamicTypeSize(...DynamicTypeSize.xLarge) }
+}
+
 /// Il contenuto di una riga di menu: icona o lettera, titolo, nota, valore e freccia.
 struct RigaMenu: View {
     let titolo: String
@@ -357,13 +362,13 @@ struct RigaMenu: View {
         HStack(spacing: 12) {
             if let lettera {
                 Text(lettera.0).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
+                    .inScatola().frame(width: 30, height: 30)
                     .background(lettera.1, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityHidden(true)
             }
             if let icona {
                 Image(systemName: icona.0).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
+                    .inScatola().frame(width: 32, height: 32)
                     .background(icona.1, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .accessibilityHidden(true)
             }

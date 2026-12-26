@@ -94,9 +94,10 @@ final class PercorsoTest: XCTestCase {
         tocca("A:", inizio: true)
         scegliStazione("Roma Termini", "Roma Termini")
         tocca("Cerca soluzioni")
-        let riga = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*\\d\\d:\\d\\d.*\\d\\d:\\d\\d.*")).firstMatch
-        XCTAssertTrue(riga.waitForExistence(timeout: 60), "nessun risultato")
+        let riga = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*\\d{1,2}:\\d\\d.*\\d{1,2}:\\d\\d.*")).firstMatch
+        let trovati = riga.waitForExistence(timeout: 60)
         foto("risultati")
+        XCTAssertTrue(trovati, "nessun risultato")
         riga.tap()
         RunLoop.current.run(until: Date().addingTimeInterval(4))
         foto("dettaglio")
@@ -155,8 +156,8 @@ final class PercorsoTest: XCTestCase {
 
     func test4_caratteriGrandissimiEScuro() {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXL"]
-        app.launch()
         XCUIDevice.shared.appearance = .dark
+        app.launch()
         for nome in ["Pianifica", "Partenze", "Per te"] {
             let scheda = app.tabBars.buttons[nome]
             XCTAssertTrue(scheda.waitForExistence(timeout: 20))

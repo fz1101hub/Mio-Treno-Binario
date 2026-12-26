@@ -295,7 +295,7 @@ class RevisioneTest {
         assertEquals(ostiense, dati.luogoDetto("Casa"))
         assertEquals(tiburtina, dati.luogoDetto("ufficio"))
         assertEquals(null, dati.luogoDetto("Milano"))
-        assertEquals(listOf(ostiense), dati.stazioniPreferite())
+        assertEquals(listOf(ostiense, tiburtina), dati.stazioniPreferite())
         dati.togliTratta(dati.tratte().first().id)
         assertEquals("Roma Ostiense", dati.nomeConLuogo(ostiense))
         assertEquals(setOf("Ostiense → Termini", "Tiburtina → Ostiense"), dati.tratte().map { it.nomeBreve }.toSet())

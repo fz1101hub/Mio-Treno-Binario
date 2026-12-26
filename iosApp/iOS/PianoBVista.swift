@@ -47,7 +47,7 @@ struct ContenutoPianoB: View {
     private func problema(_ p: PaginaPianoB) -> some View {
         HStack(spacing: 12) {
             Image(systemName: p.soppresso ? "xmark" : "clock").font(.callout.weight(.bold)).foregroundStyle(Binario.erroreSfondo)
-                .frame(width: 36, height: 36).background(Binario.errore, in: Circle()).accessibilityHidden(true)
+                .inScatola().frame(width: 36, height: 36).background(Binario.errore, in: Circle()).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(p.titolo).font(.body.weight(.bold)).foregroundStyle(Binario.errore)
                 Text(p.sotto).font(.footnote).foregroundStyle(Binario.testo3)

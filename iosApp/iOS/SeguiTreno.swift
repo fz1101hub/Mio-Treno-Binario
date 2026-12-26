@@ -23,7 +23,7 @@ struct ContenutoSegui: View {
                 Spacer(minLength: 12)
                 Button(action: onFatto) {
                     Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(.white)
-                        .frame(width: 44, height: 44).background(Binario.verde, in: Circle())
+                        .inScatola().frame(width: 44, height: 44).background(Binario.verde, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(t(.fatto))

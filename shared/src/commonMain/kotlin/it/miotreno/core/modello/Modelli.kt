@@ -216,7 +216,7 @@ object NomiTreni {
         "REG" to "Regionale", "R" to "Regionale", "RV" to "Regionale veloce", "IREG" to "Interregionale",
         "FR" to "Frecciarossa", "FA" to "Frecciargento", "FB" to "Frecciabianca", "IC" to "Intercity",
         "ICN" to "Intercity Notte", "EC" to "Eurocity", "EN" to "Euronight", "ES" to "Eurostar", "ITA" to "Italo",
-        "IT" to "Italo", "S" to "Suburbano", "SFM" to "Metropolitano", "MET" to "Metropolitano", "BUS" to "Bus",
+        "IT" to "Italo", "S" to "Suburbano", "SFM" to "Metropolitano", "MET" to "Metropolitano", "BUS" to "Bus", "UB" to "Mezzi urbani",
         "RE" to "RegioExpress", "REX" to "RegioExpress", "RJ" to "Railjet", "RJX" to "Railjet Xpress",
         "AV" to "Alta velocità", "MXP" to "Malpensa Express",
         // Le ferrovie regionali dell'orario sul telefono, con il nome dell'impresa.

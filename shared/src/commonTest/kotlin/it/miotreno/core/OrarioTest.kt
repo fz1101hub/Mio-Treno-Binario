@@ -103,14 +103,14 @@ class OrarioTest {
         val p = pianificatore()
         val s = p.soluzioni("S1", "S3", ms(7, 50))
         // Il REG 300 arriva prima ma a Gamma non si scende; il REG 100 parte prima e arriva dopo l'ITA 200.
-        assertEquals(listOf(listOf("ITA 200"), listOf("REG 500", "REG 400")), s.map { v -> v.tratte.map { it.nomeTreno } })
+        assertEquals(listOf(listOf("ITA 200"), listOf("Regionale 500", "Regionale 400")), s.map { v -> v.tratte.map { it.nomeTreno } })
         assertEquals(ms(8, 10), s[0].partenzaMs)
         assertEquals(ms(8, 50), s[0].arrivoMs)
         assertEquals(Pianificatore.STATO, s[0].stato)
         assertEquals(null, s[0].prezzoCentesimi)
         // Dopo l'ITA: il cambio a Beta (REG 500 poi REG 400).
         val dopo = p.soluzioni("S1", "S3", ms(8, 11))
-        assertEquals(listOf(listOf("REG 500", "REG 400")), dopo.map { v -> v.tratte.map { it.nomeTreno } })
+        assertEquals(listOf(listOf("Regionale 500", "Regionale 400")), dopo.map { v -> v.tratte.map { it.nomeTreno } })
         assertEquals(ms(10, 0), dopo[0].arrivoMs)
         assertEquals("Beta", dopo[0].tratte[1].origine)
         // Il terzo giorno il servizio non c'è.
@@ -130,7 +130,7 @@ class OrarioTest {
         assertEquals("Delta", verso.destinazione)
         // Da Delta si va a piedi a Gamma per il REG 700 delle 9:30.
         val da = p.soluzioni("S4", "S1", ms(9, 0)).first()
-        assertEquals(listOf("REG 700"), da.tratte.map { it.nomeTreno })
+        assertEquals(listOf("Regionale 700"), da.tratte.map { it.nomeTreno })
         assertEquals(6, da.tratte.single().piediPrimaMinuti)
         assertEquals(ms(9, 24), da.partenzaMs)
         assertEquals("Gamma", da.tratte.single().origine)

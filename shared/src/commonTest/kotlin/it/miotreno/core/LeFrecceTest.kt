@@ -112,4 +112,21 @@ class LeFrecceTest {
         assertEquals(1.0, LeFrecce.somiglianza("Forlì", "FORLI'"))
         assertEquals(1.0, LeFrecce.somiglianza("Santhià", "SANTHIA'"))
     }
+
+    /** Come risponde lefrecce fra Ostiense e Tiburtina: i Regionali sono «RE», i mezzi urbani «UB» senza numero. */
+    @Test
+    fun iRegionaliHannoIlLoroNomeEIMezziUrbaniDaSoliNonSonoPartenze() {
+        fun soluzione(parte: String, treno: String) =
+            """{"solution":{"id":"x","origin":"Roma Ostiense","destination":"Roma Tiburtina","departureTime":"2026-12-26T$parte:00.000+01:00",
+            "arrivalTime":"2026-12-26T09:00:00.000+01:00","duration":"17min","status":"SALEABLE","trains":[$treno],
+            "nodes":[{"origin":"Roma Ostiense","destination":"Roma Tiburtina","departureTime":"2026-12-26T$parte:00.000+01:00",
+            "arrivalTime":"2026-12-26T09:00:00.000+01:00","train":$treno}]}}"""
+        val testo = """{"solutions":[
+            ${soluzione("04:54", """{"name":"","acronym":"UB","trainCategory":"Urbano"}""")},
+            ${soluzione("06:31", """{"name":"20571","acronym":"RE","trainCategory":"Regionale"}""")},
+            ${soluzione("07:01", """{"name":"2600","acronym":"RE","trainCategory":"RegioExpress"}""")}]}"""
+        val s = InterpreteLeFrecce.soluzioni(testo)
+        assertEquals(listOf("Regionale 20571", "RE 2600"), s.map { it.tratte.single().nomeTreno })
+        assertEquals("REG", s.first().tratte.single().sigla)
+    }
 }

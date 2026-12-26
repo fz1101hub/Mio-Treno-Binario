@@ -57,9 +57,28 @@ def pagine_elenco(cartella):
     return viste
 
 
+def noti():
+    return json.load(open(os.path.join(QUI, "nap.json"), encoding="utf-8"))
+
+
+def altri_cataloghi():
+    """Gli archivi GTFS italiani del Mobility Database (MobilityData): di ognuno la licenza e la copia più recente."""
+    import csv
+    percorso = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "feeds_v2.csv")
+    orari.scarica("https://files.mobilitydatabase.org/feeds_v2.csv", percorso)
+    for r in csv.DictReader(open(percorso, encoding="utf-8", errors="replace", newline="")):
+        if r.get("location.country_code") == "IT" and r.get("data_type") == "gtfs" and r.get("status") != "deprecated":
+            print(" | ".join(str(r.get(k) or "")[:110] for k in ("id", "status", "provider", "name", "location.municipality", "urls.direct_download", "urls.latest", "urls.license",
+                                                                 "feed_contact_email", "is_official")))
+
+
 def catalogo(uscita):
     """Il catalogo di oggi sopra quello già noto (nap.json): se il sito non risponde vale quello."""
-    noto = json.load(open(os.path.join(QUI, "nap.json"), encoding="utf-8"))
+    noto = noti()
+    try:
+        altri_cataloghi()
+    except Exception as e:  # noqa: BLE001 - è solo per guardare
+        print("Mobility Database non letto:", type(e).__name__, orari.pulito(e))
     try:
         oggi = leggi_catalogo()
     except Exception as e:  # noqa: BLE001 - senza il sito si va avanti con quello noto
@@ -75,6 +94,11 @@ def catalogo(uscita):
 def leggi_catalogo():
     cartella = os.environ.get("RUNNER_TEMP", "/tmp")
     elenco = pagine_elenco(cartella)
+    if len(elenco) == 1:
+        # I numeri di pagina non sono collegamenti: si vede qui come sono fatti.
+        testo = next(iter(elenco.values()))
+        for m in list(re.finditer(r"pagin|page-link|»|&raquo;", testo))[:3]:
+            print("PAGINE:", " ".join(testo[max(m.start() - 300, 0):m.start() + 900].split()))
     dataset = {}
     for testo in elenco.values():
         dataset.update(dict.fromkeys(re.findall(r'catalog/Dataset/(\d+)"', testo)))
@@ -115,6 +139,8 @@ def scarica_netex(numero, nome, grezzo, gtfs):
     for quale in ("checkedResource", "resource"):
         try:
             orari.scarica(FILE.format(numero, quale), grezzo)
+            # Per i treni un numero da solo è un codice interno; per un autobus è il nome della linea.
+            netex_gtfs.public_line_name = lambda v: v.strip()
             netex_gtfs.convert(Path(grezzo), Path(gtfs), source_label=nome)
             return FILE.format(numero, quale)
         except Exception as e:  # noqa: BLE001 - si prova l'altro

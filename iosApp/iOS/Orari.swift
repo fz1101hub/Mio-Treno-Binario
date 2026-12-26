@@ -61,7 +61,7 @@ struct ContenutoOrariSalvati: View {
 
     private func icona(_ nome: String, _ colore: Color) -> some View {
         Image(systemName: nome).font(.callout.weight(.medium)).foregroundStyle(colore)
-            .frame(width: 44, height: 44).background(Binario.riempimento, in: Circle())
+            .inScatola().frame(width: 44, height: 44).background(Binario.riempimento, in: Circle())
     }
 
     private func tondo(_ nome: String, _ descrizione: String, colore: Color = Binario.testo, azione: @escaping () -> Void) -> some View {

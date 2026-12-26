@@ -12,6 +12,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import it.miotreno.core.citta.TrattoUrbano
+import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import kotlinx.coroutines.CancellationException
@@ -65,8 +66,23 @@ data class Tappa(
     /** L'orario di quel giorno non è ancora pubblicato dalla ferrovia: vale quello di un giorno uguale. */
     val indicativo: Boolean = false,
 ) {
-    /** "FR 9524", "REG 3214" o solo la sigla. */
-    val nomeTreno: String get() = if (numero != null) "$sigla $numero" else sigla
+    /** «FR 9524», «Regionale 3214»; senza numero («Mezzi urbani») solo il nome. */
+    val nomeTreno: String
+        get() {
+            val nome = if (sigla in PER_ESTESO) NomiTreni.lungo(sigla) else sigla
+            return if (numero != null) "$nome $numero" else nome
+        }
+
+    /** Un tratto in città fra due stazioni, con bus o metro: lefrecce dice solo quanto ci vuole. */
+    val inCitta: Boolean get() = sigla == IN_CITTA
+
+    companion object {
+        /** La sigla di lefrecce per i mezzi urbani. */
+        const val IN_CITTA = "UB"
+
+        /** Le sigle che nessuno legge: queste si scrivono per esteso. */
+        private val PER_ESTESO = setOf("REG", IN_CITTA)
+    }
 }
 
 /** Una soluzione di viaggio, anche con cambi. */
@@ -275,7 +291,8 @@ object InterpreteLeFrecce {
         val elenco = radice["solutions"] as? JsonArray ?: return emptyList()
         return elenco.mapNotNull { e ->
             val s = (e as? JsonObject)?.get("solution") as? JsonObject ?: return@mapNotNull null
-            soluzione(s)
+            // Tutto in città con «mezzi urbani» senza numero né fermate: non è una partenza che si possa aspettare.
+            soluzione(s)?.takeIf { x -> x.tratte.isEmpty() || !x.tratte.all { it.inCitta } }
         }.sortedBy { it.partenzaMs }
     }
 
@@ -335,8 +352,11 @@ object InterpreteLeFrecce {
         )
     }
 
-    private fun sigla(treno: JsonObject): String =
-        (treno.testo("acronym") ?: treno.testo("denomination") ?: treno.testo("trainCategory") ?: "").trim().uppercase()
+    /** Per lefrecce i Regionali sono «RE», che per ViaggiaTreno (e per tutti) sono i RegioExpress: vale la categoria. */
+    private fun sigla(treno: JsonObject): String {
+        val s = (treno.testo("acronym") ?: treno.testo("denomination") ?: treno.testo("trainCategory") ?: "").trim().uppercase()
+        return if (s == "RE" && treno.testo("trainCategory")?.trim().equals("regionale", ignoreCase = true)) "REG" else s
+    }
 
     /** "2026-12-02T17:40:00.000+01:00" → "17:40" (l'ora è già quella italiana). */
     fun oraDa(testo: String): String {

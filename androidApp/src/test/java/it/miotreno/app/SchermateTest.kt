@@ -455,7 +455,7 @@ class SchermateTest {
     fun mattino() = foto("M3-Riepilogo", null) {
         ContenutoMattino(
             ora = "07:52",
-            saluto = "Buongiorno, Marco",
+            saluto = "Buongiorno",
             sottotitolo = "Martedì 1 dicembre · andata: Casa → Lavoro",
             meteo = MeteoVista("Roma Ostiense 9°, pioggia dalle 8:30", "Porta l'ombrello.", pioggia = true),
             uscita = UscitaVista(
@@ -630,7 +630,7 @@ class SchermateTest {
             anni = listOf(2026, 2025), anno = 2026, detrazione = "47,50 €",
             sotto = "Con il rinnovo arrivi a 274 €: conta fino a 250 €",
             voci = listOf(
-                VoceSpesa("Settimanale Metrebus Roma", "Pagato il 12 marzo · ricevuta salvata", false, "24 €"),
+                VoceSpesa("Settimanale Metrebus Roma", "Pagato il 12 marzo", false, "24 €"),
                 VoceSpesa("Annuale regionale Ostiense ↔ Tiburtina", "Rinnovo del 7 dicembre · da confermare quando paghi", true, "250 €"),
             ),
             ricorda = true, onAnno = {}, onAggiungi = {}, onRicorda = {}, onIndietro = {},

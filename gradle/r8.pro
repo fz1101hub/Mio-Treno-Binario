@@ -10,3 +10,11 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
+
+# WorkManager (lo usa Glance per i widget) crea da solo il suo archivio e i suoi lavori: le sue regole, scritte per R8 di prima,
+# non dicono di tenere i costruttori, e senza l'app si chiude all'avvio. Trovato dal telefono virtuale.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep class * implements androidx.startup.Initializer { <init>(); }
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }

@@ -190,6 +190,7 @@ class DatiUtente(val registro: Registro) {
     fun salvaCasaLavoro(casa: Stazione, lavoro: Stazione) {
         impostaCasaLavoro(aggiungiTratta(casa, lavoro).id)
         aggiungiPreferita(casa)
+        aggiungiPreferita(lavoro)
     }
 
     private fun casaLavoro(): Tratta? = tratte().firstOrNull { it.casaLavoro == CasaLavoro.ANDATA }

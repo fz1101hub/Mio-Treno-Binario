@@ -57,7 +57,7 @@ struct StradaVista: View {
     private func riga(_ r: RigaUrbana) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icona(r)).font(.subheadline.weight(.semibold)).foregroundStyle(sopra(r))
-                .frame(width: 32, height: 32).background(colore(r) ?? Binario.verde, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .inScatola().frame(width: 32, height: 32).background(colore(r) ?? Binario.verde, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(r.titolo).font(.callout).foregroundStyle(Binario.testo)

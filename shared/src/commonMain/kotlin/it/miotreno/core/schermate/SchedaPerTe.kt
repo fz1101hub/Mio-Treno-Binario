@@ -186,8 +186,15 @@ object Fonti {
         FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty(), SaluteFonti.risponde(nome), PAGINE[nome])
     }.let { altre ->
         // Le aziende di trasporto delle città che l'app ha davvero, subito dopo le ferrovie.
-        val aziende = PortaAPorta.reti?.citta.orEmpty().flatMap { it.attribuzioni }.distinct()
-        if (aziende.isEmpty()) altre else altre.take(4) + FonteDati(Testi.t(Chiave.FONTE_CITTA), Testi.t(Chiave.FONTE_CITTA_NOTA, aziende.joinToString("; "))) +
+        val reti = PortaAPorta.reti
+        val aziende = reti?.citta.orEmpty().flatMap { it.attribuzioni }.distinct()
+        // Dove l'orario non c'è o è a metà si dice: chi non vede il suo bus deve sapere perché.
+        val nota = listOfNotNull(
+            Testi.t(Chiave.FONTE_CITTA_NOTA, aziende.joinToString("; ")),
+            reti?.citta.orEmpty().filter { it.parziale }.takeIf { it.isNotEmpty() }?.let { l -> Testi.t(Chiave.CITTA_PARZIALI, l.joinToString(", ") { it.nome }) },
+            reti?.mancano.orEmpty().takeIf { it.isNotEmpty() }?.let { Testi.t(Chiave.CITTA_MANCANO, it.joinToString(", ")) },
+        ).joinToString("\n")
+        if (aziende.isEmpty()) altre else altre.take(4) + FonteDati(Testi.t(Chiave.FONTE_CITTA), nota) +
             FonteDati(Testi.t(Chiave.INDIRIZZI), Testi.t(Chiave.FONTE_INDIRIZZI)) + altre.drop(4)
     }
 }

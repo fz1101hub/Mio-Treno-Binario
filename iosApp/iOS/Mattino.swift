@@ -50,7 +50,7 @@ struct ContenutoMattino: View {
                 Button(action: onIndennizzo) {
                     HStack(spacing: 12) {
                         Text(indennizzo.percentuale).font(.subheadline.weight(.bold)).foregroundStyle(Binario.ok)
-                            .frame(width: 44, height: 44).background(Binario.okSfondo, in: Circle())
+                            .inScatola().frame(width: 44, height: 44).background(Binario.okSfondo, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t(.indennizzoDaChiedere)).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
                             Text(indennizzo.testo).font(.subheadline).foregroundStyle(Binario.testo2)
@@ -71,7 +71,7 @@ struct ContenutoMattino: View {
         HStack(spacing: 12) {
             Image(systemName: m.pioggia ? "cloud.rain" : "sun.max").font(.title3)
                 .foregroundStyle(m.pioggia ? Color(light: 0x1A5FB4, dark: 0x9CC8FF) : Binario.avviso)
-                .frame(width: 40, height: 40)
+                .inScatola().frame(width: 40, height: 40)
                 .background(m.pioggia ? Color(light: 0xE3F0FD, dark: 0x12324F) : Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

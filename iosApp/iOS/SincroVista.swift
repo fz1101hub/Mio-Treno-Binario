@@ -18,7 +18,7 @@ struct ContenutoSincronizzazione: View {
         Schermata {
             VStack(spacing: 8) {
                 Image(systemName: icloud ? "checkmark" : "iphone").font(.title2.weight(.semibold)).foregroundStyle(.white)
-                    .frame(width: 52, height: 52).background(icloud ? Binario.verde : Color(esadecimale: 0x8E8E93), in: Circle()).accessibilityHidden(true)
+                    .inScatola().frame(width: 52, height: 52).background(icloud ? Binario.verde : Color(esadecimale: 0x8E8E93), in: Circle()).accessibilityHidden(true)
                 Text(icloud ? quando ?? t(.sincroIcloudAccesa) : t(.sincroSpenta)).font(.title3.weight(.semibold)).foregroundStyle(Binario.testo).multilineTextAlignment(.center)
                 Text(t(icloud ? .sincroSoloIcloud : .sincroSpentaIphone)).font(.footnote).foregroundStyle(Binario.testo2).multilineTextAlignment(.center)
                 if icloud {

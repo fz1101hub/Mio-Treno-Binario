@@ -212,7 +212,7 @@ struct ContenutoEstero: View {
         HStack(alignment: .bottom) {
             TitoloGruppo(testo: t(.esteroFrancia))
             Button(action: onGira) {
-                Image(systemName: "arrow.up.arrow.down").font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto).frame(width: 44, height: 32)
+                Image(systemName: "arrow.up.arrow.down").font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto).inScatola().frame(width: 44, height: 32)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(t(.cambiaDirezione))

@@ -35,6 +35,8 @@ data class VoceCitta(
     val riquadro: List<Double> = emptyList(),
     val aziende: List<String> = emptyList(),
     val attribuzioni: List<String> = emptyList(),
+    /** Manca un pezzo della rete (a Catania la metropolitana). */
+    val parziale: Boolean = false,
 )
 
 @Serializable
@@ -46,6 +48,8 @@ private data class IndiceCitta(
      * extraurbana di un'altra rete, e proporla come se fosse tutto farebbe aspettare un'ora un bus inutile.
      */
     val fuori: List<List<Double>> = emptyList(),
+    /** I nomi di quelle città. */
+    val mancano: List<String> = emptyList(),
 )
 
 /** Le reti delle città: sceglie quella di un punto, la apre quando serve e, una volta a settimana, aggiorna quelle usate. */
@@ -59,6 +63,9 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
 
     /** Le città dentro l'app; vuoto se l'app non ha i pacchetti nel formato giusto. */
     val citta: List<VoceCitta> get() = dentro?.citta.orEmpty()
+
+    /** Le città grandi di cui nessuno pubblica l'orario: lì «Porta a porta» va a piedi. */
+    val mancano: List<String> get() = dentro?.mancano.orEmpty()
 
     private val dentro: IndiceCitta? by lazy { indice(archivio.dallApp(INDICE)?.decodeToString()) }
 
@@ -105,8 +112,8 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
     }
 
     /**
-     * Scarica da GitHub (ramo dati-citta, cartella del formato) gli orari nuovi delle città usate. Vale solo un file con la lunghezza e l'impronta
-     * dell'indice, che si legge. Falso se GitHub non risponde.
+     * Scarica da GitHub (ramo dati-citta, cartella del formato) gli orari nuovi delle città usate. Vale solo un file con la
+     * lunghezza e l'impronta dell'indice, che si legge. Falso se GitHub non risponde.
      */
     @Throws(Exception::class)
     suspend fun aggiorna(client: HttpClient, indirizzo: String = INDIRIZZO): Boolean {

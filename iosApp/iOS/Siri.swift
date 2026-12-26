@@ -238,7 +238,7 @@ struct SchedaSiri: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Binario.verde)
-                    .frame(width: 24, height: 24)
+                    .inScatola().frame(width: 24, height: 24)
                     .overlay(Image(systemName: "tram.fill").font(.caption2).foregroundStyle(.white))
                 Text(t(.appNome)).font(.footnote.weight(.semibold)).foregroundStyle(Binario.testo2)
                 Spacer(minLength: 0)

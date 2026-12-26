@@ -52,6 +52,6 @@ class VicinoTest {
         assertEquals(listOf("23:42", "0:15"), UltimoTreno.ultimi(soluzioni, sera, 2).map { it.partenza })
         Testi.lingua = Lingua.IT
         val ritorno = Tratta("t", ostiense, tiburtina).ritorno()
-        assertEquals("Per Roma Ostiense: 0:15 da Roma Tiburtina, arrivo 0:36 (REG 3290)", UltimoTreno.descrizione(s(0, 15, 3), ritorno))
+        assertEquals("Per Roma Ostiense: 0:15 da Roma Tiburtina, arrivo 0:36 (Regionale 3290)", UltimoTreno.descrizione(s(0, 15, 3), ritorno))
     }
 }
