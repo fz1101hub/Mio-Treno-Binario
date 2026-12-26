@@ -1,0 +1,6 @@
+APK di prova di Mio Treno: la versione ottimizzata, come quella da pubblicare, già usata su telefoni virtuali
+commit: 0a251bc100131ec0e041a0b2cde0f9573b9f5cca
+data: 2026-12-26 15:49 UTC
+
+mio-treno-telefono.apk: app per il telefono Android (8.0 o successivo)
+mio-treno-orologio.apk: app per l'orologio Wear OS (si installa con adb)
