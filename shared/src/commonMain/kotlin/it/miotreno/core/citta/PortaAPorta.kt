@@ -131,18 +131,19 @@ object PortaAPorta {
     private fun accessi(p: Porta, o: Orario, ms: Long, avanti: Boolean): List<AccessoStazione> {
         if (!p.luogo) return if (o.nodo(p.stazione.codice) != null) listOf(AccessoStazione(p.stazione.codice, 0)) else emptyList()
         val punto = p.punto ?: return emptyList()
+        val massimo = piediMassimi()
         val vicini = o.nodi.filter { it.codice.isNotEmpty() }.map { it to ReteUrbana.metri(punto, it.punto) }.filter { it.second <= LONTANO_METRI }
         val (giorno, minuti) = orologio(ms)
         val tempi = p.citta?.minutiPer(punto, vicini.map { it.first.punto }, giorno, minuti, avanti)
         val trovati = vicini.mapIndexedNotNull { i, (n, metri) ->
             val conMezzi = tempi?.get(i)?.takeIf { it >= 0 }
-            val aPiedi = if (metri <= PIEDI_METRI) cammino().minuti(metri) else null
+            val aPiedi = if (metri <= massimo) cammino().minuti(metri) else null
             listOfNotNull(conMezzi, aPiedi).minOrNull()?.takeIf { it <= MASSIMO_MINUTI }?.let { AccessoStazione(n.codice, it + margine(n)) }
         }
         // Dove non ci sono orari dei mezzi, anche le stazioni troppo lontane per camminare, da raggiungere con le mappe: le più
         // vicine e quella grande. Altrimenti una fermatina a due passi nasconde la stazione centrale.
         val conMappe = if (tempi != null && trovati.isNotEmpty()) emptyList() else {
-            val lontane = vicini.filter { it.second > PIEDI_METRI }.sortedBy { it.second }
+            val lontane = vicini.filter { it.second > massimo }.sortedBy { it.second }
             (lontane.take(3) + listOfNotNull(lontane.firstOrNull { (n, m) -> n.cambio >= 10 && m <= VICINA_METRI })).map { (n, m) -> AccessoStazione(n.codice, conMappe(m) + margine(n)) }
         }
         return (trovati + conMappe).distinctBy { it.codice }.sortedBy { it.minuti }.take(MASSIMO_ACCESSI)
@@ -150,6 +151,12 @@ object PortaAPorta {
 
     /** Quanto ci vuole più o meno per [metri] in linea d'aria con le mappe (un bus, un taxi): 20 all'ora più l'attesa. */
     private fun conMappe(metri: Double): Int = (metri * ReteUrbana.GIRO / 333).toInt() + 5
+
+    /**
+     * Fin dove si va a piedi dove non ci sono mezzi (di notte, o in un paese): mezz'ora, o il massimo scelto se è di più. Più in là si
+     * propongono le mappe: due chilometri con il passo lento sono più di quaranta minuti.
+     */
+    private fun piediMassimi(): Double = cammino().let { c -> minOf(PIEDI_METRI, maxOf(PIEDI_MINUTI, c.massimoMinuti) * c.metriMinuto / ReteUrbana.GIRO) }
 
     /** I minuti per trovare il binario, o per uscire: di più nei grandi nodi. */
     private fun margine(n: NodoOrario): Int = if (n.cambio >= 10) 5 else 3
@@ -161,7 +168,9 @@ object PortaAPorta {
     suspend fun completa(da: Stazione, a: Stazione, partenzaMs: Long, treni: List<Pair<CoppiaPorta, Soluzione>>): List<Soluzione> = suTelefono { o ->
         val x = porta(da, o)
         val y = porta(a, o)
-        treni.mapNotNull { (coppia, s) ->
+        // Dentro la città Frecce e Italo fanno cinque minuti di strada: sono viaggi che non si comprano.
+        val vicini = x.citta != null && x.citta === y.citta && x.punto != null && y.punto != null && ReteUrbana.metri(x.punto, y.punto) < DENTRO_CITTA_METRI
+        treni.filter { (_, s) -> !vicini || tipi(s).none { it in VELOCI } }.mapNotNull { (coppia, s) ->
             val prima = if (!x.luogo) emptyList() else finoA(x, coppia.da, o, s.partenzaMs) ?: return@mapNotNull null
             val dopo = if (!y.luogo) emptyList() else dopo(y, coppia.a, o, s.arrivoMs) ?: return@mapNotNull null
             // Con le mappe non si sa quanto ci vuole: valgono gli orari del treno.
@@ -248,7 +257,7 @@ object PortaAPorta {
 
     private fun senzaMezzi(da: Punto, a: Punto, nomeDa: String, nomeA: String, ms: Long, avanti: Boolean): List<TrattoUrbano> {
         val d = ReteUrbana.metri(da, a)
-        val aPiedi = d <= PIEDI_METRI
+        val aPiedi = d <= piediMassimi()
         val durata = if (aPiedi) cammino().minuti(d) * MINUTO else 0L
         val parte = if (avanti) ms else ms - durata
         return listOf(
@@ -324,6 +333,10 @@ object PortaAPorta {
     private const val MASSIMO_MINUTI = 100
     private const val LONTANO_METRI = 35_000.0
     private const val PIEDI_METRI = 2_000.0
+
+    private const val PIEDI_MINUTI = 30
+    private const val DENTRO_CITTA_METRI = 20_000.0
+    private val VELOCI = setOf(TipoPreferenza.FRECCE, TipoPreferenza.ITALO, TipoPreferenza.INTERCITY, TipoPreferenza.NOTTE)
 
     /** La stazione grande si propone con le mappe se è entro questi metri. */
     private const val VICINA_METRI = 10_000.0

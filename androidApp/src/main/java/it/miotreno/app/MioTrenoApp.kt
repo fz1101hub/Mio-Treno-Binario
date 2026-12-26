@@ -144,10 +144,12 @@ class MioTrenoApp : Application() {
         if (consumo && passati < 2 * SETTIMANA_MS) return
         ambito.launch(Dispatchers.IO) {
             // Anche metro e bus, ma solo delle città già usate con «Porta a porta».
-            runCatching { reti.aggiorna() }
+            val citta = runCatching { reti.aggiorna() }.getOrDefault(false)
             val esito = aggiornamento.controlla(orario)
             if (esito !is AggiornamentoOrario.Esito.NonRaggiungibile) {
-                preferenze.edit().putLong("controlloMs", System.currentTimeMillis()).apply()
+                // Se le città non hanno risposto si riprova domani, non fra una settimana.
+                val quando = System.currentTimeMillis() - if (citta) 0L else 6 * SETTIMANA_MS / 7
+                preferenze.edit().putLong("controlloMs", quando).apply()
             }
             if (esito is AggiornamentoOrario.Esito.Nuovo) {
                 val salvato = runCatching {

@@ -178,11 +178,14 @@ final class OrarioSulTelefono: @unchecked Sendable {
             let consumo = await Self.reteAConsumo()
             if consumo && passati < 2 * Self.settimana { return }
             // Anche metro e bus, ma solo delle città già usate con «Porta a porta».
-            _ = try? await reti.aggiorna()
+            let citta = (try? await reti.aggiorna())?.boolValue ?? false
             let attuale = await esegui { self.carica(); return self.orario }
             let aggiornamento = AggiornamentoSuFile(percorso: fileScaricato.path)
             guard let codice = try? await aggiornamento.controlla(attuale: attuale) else { return }
-            if codice.int32Value != 0 { archivio.set(Date().timeIntervalSince1970, forKey: "orario.controllo") }
+            if codice.int32Value != 0 {
+                // Se le città non hanno risposto si riprova domani, non fra una settimana.
+                archivio.set(Date().timeIntervalSince1970 - (citta ? 0 : 6 * Self.settimana / 7), forKey: "orario.controllo")
+            }
             if codice.int32Value == 2, let nuovo = aggiornamento.nuovo {
                 await esegui {
                     self.orario = nuovo
