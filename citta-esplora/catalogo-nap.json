@@ -1,0 +1,407 @@
+{
+ "IT-IT-FLIXBUS": {
+  "dataset": 1845508,
+  "file": 1845789,
+  "titolo": "OAP FlixBus - NeTEx Livello 1"
+ },
+ "IT-IT-ITALO": {
+  "dataset": 1813935,
+  "file": 1814124,
+  "titolo": "OAP Italo - NeTEx Livello 1"
+ },
+ "IT-IT-TRENITALIA": {
+  "dataset": 1077621,
+  "file": 1080596,
+  "titolo": "OAP Trenitalia - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-AL": {
+  "dataset": 6,
+  "file": 241,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-AMC": {
+  "dataset": 6,
+  "file": 278,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-AMG": {
+  "dataset": 6,
+  "file": 315,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-AT": {
+  "dataset": 6,
+  "file": 352,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-ATAP": {
+  "dataset": 6,
+  "file": 1704282,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-CN": {
+  "dataset": 6,
+  "file": 389,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-EXTRATO": {
+  "dataset": 6,
+  "file": 426,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-NO": {
+  "dataset": 6,
+  "file": 218687,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC1-CCA-VCO": {
+  "dataset": 6,
+  "file": 500,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC3-ATC": {
+  "dataset": 1673,
+  "file": 140758,
+  "titolo": "RAP Liguria - NeTEx Livello 2"
+ },
+ "IT-ITC3-RT": {
+  "dataset": 1673,
+  "file": 140578,
+  "titolo": "RAP Liguria - NeTEx Livello 2"
+ },
+ "IT-ITC3-TPLLINEA": {
+  "dataset": 1673,
+  "file": 140623,
+  "titolo": "RAP Liguria - NeTEx Livello 2"
+ },
+ "IT-ITC4-ADDABUS_221": {
+  "dataset": 5486,
+  "file": 2000147,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-AMSC_310": {
+  "dataset": 5486,
+  "file": 131116,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-APAM_202": {
+  "dataset": 5486,
+  "file": 132232,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-ARRIVA-ITA_892": {
+  "dataset": 5486,
+  "file": 131383,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-ATB_45": {
+  "dataset": 5486,
+  "file": 131309,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-AUTOGUIDOVIE_201": {
+  "dataset": 5486,
+  "file": 686247,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-BGTRASP-EST_211": {
+  "dataset": 5486,
+  "file": 131790,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-BGTRASP-OV_212": {
+  "dataset": 5486,
+  "file": 131568,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-BGTRASP-SUD_213": {
+  "dataset": 5486,
+  "file": 131531,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-BONOMI_54": {
+  "dataset": 5486,
+  "file": 131910,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-BRESCIATRASP_204": {
+  "dataset": 5486,
+  "file": 132312,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-CAL_240": {
+  "dataset": 5486,
+  "file": 131679,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-COMINARDISRL_916": {
+  "dataset": 5486,
+  "file": 1999880,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-CTB_139": {
+  "dataset": 5486,
+  "file": 132275,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-FNMA_268": {
+  "dataset": 5486,
+  "file": 131161,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-FOGLIANI_503": {
+  "dataset": 5486,
+  "file": 502800,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-FORTI_140": {
+  "dataset": 5486,
+  "file": 131753,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-GELMI_87": {
+  "dataset": 5486,
+  "file": 131873,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-GIANOLINI_134": {
+  "dataset": 5486,
+  "file": 131947,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-LAVALLE_91": {
+  "dataset": 5486,
+  "file": 131457,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-LECCOTRASP_196": {
+  "dataset": 5486,
+  "file": 131716,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-MOVIBUS_274": {
+  "dataset": 5486,
+  "file": 132195,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-NET_151": {
+  "dataset": 5486,
+  "file": 131272,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-NLI_129": {
+  "dataset": 5486,
+  "file": 131642,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-PEREGO_100": {
+  "dataset": 5486,
+  "file": 132121,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-RAINOLDI_103": {
+  "dataset": 5486,
+  "file": 131198,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-SABBA_147": {
+  "dataset": 5486,
+  "file": 132158,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-SACO_109": {
+  "dataset": 5486,
+  "file": 2000209,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-SAI_273": {
+  "dataset": 5486,
+  "file": 310444,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-SAV_264": {
+  "dataset": 5486,
+  "file": 131420,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-STAR-MOB_206": {
+  "dataset": 5486,
+  "file": 132349,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-STAV_219": {
+  "dataset": 5486,
+  "file": 1999724,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-STECAV_198": {
+  "dataset": 5486,
+  "file": 131984,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-STIE_116": {
+  "dataset": 5486,
+  "file": 132021,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-STPS_117": {
+  "dataset": 5486,
+  "file": 132386,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-TEB_288": {
+  "dataset": 5486,
+  "file": 663958,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-TRASPBS-NORD_216": {
+  "dataset": 5486,
+  "file": 131605,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-TRASPBS-SUD_217": {
+  "dataset": 5486,
+  "file": 132058,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITF1-0083": {
+  "dataset": 1341,
+  "file": 427752,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-13": {
+  "dataset": 1341,
+  "file": 427715,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-BerryBike": {
+  "dataset": 1341,
+  "file": 427567,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-BikeAndBike": {
+  "dataset": 1341,
+  "file": 427641,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-TUA-MAAS": {
+  "dataset": 1341,
+  "file": 427678,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-VAIMOO_BRI_BRI_CHT": {
+  "dataset": 1341,
+  "file": 427604,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF3-AIR": {
+  "dataset": 1481,
+  "file": 159896,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-ALILAURO": {
+  "dataset": 1481,
+  "file": 572463,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-ANM_GOM_FER": {
+  "dataset": 1481,
+  "file": 647946,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-ATC_CE": {
+  "dataset": 1481,
+  "file": 415861,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-Amicar-Napoli": {
+  "dataset": 1481,
+  "file": 1291145,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-BUSITALIA_CAMPANIA": {
+  "dataset": 1481,
+  "file": 159760,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-Bird-Napoli": {
+  "dataset": 1481,
+  "file": 1132556,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-COSAT": {
+  "dataset": 1481,
+  "file": 159913,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-EAV_GOM_FER": {
+  "dataset": 1481,
+  "file": 1971690,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-Lime-Napoli": {
+  "dataset": 1481,
+  "file": 1500936,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-SITA_SUD": {
+  "dataset": 1481,
+  "file": 159777,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-TRENITALIA": {
+  "dataset": 1481,
+  "file": 428186,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-Voi-Napoli": {
+  "dataset": 1481,
+  "file": 1500973,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF4-ATAF": {
+  "dataset": 1860,
+  "file": 296034,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_CTP": {
+  "dataset": 1860,
+  "file": 331343,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_STP-Otranto": {
+  "dataset": 1860,
+  "file": 389058,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-KYMA": {
+  "dataset": 1860,
+  "file": 296068,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITH5-SETA-MOREPC": {
+  "dataset": 1561,
+  "file": 399084,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-START-FC": {
+  "dataset": 1561,
+  "file": 5744,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-START-RA": {
+  "dataset": 1561,
+  "file": 5781,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-START-RN": {
+  "dataset": 1561,
+  "file": 5818,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITH5-VALMABUS-RN": {
+  "dataset": 1561,
+  "file": 399844,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ }
+}
