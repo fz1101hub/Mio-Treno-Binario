@@ -1,5 +1,6 @@
 package it.miotreno.app.widget
 
+import it.miotreno.app.LinguaApp
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -60,7 +61,6 @@ import it.miotreno.core.schermate.SchedaWidget
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +68,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /** Quanti treni si scaricano: un widget alto ne mostra di più. */
 private const val MASSIMO = 4
@@ -139,7 +138,7 @@ private class Dati(val pagina: PaginaPolso, val opzioni: OpzioniWidget, val trat
 
     companion object {
         suspend fun carica(context: Context, id: Int): Dati {
-            Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+            LinguaApp.applica(context)
             val app = context.applicationContext as MioTrenoApp
             val o = ScelteWidget.leggi(context, id)
             val tratte = app.dati.tratte()

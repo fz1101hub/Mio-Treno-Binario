@@ -1,5 +1,6 @@
 package it.miotreno.app.segui
 
+import it.miotreno.app.LinguaApp
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -35,7 +36,6 @@ import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -44,7 +44,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * Segue un treno: una notifica fissa con ritardo, prossima fermata e arrivo, aggiornata ogni minuto dal telefono (nessun
@@ -68,7 +67,7 @@ class ServizioSegui : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(this)
         val app = application as MioTrenoApp
         if (intent?.action == AZIONE_FERMA) {
             app.dati.smettiDiSeguire()
@@ -469,7 +468,7 @@ class ServizioSegui : Service() {
  */
 class RicevitoreSegui : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         ServizioSegui.svegliato(context)
     }
 }

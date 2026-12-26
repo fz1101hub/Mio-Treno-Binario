@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        Testi.unisciNumeri = true
         val app = application as MioTrenoWear
         val segui = savedInstanceState == null && intent?.getBooleanExtra(SEGUI, false) == true
         setContent {

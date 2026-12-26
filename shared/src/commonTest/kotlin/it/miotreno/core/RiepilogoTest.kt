@@ -41,7 +41,7 @@ class RiepilogoTest {
             binario = "5",
         )
         val n = Riepilogo.conTreni(tratta, listOf(treno("7:57", 3218, 3), treno("8:12", 3214, 0)))
-        assertEquals("Buongiorno · Roma Ostiense → Roma Tiburtina", n.titolo)
+        assertEquals("Buongiorno · Ostiense → Tiburtina", n.titolo)
         assertEquals("7:57 · REG 3218 · +3′ · bin. 5\n8:12 · REG 3214 · in orario · bin. 5", n.testo)
         assertTrue(Riepilogo.conTreni(tratta, emptyList()).testo.contains("Nessun treno"))
     }

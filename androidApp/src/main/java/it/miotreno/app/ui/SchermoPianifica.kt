@@ -425,7 +425,7 @@ fun SchermataPianifica(
     // Come nella ricerca: prima ViaggiaTreno, poi le stazioni delle ferrovie regionali, dall'orario sul telefono.
     // Con «Porta a porta» accesa va bene anche un indirizzo («da via Ostiense 100 a Milano»).
     suspend fun cercaDettata(nome: String): Stazione? =
-        app.viaggiaTreno.cercaStazioni(nome).firstOrNull() ?: app.stazioniDalTelefono(nome, 1).firstOrNull()
+        app.dati.luogoDetto(nome) ?: app.viaggiaTreno.cercaStazioni(nome).firstOrNull() ?: app.stazioniDalTelefono(nome, 1).firstOrNull()
             ?: if (app.dati.attiva(Funzione.PORTA)) Indirizzi.cerca(contesto, nome, 1)?.firstOrNull() else null
 
     // «Detta»: il riconoscimento vocale di Android, poi la frase diventa partenza, arrivo, giorno e ora.

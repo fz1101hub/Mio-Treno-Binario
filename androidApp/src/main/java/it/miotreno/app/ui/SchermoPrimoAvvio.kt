@@ -312,7 +312,7 @@ fun SchermataPrimoAvvio(
             app.dati.impostaFunzione(f, accesa)
         },
         onFatto = {
-            if (casa != null && lavoro != null && casa.codice != lavoro.codice) app.dati.aggiungiTratta(casa, lavoro)
+            if (casa != null && lavoro != null && casa.codice != lavoro.codice) app.dati.salvaCasaLavoro(casa, lavoro)
             // Una sola: non è una tratta, ma la stazione serve lo stesso.
             else (casa ?: lavoro)?.let(app.dati::aggiungiPreferita)
             onFatto()

@@ -138,7 +138,7 @@ object Mattino {
             saluto = Testi.t(if (d.ora < 12) Chiave.BUONGIORNO else if (d.ora < 18) Chiave.BUON_POMERIGGIO else Chiave.BUONASERA),
             sottotitolo = if (mostrata == null) oggi else Testi.t(
                 Chiave.DATA_VERSO, oggi, Testi.t(if (andata) Chiave.ANDATA_MINUSCOLO else Chiave.RITORNO_MINUSCOLO),
-                NomiStazioni.tratta(mostrata.da.nomeBello, mostrata.a.nomeBello),
+                mostrata.nomeBreve,
             ),
         )
     }

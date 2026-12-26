@@ -1,5 +1,6 @@
 package it.miotreno.app.auto
 
+import it.miotreno.app.LinguaApp
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
 import android.Manifest
@@ -50,12 +51,10 @@ import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /**
  * Android Auto (categoria POI): le tue stazioni con la mappa e, toccandone una, le prossime partenze con ritardo e
@@ -73,7 +72,7 @@ class ServizioAuto : CarAppService() {
 
     override fun onCreateSession(): Session = object : Session() {
         override fun onCreateScreen(intent: Intent): Screen {
-            Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+            LinguaApp.applica(carContext)
             return SchermoStazioni(carContext)
         }
     }

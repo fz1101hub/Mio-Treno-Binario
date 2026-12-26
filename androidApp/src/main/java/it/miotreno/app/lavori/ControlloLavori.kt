@@ -1,5 +1,6 @@
 package it.miotreno.app.lavori
 
+import it.miotreno.app.LinguaApp
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -17,14 +18,12 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * Funzione «Lavori e bus sostitutivi»: ogni sera verso le 18:30 scarica gli avvisi RFI e manda una notifica
@@ -61,7 +60,7 @@ object ControlloLavori {
     )
 
     suspend fun controlla(context: Context) {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val app = context.applicationContext as MioTrenoApp
         if (!app.dati.attiva(Funzione.LAVORI)) return
         val tratte = app.dati.tratte()

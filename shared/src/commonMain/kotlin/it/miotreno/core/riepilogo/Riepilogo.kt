@@ -64,10 +64,10 @@ object Riepilogo {
             if (righe.isEmpty()) add(Testi.t(Chiave.NESSUN_TRENO)) else addAll(righe)
             PianoB.cerca(treni)?.let { add(it.messaggio) }
         }
-        return TestoNotifica(Testi.t(Chiave.RIEPILOGO_TITOLO, tratta.nome), corpo.joinToString("\n"))
+        return TestoNotifica(Testi.t(Chiave.RIEPILOGO_TITOLO, tratta.nomeBreve), corpo.joinToString("\n"))
     }
 
     /** La notifica preparata in anticipo, quando non si possono scaricare i treni (iPhone senza aggiornamento in background). */
     fun generica(tratta: Tratta): TestoNotifica =
-        TestoNotifica(Testi.t(Chiave.RIEPILOGO_TITOLO, tratta.nome), Testi.t(Chiave.RIEPILOGO_GENERICO))
+        TestoNotifica(Testi.t(Chiave.RIEPILOGO_TITOLO, tratta.nomeBreve), Testi.t(Chiave.RIEPILOGO_GENERICO))
 }

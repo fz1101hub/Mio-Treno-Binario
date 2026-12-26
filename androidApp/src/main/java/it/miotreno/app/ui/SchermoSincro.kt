@@ -367,7 +367,7 @@ fun ContenutoCopie(righe: List<RigaCopia>, scelta: String?, messaggio: String?, 
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (messaggio != null) Text(messaggio, style = stile(13, FontWeight.Medium, p.suTonale))
                 PulsantePienoLargo(Testi.t(Chiave.COPIE_RIPRISTINA), onRipristina)
-                Text(Testi.t(Chiave.COPIE_PIEDE), style = stile(12, colore = p.testo2).copy(lineHeight = 16.8.sp))
+                Text(Testi.t(Chiave.COPIE_PIEDE_ANDROID), style = stile(12, colore = p.testo2).copy(lineHeight = 16.8.sp))
             }
         }
     }

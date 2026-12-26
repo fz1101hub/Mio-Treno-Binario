@@ -1,5 +1,6 @@
 package it.miotreno.app.widget
 
+import it.miotreno.app.LinguaApp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,10 +53,8 @@ import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
-import java.util.Locale
 
 /**
  * Widget "Prossime partenze": la stazione aperta per ultima (o la prima preferita) con i prossimi
@@ -80,7 +79,7 @@ class WidgetPartenze : GlanceAppWidget() {
     private class Dati(val stazione: Stazione?, val righe: List<RigaTabellone>, val errore: Boolean, val quando: Long)
 
     private suspend fun carica(context: Context): Dati {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val app = context.applicationContext as MioTrenoApp
         val stazione = app.dati.ultimaStazione ?: app.dati.stazioniPreferite().firstOrNull()
         var errore = false

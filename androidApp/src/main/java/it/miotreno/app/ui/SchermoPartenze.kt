@@ -289,7 +289,7 @@ fun SchermataLeTuePartenze(
         val delRitorno = base != null && base.versoDelMomento(adessoMs(), app.dati.ritornoDalle13).id != base.id
         mutableStateOf(versoChiesto != null && delRitorno != versoChiesto.startsWith("ritorno"))
     }
-    val tratta = base?.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)?.let { if (girata) Tratta(it.id + "-girata", it.a, it.da) else it }
+    val tratta = base?.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)?.let { if (girata) it.girata() else it }
 
     var treni by remember { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
     var diSolito by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }

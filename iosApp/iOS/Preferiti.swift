@@ -22,7 +22,7 @@ struct ContenutoPreferiti: View {
                     }
                 }
             }
-            Nota(testo: t(.puoiSalvarne)).padding(.horizontal, 12)
+            Nota(testo: t(.puoiSalvarneIphone)).padding(.horizontal, 12)
         }
     }
 

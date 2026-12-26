@@ -70,7 +70,7 @@ object CambioDeiTuoi {
         val numero = imp.numero
         val partenza = imp.partenzaMinuti
         if (prima != null && numero != null && partenza != null) {
-            add(TuoTreno("${prima.da.nomeBello} → ${prima.a.nomeBello}", numero, imp.sigla, partenza, prima, ritorno = false, sveglia = true))
+            add(TuoTreno(prima.nomeBreve, numero, imp.sigla, partenza, prima, ritorno = false, sveglia = true))
         }
         for (t in preferiti) {
             if (t.numero == numero) continue
@@ -84,7 +84,7 @@ object CambioDeiTuoi {
                     else -> null
                 }
             } ?: continue
-            val etichetta = if (ritorno) "${tratta.a.nomeBello} → ${tratta.da.nomeBello}" else "${tratta.da.nomeBello} → ${tratta.a.nomeBello}"
+            val etichetta = (if (ritorno) tratta.ritorno() else tratta).nomeBreve
             add(TuoTreno(etichetta, t.numero, t.nome, minuti, tratta, ritorno))
         }
     }

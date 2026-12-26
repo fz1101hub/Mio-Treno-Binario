@@ -1,5 +1,6 @@
 package it.miotreno.app.riepilogo
 
+import it.miotreno.app.LinguaApp
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -16,7 +17,6 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.riepilogo.Riepilogo
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +24,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * Funzione «Riepilogo del mattino»: nei giorni feriali verso le 7:30 una notifica con i prossimi treni
@@ -50,7 +49,7 @@ object RiepilogoMattino {
 
     /** Scarica i treni e mostra la notifica (al massimo 9 secondi: poi Android chiude il ricevitore). */
     suspend fun mostra(context: Context) {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val app = context.applicationContext as MioTrenoApp
         if (!app.dati.attiva(Funzione.RIEPILOGO)) return
         val tratta = app.dati.tratte().firstOrNull() ?: return

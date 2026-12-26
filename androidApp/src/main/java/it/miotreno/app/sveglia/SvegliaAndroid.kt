@@ -1,5 +1,6 @@
 package it.miotreno.app.sveglia
 
+import it.miotreno.app.LinguaApp
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -22,7 +23,6 @@ import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.sveglia.Sveglia
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * Funzione «Sveglia» su Android: l'app ha una sveglia sua (`setAlarmClock`, compare anche nella barra di stato).
@@ -166,7 +165,7 @@ object SvegliaAndroid {
 
     /** Il controllo della sera prima o di 75 minuti prima (al massimo 9 secondi: poi Android chiude il ricevitore). */
     suspend fun controlla(context: Context) {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val app = context.applicationContext as MioTrenoApp
         if (!app.dati.attiva(Funzione.SVEGLIA)) return
         val prevista = prevista(context)
@@ -203,7 +202,7 @@ object SvegliaAndroid {
 
     /** Suona: notifica a schermo intero che ripete il suono finché non si spegne. Poi programma la prossima. */
     fun suona(context: Context) {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val p = preferenze(context)
         // Se l'app è ripartita proprio per questa sveglia, all'avvio ha già suonato e programmato la prossima.
         if (p.getLong(PREVISTA, 0L).let { it == 0L || it > adessoMs() + 60_000L }) return

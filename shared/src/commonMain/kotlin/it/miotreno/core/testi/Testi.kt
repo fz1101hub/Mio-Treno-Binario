@@ -23,13 +23,41 @@ object Testi {
 
     fun inLingua(chiave: Chiave, lingua: Lingua): String = TABELLA_TESTI[chiave.ordinal][lingua.ordinal]
 
+    /** Il nome di ogni lingua, scritto in quella lingua, da mostrare in «Lingua». */
+    fun nomeLingua(l: Lingua): String = when (l) {
+        Lingua.IT -> "Italiano"
+        Lingua.EN -> "English"
+        Lingua.FR -> "Français"
+        Lingua.ES -> "Español"
+        Lingua.DE -> "Deutsch"
+        Lingua.PT -> "Português"
+    }
+
     /** Sostituisce {0}, {1}… con i valori dati. */
     fun riempi(modello: String, valori: List<String>): String {
         var risultato = modello
         valori.forEachIndexed { i, valore -> risultato = risultato.replace("{$i}", valore) }
         // «1 giorni» → «1 giorno», in ogni lingua: i testi hanno solo il plurale.
         if (valori.any { it == "1" }) risultato = alSingolare(risultato)
-        return if (lingua == Lingua.IT) conApostrofo(risultato) else risultato
+        if (lingua == Lingua.IT) risultato = conApostrofo(risultato)
+        return if (unisciNumeri) unisci(risultato, valori.filter { v -> v.length in 1..5 && v.all { it.isDigit() } }.toSet()) else risultato
+    }
+
+    /** Le app lo accendono all'avvio: «12 min», «8 fermate» e «Regionale 3214» non si spezzano a fine riga. */
+    var unisciNumeri = false
+
+    private fun unisci(testo: String, numeri: Set<String>): String {
+        if (numeri.isEmpty()) return testo
+        val lettere = testo.toCharArray()
+        for (i in 1 until testo.length - 1) {
+            if (testo[i] != ' ') continue
+            val prima = testo.substring(0, i).takeLastWhile { it.isDigit() }
+            val dopo = testo.substring(i + 1).takeWhile { it.isDigit() }
+            val numeroPrima = prima in numeri && testo[i + 1].isLetter() && testo.getOrNull(i - prima.length - 1)?.let { it in ":.,/" } != true
+            val numeroDopo = dopo in numeri && testo[i - 1].isLetter() && testo.getOrNull(i + 1 + dopo.length)?.let { it in ":.,/" } != true
+            if (numeroPrima || numeroDopo) lettere[i] = '\u00A0'
+        }
+        return lettere.concatToString()
     }
 
     private fun alSingolare(testo: String): String {

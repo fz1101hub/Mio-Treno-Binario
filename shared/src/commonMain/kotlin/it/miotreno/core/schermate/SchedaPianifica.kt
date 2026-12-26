@@ -8,6 +8,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.CasaLavoro
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 
@@ -110,7 +111,10 @@ object SchedaPianifica {
         return daViaggiaTreno + dalTelefono.filter { it.codice !in codici && (daViaggiaTreno.isEmpty() || !ViaggiaTreno.conosce(it.codice)) }.take(6)
     }
 
-    /** Le partenze suggerite nella ricerca: le preferite e le stazioni delle tratte, senza doppioni. */
-    fun stazioniSuggerite(dati: DatiUtente): List<Stazione> =
-        (dati.stazioniPreferite() + dati.tratte().flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.take(8)
+    /** Le partenze suggerite nella ricerca: casa e lavoro, le preferite e le stazioni delle tratte, senza doppioni. */
+    fun stazioniSuggerite(dati: DatiUtente): List<Stazione> {
+        val tratte = dati.tratte()
+        val mie = tratte.filter { it.casaLavoro == CasaLavoro.ANDATA }.flatMap { listOf(it.da, it.a) }
+        return (mie + dati.stazioniPreferite() + tratte.flatMap { listOf(it.da, it.a) }).distinctBy { it.codice }.take(8)
+    }
 }

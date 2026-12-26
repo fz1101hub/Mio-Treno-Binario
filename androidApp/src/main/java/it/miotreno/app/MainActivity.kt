@@ -22,14 +22,12 @@ import androidx.activity.enableEdgeToEdge
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.app.ui.AppMioTreno
 import it.miotreno.app.ui.TemaMioTreno
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(this)
         enableEdgeToEdge()
         // Solo all'avvio: girando il telefono non si riapre la schermata della notifica.
         // E non riaprendola dalle app recenti: Android ridà l'intent di allora.

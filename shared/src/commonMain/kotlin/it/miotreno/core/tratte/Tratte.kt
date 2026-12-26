@@ -26,21 +26,43 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
 import kotlin.concurrent.Volatile
 
+/** Quale capo della tratta è casa. */
+enum class CasaLavoro {
+    /** Si parte da casa: «Casa → Lavoro». */
+    ANDATA,
+
+    /** Si torna: «Lavoro → Casa». */
+    RITORNO;
+
+    fun girato(): CasaLavoro = if (this == ANDATA) RITORNO else ANDATA
+}
+
 /** Una tratta salvata, es. Casa → Lavoro. Si sincronizza con gli altri dispositivi. */
 @Serializable
 data class Tratta(
     val id: String,
     val da: Stazione,
     val a: Stazione,
+    /** La tratta fra casa e lavoro (la segna DatiUtente.tratteDa); null per le altre. */
+    val casaLavoro: CasaLavoro? = null,
 ) {
+    constructor(id: String, da: Stazione, a: Stazione) : this(id, da, a, null)
+
     /** "Roma Ostiense → Roma Tiburtina". */
     val nome: String get() = "${da.nomeBello} → ${a.nomeBello}"
 
-    /** Il nome corto delle tavole: "Roma → Torino", "Ostiense → Trastevere". */
-    val nomeBreve: String get() = NomiStazioni.tratta(da.nomeBello, a.nomeBello)
+    /** Il nome corto delle tavole: "Casa → Lavoro", "Roma → Torino", "Ostiense → Trastevere". */
+    val nomeBreve: String get() = when (casaLavoro) {
+        CasaLavoro.ANDATA -> "${Testi.t(Chiave.CASA)} → ${Testi.t(Chiave.LAVORO)}"
+        CasaLavoro.RITORNO -> "${Testi.t(Chiave.LAVORO)} → ${Testi.t(Chiave.CASA)}"
+        null -> NomiStazioni.tratta(da.nomeBello, a.nomeBello)
+    }
 
     /** La stessa tratta al contrario (per il ritorno). */
-    fun ritorno(): Tratta = Tratta("$id-ritorno", a, da)
+    fun ritorno(): Tratta = Tratta("$id-ritorno", a, da, casaLavoro?.girato())
+
+    /** Il verso cambiato a mano in Partenze. */
+    fun girata(): Tratta = Tratta("$id-girata", a, da, casaLavoro?.girato())
 
     /** Il verso giusto per l'ora: la mattina l'andata, dalle 13 il ritorno (casa → lavoro, lavoro → casa). */
     fun versoDelMomento(adessoMs: Long): Tratta = if (OraRoma.daEpoch(adessoMs).ora >= ORA_RITORNO) ritorno() else this

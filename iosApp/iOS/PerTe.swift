@@ -21,6 +21,9 @@ struct ContenutoPerTe<Altro: View>: View {
     var onVoce: (String) -> Void = { _ in }
     var onTogli: (String) -> Void = { _ in }
     var onPrima: (String) -> Void = { _ in }
+    /// La tratta che si chiama già «Casa → Lavoro».
+    var casaLavoro: String?
+    var onCasaLavoro: (String?) -> Void = { _ in }
     var onAggiungi: () -> Void = {}
     @ViewBuilder let altro: Altro
 
@@ -54,6 +57,13 @@ struct ContenutoPerTe<Altro: View>: View {
                     // Sveglia, riepilogo e widget usano la prima tratta.
                     if v.chiave.hasPrefix(PerTe.shared.TRATTA), v.chiave != voci.first?.chiave {
                         Button { onPrima(v.chiave) } label: { Label(t(.mettiPerPrima), systemImage: "arrow.up.to.line") }
+                    }
+                    if v.chiave.hasPrefix(PerTe.shared.TRATTA) {
+                        if v.chiave == casaLavoro {
+                            Button { onCasaLavoro(nil) } label: { Label(t(.usaNomiStazioni), systemImage: "textformat") }
+                        } else {
+                            Button { onCasaLavoro(v.chiave) } label: { Label(t(.chiamaCasaLavoro), systemImage: "house") }
+                        }
                     }
                     if togli { Button(role: .destructive) { onTogli(v.chiave) } label: { Label(t(.elimina), systemImage: "trash") } }
                 }
@@ -90,7 +100,7 @@ struct VistaPerTe: View {
         NavigationStack(path: $percorso) {
             ContenutoPerTe(
                 stazioni: stazioni.map { s in
-                    VocePerTe(chiave: PerTe.shared.STAZIONE + s.codice, titolo: s.nomeBello, sotto: piedi[s.codice].map { t(.aPiediMin, String($0)) })
+                    VocePerTe(chiave: PerTe.shared.STAZIONE + s.codice, titolo: dati.nomeConLuogo(s: s), sotto: piedi[s.codice].map { t(.aPiediMin, String($0)) })
                 },
                 tratte: PerTe.shared.tratte(tratte: tratte),
                 viaggio: PerTe.shared.viaggio(
@@ -103,6 +113,8 @@ struct VistaPerTe: View {
                     if chiave.hasPrefix(PerTe.shared.TRATTA) { dati.togliTratta(id: String(chiave.dropFirst(PerTe.shared.TRATTA.count))) }
                 },
                 onPrima: { chiave in dati.mettiPerPrima(id: String(chiave.dropFirst(PerTe.shared.TRATTA.count))) },
+                casaLavoro: tratte.first { $0.casaLavoro == .andata }.map { PerTe.shared.TRATTA + $0.id },
+                onCasaLavoro: { chiave in dati.impostaCasaLavoro(id: chiave.map { String($0.dropFirst(PerTe.shared.TRATTA.count)) }) },
                 onAggiungi: { aggiungi = true }
             ) {
                 if dati.attiva(funzione: .ultimo), let prima = tratte.first, UltimoTreno.shared.daMostrare(adessoMs: adesso()) {

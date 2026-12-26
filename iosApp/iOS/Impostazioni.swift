@@ -19,6 +19,8 @@ struct ContenutoImpostazioni: View {
     var altre: [(titolo: String, dove: DestinazionePerTe)] = []
     var onVai: (DestinazionePerTe) -> Void = { _ in }
     var onLingua: () -> Void = {}
+    /// La lingua scelta solo per l'app; nil = quella dell'iPhone.
+    var lingua: String?
 
     var body: some View {
         Schermata(spazio: 10) {
@@ -40,7 +42,7 @@ struct ContenutoImpostazioni: View {
                     Selettore(voci: [VoceScelta("sistema", t(.sistema)), VoceScelta("chiaro", t(.chiaro)), VoceScelta("scuro", t(.scuro))], scelta: $aspetto)
                 }
                 .padding(.horizontal, 16).frame(minHeight: 56)
-                voce(t(.lingua), valore: t(.linguaValore), azione: onLingua)
+                voce(t(.lingua), valore: lingua ?? t(.linguaValore), azione: onLingua)
                 Button { googleMaps.toggle() } label: {
                     RigaMenu(
                         titolo: t(.comeArrivoStazione), sotto: t(googleMaps ? .mappeGoogleNota : .mappeAppleNota),
@@ -112,7 +114,8 @@ struct VistaImpostazioni: View {
             meteo: Binding(get: { dati.meteoRiepilogoDa(stato: ambiente.stato) }, set: { dati.meteoRiepilogo = $0 }),
             abbonamento: abbonamento, aspetto: $aspetto, googleMaps: $google, avvisi: $avvisi, silenzio: $silenzio, altre: altre,
             onVai: { percorso.append($0) },
-            onLingua: { Apri.link(UIApplication.openSettingsURLString) }
+            onLingua: { Apri.link(UIApplication.openSettingsURLString) },
+            lingua: linguaScelta()
         )
         .onChange(of: google) { _, nuovo in Apri.googleMaps = nuovo }
         .onChange(of: avvisi) { _, _ in GestoreSegui.shared.riprendi(ambiente: ambiente) }
@@ -381,7 +384,7 @@ struct VistaPrimoAvvio: View {
             return
         }
         if let casa, let lavoro, casa.codice != lavoro.codice {
-            _ = ambiente.dati.aggiungiTratta(da: casa, a: lavoro)
+            ambiente.dati.salvaCasaLavoro(casa: casa, lavoro: lavoro)
         } else if let una = casa ?? lavoro {
             // Una sola: non è una tratta, ma la stazione serve lo stesso.
             ambiente.dati.aggiungiPreferita(stazione: una)

@@ -5,9 +5,6 @@ import it.miotreno.core.schermate.CambioDeiTuoi
 import it.miotreno.core.seguito.SeguitoScaduto
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.sincro.EsitoUnione
-import java.util.Locale
-import it.miotreno.core.testi.Testi
-import it.miotreno.core.testi.Lingua
 import android.net.ConnectivityManager
 import it.miotreno.app.agenda.PromemoriaAgenda
 import it.miotreno.core.agenda.ViaggioInProgramma
@@ -318,11 +315,20 @@ class MioTrenoApp : Application() {
     /** Il testo della mail del biglietto condiviso da un'altra app, da leggere in «Viaggi in programma». */
     val testoBiglietto = MutableStateFlow<String?>(null)
 
+    /** Cambiata la lingua dentro l'app (Android 12 e precedenti): si riscrive quello che sta fuori dalle schermate. */
+    fun linguaCambiata() {
+        Scorciatoie.aggiorna(this)
+        ambito.launch {
+            WidgetPartenze.aggiorna(this@MioTrenoApp)
+            WidgetTratta.aggiorna(this@MioTrenoApp)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         if (nomeProcesso().endsWith(SvegliaAvvio.PROCESSO)) return
         // Prima di tutto: anche i promemoria preparati qui sotto si scrivono nella lingua del telefono.
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(this)
         ProssimiTreni.calcolo = calcolo
         PortaAPorta.reti = reti
         PortaAPorta.preferenze = { dati.preferenzeViaggio }
@@ -351,7 +357,7 @@ class MioTrenoApp : Application() {
                 ambito.launch { WidgetPartenze.aggiorna(this@MioTrenoApp) }
             }
             // Il widget della tratta mostra la prima tratta salvata, o quella scelta.
-            val perWidgetTratta = it.valore(DatiUtente.PRIMA_TRATTA) + "|" + it.chiavi(DatiUtente.TRATTA).joinToString(",") + "|" + it.valore(DatiUtente.RITORNO)
+            val perWidgetTratta = it.valore(DatiUtente.PRIMA_TRATTA) + "|" + it.valore(DatiUtente.CASA_LAVORO) + "|" + it.chiavi(DatiUtente.TRATTA).joinToString(",") + "|" + it.valore(DatiUtente.RITORNO)
             if (perWidgetTratta != ultimaTrattaWidget) {
                 ultimaTrattaWidget = perWidgetTratta
                 ambito.launch { WidgetTratta.aggiorna(this@MioTrenoApp) }

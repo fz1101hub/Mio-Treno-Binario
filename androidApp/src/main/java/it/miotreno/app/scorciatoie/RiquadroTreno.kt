@@ -1,5 +1,6 @@
 package it.miotreno.app.scorciatoie
 
+import it.miotreno.app.LinguaApp
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -13,7 +14,6 @@ import it.miotreno.app.R
 import it.miotreno.app.app
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.voce.Assistente
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +23,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * Tavola M3-ControlliRapidi: il prossimo treno della prima tratta nelle Impostazioni rapide («Casa → Lavoro»,
@@ -35,7 +34,7 @@ class RiquadroTreno : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(this)
         val salvata = app.dati.tratte().firstOrNull()
         if (salvata == null) {
             mostra(Testi.t(Chiave.APP_NOME), Testi.t(Chiave.PROSSIMI_TRENI), attivo = false)

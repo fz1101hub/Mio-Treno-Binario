@@ -1,5 +1,6 @@
 package it.miotreno.app.scorciatoie
 
+import it.miotreno.app.LinguaApp
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -15,10 +16,8 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
-import java.util.Locale
 
 /** Una scorciatoia dell'icona: nome mostrato e schermata da aprire. */
 data class Scorciatoia(val id: String, val nome: String, val apri: String)
@@ -43,7 +42,7 @@ object Scorciatoie {
 
     fun aggiorna(app: MioTrenoApp) {
         runCatching {
-            Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+            LinguaApp.applica(app)
             val dati = app.dati
             val massimo = ShortcutManagerCompat.getMaxShortcutCountPerActivity(app).coerceAtMost(4)
             val elenco = elenco(dati.tratte().firstOrNull(), dati.ultimaStazione, adessoMs(), dati.ritornoDalle13).take(massimo)

@@ -48,6 +48,7 @@ import it.miotreno.core.stima.Posizione
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.CasaLavoro
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.voce.Assistente
 import it.miotreno.core.vicino.UltimoTreno
@@ -206,7 +207,7 @@ fun SchermataPerTe(
     }
 
     val stazioni = preferite.map { s ->
-        VocePerTe("stazione:" + s.codice, Icone.Stazione, s.nomeBello, aPiedi[s.codice]?.let { Testi.t(Chiave.A_PIEDI_MIN, it.toString()) })
+        VocePerTe("stazione:" + s.codice, Icone.Stazione, app.dati.nomeConLuogo(s), aPiedi[s.codice]?.let { Testi.t(Chiave.A_PIEDI_MIN, it.toString()) })
     }
     val voceTratte = PerTe.tratte(tratte).map { VocePerTe(it.chiave, Icone.Percorso, it.titolo, it.sotto) }
     val viaggio = PerTe.viaggio(app.dati, tratte, viaggi, orari.size, app.ultimiAvvisi?.second, adessoMs())
@@ -246,6 +247,10 @@ fun SchermataPerTe(
                 val id = chiave.removePrefix("tratta:")
                 listOfNotNull(
                     if (tratte.firstOrNull()?.id == id) null else Testi.t(Chiave.METTI_PER_PRIMA) to { app.dati.mettiPerPrima(id) },
+                    when (tratte.firstOrNull { it.id == id }?.casaLavoro) {
+                        CasaLavoro.ANDATA -> Testi.t(Chiave.USA_NOMI_STAZIONI) to { app.dati.impostaCasaLavoro(null) }
+                        else -> Testi.t(Chiave.CHIAMA_CASA_LAVORO) to { app.dati.impostaCasaLavoro(id) }
+                    },
                     Testi.t(Chiave.TOGLI_TRATTA) to { app.dati.togliTratta(id) },
                 )
             }

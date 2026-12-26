@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import android.app.Activity
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -23,8 +25,12 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.ChiaroScuro
+import it.miotreno.app.LinguaApp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.calendario.LettoreCalendario
 import it.miotreno.app.posizione.PosizioneTelefono
@@ -54,6 +61,7 @@ import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 
 // --- Pezzi comuni delle due tavole -------------------------------------------------------------
@@ -160,6 +168,8 @@ class StatoImpostazioni(
     val silenzio: Boolean,
     val collegamenti: List<VoceImpostazione>,
     val altro: List<VoceImpostazione>,
+    /** La lingua scelta per l'app («English»); null = come il telefono. */
+    val lingua: String? = null,
 )
 
 class AzioniImpostazioni(
@@ -169,7 +179,7 @@ class AzioniImpostazioni(
     val onRitorno: (Boolean) -> Unit = {},
     val onMeteo: (Boolean) -> Unit = {},
     val onChiaroScuro: (ChiaroScuro) -> Unit = {},
-    /** Android 13 e successivi: la lingua dell'app si sceglie nelle impostazioni di sistema. */
+    /** Da Android 13 si sceglie nelle impostazioni di sistema, prima in un foglio dell'app (vedi LinguaApp). */
     val onLingua: (() -> Unit)? = null,
     val onMappe: () -> Unit = {},
     val onAvvisi: (Boolean) -> Unit = {},
@@ -192,7 +202,7 @@ fun ContenutoImpostazioni(s: StatoImpostazioni, azioni: AzioniImpostazioni) {
                 Icone.Interruttore, p.chip, Testi.t(Chiave.FUNZIONI_TITOLO),
                 Testi.t(Chiave.FUNZIONI_SCEGLI, s.funzioniAttive.toString(), s.funzioniTotali.toString()), azioni.onFunzioni,
             )
-            TitoloGruppo(Testi.t(Chiave.SEZ_TUTTI), sopra = 4)
+            TitoloGruppo(Testi.t(Chiave.SEZ_ALLINEA), sopra = 4)
             GruppoRighe {
                 RigaInterruttoreImpostazioni(Testi.t(Chiave.RITORNO_TITOLO), Testi.t(Chiave.RITORNO_NOTA), s.ritorno, true, azioni.onRitorno)
                 RigaInterruttoreImpostazioni(Testi.t(Chiave.METEO_TITOLO), Testi.t(Chiave.METEO_NOTA), s.meteo, false, azioni.onMeteo)
@@ -243,7 +253,7 @@ fun ContenutoImpostazioni(s: StatoImpostazioni, azioni: AzioniImpostazioni) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(Testi.t(Chiave.LINGUA), style = stile(15, FontWeight.Medium, p.testo), modifier = Modifier.weight(1f))
-                    Text(Testi.t(Chiave.LINGUA_VALORE), style = stile(14, colore = p.testo2))
+                    Text(stato.lingua ?: Testi.t(Chiave.LINGUA_VALORE), style = stile(14, colore = p.testo2))
                 }
                 Separatore(false)
                 Row(
@@ -289,6 +299,32 @@ fun ContenutoImpostazioni(s: StatoImpostazioni, azioni: AzioniImpostazioni) {
 }
 
 
+/** Android 12 e precedenti: la lingua di Mio Treno, o quella del telefono. */
+@Composable
+internal fun FoglioLingua(scelta: String?, onChiudi: () -> Unit, onScelta: (String?) -> Unit) {
+    val p = colori
+    AlertDialog(
+        onDismissRequest = onChiudi,
+        containerColor = p.superficie,
+        title = { Text(Testi.t(Chiave.LINGUA), style = stile(20, FontWeight.Bold, p.testo)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                for (codice in listOf<String?>(null) + Lingua.entries.map { it.codice }) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(codice == scelta, role = Role.RadioButton) { onScelta(codice) },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(codice == scelta, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = p.primario, unselectedColor = p.testo2))
+                        Text(codice?.let { Testi.nomeLingua(Lingua.daCodice(it)) } ?: Testi.t(Chiave.LINGUA_COME), style = stile(16, colore = p.testo))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onChiudi) { Text(Testi.t(Chiave.ANNULLA), style = stile(14, FontWeight.Medium, p.primario)) } },
+    )
+}
+
 /** Impostazioni collegate ai dati. */
 @Composable
 fun SchermataImpostazioni(
@@ -308,6 +344,16 @@ fun SchermataImpostazioni(
 ) {
     val contesto = LocalContext.current
     val chiaroScuro by app.locali.chiaroScuro.collectAsStateWithLifecycle()
+    var scegliLingua by remember { mutableStateOf(false) }
+    if (scegliLingua) {
+        FoglioLingua(LinguaApp.scelta(contesto), onChiudi = { scegliLingua = false }) { codice ->
+            scegliLingua = false
+            LinguaApp.scegli(contesto, codice)
+            app.linguaCambiata()
+            // Le schermate già disegnate si rifanno nella lingua nuova.
+            generateSequence(contesto) { (it as? ContextWrapper)?.baseContext }.firstNotNullOfOrNull { it as? Activity }?.recreate()
+        }
+    }
     var locali by remember { mutableStateOf(Triple(app.locali.googleMaps, app.locali.avvisi, app.locali.silenzio)) }
     val adesso = remember(stato) { adessoMs() }
     val abbonamento = remember(stato) { app.dati.abbonamentoAttuale(adesso) ?: app.dati.abbonamenti().maxByOrNull { it.scadenzaMs } }
@@ -345,6 +391,7 @@ fun SchermataImpostazioni(
                 VoceImpostazione(Testi.t(Chiave.INDENNIZZI_ASSISTENZA), Testi.t(Chiave.INDENNIZZI_NOTA), onClick = onIndennizzo),
                 VoceImpostazione(Testi.t(Chiave.INFORMAZIONI_CONTRIBUISCI), Testi.t(Chiave.INFORMAZIONI_NOTA), onClick = onInformazioni),
             ),
+            lingua = LinguaApp.scelta(contesto)?.let { Testi.nomeLingua(Lingua.daCodice(it)) },
         ),
         AzioniImpostazioni(
             onIndietro = onIndietro,
@@ -353,16 +400,16 @@ fun SchermataImpostazioni(
             onRitorno = { app.dati.ritornoDalle13 = it },
             onMeteo = { app.dati.meteoRiepilogo = it },
             onChiaroScuro = { app.locali.impostaChiaroScuro(it) },
-            onLingua = if (android.os.Build.VERSION.SDK_INT >= 33) {
-                {
+            onLingua = {
+                if (LinguaApp.dalSistema) {
                     runCatching {
                         contesto.startActivity(
                             Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:" + contesto.packageName)),
                         )
                     }
+                } else {
+                    scegliLingua = true
                 }
-            } else {
-                null
             },
             onMappe = {
                 app.locali.googleMaps = !app.locali.googleMaps

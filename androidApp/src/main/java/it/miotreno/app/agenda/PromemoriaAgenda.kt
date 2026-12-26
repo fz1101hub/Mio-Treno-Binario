@@ -1,5 +1,6 @@
 package it.miotreno.app.agenda
 
+import it.miotreno.app.LinguaApp
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -12,13 +13,10 @@ import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.schermate.SchedaAgenda
 import it.miotreno.core.schermate.trovaFermata
 import it.miotreno.core.tempo.adessoMs
-import it.miotreno.core.testi.Lingua
-import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /** I promemoria dei viaggi in programma: una sveglia per il prossimo (esatta, se Android lo permette); poi quello dopo. */
 object PromemoriaAgenda {
@@ -61,7 +59,7 @@ class RicevitoreAgenda : BroadcastReceiver() {
         SveglieInesatte.arrivata(context, PromemoriaAgenda.NOME)
         PromemoriaAgenda.aggiorna(context, viaggi)
         if (adessoTocca.isEmpty()) return
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val attesa = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {

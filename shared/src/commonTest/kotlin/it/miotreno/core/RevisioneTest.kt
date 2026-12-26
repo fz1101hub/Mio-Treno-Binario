@@ -276,4 +276,43 @@ class RevisioneTest {
         assertEquals(false, nomina("Lavori a Novi Ligure", "Vado Ligure"))
         assertEquals(false, nomina("Linea Genova – San Giovanni Valdarno", "Sesto San Giovanni"))
     }
+
+    @Test
+    fun casaELavoroHannoIlLoroNome() {
+        val ostiense = Stazione("S08415", "ROMA OSTIENSE")
+        val tiburtina = Stazione("S08217", "ROMA TIBURTINA")
+        val termini = Stazione("S08409", "ROMA TERMINI")
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        dati.salvaCasaLavoro(ostiense, tiburtina)
+        dati.aggiungiTratta(ostiense, termini)
+        dati.aggiungiTratta(tiburtina, ostiense)
+        assertEquals(listOf("Casa → Lavoro", "Ostiense → Termini", "Lavoro → Casa"), dati.tratte().map { it.nomeBreve })
+        assertEquals("Lavoro → Casa", dati.tratte().first().ritorno().nomeBreve)
+        assertEquals("Casa → Lavoro", dati.tratte().first().ritorno().girata().nomeBreve)
+        assertEquals("Roma Ostiense → Roma Tiburtina", dati.tratte().first().nome)
+        assertEquals("Casa · Roma Ostiense", dati.nomeConLuogo(ostiense))
+        assertEquals("Roma Termini", dati.nomeConLuogo(termini))
+        assertEquals(ostiense, dati.luogoDetto("Casa"))
+        assertEquals(tiburtina, dati.luogoDetto("ufficio"))
+        assertEquals(null, dati.luogoDetto("Milano"))
+        assertEquals(listOf(ostiense), dati.stazioniPreferite())
+        dati.togliTratta(dati.tratte().first().id)
+        assertEquals("Roma Ostiense", dati.nomeConLuogo(ostiense))
+        assertEquals(setOf("Ostiense → Termini", "Tiburtina → Ostiense"), dati.tratte().map { it.nomeBreve }.toSet())
+    }
+
+    @Test
+    fun iNumeriNonSiSpezzanoAFineRiga() {
+        val nb = '\u00A0'
+        it.miotreno.core.testi.Testi.unisciNumeri = true
+        try {
+            fun r(modello: String, vararg valori: String) = it.miotreno.core.testi.Testi.riempi(modello, valori.toList())
+            assertEquals("a piedi 12${nb}min · 8:12", r("a piedi {0} min · {1}", "12", "8:12"))
+            assertEquals("Regionale${nb}3214 delle 8:12", r("Regionale {0} delle {1}", "3214", "8:12"))
+            assertEquals("1${nb}giorno", r("{0} giorni", "1"))
+            assertEquals("alle 8:12 dal binario${nb}5", r("alle {0} dal binario {1}", "8:12", "5"))
+        } finally {
+            it.miotreno.core.testi.Testi.unisciNumeri = false
+        }
+    }
 }

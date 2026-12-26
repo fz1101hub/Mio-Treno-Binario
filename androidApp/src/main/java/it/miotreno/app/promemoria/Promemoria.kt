@@ -1,5 +1,6 @@
 package it.miotreno.app.promemoria
 
+import it.miotreno.app.LinguaApp
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,10 +16,8 @@ import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.R
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import org.json.JSONObject
-import java.util.Locale
 
 /**
  * Un promemoria semplice: una notifica a un'ora data (esatta se Android lo permette, senza chiederlo). Android cancella le
@@ -109,7 +108,7 @@ object Promemoria {
 class RicevitorePromemoria : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.hasExtra(Promemoria.CHIAVE_ID)) {
-            Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+            LinguaApp.applica(context)
             Promemoria.arrivato(context, intent.getIntExtra(Promemoria.CHIAVE_ID, 0))
         } else {
             Promemoria.ripristina(context)

@@ -1,5 +1,6 @@
 package it.miotreno.app.abbonamento
 
+import it.miotreno.app.LinguaApp
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -14,9 +15,7 @@ import it.miotreno.app.R
 import it.miotreno.app.promemoria.SveglieInesatte
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
-import java.util.Locale
 
 /**
  * Promemoria per il rinnovo dell'abbonamento: una notifica 1, 3 o 7 giorni prima della scadenza, alle 9.
@@ -39,7 +38,7 @@ object PromemoriaRinnovo {
     )
 
     fun mostra(context: Context) {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val app = context.applicationContext as MioTrenoApp
         val adesso = adessoMs()
         val abbonamento = app.dati.abbonamentoDaRinnovare(adesso) ?: return

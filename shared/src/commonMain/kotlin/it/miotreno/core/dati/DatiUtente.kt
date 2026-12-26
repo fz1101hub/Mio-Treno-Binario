@@ -8,6 +8,9 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.sveglia.ImpostazioniSveglia
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.CasaLavoro
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.sincro.StatoSincronizzato
@@ -161,9 +164,51 @@ class DatiUtente(val registro: Registro) {
      */
     fun tratteDa(stato: StatoSincronizzato): List<Tratta> {
         val prima = stato.valore(PRIMA_TRATTA)
-        return stato.chiavi(TRATTA).mapNotNull { chiave ->
+        val tutte = stato.chiavi(TRATTA).mapNotNull { chiave ->
             stato.valore(chiave)?.let { runCatching { json.decodeFromString<Tratta>(it) }.getOrNull() }
         }.sortedWith(compareBy({ it.id != prima }, { it.nome }))
+        val casaLavoro = stato.valore(CASA_LAVORO)?.let { id -> tutte.firstOrNull { it.id == id } } ?: return tutte
+        return tutte.map { t ->
+            when {
+                t.id == casaLavoro.id -> t.copy(casaLavoro = CasaLavoro.ANDATA)
+                // Salvata anche al contrario: è il ritorno.
+                t.da.codice == casaLavoro.a.codice && t.a.codice == casaLavoro.da.codice -> t.copy(casaLavoro = CasaLavoro.RITORNO)
+                else -> t
+            }
+        }
+    }
+
+    /**
+     * La tratta fra casa e lavoro, che si chiama «Casa → Lavoro» dappertutto: la chiede il primo avvio, e si sceglie tenendo
+     * premuta una tratta in Per te. null = si usano i nomi delle stazioni.
+     */
+    fun impostaCasaLavoro(id: String?) {
+        if (registro.valore(CASA_LAVORO) != id) registro.imposta(CASA_LAVORO, id)
+    }
+
+    /** Dal primo avvio: la tratta fra casa e lavoro, e la stazione di casa fra le tue (tavola Per te: «Casa · Roma Ostiense»). */
+    fun salvaCasaLavoro(casa: Stazione, lavoro: Stazione) {
+        impostaCasaLavoro(aggiungiTratta(casa, lavoro).id)
+        aggiungiPreferita(casa)
+    }
+
+    private fun casaLavoro(): Tratta? = tratte().firstOrNull { it.casaLavoro == CasaLavoro.ANDATA }
+
+    /** «Casa · Roma Ostiense», «Lavoro · Roma Tiburtina»; per le altre stazioni solo il nome. */
+    fun nomeConLuogo(s: Stazione): String {
+        val t = casaLavoro()
+        val luogo = if (s.codice == t?.da?.codice) Chiave.CASA else if (s.codice == t?.a?.codice) Chiave.LAVORO else return s.nomeBello
+        return "${Testi.t(luogo)} · ${s.nomeBello}"
+    }
+
+    /** La stazione detta a voce come «casa» o «lavoro»; null se non è un luogo tuo. */
+    fun luogoDetto(nome: String): Stazione? {
+        val t = casaLavoro() ?: return null
+        return when (nome.trim().lowercase()) {
+            in A_CASA -> t.da
+            in AL_LAVORO -> t.a
+            else -> null
+        }
     }
 
     /** Salva la tratta da → a (se non c'è già) e la restituisce. */
@@ -187,6 +232,7 @@ class DatiUtente(val registro: Registro) {
     fun togliTratta(id: String) {
         val altre = tratte().filter { it.id != id }
         registro.cancella(TRATTA + id)
+        if (registro.valore(CASA_LAVORO) == id) registro.imposta(CASA_LAVORO, null)
         if (registro.valore(PRIMA_TRATTA) == id) registro.imposta(PRIMA_TRATTA, altre.firstOrNull()?.id)
     }
 
@@ -317,6 +363,16 @@ class DatiUtente(val registro: Registro) {
 
         const val TRATTA = "tratte/"
         const val PRIMA_TRATTA = "app/primaTratta"
+        const val CASA_LAVORO = "app/casaLavoro"
+
+        /** Come si dicono casa e lavoro nelle sei lingue: «da casa a Milano», «from work to Rome». */
+        private val A_CASA = setOf(
+            "casa", "casa mia", "home", "my home", "maison", "la maison", "chez moi", "mi casa", "zuhause", "zu hause", "nach hause", "hause", "minha casa",
+        )
+        private val AL_LAVORO = setOf(
+            "lavoro", "il lavoro", "al lavoro", "ufficio", "l'ufficio", "work", "the office", "office", "travail", "le travail", "bureau", "le bureau", "trabajo", "el trabajo",
+            "la oficina", "oficina", "arbeit", "der arbeit", "büro", "trabalho", "o trabalho", "escritório",
+        )
         const val TRENO_PREFERITO = "preferiti/treni/"
         const val AGENDA = "agenda/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"

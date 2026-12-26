@@ -1,5 +1,6 @@
 package it.miotreno.app.avvisi
 
+import it.miotreno.app.LinguaApp
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -17,14 +18,12 @@ import it.miotreno.core.schermate.Avvisi
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
-import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * «Ricordami gli scioperi» (Avvisi e scioperi): ogni giorno alle 18 guarda il calendario del Ministero e, se domani
@@ -74,7 +73,7 @@ object PromemoriaScioperi {
 
     /** False se il calendario non si è potuto leggere e non se ne ha uno di prima. */
     suspend fun controlla(context: Context): Boolean {
-        Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+        LinguaApp.applica(context)
         val app = context.applicationContext as MioTrenoApp
         if (!app.dati.promemoriaScioperi) return true
         val letto = withTimeoutOrNull(9_000) { app.aggiornaScioperi(forza = true) } == true

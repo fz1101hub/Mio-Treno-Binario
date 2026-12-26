@@ -206,7 +206,7 @@ fun RicercaStazione(
                 }
                 if (elenco.isNotEmpty()) {
                     if (testo.isBlank()) TitoloSezioneLink(Testi.t(Chiave.MIE_STAZIONI))
-                    ElencoUnito { for (s in elenco) RigaLuogo(Icone.Stazione, s.nomeBello) { onScelta(s) } }
+                    ElencoUnito { for (s in elenco) RigaLuogo(Icone.Stazione, app.dati.nomeConLuogo(s)) { onScelta(s) } }
                 }
                 if (vie.isNotEmpty()) {
                     TitoloSezioneLink(Testi.t(if (corto) Chiave.INDIRIZZI_RECENTI else Chiave.INDIRIZZI))

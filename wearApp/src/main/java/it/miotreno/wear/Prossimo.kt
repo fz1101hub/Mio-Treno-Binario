@@ -11,6 +11,7 @@ import java.util.Locale
 /** I prossimi treni della prima tratta nel verso del momento (o della stazione): li usano tile e complicazione. */
 suspend fun prossimiAlPolso(app: MioTrenoWear, quanti: Int): PaginaPolso {
     Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
+    Testi.unisciNumeri = true
     val tratta = app.dati.tratte().firstOrNull()?.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)
     if (tratta != null) app.dalTelefono(tratta, quanti)?.let { return Polso.pagina(tratta, it) }
     return Polso.carica(

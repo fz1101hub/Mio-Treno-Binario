@@ -24,10 +24,18 @@ extension GravitaRitardo {
 
 func adesso() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
+/// La lingua scelta solo per Mio Treno in Impostazioni di iOS («English»); nil se è quella dell'iPhone.
+func linguaScelta() -> String? {
+    guard let dominio = Bundle.main.bundleIdentifier.flatMap({ UserDefaults.standard.persistentDomain(forName: $0) }),
+          let codice = (dominio["AppleLanguages"] as? [String])?.first else { return nil }
+    return Testi.shared.nomeLingua(l: Lingua.companion.daCodice(codice: codice))
+}
+
 /// Lingua dell'app: la prima di quelle scelte sul dispositivo che l'app conosce, come fa iOS per permessi e Siri.
 func impostaLingua() {
     let scelta = Locale.preferredLanguages.first { Testi.shared.conosce(codice: $0) } ?? Locale.preferredLanguages.first ?? "it"
     Testi.shared.lingua = Lingua.companion.daCodice(codice: scelta)
+    Testi.shared.unisciNumeri = true
 }
 
 /// Dati che l'app lascia al widget, nel gruppo condiviso tra app ed estensioni.
@@ -49,8 +57,11 @@ enum DatiWidget {
     static func tratte() -> [Tratta] {
         (UserDefaults(suiteName: gruppo)?.stringArray(forKey: chiaveTratte) ?? []).compactMap { riga in
             let parti = riga.components(separatedBy: "\t")
-            guard parti.count == 5 else { return nil }
-            return Tratta(id: parti[0], da: Stazione(codice: parti[1], nome: parti[2]), a: Stazione(codice: parti[3], nome: parti[4]))
+            guard parti.count >= 5 else { return nil }
+            let casaLavoro: CasaLavoro? = parti.count < 6 ? nil : [CasaLavoro.andata, .ritorno].first { $0.name == parti[5] }
+            return Tratta(
+                id: parti[0], da: Stazione(codice: parti[1], nome: parti[2]), a: Stazione(codice: parti[3], nome: parti[4]), casaLavoro: casaLavoro
+            )
         }
     }
 
@@ -69,7 +80,7 @@ enum DatiWidget {
         guard let archivio = UserDefaults(suiteName: gruppo) else { return false }
         let versoCambiato = ritornoDalle13 != girare
         if versoCambiato { archivio.set(girare, forKey: chiaveRitorno) }
-        let righe = tratte.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome].joined(separator: "\t") }
+        let righe = tratte.map { [$0.id, $0.da.codice, $0.da.nome, $0.a.codice, $0.a.nome, $0.casaLavoro?.name ?? ""].joined(separator: "\t") }
         if (archivio.stringArray(forKey: chiaveTratte) ?? []) == righe { return versoCambiato }
         archivio.set(righe, forKey: chiaveTratte)
         return true

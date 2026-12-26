@@ -187,7 +187,7 @@ struct VistaPartenze: View {
     private var mostrata: Tratta? {
         guard let base = tratte.first(where: { $0.id == tratta }) ?? tratte.first else { return nil }
         let verso = base.versoDelMomento(adessoMs: adesso(), girare: ambiente.dati.ritornoDalle13)
-        return girata ? Tratta(id: verso.id + "-girata", da: verso.a, a: verso.da) : verso
+        return girata ? verso.girata() : verso
     }
 
     var body: some View {

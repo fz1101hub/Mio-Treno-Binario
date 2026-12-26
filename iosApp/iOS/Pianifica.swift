@@ -355,6 +355,7 @@ struct VistaPianifica: View {
     }
 
     private func trova(_ nome: String) async throws -> Stazione? {
+        if let mio = ambiente.dati.luogoDetto(nome: nome) { return mio }
         if let s = try await ambiente.viaggiaTreno.cercaStazioni(testo: nome).first { return s }
         if let s = await OrarioSulTelefono.shared.stazioni(testo: nome, quante: 1).first { return s }
         // Con «Porta a porta» accesa va bene anche un indirizzo («da via Ostiense 100 a Milano»).
@@ -532,7 +533,7 @@ struct RicercaStazione: View {
                     ambiente.dati.usaLuogo(luogo: s)
                     onScelta(s)
                 } label: {
-                    Text(s.nomeBello).font(.body).foregroundStyle(Binario.testo)
+                    Text(ambiente.dati.nomeConLuogo(s: s)).font(.body).foregroundStyle(Binario.testo)
                         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                         .padding(.horizontal, 16)
                         .contentShape(Rectangle())
