@@ -34,6 +34,11 @@
   "file": 426,
   "titolo": "RAP Piemonte - NeTEx Livello 1"
  },
+ "IT-ITC1-CCA-GTT": {
+  "dataset": 6,
+  "file": 463,
+  "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
  "IT-ITC1-CCA-NO": {
   "dataset": 6,
   "file": 218687,
@@ -43,6 +48,21 @@
   "dataset": 6,
   "file": 500,
   "titolo": "RAP Piemonte - NeTEx Livello 1"
+ },
+ "IT-ITC2-VAL": {
+  "dataset": 1425008,
+  "file": 1425976,
+  "titolo": "RAP Valle d'Aosta- NeTEx Livello 1"
+ },
+ "IT-ITC3-AMT": {
+  "dataset": 1604,
+  "file": 140438,
+  "titolo": "RAP Liguria - NeTEx Livello 1"
+ },
+ "IT-ITC3-AMTEXT": {
+  "dataset": 1604,
+  "file": 140475,
+  "titolo": "RAP Liguria - NeTEx Livello 1"
  },
  "IT-ITC3-ATC": {
   "dataset": 1604,
@@ -89,6 +109,11 @@
   "file": 131309,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
+ "IT-ITC4-ATM_47": {
+  "dataset": 5486,
+  "file": 191301,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
  "IT-ITC4-AUTOGUIDOVIE_201": {
   "dataset": 5486,
   "file": 686247,
@@ -119,9 +144,19 @@
   "file": 132312,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
+ "IT-ITC4-CALDANA_278": {
+  "dataset": 5486,
+  "file": 1999843,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
  "IT-ITC4-CAL_240": {
   "dataset": 5486,
   "file": 131679,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-CASARGO_759": {
+  "dataset": 5486,
+  "file": 2000073,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
  "IT-ITC4-COMINARDISRL_916": {
@@ -159,6 +194,11 @@
   "file": 131947,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
+ "IT-ITC4-GORGONZOLA_67": {
+  "dataset": 5486,
+  "file": 2000308,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
  "IT-ITC4-LAVALLE_91": {
   "dataset": 5486,
   "file": 131457,
@@ -167,6 +207,11 @@
  "IT-ITC4-LECCOTRASP_196": {
   "dataset": 5486,
   "file": 131716,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-MONTEISOLA_69": {
+  "dataset": 5486,
+  "file": 1999910,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
  "IT-ITC4-MOVIBUS_274": {
@@ -214,6 +259,11 @@
   "file": 131420,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
+ "IT-ITC4-SILVESTRI_133": {
+  "dataset": 5486,
+  "file": 1999687,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
  "IT-ITC4-STAR-MOB_206": {
   "dataset": 5486,
   "file": 132349,
@@ -254,9 +304,54 @@
   "file": 132058,
   "titolo": "RAP Lombardia - NeTEx Livello 1"
  },
+ "IT-ITC4-VARESINE_119": {
+  "dataset": 5486,
+  "file": 1251813,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITC4-VERTICAB_1030": {
+  "dataset": 5486,
+  "file": 2000110,
+  "titolo": "RAP Lombardia - NeTEx Livello 1"
+ },
+ "IT-ITF1-0083": {
+  "dataset": 1341,
+  "file": 427752,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-13": {
+  "dataset": 1341,
+  "file": 427715,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF1-TUA-MAAS": {
+  "dataset": 1341,
+  "file": 427678,
+  "titolo": "RAP Abruzzo - NeTEx Livello 1"
+ },
+ "IT-ITF2-REGIONEMOLISE": {
+  "dataset": 1181666,
+  "file": 1461066,
+  "titolo": "RAP Molise - NeTEx Livello 1"
+ },
+ "IT-ITF22-ATMMOLISE": {
+  "dataset": 1181666,
+  "file": 1182136,
+  "titolo": "RAP Molise - NeTEx Livello 1"
+ },
  "IT-ITF3-AIR": {
   "dataset": 1481,
   "file": 159896,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-ALILAURO": {
+  "dataset": 1481,
+  "file": 572463,
+  "titolo": "RAP Campania - NeTEx Livello 1"
+ },
+ "IT-ITF3-ANM_GOM_FER": {
+  "dataset": 1481,
+  "file": 647946,
   "titolo": "RAP Campania - NeTEx Livello 1"
  },
  "IT-ITF3-ATC_CE": {
@@ -284,9 +379,39 @@
   "file": 159777,
   "titolo": "RAP Campania - NeTEx Livello 1"
  },
+ "IT-ITF4-ADSP": {
+  "dataset": 1860,
+  "file": 295983,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-AMET": {
+  "dataset": 1860,
+  "file": 296000,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-AMTAB": {
+  "dataset": 1860,
+  "file": 296017,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
  "IT-ITF4-ATAF": {
   "dataset": 1860,
   "file": 296034,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_AUTOSERVIZI_CHIFFI": {
+  "dataset": 1860,
+  "file": 388441,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_BORMAN": {
+  "dataset": 1860,
+  "file": 327563,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_CENTRA": {
+  "dataset": 1860,
+  "file": 328662,
   "titolo": "RAP Puglia - NeTEx Livello 1"
  },
  "IT-ITF4-COTRAP_CTP": {
@@ -294,15 +419,455 @@
   "file": 331343,
   "titolo": "RAP Puglia - NeTEx Livello 1"
  },
+ "IT-ITF4-COTRAP_FDG": {
+  "dataset": 1860,
+  "file": 395486,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_SEAT": {
+  "dataset": 1860,
+  "file": 389021,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_SITASUD_GRUPPO_FOGGIA": {
+  "dataset": 1860,
+  "file": 467250,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_SITASUD_LINEE_URBANE": {
+  "dataset": 1860,
+  "file": 467287,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_SITASUD_SEDE_REGIONALE_PUGLIA": {
+  "dataset": 1860,
+  "file": 467324,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_STP-BARI": {
+  "dataset": 1860,
+  "file": 336941,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-COTRAP_STP-BRINDISI": {
+  "dataset": 1860,
+  "file": 339589,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
  "IT-ITF4-COTRAP_STP-Otranto": {
   "dataset": 1860,
   "file": 389058,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-FAL": {
+  "dataset": 1860,
+  "file": 305982,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-FDG": {
+  "dataset": 1860,
+  "file": 307477,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-FNB": {
+  "dataset": 1860,
+  "file": 477050,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-FNB_AUTOLINEE": {
+  "dataset": 1860,
+  "file": 477167,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-FSE": {
+  "dataset": 1860,
+  "file": 369410,
   "titolo": "RAP Puglia - NeTEx Livello 1"
  },
  "IT-ITF4-KYMA": {
   "dataset": 1860,
   "file": 296068,
   "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-Miccolis": {
+  "dataset": 1860,
+  "file": 296085,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITF4-SGM": {
+  "dataset": 1860,
+  "file": 296102,
+  "titolo": "RAP Puglia - NeTEx Livello 1"
+ },
+ "IT-ITG2-ARST": {
+  "dataset": 396554,
+  "file": 396926,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ASARA": {
+  "dataset": 396554,
+  "file": 553803,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ASPO": {
+  "dataset": 396554,
+  "file": 396960,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ATPNU": {
+  "dataset": 396554,
+  "file": 396875,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ATPSS": {
+  "dataset": 396554,
+  "file": 396892,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ATP_NUORO": {
+  "dataset": 396554,
+  "file": 802136,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ATP_SASSARI": {
+  "dataset": 396554,
+  "file": 566856,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ATZENI": {
+  "dataset": 396554,
+  "file": 553032,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-AUTOLINEE_BAIRE": {
+  "dataset": 396554,
+  "file": 553951,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-AUTOSERVIZI_VACCA": {
+  "dataset": 396554,
+  "file": 553473,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-BAIRE_MARIO": {
+  "dataset": 396554,
+  "file": 554409,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-BALESTRUCCI": {
+  "dataset": 396554,
+  "file": 554022,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-CARAMELLI": {
+  "dataset": 396554,
+  "file": 553840,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-CAREDDU": {
+  "dataset": 396554,
+  "file": 553638,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-COBUS": {
+  "dataset": 396554,
+  "file": 553675,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-CTM": {
+  "dataset": 396554,
+  "file": 396909,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-DEDONI": {
+  "dataset": 396554,
+  "file": 553766,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-DELCOMAR": {
+  "dataset": 396554,
+  "file": 551535,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-DEPLANO_FLLI": {
+  "dataset": 396554,
+  "file": 560667,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-DEPLANU": {
+  "dataset": 396554,
+  "file": 554244,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-DIGITUR": {
+  "dataset": 396554,
+  "file": 553069,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ENSAMAR": {
+  "dataset": 396554,
+  "file": 772181,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-EUROSAR": {
+  "dataset": 396554,
+  "file": 552921,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-FAB": {
+  "dataset": 396554,
+  "file": 554170,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-FARA": {
+  "dataset": 396554,
+  "file": 553217,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-FATA": {
+  "dataset": 396554,
+  "file": 554298,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-FOLLESA": {
+  "dataset": 396554,
+  "file": 553254,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-FRAU": {
+  "dataset": 396554,
+  "file": 554059,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-GARAU": {
+  "dataset": 396554,
+  "file": 553877,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-GEASAR": {
+  "dataset": 396554,
+  "file": 1517947,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-GIAGHEDDU": {
+  "dataset": 396554,
+  "file": 553564,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-GOLFO": {
+  "dataset": 396554,
+  "file": 553601,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-LOGUDORO": {
+  "dataset": 396554,
+  "file": 553527,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-MASALA": {
+  "dataset": 396554,
+  "file": 553180,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-MELIS": {
+  "dataset": 396554,
+  "file": 554335,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-MEREU": {
+  "dataset": 396554,
+  "file": 553419,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-MURGIA": {
+  "dataset": 396554,
+  "file": 552958,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-NORDORIENTALE": {
+  "dataset": 396554,
+  "file": 552995,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-NUOVA_SUN_TRAVEL": {
+  "dataset": 396554,
+  "file": 565071,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-PANI": {
+  "dataset": 396554,
+  "file": 554096,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-PISANU": {
+  "dataset": 396554,
+  "file": 553106,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-PUSCEDDU": {
+  "dataset": 396554,
+  "file": 553914,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SANNA": {
+  "dataset": 396554,
+  "file": 553291,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SARDABUS": {
+  "dataset": 396554,
+  "file": 553143,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SAUT": {
+  "dataset": 396554,
+  "file": 553712,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SENIS": {
+  "dataset": 396554,
+  "file": 554207,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SERRA": {
+  "dataset": 396554,
+  "file": 554372,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SEUNIS": {
+  "dataset": 396554,
+  "file": 553490,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SINA": {
+  "dataset": 396554,
+  "file": 553328,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SOGAER": {
+  "dataset": 396554,
+  "file": 1515030,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SOGEAAL": {
+  "dataset": 396554,
+  "file": 1517910,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SPINA": {
+  "dataset": 396554,
+  "file": 1847784,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-SUN_LINES": {
+  "dataset": 396554,
+  "file": 553456,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-TREXENTA": {
+  "dataset": 396554,
+  "file": 553985,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-TURMO_LINES": {
+  "dataset": 396554,
+  "file": 553749,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-TURMO_TRAVEL": {
+  "dataset": 396554,
+  "file": 553365,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-TUVONI": {
+  "dataset": 396554,
+  "file": 553382,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-VACCA_VIAGGI": {
+  "dataset": 396554,
+  "file": 553968,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITG2-ZENTILE": {
+  "dataset": 396554,
+  "file": 554133,
+  "titolo": "RAP Sardegna - NeTEx Livello 1"
+ },
+ "IT-ITH20-12": {
+  "dataset": 2013,
+  "file": 6114,
+  "titolo": "RAP Trentino Alto Adige - Provincia autonoma di Trento - NeTEx Livello 1"
+ },
+ "IT-ITH3-5Torri": {
+  "dataset": 2045,
+  "file": 789746,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-ACTVs.p.a": {
+  "dataset": 2045,
+  "file": 6961,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-ATV": {
+  "dataset": 2045,
+  "file": 6998,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-ATVO": {
+  "dataset": 2045,
+  "file": 180673,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-BIV": {
+  "dataset": 2045,
+  "file": 1639028,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-BIV_TRAM": {
+  "dataset": 2045,
+  "file": 1869587,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-DOLOMITIBUS": {
+  "dataset": 2045,
+  "file": 1553664,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-FrecciaNelCielo": {
+  "dataset": 2045,
+  "file": 789709,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-IGP": {
+  "dataset": 2045,
+  "file": 164621,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH3-NCCVENETO": {
+  "dataset": 2045,
+  "file": 1592096,
+  "titolo": "RAP Veneto - NeTEx Livello 1"
+ },
+ "IT-ITH4-FUC": {
+  "dataset": 204008,
+  "file": 204061,
+  "titolo": "RAP Friuli Venezia Giulia - NeTEx Livello 1"
+ },
+ "IT-ITH4-MICOTRA": {
+  "dataset": 204008,
+  "file": 204098,
+  "titolo": "RAP Friuli Venezia Giulia - NeTEx Livello 1"
+ },
+ "IT-ITH4-TPLFVG": {
+  "dataset": 204008,
+  "file": 204172,
+  "titolo": "RAP Friuli Venezia Giulia - NeTEx Livello 1"
+ },
+ "IT-ITH5-MARCONIEXPRESS-BO": {
+  "dataset": 1561,
+  "file": 398192,
+  "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
  },
  "IT-ITH5-SETA-MOREPC": {
   "dataset": 1561,
@@ -348,5 +913,370 @@
   "dataset": 1561,
   "file": 399844,
   "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"
+ },
+ "IT-ITI1-1": {
+  "dataset": 1981,
+  "file": 1632988,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-123": {
+  "dataset": 1981,
+  "file": 156681,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-124": {
+  "dataset": 1981,
+  "file": 156718,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-125": {
+  "dataset": 1981,
+  "file": 156755,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-127": {
+  "dataset": 1981,
+  "file": 156792,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-144": {
+  "dataset": 1981,
+  "file": 156829,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-2": {
+  "dataset": 1981,
+  "file": 1633147,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-20": {
+  "dataset": 1981,
+  "file": 156866,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-20524": {
+  "dataset": 1981,
+  "file": 156903,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-21": {
+  "dataset": 1981,
+  "file": 156940,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-22": {
+  "dataset": 1981,
+  "file": 156977,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-220": {
+  "dataset": 1981,
+  "file": 157014,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-221": {
+  "dataset": 1981,
+  "file": 157061,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-222": {
+  "dataset": 1981,
+  "file": 157091,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-229": {
+  "dataset": 1981,
+  "file": 157128,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-23": {
+  "dataset": 1981,
+  "file": 157165,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-24": {
+  "dataset": 1981,
+  "file": 157218,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-25": {
+  "dataset": 1981,
+  "file": 157255,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-26": {
+  "dataset": 1981,
+  "file": 157292,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-261": {
+  "dataset": 1981,
+  "file": 157322,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-262": {
+  "dataset": 1981,
+  "file": 157359,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-27": {
+  "dataset": 1981,
+  "file": 157396,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-28": {
+  "dataset": 1981,
+  "file": 157433,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-282": {
+  "dataset": 1981,
+  "file": 157544,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-283": {
+  "dataset": 1981,
+  "file": 157581,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-285": {
+  "dataset": 1981,
+  "file": 157655,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-287": {
+  "dataset": 1981,
+  "file": 157729,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-29": {
+  "dataset": 1981,
+  "file": 157766,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-3": {
+  "dataset": 1981,
+  "file": 1633184,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-30": {
+  "dataset": 1981,
+  "file": 157803,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-300": {
+  "dataset": 1981,
+  "file": 1633221,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-301": {
+  "dataset": 1981,
+  "file": 1633289,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-303103": {
+  "dataset": 1981,
+  "file": 157840,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-31": {
+  "dataset": 1981,
+  "file": 157869,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-4": {
+  "dataset": 1981,
+  "file": 1633326,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-40": {
+  "dataset": 1981,
+  "file": 157906,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-41": {
+  "dataset": 1981,
+  "file": 157943,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-42": {
+  "dataset": 1981,
+  "file": 157980,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-43": {
+  "dataset": 1981,
+  "file": 158017,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-44": {
+  "dataset": 1981,
+  "file": 158057,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-45": {
+  "dataset": 1981,
+  "file": 158094,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-46": {
+  "dataset": 1981,
+  "file": 158131,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-47": {
+  "dataset": 1981,
+  "file": 158168,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-48": {
+  "dataset": 1981,
+  "file": 158214,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-49": {
+  "dataset": 1981,
+  "file": 158245,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-50": {
+  "dataset": 1981,
+  "file": 158282,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-51": {
+  "dataset": 1981,
+  "file": 158319,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-60": {
+  "dataset": 1981,
+  "file": 158356,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-63": {
+  "dataset": 1981,
+  "file": 158465,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-64": {
+  "dataset": 1981,
+  "file": 158502,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-65": {
+  "dataset": 1981,
+  "file": 158539,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-66": {
+  "dataset": 1981,
+  "file": 158576,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-67": {
+  "dataset": 1981,
+  "file": 158613,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-68": {
+  "dataset": 1981,
+  "file": 158650,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-69": {
+  "dataset": 1981,
+  "file": 158687,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-70": {
+  "dataset": 1981,
+  "file": 158724,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-71": {
+  "dataset": 1981,
+  "file": 158761,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-72": {
+  "dataset": 1981,
+  "file": 158798,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-73": {
+  "dataset": 1981,
+  "file": 158835,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-74": {
+  "dataset": 1981,
+  "file": 158873,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-76": {
+  "dataset": 1981,
+  "file": 158947,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-77": {
+  "dataset": 1981,
+  "file": 158984,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-78": {
+  "dataset": 1981,
+  "file": 159021,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-90": {
+  "dataset": 1981,
+  "file": 159058,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI1-98": {
+  "dataset": 1981,
+  "file": 159095,
+  "titolo": "RAP Toscana - NeTEx Livello 1"
+ },
+ "IT-ITI3-ADRIABUS": {
+  "dataset": 1786,
+  "file": 5929,
+  "titolo": "RAP Marche - NeTEx Livello 1"
+ },
+ "IT-ITI3-ATMA": {
+  "dataset": 1786,
+  "file": 5966,
+  "titolo": "RAP Marche - NeTEx Livello 1"
+ },
+ "IT-ITI3-CONTRAM": {
+  "dataset": 1786,
+  "file": 6003,
+  "titolo": "RAP Marche - NeTEx Livello 1"
+ },
+ "IT-ITI3-START": {
+  "dataset": 1786,
+  "file": 6040,
+  "titolo": "RAP Marche - NeTEx Livello 1"
+ },
+ "IT-ITI3-TRASFER": {
+  "dataset": 1786,
+  "file": 6077,
+  "titolo": "RAP Marche - NeTEx Livello 1"
+ },
+ "IT-ITI4-0083": {
+  "dataset": 1621,
+  "file": 586304,
+  "titolo": "RAP Lazio - NeTEx Livello 1"
+ },
+ "IT-ITI4-Cotral": {
+  "dataset": 1621,
+  "file": 127653,
+  "titolo": "RAP Lazio - NeTEx Livello 1"
+ },
+ "IT-ITI4-OP1": {
+  "dataset": 1621,
+  "file": 7041,
+  "titolo": "RAP Lazio - NeTEx Livello 1"
  }
 }

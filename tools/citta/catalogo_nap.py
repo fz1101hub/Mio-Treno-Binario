@@ -155,6 +155,10 @@ def guarda(archivi, nomi):
                     if sum(conto.values()) > 20000 or len(blocco) > 40_000_000:
                         break
             print(dict(conto))
+            for elemento, campi in (("Line", ("ShortName", "PublicCode", "Description")), ("ScheduledStopPoint", ("ShortName", "Description"))):
+                nomi = [nomi_da(grezzo, elemento, c) for c in campi]
+                chiavi = list(dict.fromkeys(k for n in nomi for k in n))
+                print(elemento, " ; ".join(k.rsplit(":", 1)[-1] + "=" + "|".join(n.get(k, "")[:40] for n in nomi) for k in (chiavi if elemento == "Line" else chiavi[::max(len(chiavi) // 40, 1)])))
             copie = os.environ.get("COPIE")
             if copie:  # il file già convertito, per provarlo: sono dati pubblici
                 gtfs = os.path.join(archivi, "guarda.zip")
@@ -206,14 +210,16 @@ def correggi_nomi(grezzo, gtfs, campi):
             dati = prima.read(n)
             if n in tabelle and tabelle[n][2]:
                 chiave, colonna, nomi = tabelle[n]
+                # Il nome può stare nel punto di fermata e il GTFS usare il luogo: cambia il tipo, non la fine dell'identificativo.
+                code = {k.rsplit(":", 1)[-1]: v for k, v in nomi.items()}
                 lettore = csv.DictReader(io.StringIO(dati.decode("utf-8-sig")))
                 uscita = io.StringIO()
                 scrittore = csv.DictWriter(uscita, fieldnames=lettore.fieldnames, lineterminator="\n")
                 scrittore.writeheader()
                 quanti = 0
                 for r in lettore:
-                    if r[chiave] in nomi:
-                        r[colonna] = nomi[r[chiave]]
+                    if (nome := nomi.get(r[chiave]) or code.get(r[chiave].rsplit(":", 1)[-1])):
+                        r[colonna] = nome
                         quanti += 1
                     scrittore.writerow(r)
                 print(f"nomi corretti in {n}: {quanti}")
