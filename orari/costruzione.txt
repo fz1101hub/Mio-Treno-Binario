@@ -1,6 +1,6 @@
-  italo: 140 corse copia di un'altra, 61 tolte del tutto
-italo: 246 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
-trenitalia: 16362 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
+  italo: 137 corse copia di un'altra, 63 tolte del tutto
+italo: 239 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
+trenitalia: 16359 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
 sta: orario pubblicato fino al 2027-12-11, poi indicativo
 sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
@@ -34,8 +34,8 @@ micotra: 9 corse, 14 stazioni del catalogo su 18 (0 fermate per codice), ultimo 
 casella: orario pubblicato fino al 2027-02-12, poi indicativo
 casella: 98 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo giorno 2027-02-12
 cotral: orario pubblicato fino al 2027-01-10, poi indicativo
-cotral: 972 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
+cotral: 833 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
-sncf: 1724 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-05-31
-orario: 2826 nodi, 25281 corse, 298457 fermate, 2837 servizi, 250 percorsi a piedi, 2959675 byte
-controllo: 145368 corse nei prossimi 14 giorni, prima 146198
+sncf: 1726 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-05-31
+orario: 2826 nodi, 25134 corse, 296358 fermate, 2815 servizi, 250 percorsi a piedi, 2940354 byte
+controllo: 150617 corse nei prossimi 14 giorni, prima 150617

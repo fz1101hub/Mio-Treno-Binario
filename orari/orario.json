@@ -1,9 +1,9 @@
 {
   "formato": "MTO2",
-  "sha256": "a4d7454c1cdce63f0c4c99e3b1984520505e1713ad9c546708be770ee6e5b81e",
-  "byte": 2959675,
-  "primoGiorno": 20811,
-  "data": "2026-12-25",
+  "sha256": "ecc589873036af62cb30a0dd003a0755c17e45c53f86c4db080b8c36293c8d19",
+  "byte": 2940354,
+  "primoGiorno": 20812,
+  "data": "2026-12-26",
   "pack": {
     "italo": "2027-06-12",
     "trenitalia": "2027-06-12",
