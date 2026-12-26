@@ -32,7 +32,7 @@ Le richieste vanno direttamente a chi pubblica i dati. Come ogni sito, chi rispo
 | Open-Meteo | le coordinate della **stazione**, non le tue | meteo del mattino |
 | transport.opendata.ch, transport.data.gouv.fr | il nome della stazione svizzera; niente per i treni francesi | treni all'estero |
 | GitHub | quali città usi (il nome del file di orari), mai l'indirizzo | gli orari di metro e bus la prima volta che servono, e gli aggiornamenti |
-| Google (Android) o Apple (iPhone) | l'**indirizzo che scrivi** | solo con «Porta a porta» accesa |
+| Google (Android) o Apple (iPhone) | l'**indirizzo che scrivi** | solo con «Indirizzi e mezzi pubblici» accesa |
 | Servizio vocale del telefono (di solito Google) o Apple | la tua **voce** | solo mentre usi «Detta» |
 | Google Maps o Mappe | la stazione o il punto da cui parti | solo se apri le mappe |
 
@@ -84,7 +84,7 @@ Requests go straight to whoever publishes the data. As with any website, they al
 | Open-Meteo | the coordinates of the **station**, not yours | morning weather |
 | transport.opendata.ch, transport.data.gouv.fr | the Swiss station name; nothing for French trains | trains abroad |
 | GitHub | which cities you use (the timetable file name), never the address | metro and bus times the first time you need them, and updates |
-| Google (Android) or Apple (iPhone) | the **address you type** | only with “Door to door” on |
+| Google (Android) or Apple (iPhone) | the **address you type** | only with “Addresses and public transport” on |
 | Your phone's speech service (usually Google) or Apple | your **voice** | only while using “Dictate” |
 | Google Maps or Maps | the station or point you start from | only if you open maps |
 

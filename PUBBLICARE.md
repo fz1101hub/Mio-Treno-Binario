@@ -29,7 +29,7 @@ non vanno mai scritte nei file, nelle issue o in chat.
    - **Servizio in primo piano «specialUse»**: Segui un treno (notifica fissa con ritardo e binario fino all'arrivo). Google
      vuole una descrizione, che cosa succede se si interrompe (gli avvisi di ritardo e binario arrivano tardi) e un **video**
      che mostri «Segui» dal tocco alla notifica.
-   - **Posizione** solo mentre si usa l'app: stazione vicina, viaggio da dove sei e «Porta a porta», minuti a piedi e Quando
+   - **Posizione** solo mentre si usa l'app: stazione vicina, viaggio da dove sei e «Indirizzi e mezzi pubblici», minuti a piedi e Quando
      uscire, Arrivo in stazione, Stima, sveglia di fermata, stazioni vicine su Android Auto. Nessuna posizione in background.
    - **Calendario** in sola lettura: funzione Calendario.
    - **Sicurezza dei dati**: nessun dato raccolto né condiviso con noi. Il testo degli indirizzi (Google) e la voce di «Detta»

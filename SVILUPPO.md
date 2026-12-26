@@ -198,7 +198,9 @@ controlli rapidi, Android Auto con la mappa, barra del viaggio di Android 16 (`N
 - **Andata e ritorno**: la pillola di Pianifica aggiunge giorno e ora del ritorno (`SchedaPianifica.ritorno`: le 18, mai prima
   dell'andata); nei risultati «Andata» e «Ritorno» tengono ciascuno la sua ricerca (`PianoViaggio.verso`).
 
-### Porta a porta (metro, tram e bus)
+### Indirizzi e mezzi pubblici (nel codice «Porta a porta»)
+
+Il nome che si legge nell'app è cambiato il 26 dicembre 2026; classi, commenti e chiavi dei testi usano ancora quello di prima.
 
 Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesca il 25 dicembre 2026).
 
