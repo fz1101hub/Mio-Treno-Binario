@@ -3,4 +3,4 @@ xcodegen: success
 ios: success
 watch: success
 schermate: success
-percorso: failure
+percorso: success
