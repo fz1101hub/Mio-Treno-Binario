@@ -51,6 +51,11 @@
   6161 ('RAP Veneto - NeTEx Livello 2', 16)
   164281 ('RAP Veneto - NeTEx Livello 3', 15)
   203941 ('RAP Veneto - NeTEx Livello 4', 8)
+2 pagine, 3 dataset:
+  1621 ('RAP Lazio - NeTEx Livello 1', 11)
+  164281 ('RAP Veneto - NeTEx Livello 3', 15)
+  203941 ('RAP Veneto - NeTEx Livello 4', 8)
+nomi corretti in stops.txt: 32
 2 pagine, 52 dataset:
   1845508 ('OAP FlixBus - NeTEx Livello 1', 1)
   1813935 ('OAP Italo - NeTEx Livello 1', 1)
@@ -104,6 +109,10 @@
   6161 ('RAP Veneto - NeTEx Livello 2', 16)
   164281 ('RAP Veneto - NeTEx Livello 3', 15)
   203941 ('RAP Veneto - NeTEx Livello 4', 8)
+nomi corretti in routes.txt: 31
+nomi corretti in routes.txt: 55
+nomi corretti in stops.txt: 7662
+nomi corretti in routes.txt: 97
 2 pagine, 52 dataset:
   1845508 ('OAP FlixBus - NeTEx Livello 1', 1)
   1813935 ('OAP Italo - NeTEx Livello 1', 1)
@@ -128,7 +137,7 @@
   1604 ('RAP Liguria - NeTEx Livello 1', 7)
   1673 ('RAP Liguria - NeTEx Livello 2', 6)
   1704 ('RAP Liguria - NeTEx Livello 3', 6)
-  5486 ('RAP Veneto - NeTEx Livello 3', 15)
+  5486 ('RAP Lombardia - NeTEx Livello 1', 50)
   1786 ('RAP Marche - NeTEx Livello 1', 5)
   1779568 ('RAP Marche- NeTEx Livello 2', 4)
   1181666 ('RAP Molise - NeTEx Livello 1', 2)
@@ -157,27 +166,15 @@
   6161 ('RAP Veneto - NeTEx Livello 2', 16)
   164281 ('RAP Veneto - NeTEx Livello 3', 15)
   203941 ('RAP Veneto - NeTEx Livello 4', 8)
-nomi corretti in stops.txt: 32
-nomi corretti in routes.txt: 31
-2 pagine, 3 dataset:
-  662728 ('RAP Lazio - NeTEx Livello 3', 4)
-  164281 ('RAP Veneto - NeTEx Livello 3', 15)
-  203941 ('RAP Veneto - NeTEx Livello 4', 8)
-<!DOCTYPE html><html lang="it"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width"/><title>Set di dati - National Access Point Italiano</title><link rel="icon" type="image/x-icon" href="/nap/mmtis/public/favicon.ico"/><meta name="next-head-count" content="4"/><link rel="preload" href="/nap/mmtis/public/_next/static/css/8f54542e77a60c5d.css" as="style"/><link rel="stylesheet" href="/nap/mmtis/public/_next/static/css/8f54542e77a60c5d.css" data-n-g=""/><link rel="preload" href="/nap/mmtis/public/_next/static/css/a0a714e30de923ab.css" as="style"/><link rel="stylesheet" href="/nap/mmtis/public/_next/static/css/a0a714e30de923ab.css" data-n-p=""/><noscript data-n-css=""></noscript><script defer="" nomodule="" src="/nap/mmtis/public/_next/static/chunks/polyfills-c67a75d1b6f99dc8.js"></script><script src="/nap/mmtis/public/_next/static/chunks/webpack-30510072b3483200.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/framework-8fe61cd0cc2cc9de.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/main-f47a6e549d774a1e.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/pages/_app-bb56d67948701838.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/149-a5ecbe62217fdd54.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/501-4f485c57276b2d8b.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/368-2e77419a8b70a793.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/674-2a4aa248f4c80790.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/551-5b5a2fbdba9fe23f.js" defer=""></script><script src="/nap/mmtis/public/_next/static/chunks/pages/catalog/%5Btype%5D/%5Boid%5D-6420eb982e3015a7.js" defer=""></script><script src="/nap/mmtis/public/_next/static/v4Vor3GhH0zvLCdvnZ-tP/_buildManifest.js" defer=""></script><script src="/nap/mmtis/public/_next/static/v4Vor3GhH0zvLCdvnZ-tP/_ssgManifest.js" defer=""></script></head><body><div id="__next"><div id="ncd-entity-detail-page" class="ndc-page-container"><div class="page_page_header__LqXPH"><header class="page_container__uWYKt"><a class="page_main_logo__tb5iT" href="https://www.cciss.it"><img src="https://www.cciss.it/image/layout_set_logo?img_id=21025&amp;t=1667842339535" alt="CCISS"/></a><div class="page_toolbar__Z66h2"><div class="page_toolbar_upper__l3qZu"><a class="page_gov_logo__OS9_Q" href="https://mit.gov.it" target="_blank" rel="noopener noreferrer"><img src="https://www.cciss.it/cciss-theme/images/cciss/mit-header.png" alt="MIMS"/></a><ul class="ui_lang_selector__Vb_sw"><li class="ui_selector_on__DUJjV" tabindex="0" role="link">it</li><li class="ui_selector_off__fyJJY" tabindex="0" role="link">en</li></ul></div><div class="page_toolbar_lower__ETxrn"><div class="form_login_panel__vMW1o"><button class="form_login_button__DgFMh" id="headlessui-disclosure-button-:Rqb6:" type="button" aria-expanded="false">Accedi</button></div
-__rI_aY" href="/nap/mmtis/public/catalog/Dataset">Set di dati</a></li><li><a class="page_link_normal__RO11J" href="/nap/mmtis/public/catalog/Asset">Risorse</a></li><li><a class="page_link_normal__RO11J" href="/nap/mmtis/public/catalog/Document">Documenti</a></li></ul></nav></div><div class="ndc-page-layout"><div class="ndc-data-container entity_data_card__BNyAf"><div class="entity_title__G1ilR"><a class="entity_name__xzjoG" href="/nap/mmtis/public/catalog/Dataset/203941">RAP Veneto - NeTEx Livello 4</a><div class="ndc-flex-col"><label aria-label="Mostra dettagli"><img class="entity_show_details__bT_9T" src="/nap/mmtis/public/icons/chevron-left.svg" alt="" aria-hidden="true"/><input style="width:0" type="checkbox"/></label></div></div><div class="entity_ml_attribute__HwmN_"><div class="entity_attr_name__ZCFH_">Descrizione</div><div class="entity_attr_value__osxn8"><p>Dati del Servizio TPL e la topologia di rete della Regione Veneto in formato NeTEx livello 4</p><p></p></div></div><div class="entity_ml_attribute__HwmN_"><div class="entity_attr_name__ZCFH_">Tag</div><div class="entity_attr_value__osxn8"><p>NeTEx</p></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Formato dati</div><div class="entity_attr_value__osxn8"><p>NeTEx</p></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Livello Profilo italiano</div><div class="entity_attr_value__osxn8"><p>Livello 4</p></div></div><div class="entity_ml_attribute__HwmN_"><div class="entity_attr_name__ZCFH_">Categoria NeTEx</div><div class="entity_attr_value__osxn8"><p>Flotta dei veicoli di bike o car sharing</p><p>Dotazione e caratteristiche dei Veicoli </p></div></div><div class="entity_children__SLfqJ"><div class="entity_children_title__DgjWF">Contiene 8 elementi</div></div><div class="entity_children_container__MKHMY"><div class="entity_bordered_panel__Pxx_J entity_data_card__BNyAf"><div class="entity_title__G1ilR"><a class="entity_name__xzjoG" href="/nap/mmtis/public/catalog/Asset/205315">IT-ITH3-IGP - Profilo NeTEx (Veneto) livello 4</a><div class="ndc-flex-col"><label aria-label="Mostra dettagli"><img class="entity_show_details__bT_9T" src="/nap/mmtis/public/icons/chevron-left.svg" alt="" aria-hidden="true"/><input style="width:0" type="checkbox"/></label></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Formato dati</div><div class="entity_attr_value__osxn8"><p>NeTEx</p></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Livello Profilo Italiano</div><div class="entity_attr_value__osxn8"><p>Livello 4</p></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Formato di distribuzione</div><div class="entity_attr_value__osxn8"><p>gz:xml</p></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Ultima risorsa importata</div><div><a class="entity_attr_value__osxn8" href="/nap/mmtis/public/api/v1/download/blob/Asset/205315/resource">Download</a></div></div><div class="entity_attribute__kE8Q6"><div class="entity_attr_name__ZCFH_">Ultima risorsa validata</div><div><a class="entity_attr_value__osxn8" href="/nap/mmtis/public/api/v1/download/blob/Asset/205315/checkedResource">Download</a></div></div><div 
-catalogo nazionale non letto: RuntimeError nessuna azienda nella pagina
-nomi corretti in routes.txt: 55
-nomi corretti in stops.txt: 7662
-nomi corretti in routes.txt: 97
 fonti scaricate: 79 su 79
-roma nuovo 404438 {"fermate": 5708, "linee": 429, "percorsi": 1145, "profili": 18270, "passaggi": 3874896, "estratto": 1037546, "ferro": 7, "bus": 422} 22s
-milano nuovo 138098 {"fermate": 2905, "linee": 168, "percorsi": 768, "profili": 8102, "passaggi": 1320812, "estratto": 409278, "ferro": 22, "bus": 146} 12s milano-0: bus: 3 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12)
-torino nuovo 186181 {"fermate": 4492, "linee": 214, "percorsi": 1446, "profili": 8944, "passaggi": 1394660, "estratto": 555324, "ferro": 11, "bus": 203} 9s
+roma nuovo 404438 {"fermate": 5708, "linee": 429, "percorsi": 1145, "profili": 18270, "passaggi": 3874896, "estratto": 1037546, "ferro": 7, "bus": 422} 28s
+milano nuovo 138098 {"fermate": 2905, "linee": 168, "percorsi": 768, "profili": 8102, "passaggi": 1320812, "estratto": 409278, "ferro": 22, "bus": 146} 14s milano-0: bus: 3 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12)
+torino nuovo 186181 {"fermate": 4492, "linee": 214, "percorsi": 1446, "profili": 8944, "passaggi": 1394660, "estratto": 555324, "ferro": 11, "bus": 203} 10s
 napoli nuovo 81535 {"fermate": 1947, "linee": 106, "percorsi": 239, "profili": 5322, "passaggi": 367410, "estratto": 242648, "ferro": 8, "bus": 98} 2s napoli-0: 421: 1 giorni con poche corse, rifatti su giorni uguali (26/12) napoli-0: 412: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
 genova nuovo 100415 {"fermate": 2507, "linee": 150, "percorsi": 594, "profili": 5919, "passaggi": 516821, "estratto": 289516, "ferro": 3, "bus": 147} 3s
 bologna nuovo 110531 {"fermate": 3640, "linee": 234, "percorsi": 1581, "profili": 3914, "passaggi": 580256, "estratto": 302291, "ferro": 1, "bus": 233} 3s
 ferrara nuovo 40017 {"fermate": 1665, "linee": 76, "percorsi": 698, "profili": 924, "passaggi": 63997, "estratto": 89574, "ferro": 0, "bus": 76} 0s
-firenze nuovo 144460 {"fermate": 4130, "linee": 164, "percorsi": 1393, "profili": 5716, "passaggi": 884311, "estratto": 385432, "ferro": 2, "bus": 162} 19s
+firenze nuovo 144460 {"fermate": 4130, "linee": 164, "percorsi": 1393, "profili": 5716, "passaggi": 884311, "estratto": 385432, "ferro": 2, "bus": 162} 23s
 pisa nuovo 15516 {"fermate": 841, "linee": 39, "percorsi": 207, "profili": 216, "passaggi": 58406, "estratto": 33852, "ferro": 0, "bus": 39} 1s
 livorno nuovo 10365 {"fermate": 471, "linee": 27, "percorsi": 128, "profili": 179, "passaggi": 50779, "estratto": 23488, "ferro": 0, "bus": 27} 1s
 lucca nuovo 14740 {"fermate": 710, "linee": 41, "percorsi": 187, "profili": 250, "passaggi": 33138, "estratto": 31570, "ferro": 0, "bus": 41} 1s
@@ -185,46 +182,46 @@ siena nuovo 22738 {"fermate": 642, "linee": 130, "percorsi": 532, "profili": 695
 arezzo nuovo 15742 {"fermate": 616, "linee": 37, "percorsi": 169, "profili": 337, "passaggi": 32246, "estratto": 35104, "ferro": 0, "bus": 37} 1s
 grosseto nuovo 8234 {"fermate": 261, "linee": 39, "percorsi": 200, "profili": 251, "passaggi": 13578, "estratto": 17245, "ferro": 0, "bus": 39} 0s
 empoli nuovo 61826 {"fermate": 2584, "linee": 116, "percorsi": 1065, "profili": 1379, "passaggi": 98132, "estratto": 139661, "ferro": 0, "bus": 116} 1s
-pontedera nuovo 29006 {"fermate": 1546, "linee": 57, "percorsi": 582, "profili": 623, "passaggi": 25568, "estratto": 70587, "ferro": 0, "bus": 57} 0s
+pontedera nuovo 29006 {"fermate": 1546, "linee": 57, "percorsi": 582, "profili": 623, "passaggi": 25568, "estratto": 70587, "ferro": 0, "bus": 57} 1s
 piombino nuovo 39711 {"fermate": 1889, "linee": 64, "percorsi": 571, "profili": 594, "passaggi": 44157, "estratto": 89394, "ferro": 0, "bus": 64} 1s
-follonica nuovo 36837 {"fermate": 1447, "linee": 93, "percorsi": 667, "profili": 825, "passaggi": 36185, "estratto": 80972, "ferro": 0, "bus": 93} 1s
-montecatini nuovo 16099 {"fermate": 664, "linee": 36, "percorsi": 260, "profili": 302, "passaggi": 18316, "estratto": 36194, "ferro": 0, "bus": 36} 0s
-valdarno nuovo 20289 {"fermate": 649, "linee": 36, "percorsi": 480, "profili": 642, "passaggi": 23839, "estratto": 51729, "ferro": 0, "bus": 36} 0s
+follonica nuovo 36837 {"fermate": 1447, "linee": 93, "percorsi": 667, "profili": 825, "passaggi": 36185, "estratto": 80970, "ferro": 0, "bus": 93} 1s
+montecatini nuovo 16099 {"fermate": 664, "linee": 36, "percorsi": 260, "profili": 302, "passaggi": 18316, "estratto": 36194, "ferro": 0, "bus": 36} 1s
+valdarno nuovo 20289 {"fermate": 649, "linee": 36, "percorsi": 480, "profili": 642, "passaggi": 23839, "estratto": 51729, "ferro": 0, "bus": 36} 1s
 chiusi nuovo 15380 {"fermate": 692, "linee": 29, "percorsi": 213, "profili": 245, "passaggi": 11263, "estratto": 35100, "ferro": 0, "bus": 29} 0s
 mugello nuovo 15597 {"fermate": 399, "linee": 20, "percorsi": 418, "profili": 631, "passaggi": 19886, "estratto": 39960, "ferro": 0, "bus": 20} 0s
-garfagnana nuovo 22760 {"fermate": 1061, "linee": 46, "percorsi": 384, "profili": 470, "passaggi": 18603, "estratto": 51677, "ferro": 0, "bus": 46} 0s
+garfagnana nuovo 22760 {"fermate": 1061, "linee": 46, "percorsi": 384, "profili": 470, "passaggi": 18603, "estratto": 51677, "ferro": 0, "bus": 46} 1s
 lunigiana nuovo 17468 {"fermate": 750, "linee": 42, "percorsi": 339, "profili": 418, "passaggi": 12304, "estratto": 38301, "ferro": 0, "bus": 42} 0s
-massa nuovo 12499 {"fermate": 488, "linee": 38, "percorsi": 212, "profili": 260, "passaggi": 32640, "estratto": 25531, "ferro": 0, "bus": 38} 0s
-viareggio nuovo 10255 {"fermate": 433, "linee": 22, "percorsi": 163, "profili": 216, "passaggi": 21646, "estratto": 22161, "ferro": 0, "bus": 22} 0s
-prato-pistoia nuovo 44752 {"fermate": 1928, "linee": 78, "percorsi": 646, "profili": 861, "passaggi": 146239, "estratto": 100804, "ferro": 0, "bus": 78} 1s
-venezia nuovo 43674 {"fermate": 1516, "linee": 118, "percorsi": 964, "profili": 1056, "passaggi": 168916, "estratto": 100131, "ferro": 2, "bus": 94} 5s
+massa nuovo 12499 {"fermate": 488, "linee": 38, "percorsi": 212, "profili": 260, "passaggi": 32640, "estratto": 25531, "ferro": 0, "bus": 38} 1s
+viareggio nuovo 10255 {"fermate": 433, "linee": 22, "percorsi": 163, "profili": 216, "passaggi": 21646, "estratto": 22161, "ferro": 0, "bus": 22} 1s
+prato-pistoia nuovo 44752 {"fermate": 1928, "linee": 78, "percorsi": 646, "profili": 861, "passaggi": 146239, "estratto": 100804, "ferro": 0, "bus": 78} 2s
+venezia nuovo 43674 {"fermate": 1516, "linee": 118, "percorsi": 964, "profili": 1056, "passaggi": 168916, "estratto": 100131, "ferro": 2, "bus": 94} 6s
 treviso nuovo 68329 {"fermate": 2868, "linee": 133, "percorsi": 1092, "profili": 1531, "passaggi": 114717, "estratto": 163136, "ferro": 0, "bus": 133} 1s
 trento nuovo 21582 {"fermate": 759, "linee": 36, "percorsi": 496, "profili": 504, "passaggi": 88206, "estratto": 51573, "ferro": 1, "bus": 35} 0s
-bolzano nuovo 28899 {"fermate": 971, "linee": 97, "percorsi": 514, "profili": 710, "passaggi": 149276, "estratto": 68233, "ferro": 5, "bus": 92} 1s
+bolzano nuovo 28899 {"fermate": 971, "linee": 97, "percorsi": 514, "profili": 710, "passaggi": 149276, "estratto": 68233, "ferro": 5, "bus": 92} 2s
 parma nuovo 64513 {"fermate": 2594, "linee": 155, "percorsi": 925, "profili": 1224, "passaggi": 143159, "estratto": 154340, "ferro": 0, "bus": 155} 1s
-varese nuovo 42907 {"fermate": 1692, "linee": 41, "percorsi": 609, "profili": 946, "passaggi": 86422, "estratto": 113116, "ferro": 0, "bus": 41} 0s
-bari nuovo 21486 {"fermate": 962, "linee": 41, "percorsi": 110, "profili": 458, "passaggi": 143441, "estratto": 50986, "ferro": 0, "bus": 41} 0s
+varese nuovo 42907 {"fermate": 1692, "linee": 41, "percorsi": 609, "profili": 946, "passaggi": 86422, "estratto": 113116, "ferro": 0, "bus": 41} 1s
+bari nuovo 21486 {"fermate": 962, "linee": 41, "percorsi": 110, "profili": 458, "passaggi": 143441, "estratto": 50986, "ferro": 0, "bus": 41} 1s
 lecce nuovo 5492 {"fermate": 214, "linee": 20, "percorsi": 46, "profili": 77, "passaggi": 21250, "estratto": 8860, "ferro": 0, "bus": 20} 0s
-taranto nuovo 23286 {"fermate": 858, "linee": 27, "percorsi": 166, "profili": 328, "passaggi": 111385, "estratto": 59599, "ferro": 0, "bus": 27} 0s
-brindisi nuovo 9275 {"fermate": 354, "linee": 14, "percorsi": 55, "profili": 165, "passaggi": 27488, "estratto": 29283, "ferro": 0, "bus": 13} 0s
+taranto nuovo 23286 {"fermate": 858, "linee": 27, "percorsi": 166, "profili": 328, "passaggi": 111385, "estratto": 59599, "ferro": 0, "bus": 27} 1s
+brindisi nuovo 9275 {"fermate": 354, "linee": 14, "percorsi": 55, "profili": 165, "passaggi": 27488, "estratto": 29283, "ferro": 0, "bus": 13} 1s
 palermo nuovo 45060 {"fermate": 1298, "linee": 66, "percorsi": 158, "profili": 2096, "passaggi": 292775, "estratto": 119534, "ferro": 4, "bus": 62} 1s
 catania nuovo 29172 {"fermate": 1393, "linee": 50, "percorsi": 103, "profili": 566, "passaggi": 113861, "estratto": 64106, "ferro": 0, "bus": 50} 1s catania-1: ValueError nessuna corsa nei prossimi giorni
 messina nuovo 26092 {"fermate": 1208, "linee": 72, "percorsi": 299, "profili": 405, "passaggi": 95233, "estratto": 66389, "ferro": 0, "bus": 72} 0s
-cagliari nuovo 34895 {"fermate": 952, "linee": 55, "percorsi": 196, "profili": 1660, "passaggi": 214993, "estratto": 113356, "ferro": 2, "bus": 53} 1s
+cagliari nuovo 34895 {"fermate": 952, "linee": 55, "percorsi": 196, "profili": 1660, "passaggi": 214993, "estratto": 113356, "ferro": 2, "bus": 53} 2s
 sassari nuovo 21615 {"fermate": 887, "linee": 47, "percorsi": 109, "profili": 784, "passaggi": 78541, "estratto": 68429, "ferro": 1, "bus": 46} 1s
 olbia nuovo 7762 {"fermate": 404, "linee": 15, "percorsi": 65, "profili": 95, "passaggi": 13352, "estratto": 16432, "ferro": 0, "bus": 15} 0s
 nuoro nuovo 4944 {"fermate": 293, "linee": 15, "percorsi": 26, "profili": 52, "passaggi": 13443, "estratto": 12936, "ferro": 0, "bus": 15} 0s
-sardegna nuovo 100883 {"fermate": 3380, "linee": 269, "percorsi": 2392, "profili": 2463, "passaggi": 88978, "estratto": 227219, "ferro": 3, "bus": 266} 0s
-calabria nuovo 127789 {"fermate": 4733, "linee": 674, "percorsi": 2806, "profili": 3236, "passaggi": 55156, "estratto": 306732, "ferro": 0, "bus": 674} 1s
-emilia nuovo 135290 {"fermate": 5495, "linee": 198, "percorsi": 2174, "profili": 3277, "passaggi": 282225, "estratto": 331903, "ferro": 0, "bus": 198} 1s
+sardegna nuovo 100883 {"fermate": 3380, "linee": 269, "percorsi": 2392, "profili": 2463, "passaggi": 88978, "estratto": 227219, "ferro": 3, "bus": 266} 1s
+calabria nuovo 127789 {"fermate": 4733, "linee": 674, "percorsi": 2806, "profili": 3236, "passaggi": 55156, "estratto": 306732, "ferro": 0, "bus": 674} 2s
+emilia nuovo 135290 {"fermate": 5495, "linee": 198, "percorsi": 2174, "profili": 3277, "passaggi": 282225, "estratto": 331903, "ferro": 0, "bus": 198} 2s
 romagna nuovo 94439 {"fermate": 4683, "linee": 132, "percorsi": 1387, "profili": 1811, "passaggi": 183262, "estratto": 223744, "ferro": 0, "bus": 132} 1s
-bergamo nuovo 129923 {"fermate": 3496, "linee": 102, "percorsi": 2159, "profili": 5719, "passaggi": 223529, "estratto": 350133, "ferro": 4, "bus": 98} 2s bergamo-4: bus: 5 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 04/01, 05/01)
+bergamo nuovo 129923 {"fermate": 3496, "linee": 102, "percorsi": 2159, "profili": 5719, "passaggi": 223529, "estratto": 350133, "ferro": 4, "bus": 98} 3s bergamo-4: bus: 5 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 04/01, 05/01)
 brescia nuovo 109764 {"fermate": 3145, "linee": 90, "percorsi": 1979, "profili": 3802, "passaggi": 304001, "estratto": 303788, "ferro": 1, "bus": 89} 2s brescia-2: bus: 3 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12)
 mantova nuovo 34675 {"fermate": 1449, "linee": 53, "percorsi": 740, "profili": 945, "passaggi": 56156, "estratto": 81140, "ferro": 0, "bus": 53} 1s
 cremona nuovo 23338 {"fermate": 1115, "linee": 37, "percorsi": 305, "profili": 329, "passaggi": 20179, "estratto": 57633, "ferro": 0, "bus": 37} 0s
 pavia nuovo 55195 {"fermate": 1287, "linee": 99, "percorsi": 807, "profili": 2560, "passaggi": 129871, "estratto": 141598, "ferro": 0, "bus": 99} 2s
 monza nuovo 49297 {"fermate": 1414, "linee": 55, "percorsi": 560, "profili": 2214, "passaggi": 152559, "estratto": 140199, "ferro": 0, "bus": 55} 0s
-lodi nuovo 80705 {"fermate": 2267, "linee": 108, "percorsi": 1381, "profili": 2848, "passaggi": 132766, "estratto": 211642, "ferro": 0, "bus": 108} 2s lodi-0: bus: 2 giorni con poche corse, rifatti su giorni uguali (04/01, 05/01)
+lodi nuovo 80705 {"fermate": 2267, "linee": 108, "percorsi": 1381, "profili": 2848, "passaggi": 132766, "estratto": 211642, "ferro": 0, "bus": 108} 3s lodi-0: bus: 2 giorni con poche corse, rifatti su giorni uguali (04/01, 05/01)
 lecco nuovo 32689 {"fermate": 1200, "linee": 37, "percorsi": 601, "profili": 837, "passaggi": 42718, "estratto": 80892, "ferro": 0, "bus": 37} 0s
 como nuovo 80938 {"fermate": 2861, "linee": 71, "percorsi": 1304, "profili": 1841, "passaggi": 124300, "estratto": 217347, "ferro": 0, "bus": 71} 1s
 sondrio nuovo 24524 {"fermate": 1111, "linee": 37, "percorsi": 303, "profili": 405, "passaggi": 13332, "estratto": 81153, "ferro": 0, "bus": 37} 0s
@@ -240,15 +237,15 @@ pescara nuovo 56022 {"fermate": 2539, "linee": 2, "percorsi": 506, "profili": 73
 salerno nuovo 88268 {"fermate": 4225, "linee": 9, "percorsi": 982, "profili": 1616, "passaggi": 135720, "estratto": 211491, "ferro": 0, "bus": 9} 1s
 campania nuovo 104563 {"fermate": 4713, "linee": 1, "percorsi": 1807, "profili": 2319, "passaggi": 141153, "estratto": 217532, "ferro": 0, "bus": 1} 1s campania-0: bus: 1 giorni con poche corse, rifatti su giorni uguali (06/01)
 foggia nuovo 14263 {"fermate": 727, "linee": 55, "percorsi": 99, "profili": 258, "passaggi": 36173, "estratto": 39118, "ferro": 0, "bus": 55} 0s
-padova nuovo 74631 {"fermate": 2660, "linee": 97, "percorsi": 1140, "profili": 2298, "passaggi": 215484, "estratto": 176038, "ferro": 1, "bus": 96} 1s padova-1: bus: 6 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 02/01, 04/01, 05/01)
+padova nuovo 74320 {"fermate": 2660, "linee": 85, "percorsi": 1139, "profili": 2298, "passaggi": 215484, "estratto": 175460, "ferro": 1, "bus": 84} 2s padova-1: bus: 6 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 02/01, 04/01, 05/01)
 verona nuovo 64864 {"fermate": 2566, "linee": 136, "percorsi": 1281, "profili": 1661, "passaggi": 188562, "estratto": 160073, "ferro": 0, "bus": 136} 1s
 jesolo nuovo 31275 {"fermate": 1005, "linee": 46, "percorsi": 616, "profili": 848, "passaggi": 41790, "estratto": 74469, "ferro": 0, "bus": 46} 0s
-trieste nuovo 87549 {"fermate": 2046, "linee": 114, "percorsi": 959, "profili": 4650, "passaggi": 339838, "estratto": 258115, "ferro": 0, "bus": 114} 3s
+trieste nuovo 87549 {"fermate": 2046, "linee": 114, "percorsi": 959, "profili": 4650, "passaggi": 339838, "estratto": 258115, "ferro": 0, "bus": 114} 4s
 udine nuovo 131357 {"fermate": 4538, "linee": 222, "percorsi": 2242, "profili": 3927, "passaggi": 147428, "estratto": 340035, "ferro": 0, "bus": 222} 0s
 pordenone nuovo 62537 {"fermate": 2251, "linee": 92, "percorsi": 1084, "profili": 1716, "passaggi": 48584, "estratto": 149698, "ferro": 0, "bus": 92} 0s
 molise nuovo 21891 {"fermate": 556, "linee": 122, "percorsi": 714, "profili": 796, "passaggi": 8066, "estratto": 38546, "ferro": 0, "bus": 122} 0s
 trani nuovo 1560 {"fermate": 61, "linee": 4, "percorsi": 15, "profili": 20, "passaggi": 3545, "estratto": 3483, "ferro": 0, "bus": 4} 0s
-laspezia nuovo 50485 {"fermate": 1782, "linee": 34, "percorsi": 1075, "profili": 1366, "passaggi": 117753, "estratto": 135074, "ferro": 0, "bus": 34} 1s
-savona nuovo 59383 {"fermate": 2914, "linee": 87, "percorsi": 635, "profili": 746, "passaggi": 84957, "estratto": 168002, "ferro": 0, "bus": 87} 0s
+laspezia nuovo 51970 {"fermate": 1782, "linee": 154, "percorsi": 1077, "profili": 1366, "passaggi": 117753, "estratto": 136017, "ferro": 0, "bus": 154} 1s
+savona nuovo 59383 {"fermate": 2914, "linee": 87, "percorsi": 635, "profili": 746, "passaggi": 84957, "estratto": 168002, "ferro": 0, "bus": 87} 1s
 imperia nuovo 34543 {"fermate": 1649, "linee": 79, "percorsi": 371, "profili": 480, "passaggi": 69196, "estratto": 85432, "ferro": 0, "bus": 79} 0s
-in tutto 81 città, 4441054 byte
+in tutto 81 città, 4442228 byte

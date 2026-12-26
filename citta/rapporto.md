@@ -1,6 +1,6 @@
 ### Orari delle città, 2026-12-26
 
-81 città, 4337 KB in tutto.
+81 città, 4338 KB in tutto.
 
 | Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |
 |---|---|---|---|---|---|---|---|
@@ -74,7 +74,7 @@
 | Salerno | nuovo | 86 | 4225 | 0 + 9 | 1616 | 2027-01-31 | www.cciss.it, www.cciss.it |
 | Avellino, Benevento e Caserta | nuovo | 102 | 4713 | 0 + 1 | 2319 | 2027-01-05 | www.cciss.it |
 | Foggia | nuovo | 14 | 727 | 0 + 55 | 258 | 2027-02-04 | www.cciss.it |
-| Padova | nuovo | 73 | 2660 | 1 + 96 | 2298 | 2026-12-27 | gtfs-biv.fsbusitalia.com, www.cciss.it |
+| Padova | nuovo | 73 | 2660 | 1 + 84 | 2298 | 2026-12-27 | gtfs-biv.fsbusitalia.com, www.cciss.it |
 | Verona | nuovo | 63 | 2566 | 0 + 136 | 1661 | 2027-01-21 | www.cciss.it |
 | San Donà, Jesolo e Portogruaro | nuovo | 31 | 1005 | 0 + 46 | 848 | 2027-01-21 | www.cciss.it |
 | Trieste e Gorizia | nuovo | 85 | 2046 | 0 + 114 | 4650 | 2027-02-04 | www.cciss.it |
@@ -82,7 +82,7 @@
 | Pordenone | nuovo | 61 | 2251 | 0 + 92 | 1716 | 2027-02-04 |  |
 | Molise | nuovo | 21 | 556 | 0 + 122 | 796 | 2026-12-31 | www.cciss.it |
 | Trani | nuovo | 2 | 61 | 0 + 4 | 20 | 2027-02-04 | www.cciss.it |
-| La Spezia | nuovo | 49 | 1782 | 0 + 34 | 1366 | 2027-02-04 | www.cciss.it |
+| La Spezia | nuovo | 51 | 1782 | 0 + 154 | 1366 | 2027-02-04 | www.cciss.it |
 | Savona | nuovo | 58 | 2914 | 0 + 87 | 746 | 2026-12-25 | www.cciss.it |
 | Imperia e Sanremo | nuovo | 34 | 1649 | 0 + 79 | 480 | 2027-02-04 | www.cciss.it |
 
