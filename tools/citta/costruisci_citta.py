@@ -231,6 +231,7 @@ class Fonte:
         tipi = {int(k): v for k, v in conf.get("tipi", {}).items()}
         visti = defaultdict(int)
         for rid, ag, corto, lungo, tipo, colore in tabella(z, "routes.txt", ("route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color")):
+            corto = "" if corto in ("None", "null") else corto  # chi converte male i suoi dati
             visti[f"{tipo} {corto}"[:20]] += 1
             m = tipi.get(intero(tipo), modo(intero(tipo)))
             for cerca, metti in conf.get("nomi", []):

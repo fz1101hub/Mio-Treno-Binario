@@ -39,7 +39,7 @@
       {"pagina": "https://solweb.tper.it/web/tools/open-data/open-data.aspx", "modello": "filename=gommagtfsfe&(?:amp;)?version=(\\d{8})", "url": ["https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsfe&version={versione}&format=zip"], "versione": "20260904", "azienda": "TPER", "attribuzione": "TPER S.p.A., CC BY 3.0 IT"}]},
     {"id": "firenze", "nome": "Firenze", "riquadro": [43.66, 43.92, 11.0, 11.42], "fonti": [
       {"id": "gest", "url": ["https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/1f62d551-65f4-49f8-9a99-e19b02077be3/download/gest.gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / GEST S.p.A., CC BY 4.0"},
-      {"id": "toscana", "nomi": [["^0g(?=\\d)", "G"]], "url": ["https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / Autolinee Toscane, CC BY 4.0", "senza": ["GEST", "Trenitalia", "TFT", "Trasporto Ferroviario Toscano"]}]},
+      {"id": "toscana", "nomi": [["^0g(?=\\d)", "G"], ["^0o(?=\\d)", "O"]], "url": ["https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / Autolinee Toscane, CC BY 4.0", "senza": ["GEST", "Trenitalia", "TFT", "Trasporto Ferroviario Toscano"]}]},
     {"id": "pisa", "nome": "Pisa", "riquadro": [43.64, 43.79, 10.25, 10.52], "fonti": [
       {"id": "toscana"}]},
     {"id": "livorno", "nome": "Livorno", "riquadro": [43.46, 43.62, 10.27, 10.41], "fonti": [
@@ -166,7 +166,7 @@
       {"nap": "IT-ITF3-AIR", "azienda": "AIR Campania", "attribuzione": "AIR Campania (NAP CCISS)"}]},
     {"id": "foggia", "nome": "Foggia", "fonti": [
       {"nap": "IT-ITF4-ATAF", "campi": {"linea": "Description"}, "azienda": "ATAF", "attribuzione": "ATAF (NAP CCISS)"}]},
-    {"id": "padova", "nome": "Padova", "fonti": [{"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}, {"nap": "IT-ITH3-BIV", "campi": {"linea": "Description", "fermata": "Description"}, "azienda": "Busitalia Veneto", "nomi": [["^LINEA (?:URBANA|CONURBATA) (\\S+).*$", "\\1"], [" \\(.*$", ""]], "fermate": [["\\s+R$", ""]], "attribuzione": "Busitalia Veneto (NAP CCISS)"}]},
+    {"id": "padova", "nome": "Padova", "fonti": [{"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}, {"nap": "IT-ITH3-BIV", "campi": {"linea": "Description", "fermata": "Description"}, "azienda": "Busitalia Veneto", "nomi": [["^LINEA (?:URBANA|CONURBATA) (\\S+).*$", "\\1"], [" \\(.*$", ""], ["^([^-]+?) ?-.*- ?([^-]+)$", "\\1-\\2"], [" ?- ?", "-"]], "fermate": [["\\s+R$", ""]], "attribuzione": "Busitalia Veneto (NAP CCISS)"}]},
     {"id": "verona", "nome": "Verona", "fonti": [{"nap": "IT-ITH3-ATV", "azienda": "ATV", "fermate": [["\\s+(?:[AB]|[A-F]\\d)$", ""]], "attribuzione": "ATV Verona (NAP CCISS)"}]},
     {"id": "jesolo", "nome": "San Donà, Jesolo e Portogruaro", "fonti": [{"nap": "IT-ITH3-ATVO", "azienda": "ATVO", "nomi": [["^.{9,}$", "ATVO"]], "fermate": [["\\s*\\*+$", ""]], "attribuzione": "ATVO (NAP CCISS)"}]},
     {"id": "trieste", "nome": "Trieste e Gorizia", "riquadro": [45.57, 46.02, 13.36, 13.95], "fonti": [{"id": "fvg", "nap": "IT-ITH4-TPLFVG", "azienda": "TPL FVG", "attribuzione": "TPL FVG (NAP CCISS)"}]},
