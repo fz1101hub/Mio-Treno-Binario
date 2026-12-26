@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: '11 4 * * 1'
   workflow_dispatch:
+    inputs:
+      esplora:
+        description: 'Invece di fare i pacchetti, guarda che orari ci sono nel catalogo nazionale (rapporto citta/esplora.md)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['tools/citta/**', '.github/workflows/citta.yml']
@@ -21,7 +26,23 @@ concurrency:
   group: citta
   cancel-in-progress: false
 jobs:
+  esplora:
+    if: github.event_name == 'workflow_dispatch' && inputs.esplora
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Catalogo nazionale
+        # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
+        run: |
+          mkdir -p out
+          python3 -I tools/citta/catalogo_nap.py catalogo out/catalogo-nap.json | tee out/catalogo.txt
+          python3 -I tools/citta/catalogo_nap.py esplora out/catalogo-nap.json "$RUNNER_TEMP/esplora" out/esplora.md $(cat tools/citta/altre-fonti.txt)
+      - name: Rapporto
+        if: always()
+        run: bash .github/scripts/pubblica-esito.sh out citta-esplora
   citta:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.esplora) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

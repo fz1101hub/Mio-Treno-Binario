@@ -1,0 +1,170 @@
+"""Il catalogo pubblico del National Access Point (CCISS, Ministero delle Infrastrutture e dei Trasporti): quali aziende di
+trasporto ci sono e con che numero si scarica il loro orario NeTEx di livello 1.
+
+Uso (in CI, sempre con python3 -I; quello che si scarica sono dati non fidati):
+    python3 -I tools/citta/catalogo_nap.py catalogo <uscita.json>
+        scrive {"IT-ITH5-SETA-MOREPC": {"file": 399084, "dataset": 1561, "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"}, …}
+    python3 -I tools/citta/catalogo_nap.py esplora <catalogo.json> <cartella-archivi> <uscita.md> [altri GTFS: nome=indirizzo …]
+        scarica gli orari dei bus del catalogo e degli indirizzi in più, e per ognuno dice aziende, linee, corse, giorni e zona:
+        serve a scegliere cosa mettere in citta.json. Non pubblica niente.
+
+Quando un'azienda manda un orario nuovo il numero del file può cambiare, il nome no: per questo si guarda ogni volta.
+"""
+import html
+import json
+import os
+import re
+import sys
+import time
+import zipfile
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+sys.path.insert(0, os.path.join(os.path.dirname(QUI), "orari"))
+
+import aggiorna_orari as orari  # noqa: E402
+import netex_gtfs  # noqa: E402
+
+BASE = "https://www.cciss.it"
+ELENCO = BASE + "/nap/mmtis/public/catalog/Dataset"
+FILE = BASE + "/nap/mmtis/public/api/v1/download/blob/Asset/{}/{}"
+# Che cosa non è un orario di mezzi urbani, o ce l'abbiamo già.
+FUORI = re.compile(r"TRENITALIA|ITALO|FLIXBUS|TRENORD|PARK|SH-MOB|VOLI|OpenCharge|BIT-MOBILITY|DOTT|PIKYRENT|Bike|VAIMOO|SKI|FUNBUS|NAV-", re.IGNORECASE)
+
+
+def pagina(url, cartella):
+    percorso = os.path.join(cartella, "pagina.html")
+    orari.scarica(url, percorso)
+    return open(percorso, encoding="utf-8", errors="replace").read()
+
+
+def pagine_elenco(cartella):
+    """Le pagine dell'elenco, seguendo i numeri in fondo a ognuna."""
+    da_fare, viste = [ELENCO], {}
+    while da_fare and len(viste) < 20:
+        u = da_fare.pop(0)
+        if u in viste:
+            continue
+        viste[u] = pagina(u, cartella)
+        for x in re.findall(r'href="([^"]*catalog/Dataset\?[^"]+)"', viste[u]):
+            x = html.unescape(x)
+            x = BASE + x if x.startswith("/") else x
+            if x.startswith(ELENCO + "?") and re.search(r"page", x) and x not in viste and not re.search(r"facet|format|tag|sort", x, re.IGNORECASE):
+                da_fare.append(x)
+    return viste
+
+
+def catalogo(uscita):
+    cartella = os.environ.get("RUNNER_TEMP", "/tmp")
+    elenco = pagine_elenco(cartella)
+    dataset = {}
+    for testo in elenco.values():
+        dataset.update(dict.fromkeys(re.findall(r'catalog/Dataset/(\d+)"', testo)))
+    fuori = {}
+    for d in dataset:
+        try:
+            testo = pagina(f"{ELENCO}/{d}", cartella)
+        except RuntimeError as e:
+            print("dataset", d, e)
+            continue
+        titolo = re.search(r"((?:RAP|OAP)[^<]*NeTEx[^<]*Livello (\d))", testo)
+        titolo = " ".join(html.unescape(titolo.group(1)).split()) if titolo else ""
+        nomi = [(m.start(), html.unescape(m.group(1)).strip()) for m in re.finditer(r">\s*(IT-IT[A-Z0-9]*-[^<]*?)\s*-\s*Profilo NeTEx", testo)]
+        file = [(m.start(), int(m.group(1))) for m in re.finditer(r"blob/Asset/(\d+)/", testo)]
+        dataset[d] = (titolo, len(nomi))
+        if not re.search(r"Livello 1\b", titolo):
+            continue
+        for i, (posto, nome) in enumerate(nomi):
+            fine = nomi[i + 1][0] if i + 1 < len(nomi) else len(testo)
+            suoi = [n for p, n in file if posto <= p < fine]
+            if suoi and nome not in fuori:
+                fuori[nome] = {"file": suoi[-1], "dataset": int(d), "titolo": titolo}
+    print(len(elenco), "pagine,", len(dataset), "dataset:")
+    for d, v in dataset.items():
+        print(" ", d, v)
+    if not fuori:
+        # Per capire com'è cambiata la pagina.
+        print(next(iter(elenco.values()), "")[:3000])
+        posto = testo.find("blob/Asset/") if dataset else -1
+        print(testo[max(posto - 3000, 0):posto + 300] if posto >= 0 else "nessun file nella pagina")
+        raise SystemExit("nessuna azienda nel catalogo")
+    json.dump(fuori, open(uscita, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
+    print(len(fuori), "aziende con l'orario di livello 1")
+
+
+def scarica_netex(numero, nome, grezzo, gtfs):
+    """L'ultimo file controllato dal NAP, o se manca l'ultimo ricevuto; convertito in GTFS."""
+    errori = []
+    for quale in ("checkedResource", "resource"):
+        try:
+            orari.scarica(FILE.format(numero, quale), grezzo)
+            netex_gtfs.convert(Path(grezzo), Path(gtfs), source_label=nome)
+            return FILE.format(numero, quale)
+        except Exception as e:  # noqa: BLE001 - si prova l'altro
+            errori.append(f"{quale}: {type(e).__name__} {orari.pulito(e, 120)}")
+        finally:
+            if os.path.exists(grezzo):
+                os.remove(grezzo)
+    raise RuntimeError("; ".join(errori))
+
+
+def esamina(lavoro):
+    import costruisci_citta as citta
+    nome, numero, url, archivi = lavoro
+    inizio = time.time()
+    base = os.path.join(archivi, re.sub(r"\W+", "-", nome))
+    try:
+        if numero:
+            scarica_netex(numero, nome, base + ".grezzo", base + ".zip")
+        else:
+            orari.scarica(url, base + ".zip")
+        z = zipfile.ZipFile(base + ".zip")
+        aziende = sorted({n for _, n in citta.tabella(z, "agency.txt", ("agency_id", "agency_name"))})
+        linee = list(citta.tabella(z, "routes.txt", ("route_type", "route_short_name", "route_long_name")))
+        tipi = Counter(t for t, _, _ in linee)
+        fermate = {s: (float(a), float(o)) for s, a, o in citta.tabella(z, "stops.txt", ("stop_id", "stop_lat", "stop_lon")) if a and o}
+        corse = Counter(s for s, in citta.tabella(z, "trips.txt", ("service_id",)))
+        date = [x for r in citta.tabella(z, "calendar.txt", ("start_date", "end_date")) for x in r]
+        date += [d for d, t in citta.tabella(z, "calendar_dates.txt", ("date", "exception_type")) if t == "1"]
+        la = sorted(p[0] for p in fermate.values())
+        lo = sorted(p[1] for p in fermate.values())
+        n = len(la)
+        zona = f"{la[n // 20]:.2f}–{la[-1 - n // 20]:.2f}, {lo[n // 20]:.2f}–{lo[-1 - n // 20]:.2f}" if n else ""
+        # Le zone con più fermate (un decimo di grado): dicono quali città ci sono.
+        dense = ", ".join(f"{a / 10:.1f}/{o / 10:.1f}×{k}" for (a, o), k in Counter((round(p[0] * 10), round(p[1] * 10)) for p in fermate.values()).most_common(5))
+        esempi = ", ".join(sorted({c or l[:20] for _, c, l in linee})[:12])
+        return (nome, f"| {nome} | {'; '.join(aziende)[:90]} | {dict(tipi)} | {len(fermate)} | {sum(corse.values())} | {min(date, default='')}–{max(date, default='')} | {zona} | {dense} | {esempi} | "
+                f"{os.path.getsize(base + '.zip') // 1024} KB, {time.time() - inizio:.0f} s |".replace("\n", " "))
+    except Exception as e:  # noqa: BLE001 - ogni azienda è a sé
+        return nome, f"| {nome} | **{type(e).__name__}** {orari.pulito(e, 300)} | | | | | | | | {time.time() - inizio:.0f} s |"
+    finally:
+        for f in (base + ".zip", base + ".grezzo"):
+            if os.path.exists(f):
+                os.remove(f)
+
+
+def esplora(elenco, archivi, uscita, altri):
+    os.makedirs(archivi, exist_ok=True)
+    nap = json.load(open(elenco, encoding="utf-8"))
+    lavori = [(n, v["file"], "", archivi) for n, v in sorted(nap.items()) if not FUORI.search(n)]
+    lavori += [(a.partition("=")[0], 0, a.partition("=")[2], archivi) for a in altri]
+    righe = {}
+    with ProcessPoolExecutor(3) as gruppo:
+        for nome, riga in gruppo.map(esamina, lavori):
+            print(riga, flush=True)
+            righe[nome] = riga
+    with open(uscita, "w", encoding="utf-8") as f:
+        f.write("| Nome | Aziende | Tipi di linea | Fermate | Corse | Giorni | Zona | Dove di più | Linee | Peso |\n|---|---|---|---|---|---|---|---|---|---|\n")
+        f.write("\n".join(righe[n] for n, *_ in lavori) + "\n")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "catalogo":
+        catalogo(sys.argv[2])
+    elif len(sys.argv) >= 5 and sys.argv[1] == "esplora":
+        esplora(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
+    else:
+        raise SystemExit(__doc__)

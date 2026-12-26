@@ -253,7 +253,7 @@ fun ContenutoImpostazioni(s: StatoImpostazioni, azioni: AzioniImpostazioni) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(Testi.t(Chiave.LINGUA), style = stile(15, FontWeight.Medium, p.testo), modifier = Modifier.weight(1f))
-                    Text(stato.lingua ?: Testi.t(Chiave.LINGUA_VALORE), style = stile(14, colore = p.testo2))
+                    Text(s.lingua ?: Testi.t(Chiave.LINGUA_VALORE), style = stile(14, colore = p.testo2))
                 }
                 Separatore(false)
                 Row(
