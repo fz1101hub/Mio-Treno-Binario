@@ -448,7 +448,7 @@ fun SchermataRisultati(
         caricamento = caricamento,
         errore = errore,
         avviso = if (salaBlu) Testi.t(Chiave.SALA_BLU_PROMEMORIA) else null,
-        nota = SceltaSoluzioni.nota(soluzioni),
+        nota = SceltaSoluzioni.nota(soluzioni, ricerca),
         trattaSalvata = if (da == null || a == null || Luogo.vale(da.codice) || Luogo.vale(a.codice)) null else app.dati.haTratta(da, a),
         nascosti = if (tutti) null else SceltaSoluzioni.nascoste(soluzioni, app.dati, da, a),
         arrivate = soluzioni.size,

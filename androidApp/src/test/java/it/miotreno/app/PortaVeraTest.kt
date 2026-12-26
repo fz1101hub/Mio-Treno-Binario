@@ -9,14 +9,18 @@ import it.miotreno.app.ui.ContenutoRisultati
 import it.miotreno.app.ui.TemaMioTreno
 import it.miotreno.core.citta.Luogo
 import it.miotreno.core.citta.PortaAPorta
+import it.miotreno.core.citta.ReteUrbana
 import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.orario.Sha256
 import it.miotreno.core.risultati.FiltroSoluzioni
 import it.miotreno.core.schermate.ViaggioConCambio
 import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tratte.ProssimiTreni
+import java.io.File
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -26,8 +30,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * «Porta a porta» con gli orari veri che finiscono nell'app: treni, metro e bus messi dentro dalla CI. Senza quei file (in
- * locale) la prova si salta.
+ * «Porta a porta» con gli orari veri: i treni e l'elenco delle città messi nell'app dalla CI, metro e bus scaricati da GitHub come
+ * su un telefono. Senza quei file (in locale) la prova si salta.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -75,22 +79,21 @@ class PortaVeraTest {
         Unit
     }
 
-    /** Ogni pacchetto si apre e porta da qualche parte: quasi tutte le città devono avere corse in un giorno feriale. */
+    /** Ogni pacchetto che i telefoni scaricheranno si apre, è quello dell'elenco e ha fermate e linee. */
     @Test
-    fun tutteLeCitta() = runBlocking {
-        conOrari()
-        val reti = PortaAPorta.reti!!
-        val vuote = reti.citta.filter { c ->
-            val (sud, nord, ovest, est) = c.riquadro
-            val centro = Luogo.stazione(c.nome, (sud + nord) / 2, (ovest + est) / 2)
-            // Dal centro del riquadro alla fermata più vicina di ognuno dei quattro lati, finché una si raggiunge.
-            val p = Luogo.punto(centro.codice)!!
-            val rete = reti.per(p)?.rete ?: return@filter false
-            rete.fermate.isEmpty() || rete.linee.isEmpty()
+    fun tutteLeCitta() {
+        val pacchetti = File("build/citta-prova").listFiles().orEmpty().filter { it.extension == "bin" }
+        assumeTrue("pacchetti non presi dalla CI", pacchetti.isNotEmpty())
+        val citta = PortaAPorta.reti!!.citta
+        assertEquals(citta.map { it.id }.toSet(), pacchetti.map { it.nameWithoutExtension }.toSet())
+        for (c in citta) {
+            val dati = pacchetti.first { it.nameWithoutExtension == c.id }.readBytes()
+            assertEquals(c.nome, c.byte to c.sha256, dati.size to Sha256.esadecimale(dati))
+            val rete = ReteUrbana.leggi(dati)
+            assertTrue("${c.nome}: senza corse", rete != null && rete.fermate.isNotEmpty() && rete.linee.isNotEmpty())
         }
-        assertTrue("senza corse: ${vuote.map { it.nome }}", vuote.isEmpty())
-        assertTrue("solo ${reti.citta.size} città", reti.citta.size >= 20)
-        assertTrue("Roma" in reti.citta.map { it.nome } && "Milano" in reti.citta.map { it.nome })
+        assertTrue("solo ${citta.size} città", citta.size >= 50)
+        assertTrue("Roma" in citta.map { it.nome } && "Milano" in citta.map { it.nome })
     }
 
     private companion object {

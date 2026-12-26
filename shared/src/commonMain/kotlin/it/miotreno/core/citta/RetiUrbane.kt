@@ -1,21 +1,24 @@
 package it.miotreno.core.citta
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
 import io.ktor.http.isSuccess
 import it.miotreno.core.orario.AggiornamentoOrario
 import it.miotreno.core.orario.Sha256
+import it.miotreno.core.tempo.adessoMs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.concurrent.Volatile
+import kotlin.math.floor
 
-/** I pacchetti delle città: quelli dentro l'app e quelli scaricati dopo, in una cartella fuori dal backup. */
+/** Gli orari delle città: l'elenco dentro l'app e i pacchetti scaricati, in una cartella fuori dal backup. */
 interface ArchivioCitta {
-    /** Il file [nome] («roma.bin», «indice.json») messo nell'app dalla CI. */
+    /** Il file [nome] messo nell'app dalla CI: «indice.json». */
     fun dallApp(nome: String): ByteArray?
 
     fun scaricato(nome: String): ByteArray?
@@ -37,11 +40,51 @@ data class VoceCitta(
     val attribuzioni: List<String> = emptyList(),
     /** Manca un pezzo della rete (a Catania la metropolitana). */
     val parziale: Boolean = false,
-)
+    /**
+     * Quante fermate ci sono in ogni casella di [CELLA] gradi: per ogni riga, le righe dalla precedente e quante caselle ha, poi per
+     * ognuna le colonne dalla precedente e le fermate. Così si sceglie la città senza scaricarle.
+     */
+    val celle: List<Int> = emptyList(),
+) {
+    /** Le fermate nelle nove caselle intorno a [punto]; uno se l'elenco è di prima delle caselle e il punto è nel riquadro. */
+    internal fun fermateVicine(punto: Punto): Int {
+        if (riquadro.size != 4 || punto.latitudine < riquadro[0] - ORLO || punto.latitudine > riquadro[1] + ORLO) return 0
+        if (punto.longitudine < riquadro[2] - ORLO || punto.longitudine > riquadro[3] + ORLO) return 0
+        if (celle.isEmpty()) return 1
+        val r = floor(punto.latitudine / CELLA).toInt()
+        val c = floor(punto.longitudine / CELLA).toInt()
+        var i = 0
+        var riga = 0
+        var n = 0
+        while (i + 1 < celle.size) {
+            riga += celle[i]
+            val quante = celle[i + 1]
+            i += 2
+            var colonna = 0
+            repeat(quante) {
+                if (i + 1 >= celle.size) return n
+                colonna += celle[i]
+                if (riga in r - 1..r + 1 && colonna in c - 1..c + 1) n += celle[i + 1]
+                i += 2
+            }
+        }
+        return n
+    }
+
+    companion object {
+        /** Come in costruisci_citta.py. */
+        private const val CELLA = 0.02
+
+        /** Intorno al riquadro, quanto una casella. */
+        private const val ORLO = 0.02
+    }
+}
 
 @Serializable
 private data class IndiceCitta(
     val formato: String,
+    /** Il giorno in cui è stato fatto. */
+    val data: String = "",
     val citta: List<VoceCitta>,
     /**
      * Le città che hanno mezzi loro, di cui non c'è l'orario: latitudine, longitudine e chilometri. Lì passa solo qualche corsa
@@ -52,48 +95,53 @@ private data class IndiceCitta(
     val mancano: List<String> = emptyList(),
 )
 
-/** Le reti delle città: sceglie quella di un punto, la apre quando serve e, una volta a settimana, aggiorna quelle usate. */
-class RetiUrbane(private val archivio: ArchivioCitta) {
+/**
+ * Le reti delle città: sceglie quella di un punto e la apre quando serve. Nell'app c'è solo l'elenco: gli orari di una città si
+ * scaricano da GitHub la prima volta che si usa (al massimo mezzo megabyte) e poi restano sul telefono, aggiornati una volta a
+ * settimana.
+ */
+class RetiUrbane internal constructor(private val archivio: ArchivioCitta, private val indirizzo: String, private val cliente: () -> HttpClient) {
+    constructor(archivio: ArchivioCitta) : this(archivio, INDIRIZZO, ::clientBreve)
+
     private val blocco = Mutex()
     private val aperte = LinkedHashMap<String, CercaUrbana>()
 
-    /** Chiamata quando si usa una città nuova: l'app può guardare subito se c'è un orario più fresco di quello che ha dentro. */
+    /** Quello dentro l'app o quello arrivato con l'ultimo scaricamento, il più nuovo. */
     @Volatile
-    var cittaNuova: (() -> Unit)? = null
+    private var elencoInUso: IndiceCitta? = null
+    private val elenco: IndiceCitta?
+        get() = elencoInUso ?: listOf(archivio.dallApp(INDICE), archivio.scaricato(INDICE)).mapNotNull { indice(it?.decodeToString()) }.maxByOrNull { it.data }?.also { elencoInUso = it }
 
-    /** Le città dentro l'app; vuoto se l'app non ha i pacchetti nel formato giusto. */
-    val citta: List<VoceCitta> get() = dentro?.citta.orEmpty()
+    /** Quando si è scaricato l'elenco, e quando GitHub non ha risposto. */
+    private var elencoMs = 0L
+    private var fallitoMs = 0L
+
+    /** Le città che servivano e non si sono potute scaricare: senza rete lì si va a piedi e con le mappe. Le azzera chi comincia una ricerca. */
+    @Volatile
+    var nonScaricate: Set<String> = emptySet()
+        internal set
+
+    /** Le città che hanno un orario; vuoto se l'app non ha l'elenco nel formato giusto. */
+    val citta: List<VoceCitta> get() = elenco?.citta.orEmpty()
 
     /** Le città grandi di cui nessuno pubblica l'orario: lì «Porta a porta» va a piedi. */
-    val mancano: List<String> get() = dentro?.mancano.orEmpty()
-
-    private val dentro: IndiceCitta? by lazy { indice(archivio.dallApp(INDICE)?.decodeToString()) }
+    val mancano: List<String> get() = elenco?.mancano.orEmpty()
 
     /** Le città di cui si è già usato l'orario: solo queste si aggiornano. */
     private fun usate(): Set<String> = archivio.scaricato(USATE)?.decodeToString().orEmpty().split(' ').filter { it.isNotEmpty() }.toSet()
 
-    /** La rete della città in cui si trova [punto]: quella con più fermate lì intorno; null dove non ci sono orari. */
+    /** La rete della città in cui si trova [punto]: quella con più fermate lì intorno; null dove non ci sono orari, o se non si possono scaricare. */
     suspend fun per(punto: Punto): CercaUrbana? = blocco.withLock {
-        var migliore: CercaUrbana? = null
-        var quante = 0
-        var id = ""
-        if (dentro?.fuori.orEmpty().any { it.size == 3 && ReteUrbana.metri(punto, Punto(it[0], it[1])) <= it[2] * 1000 }) return@withLock null
-        for (c in citta) {
-            if (c.riquadro.size != 4 || punto.latitudine < c.riquadro[0] - ORLO || punto.latitudine > c.riquadro[1] + ORLO) continue
-            if (punto.longitudine < c.riquadro[2] - ORLO || punto.longitudine > c.riquadro[3] + ORLO) continue
-            val r = apri(c) ?: continue
-            val n = r.rete.vicine(punto, VICINO_METRI).size
-            if (n > quante) {
-                migliore = r
-                quante = n
-                id = c.id
-            }
-        }
-        if (migliore != null && id !in usate()) {
-            archivio.salva(USATE, (usate() + id).joinToString(" ").encodeToByteArray())
-            cittaNuova?.invoke()
-        }
-        migliore
+        val e = elenco ?: return@withLock null
+        if (e.fuori.any { it.size == 3 && ReteUrbana.metri(punto, Punto(it[0], it[1])) <= it[2] * 1000 }) return@withLock null
+        val fermate = e.citta.map { it to it.fermateVicine(punto) }.filter { it.second > 0 }
+        val piu = fermate.maxOfOrNull { it.second } ?: return@withLock null
+        // Al confine fra due reti si guardano tutte e due; le altre non si scaricano.
+        val (scelta, rete) = fermate.filter { it.second * 2 >= piu }.sortedByDescending { it.second }
+            .mapNotNull { (c, _) -> (apri(c) ?: scaricaCitta(c))?.let { c to it } }
+            .maxByOrNull { (_, r) -> r.rete.vicine(punto, VICINO_METRI).size }?.takeIf { (_, r) -> r.rete.vicine(punto, VICINO_METRI).isNotEmpty() } ?: return@withLock null
+        if (scelta.id !in usate()) archivio.salva(USATE, (usate() + scelta.id).joinToString(" ").encodeToByteArray())
+        rete
     }
 
     private fun apri(c: VoceCitta): CercaUrbana? {
@@ -101,38 +149,70 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
             aperte[c.id] = it
             return it
         }
-        // Quello scaricato vale se è più nuovo di quello dentro l'app.
-        val nuova = archivio.scaricato("${c.id}.json")?.let { voce(it.decodeToString()) }?.takeIf { it.primo > c.primo }
-        val rete = nuova?.let { archivio.scaricato("${c.id}.bin") }?.let { ReteUrbana.leggi(it) }
-            ?: archivio.dallApp("${c.id}.bin")?.let { ReteUrbana.leggi(it) } ?: return null
+        // Quello scaricato vale se è più nuovo di quello dentro l'app, se c'è (solo nelle build di prova).
+        val scaricato = scaricato(c.id)?.let { archivio.scaricato("${c.id}.bin") }?.let { ReteUrbana.leggi(it) }
+        val rete = scaricato ?: archivio.dallApp("${c.id}.bin")?.let { ReteUrbana.leggi(it) } ?: return null
         val cerca = CercaUrbana(rete)
         aperte[c.id] = cerca
         while (aperte.size > MASSIMO_APERTE) aperte.remove(aperte.keys.first())
         return cerca
     }
 
-    /**
-     * Scarica da GitHub (ramo dati-citta, cartella del formato) gli orari nuovi delle città usate. Vale solo un file con la
-     * lunghezza e l'impronta dell'indice, che si legge. Falso se GitHub non risponde.
-     */
+    /** La voce del pacchetto già scaricato, o null. */
+    private fun scaricato(id: String): VoceCitta? = archivio.scaricato("$id.json")?.let { voce(it.decodeToString()) }
+
+    /** Gli orari di [c] presi adesso: null senza rete, e per un minuto non si riprova. */
+    private suspend fun scaricaCitta(c: VoceCitta): CercaUrbana? {
+        val ora = adessoMs()
+        if (ora - fallitoMs >= RIPROVA_MS) {
+            val client = cliente()
+            try {
+                // L'elenco dentro l'app può essere di mesi fa, e l'impronta non tornerebbe: vale quello di adesso.
+                val oggi = if (ora - elencoMs < ELENCO_VALE_MS) elenco else nuovoElenco(client, indirizzo)
+                oggi?.citta?.firstOrNull { it.id == c.id }?.let { if (prendi(client, indirizzo, it)) return apri(it) }
+            } finally {
+                client.close()
+            }
+            fallitoMs = adessoMs()
+        }
+        nonScaricate = nonScaricate + c.nome
+        return null
+    }
+
+    private suspend fun nuovoElenco(client: HttpClient, indirizzo: String): IndiceCitta? {
+        val dati = scarica(client, indirizzo + INDICE) { it } ?: return null
+        val nuovo = indice(dati.decodeToString()) ?: return null
+        elencoMs = adessoMs()
+        if (nuovo.data >= elenco?.data.orEmpty()) {
+            archivio.salva(INDICE, dati)
+            elencoInUso = nuovo
+        }
+        return nuovo
+    }
+
+    /** Scarica e salva il pacchetto [c]: vale solo un file con la lunghezza e l'impronta dell'elenco, che si legge. */
+    private suspend fun prendi(client: HttpClient, indirizzo: String, c: VoceCitta): Boolean {
+        if (c.byte !in 1..MASSIMO_BYTE) return false
+        val dati = scarica(client, indirizzo + c.id + ".bin") { it } ?: return false
+        if (dati.size != c.byte || Sha256.esadecimale(dati) != c.sha256.lowercase() || ReteUrbana.leggi(dati) == null) return false
+        // Le caselle delle fermate servono solo nell'elenco.
+        val voce = formato.encodeToString(VoceCitta.serializer(), c.copy(celle = emptyList())).encodeToByteArray()
+        if (!archivio.salva("${c.id}.bin", dati) || !archivio.salva("${c.id}.json", voce)) return false
+        aperte.remove(c.id)
+        return true
+    }
+
+    /** Scarica gli orari nuovi delle città usate. Falso se GitHub non risponde. */
     @Throws(Exception::class)
     suspend fun aggiorna(client: HttpClient, indirizzo: String = INDIRIZZO): Boolean {
-        val usate = blocco.withLock { usate() }
-        if (usate.isEmpty()) return true
-        val nuove = scarica(client, indirizzo + INDICE) { it.decodeToString() }?.let { indice(it)?.citta } ?: return false
-        for (c in nuove) {
-            if (c.id !in usate || c.byte !in 1..MASSIMO_BYTE) continue
-            val attuale = blocco.withLock {
-                maxOf(citta.firstOrNull { it.id == c.id }?.primo.orEmpty(), archivio.scaricato("${c.id}.json")?.let { voce(it.decodeToString()) }?.primo.orEmpty())
-            }
-            if (c.primo <= attuale) continue
-            val dati = scarica(client, indirizzo + c.id + ".bin") { it } ?: return false
-            if (dati.size != c.byte || Sha256.esadecimale(dati) != c.sha256.lowercase() || ReteUrbana.leggi(dati) == null) continue
-            blocco.withLock {
-                if (archivio.salva("${c.id}.bin", dati) && archivio.salva("${c.id}.json", formato.encodeToString(VoceCitta.serializer(), c).encodeToByteArray())) aperte.remove(c.id)
-            }
+        if (blocco.withLock { usate() }.isEmpty()) return true
+        // A pezzi: intanto chi cerca un viaggio non aspetta.
+        val nuove = blocco.withLock { nuovoElenco(client, indirizzo) }?.citta ?: return false
+        var tutte = true
+        for (c in nuove) blocco.withLock {
+            if (c.id in usate() && c.primo > scaricato(c.id)?.primo.orEmpty() && !prendi(client, indirizzo, c)) tutte = false
         }
-        return true
+        return tutte
     }
 
     /** Per Swift, che non ha un client Ktor. */
@@ -140,7 +220,7 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
     suspend fun aggiorna(): Boolean {
         val client = AggiornamentoOrario.client()
         return try {
-            aggiorna(client, INDIRIZZO)
+            aggiorna(client, indirizzo)
         } finally {
             client.close()
         }
@@ -167,9 +247,19 @@ class RetiUrbane(private val archivio: ArchivioCitta) {
         private const val MASSIMO_BYTE = 5 * 1024 * 1024
         private const val MASSIMO_APERTE = 3
         private const val VICINO_METRI = 1_200.0
+        private const val RIPROVA_MS = 60_000L
+        private const val ELENCO_VALE_MS = 3_600_000L
 
-        /** Circa un chilometro intorno al riquadro. */
-        private const val ORLO = 0.01
+        /** Chi cerca un viaggio aspetta: con una rete che non va si passa presto alle mappe. */
+        private fun clientBreve(): HttpClient = HttpClient {
+            expectSuccess = false
+            install(HttpTimeout) {
+                connectTimeoutMillis = 6_000
+                requestTimeoutMillis = 25_000
+                socketTimeoutMillis = 8_000
+            }
+        }
+
         private val formato = Json { ignoreUnknownKeys = true }
     }
 }

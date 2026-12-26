@@ -198,7 +198,7 @@ class MioTrenoApp : Application() {
         }
     }
 
-    /** Gli orari di metro, tram e bus: quelli dentro l'app e quelli scaricati dopo, fuori dal backup. */
+    /** Gli orari di metro, tram e bus: nell'app c'è l'elenco delle città, il resto si scarica quando serve, fuori dal backup. */
     private val archivioCitta = object : ArchivioCitta {
         override fun dallApp(nome: String): ByteArray? = runCatching { assets.open("citta/$nome").use { it.readBytes() } }.getOrNull()
 
@@ -212,9 +212,7 @@ class MioTrenoApp : Application() {
         }.isSuccess
     }
     private val cartellaCitta: File get() = File(noBackupFilesDir, "citta")
-    private val reti by lazy {
-        RetiUrbane(archivioCitta).also { r -> r.cittaNuova = { ambito.launch(Dispatchers.IO) { runCatching { r.aggiorna() } } } }
-    }
+    private val reti by lazy { RetiUrbane(archivioCitta) }
 
     val calendarioScioperi: Scioperi by lazy { Scioperi() }
     val meteo: it.miotreno.core.fonti.Meteo by lazy { it.miotreno.core.fonti.Meteo() }

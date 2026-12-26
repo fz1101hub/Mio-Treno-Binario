@@ -75,9 +75,18 @@ object PortaAPorta {
         val luogo: Boolean get() = Luogo.vale(stazione.codice)
     }
 
-    private suspend fun porta(s: Stazione, o: Orario): Porta {
-        val p = Luogo.punto(s.codice) ?: o.nodo(s.codice)?.let { o.nodi[it].punto }
-        return Porta(s, p, p?.let { reti?.per(it) }?.also { it.cammino = cammino() })
+    /**
+     * I due estremi. Di una stazione serve la città solo se l'altro è lì vicino: chi va da casa sua a Milano Centrale non deve
+     * scaricare gli orari di Milano.
+     */
+    private suspend fun porte(da: Stazione, a: Stazione, o: Orario): Pair<Porta, Porta> {
+        fun punto(s: Stazione) = Luogo.punto(s.codice) ?: o.nodo(s.codice)?.let { o.nodi[it].punto }
+        val p = punto(da)
+        val q = punto(a)
+        val vicini = p != null && q != null && ReteUrbana.metri(p, q) < STESSA_CITTA_METRI
+        suspend fun porta(s: Stazione, x: Punto?): Porta =
+            Porta(s, x, x?.takeIf { vicini || Luogo.vale(s.codice) }?.let { reti?.per(it) }?.also { it.cammino = cammino() })
+        return porta(da, p) to porta(a, q)
     }
 
     private val NodoOrario.punto: Punto get() = Punto(latitudine, longitudine)
@@ -86,7 +95,7 @@ object PortaAPorta {
     private fun orologio(ms: Long): Pair<Int, Int> = OraRoma.daEpoch(ms).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno).toInt() to it.ora * 60 + it.minuto }
 
     /**
-     * Le coppie di stazioni da cercare per andare da [da] ad [a] uscendo da [partenzaMs] in poi, al massimo due; vuota se non
+     * Le coppie di stazioni da cercare per andare da [da] ad [a] uscendo da [partenzaMs] in poi, due o tre; vuota se non
      * c'è l'orario sul telefono. Di notte la metro è ferma e sarebbero solo quelle a due passi: si guarda anche dalle 5.
      */
     suspend fun coppie(da: Stazione, a: Stazione, partenzaMs: Long): List<CoppiaPorta> {
@@ -105,34 +114,51 @@ object PortaAPorta {
 
     private suspend fun coppieDalle(da: Stazione, a: Stazione, partenzaMs: Long): List<CoppiaPorta> = suTelefono { o ->
         val calcolo = ProssimiTreni.calcolo ?: return@suTelefono emptyList()
-        val x = porta(da, o)
-        val y = porta(a, o)
+        val (x, y) = porte(da, a, o)
         // La stazione dove si va non è una di quelle da cui partire: la metro fino a lì è un'altra strada ([inCitta]).
         val accessi = accessi(x, o, partenzaMs, avanti = true).filter { it.codice != a.codice }
+        val comode = piuComode(x, y, o, partenzaMs)
         // Da dove si scende alla porta: quanto ci vuole si guarda all'ora in cui più o meno si arriva.
         val uscite = accessi(y, o, partenzaMs + ARRIVO_FRA_MS, avanti = false).filter { it.codice != da.codice }
-        if (accessi.isEmpty() || uscite.isEmpty()) return@suTelefono emptyList()
+        if (accessi.isEmpty() || uscite.isEmpty()) return@suTelefono listOfNotNull(comode)
         val trovate = calcolo.soluzioniPorta(accessi, uscite, partenzaMs, QUANTE)
         val gruppi = trovate.groupBy { it.da to it.a }.entries.sortedBy { (_, s) -> s.minOf { it.soluzione.arrivoMs } - s.size * 5 * MINUTO }.take(MASSIMO_COPPIE)
-        fun stazione(codice: String, porta: Porta) = if (!porta.luogo) porta.stazione else Stazione(codice, o.nodi[o.nodo(codice)!!].nome)
         if (gruppi.isNotEmpty()) gruppi.map { (chiave, s) ->
             val minuti = accessi.first { it.codice == chiave.first }.minuti
-            CoppiaPorta(stazione(chiave.first, x), stazione(chiave.second, y), partenzaMs + minuti * MINUTO, s.map { it.soluzione })
-        } else {
+            CoppiaPorta(stazione(chiave.first, x, o), stazione(chiave.second, y, o), partenzaMs + minuti * MINUTO, s.map { it.soluzione })
+        }.let { l -> if (comode == null || l.any { it.da.codice == comode.da.codice && it.a.codice == comode.a.codice }) l else l + comode }
+        else {
             // Nessun treno nell'orario sul telefono (un giorno troppo lontano): le due stazioni più comode, per lefrecce.it.
             val prima = accessi.firstOrNull { ViaggiaTreno.conosce(it.codice) }
             val ultima = uscite.firstOrNull { ViaggiaTreno.conosce(it.codice) }
-            if (prima == null || ultima == null || prima.codice == ultima.codice) emptyList()
-            else listOf(CoppiaPorta(stazione(prima.codice, x), stazione(ultima.codice, y), partenzaMs + prima.minuti * MINUTO, emptyList()))
+            if (comode != null) listOf(comode)
+            else if (prima == null || ultima == null || prima.codice == ultima.codice) emptyList()
+            else listOf(CoppiaPorta(stazione(prima.codice, x, o), stazione(ultima.codice, y, o), partenzaMs + prima.minuti * MINUTO, emptyList()))
         }
     }.orEmpty()
 
-    /** Le stazioni che si raggiungono da una porta, dalla più vicina in minuti; per una stazione solo lei. */
-    private fun accessi(p: Porta, o: Orario, ms: Long, avanti: Boolean): List<AccessoStazione> {
+    private fun stazione(codice: String, porta: Porta, o: Orario): Stazione = if (!porta.luogo) porta.stazione else Stazione(codice, o.nodi[o.nodo(codice)!!].nome)
+
+    /**
+     * Dove l'orario sul telefono non è intero, le due stazioni più comode, da chiedere a lefrecce.it insieme alle altre: i regionali
+     * dell'Emilia-Romagna (Trenitalia Tper) non sono dati aperti, e da Reggio Emilia a Modena si troverebbero solo le Frecce.
+     */
+    private fun piuComode(x: Porta, y: Porta, o: Orario, partenzaMs: Long): CoppiaPorta? {
+        if (listOf(x, y).none { p -> p.punto?.let(o::incompletoVicino) == true }) return null
+        fun comoda(p: Porta, ms: Long, avanti: Boolean) = accessi(p, o, ms, avanti, senzaOrario = true).filter { ViaggiaTreno.conosce(it.codice) }
+            .minByOrNull { it.minuti - if (o.nodi[o.nodo(it.codice)!!].cambio >= 10) CENTRALE_MINUTI else 0 }
+        val prima = comoda(x, partenzaMs, true) ?: return null
+        val ultima = comoda(y, partenzaMs + ARRIVO_FRA_MS, false) ?: return null
+        if (prima.codice == ultima.codice) return null
+        return CoppiaPorta(stazione(prima.codice, x, o), stazione(ultima.codice, y, o), partenzaMs + prima.minuti * MINUTO, emptyList())
+    }
+
+    /** Le stazioni che si raggiungono da una porta, dalla più vicina in minuti; per una stazione solo lei. [senzaOrario]: anche quelle di cui non si sa l'orario. */
+    private fun accessi(p: Porta, o: Orario, ms: Long, avanti: Boolean, senzaOrario: Boolean = false): List<AccessoStazione> {
         if (!p.luogo) return if (o.nodo(p.stazione.codice) != null) listOf(AccessoStazione(p.stazione.codice, 0)) else emptyList()
         val punto = p.punto ?: return emptyList()
         val massimo = piediMassimi()
-        val vicini = o.nodi.filter { it.codice.isNotEmpty() }.map { it to ReteUrbana.metri(punto, it.punto) }.filter { it.second <= LONTANO_METRI }
+        val vicini = o.nodi.filter { it.codice.isNotEmpty() && (senzaOrario || it.conTreni) }.map { it to ReteUrbana.metri(punto, it.punto) }.filter { it.second <= LONTANO_METRI }
         val (giorno, minuti) = orologio(ms)
         val tempi = p.citta?.minutiPer(punto, vicini.map { it.first.punto }, giorno, minuti, avanti)
         val trovati = vicini.mapIndexedNotNull { i, (n, metri) ->
@@ -166,8 +192,7 @@ object PortaAPorta {
      * tardi possibile, e quella dopo. Restano quelli in cui si fa in tempo uscendo da [partenzaMs].
      */
     suspend fun completa(da: Stazione, a: Stazione, partenzaMs: Long, treni: List<Pair<CoppiaPorta, Soluzione>>): List<Soluzione> = suTelefono { o ->
-        val x = porta(da, o)
-        val y = porta(a, o)
+        val (x, y) = porte(da, a, o)
         // Dentro la città Frecce e Italo fanno cinque minuti di strada: sono viaggi che non si comprano.
         val vicini = x.citta != null && x.citta === y.citta && x.punto != null && y.punto != null && ReteUrbana.metri(x.punto, y.punto) < DENTRO_CITTA_METRI
         treni.filter { (_, s) -> !vicini || tipi(s).none { it in VELOCI } }.mapNotNull { (coppia, s) ->
@@ -285,8 +310,7 @@ object PortaAPorta {
      * soluzioni senza treni: tutto il viaggio è in [Soluzione.prima].
      */
     suspend fun inCitta(da: Stazione, a: Stazione, partenzaMs: Long, quanti: Int): List<Soluzione> = suTelefono { o ->
-        val x = porta(da, o)
-        val y = porta(a, o)
+        val (x, y) = porte(da, a, o)
         val citta = x.citta?.takeIf { it === y.citta }
         val dal = x.punto
         val al = y.punto
@@ -329,6 +353,8 @@ object PortaAPorta {
     private const val MINUTO = 60_000L
     private const val QUANTE = 8
     private const val MASSIMO_COPPIE = 2
+    /** Quanti minuti in più si fanno volentieri per la stazione grande: ci sono molti più treni. */
+    private const val CENTRALE_MINUTI = 10
     private const val MASSIMO_ACCESSI = 30
     private const val MASSIMO_MINUTI = 100
     private const val LONTANO_METRI = 35_000.0
@@ -336,6 +362,9 @@ object PortaAPorta {
 
     private const val PIEDI_MINUTI = 30
     private const val DENTRO_CITTA_METRI = 20_000.0
+
+    /** Oltre questi metri due punti non sono serviti dalla stessa rete, o ci va prima un treno. */
+    private const val STESSA_CITTA_METRI = 60_000.0
     private val VELOCI = setOf(TipoPreferenza.FRECCE, TipoPreferenza.ITALO, TipoPreferenza.INTERCITY, TipoPreferenza.NOTTE)
 
     /** La stazione grande si propone con le mappe se è entro questi metri. */

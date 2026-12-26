@@ -63,7 +63,7 @@ final class OrarioSulTelefono: @unchecked Sendable {
         }
     }
 
-    /// Gli orari di metro, tram e bus: quelli dentro l'app e quelli scaricati dopo, fuori dal backup.
+    /// Gli orari di metro, tram e bus: nell'app c'è l'elenco delle città, il resto si scarica quando serve, fuori dal backup.
     private static let cartellaCitta: URL = {
         var cartella = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("citta", isDirectory: true)
         try? FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
@@ -73,12 +73,7 @@ final class OrarioSulTelefono: @unchecked Sendable {
         return cartella
     }()
 
-    let reti: RetiUrbane = {
-        let reti = RetiUrbane(archivio: CittaSuFile(cartella: OrarioSulTelefono.cartellaCitta.path))
-        // La prima volta che si usa una città si guarda subito se c'è un orario più fresco di quello dentro l'app.
-        reti.cittaNuova = { [weak reti] in Task { @MainActor in _ = try? await reti?.aggiorna() } }
-        return reti
-    }()
+    let reti = RetiUrbane(archivio: CittaSuFile(cartella: OrarioSulTelefono.cartellaCitta.path))
 
     /// «Cancella tutto»: anche quali città hai usato.
     func dimenticaCitta() {

@@ -175,7 +175,7 @@ struct VistaRisultati: View {
             avviso: ambiente.dati.attiva(funzione: .salaBlu) || ambiente.dati.preferenzeViaggio.sedia ? t(.salaBluPromemoria) : nil,
             caricamento: r.caricamento, errore: r.errore, finite: r.finite, arrivate: r.soluzioni.count,
             nascosti: tutti ? nil : SceltaSoluzioni.shared.nascoste(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a),
-            nota: SceltaSoluzioni.shared.nota(soluzioni: r.soluzioni), onMostraTutti: { tutti = true },
+            nota: SceltaSoluzioni.shared.nota(soluzioni: r.soluzioni, ricerca: r.ricerca), onMostraTutti: { tutti = true },
             onRiga: { chiave in aperta = trova(chiave) },
             onPreferita: { chiave in
                 guard let s = trova(chiave) else { return }

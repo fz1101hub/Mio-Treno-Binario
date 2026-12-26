@@ -11,6 +11,7 @@ import it.miotreno.core.funzioni.GruppoFunzioni
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.viaggi.Statistiche
 import it.miotreno.core.viaggi.Viaggio
@@ -183,7 +184,8 @@ object Fonti {
         "SNCF, Trenitalia France" to Chiave.FONTE_FRANCIA,
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
-        FonteDati(nome, Testi.t(nota) + aggiornato.orEmpty(), SaluteFonti.risponde(nome), PAGINE[nome])
+        val manca = Testi.t(Chiave.ORARIO_SENZA_TPER).takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE && ProssimiTreni.calcolo?.orario?.incompleto == true }
+        FonteDati(nome, listOfNotNull(Testi.t(nota) + aggiornato.orEmpty(), manca).joinToString("\n"), SaluteFonti.risponde(nome), PAGINE[nome])
     }.let { altre ->
         // Le aziende di trasporto delle città che l'app ha davvero, subito dopo le ferrovie.
         val reti = PortaAPorta.reti

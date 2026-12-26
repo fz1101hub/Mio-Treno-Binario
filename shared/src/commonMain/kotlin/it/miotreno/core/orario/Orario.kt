@@ -1,5 +1,7 @@
 package it.miotreno.core.orario
 
+import it.miotreno.core.citta.Punto
+import it.miotreno.core.citta.ReteUrbana
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.modello.NomiTreni
@@ -18,7 +20,7 @@ import it.miotreno.core.tratte.CalcoloSalvato
  *   (1: ferrovia del posto, che vince quando lo stesso treno è anche in un pack nazionale);
  * - nodi (stazioni): u32 quanti, poi codice (stringa: il codice ViaggiaTreno o del catalogo di Binario, oppure
  *   "pack:fermata" per una fermata fuori catalogo), nome, i32 latitudine e longitudine in milionesimi di grado, u8
- *   minuti per cambiare treno;
+ *   minuti per cambiare treno (0: stazione di un'impresa che non pubblica l'orario, senza corse);
  * - servizi: u32 quanti, u16 byte per servizio, poi un bit per giorno;
  * - corse: u32 quante, poi u32 servizio, u8 pack, u8 modo (0 treno, 1 bus di linea), i32 numero (-1 se manca),
  *   u32 sigla, u32 destinazione, u32 prima fermata, u16 fermate;
@@ -61,6 +63,14 @@ class Orario private constructor(
 
     /** Il nodo della stazione [codice] ("S08409", "NC001084", "eav:123"), o null se l'orario non la conosce. */
     fun nodo(codice: String): Int? = perCodice[codice]
+
+    private val senzaTreni: List<NodoOrario> = nodi.filter { !it.conTreni }
+
+    /** Un'impresa non pubblica il suo orario: qui mancano dei treni che ci sono. */
+    val incompleto: Boolean get() = senzaTreni.isNotEmpty()
+
+    /** Vero dove mancano dei treni: a meno di quindici chilometri c'è una stazione di quell'impresa. */
+    fun incompletoVicino(p: Punto): Boolean = senzaTreni.any { ReteUrbana.metri(p, Punto(it.latitudine, it.longitudine)) < INCOMPLETO_METRI }
 
     /** La corsa [corsa] viaggia nel giorno [giorno] (giorni dal 1970-01-01)? */
     fun attiva(corsa: Int, giorno: Int): Boolean {
@@ -166,6 +176,7 @@ class Orario private constructor(
     companion object {
         /** Il formato che questo codice legge (la CI controlla che l'indice che mette nell'app sia questo). */
         const val FORMATO = "MTO2"
+        private const val INCOMPLETO_METRI = 15_000.0
 
         /**
          * L'orario dai byte del file, o null se non è un orario [FORMATO] integro: ogni riferimento (nodi, servizi,
@@ -288,6 +299,9 @@ data class PackOrario(val id: String, val nome: String, val attribuzione: String
 
 /**
  * Una stazione dell'orario: [codice] è il codice ViaggiaTreno o del catalogo di Binario ("NC001084"), oppure
- * "pack:fermata" per una fermata fuori catalogo; [cambio] i minuti per cambiare treno (10 nei grandi nodi).
+ * "pack:fermata" per una fermata fuori catalogo; [cambio] i minuti per cambiare treno (10 nei grandi nodi, 0 dove non si conosce nessun treno).
  */
-data class NodoOrario(val codice: String, val nome: String, val latitudine: Double, val longitudine: Double, val cambio: Int)
+data class NodoOrario(val codice: String, val nome: String, val latitudine: Double, val longitudine: Double, val cambio: Int) {
+    /** Falso per le stazioni di un'impresa che non pubblica l'orario: i treni ci sono, ma si sanno solo da lefrecce.it e ViaggiaTreno. */
+    val conTreni: Boolean get() = cambio > 0
+}

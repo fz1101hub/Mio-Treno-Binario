@@ -21,7 +21,8 @@ GtfsStationCodeIndex), riscritte qui:
   - con «zona» restano solo le corse che fermano in quei riquadri (latitudini e longitudini), con tutte le loro fermate:
     della rete francese servono i treni che toccano la Riviera e il Fréjus;
   - nel pack Italo le corse che sono copie di un'altra corsa (itinerari commerciali) si tolgono nei giorni in cui
-    l'altra viaggia.
+    l'altra viaggia;
+  - le stazioni di un'impresa che non pubblica l'orario («senzaOrario») entrano senza treni e con il cambio a 0.
 """
 
 import csv
@@ -71,9 +72,21 @@ TUTTE = re.compile(r"\s*\(\s*tutte\b.*$", re.IGNORECASE)
 # Nomi del catalogo che nell'app confondono: qui passano i treni di superficie.
 NOMI = {"S01645": "Milano Porta Garibaldi", "NC000538": "Chambéry", "NC000937": "Lyon Part-Dieu", "NC000228": "Lyon Part-Dieu"}
 MASSIMA_DIFFERENZA_SOSTA = 20
+CODICE_VIAGGIATRENO = re.compile(r"S\d{5}", re.ASCII)
 UIC = re.compile(r"(\d{8})$", re.ASCII)
 # Il tipo di treno SNCF sta nel nome della fermata: «StopPoint:OCETGV INOUI-87756056».
 SNCF_SIGLE = (("TGV", "TGV"), ("OUIGO", "OUIGO"), ("INTERCITES", "INT"), ("Train TER", "TER"), ("Navette", "TER"))
+
+
+def dentro(lat, lon, poligono):
+    """Vero se il punto è nel poligono [[lat, lon], …]."""
+    si, j = False, len(poligono) - 1
+    for i, (a, o) in enumerate(poligono):
+        a2, o2 = poligono[j]
+        if (a > lat) != (a2 > lat) and lon < (o2 - o) * (lat - a) / (a2 - a) + o:
+            si = not si
+        j = i
+    return si
 
 
 def epoca(aaaammgg):
@@ -482,6 +495,20 @@ class Indice:
             self.nodi.append([self.s(codice), self.s(nome), lat, lon, cambio])
         return self.nodo_di[chiave]
 
+    def senza_orario(self, voce, catalogo):
+        """Le stazioni di un'impresa che non pubblica l'orario ([voce] di «senzaOrario» in pack.json): nodi senza treni, con
+        il cambio a 0. L'app sa così che lì i treni ci sono, e li chiede a lefrecce.it."""
+        zona, fuori, quante = voce["zona"], re.compile(voce["escluse"], re.IGNORECASE), 0
+        for s in catalogo.stazioni.values():
+            i = catalogo.per_id[s["id"]]
+            if (i.id in self.nodo_di or i.lat is None or i.lon is None or not CODICE_VIAGGIATRENO.fullmatch(i.id)
+                    or fuori.search(i.nome) or not dentro(i.lat, i.lon, zona)):
+                continue
+            self.nodo(i.id, i.id, i.nome, i.lat, i.lon)
+            self.nodi[-1][4] = 0
+            quante += 1
+        print(f"{voce['nome']}: orario non pubblicato, {quante} stazioni senza treni")
+
     def servizio(self, bit):
         chiave = bytes(bit)
         if chiave not in self.servizio_di_bit:
@@ -800,7 +827,8 @@ def main():
     cartella, uscita = sys.argv[1], sys.argv[2]
     inizio = epoca(sys.argv[3]) if len(sys.argv) > 3 else (datetime.date.today() - datetime.date(1970, 1, 1)).days - 1
     os.makedirs(cartella, exist_ok=True)
-    elenco = json.load(open(os.path.join(QUI, "pack.json"), encoding="utf-8"))["pack"]
+    configurazione = json.load(open(os.path.join(QUI, "pack.json"), encoding="utf-8"))
+    elenco = configurazione["pack"]
     catalogo = Catalogo()
     indice = Indice(inizio, GIORNI_MASSIMI)
     for pack in elenco:
@@ -816,6 +844,8 @@ def main():
             print(f"{pack['id']}: archivio non leggibile ({type(e).__name__}), resta fuori")
     if not indice.pack:
         raise SystemExit("nessun archivio leggibile")
+    for voce in configurazione.get("senzaOrario", ()):
+        indice.senza_orario(voce, catalogo)
     indice.scrivi(uscita)
 
 

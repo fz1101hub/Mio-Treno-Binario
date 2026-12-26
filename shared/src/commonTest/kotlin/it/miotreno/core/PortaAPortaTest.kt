@@ -13,6 +13,7 @@ import it.miotreno.core.citta.Punto
 import it.miotreno.core.citta.ReteUrbana
 import it.miotreno.core.citta.RetiUrbane
 import it.miotreno.core.citta.TipoTratto
+import it.miotreno.core.citta.VoceCitta
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
@@ -71,12 +72,15 @@ class PortaAPortaTest {
     private val milano = Stazione("S01700", "MILANO CENTRALE")
 
     /** Quattro stazioni e due treni: Termini–Milano alle 8:45, Cuneo–Milano alle 9:00. */
-    private val orario: Orario by lazy {
-        class N(val codice: String, val nome: String, val lat: Double, val lon: Double, val cambio: Int)
+    private val orario: Orario by lazy { faiOrario() }
+
+    private class N(val codice: String, val nome: String, val lat: Double, val lon: Double, val cambio: Int)
+
+    private fun faiOrario(altri: List<N> = emptyList()): Orario {
         val nodi = listOf(
             N("S08409", "Roma Termini", 41.9010, 12.5018, 10), N("S08217", "Roma Tiburtina", 41.9104, 12.5305, 5), N("S08406", "Roma Ostiense", 41.8722, 12.4840, 5),
             N("S01700", "Milano Centrale", 45.4862, 9.2043, 10), N("S02000", "Cuneo", 44.3890, 7.5360, 5),
-        )
+        ) + altri
         class C(val sigla: String, val numero: Int, val fermate: List<Pair<Int, Int>>)
         val corse = listOf(C("FR", 9600, listOf(0 to 8 * 60 + 45, 3 to 12 * 60)), C("REG", 2100, listOf(4 to 9 * 60, 3 to 12 * 60 + 30)))
         val stringhe = (nodi.flatMap { listOf(it.codice, it.nome) } + corse.map { it.sigla } + listOf("prova", "")).distinct()
@@ -103,7 +107,7 @@ class PortaAPortaTest {
         fermate.forEach { u16(it.second) }
         fermate.forEach { _ -> u8(0) }
         i32(0)
-        Orario.leggi(b.toByteArray())!!
+        return Orario.leggi(b.toByteArray())!!
     }
 
     private class Archivio(val app: Map<String, ByteArray>) : ArchivioCitta {
@@ -122,14 +126,18 @@ class PortaAPortaTest {
     @BeforeTest
     fun prepara() {
         Testi.lingua = Lingua.IT
-        val p = Pianificatore(orario)
+        usa(orario)
+        PortaAPorta.reti = RetiUrbane(archivio())
+    }
+
+    private fun usa(o: Orario) {
+        val p = Pianificatore(o)
         ProssimiTreni.calcolo = object : CalcoloSulTelefono {
-            override val orario: Orario get() = this@PortaAPortaTest.orario
+            override val orario: Orario get() = o
             override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> = p.soluzioni(da, a, partenzaMs)
             override fun soluzioniPorta(da: List<AccessoStazione>, a: List<AccessoStazione>, partenzaMs: Long, quante: Int): List<SoluzionePorta> =
                 p.soluzioniPorta(da, a, partenzaMs, quante)
         }
-        PortaAPorta.reti = RetiUrbane(archivio())
     }
 
     @AfterTest
@@ -230,6 +238,18 @@ class PortaAPortaTest {
     }
 
     @Test
+    fun doveMancanoITreniSiChiedeAncheFraLeStazioniPiuComode() = runTest {
+        // Trastevere è di un'impresa che non pubblica l'orario: sul telefono non ha treni, ma da lì se ne chiedono a lefrecce.it.
+        val conTrastevere = faiOrario(listOf(N("S08405", "Roma Trastevere", 41.8650, 12.4800, 0)))
+        usa(conTrastevere)
+        val coppie = PortaAPorta.coppie(casa, milano, ms(8, 0))
+        assertEquals(listOf("S08409" to "S01700", "S08405" to "S01700"), coppie.map { it.da.codice to it.a.codice })
+        assertEquals(emptyList(), coppie.last().soluzioni)
+        assertTrue(conTrastevere.incompleto && conTrastevere.incompletoVicino(Punto(41.9, 12.5)))
+        assertFalse(orario.incompleto || conTrastevere.incompletoVicino(Punto(45.4862, 9.2043)))
+    }
+
+    @Test
     fun pianoBConLaMetro() = runTest {
         val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
         val tratta = Tratta("1", ostiense, tiburtina)
@@ -266,8 +286,8 @@ class PortaAPortaTest {
         assertEquals(0, chieste)
         assertNotNull(reti.per(Punto(41.8640, 12.4830)))
         assertNull(reti.per(Punto(45.0, 9.0)))
-        // Un file con un'altra impronta non vale.
-        assertTrue(reti.aggiorna(client(indice("2026-12-15", impronta = "0".repeat(64))), "https://esempio.invalid/"))
+        // Un file con un'altra impronta non vale: si riprova domani.
+        assertFalse(reti.aggiorna(client(indice("2026-12-15", impronta = "0".repeat(64))), "https://esempio.invalid/"))
         assertNull(a.scaricati["prova.bin"])
         assertTrue(reti.aggiorna(client(indice("2026-12-15")), "https://esempio.invalid/"))
         assertNotNull(a.scaricati["prova.bin"])
@@ -276,6 +296,48 @@ class PortaAPortaTest {
         assertTrue(reti.aggiorna(client(indice("2026-12-15")), "https://esempio.invalid/"))
         assertEquals(1, chieste)
         assertNotNull(reti.per(Punto(41.8640, 12.4830)))
+    }
+
+    @Test
+    fun leCittaSiScaricanoLaPrimaVolta() = runTest {
+        // Nell'app c'è solo l'elenco, di qualche settimana fa: il pacchetto di adesso ha un'altra impronta.
+        val a = Archivio(mapOf("indice.json" to indice("2026-11-20", impronta = "0".repeat(64))))
+        val chieste = ArrayList<String>()
+        var rete = false
+        val reti = RetiUrbane(a, "https://esempio.invalid/") {
+            HttpClient(MockEngine { r ->
+                chieste += r.url.encodedPath.substringAfterLast('/')
+                if (!rete) throw IllegalStateException("senza rete")
+                respond(if (r.url.encodedPath.endsWith("indice.json")) indice() else pacco, HttpStatusCode.OK)
+            })
+        }
+        assertNull(reti.per(Punto(45.0, 9.0)))
+        assertEquals(emptyList(), chieste)
+        // Senza rete si va a piedi, si dice quale città manca e non si insiste a ogni ricerca.
+        assertNull(reti.per(Punto(41.8640, 12.4830)))
+        assertNull(reti.per(Punto(41.8640, 12.4830)))
+        assertEquals(listOf("indice.json"), chieste)
+        assertEquals(setOf("Prova"), reti.nonScaricate)
+        // Con la rete arriva, e resta sul telefono: la volta dopo non si chiede più niente.
+        rete = true
+        val nuove = RetiUrbane(a, "https://esempio.invalid/") { HttpClient(MockEngine { r -> chieste += r.url.encodedPath.substringAfterLast('/'); respond(if (r.url.encodedPath.endsWith("indice.json")) indice() else pacco, HttpStatusCode.OK) }) }
+        chieste.clear()
+        assertNotNull(nuove.per(Punto(41.8640, 12.4830)))
+        assertEquals(listOf("indice.json", "prova.bin"), chieste)
+        assertTrue(nuove.nonScaricate.isEmpty())
+        val dopo = RetiUrbane(a, "https://esempio.invalid/") { throw IllegalStateException("non serve") }
+        assertNotNull(dopo.per(Punto(41.8640, 12.4830)))
+    }
+
+    @Test
+    fun laCittaSiSceglieDalleFermateIntorno() {
+        // Due righe: la prima con una casella da 3 fermate, quella dopo con due caselle da 2 e 5.
+        val c = VoceCitta("x", "X", riquadro = listOf(41.80, 41.90, 12.40, 12.60), celle = listOf(2091, 1, 621, 3, 1, 2, 621, 2, 3, 5))
+        assertEquals(5, c.fermateVicine(Punto(41.83, 12.43)))
+        assertEquals(5, c.fermateVicine(Punto(41.85, 12.49)))
+        assertEquals(0, c.fermateVicine(Punto(41.83, 12.56)))
+        assertEquals(0, c.fermateVicine(Punto(45.0, 12.43)))
+        assertEquals(1, c.copy(celle = emptyList()).fermateVicine(Punto(41.83, 12.56)))
     }
 
     @Test

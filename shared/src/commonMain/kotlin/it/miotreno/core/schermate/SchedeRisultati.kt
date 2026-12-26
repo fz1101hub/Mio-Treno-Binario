@@ -2,6 +2,7 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.citta.Luogo
 import it.miotreno.core.citta.PortaAPorta
+import it.miotreno.core.citta.Punto
 import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.dati.TrenoPreferito
@@ -26,6 +27,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -271,11 +273,26 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     var aggiornati: String? = null
         private set
 
-    private fun arrivati() {
+    /** Che cosa manca in questi risultati e perché, sotto l'elenco; null se c'è tutto. */
+    var manca: String? = null
+        private set
+
+    private fun arrivati(da: Stazione, a: Stazione) {
         val ora = adessoMs()
         quandoMs = ora
         // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
         aggiornati = if (trovate.any { it.tratti.isNotEmpty() }) SaluteFonti.aggiornati(ora, breve = true) else null
+        val citta = PortaAPorta.reti?.nonScaricate.orEmpty().takeIf { porta != null && it.isNotEmpty() }?.sorted()?.joinToString(", ")
+        manca = listOfNotNull(
+            citta?.let { Testi.t(Chiave.MEZZI_DA_SCARICARE, it) },
+            Testi.t(Chiave.ORARIO_SENZA_TPER).takeIf { !SaluteFonti.dalVivo && mancanoTreni(da, a) },
+        ).joinToString("\n").ifEmpty { null }
+    }
+
+    /** Fra [da] e [a] ci sono dei treni che l'orario sul telefono non ha: senza rete si deve sapere. */
+    private fun mancanoTreni(da: Stazione, a: Stazione): Boolean {
+        val o = ProssimiTreni.calcolo?.orario ?: return false
+        return listOf(da, a).any { s -> (Luogo.punto(s.codice) ?: o.nodo(s.codice)?.let { Punto(o.nodi[it].latitudine, o.nodi[it].longitudine) })?.let(o::incompletoVicino) == true }
     }
 
     /** Non ce ne sono altre da caricare. */
@@ -306,7 +323,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val vive = protetta { Risultati.arricchisci(viaggiaTreno, statistiche, unite) } ?: return false
         trovate.clear()
         trovate += vive
-        arrivati()
+        arrivati(da, a)
         fine = unite.isEmpty()
         return true
     }
@@ -325,6 +342,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     private var porta: Pair<Stazione, Stazione>? = null
 
     private suspend fun primePorta(da: Stazione, a: Stazione, partenzaMs: Long, statistiche: StatistichePuntualita?): Boolean {
+        PortaAPorta.reti?.nonScaricate = emptySet()
         val inCitta = protetta { PortaAPorta.inCitta(da, a, partenzaMs, MASSIMO_IN_CITTA) }.orEmpty()
         val (treni, risposta) = treniPorta(da, a, partenzaMs)
         if (treni.isEmpty() && inCitta.isEmpty() && !risposta) return false
@@ -333,7 +351,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val vive = protetta { arricchisciPorta(tutte, statistiche) } ?: return false
         trovate.clear()
         trovate += vive
-        arrivati()
+        arrivati(da, a)
         fine = tutte.isEmpty()
         return true
     }
@@ -443,8 +461,10 @@ object SceltaSoluzioni {
         return if (quante == 0 || quante == soluzioni.size) null else Testi.t(Chiave.NASCOSTI_ABBONAMENTO, quante.toString())
     }
 
-    /** Da dove vengono gli orari e chi vende il biglietto, sotto i risultati. */
-    fun nota(soluzioni: List<SoluzioneViva>): String {
+    /** Sotto i risultati di [ricerca]: che cosa manca, da dove vengono gli orari e chi vende il biglietto. */
+    fun nota(soluzioni: List<SoluzioneViva>, ricerca: RicercaSoluzioni?): String = listOfNotNull(ricerca?.manca, fonte(soluzioni)).joinToString("\n")
+
+    private fun fonte(soluzioni: List<SoluzioneViva>): String {
         val treni = soluzioni.flatMap { it.soluzione.tratte }
         if (treni.isEmpty()) return soluzioni.firstNotNullOfOrNull { SchedaUrbana.strada(it.soluzione)?.nota } ?: Testi.t(Chiave.FONTE_LE_FRECCE)
         val altri = treni.any { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO || it.sigla in ViaggiaTreno.SENZA_VIAGGIATRENO }

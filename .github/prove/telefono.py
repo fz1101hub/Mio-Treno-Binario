@@ -285,7 +285,7 @@ def main():
                 t.indietro()
             t.tocca(T[chiave], 5)
             time.sleep(2)
-            if chiave == "schedaPartenze" and not t.trova(re.compile(r"^\d{1,2}:\d\d\b|, \d{1,2}:\d\d\b"), 40):
+            if chiave == "schedaPartenze" and not t.trova(re.compile(r"^(?!Dati in|Tempo reale|Senza).*\b\d{1,2}:\d\d\b"), 40):
                 raise Problema("in Partenze non arrivano le corse")
         return fai
 

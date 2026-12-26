@@ -3,8 +3,9 @@
 Uso (in CI, workflow «Orari delle città»; sempre con python3 -I, quello che si scarica sono dati non fidati):
     python3 -I tools/citta/costruisci_citta.py <cartella-archivi> <cartella-uscita> [--precedenti <cartella>] [--locale]
 
-Per ogni città di citta.json scrive <uscita>/<id>.bin, con tutti i mezzi: in tutto sono un paio di MB, quindi stanno dentro
-l'app. «indice.json» elenca i pacchetti con riquadro, peso, impronta e ultimo giorno; «rapporto.md» dice com'è andata. Una
+Per ogni città di citta.json scrive <uscita>/<id>.bin, con tutti i mezzi. Nell'app c'è solo «indice.json», che elenca i pacchetti
+con riquadro, dove sono le fermate, peso, impronta e ultimo giorno: ogni telefono scarica le città che usa, la prima volta che
+servono, e così il loro numero non pesa. «rapporto.md» dice com'è andata. Una
 città che non si scarica o non passa i controlli tiene il pacchetto di prima (--precedenti), finché vale. Con --locale non si
 scarica niente: valgono gli archivi già nella cartella.
 
@@ -52,6 +53,7 @@ from calendario import modelli_dei_giorni  # noqa: E402
 
 FORMATO = "MTU2"
 GIORNI = 42
+CELLA = 0.02  # gradi: due chilometri per uno e mezzo; la stessa in RetiUrbane.kt
 # Per i giorni senza orario si guarda anche indietro.
 PASSATO = 14
 MASSIMO_ESTRATTO = 6 * 1024 * 1024 * 1024
@@ -558,6 +560,55 @@ class Rete:
         return primo + datetime.timedelta(days=tutti[len(tutti) // 2] if tutti else 0)
 
 
+def celle(dati):
+    """Dove sono le fermate di un pacchetto, a quadretti di CELLA gradi: per ogni riga [righe dalla precedente, quante caselle, (colonne dalla
+    precedente, fermate) …]. L'app sceglie da qui quale città scaricare, senza aprirle tutte."""
+    d, i = zlib.decompress(dati[8:], -15), 0
+
+    def v():
+        nonlocal i
+        n = s = 0
+        while True:
+            c = d[i]
+            i += 1
+            n |= (c & 127) << s
+            s += 7
+            if c < 128:
+                return n
+
+    def zig():
+        n = v()
+        return n >> 1 if n % 2 == 0 else -(n + 1 >> 1)
+
+    v()
+    giorni = v()
+    for _ in range(v()):  # le stringhe
+        lungo = v()
+        i += lungo
+    servizi = v()
+    i += servizi * ((giorni + 7) // 8)
+    for _ in range(2 * v()):  # le aziende
+        v()
+    for _ in range(6 * v()):  # le linee
+        v()
+    righe, lat, lon = {}, 0, 0
+    for _ in range(v()):
+        v()
+        lat += zig()
+        lon += zig()
+        riga = righe.setdefault(math.floor(lat / 1e5 / CELLA), {})
+        colonna = math.floor(lon / 1e5 / CELLA)
+        riga[colonna] = riga.get(colonna, 0) + 1
+    fuori, prima = [], 0
+    for r in sorted(righe):
+        fuori += [r - prima, len(righe[r])]
+        prima, col = r, 0
+        for c in sorted(righe[r]):
+            fuori += [c - col, righe[r][c]]
+            col = c
+    return fuori
+
+
 # --- Scaricamento --------------------------------------------------------------------------------------------------
 
 def indirizzi(conf):
@@ -711,6 +762,7 @@ def main():
             avvisi += [f"{c['nome']}: {n}" for n in note]
             print(c["id"], "mancante", *note, flush=True)
             continue
+        voce["celle"] = celle(open(file, "rb").read())
         indice.append(voce)
         avvisi += [f"{c['nome']}: {n}" for n in note]
         if voce["ultimo"] < (oggi + datetime.timedelta(days=8)).isoformat():

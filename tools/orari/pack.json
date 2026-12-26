@@ -1,5 +1,5 @@
 {
-  "descrizione": "Le fonti degli orari di Pianifica, scaricate ogni settimana dal workflow «Orari ufficiali» (tools/orari/aggiorna_orari.py) direttamente da chi le pubblica: Regione Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS (NeTEx, convertiti qui), AMT Genova, Cotral, SNCF; Italo e Trenitalia dalla conversione GTFS dei loro dati NAP di Clément Desouche, all'ultimo commit. Un file nuovo che non passa i controlli lascia al suo posto quello della settimana prima. «locale»: ferrovia del posto, che vince quando lo stesso treno è in due fonti. «linee»: solo quelle linee, qualunque sia il loro tipo (la fonte le segna come bus). «zona»: solo le corse che fermano in quei riquadri [sud, ovest, nord, est]. «stazioni»: codici della fonte legati a mano a una stazione del catalogo. «catalogo»: false se i nomi della fonte non bastano a riconoscere le stazioni (Cotral ha una «Viterbo» e una «Civita Castellana» che non sono quelle di Trenitalia). «nomi»: come si chiamano nell'app le fermate dal nome troppo corto.",
+  "descrizione": "Le fonti degli orari di Pianifica, scaricate ogni settimana dal workflow «Orari ufficiali» (tools/orari/aggiorna_orari.py) direttamente da chi le pubblica: Regione Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS (NeTEx, convertiti qui), AMT Genova, Cotral, SNCF; Italo e Trenitalia dalla conversione GTFS dei loro dati NAP di Clément Desouche, all'ultimo commit. Un file nuovo che non passa i controlli lascia al suo posto quello della settimana prima. «locale»: ferrovia del posto, che vince quando lo stesso treno è in due fonti. «linee»: solo quelle linee, qualunque sia il loro tipo (la fonte le segna come bus). «zona»: solo le corse che fermano in quei riquadri [sud, ovest, nord, est]. «stazioni»: codici della fonte legati a mano a una stazione del catalogo. «catalogo»: false se i nomi della fonte non bastano a riconoscere le stazioni (Cotral ha una «Viterbo» e una «Civita Castellana» che non sono quelle di Trenitalia). «nomi»: come si chiamano nell'app le fermate dal nome troppo corto. In «senzaOrario» le imprese che non pubblicano l'orario: Trenitalia Tper fa i regionali dell'Emilia-Romagna ma non è nei dati di Trenitalia, né in quelli della Regione o del NAP (cercato il 26 dicembre 2026; la copia della Liguria è del 2024). Le sue stazioni ([lat, lon] della zona) entrano nell'indice senza treni.",
   "pack": [
     {
       "id": "italo",
@@ -255,6 +255,13 @@
         "87741007": "NC000538"
       },
       "attribuzione": "SNCF Voyageurs, Open Data SNCF - ODbL (i treni della Riviera e del Fréjus)"
+    }
+  ],
+  "senzaOrario": [
+    {
+      "nome": "Trenitalia Tper",
+      "zona": [[44.6, 9.2], [45.05, 9.2], [45.14, 9.55], [45.03, 10.1], [45.02, 10.5], [45.12, 10.7], [45.08, 11.3], [45.0, 11.9], [44.98, 12.45], [44.8, 12.5], [44.35, 12.4], [44.2, 12.6], [43.97, 12.78], [43.75, 12.5], [43.73, 12.0], [43.95, 11.7], [44.1, 11.4], [44.06, 11.0], [44.12, 10.6], [44.25, 10.2], [44.42, 9.85], [44.4, 9.5]],
+      "escluse": "posto mov|^p\\.? ?m\\b|interporto|via boschetto|aleotti|bologna (ravone|fiere|c\\.le/av)|grondola|modena piazza manzoni"
     }
   ],
   "tempoReale": [
