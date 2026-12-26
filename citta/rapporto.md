@@ -1,6 +1,6 @@
 ### Orari delle città, 2026-12-26
 
-62 città, 3481 KB in tutto.
+81 città, 4337 KB in tutto.
 
 | Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |
 |---|---|---|---|---|---|---|---|
@@ -18,6 +18,16 @@
 | Siena | nuovo | 22 | 642 | 0 + 130 | 695 | 2027-01-15 |  |
 | Arezzo | nuovo | 15 | 616 | 0 + 37 | 337 | 2027-01-15 |  |
 | Grosseto | nuovo | 8 | 261 | 0 + 39 | 251 | 2027-01-15 |  |
+| Empoli e Valdelsa | nuovo | 60 | 2584 | 0 + 116 | 1379 | 2027-01-15 |  |
+| Pontedera e Volterra | nuovo | 28 | 1546 | 0 + 57 | 623 | 2027-01-15 |  |
+| Piombino, Cecina e isola d'Elba | nuovo | 39 | 1889 | 0 + 64 | 594 | 2027-01-15 |  |
+| Follonica, Orbetello e Maremma | nuovo | 36 | 1447 | 0 + 93 | 825 | 2027-01-15 |  |
+| Montecatini e Pescia | nuovo | 16 | 664 | 0 + 36 | 302 | 2027-01-15 |  |
+| Valdarno | nuovo | 20 | 649 | 0 + 36 | 642 | 2027-01-15 |  |
+| Chiusi, Chianciano e Montepulciano | nuovo | 15 | 692 | 0 + 29 | 245 | 2027-01-15 |  |
+| Mugello | nuovo | 15 | 399 | 0 + 20 | 631 | 2027-01-15 |  |
+| Garfagnana | nuovo | 22 | 1061 | 0 + 46 | 470 | 2027-01-15 |  |
+| Lunigiana | nuovo | 17 | 750 | 0 + 42 | 418 | 2027-01-15 |  |
 | Massa e Carrara | nuovo | 12 | 488 | 0 + 38 | 260 | 2027-01-15 |  |
 | Viareggio | nuovo | 10 | 433 | 0 + 22 | 216 | 2027-01-15 |  |
 | Prato e Pistoia | nuovo | 44 | 1928 | 0 + 78 | 861 | 2027-01-15 |  |
@@ -35,9 +45,10 @@
 | Catania | nuovo | 28 | 1393 | 0 + 50 | 566 | 2027-01-10 | www.amts.ct.it |
 | Messina | nuovo | 25 | 1208 | 0 + 72 | 405 | 2026-12-31 | www.atmmessinaspa.it |
 | Cagliari | nuovo | 34 | 952 | 2 + 53 | 1660 | 2027-01-31 | www.ctmcagliari.it, arstspa.info |
-| Sassari | nuovo | 0 | 8 | 1 + 0 | 4 | 2027-02-04 |  |
+| Sassari | nuovo | 21 | 887 | 1 + 46 | 784 | 2027-01-29 | www.cciss.it |
 | Olbia | nuovo | 8 | 404 | 0 + 15 | 95 | 2027-02-04 | www.aspo.it |
-| Nuoro | mancante | | | | | | |
+| Nuoro | nuovo | 5 | 293 | 0 + 15 | 52 | 2026-12-31 | www.cciss.it |
+| Oristano, Alghero e il resto della Sardegna | nuovo | 99 | 3380 | 3 + 266 | 2463 | 2026-12-31 | www.cciss.it |
 | Calabria | nuovo | 125 | 4733 | 0 + 674 | 3236 | 2027-02-04 | mobilita.regione.calabria.it |
 | Modena, Reggio Emilia e Piacenza | nuovo | 132 | 5495 | 0 + 198 | 3277 | 2026-12-25 | www.cciss.it |
 | Romagna | nuovo | 92 | 4683 | 0 + 132 | 1811 | 2027-01-20 | www.cciss.it, www.cciss.it, www.cciss.it |
@@ -63,12 +74,19 @@
 | Salerno | nuovo | 86 | 4225 | 0 + 9 | 1616 | 2027-01-31 | www.cciss.it, www.cciss.it |
 | Avellino, Benevento e Caserta | nuovo | 102 | 4713 | 0 + 1 | 2319 | 2027-01-05 | www.cciss.it |
 | Foggia | nuovo | 14 | 727 | 0 + 55 | 258 | 2027-02-04 | www.cciss.it |
-| Padova | nuovo | 1 | 25 | 1 + 0 | 35 | 2027-01-25 | gtfs-biv.fsbusitalia.com |
+| Padova | nuovo | 73 | 2660 | 1 + 96 | 2298 | 2026-12-27 | gtfs-biv.fsbusitalia.com, www.cciss.it |
+| Verona | nuovo | 63 | 2566 | 0 + 136 | 1661 | 2027-01-21 | www.cciss.it |
+| San Donà, Jesolo e Portogruaro | nuovo | 31 | 1005 | 0 + 46 | 848 | 2027-01-21 | www.cciss.it |
+| Trieste e Gorizia | nuovo | 85 | 2046 | 0 + 114 | 4650 | 2027-02-04 | www.cciss.it |
+| Udine | nuovo | 128 | 4538 | 0 + 222 | 3927 | 2027-02-04 |  |
+| Pordenone | nuovo | 61 | 2251 | 0 + 92 | 1716 | 2027-02-04 |  |
+| Molise | nuovo | 21 | 556 | 0 + 122 | 796 | 2026-12-31 | www.cciss.it |
+| Trani | nuovo | 2 | 61 | 0 + 4 | 20 | 2027-02-04 | www.cciss.it |
 | La Spezia | nuovo | 49 | 1782 | 0 + 34 | 1366 | 2027-02-04 | www.cciss.it |
 | Savona | nuovo | 58 | 2914 | 0 + 87 | 746 | 2026-12-25 | www.cciss.it |
 | Imperia e Sanremo | nuovo | 34 | 1649 | 0 + 79 | 480 | 2027-02-04 | www.cciss.it |
 
-Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, Campobasso, Como, Fermo, Frosinone, Gorizia, L'Aquila, Latina, Macerata, Matera, Nuoro, Perugia, Pesaro, Pordenone, Potenza, Ragusa, Rieti, Rovigo, Siracusa, Teramo, Terni, Trapani, Trieste, Udine, Verona, Vicenza, Viterbo.
+Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, Campobasso, Como, Fermo, Frosinone, L'Aquila, Latina, Macerata, Matera, Perugia, Pesaro, Potenza, Ragusa, Rieti, Rovigo, Siracusa, Teramo, Terni, Trapani, Vicenza, Viterbo.
 
 **Da guardare**
 
@@ -84,8 +102,8 @@ Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, C
 - Palermo: orario solo fino al 2026-12-31
 - Catania: catania-1: ValueError nessuna corsa nei prossimi giorni
 - Messina: orario solo fino al 2026-12-31
-- Sassari: sassari-0: ValueError nessuna corsa nei prossimi giorni
-- Nuoro: nuoro-0: RuntimeError RuntimeError www.atpnuoro.it: RuntimeError HTTP 301 verso http://www.google.com/; www.atpnuoro.it: RuntimeError HTTP 301 verso http://www.google.com/
+- Nuoro: orario solo fino al 2026-12-31
+- Oristano, Alghero e il resto della Sardegna: orario solo fino al 2026-12-31
 - Modena, Reggio Emilia e Piacenza: orario solo fino al 2026-12-25
 - Bergamo: bergamo-4: bus: 5 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 04/01, 05/01)
 - Brescia: brescia-2: bus: 3 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12)
@@ -102,4 +120,7 @@ Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, C
 - Casale Monferrato: orario solo fino al 2026-12-31
 - Pescara e Chieti: orario solo fino al 2026-12-31
 - Avellino, Benevento e Caserta: campania-0: bus: 1 giorni con poche corse, rifatti su giorni uguali (06/01)
+- Padova: padova-1: bus: 6 giorni con poche corse, rifatti su giorni uguali (28/12, 29/12, 30/12, 02/01, 04/01, 05/01)
+- Padova: orario solo fino al 2026-12-27
+- Molise: orario solo fino al 2026-12-31
 - Savona: orario solo fino al 2026-12-25
