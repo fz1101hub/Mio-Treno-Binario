@@ -1,6 +1,6 @@
 ### Orari delle città, 2026-12-26
 
-59 città, 3340 KB in tutto.
+62 città, 3481 KB in tutto.
 
 | Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |
 |---|---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@
 | Viareggio | nuovo | 10 | 433 | 0 + 22 | 216 | 2027-01-15 |  |
 | Prato e Pistoia | nuovo | 44 | 1928 | 0 + 78 | 861 | 2027-01-15 |  |
 | Venezia e Mestre | nuovo | 43 | 1516 | 2 + 94 | 1056 | 2027-01-31 | actv.avmspa.it, actv.avmspa.it |
-| Treviso | tenuto il precedente | 67 |  |  +  |  | 2027-02-04 |  |
+| Treviso | nuovo | 67 | 2868 | 0 + 133 | 1531 | 2027-02-04 | mobilitadimarca.it |
 | Trento e Rovereto | nuovo | 21 | 759 | 1 + 35 | 504 | 2027-02-04 | www.trentinotrasporti.it |
 | Bolzano e Merano | nuovo | 28 | 971 | 5 + 92 | 710 | 2027-02-04 | gtfs.api.opendatahub.com |
 | Parma | nuovo | 63 | 2594 | 0 + 155 | 1224 | 2027-02-04 | temporeale.cl.tep.pr.it |
@@ -41,7 +41,7 @@
 | Calabria | nuovo | 125 | 4733 | 0 + 674 | 3236 | 2027-02-04 | mobilita.regione.calabria.it |
 | Modena, Reggio Emilia e Piacenza | nuovo | 132 | 5495 | 0 + 198 | 3277 | 2026-12-25 | www.cciss.it |
 | Romagna | nuovo | 92 | 4683 | 0 + 132 | 1811 | 2027-01-20 | www.cciss.it, www.cciss.it, www.cciss.it |
-| Bergamo | nuovo | 127 | 3497 | 4 + 98 | 5719 | 2027-01-31 | www.cciss.it, www.cciss.it, www.cciss.it, www.cciss.it, www.cciss.it |
+| Bergamo | nuovo | 127 | 3496 | 4 + 98 | 5719 | 2027-01-31 | www.cciss.it, www.cciss.it, www.cciss.it, www.cciss.it, www.cciss.it |
 | Brescia | nuovo | 107 | 3145 | 1 + 89 | 3802 | 2026-12-31 | www.cciss.it, www.cciss.it, www.cciss.it |
 | Mantova | nuovo | 34 | 1449 | 0 + 53 | 945 | 2027-02-04 | www.cciss.it |
 | Cremona | nuovo | 23 | 1115 | 0 + 37 | 329 | 2027-02-04 | www.cciss.it |
@@ -54,7 +54,7 @@
 | Legnano, Busto Arsizio e Gallarate | nuovo | 41 | 1557 | 0 + 81 | 1300 | 2026-12-27 | www.cciss.it, www.cciss.it, www.cciss.it |
 | Novara | nuovo | 11 | 459 | 0 + 30 | 282 | 2027-01-21 | www.cciss.it |
 | Cuneo, Alba e Bra | nuovo | 191 | 10306 | 0 + 327 | 2749 | 2026-12-31 | www.cciss.it |
-| Asti | nuovo | 13 | 652 | 0 + 30 | 141 | 2026-12-31 | www.cciss.it |
+| Asti | nuovo | 12 | 652 | 0 + 31 | 141 | 2026-12-31 | www.cciss.it |
 | Alessandria | tenuto il precedente | 4 |  |  +  |  | 2026-12-31 |  |
 | Casale Monferrato | nuovo | 4 | 148 | 0 + 7 | 60 | 2026-12-31 | www.cciss.it |
 | Biella e Vercelli | nuovo | 48 | 2126 | 0 + 62 | 789 | 2027-02-04 | www.magellanoprogetti.it |
@@ -64,8 +64,11 @@
 | Avellino, Benevento e Caserta | nuovo | 102 | 4713 | 0 + 1 | 2319 | 2027-01-05 | www.cciss.it |
 | Foggia | nuovo | 14 | 727 | 0 + 55 | 258 | 2027-02-04 | www.cciss.it |
 | Padova | nuovo | 1 | 25 | 1 + 0 | 35 | 2027-01-25 | gtfs-biv.fsbusitalia.com |
+| La Spezia | nuovo | 49 | 1782 | 0 + 34 | 1366 | 2027-02-04 | www.cciss.it |
+| Savona | nuovo | 58 | 2914 | 0 + 87 | 746 | 2026-12-25 | www.cciss.it |
+| Imperia e Sanremo | nuovo | 34 | 1649 | 0 + 79 | 480 | 2027-02-04 | www.cciss.it |
 
-Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, Campobasso, Como, Fermo, Frosinone, Gorizia, Imperia, L'Aquila, La Spezia, Latina, Macerata, Matera, Nuoro, Perugia, Pesaro, Pordenone, Potenza, Ragusa, Rieti, Rovigo, Sanremo, Savona, Siracusa, Teramo, Terni, Trapani, Trieste, Udine, Verona, Vicenza, Viterbo.
+Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, Campobasso, Como, Fermo, Frosinone, Gorizia, L'Aquila, Latina, Macerata, Matera, Nuoro, Perugia, Pesaro, Pordenone, Potenza, Ragusa, Rieti, Rovigo, Siracusa, Teramo, Terni, Trapani, Trieste, Udine, Verona, Vicenza, Viterbo.
 
 **Da guardare**
 
@@ -75,7 +78,6 @@ Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, C
 - Napoli: napoli-0: 412: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
 - Napoli: orario solo fino al 2026-12-31
 - Genova: orario solo fino al 2026-12-28
-- Treviso: treviso-0: RuntimeError RuntimeError mobilitadimarca.it: BadZipFile File is not a zip file
 - Bari: orario solo fino al 2026-12-31
 - Taranto: orario solo fino al 2026-12-31
 - Brindisi: orario solo fino al 2026-12-31
@@ -100,3 +102,4 @@ Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, C
 - Casale Monferrato: orario solo fino al 2026-12-31
 - Pescara e Chieti: orario solo fino al 2026-12-31
 - Avellino, Benevento e Caserta: campania-0: bus: 1 giorni con poche corse, rifatti su giorni uguali (06/01)
+- Savona: orario solo fino al 2026-12-25
