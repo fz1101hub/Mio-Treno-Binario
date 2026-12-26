@@ -23,11 +23,29 @@ data class AvvisoRfi(
     /** Il testo dell'avviso, se il feed lo dà (gli aggiornamenti sì, gli avvisi programmati di solito no). */
     val testo: String = "",
 ) {
-    /** "Linea Roma – Avezzano". */
-    val titoloBello: String get() = NomiStazioni.bello(titolo)
+    /** «Linea Roma – Avezzano». Molti titoli sono già scritti bene: si toccano solo quelli tutti maiuscoli. */
+    val titoloBello: String
+        get() {
+            val lettere = titolo.filter { it.isLetter() }
+            if (lettere.count { it.isLowerCase() } * 4 > lettere.length) return titolo.replaceFirstChar { it.uppercase() }
+            var prima = true
+            return NomiStazioni.bello(titolo).split(' ').joinToString(" ") { p ->
+                (if (!prima && p.trim(',', ':', '.', ';', '(', ')').lowercase() in COMUNI) p.lowercase() else p).also { if (p.any { c -> c.isLetter() }) prima = false }
+            }
+        }
 
     /** "23/11/2026". */
     val data: String get() = OraRoma.data(dataMs)
+
+    private companion object {
+        /** Le parole che nei titoli maiuscoli non sono nomi di stazioni. */
+        val COMUNI = setOf(
+            "in", "per", "un", "una", "e", "a", "da", "di", "del", "della", "dei", "delle", "al", "alla", "ai", "alle", "tra", "fra", "su", "sul", "sulla", "nella", "nel", "con", "il", "lo",
+            "i", "gli", "le", "linee", "linea", "direzione", "circolazione", "ferroviaria", "rallentata", "rallentamenti", "sospesa", "tornata", "torna", "regolare", "ripresa", "dopo",
+            "prossimità", "inconveniente", "tecnico", "guasto", "lavori", "programmati", "potenziamento", "infrastrutturale", "manutenzione", "straordinaria", "modifiche", "modifica",
+            "programma", "treni", "treno", "bus", "sostitutivi", "variazioni", "orario", "stazione", "stazioni", "interruzione", "chiusura",
+        )
+    }
 }
 
 /**
@@ -172,6 +190,12 @@ object Lavori {
     /** Il testo nomina una di queste stazioni, o la sua città? */
     fun nomina(testo: String, stazioni: List<Stazione>): Boolean = nominate(testo, stazioni).isNotEmpty()
 
+    /** Nomina il resto del nome («tiburtina»), o la città se la stazione si chiama solo così. */
+    private fun nominaProprio(testo: String, stazioni: List<Stazione>): Boolean {
+        val scritte = parole(testo).map { it.testo }.toSet()
+        return stazioni.any { s -> nomi(s.nome).let { n -> if (n.size > 1) n.last() else n.firstOrNull() }?.let { scritte.containsAll(it) } == true }
+    }
+
     private fun nominate(testo: String, stazioni: List<Stazione>): List<Stazione> {
         val parole = parole(testo)
         fun c(cercate: List<String>) = parole.indices.any { i ->
@@ -229,7 +253,8 @@ object Lavori {
         return avvisi
             .filter { it.dataMs >= limite }
             .filter { a -> nomina(a.titolo + " " + a.testo, stazioni) }
-            .sortedByDescending { it.dataMs }
+            // Prima chi nomina proprio la stazione («Ostiense»), poi chi solo la città: per Roma sono le linee di mezza Italia.
+            .sortedWith(compareByDescending<AvvisoRfi> { a -> nominaProprio(a.titolo + " " + a.testo, stazioni) }.thenByDescending { it.dataMs })
             .take(quanti)
     }
 }

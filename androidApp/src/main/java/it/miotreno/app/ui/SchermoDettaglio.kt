@@ -349,7 +349,11 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
                         app.dati.smettiDiSeguire()
                         ServizioSegui.ferma(contesto)
                     }
-                    a == null -> Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                    a == null -> {
+                        // La notte ViaggiaTreno non ha ancora i treni della mattina: intanto va nei viaggi in programma.
+                        val fatto = tappa.partenzaMs > adessoMs() && Agenda.aggiungi(app.dati, soluzione, adessoMs())
+                        Toast.makeText(contesto, Testi.t(if (fatto) Chiave.SEGUI_NON_ANCORA else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_LONG).show()
+                    }
                     else -> {
                         richiesta = RichiestaSegui.perTappa(tappa, a)
                     }

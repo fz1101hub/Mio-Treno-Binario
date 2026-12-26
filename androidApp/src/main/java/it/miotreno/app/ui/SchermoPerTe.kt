@@ -207,7 +207,12 @@ fun SchermataPerTe(
     }
 
     val stazioni = preferite.map { s ->
-        VocePerTe("stazione:" + s.codice, Icone.Stazione, app.dati.nomeConLuogo(s), aPiedi[s.codice]?.let { Testi.t(Chiave.A_PIEDI_MIN, it.toString()) })
+        val icona = when (app.dati.luogo(s)) {
+            Chiave.CASA -> Icone.Casa
+            Chiave.LAVORO -> Icone.Valigia
+            else -> Icone.Stazione
+        }
+        VocePerTe("stazione:" + s.codice, icona, app.dati.nomeConLuogo(s), aPiedi[s.codice]?.let { Testi.t(Chiave.A_PIEDI_MIN, it.toString()) })
     }
     val voceTratte = PerTe.tratte(tratte).map { VocePerTe(it.chiave, Icone.Percorso, it.titolo, it.sotto) }
     val viaggio = PerTe.viaggio(app.dati, tratte, viaggi, orari.size, app.ultimiAvvisi?.second, adessoMs())

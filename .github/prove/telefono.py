@@ -179,7 +179,8 @@ class Telefono:
 
     def apri(self, cosa=None):
         extra = f" --es {APP}.APRI {cosa}" if cosa else ""
-        shell(f"am start -W -n {APP}/.MainActivity{extra}", 90)
+        # Come il tocco su una notifica: davanti alla schermata che c'è già, senza rifarla.
+        shell(f"am start -W -f 0x34000000 -n {APP}/.MainActivity{extra}", 90)
         time.sleep(1.5)
 
     def consenti(self):
@@ -242,12 +243,14 @@ def main():
         if not t.trova(T["doveAndiamo"], 15):
             raise Problema("dopo «Fatto» non si arriva a Pianifica")
 
-    def cerca():
+    def cerca(da=("milano centrale", "Milano Centrale"), a=("roma termini", "Roma Termini")):
         t.tocca(T["schedaPianifica"], 15)
+        if not t.trova(T["cercaSoluzioni"], 3):
+            t.indietro()
         t.tocca(re.compile("^" + T["partenzaDa"] + "($|[ :,])"))
-        t.scegli_stazione("milano centrale", "Milano Centrale")
+        t.scegli_stazione(*da)
         t.tocca(re.compile("^" + T["arrivoA"] + "($|[ :,])"))
-        t.scegli_stazione("roma termini", "Roma Termini")
+        t.scegli_stazione(*a)
         t.tocca(T["cercaSoluzioni"])
         if not t.trova(re.compile(r"\b\d{1,2}:\d\d\b.*"), 45):
             raise Problema("nessun risultato")
@@ -280,19 +283,23 @@ def main():
                 t.indietro()
             t.tocca(T[chiave], 5)
             time.sleep(2)
+            if chiave == "schedaPartenze" and not t.trova(re.compile(r"^\d{1,2}:\d\d$"), 40):
+                raise Problema("in Partenze non arrivano le corse")
         return fai
 
-    def pagina(nome):
+    def pagina(nome, titolo):
         def fai():
             t.apri(nome)
+            if not t.trova(re.compile(re.escape(titolo)), 12):
+                visti = [v for x in t.schermo() for v in x[:2] if v]
+                raise Problema(f"non si apre «{titolo}»; sullo schermo: {' · '.join(dict.fromkeys(visti))[:300]}")
             time.sleep(1.5)
-            if len([x for x in t.schermo() if x[0]]) < 2:
-                raise Problema("la schermata è vuota")
         return fai
 
     def sveglia():
         t.apri("sveglia")
-        time.sleep(1)
+        if not t.trova(re.compile(re.escape(T["funzioneSveglia"])), 10):
+            raise Problema("non si apre la sveglia")
         interruttore = next((x for x in t.schermo() if "Switch" in x[2] or x[2].endswith("ToggleButton")), None)
         if interruttore:
             shell(f"input tap {interruttore[3][0]} {interruttore[3][1]}")
@@ -351,7 +358,8 @@ def main():
                 if t.trova(T["schedaPianifica"], 2):
                     break
                 t.indietro()
-            cerca()
+            # Un'altra tratta: quella di prima ce l'ha ancora in memoria.
+            cerca(("bologna centrale", "Bologna Centrale"), ("verona porta nuova", "Verona Porta Nuova"))
         finally:
             t.foto("senza-rete")
             shell("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable")
@@ -395,8 +403,10 @@ def main():
     t.passo("sveglia", sveglia)
     t.passo("senza rete", senza_rete)
     if quanto == "completa":
-        for nome in ("allinea", "agenda", "cambioOrario", "avvisi", "lavori", "abbonamento", "bonus", "spese730", "indennizzo", "mattino", "inViaggio"):
-            t.passo("pagina " + nome, pagina(nome))
+        for nome, titolo in (("allinea", "allineaTitolo"), ("agenda", "agendaTitolo"), ("cambioOrario", "cambioSchermata"), ("avvisi", "avvisiScioperi"), ("lavori", "lavoriSchermata"),
+                             ("abbonamento", "abbonamentoTitolo"), ("bonus", "funzioneBonus"), ("spese730", "funzioneSpese"), ("indennizzo", "indennizzoTitolo"), ("mattino", "ilTuoMattino"),
+                             ("inViaggio", "inViaggio")):
+            t.passo("pagina " + nome, pagina(nome, T[titolo]))
         t.passo("gira il telefono", ruota)
         t.passo("caratteri al doppio", grande)
         t.passo("tema scuro", scuro)

@@ -259,7 +259,7 @@ fun TestataIndietro(
             Text(
                 titolo,
                 style = stile(20, FontWeight.Medium, p.testo),
-                maxLines = 1,
+                maxLines = righe(1),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
@@ -534,9 +534,13 @@ fun PillolaTempoReale(testo: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(8.dp).background(p.linea, CircleShape))
-        Text(testo, style = stile(12, FontWeight.Medium, p.suTonale), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(testo, style = stile(12, FontWeight.Medium, p.suTonale), maxLines = righe(1), overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** Quante righe per un testo che di solito sta in [n]: con i caratteri grandi una in più, invece dei puntini. */
+@Composable
+fun righe(n: Int): Int = if (LocalDensity.current.fontScale >= 1.4f) n + 1 else n
 
 /** Chip di scelta da 32 dp (filtri dei risultati, tipi di treno). */
 @Composable

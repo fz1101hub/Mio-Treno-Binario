@@ -120,6 +120,12 @@ data class Soluzione(
 }
 
 /**
+ * Le partenze di una tratta: quelle che cominciano con un pezzo in città («Mezzi urbani», senza orario vero) restano solo se
+ * non c'è altro. In Pianifica invece si vedono, con il loro cambio.
+ */
+internal fun List<Soluzione>.colTreno(): List<Soluzione> = filterNot { it.tratte.firstOrNull()?.inCitta == true }.ifEmpty { this }
+
+/**
  * Il motore orari del sito Trenitalia (lefrecce.it), per i viaggi con cambio.
  * Le richieste partono dal dispositivo, come dal sito.
  */

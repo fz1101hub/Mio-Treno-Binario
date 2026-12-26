@@ -197,9 +197,13 @@ class DatiUtente(val registro: Registro) {
 
     /** «Casa · Roma Ostiense», «Lavoro · Roma Tiburtina»; per le altre stazioni solo il nome. */
     fun nomeConLuogo(s: Stazione): String {
+        return "${Testi.t(luogo(s) ?: return s.nomeBello)} · ${s.nomeBello}"
+    }
+
+    /** [Chiave.CASA] o [Chiave.LAVORO] se la stazione è una delle due. */
+    fun luogo(s: Stazione): Chiave? {
         val t = casaLavoro()
-        val luogo = if (s.codice == t?.da?.codice) Chiave.CASA else if (s.codice == t?.a?.codice) Chiave.LAVORO else return s.nomeBello
-        return "${Testi.t(luogo)} · ${s.nomeBello}"
+        return if (s.codice == t?.da?.codice) Chiave.CASA else if (s.codice == t?.a?.codice) Chiave.LAVORO else null
     }
 
     /** La stazione detta a voce come «casa» o «lavoro»; null se non è un luogo tuo. */

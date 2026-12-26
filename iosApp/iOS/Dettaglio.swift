@@ -179,7 +179,9 @@ struct VistaDettaglio: View {
                     } else if let a {
                         richiesta = RichiestaSegui.companion.perTappa(tappa: tappa, a: a)
                     } else {
-                        messaggio = t(.trenoNonTrovato)
+                        // La notte ViaggiaTreno non ha ancora i treni della mattina: intanto va nei viaggi in programma.
+                        let fatto = tappa.partenzaMs > adesso() && Agenda.shared.aggiungi(dati: ambiente.dati, s: soluzione, adessoMs: adesso())
+                        messaggio = t(fatto ? .seguiNonAncora : .trenoNonTrovato)
                     }
                 },
                 onSalva: {

@@ -57,6 +57,8 @@ data class TrattoScheda(
     val cambio: FasciaCambio? = null,
     /** Preferenza «Viaggio con la bici»: sui regionali la bici sale (con la regola del treno). */
     val bici: Boolean = false,
+    /** Bus o metro fra due stazioni: niente ritardo né binario. */
+    val inCitta: Boolean = false,
 )
 
 /** Una scheda dei risultati: i treni, durata e cambi, prezzo. */
@@ -73,6 +75,7 @@ data class SchedaRisultato(
 )
 
 internal fun nomeLungo(t: TrattoVivo): String {
+    if (t.tappa.inCitta) return Testi.t(Chiave.MEZZI_URBANI)
     val numero = t.tappa.numero
     val nome = t.tappa.categoria.ifBlank { t.tappa.sigla }
     return if (numero != null) "$nome $numero" else nome
@@ -138,9 +141,11 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): Sched
                 },
                 t.tappa.piediDopoMinuti?.let { m -> Testi.t(Chiave.A_PIEDI_FINO, m.toString(), NomiStazioni.bello(s.destinazione)) },
                 if (t.tappa.indicativo) Testi.t(Chiave.ORARIO_INDICATIVO) else null,
+                if (t.tappa.inCitta) Testi.t(Chiave.BIGLIETTO_SEPARATO) else null,
             ).joinToString(" · ").ifEmpty { null },
             cambio = if (i > 0) v.coincidenze.getOrNull(i - 1)?.let { fascia(it) } else null,
             bici = bici && PreferenzeViaggio.tipoDi(t.tappa) == TipoPreferenza.REGIONALI,
+            inCitta = t.tappa.inCitta,
         )
     }
     val peggiore = v.coincidenzaPeggiore

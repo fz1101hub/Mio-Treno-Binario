@@ -3,6 +3,7 @@ package it.miotreno.core.tratte
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.fonti.colTreno
 import it.miotreno.core.modello.Stazione
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,7 @@ class OrarioTratta private constructor(private val leFrecce: LeFrecce, private v
     suspend fun soluzioni(partenzaMs: Long): List<Soluzione> {
         val calcolate = withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(da.codice, a.codice, partenzaMs).orEmpty() }
         val vendute = try {
-            ids?.let { (idDa, idA) -> leFrecce.soluzioni(idDa, idA, partenzaMs) }.orEmpty()
+            ids?.let { (idDa, idA) -> leFrecce.soluzioni(idDa, idA, partenzaMs).colTreno() }.orEmpty()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

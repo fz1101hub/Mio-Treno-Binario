@@ -84,4 +84,21 @@ class LavoriTest {
         assertEquals(listOf("LINEA ROMA – AVEZZANO"), Lavori.daAvvisare(voci.map { it.avviso }, emptySet(), 1, adesso).map { it.titolo })
         assertEquals(2, Lavori.daAvvisare(voci.map { it.avviso }, emptySet(), 3, adesso).size)
     }
+
+    @Test
+    fun iTitoliSiLeggonoComeSonoScritti() {
+        fun bello(t: String) = it.miotreno.core.fonti.AvvisoRfi(t, "https://www.rfi.it/a.html", 0, "Lazio").titoloBello
+        assertEquals("Linea AV Roma – Napoli: circolazione rallentata per un inconveniente tecnico", bello("Linea AV Roma – Napoli: circolazione rallentata per un inconveniente tecnico"))
+        assertEquals("Linea Roma – Avezzano", bello("LINEA ROMA – AVEZZANO"))
+        assertEquals("Linea Roma – Napoli: circolazione rallentata in prossimità di Gricignano", bello("LINEA ROMA – NAPOLI: CIRCOLAZIONE RALLENTATA IN PROSSIMITÀ DI GRICIGNANO"))
+    }
+
+    @Test
+    fun primaGliAvvisiCheNominanoProprioLaStazione() {
+        fun avviso(t: String, quando: Long) = it.miotreno.core.fonti.AvvisoRfi(t, "https://www.rfi.it/$quando.html", quando, "Lazio")
+        val tratte = listOf(Tratta("t", Stazione("S08415", "ROMA OSTIENSE"), Stazione("S08217", "ROMA TIBURTINA")))
+        val ora = 1796229000000
+        val avvisi = listOf(avviso("Linee Torino/Milano – Roma/Napoli", ora + 9), avviso("Lavori a Roma Tiburtina", ora + 1), avviso("Linea Roma – Avezzano", ora + 5))
+        assertEquals(listOf("Lavori a Roma Tiburtina", "Linee Torino/Milano – Roma/Napoli", "Linea Roma – Avezzano"), Lavori.perTratte(avvisi, tratte, ora).map { it.titolo })
+    }
 }

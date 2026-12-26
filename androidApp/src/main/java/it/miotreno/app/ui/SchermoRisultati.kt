@@ -238,7 +238,7 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
             urbano?.breveDopo?.let { FasciaStrada(it) }
         }
         Row(
-            Modifier.fillMaxWidth().height(48.dp).background(p.divisore).padding(top = 1.dp).background(p.superficie)
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(p.divisore).padding(top = 1.dp).background(p.superficie)
                 .padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -257,7 +257,7 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
                     if (s.prezzo != null) append(" · " + s.prezzo)
                 },
                 style = stile(13, colore = p.testo2),
-                maxLines = 1,
+                maxLines = righe(1),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -284,7 +284,7 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
     val ritardoOra = t.ritardo
     val p = colori
     // Nella colonna stretta ci sta «parte alle 17:45»; quello che è più lungo va sotto, per intero.
-    val notaLunga = t.nota?.takeIf { it.length > NOTA_BREVE }
+    val notaLunga = t.nota?.takeIf { t.inCitta || it.length > NOTA_BREVE }
     val notaBreve = t.nota.takeIf { notaLunga == null }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Column(
@@ -307,8 +307,9 @@ internal fun RigaTrattoScheda(t: TrattoScheda, conLinea: Boolean = true) {
                 }
             }
         }
-        DivisoreTratteggiato()
+        if (!t.inCitta) DivisoreTratteggiato()
         when {
+            t.inCitta -> Unit
             t.soppresso -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, dimensione = 12)
             ritardoOra == null -> ColonnaRitardo(Testi.t(Chiave.VOCE_RITARDO), "–", p.testo2, nota = notaBreve)
             else -> ColonnaRitardo(
@@ -329,7 +330,7 @@ private fun RigaOrario(ora: String, stazione: String, binario: @Composable () ->
     val p = colori
     Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(ora, style = stile(15, FontWeight.Bold, p.testo, cifreUguali = true))
-        Text(stazione, style = stile(14, colore = p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(stazione, style = stile(14, colore = p.testo), maxLines = righe(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         binario()
     }
 }

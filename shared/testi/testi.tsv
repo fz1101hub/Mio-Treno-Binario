@@ -1343,3 +1343,8 @@ puoiSalvarneIphone	Puoi salvarne fino a 6: tieni premuto un treno nelle partenze
 
 cittaParziali	Orario incompleto: {0}.	Incomplete timetable: {0}.	Horaires incomplets : {0}.	Horario incompleto: {0}.	Fahrplan unvollständig: {0}.	Horário incompleto: {0}.
 cittaMancano	Senza orario pubblicato (qui Porta a porta va a piedi): {0}.	No published timetable (door to door walks here): {0}.	Sans horaires publiés (ici, le porte-à-porte se fait à pied) : {0}.	Sin horario publicado (aquí el puerta a puerta va a pie): {0}.	Ohne veröffentlichten Fahrplan (hier geht Tür-zu-Tür zu Fuß): {0}.	Sem horário publicado (aqui o porta a porta vai a pé): {0}.
+
+mezziUrbani	Mezzi urbani	City transit	Transports urbains	Transporte urbano	Stadtverkehr	Transportes urbanos
+seguiNonAncora	Questo treno non è ancora in tempo reale: è nei viaggi in programma	This train isn't live yet: it's in your planned trips	Ce train n'est pas encore en temps réel : il est dans vos voyages prévus	Este tren aún no está en tiempo real: está en tus viajes programados	Dieser Zug ist noch nicht in Echtzeit: er steht bei deinen geplanten Reisen	Este comboio ainda não está em tempo real: está nas viagens programadas
+
+bigliettoSeparato	biglietto a parte	separate ticket	billet à part	billete aparte	eigenes Ticket	bilhete à parte

@@ -146,9 +146,6 @@ class PianoViaggio {
     /** «Adesso» o «8:30». */
     fun testoOra(): String = SchedaPianifica.testoOra(ora?.first, ora?.second)
 
-    /** Le ultime due: l'andata e il ritorno. */
-    private val ricerche = LinkedHashMap<String, RicercaSoluzioni>()
-
     /** La ricerca del [verso]: tornando dal dettaglio o passando al ritorno i risultati (e quelli dopo) ci sono ancora. */
     fun ricerca(verso: VersoViaggio, nuova: () -> RicercaSoluzioni): RicercaSoluzioni {
         val chiave = listOf(verso.da?.codice, verso.a?.codice, oggi() + verso.giorno, verso.ora).joinToString("|")
@@ -159,6 +156,9 @@ class PianoViaggio {
     }
 
     companion object {
+        /** Le ultime due: l'andata e il ritorno. Restano anche se Android rifà la schermata (telefono girato, tema, caratteri). */
+        private val ricerche = LinkedHashMap<String, RicercaSoluzioni>()
+
         /** Il giorno di oggi in Italia, contato dal 1970. */
         private fun oggi(): Int = OraRoma.daEpoch(adessoMs()).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno) }.toInt()
 

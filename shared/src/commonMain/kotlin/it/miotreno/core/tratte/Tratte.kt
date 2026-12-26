@@ -1,5 +1,6 @@
 package it.miotreno.core.tratte
 
+import it.miotreno.core.fonti.colTreno
 import kotlinx.coroutines.withTimeoutOrNull
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Fermata
@@ -217,7 +218,7 @@ object ProssimiTreni {
         val idA = async { leFrecce.idDi(tratta.a) }
         val da = idDa.await() ?: return@coroutineScope emptyList()
         val a = idA.await() ?: return@coroutineScope emptyList()
-        leFrecce.soluzioni(da, a, adesso)
+        leFrecce.soluzioni(da, a, adesso).colTreno()
     }
 
     private suspend fun prossimo(viaggiaTreno: ViaggiaTreno, tratta: Tratta, s: Soluzione): ProssimoTreno {
