@@ -1,6 +1,6 @@
 ### Orari delle città, 2026-12-26
 
-81 città, 4338 KB in tutto.
+81 città, 4337 KB in tutto.
 
 | Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |
 |---|---|---|---|---|---|---|---|
@@ -82,7 +82,7 @@
 | Pordenone | nuovo | 61 | 2251 | 0 + 92 | 1716 | 2027-02-04 |  |
 | Molise | nuovo | 21 | 556 | 0 + 122 | 796 | 2026-12-31 | www.cciss.it |
 | Trani | nuovo | 2 | 61 | 0 + 4 | 20 | 2027-02-04 | www.cciss.it |
-| La Spezia | nuovo | 51 | 1782 | 0 + 154 | 1366 | 2027-02-04 | www.cciss.it |
+| La Spezia | nuovo | 49 | 1782 | 0 + 34 | 1366 | 2027-02-04 | www.cciss.it |
 | Savona | nuovo | 58 | 2914 | 0 + 87 | 746 | 2026-12-25 | www.cciss.it |
 | Imperia e Sanremo | nuovo | 34 | 1649 | 0 + 79 | 480 | 2027-02-04 | www.cciss.it |
 
