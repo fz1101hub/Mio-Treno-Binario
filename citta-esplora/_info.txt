@@ -1,4 +1,4 @@
-commit: 9baf940c63cf2ee577160b102c7dd30c282ee6fd
+commit: 72a4b16227589655c6670dafcbfa69bdec4ec610
 workflow: Orari delle città / job: esplora
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/51894500149
-data: 2026-12-26 04:14:20 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/51895435430
+data: 2026-12-26 04:18:38 UTC
