@@ -67,6 +67,7 @@ CATEGORIE = {
 VICINO_STESSO_NOME_KM = 1.0
 INIZIO_NOME_KM = 1.0
 MADRE_KM = 10.0
+TUTTE = re.compile(r"\s*\(\s*tutte\b.*$", re.IGNORECASE)
 # Nomi del catalogo che nell'app confondono: qui passano i treni di superficie.
 NOMI = {"S01645": "Milano Porta Garibaldi", "NC000538": "Chambéry", "NC000937": "Lyon Part-Dieu", "NC000228": "Lyon Part-Dieu"}
 MASSIMA_DIFFERENZA_SOSTA = 20
@@ -189,7 +190,7 @@ class Identita:
         self.lat, self.lon = lat, lon
         nome = stazione["name"]
         if "tutte" in nome.lower():  # «Bari ( Tutte Le Stazioni )»: il nome della stazione è fra gli alias
-            nome = next((x for x in stazione.get("aliases", []) if "tutte" not in x.lower() and not x.isupper()), nome)
+            nome = next((x for x in stazione.get("aliases", []) if "tutte" not in x.lower() and not x.isupper()), TUTTE.sub("", nome))
         self.nome = NOMI.get(self.id, nome)
 
     def preferenza(self):

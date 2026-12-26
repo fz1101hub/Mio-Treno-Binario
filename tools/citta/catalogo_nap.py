@@ -5,7 +5,7 @@ Uso (in CI, sempre con python3 -I; quello che si scarica sono dati non fidati):
     python3 -I tools/citta/catalogo_nap.py catalogo <uscita.json>
         scrive {"IT-ITH5-SETA-MOREPC": {"file": 399084, "dataset": 1561, "titolo": "RAP Regione Emilia-Romagna - NeTEx Livello 1"}, …}
     python3 -I tools/citta/catalogo_nap.py esplora <catalogo.json> <cartella-archivi> <uscita.md> [altri GTFS: nome=indirizzo …]
-        scarica gli orari dei bus del catalogo e degli indirizzi in più, e per ognuno dice aziende, linee, corse, giorni e zona:
+        scarica gli orari dei bus del catalogo che non sono in nap.json e degli indirizzi in più, e per ognuno dice aziende, linee, corse, giorni e zona:
         serve a scegliere cosa mettere in citta.json. Non pubblica niente.
 
     python3 -I tools/citta/catalogo_nap.py guarda <cartella-archivi> <nome…>
@@ -45,18 +45,16 @@ def pagina(url, cartella):
 
 
 def pagine_elenco(cartella):
-    """Le pagine dell'elenco, seguendo i numeri in fondo a ognuna."""
-    da_fare, viste = [ELENCO], {}
-    while da_fare and len(viste) < 20:
-        u = da_fare.pop(0)
-        if u in viste:
-            continue
-        viste[u] = pagina(u, cartella)
-        for x in re.findall(r'href="([^"]*catalog/Dataset\?[^"]+)"', viste[u]):
-            x = html.unescape(x)
-            x = BASE + x if x.startswith("/") else x
-            if x.startswith(ELENCO + "?") and re.search(r"page", x) and x not in viste and not re.search(r"facet|format|tag|sort", x, re.IGNORECASE):
-                da_fare.append(x)
+    """Le pagine dell'elenco, cinquanta dataset per volta: sono gli indirizzi che apre il sito quando si cambia pagina."""
+    viste, dataset = {}, set()
+    for inizio in range(0, 500, 50):
+        u = f"{ELENCO}?offset={inizio}&maxRows=50"
+        testo = pagina(u, cartella)
+        nuovi = set(re.findall(r'catalog/Dataset/(\d+)"', testo)) - dataset
+        if not nuovi:
+            break
+        dataset |= nuovi
+        viste[u] = testo
     return viste
 
 
@@ -97,11 +95,6 @@ def catalogo(uscita):
 def leggi_catalogo():
     cartella = os.environ.get("RUNNER_TEMP", "/tmp")
     elenco = pagine_elenco(cartella)
-    if len(elenco) == 1:
-        # I numeri di pagina non sono collegamenti: si vede qui come sono fatti.
-        testo = next(iter(elenco.values()))
-        for m in list(re.finditer(r"pagin|page-link|»|&raquo;", testo))[:3]:
-            print("PAGINE:", " ".join(testo[max(m.start() - 300, 0):m.start() + 900].split()))
     dataset = {}
     for testo in elenco.values():
         dataset.update(dict.fromkeys(re.findall(r'catalog/Dataset/(\d+)"', testo)))
@@ -136,32 +129,10 @@ def leggi_catalogo():
     return fuori
 
 
-def accorcia(x, quanto=5):
-    """La forma di un JSON: poche voci per elenco, testi corti, niente traduzioni."""
-    if isinstance(x, dict):
-        return {k: accorcia(v, quanto - 1) if quanto else "…" for k, v in list(x.items())[:25] if k not in ("_nextI18Next", "initialI18nStore")}
-    if isinstance(x, list):
-        return [accorcia(v, quanto - 1) if quanto else "…" for v in x[:2]] + ([f"… {len(x)}"] if len(x) > 2 else [])
-    return x[:80] if isinstance(x, str) else x
-
-
 def guarda(archivi, nomi):
     """Com'è scritto un orario: qualche linea e qualche fermata, così come sono nel NeTEx."""
     import gzip
     os.makedirs(archivi, exist_ok=True)
-    try:
-        testo = pagina(ELENCO, archivi)
-        dati = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', testo, re.DOTALL).group(1))
-        propri = {k: v for k, v in dati["props"]["pageProps"].items() if k not in ("enumerations", "types", "searchResults", "dataType")}
-        print("DATI DELLA PAGINA:", json.dumps(accorcia(propri), ensure_ascii=False)[:2500], json.dumps(accorcia(dati.get("query")), ensure_ascii=False))
-        # Come la pagina chiede le altre: i numeri in fondo non sono collegamenti.
-        print("INDIRIZZI:", json.dumps(dati.get("runtimeConfig"), ensure_ascii=False)[:1500])
-        for x in re.findall(r'src="([^"]*_next/static/chunks/[^"]*\.js)"', testo):
-            codice = pagina(BASE + x if x.startswith("/") else x, archivi)
-            for m in list(re.finditer(r"extPublicApiEndpoint|searchResults|maxResults|orderBy|/search", codice))[:12]:
-                print("CODICE", x.rsplit("/", 1)[-1], ":", " ".join(codice[max(m.start() - 200, 0):m.start() + 300].split()))
-    except Exception as e:  # noqa: BLE001 - è solo per guardare
-        print("pagina:", type(e).__name__, orari.pulito(e, 300))
     nap = {**noti(), **leggi_o_niente()}
     for nome in nomi:
         grezzo = os.path.join(archivi, "guarda.grezzo")
@@ -309,7 +280,8 @@ def esamina(lavoro):
 def esplora(elenco, archivi, uscita, altri):
     os.makedirs(archivi, exist_ok=True)
     nap = json.load(open(elenco, encoding="utf-8"))
-    lavori = [(n, v["file"], "", archivi) for n, v in sorted(nap.items()) if not FUORI.search(n)]
+    gia = noti()  # quelli di nap.json sono già stati guardati
+    lavori = [(n, v["file"], "", archivi) for n, v in sorted(nap.items()) if n not in gia and not FUORI.search(n)]
     lavori += [(a.partition("=")[0], 0, a.partition("=")[2], archivi) for a in altri]
     righe = {}
     with ProcessPoolExecutor(3) as gruppo:
