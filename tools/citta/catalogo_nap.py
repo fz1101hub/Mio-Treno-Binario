@@ -152,7 +152,13 @@ def guarda(archivi, nomi):
     try:
         testo = pagina(ELENCO, archivi)
         dati = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', testo, re.DOTALL).group(1))
-        print("DATI DELLA PAGINA:", json.dumps(accorcia(dati), ensure_ascii=False)[:6000])
+        propri = {k: v for k, v in dati["props"]["pageProps"].items() if k not in ("enumerations", "types", "searchResults", "dataType")}
+        print("DATI DELLA PAGINA:", json.dumps(accorcia(propri), ensure_ascii=False)[:2500], json.dumps(accorcia(dati.get("query")), ensure_ascii=False))
+        # Come la pagina chiede le altre: i numeri in fondo non sono collegamenti.
+        for x in re.findall(r'src="([^"]*_next/static/chunks/[^"]*\.js)"', testo):
+            codice = pagina(BASE + x if x.startswith("/") else x, archivi)
+            for m in list(re.finditer(r"pageNumber|currentPage|pageIndex|offset=|page_size|pageSize", codice))[:6]:
+                print("CODICE", x.rsplit("/", 1)[-1], ":", " ".join(codice[max(m.start() - 160, 0):m.start() + 200].split()))
     except Exception as e:  # noqa: BLE001 - è solo per guardare
         print("pagina:", type(e).__name__, orari.pulito(e, 300))
     nap = {**noti(), **leggi_o_niente()}
@@ -189,7 +195,56 @@ def leggi_o_niente():
         return {}
 
 
-def scarica_netex(numero, nome, grezzo, gtfs):
+def nomi_da(grezzo, elementi, campo):
+    """{id: testo di <campo>} per ogni elemento, a pezzi: i file sono di centinaia di MB."""
+    import gzip
+    fuori, resto = {}, ""
+    cerca = re.compile(rf"<({elementi})\b[^>]*\bid=\"([^\"]+)\"[^>]*>(.*?)</\1>", re.DOTALL)
+    testo = re.compile(rf"<{campo}(?:\s[^>]*)?>([^<]+)</{campo}>")
+    with open(grezzo, "rb") as f:
+        compresso = f.read(2) == b"\x1f\x8b"
+    with (gzip.open(grezzo, "rt", encoding="utf-8", errors="replace") if compresso else open(grezzo, encoding="utf-8", errors="replace")) as f:
+        while pezzo := f.read(1 << 20):
+            resto += pezzo
+            fine = 0
+            for m in cerca.finditer(resto):
+                fine = m.end()
+                t = testo.search(m.group(3))
+                if t and t.group(1).strip():
+                    fuori[m.group(2)] = html.unescape(t.group(1)).strip()
+            # Quello che può ancora essere l'inizio di un elemento.
+            resto = resto[max(fine, len(resto) - (1 << 20)):]
+    return fuori
+
+
+def correggi_nomi(grezzo, gtfs, campi):
+    """[campi] dice da quale campo del NeTEx prendere il nome di linee e fermate, se quello solito è un codice interno."""
+    import csv
+    import io
+    tabelle = {"routes.txt": ("route_id", "route_short_name", nomi_da(grezzo, "Line", campi["linea"]) if "linea" in campi else {}),
+               "stops.txt": ("stop_id", "stop_name", nomi_da(grezzo, "ScheduledStopPoint|StopPlace|Quay", campi["fermata"]) if "fermata" in campi else {})}
+    with zipfile.ZipFile(gtfs) as prima, zipfile.ZipFile(gtfs + ".nomi", "w", zipfile.ZIP_DEFLATED) as dopo:
+        for n in prima.namelist():
+            dati = prima.read(n)
+            if n in tabelle and tabelle[n][2]:
+                chiave, colonna, nomi = tabelle[n]
+                lettore = csv.DictReader(io.StringIO(dati.decode("utf-8-sig")))
+                uscita = io.StringIO()
+                scrittore = csv.DictWriter(uscita, fieldnames=lettore.fieldnames, lineterminator="\n")
+                scrittore.writeheader()
+                quanti = 0
+                for r in lettore:
+                    if r[chiave] in nomi:
+                        r[colonna] = nomi[r[chiave]]
+                        quanti += 1
+                    scrittore.writerow(r)
+                print(f"nomi corretti in {n}: {quanti}")
+                dati = uscita.getvalue().encode("utf-8")
+            dopo.writestr(n, dati)
+    os.replace(gtfs + ".nomi", gtfs)
+
+
+def scarica_netex(numero, nome, grezzo, gtfs, campi=None):
     """L'ultimo file controllato dal NAP, o se manca l'ultimo ricevuto; convertito in GTFS."""
     errori = []
     for quale in ("checkedResource", "resource"):
@@ -198,6 +253,8 @@ def scarica_netex(numero, nome, grezzo, gtfs):
             # Per i treni un numero da solo è un codice interno; per un autobus è il nome della linea.
             netex_gtfs.public_line_name = lambda v: v.strip()
             netex_gtfs.convert(Path(grezzo), Path(gtfs), source_label=nome)
+            if campi:
+                correggi_nomi(grezzo, gtfs, campi)
             return FILE.format(numero, quale)
         except Exception as e:  # noqa: BLE001 - si prova l'altro
             errori.append(f"{quale}: {type(e).__name__} {orari.pulito(e, 120)}")

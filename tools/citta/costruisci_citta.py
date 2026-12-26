@@ -441,7 +441,7 @@ class Rete:
             if k in nomi:
                 prima, uguale, v = nomi[k].partition("=")
                 return (int(prima or m), "", v) if uguale else (m, prima, "")
-        corto = re.sub(r"^linea\s+(?=\S)", "", " ".join(corto.split()), flags=re.IGNORECASE)
+        corto = re.sub(r"^linea\s+(?=\S)", "", " ".join(corto.split()), flags=re.IGNORECASE).rstrip(".")
         if m in (ASCENSORE, FUNICOLARE, NAVETTA) and lungo:
             return m, corto[:16], bello(lungo)[:60]
         if not corto:
@@ -616,7 +616,7 @@ def procura(chiave, conf, archivi, locale):
     errori = []
     if conf.get("nap"):
         try:
-            u = catalogo_nap.scarica_netex(nap()[conf["nap"]]["file"], conf["azienda"], percorso + ".grezzo", percorso + ".nuovo")
+            u = catalogo_nap.scarica_netex(nap()[conf["nap"]]["file"], conf["azienda"], percorso + ".grezzo", percorso + ".nuovo", conf.get("campi"))
             os.replace(percorso + ".nuovo", percorso)
             return percorso, u
         except Exception as e:  # noqa: BLE001 - se c'è, si prova anche l'archivio GTFS

@@ -1,5 +1,5 @@
 {
-  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «nap»: il nome del file nel National Access Point (NeTEx, convertito qui), «nomi» e «fermate»: sostituzioni nei nomi delle linee e delle fermate ([espressione, testo]). «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «senzaOrario»: le città con mezzi loro (nome, centro, chilometri) e, se c'è, il pacchetto che le copre: senza quel pacchetto lì si va a piedi, perché qualche corsa extraurbana di un'altra rete farebbe aspettare un'ora un bus inutile. «parziale»: manca un pezzo della rete. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
+  "descrizione": "Le reti urbane di «Porta a porta» e di Piano B: metro, tram, funicolari, bus e vaporetti, scaricate ogni settimana dal workflow «Orari delle città» (tools/citta/costruisci_citta.py) direttamente da chi le pubblica. «fonti»: gli archivi GTFS della città; per ognuno «url» (il primo che risponde; gli altri sono copie dello stesso file), «pagina» e «modello» se l'indirizzo cambia a ogni versione, «azienda» il nome con cui si comprano i biglietti, «senza» le aziende da lasciare fuori (i treni li abbiamo già), «ferro» se quella fonte porta solo mezzi su ferro, «tipi» se un tipo GTFS va letto come un altro. «nap»: il nome del file nel National Access Point (NeTEx, convertito qui), «campi»: da quale campo del NeTEx prendere il nome di linee («linea») e fermate («fermata»), se quello solito è un codice. «nomi» e «fermate»: sostituzioni nei nomi delle linee e delle fermate ([espressione, testo]). «linee»: i nomi da mostrare al posto delle sigle; «colori»: quelli dei cartelli, se l'archivio ne ha altri. «senzaOrario»: le città con mezzi loro (nome, centro, chilometri) e, se c'è, il pacchetto che le copre: senza quel pacchetto lì si va a piedi, perché qualche corsa extraurbana di un'altra rete farebbe aspettare un'ora un bus inutile. «parziale»: manca un pezzo della rete. «riquadro» [sud, nord, ovest, est]: di una rete regionale resta solo la parte della città.",
   "senzaOrario": [
     ["Padova", 45.4077, 11.8734, 7, "padova"], ["Vicenza", 45.5466, 11.5475, 6], ["Rovigo", 45.07, 11.79, 4], ["Belluno", 46.14, 12.217, 4],
     ["Verona", 45.4384, 10.9916, 8], ["Udine", 46.0626, 13.2348, 5], ["Pordenone", 45.9564, 12.6605, 4], ["Modena", 44.6471, 10.9252, 6, "emilia"],
@@ -9,12 +9,12 @@
     ["Cuneo", 44.3907, 7.5486, 4, "cuneo"], ["Novara", 45.4469, 8.6222, 5, "novara"], ["Vercelli", 45.3202, 8.4185, 4, "biella"],
     ["Pavia", 45.185, 9.1582, 4, "pavia"], ["Lodi", 45.3145, 9.5037, 3, "lodi"], ["Como", 45.8081, 9.0852, 4],
     ["Bergamo", 45.695, 9.67, 5, "bergamo"], ["Brescia", 45.539, 10.22, 7, "brescia"], ["Cremona", 45.1336, 10.022, 4, "cremona"],
-    ["Mantova", 45.1564, 10.7914, 4, "mantova"], ["Savona", 44.3079, 8.4811, 4], ["La Spezia", 44.1024, 9.8241, 5],
+    ["Mantova", 45.1564, 10.7914, 4, "mantova"], ["Savona", 44.3079, 8.4811, 4, "savona"], ["La Spezia", 44.1024, 9.8241, 5, "laspezia"],
     ["Salerno", 40.674, 14.7697, 5, "salerno"], ["Caserta", 41.074, 14.332, 4, "campania"], ["Foggia", 41.4622, 15.5446, 5, "foggia"],
     ["Siracusa", 37.069, 15.287, 5], ["Latina", 41.4676, 12.9037, 5], ["Taranto", 40.4715, 17.243, 5, "taranto"], ["Nuoro", 40.3202, 9.3281, 4, "nuoro"],
     ["Sassari", 40.7259, 8.5557, 4, "sassari"], ["Pescara", 42.4643, 14.2142, 5, "pescara"], ["Chieti", 42.3512, 14.1675, 4, "pescara"],
     ["Avellino", 40.9146, 14.7906, 4, "campania"], ["Benevento", 41.1297, 14.7826, 4, "campania"], ["Trieste", 45.6495, 13.7768, 6],
-    ["Gorizia", 45.941, 13.622, 3], ["Aosta", 45.737, 7.3206, 4], ["Imperia", 43.8893, 8.0393, 4], ["Sanremo", 43.8175, 7.776, 4],
+    ["Gorizia", 45.941, 13.622, 3], ["Aosta", 45.737, 7.3206, 4], ["Imperia", 43.8893, 8.0393, 4, "imperia"], ["Sanremo", 43.8175, 7.776, 4, "imperia"],
     ["Perugia", 43.1107, 12.3908, 7], ["Terni", 42.5636, 12.6427, 5], ["Ancona", 43.6158, 13.5189, 6], ["Pesaro", 43.91, 12.9133, 5],
     ["Macerata", 43.2984, 13.4535, 4], ["Fermo", 43.1604, 13.7181, 3], ["Ascoli Piceno", 42.8536, 13.5749, 4], ["L'Aquila", 42.3498, 13.3995, 5],
     ["Teramo", 42.6589, 13.7042, 4], ["Campobasso", 41.5603, 14.6627, 4], ["Potenza", 40.6404, 15.8056, 4], ["Matera", 40.6664, 16.6043, 4],
@@ -103,7 +103,7 @@
       {"nap": "IT-ITH5-START-RA", "azienda": "Start Romagna", "attribuzione": "Start Romagna (NAP CCISS)"}]},
     {"id": "bergamo", "nome": "Bergamo", "linee": {"FUN.C": "=Funicolare di Città Alta", "FSV": "=Funicolare di San Vigilio"}, "fonti": [
       {"nap": "IT-ITC4-ATB_45", "azienda": "ATB", "fermate": [["^\\d+ (?=\\D)", ""], [" (?:fermata|fr\\.?) ?\\d+$", ""], ["^Staz\\.Inf\\.Fun\\.\\s*(.*)$", "Funicolare \\1, stazione bassa"], ["^Staz\\.Sup\\.Fun\\.\\s*(.*)$", "Funicolare \\1, stazione alta"]], "attribuzione": "ATB (NAP CCISS)"},
-      {"nap": "IT-ITC4-TEB_288", "azienda": "TEB", "fermate": [["^\\d+ (?=\\D)", ""]], "attribuzione": "TEB (NAP CCISS)"},
+      {"nap": "IT-ITC4-TEB_288", "campi": {"fermata": "ShortName"}, "azienda": "TEB", "fermate": [["^\\d+ (?=\\D)", ""]], "attribuzione": "TEB (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-EST_211", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-OV_212", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-SUD_213", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"}]},
@@ -139,7 +139,7 @@
     {"id": "cuneo", "nome": "Cuneo, Alba e Bra", "fonti": [
       {"nap": "IT-ITC1-CCA-CN", "azienda": "Consorzio Granda Bus", "nomi": [["^GB0*(?=\\d)", ""], ["^0*(\\d+)CN$", "\\1"]], "attribuzione": "Consorzio Granda Bus (NAP CCISS)"}]},
     {"id": "asti", "nome": "Asti", "fonti": [
-      {"nap": "IT-ITC1-CCA-AT", "azienda": "ASP", "attribuzione": "ASP (NAP CCISS)"}]},
+      {"nap": "IT-ITC1-CCA-AT", "campi": {"linea": "PublicCode"}, "azienda": "ASP", "attribuzione": "ASP (NAP CCISS)"}]},
     {"id": "alessandria", "nome": "Alessandria", "fonti": [
       {"nap": "IT-ITC1-CCA-AMG", "azienda": "AMAG Mobilità", "attribuzione": "AMAG Mobilità (NAP CCISS)"}]},
     {"id": "casale", "nome": "Casale Monferrato", "fonti": [
@@ -157,8 +157,14 @@
     {"id": "campania", "nome": "Avellino, Benevento e Caserta", "fonti": [
       {"nap": "IT-ITF3-AIR", "azienda": "AIR Campania", "attribuzione": "AIR Campania (NAP CCISS)"}]},
     {"id": "foggia", "nome": "Foggia", "fonti": [
-      {"nap": "IT-ITF4-ATAF", "azienda": "ATAF", "attribuzione": "ATAF (NAP CCISS)"}]},
+      {"nap": "IT-ITF4-ATAF", "campi": {"linea": "Description"}, "azienda": "ATAF", "attribuzione": "ATAF (NAP CCISS)"}]},
     {"id": "padova", "nome": "Padova", "parziale": true, "fonti": [
-      {"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}]}
+      {"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}]},
+    {"id": "laspezia", "nome": "La Spezia", "fonti": [
+      {"nap": "IT-ITC3-ATC", "azienda": "ATC", "attribuzione": "ATC (NAP CCISS)"}]},
+    {"id": "savona", "nome": "Savona", "fonti": [
+      {"nap": "IT-ITC3-TPLLINEA", "azienda": "TPL Linea", "attribuzione": "TPL Linea (NAP CCISS)"}]},
+    {"id": "imperia", "nome": "Imperia e Sanremo", "fonti": [
+      {"nap": "IT-ITC3-RT", "azienda": "Riviera Trasporti", "attribuzione": "Riviera Trasporti (NAP CCISS)"}]}
 ]
 }

@@ -83,6 +83,8 @@ class Telefono:
         while True:
             elementi = schermo if schermo is not None else self.schermo()
             for e in elementi:
+                if e[6] == "com.android.systemui":
+                    continue  # l'ora in alto non è quella di un treno
                 for v in e[:2]:
                     if v and (cosa.search(v) if hasattr(cosa, "search") else v == cosa):
                         if e[4][2] > e[4][0] and e[4][3] > e[4][1]:
@@ -258,7 +260,7 @@ def main():
 
     def dettaglio():
         ora = re.compile(r"^\d{1,2}:\d\d$")
-        righe = [e for e in t.schermo() if ora.match(e[0]) or re.search(r"\d{1,2}:\d\d.*\d{1,2}:\d\d", e[1])]
+        righe = [e for e in t.schermo() if e[6] == APP and ora.match(e[0]) or re.search(r"\d{1,2}:\d\d.*\d{1,2}:\d\d", e[1])]
         if not righe:
             raise Problema("non trovo una soluzione da aprire")
         shell(f"input tap {righe[0][3][0]} {righe[0][3][1]}")
@@ -283,7 +285,7 @@ def main():
                 t.indietro()
             t.tocca(T[chiave], 5)
             time.sleep(2)
-            if chiave == "schedaPartenze" and not t.trova(re.compile(r"^\d{1,2}:\d\d$"), 40):
+            if chiave == "schedaPartenze" and not t.trova(re.compile(r"^\d{1,2}:\d\d\b|, \d{1,2}:\d\d\b"), 40):
                 raise Problema("in Partenze non arrivano le corse")
         return fai
 
