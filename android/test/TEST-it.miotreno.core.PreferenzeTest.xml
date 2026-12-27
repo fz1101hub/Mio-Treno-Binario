@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PreferenzeTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T15:34:51.836Z" hostname="ip-10-0-143-3" time="0.002">
+<testsuite name="PreferenzeTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:40:04.524Z" hostname="runnervmee2he" time="0.008">
   <properties/>
-  <testcase name="evitatiViaPreferitiPrima[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.001"/>
+  <testcase name="evitatiViaPreferitiPrima[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.005"/>
   <testcase name="seTuttiEvitatiRestanoTutti[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.0"/>
-  <testcase name="toccoGiraTreStati[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.0"/>
+  <testcase name="toccoGiraTreStati[jvm]" classname="it.miotreno.core.PreferenzeTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
