@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Ministero delle infrastrutture e dei trasporti">
+    <meta name="author" content="">
+    <meta name="generator" content="">
+    <meta name="robots" content="noindex">
+    <meta name="csrf-token" content="oRJMbK1qVNsqulKzHSFTi6PMAKAdyocilNQNEvIW">
+    <title>Elenco Scioperi</title>
+
+    <link rel="preload" as="style" href="https://scioperi.mit.gov.it/build/assets/app-ny6X0YDI.css" /><link rel="preload" as="style" href="https://scioperi.mit.gov.it/build/assets/app-BbRluUcX.css" /><link rel="modulepreload" as="script" href="https://scioperi.mit.gov.it/build/assets/app-CaTb2Pas.js" /><link rel="stylesheet" href="https://scioperi.mit.gov.it/build/assets/app-ny6X0YDI.css" /><link rel="stylesheet" href="https://scioperi.mit.gov.it/build/assets/app-BbRluUcX.css" /><script type="module" src="https://scioperi.mit.gov.it/build/assets/app-CaTb2Pas.js"></script>
+    <link rel="apple-touch-icon" href="https://scioperi.mit.gov.it/img/favicons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://scioperi.mit.gov.it/img/favicons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://scioperi.mit.gov.it/img/favicons/favicon-16x16.png">
+    <link rel="mask-icon" href="https://scioperi.mit.gov.it/img/favicons/safari-pinned-tab.svg" color="#0066CC">
+    <link rel="shortcut icon" href="https://scioperi.mit.gov.it/img/favicons/favicon.ico">
+
+    <link rel="alternate" type="application/rss+xml" title="Feed RSS di scioperi" href="https://scioperi.mit.gov.it/feed">
+
+    <meta name="theme-color" content="#0066CC">
+</head>
+<body>
+
+
+<header class="blu-italia-base-bg text-white py-3">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center text-white text-decoration-none">
+            <a href="http://www.mit.gov.it/">
+                <img src="https://scioperi.mit.gov.it/img/MIT_logo bianco_bandiera colori_0.png" alt="Logo MIT" class="me-3" style="max-height: 70px;"></a>
+            <div>
+                <a class = "text-decoration-none" href="http://www.mit.gov.it/"><span class="fs-5 fw-bold d-block lh-sm text-white">Ministero delle infrastrutture e trasporti</span> </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+<main class="it-main-container my-5">
+    <div class="container">
+            <div class="container">
+        <div class="row align-items-center justify-content-between mb-4 g-3">
+            <div class="col-md-12">
+                <h4>Prospetto degli scioperi dei trasporti aggiornato alla data: 27/12/2026</h4>
+                <h6>email (per informazioni: <a href="mailto:osservat.sindacale@mit.gov.it">osservat.sindacale@mit.gov.it</a>)</h6>
+                <h6>Questo prospetto è aggiornato periodicamente dall'osservatorio sui conflitti sindacali e propone gli scioperi del settore trasporti.</h6>
+                <h6><a href="https://scioperi.mit.gov.it/feed" target="_blank">Feed RSS Scioperi</a></h6>
+            </div>
+
+            <div class="col-md-12">
+    <button type="button" class="btn btn-outline-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#ricercaAvanzataModal"
+            data-route=https://scioperi.mit.gov.it/scioperi
+    >
+        <i class="bi bi-funnel"></i> Ricerca Avanzata
+    </button>
+
+    <form method="GET" action="https://scioperi.mit.gov.it/scioperi" class="d-flex gap-2 justify-content-md-end">
+        <input type="text" name="search" value="" placeholder="Cerca per nome o categoria..." class="form-control" style="max-width: 260px;">
+
+        <select name="settore" class="form-select" style="max-width: 180px;">
+            <option value="">Tutti i settori</option>
+                            <option value="3" >
+                    Aereo
+                </option>
+                            <option value="5" >
+                    Appalti ferroviari
+                </option>
+                            <option value="12" >
+                    Circolazione e sicurezza stradale
+                </option>
+                            <option value="9" >
+                    Elicotteri
+                </option>
+                            <option value="4" >
+                    Ferroviario
+                </option>
+                            <option value="1" >
+                    Generale
+                </option>
+                            <option value="7" >
+                    Marittimo
+                </option>
+                            <option value="11" >
+                    Ncc
+                </option>
+                            <option value="2" >
+                    Plurisettoriale
+                </option>
+                            <option value="10" >
+                    Taxi
+                </option>
+                            <option value="8" >
+                    Trasporto merci
+                </option>
+                            <option value="6" >
+                    Trasporto pubblico locale
+                </option>
+                    </select>
+
+        <select name="rilevanza" class="form-select" style="max-width: 180px;">
+            <option value="">Tutte le rilevanze</option>
+                            <option value="7" >
+                    Aziendale
+                </option>
+                            <option value="8" >
+                    Da definire
+                </option>
+                            <option value="2" >
+                    Interregionale
+                </option>
+                            <option value="6" >
+                    Locale
+                </option>
+                            <option value="1" >
+                    Nazionale
+                </option>
+                            <option value="5" >
+                    Provinciale
+                </option>
+                            <option value="3" >
+                    Regionale
+                </option>
+                            <option value="4" >
+                    Territoriale
+                </option>
+                    </select>
+
+        
+        <select name="per_page" class="form-select" style="max-width: 130px;" onchange="this.form.submit()" title="Righe per pagina">
+                            <option value="10" selected>
+                    10 righe
+                </option>
+                            <option value="25" >
+                    25 righe
+                </option>
+                            <option value="50" >
+                    50 righe
+                </option>
+                            <option value="100" >
+                    100 righe
+                </option>
+                    </select>
+
+        <input type="hidden" name="sort" value="dataInizio">
+        <input type="hidden" name="direction" value="asc">
+        <button type="submit" class="btn btn-primary">Filtra</button>
+
+            </form>
+</div>
+
+        </div>
+
+        <div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover table-striped align-middle mb-0" style="font-size: 0.8rem;">
+            <thead class="table-light">
+            <tr>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=dataInizio&amp;direction=desc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Inizio ▲
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=dataFine&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Fine 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=sindacato&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Sindacato 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=fkSettore&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Settore 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=categoria&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Categoria 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=modalita&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Modalità 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=fkRilevanza&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Rilevanza 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=dataProclamazione&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Data proclamazione 
+                        </a>
+                    </th>
+                                    <th>
+                        <a href="https://scioperi.mit.gov.it/scioperi?page=5&amp;sort=dataRicezione&amp;direction=asc"
+                           class="text-decoration-none text-dark d-flex align-items-center gap-1">
+                            Data e ora Ricezione 
+                        </a>
+                    </th>
+                
+                            </tr>
+            </thead>
+            <tbody>
+                            <tr>
+                    <td colspan="9" class="text-center py-3">
+                        Nessuno sciopero trovato.
+                    </td>
+                </tr>
+                        </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-3">
+    <nav class="d-flex justify-items-center justify-content-between">
+        <div class="d-flex justify-content-between flex-fill d-sm-none">
+            <ul class="pagination">
+                
+                                    <li class="page-item">
+                        <a class="page-link" href="https://scioperi.mit.gov.it/scioperi?page=4" rel="prev">&laquo; Previous</a>
+                    </li>
+                
+                
+                                    <li class="page-item disabled" aria-disabled="true">
+                        <span class="page-link">Next &raquo;</span>
+                    </li>
+                            </ul>
+        </div>
+
+        <div class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between">
+            <div class="small text-muted">
+                Showing
+                <span class="fw-semibold"></span>
+                to
+                <span class="fw-semibold"></span>
+                of
+                <span class="fw-semibold">31</span>
+                results
+            </div>
+
+            <div>
+                <ul class="pagination">
+                    
+                                            <li class="page-item">
+                            <a class="page-link" href="https://scioperi.mit.gov.it/scioperi?page=4" rel="prev" aria-label="&laquo; Previous">&lsaquo;</a>
+                        </li>
+                    
+                    
+                                            
+                        
+                        
+                                                                                                                        <li class="page-item"><a class="page-link" href="https://scioperi.mit.gov.it/scioperi?page=1">1</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="https://scioperi.mit.gov.it/scioperi?page=2">2</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="https://scioperi.mit.gov.it/scioperi?page=3">3</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="https://scioperi.mit.gov.it/scioperi?page=4">4</a></li>
+                                                                                                        
+                    
+                                            <li class="page-item disabled" aria-disabled="true" aria-label="Next &raquo;">
+                            <span class="page-link" aria-hidden="true">&rsaquo;</span>
+                        </li>
+                                    </ul>
+            </div>
+        </div>
+    </nav>
+
+</div>
+
+
+
+
+    <!-- Legenda settore -->
+    <div class="mt-4">
+        <button style="cursor: pointer;"
+                data-bs-toggle="modal"
+                data-bs-target="#legendaSettori"
+                type="submit" class="btn btn-info">Legenda settori</button>
+    </div>
+
+        <!-- Modale Dettaglio Sciopero -->
+<div class="modal fade" id="dettaglioScioperoModal" tabindex="-1" aria-labelledby="dettaglioScioperoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="dettaglioScioperoLabel">Dettaglio sciopero</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <strong>Inizio:</strong>
+                        <p id="modal-inizio" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Fine:</strong>
+                        <p id="modal-fine" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Sindacato:</strong>
+                        <p id="modal-sindacato" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Settore:</strong>
+                        <p id="modal-settore" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Categoria:</strong>
+                        <p id="modal-categoria" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Rilevanza:</strong>
+                        <p id="modal-rilevanza" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Stato:</strong>
+                        <p id="modal-stato" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Modalità:</strong>
+                        <p id="modal-modalita" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Data Proclamazione:</strong>
+                        <p id="modal-proclamazione" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Data e ora Ricezione:</strong>
+                        <p id="modal-ricezione" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Provincia:</strong>
+                        <p id="modal-provincia" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Regione:</strong>
+                        <p id="modal-regione" class="mb-2 text-muted"></p>
+                    </div>
+                    <div class="col-12">
+                        <strong>Note / Dettagli aggiuntivi:</strong>
+                        <p id="modal-note" class="mb-0 text-muted border rounded p-2 bg-light"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modalElement = document.getElementById('dettaglioScioperoModal');
+
+        modalElement.addEventListener('show.bs.modal', function (event) {
+            // La riga <tr> che ha attivato la modale
+            const row = event.relatedTarget;
+
+            // Mappa tra gli ID degli elementi nella modale e gli attributi data-* della riga
+            const campi = [
+                'inizio', 'fine', 'sindacato', 'settore',
+                'categoria', 'modalita', 'rilevanza',
+                'proclamazione', 'ricezione', 'note', 'stato', 'regione', 'provincia'
+            ];
+
+            campi.forEach(campo => {
+                const target = modalElement.querySelector(`#modal-${campo}`);
+                if (target) {
+                    target.textContent = row.dataset[campo] || 'N/D';
+                }
+            });
+        });
+    });
+</script>
+        <div class="modal fade" id="legendaSettori" tabindex="-1" aria-labelledby="legendaSettoriLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="legendaSettorioLabel">Legenda Settori</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <table class="table table-sm table-hover table-striped align-middle mb-0" style="font-size: 0.8rem;">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Settore</th>
+                            <th>Descrizione</th>
+                            <th>Disciplina di riferimento</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                                                    <tr>
+                                <td>Aereo</td>
+                                <td>sciopero riguardante lavoratori che concorrono alla erogazione di servizi funzionalmente connessi alle attività di aviazione civile e di navigazione aerea (personale addetto al servizio di trasporto passeggeri dipendente dalle Compagnie Aeree - personale addetto al servizio di assistenza al volo - personale addetto ai servizi aeroportuali relativi al flusso di areomobili, passeggeri e bagagli).</td>
+                                <td>delibera della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali n. 14/387 del 15.10.2014 </td>
+                            </tr>
+                                                    <tr>
+                                <td>Appalti ferroviari</td>
+                                <td>sciopero riguardante lavoratori appartenenti ai comparti accompagnamento notte e ristorazione ferroviaria, o che svolgono attività  di pulizia delle vetture, degli impianti e dei locali ferroviari aperti al pubblico.</td>
+                                <td>delibera della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali n. 04/590 del 29.10.2004</td>
+                            </tr>
+                                                    <tr>
+                                <td>Circolazione e sicurezza stradale</td>
+                                <td>sciopero riguardante soggetti che a qualunque titolo sono coinvolti nell&#039;erogazione del servizio di soccorso meccanico e delle prestazioni connesse con la sicurezza degli utenti sulla rete autostradale.</td>
+                                <td>delibera della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali n. 01/112 del 04.10.2001</td>
+                            </tr>
+                                                    <tr>
+                                <td>Elicotteri</td>
+                                <td>sciopero riguardante lavoratori impiegati nel servizio pubblico di elisoccorso, e segnatamente quello delle eliambulanze, il servizio di soccorso in mare e in montagna, il servizio antincendio, nonchè ogni altro utilizzo del mezzo elicottero a tutela della vita e della salute.</td>
+                                <td>delibera della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali n. 12/461 del 05.11.2012</td>
+                            </tr>
+                                                    <tr>
+                                <td>Ferroviario</td>
+                                <td>sciopero riguardante lavoratori che concorrono alla erogazione di servizi funzionalmente connessi con la circolazione di treni ( personale addetto alla circolazione treni, alla manutenzione delle linee, degli impianti e dei treni in genere, all&#039;informazione e assistenza alla clientela).</td>
+                                <td>Accordo tra Società F.S. e OO.SS. sui servizi minimi del 23.11.1999 e s.m.i. </td>
+                            </tr>
+                                                    <tr>
+                                <td>Generale</td>
+                                <td>sciopero riguardante la generalità delle categorie del lavoro pubblico e privato, tendenzialmente proclamato da una o più Confederazioni sindacali dotate di diffusa rappresentanza a livello nazionale.</td>
+                                <td>varie delibere di indirizzo della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali ( tra cui la n. 03/134 del 24.09.2003 )  </td>
+                            </tr>
+                                                    <tr>
+                                <td>Marittimo</td>
+                                <td>1) sciopero riguardante lavoratori impiegati nel servizio pubblico di trasporto marittimo, in prevalenza limitato al collegamento con le isole entro i confini nazionali.
+2) astensione collettiva dal lavoro degli addetti al servizio di rimorchio portuale di cui all’art. 101 del Codice della navigazione.
+3)  astensione collettiva dal lavoro degli addetti al servizio di ormeggio e battellaggio di cui all’art. 14 della L. 84/94 ed al CCNL di riferimento.
+</td>
+                                <td>1) trasporto passeggeri: Testo coord. all. Prot. Tirrenia del 01.08.2000 e s.m.i.  – 2) rimorchio portuale: delibera Commissione di garanzia n. 13/161 del 20.05.2013 – 3) ormeggio e battellaggio: Accordi tra ANGOPI e OO.ss. del 29.06.2016 e 17.05.2017</td>
+                            </tr>
+                                                    <tr>
+                                <td>Ncc</td>
+                                <td>astensione collettiva dal lavoro dei soggetti esercenti noleggio autobus con conducente. </td>
+                                <td>Accordo tra Enat e OO.SS. del 22.03.1994 </td>
+                            </tr>
+                                                    <tr>
+                                <td>Plurisettoriale</td>
+                                <td>sciopero riguardante una pluralità  di settori ( es. sciopero &quot;generale&quot; dei trasporti, sciopero degli addetti al trasporto pubblico locale e degli addetti al trasporto ferroviario, ecc. ).</td>
+                                <td>varie delibere di indirizzo della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali ( tra cui la n. 09/619 del 14.12.2009 ) </td>
+                            </tr>
+                                                    <tr>
+                                <td>Taxi</td>
+                                <td>astensione collettiva dal lavoro da parte degli esercenti il servizio di taxi. </td>
+                                <td>delibera della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali n. 02/11 del 24.01.2002</td>
+                            </tr>
+                                                    <tr>
+                                <td>Trasporto merci</td>
+                                <td>1) astensione collettiva dal lavoro da parte di soggetti che effettuano il servizio di autotrasporto merci, tra cui beni di prima necessità prodotti energetici, per conto terzi.
+2) sciopero riguardante personale dipendente delle imprese di trasporto merci ( energie, prodotti energetici, risorse naturali, beni di prima necessità e merci pericolose ) su rotaia.</td>
+                                <td>1) lavoratori autonomi, piccoli imprenditori: Codice di autoregolamentazione settore autotrasporto c/ terzi del 20.06.2001 - personale dipendente: CCNL di settore del 01.03.1991. 2) delibera della Commissione di garanzia n. 15/219 del 13.07.2015  </td>
+                            </tr>
+                                                    <tr>
+                                <td>Trasporto pubblico locale</td>
+                                <td>sciopero riguardante lavoratori impiegati nei seguenti servizi pubblici di trasporto: autofiloferrotranvie - navigazione interna lagunare - navigazione interna lacuale - funivie portuali - funicolari terrestri ed aeree assimilate per atto di concessione alle ferrovie.</td>
+                                <td>Accordo tra AssTra, Anav, Agens e OO.ss. del 28.02.2018 e delibere della Commissione di garanzia dell´attuazione della legge sullo sciopero nei servizi pubblici essenziali  n. 02/13 del 31.01.2002 e n. 18/138 del 23.04.2018 </td>
+                            </tr>
+                                                </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+</div>
+        <!-- Modale Ricerca Avanzata -->
+<div class="modal fade" id="ricercaAvanzataModal" tabindex="-1" aria-labelledby="ricercaAvanzataLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="form-scioperi"
+                  action=""
+                  method="GET">
+
+                <!-- Mantiene l'ordinamento e il numero di elementi per pagina attuali -->
+                <input type="hidden" name="sort" value="dataInizio">
+                <input type="hidden" name="direction" value="asc">
+                <input type="hidden" name="per_page" value="10">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ricercaAvanzataLabel">Ricerca avanzata scioperi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <!-- Settore -->
+                        <div class="col-md-6">
+                            <label for="settore" class="form-label">Settore</label>
+                            <select name="settore" id="settore" class="form-select">
+                                <option value="">Tutti i settori</option>
+                                                                    <option value="3" >
+                                        Aereo
+                                    </option>
+                                                                    <option value="5" >
+                                        Appalti ferroviari
+                                    </option>
+                                                                    <option value="12" >
+                                        Circolazione e sicurezza stradale
+                                    </option>
+                                                                    <option value="9" >
+                                        Elicotteri
+                                    </option>
+                                                                    <option value="4" >
+                                        Ferroviario
+                                    </option>
+                                                                    <option value="1" >
+                                        Generale
+                                    </option>
+                                                                    <option value="7" >
+                                        Marittimo
+                                    </option>
+                                                                    <option value="11" >
+                                        Ncc
+                                    </option>
+                                                                    <option value="2" >
+                                        Plurisettoriale
+                                    </option>
+                                                                    <option value="10" >
+                                        Taxi
+                                    </option>
+                                                                    <option value="8" >
+                                        Trasporto merci
+                                    </option>
+                                                                    <option value="6" >
+                                        Trasporto pubblico locale
+                                    </option>
+                                                            </select>
+                        </div>
+
+                        <!-- Rilevanza -->
+                        <div class="col-md-6">
+                            <label for="rilevanza" class="form-label">Rilevanza</label>
+                            <select name="rilevanza" id="rilevanza" class="form-select">
+                                <option value="">Tutte le rilevanze</option>
+                                                                    <option value="7" >
+                                        Aziendale
+                                    </option>
+                                                                    <option value="8" >
+                                        Da definire
+                                    </option>
+                                                                    <option value="2" >
+                                        Interregionale
+                                    </option>
+                                                                    <option value="6" >
+                                        Locale
+                                    </option>
+                                                                    <option value="1" >
+                                        Nazionale
+                                    </option>
+                                                                    <option value="5" >
+                                        Provinciale
+                                    </option>
+                                                                    <option value="3" >
+                                        Regionale
+                                    </option>
+                                                                    <option value="4" >
+                                        Territoriale
+                                    </option>
+                                                            </select>
+                        </div>
+
+                        <!-- Stato -->
+                        <div class="col-md-6">
+                            <label for="stato" class="form-label">Stato</label>
+                            <select name="stato" id="stato" class="form-select">
+                                <option value="all">Tutti gli stati</option>
+                                                                    <option value="2" >
+                                        Effettuato
+                                    </option>
+                                                                    <option value="1" >
+                                        In Programma
+                                    </option>
+                                                                    <option value="3" >
+                                        Revocato (include le azioni di revoca, sospensione e differimento)
+                                    </option>
+                                                            </select>
+                        </div>
+
+                        <!-- Sindacato -->
+                        <div class="col-md-6">
+                            <label for="sindacato" class="form-label">Sindacato</label>
+                            <input type="text" name="sindacato" id="sindacato" class="form-control"
+                                   value="" placeholder="Es. CGIL, CISL...">
+                        </div>
+
+                        <!-- Categoria -->
+                        <div class="col-md-6">
+                            <label for="categoria" class="form-label">Categoria</label>
+                            <input type="text" name="categoria" id="categoria" class="form-control"
+                                   value="" placeholder="Es. Trasporti, Scuola...">
+                        </div>
+
+                        <!-- Data Inizio -->
+                        <div class="col-md-6">
+                            <label for="dataInizio" class="form-label">Data Inizio (dal)</label>
+                            <input type="date" name="dataInizio" id="dataInizio" class="form-control"
+                                   value="">
+                        </div>
+
+                        <!-- Data Fine -->
+                        <div class="col-md-6">
+                            <label for="dataFine" class="form-label">Data Fine (al)</label>
+                            <input type="date" name="dataFine" id="dataFine" class="form-control"
+                                   value="">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer justify-content-between">
+                    <!-- Tasto per azzerare tutti i filtri -->
+                    <a href="https://scioperi.mit.gov.it/scioperi" class="btn btn-outline-secondary">
+                        Azzera filtri
+                    </a>
+                    <div>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                        <button type="submit" class="btn btn-primary">Applica Filtri</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+   /* document.addEventListener('DOMContentLoaded', function () {
+        const modale = document.getElementById('ricercaAvanzataModal');
+        const form = document.getElementById('form-scioperi');
+
+        modale.addEventListener('show.bs.modal', function (event) {
+            // Recupera il bottone che ha scatenato l'apertura
+            const bottone = event.relatedTarget;
+            // Legge il valore passato nel data-parametro
+            const valoreParametro = bottone.getAttribute('data-fromPage');
+            // Cambia l'action del form in base alla condizione
+            if (valoreParametro === 'edit') {
+                form.action = form.dataset.urlAlternativo;
+            } else {
+                form.action = form.dataset.urlDefault;
+            }
+            console.log(valoreParametro,);
+        });
+    }); */
+   const modalFiltri = document.getElementById('ricercaAvanzataModal');
+   modalFiltri.addEventListener('show.bs.modal', function (event) {
+       const button = event.relatedTarget;
+       const routeUrl = button.getAttribute('data-route');
+       const form = modalFiltri.querySelector('form');
+       form.setAttribute('action', routeUrl);
+   });
+</script>
+    </div>
+    </div>
+</main>
+
+<footer class="blu-italia-base-bg text-white">
+    <div class="container-fluid">
+        <section class="py-3">
+            <div class="row">
+                <div class="col-lg-12 col-md-12">
+                    <p>
+                        <strong>Ministero delle infrastrutture e trasporti</strong><br />
+                        Via Nomentana, 2, Roma, Città Metropolitana di Roma, 00161, Lazio, Italia<br />
+                        <a href="mailto:osservat.sindacale@mit.gov.it" style="color: white">osservat.sindacale@mit.gov.it</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+</footer>
+
+
+</body>
+</html>
