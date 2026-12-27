@@ -1,5 +1,8 @@
 package it.miotreno.core.vicino
 
+import it.miotreno.core.citta.PortaAPorta
+import it.miotreno.core.citta.TipoTratto
+import it.miotreno.core.citta.TrattoUrbano
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
@@ -65,6 +68,12 @@ object ArrivoInStazione {
 }
 
 /**
+ * Come si torna a casa stasera: [utile] è l'ultimo treno con ancora un mezzo ([strada] è quella dalla stazione a casa); con [dopo], il
+ * treno successivo, si va a piedi ([stradaDopo]).
+ */
+class UltimoPerCasa(val utile: Soluzione?, val strada: List<TrattoUrbano>, val dopo: Soluzione?, val stradaDopo: List<TrattoUrbano>)
+
+/**
  * Funzione «Non perdere l'ultimo treno»: la sera, in Per te, gli ultimi treni per casa (il ritorno della
  * prima tratta: da dove arrivi la mattina a dove parti).
  */
@@ -107,6 +116,43 @@ object UltimoTreno {
         val dopo = ultimi(scorri(orario, maxOf(adessoMs, sera), fine), adessoMs, quanti)
         return if (dopo.size >= quanti || sera <= adessoMs) dopo else ultimi(scorri(orario, adessoMs, fine), adessoMs, quanti)
     }
+
+    /**
+     * L'ultimo treno di stasera che trova ancora un bus o una metro fino a [casa] (o da cui ci si arriva a piedi), e quello dopo il
+     * quale si resta a piedi. Null se non ci sono più treni, o se di quella città non si sanno gli orari dei mezzi.
+     */
+    @Throws(Exception::class)
+    suspend fun finoACasa(leFrecce: LeFrecce, tratta: Tratta, casa: Stazione, adessoMs: Long): UltimoPerCasa? {
+        val orario = OrarioTratta.fra(leFrecce, tratta.da, tratta.a) ?: return null
+        val treni = ultimi(scorri(orario, adessoMs, fineServizio(adessoMs)), adessoMs, TRENI_DA_GUARDARE)
+        return scegli(treni) { PortaAPorta.daStazione(tratta.a, casa, it.arrivoMs) }?.takeIf { it.utile != null || PortaAPorta.conOrari(casa) }
+    }
+
+    /** [strada]: come si va a casa da un treno; dall'ultimo indietro, il primo che ha ancora un mezzo. */
+    internal suspend fun scegli(treni: List<Soluzione>, strada: suspend (Soluzione) -> List<TrattoUrbano>?): UltimoPerCasa? {
+        var aPiedi: Pair<Soluzione, List<TrattoUrbano>>? = null
+        for (t in treni.sortedByDescending { it.partenzaMs }) {
+            val dopo = strada(t) ?: return null
+            if (vaBene(t, dopo)) return UltimoPerCasa(t, dopo, aPiedi?.first, aPiedi?.second.orEmpty())
+            aPiedi = t to dopo
+        }
+        // Nessun treno di stasera trova un mezzo: vale se per quella città gli orari ci sono, e lo dice chi guarda.
+        val (primo, dopo) = aPiedi ?: return null
+        return UltimoPerCasa(null, emptyList(), primo, dopo)
+    }
+
+    private fun vaBene(t: Soluzione, dopo: List<TrattoUrbano>): Boolean {
+        if (dopo.isEmpty() || dopo.any { it.tipo == TipoTratto.MAPPE }) return false
+        val mezzo = dopo.firstOrNull { it.tipo == TipoTratto.MEZZO }
+        val aPiedi = dopo.filter { it.tipo == TipoTratto.PIEDI }.sumOf { it.arrivoMs - it.partenzaMs } / 60_000L
+        return if (mezzo == null) aPiedi <= A_PIEDI_MINUTI else mezzo.partenzaMs - t.arrivoMs <= ATTESA_MS
+    }
+
+    private const val TRENI_DA_GUARDARE = 12
+    private const val A_PIEDI_MINUTI = 20
+
+    /** Più di così a una fermata, di notte, non è un modo di tornare a casa. */
+    private const val ATTESA_MS = 40 * 60_000L
 
     private suspend fun scorri(orario: OrarioTratta, daMs: Long, fine: Long): List<Soluzione> {
         var da = daMs

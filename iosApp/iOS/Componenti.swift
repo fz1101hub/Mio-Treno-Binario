@@ -692,6 +692,12 @@ enum Apri {
             : "https://maps.apple.com/?saddr=\(da)&daddr=\(a)&dirflg=\(aPiedi ? "w" : "r")")
     }
 
+    /// Un punto preciso, con il suo nome.
+    static func punto(_ latitudine: Double, _ longitudine: Double, nome: String) {
+        let scritto = nome.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        link(googleMaps ? "https://www.google.com/maps/search/?api=1&query=\(latitudine),\(longitudine)" : "https://maps.apple.com/?ll=\(latitudine),\(longitudine)&q=\(scritto)")
+    }
+
     static func cerca(_ luogo: String) {
         let nome = luogo.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
         link(googleMaps ? "https://www.google.com/maps/search/?api=1&query=\(nome)" : "https://maps.apple.com/?q=\(nome)")

@@ -318,6 +318,15 @@ object PortaAPorta {
         return v?.let { tratti(it, base, stazione.nomeBello, "", p.citta) } ?: senzaMezzi(n.punto, punto, stazione.nomeBello, "", ms + margine(n) * MINUTO, avanti = true)
     }
 
+    /** Da una stazione, scendendo a [arrivoMs], fino a un indirizzo; null senza l'orario sul telefono. */
+    suspend fun daStazione(stazione: Stazione, casa: Stazione, arrivoMs: Long): List<TrattoUrbano>? = suTelefono { o ->
+        val (_, y) = porte(stazione, casa, o, arrivoMs)
+        dopo(y, stazione, o, arrivoMs)
+    }
+
+    /** Di quella città si sanno gli orari dei mezzi? */
+    suspend fun conOrari(luogo: Stazione): Boolean = Luogo.punto(luogo.codice)?.let { reti?.per(it) } != null
+
     private fun senzaMezzi(da: Punto, a: Punto, nomeDa: String, nomeA: String, ms: Long, avanti: Boolean): List<TrattoUrbano> {
         val d = ReteUrbana.metri(da, a)
         val aPiedi = d <= piediMassimi()

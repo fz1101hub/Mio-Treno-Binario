@@ -190,6 +190,7 @@ fun SchermataPerTe(
     onImpostazioni: () -> Unit,
     onAgenda: () -> Unit,
     onAltreFerrovie: () -> Unit,
+    onIndirizzoCasa: () -> Unit = {},
 ) {
     val contesto = LocalContext.current
     val orari by app.orariSalvati.collectAsStateWithLifecycle()
@@ -264,7 +265,7 @@ fun SchermataPerTe(
             // Le funzioni che hanno ancora la loro scheda qui, finché non arrivano le schermate delle tavole.
             val adesso = adessoMs()
             if (app.dati.attiva(Funzione.ULTIMO) && tratte.isNotEmpty() && UltimoTreno.daMostrare(adesso)) {
-                Sezione(Testi.t(Chiave.ULTIMO_TITOLO)) { SchedaUltimo(app, tratte.first()) }
+                Sezione(Testi.t(Chiave.ULTIMO_TITOLO)) { SchedaUltimo(app, tratte.first(), remember(stato) { app.dati.indirizzoCasa }, onIndirizzoCasa) }
             }
             if (app.dati.attiva(Funzione.CALENDARIO)) {
                 Sezione(Testi.t(Chiave.CALENDARIO_TITOLO)) { SchedaCalendario(app, tratte.firstOrNull()?.da) }

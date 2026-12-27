@@ -124,7 +124,10 @@ struct Radice: View {
                 VistaPianifica(percorso: $percorsoPianifica, onTratta: apriPartenze)
                 .tabItem { Label(t(.schedaPianifica), systemImage: "magnifyingglass") }
                 .tag(Scheda.pianifica)
-                VistaPartenze(tratta: $tratta, percorso: $percorsoPartenze, stazione: $stazione, girata: $girata, aperta: $corsaAperta) { scheda = .pianifica }
+                VistaPartenze(tratta: $tratta, percorso: $percorsoPartenze, stazione: $stazione, girata: $girata, aperta: $corsaAperta) {
+                    percorsoPianifica = []
+                    scheda = .pianifica
+                }
                     .tabItem { Label(t(.schedaPartenze), systemImage: "clock") }
                     .tag(Scheda.partenze)
                 VistaPerTe(

@@ -268,6 +268,10 @@ struct NuovoEvento: UIViewControllerRepresentable {
 struct ContenutoViaggio: View {
     let scheda: SchedaViaggio
     var futuro = false
+    /// Un mezzo in ritardo fa rischiare il treno: le due strade.
+    var rischio: RischioVista?
+    var onCambiaStrada: () -> Void = {}
+    var onAspetta: () -> Void = {}
     var onSeLaPerdi: (Int) -> Void = { _ in }
     var onPoi: () -> Void = {}
     var onSegui: () -> Void = {}
@@ -282,11 +286,9 @@ struct ContenutoViaggio: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .scheda()
-            if let strada = scheda.urbano, !strada.prima.isEmpty { StradaVista(righe: strada.prima) }
-            ForEach(Array(scheda.tratti.enumerated()), id: \.offset) { i, tratto in
-                if i > 0, i - 1 < scheda.cambi.count { cambio(i - 1, scheda.cambi[i - 1]) }
-                TrattoVista(tratto: tratto)
-            }
+            // Con un'altra strada da scegliere i pezzi di quella di prima non servono: si rivedono dopo la scelta.
+            if rischio?.pulsante == nil, let strada = scheda.urbano, !strada.prima.isEmpty { StradaVista(righe: strada.prima) }
+            if let rischio { RischioTreno(rischio: rischio, onCambia: onCambiaStrada, onAspetta: onAspetta) { treni } } else { treni }
             if let strada = scheda.urbano {
                 if !strada.dopo.isEmpty { StradaVista(righe: strada.dopo) }
                 if let nota = strada.nota { Nota(testo: nota + ".") }
@@ -304,6 +306,13 @@ struct ContenutoViaggio: View {
                 PulsantePrimario(testo: t(futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
             }
             PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)
+        }
+    }
+
+    private var treni: some View {
+        ForEach(Array(scheda.tratti.enumerated()), id: \.offset) { i, tratto in
+            if i > 0, i - 1 < scheda.cambi.count { cambio(i - 1, scheda.cambi[i - 1]) }
+            TrattoVista(tratto: tratto)
         }
     }
 
@@ -365,24 +374,36 @@ struct VistaViaggio: View {
     let soluzione: Soluzione
     let da: Stazione?
     let a: Stazione?
+    /// Presa un'altra strada fino alla stazione, il viaggio è quello; un mezzo che si vuole aspettare non si ripropone.
+    @State private var cambiata: Soluzione?
+    @State private var aspettata: Int32?
     @State private var dati: ViaggioScaricato?
     @State private var richiesta: RichiestaSegui?
     @State private var alternativa: Soluzione?
     @State private var messaggio: String?
 
+    private var viaggio: Soluzione { cambiata ?? soluzione }
+
     var body: some View {
-        let viva = dati?.viva ?? ViaggioConCambio.shared.soloOrario(s: soluzione)
-        let futuro = Agenda.shared.futuro(partenzaMs: soluzione.partenzaMs, adessoMs: adesso())
+        let viva = dati?.viva ?? ViaggioConCambio.shared.soloOrario(s: viaggio)
+        let futuro = Agenda.shared.futuro(partenzaMs: viaggio.partenzaMs, adessoMs: adesso())
         ContenutoViaggio(
             scheda: ViaggioConCambio.shared.scheda(
                 v: viva, alternative: dati?.alternative ?? [:], co2: dati?.co2, bici: ambiente.dati.preferenzeViaggio.bici, adessoMs: adesso()
             ),
             futuro: futuro,
+            rischio: dati?.rischio.flatMap { r in r.mezzo.corsa?.partenza == aspettata ? nil : SchedaUrbana.shared.rischio(r: r) },
+            onCambiaStrada: {
+                guard let altra = dati?.rischio?.altra else { return }
+                cambiata = ViaggioConCambio.shared.conStrada(s: viaggio, altra: altra)
+                dati = nil
+            },
+            onAspetta: { aspettata = dati?.rischio?.mezzo.corsa?.partenza },
             onSeLaPerdi: { i in alternativa = dati?.alternative[KotlinInt(int: Int32(i))] },
-            onPoi: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: soluzione.destinazione), partendo: true) },
+            onPoi: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: viaggio.destinazione), partendo: true) },
             onSegui: {
                 if futuro {
-                    messaggio = t(Agenda.shared.aggiungi(dati: ambiente.dati, s: soluzione, adessoMs: adesso()) ? .agendaAggiunto : .trenoNonTrovato)
+                    messaggio = t(Agenda.shared.aggiungi(dati: ambiente.dati, s: viaggio, adessoMs: adesso()) ? .agendaAggiunto : .trenoNonTrovato)
                 } else if let primo = dati?.andamenti.first as? Andamento {
                     richiesta = ViaggioConCambio.shared.richiesta(v: viva, primo: primo)
                 } else {
@@ -391,16 +412,16 @@ struct VistaViaggio: View {
             },
             onSalva: {
                 guard let da, let a else { return }
-                _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: [soluzione], adessoMs: adesso())
+                _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: [viaggio], adessoMs: adesso())
                 messaggio = t(.orarioSalvato)
             }
         )
         .refreshable { await carica() }
-        .navigationTitle(t(soluzione.prima.isEmpty && soluzione.dopo.isEmpty ? .viaggioConCambio : .viaggioPorta))
+        .navigationTitle(t(viaggio.prima.isEmpty && viaggio.dopo.isEmpty ? .viaggioConCambio : .viaggioPorta))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: ViaggioConCambio.shared.testoCondivisione(s: soluzione)) { Image(systemName: "square.and.arrow.up") }
+                ShareLink(item: ViaggioConCambio.shared.testoCondivisione(s: viaggio)) { Image(systemName: "square.and.arrow.up") }
                     .accessibilityLabel(t(.condividi))
             }
         }
@@ -409,13 +430,13 @@ struct VistaViaggio: View {
         }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .avvisino($messaggio)
-        .mentreSiVede(soluzione.partenzaMs, ogni: futuro ? nil : 60) { await carica() }
+        .mentreSiVede("\(viaggio.partenzaMs)-\(cambiata != nil)", ogni: futuro ? nil : 60) { await carica() }
     }
 
     private func carica() async {
         let statistiche = await ArchivioPuntualita.shared.carica()
         if let d = try? await ViaggioConCambio.shared.scarica(
-            leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, statistiche: statistiche, s: soluzione
+            leFrecce: ambiente.leFrecce, viaggiaTreno: ambiente.viaggiaTreno, statistiche: statistiche, s: viaggio
         ) { dati = d }
     }
 }

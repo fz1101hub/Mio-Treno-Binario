@@ -1,5 +1,13 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.UltimoVista
+import it.miotreno.core.schermate.TornoACasa
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,8 +101,10 @@ fun SchedaCalendario(app: MioTrenoApp, casa: Stazione?) {
 
 /** Funzione «Non perdere l'ultimo treno»: gli ultimi due treni della sera per tornare a casa. */
 @Composable
-fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta) {
+fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta, casa: Stazione? = null, onCasa: () -> Unit = {}) {
     val verso = remember(tratta.id) { tratta.ritorno() }
+    var finoACasa by remember(tratta.id, casa) { mutableStateOf<UltimoVista?>(null) }
+    var senzaOrari by remember(tratta.id, casa) { mutableStateOf(false) }
     var treni by remember(tratta.id) { mutableStateOf<List<it.miotreno.core.fonti.Soluzione>?>(null) }
     var errore by remember { mutableStateOf(false) }
     LaunchedEffect(tratta.id) {
@@ -106,10 +116,27 @@ fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta) {
             errore = true
         }
     }
+    if (casa != null) LaunchedEffect(tratta.id, casa) {
+        try {
+            val u = UltimoTreno.finoACasa(app.leFrecce, verso, casa, adessoMs())
+            finoACasa = u?.let { TornoACasa.vista(it, verso) }
+            senzaOrari = u == null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Restano gli ultimi treni.
+        }
+    }
     val p = colori
     Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val elenco = treni
+        val utile = finoACasa
         when {
+            utile != null && elenco?.isEmpty() != true -> {
+                Text(utile.titolo, style = stile(16, FontWeight.Bold, p.testo))
+                utile.sotto?.let { Text(it, style = stile(14, colore = p.testo2)) }
+                utile.avviso?.let { Text(it, style = stile(14, FontWeight.Medium, p.avviso)) }
+            }
             elenco == null && errore -> Text(Testi.t(Chiave.ERRORE_RETE), style = stile(14, colore = p.testo2))
             elenco == null -> Text("…", style = stile(14, colore = p.testo2))
             elenco.isEmpty() -> Text(Testi.t(Chiave.ULTIMO_NESSUNO), style = stile(14, colore = p.avviso))
@@ -117,8 +144,17 @@ fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta) {
                 Text(UltimoTreno.descrizione(s, verso), style = stile(15, if (i == elenco.lastIndex) FontWeight.Bold else FontWeight.Normal, p.testo))
             }
         }
+        if (senzaOrari && !elenco.isNullOrEmpty()) Text(Testi.t(Chiave.ULTIMO_SENZA_ORARI), style = stile(12, colore = p.testo2))
         Text(
-            Testi.t(Chiave.ULTIMO_NOTA), style = stile(12, colore = p.testo2),
+            Testi.t(if (casa == null) Chiave.ULTIMO_AGGIUNGI_NOTA else Chiave.ULTIMO_NOTA), style = stile(12, colore = p.testo2),
         )
+        if (casa == null) LinkFreccia(Testi.t(Chiave.ULTIMO_AGGIUNGI_CASA), onCasa)
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LinkFreccia(TornoACasa.casa(casa), onCasa)
+            Text(
+                Testi.t(Chiave.RIMUOVI), style = stile(14, FontWeight.Medium, p.errore),
+                modifier = Modifier.heightIn(min = 40.dp).clickable(role = Role.Button) { app.dati.indirizzoCasa = null }.wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp),
+            )
+        }
     }
 }

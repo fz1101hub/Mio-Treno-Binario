@@ -19,6 +19,8 @@ struct ContenutoPartenze: View {
     var errore = false
     /// «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative.
     var pianoB: String?
+    /// «Treni | Bus e metro», se «Indirizzi e mezzi pubblici» è accesa.
+    var bus: Binding<Bool>?
     var onPianoB: () -> Void = {}
     var onCorsa: (String) -> Void = { _ in }
     var onPreferito: (String) -> Void = { _ in }
@@ -30,6 +32,7 @@ struct ContenutoPartenze: View {
 
     var body: some View {
         Schermata(spazio: 10) {
+            if let bus { SceltaPartenze(bus: bus) }
             if let da, let a {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(da) → \(a)").font(.callout).foregroundStyle(Binario.testo)
@@ -157,12 +160,17 @@ struct ContenutoPartenze: View {
 }
 
 enum DestinazionePartenze: Hashable {
-    case primoUltimo(String), mattino, stazione, avvisi, pianoB
+    case primoUltimo(String), mattino, stazione, avvisi, pianoB, fermata(FermataSalvata)
 }
 
 /// La scheda Partenze: i prossimi treni di una tratta salvata, nel verso del momento.
 struct VistaPartenze: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @EnvironmentObject private var piano: PianoViaggio
+    /// «Bus e metro» invece dei treni, il luogo cercato (nil: dove si è) e la ricerca aperta.
+    @SceneStorage("partenze.bus") private var bus = false
+    @State private var luogoFermate: Stazione?
+    @State private var cercoFermata = false
     @Binding var tratta: String?
     @Binding var percorso: [DestinazionePartenze]
     @Binding var stazione: Stazione?
@@ -190,45 +198,25 @@ struct VistaPartenze: View {
         return girata ? verso.girata() : verso
     }
 
+    private var conBus: Bool { ambiente.dati.attiva(funzione: .porta) }
+
     var body: some View {
         NavigationStack(path: $percorso) {
-            let preferiti = Set(ambiente.dati.treniPreferitiDa(stato: ambiente.stato).map { KotlinInt(int: $0.numero) })
-            let visti = Array(treni.prefix(quanti))
-            ContenutoPartenze(
-                da: mostrata?.da.nomeBello, a: mostrata?.a.nomeBello,
-                aggiornato: quando.map { SaluteFonti.shared.aggiornati(quandoMs: $0, breve: true) },
-                prossima: visti.first.map { corsa($0, 0, preferiti) },
-                altre: visti.dropFirst().enumerated().map { corsa($1, $0 + 1, preferiti) },
-                caricamento: caricamento, errore: errore,
-                pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treni: treni) : nil,
-                onPianoB: { if mostrata != nil { percorso.append(.pianoB) } },
-                onCorsa: { c in aperta = visti.first { LeTuePartenze.shared.chiave(t: $0) == c }?.soluzione },
-                onPreferito: { c in if let p = visti.first(where: { LeTuePartenze.shared.chiave(t: $0) == c }) { commuta(p) } },
-                onSuccessivi: { quanti += 4 },
-                onPrimoUltimo: { if let id = mostrata?.id { percorso.append(.primoUltimo(id)) } },
-                onMattino: { percorso.append(.mattino) },
-                onRiprova: { giro += 1 },
-                onCercaTratta: onCercaTratta
-            )
-            .refreshable { await carica() }
+            Group {
+                if conBus && bus {
+                    VistaFermate(bus: $bus, luogo: $luogoFermate) { percorso.append(.fermata($0)) }
+                } else {
+                    treniDellaTratta
+                }
+            }
             .navigationTitle(t(.schedaPartenze))
             .toolbar {
-                if mostrata != nil {
+                if conBus && bus {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Button { girata.toggle() } label: { Label(t(.cambiaDirezione), systemImage: "arrow.left.arrow.right") }
-                            Section(t(.leTueTratte)) {
-                                ForEach(tratte, id: \.id) { x in
-                                    Button { tratta = x.id; girata = false } label: {
-                                        if x.id == (tratta ?? tratte.first?.id) { Label(x.nomeBreve, systemImage: "checkmark") } else { Text(x.nomeBreve) }
-                                    }
-                                }
-                            }
-                            Button { percorso.append(.avvisi) } label: { Label(t(.avvisiScioperi), systemImage: "exclamationmark.triangle") }
-                        } label: {
-                            Text(t(.cambiaTratta)).font(.subheadline.weight(.semibold))
-                        }
+                        Button { cercoFermata = true } label: { Image(systemName: "magnifyingglass") }.accessibilityLabel(t(.cercaFermata))
                     }
+                } else if mostrata != nil {
+                    ToolbarItem(placement: .topBarTrailing) { menuTratte }
                 }
             }
             .navigationDestination(for: DestinazionePartenze.self) { d in
@@ -238,14 +226,71 @@ struct VistaPartenze: View {
                 case .stazione: if let stazione { VistaTabellone(stazione: stazione) }
                 case .avvisi: VistaAvvisi()
                 case .pianoB: if let mostrata { VistaPianoB(tratta: mostrata) }
+                case .fermata(let f):
+                    VistaFermata(fermata: f) { da in
+                        piano.da = da
+                        onCercaTratta()
+                    }
                 }
             }
             .navigationDestination(item: $aperta) { s in
                 if s.aTratti { VistaViaggio(soluzione: s, da: mostrata?.da, a: mostrata?.a) } else { VistaDettaglio(soluzione: s) }
             }
         }
+        .sheet(isPresented: $cercoFermata) {
+            NavigationStack {
+                RicercaStazione(titolo: t(.cercaFermata), ancheOrario: true, indirizzi: true, onFermata: { f in
+                    cercoFermata = false
+                    percorso.append(.fermata(f))
+                }) { s in
+                    cercoFermata = false
+                    // «La tua posizione»: le fermate vicine a te.
+                    luogoFermate = s.nome == t(.tuaPosizione) ? nil : s
+                }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { cercoFermata = false } } }
+            }
+        }
         .avvisino($messaggio)
-        .mentreSiVede("\(mostrata?.id ?? "")-\(quanti)-\(giro)", ogni: 60) { await carica() }
+        .mentreSiVede("\(mostrata?.id ?? "")-\(quanti)-\(giro)-\(conBus && bus)", ogni: 60) { if !(conBus && bus) { await carica() } }
+    }
+
+    private var treniDellaTratta: some View {
+        let preferiti = Set(ambiente.dati.treniPreferitiDa(stato: ambiente.stato).map { KotlinInt(int: $0.numero) })
+        let visti = Array(treni.prefix(quanti))
+        return ContenutoPartenze(
+            da: mostrata?.da.nomeBello, a: mostrata?.a.nomeBello,
+            aggiornato: quando.map { SaluteFonti.shared.aggiornati(quandoMs: $0, breve: true) },
+            prossima: visti.first.map { corsa($0, 0, preferiti) },
+            altre: visti.dropFirst().enumerated().map { corsa($1, $0 + 1, preferiti) },
+            caricamento: caricamento, errore: errore,
+            pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treni: treni) : nil,
+            bus: conBus ? $bus : nil,
+            onPianoB: { if mostrata != nil { percorso.append(.pianoB) } },
+            onCorsa: { c in aperta = visti.first { LeTuePartenze.shared.chiave(t: $0) == c }?.soluzione },
+            onPreferito: { c in if let p = visti.first(where: { LeTuePartenze.shared.chiave(t: $0) == c }) { commuta(p) } },
+            onSuccessivi: { quanti += 4 },
+            onPrimoUltimo: { if let id = mostrata?.id { percorso.append(.primoUltimo(id)) } },
+            onMattino: { percorso.append(.mattino) },
+            onRiprova: { giro += 1 },
+            onCercaTratta: onCercaTratta
+        )
+        .refreshable { await carica() }
+    }
+
+    private var menuTratte: some View {
+        Menu {
+            Button { girata.toggle() } label: { Label(t(.cambiaDirezione), systemImage: "arrow.left.arrow.right") }
+            Section(t(.leTueTratte)) {
+                ForEach(tratte, id: \.id) { x in
+                    Button { tratta = x.id; girata = false } label: {
+                        if x.id == (tratta ?? tratte.first?.id) { Label(x.nomeBreve, systemImage: "checkmark") } else { Text(x.nomeBreve) }
+                    }
+                }
+            }
+            Button { percorso.append(.avvisi) } label: { Label(t(.avvisiScioperi), systemImage: "exclamationmark.triangle") }
+        } label: {
+            Text(t(.cambiaTratta)).font(.subheadline.weight(.semibold))
+        }
     }
 
     private func corsa(_ p: ProssimoTreno, _ i: Int, _ preferiti: Set<KotlinInt>) -> CorsaPartenza {

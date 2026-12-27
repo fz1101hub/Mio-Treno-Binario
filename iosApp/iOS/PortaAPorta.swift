@@ -62,13 +62,20 @@ struct StradaVista: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(r.titolo).font(.callout).foregroundStyle(Binario.testo)
                 Text(r.sotto).font(.footnote).foregroundStyle(Binario.testo2)
+                // «● In diretta · passa fra 10 min»; di un mezzo che non dice dov'è, «Orario previsto».
+                if let stato = r.stato { StatoMezzo(testo: stato, tono: r.tono == .orario ? .orario : .vivo) }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             if let parte = r.parte, let arriva = r.arriva {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(parte).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.testo)
-                    Text(arriva).font(.footnote).foregroundStyle(Binario.testo2)
+                    if let barrata = r.barrata {
+                        Text(barrata).font(.footnote).strikethrough().foregroundStyle(Binario.testo2)
+                        EtichettaMinuti(testo: r.ritardo ?? "", tono: r.tono == .ritardo ? .avviso : .ok)
+                    } else {
+                        Text(arriva).font(.footnote).foregroundStyle(Binario.testo2)
+                    }
                 }
                 .monospacedDigit()
             } else {
@@ -83,25 +90,66 @@ struct StradaVista: View {
     private func icona(_ r: RigaUrbana) -> String {
         if r.tipo == .piedi { return "figure.walk" }
         if r.tipo == .mappe { return "mappin" }
-        switch r.modo {
-        case .bus: return "bus.fill"
-        case .battello: return "ferry.fill"
-        case .funicolare, .ascensore: return "cablecar.fill"
-        case .metro: return "tram.fill.tunnel"
-        default: return "tram.fill"
+        return iconaMezzo(r.modo)
+    }
+
+    private func colore(_ r: RigaUrbana) -> Color? { r.colore.map { ColoreLinea(rgb: $0.intValue).colore } }
+
+    private func sopra(_ r: RigaUrbana) -> Color { r.colore.map { ColoreLinea(rgb: $0.intValue).sopra } ?? .white }
+}
+
+/// Un mezzo in ritardo fa rischiare il treno: l'avviso e le strade che si possono fare, la migliore già scelta.
+struct RischioTreno<Treno: View>: View {
+    let rischio: RischioVista
+    let onCambia: () -> Void
+    let onAspetta: () -> Void
+    @ViewBuilder let treno: Treno
+    @State private var scelta = 0
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "exclamationmark.triangle").font(.callout.weight(.semibold)).foregroundStyle(.white)
+                .frame(width: 34, height: 34).background(Color(esadecimale: 0x8F4F14), in: Circle()).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(rischio.titolo).font(.body.weight(.semibold)).foregroundStyle(Binario.avviso)
+                Text(rischio.testo).font(.subheadline).foregroundStyle(Binario.testo).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(16)
+        .background(Binario.avvisoSfondo, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .combine)
+        if !rischio.scelte.isEmpty {
+            TitoloSezione(testo: rischio.sezione)
+            ForEach(Array(rischio.scelte.enumerated()), id: \.offset) { i, s in
+                Button { scelta = i } label: { strada(s, scelta: rischio.pulsante != nil && scelta == i) }
+                    .buttonStyle(.plain).disabled(rischio.pulsante == nil)
+                    .accessibilityAddTraits(rischio.pulsante != nil && scelta == i ? .isSelected : [])
+            }
+        }
+        treno
+        if let pulsante = rischio.pulsante {
+            PulsantePrimario(testo: scelta == 0 ? pulsante : rischio.scelte[scelta].titolo) { if scelta == 0 { onCambia() } else { onAspetta() } }
+        }
+        if !rischio.scelte.isEmpty { Nota(testo: rischio.nota) }
     }
 
-    private func rgb(_ r: RigaUrbana) -> (Double, Double, Double)? {
-        guard let c = r.colore?.intValue else { return nil }
-        return (Double(c >> 16 & 255) / 255, Double(c >> 8 & 255) / 255, Double(c & 255) / 255)
-    }
-
-    private func colore(_ r: RigaUrbana) -> Color? { rgb(r).map { Color(red: $0.0, green: $0.1, blue: $0.2) } }
-
-    /// Bianco sulle linee scure, nero su quelle chiare (la M3 gialla).
-    private func sopra(_ r: RigaUrbana) -> Color {
-        guard let (rosso, verde, blu) = rgb(r) else { return .white }
-        return 0.299 * rosso + 0.587 * verde + 0.114 * blu > 0.62 ? .black : .white
+    private func strada(_ s: SceltaStrada, scelta: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(s.titolo).font(.body.weight(.semibold)).foregroundStyle(Binario.testo)
+            Text(s.sotto).font(.subheadline).foregroundStyle(Binario.testo2)
+            HStack {
+                Text(s.arrivo).font(.subheadline).foregroundStyle(Binario.testo)
+                Spacer(minLength: 8)
+                EtichettaMinuti(testo: s.margine, tono: s.buona ? .ok : .avviso)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .scheda(20)
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(scelta ? Binario.verde : Binario.separatore, lineWidth: scelta ? 2 : 1))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

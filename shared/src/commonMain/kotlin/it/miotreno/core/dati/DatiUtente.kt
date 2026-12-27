@@ -39,6 +39,7 @@ class DatiUtente(val registro: Registro) {
         registro.imposta(FUNZIONE + funzione.chiave, if (accesa) "1" else "0")
         // Spenta «Porta a porta», gli indirizzi cercati non servono più a niente.
         if (funzione == Funzione.PORTA && !accesa) dimenticaLuoghi()
+        if (funzione == Funzione.ULTIMO && !accesa && registro.valore(INDIRIZZO_CASA) != null) indirizzoCasa = null
     }
 
     /** Quante funzioni sono accese tra quelle già disponibili. */
@@ -81,6 +82,11 @@ class DatiUtente(val registro: Registro) {
     fun dimenticaLuoghi() {
         if (registro.valore(LUOGHI) != null) registro.imposta(LUOGHI, null)
     }
+
+    /** L'indirizzo di casa per «Non perdere l'ultimo treno»: facoltativo, resta solo su questo telefono come gli indirizzi recenti. */
+    var indirizzoCasa: Stazione?
+        get() = registro.valore(INDIRIZZO_CASA)?.let { runCatching { json.decodeFromString<Stazione>(it) }.getOrNull() }
+        set(valore) = registro.imposta(INDIRIZZO_CASA, valore?.let { json.encodeToString(it) })
 
     // --- Preferenze di viaggio ----------------------------------------------------------------
 
@@ -371,6 +377,7 @@ class DatiUtente(val registro: Registro) {
         const val FERMATA = "preferiti/fermate/"
         const val ULTIMA_STAZIONE = "app/ultimaStazione"
         const val LUOGHI = "app/luoghiRecenti"
+        const val INDIRIZZO_CASA = "app/indirizzoCasa"
         private const val MASSIMO_LUOGHI = 5
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"

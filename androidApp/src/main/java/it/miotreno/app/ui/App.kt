@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.app.widget.ScelteWidget
+import it.miotreno.core.schermate.TornoACasa
 import it.miotreno.core.schermate.SchedaPianoB
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -267,6 +268,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             "casa" -> Chiave.CASA
                             "lavoro" -> Chiave.LAVORO
                             "stazione" -> Chiave.SEG_STAZIONE
+                            "indirizzoCasa" -> Chiave.ULTIMO_INDIRIZZO_CASA
                             else -> Chiave.PARTENZA_DA
                         },
                     ),
@@ -274,7 +276,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     // Il tabellone della stazione viene da ViaggiaTreno; per un viaggio vanno bene anche Nizza o Ostia.
                     ancheOrario = campo != "stazione",
                     // Gli indirizzi solo per il viaggio da cercare: tratte, casa e lavoro restano stazioni.
-                    indirizzi = campo in listOf("da", "a") && dati.attiva(Funzione.PORTA),
+                    indirizzi = campo in listOf("da", "a") && dati.attiva(Funzione.PORTA) || campo == "indirizzoCasa",
                     onScelta = scelta@{ s ->
                         if (!nav.ferma() || nav.currentBackStackEntry?.id != voceScelta.id) return@scelta
                         when (campo) {
@@ -286,6 +288,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                                 if (da.codice == s.codice) Toast.makeText(contesto, Testi.t(Chiave.STAZIONI_UGUALI), Toast.LENGTH_SHORT).show() else dati.aggiungiTratta(da, s)
                             }
                             "stazione" -> apriStazione(s)
+                            "indirizzoCasa" -> dati.indirizzoCasa = TornoACasa.indirizzo(s)
                             else -> piano.da = s
                         }
                         if (campo == "nuovaDa") {
@@ -454,6 +457,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onImpostazioni = { nav.vai("impostazioni") },
                     onAgenda = { nav.vai("agenda") },
                     onAltreFerrovie = { nav.vai("estero") },
+                    onIndirizzoCasa = { nav.vai("scegli/indirizzoCasa") },
                 )
             }
             composable("preferenze") {

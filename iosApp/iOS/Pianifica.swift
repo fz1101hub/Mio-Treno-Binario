@@ -1,3 +1,4 @@
+import CoreLocation
 import Shared
 import SwiftUI
 
@@ -448,7 +449,10 @@ struct RicercaStazione: View {
     var ancheOrario = false
     /// «Porta a porta»: anche gli indirizzi e la tua posizione.
     var indirizzi = false
+    /// «Bus e metro»: prima le fermate che si chiamano così; gli altri luoghi per vedere quelle lì vicino.
+    var onFermata: ((FermataSalvata) -> Void)?
     let onScelta: (Stazione) -> Void
+    @State private var fermate: [FermataTrovata] = []
     @State private var luoghi: [Stazione] = []
     @State private var testo = ""
     @State private var risultati: [Stazione] = []
@@ -477,6 +481,15 @@ struct RicercaStazione: View {
                         .disabled(cercoVicina)
                     }
                 }
+                let preferite = onFermata == nil ? [] : ambiente.dati.fermatePreferite()
+                if let onFermata, !preferite.isEmpty {
+                    TitoloGruppo(testo: t(.fermateTrovate))
+                    GruppoRighe {
+                        ForEach(preferite, id: \.chiave) { f in
+                            Button { onFermata(f) } label: { RigaMenu(titolo: f.nome, icona: ("star.fill", Binario.verde), freccia: false) }.buttonStyle(.plain)
+                        }
+                    }
+                }
                 // Il tabellone c'è solo per le stazioni di ViaggiaTreno.
                 let suggerite = SchedaPianifica.shared.stazioniSuggerite(dati: ambiente.dati).filter { ancheOrario || ViaggiaTreno.companion.conosce(codice: $0.codice) }
                 if !suggerite.isEmpty {
@@ -490,7 +503,17 @@ struct RicercaStazione: View {
                     Button(t(.cancellaRecenti)) { ambiente.dati.dimenticaLuoghi() }.font(.subheadline.weight(.semibold)).tint(Binario.verdeTesto).padding(.horizontal, 16)
                 }
             } else {
-                if risultati.isEmpty && luoghi.isEmpty {
+                if let onFermata, !fermate.isEmpty {
+                    let soloFermate = risultati.isEmpty && luoghi.isEmpty
+                    TitoloGruppo(testo: t(.fermateTrovate))
+                    GruppoRighe {
+                        ForEach(fermate.prefix(soloFermate ? 20 : 8), id: \.fermata.chiave) { f in
+                            Button { onFermata(f.fermata) } label: { RigaMenu(titolo: f.nome, sotto: f.sotto, icona: ("bus.fill", Binario.verde), freccia: false) }.buttonStyle(.plain)
+                        }
+                    }
+                    if !soloFermate { TitoloGruppo(testo: t(.fermateLuoghi)) }
+                }
+                if risultati.isEmpty && luoghi.isEmpty && fermate.isEmpty {
                     // «Nessun risultato» si dice solo quando la risposta è arrivata.
                     let dico: Chiave = cercoStazioni ? .cercoStazione : cercoVie ? .cercoIndirizzo : errore || vieNonLette ? .erroreRete : .nessunRisultato
                     StatoVuoto(caso: .testo(t(dico)))
@@ -506,10 +529,19 @@ struct RicercaStazione: View {
         }
         .navigationTitle(titolo)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(indirizzi ? .cercaIndirizzo : .cercaStazione))
+        .searchable(text: $testo, placement: .navigationBarDrawer(displayMode: .always), prompt: t(onFermata != nil ? .cercaFermata : indirizzi ? .cercaIndirizzo : .cercaStazione))
         .autocorrectionDisabled()
         .avvisino($messaggio)
         .task(id: testo) { await cerca() }
+        .task(id: testo) {
+            guard onFermata != nil else { return }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            if Task.isCancelled { return }
+            let permesso = CLLocationManager().authorizationStatus
+            let dove = permesso == .authorizedWhenInUse || permesso == .authorizedAlways ? await PosizioneTelefono.shared.attuale(secondi: 3) : nil
+            let trovate = (try? await SchedaFermate.shared.cerca(testo: testo, punto: dove.map { Punto(latitudine: $0.lat, longitudine: $0.lon) })) ?? []
+            if !Task.isCancelled { fermate = trovate }
+        }
         .task(id: testo) {
             vieNonLette = false
             guard indirizzi, testo.trimmingCharacters(in: .whitespaces).count >= 4 else {

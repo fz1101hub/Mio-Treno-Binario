@@ -54,8 +54,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.app.app
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.core.citta.FermataSalvata
+import it.miotreno.core.citta.Luogo
 import it.miotreno.core.citta.ModoUrbano
 import it.miotreno.core.citta.Punto
 import it.miotreno.core.modello.Stazione
@@ -294,7 +296,7 @@ fun SchermataFermate(
 }
 
 /** Un indirizzo senza la città, che non serve: «Via Ostiense 100». */
-private fun nomeLuogo(s: Stazione): String = if (it.miotreno.core.citta.Luogo.vale(s.codice)) s.nome.substringBefore(',') else s.nomeBello
+private fun nomeLuogo(s: Stazione): String = if (Luogo.vale(s.codice)) s.nome.substringBefore(',') else s.nomeBello
 
 /** La pagina di una fermata, aggiornata ogni mezzo minuto. */
 @Composable
@@ -317,7 +319,7 @@ fun SchermataFermata(app: MioTrenoApp, stato: StatoSincronizzato, fermata: Ferma
             onIndietro = onIndietro,
             onPreferita = { app.dati.commutaFermata(fermata) },
             onLinea = { linea = it },
-            onParti = { onParti(it.miotreno.core.citta.Luogo.stazione(fermata.nome, fermata.latitudine, fermata.longitudine)) },
+            onParti = { onParti(Luogo.stazione(fermata.nome, fermata.latitudine, fermata.longitudine)) },
             onMappe = { apriPunto(contesto, fermata) },
             onRiprova = { giro++ },
         ),

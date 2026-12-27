@@ -76,11 +76,20 @@ struct SchedaUltimo: View {
     let tratta: Tratta
     @State private var treni: [Soluzione]?
     @State private var errore = false
+    @State private var finoACasa: UltimoVista?
+    @State private var senzaOrari = false
+    @State private var scelgoCasa = false
 
     var body: some View {
         let verso = tratta.ritorno()
+        let _ = ambiente.stato
+        let casa = ambiente.dati.indirizzoCasa
         VStack(alignment: .leading, spacing: 6) {
-            if let treni {
+            if let utile = finoACasa, treni?.isEmpty != true {
+                Text(utile.titolo).font(.body.weight(.semibold)).foregroundStyle(Binario.testo)
+                if let sotto = utile.sotto { Text(sotto).font(.subheadline).foregroundStyle(Binario.testo2) }
+                if let avviso = utile.avviso { Text(avviso).font(.subheadline.weight(.medium)).foregroundStyle(Binario.avviso) }
+            } else if let treni {
                 if treni.isEmpty {
                     Text(t(.ultimoNessuno)).font(.callout).foregroundStyle(Binario.avviso)
                 }
@@ -93,10 +102,43 @@ struct SchedaUltimo: View {
             } else {
                 ProgressView().frame(maxWidth: .infinity)
             }
+            if senzaOrari, treni?.isEmpty == false { Text(t(.ultimoSenzaOrari)).font(.footnote).foregroundStyle(Binario.testo2) }
+            if let casa {
+                HStack(spacing: 12) {
+                    Button(TornoACasa.shared.casa(s: casa)) { scelgoCasa = true }.tint(Binario.verdeTesto)
+                    Spacer(minLength: 8)
+                    Button(t(.rimuovi)) { ambiente.dati.indirizzoCasa = nil }.tint(Binario.errore)
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.top, 4)
+            } else {
+                Text(t(.ultimoAggiungiNota)).font(.footnote).foregroundStyle(Binario.testo2)
+                Button(t(.ultimoAggiungiCasa)) { scelgoCasa = true }.font(.subheadline.weight(.semibold)).tint(Binario.verdeTesto).padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .scheda()
+        .sheet(isPresented: $scelgoCasa) {
+            NavigationStack {
+                RicercaStazione(titolo: t(.ultimoIndirizzoCasa), ancheOrario: true, indirizzi: true) { s in
+                    ambiente.dati.indirizzoCasa = TornoACasa.shared.indirizzo(s: s)
+                    scelgoCasa = false
+                }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { scelgoCasa = false } } }
+            }
+        }
+        .task(id: tratta.id + (casa?.codice ?? "")) {
+            finoACasa = nil
+            senzaOrari = false
+            guard let casa else { return }
+            do {
+                let u = try await UltimoTreno.shared.finoACasa(leFrecce: ambiente.leFrecce, tratta: verso, casa: casa, adessoMs: adesso())
+                if Task.isCancelled { return }
+                finoACasa = u.map { TornoACasa.shared.vista(u: $0, verso: verso) }
+                senzaOrari = u == nil
+            } catch {}
+        }
         .task(id: tratta.id) {
             do {
                 treni = try await UltimoTreno.shared.cerca(leFrecce: ambiente.leFrecce, tratta: verso, adessoMs: adesso(), quanti: 2)

@@ -612,7 +612,7 @@ final class SchermateTest: XCTestCase {
 
     private var strada: StradaUrbana {
         func riga(_ tipo: TipoTratto, _ modo: ModoUrbano, _ titolo: String, _ sotto: String, _ parte: String, _ arriva: String, _ colore: Int32? = nil) -> RigaUrbana {
-            RigaUrbana(tipo: tipo, modo: modo, titolo: titolo, sotto: sotto, parte: parte, arriva: arriva, colore: colore.map { KotlinInt(int: $0) }, puntoDa: "", puntoA: "")
+            RigaUrbana(tipo: tipo, modo: modo, titolo: titolo, sotto: sotto, parte: parte, arriva: arriva, colore: colore.map { KotlinInt(int: $0) }, puntoDa: "", puntoA: "", barrata: nil, ritardo: nil, stato: nil, tono: .orario)
         }
         return StradaUrbana(
             prima: [
@@ -656,6 +656,115 @@ final class SchermateTest: XCTestCase {
                     ),
                 ],
                 cambi: [], urbano: self.strada
+            ))
+        }
+    }
+
+    // Le quattro tavole nuove: l'itinerario in diretta, il bus in ritardo, le fermate vicine e una fermata.
+
+    private var trenoDelle845: TrattoScheda {
+        TrattoScheda(
+            treno: "Frecciarossa 9618", parte: "8:45", da: "Roma Termini", binarioDa: nil, statoBinarioDa: .confermato, binarioDaPrima: nil, arriva: "12:01",
+            a: "Milano Centrale", binarioA: nil, ritardo: self.k(0), storico: false, soppresso: false, nota: nil, cambio: nil, bici: false, inCitta: false
+        )
+    }
+
+    func testItinerarioInDiretta() {
+        func riga(
+            _ tipo: TipoTratto, _ modo: ModoUrbano, _ titolo: String, _ sotto: String, _ parte: String, _ arriva: String, colore: Int32? = nil, barrata: String? = nil,
+            ritardo: String? = nil, stato: String? = nil
+        ) -> RigaUrbana {
+            RigaUrbana(
+                tipo: tipo, modo: modo, titolo: titolo, sotto: sotto, parte: parte, arriva: arriva, colore: colore.map { KotlinInt(int: $0) }, puntoDa: "", puntoA: "",
+                barrata: barrata, ritardo: ritardo, stato: stato, tono: ritardo == nil ? .orario : .ritardo
+            )
+        }
+        let strada = StradaUrbana(
+            prima: [
+                riga(.piedi, .bus, "A piedi 4 min", "fino a Marmorata/Galvani · 200 m", "8:10", "8:14"),
+                riga(
+                    .mezzo, .bus, "Bus 23 verso Pincherle", "da Marmorata/Galvani a Ostiense-Piramide · 1 fermata", "8:16", "8:18", barrata: "8:15", ritardo: "+1′",
+                    stato: "In diretta · passa fra 10 min"
+                ),
+                riga(.piedi, .bus, "A piedi 3 min", "fino a Piramide · 120 m", "8:18", "8:21"),
+                riga(.mezzo, .metro, "Metro B1 verso Jonio", "da Piramide a Termini · 4 fermate", "8:22", "8:29", colore: 0x0570B5, stato: "Orario previsto"),
+                riga(.piedi, .bus, "A piedi 4 min", "fino a Roma Termini · 190 m", "8:29", "8:33"),
+            ],
+            dopo: [], brevePrima: nil, breveDopo: nil, nota: "In diretta da Roma Mobilità. Degli altri mezzi si sa solo l'orario previsto"
+        )
+        dentro("iOS-ItinerarioDiretta", t(.viaggioPorta)) {
+            ContenutoViaggio(scheda: SchedaViaggio(
+                titolo: "Via Marmorata 60 → Milano Centrale", sottotitolo: "Oggi · 3h 51m · aggiornato alle 8:06", tratti: [self.trenoDelle845], cambi: [], urbano: strada
+            ))
+        }
+        dentro("iOS-BusInRitardo", t(.viaggioPorta)) {
+            ContenutoViaggio(
+                scheda: SchedaViaggio(titolo: "Via Marmorata 60 → Milano Centrale", sottotitolo: "Oggi · aggiornato alle 8:08", tratti: [self.trenoDelle845], cambi: [], urbano: strada),
+                rischio: RischioVista(
+                    titolo: "Bus 23: 9 minuti di ritardo", testo: "Passa alle 8:24 invece delle 8:15. Se lo aspetti, a Roma Termini hai solo 3 min.",
+                    sezione: "Per prendere il treno delle 8:45",
+                    scelte: [
+                        SceltaStrada(titolo: "A piedi 13 min + Metro B", sotto: "Esci alle 8:13 · A piedi 13 min fino a Piramide", arrivo: "A Roma Termini alle 8:38", margine: "7 min di margine", buona: true),
+                        SceltaStrada(titolo: "Aspetta Bus 23", sotto: "Passa alle 8:24 · poi Metro B1 delle 8:31", arrivo: "A Roma Termini alle 8:42", margine: "3 min di margine", buona: false),
+                    ],
+                    pulsante: "Cambia strada", nota: "I minuti di margine contano anche la strada fino in stazione."
+                )
+            )
+        }
+    }
+
+    private func mezzo(
+        _ targa: String, _ verso: String, _ fra: String, poi: String? = nil, ora: String, _ stato: String, _ tono: TonoPassaggio, soppresso: Bool = false, metro: Bool = false
+    ) -> RigaPassaggio {
+        RigaPassaggio(
+            targa: targa, modo: metro ? .metro : .bus, colore: metro ? KotlinInt(int: 0x0570B5) : nil, verso: verso, fra: fra, poi: poi, ora: ora, stato: stato, tono: tono,
+            soppresso: soppresso, voce: "\(targa) \(verso)"
+        )
+    }
+
+    private let notaDiretta = "Il puntino vuol dire in diretta, da Roma Mobilità. «Orario»: quel mezzo non dice dove si trova."
+
+    func testFermateVicine() {
+        func sezione(_ nome: String, _ sotto: String, _ righe: [RigaPassaggio], preferita: Bool = false) -> SezioneFermata {
+            SezioneFermata(fermata: FermataSalvata(nome: nome, latitudine: 41.87, longitudine: 12.48), nome: nome, sotto: sotto, righe: righe, preferita: preferita)
+        }
+        scheda("iOS-Fermate", .partenze, t(.schedaPartenze)) {
+            ContenutoFermate(
+                pagina: PaginaFermate(
+                    titolo: "Fermate vicino a te · aggiornato alle 8:12",
+                    sezioni: [
+                        sezione("Ostiense-Piramide", "Bus · 1 min a piedi", [
+                            self.mezzo("780", "Partigiani", "2 min", poi: "poi 8:30 · 8:51", ora: "8:14", "In orario", .vivo),
+                            self.mezzo("23", "Clodio", "3 min", poi: "poi 8:26 · 8:38", ora: "8:15", "+3′", .ritardo),
+                            self.mezzo("715", "Teatro Marcello", "5 min", poi: "poi 8:35 · 8:57", ora: "8:17", "+5′", .ritardo),
+                        ], preferita: true),
+                        sezione("Piramide", "Metro · 1 min a piedi", [
+                            self.mezzo("B1", "Jonio", "1 min", poi: "poi 8:22 · 8:31", ora: "8:13", "orario", .orario, metro: true),
+                            self.mezzo("B", "Rebibbia", "6 min", poi: "poi 8:27 · 8:36", ora: "8:18", "orario", .orario, metro: true),
+                        ]),
+                        sezione("Campo Boario", "Bus · 2 min a piedi", [self.mezzo("83", "L.go Valsabbia", "11 min", poi: "poi 8:42", ora: "8:23", "orario", .orario)]),
+                    ],
+                    nota: self.notaDiretta, messaggio: nil, riprova: false
+                ),
+                bus: .constant(true)
+            )
+        }
+        scheda("iOS-FermateSenzaPosizione", .partenze, t(.schedaPartenze)) { ContenutoFermate(pagina: nil, bus: .constant(true), manca: .daChiedere) }
+    }
+
+    func testUnaFermata() {
+        dentro("iOS-Fermata", "Ostiense-Piramide") {
+            ContenutoFermata(pagina: PaginaFermata(
+                nome: "Ostiense-Piramide", sotto: "Bus · 1 min a piedi · aggiornato alle 8:12", linee: ["23", "96", "715", "716", "780"],
+                righe: [
+                    self.mezzo("780", "Partigiani", "2 min", ora: "8:14", "In orario", .vivo),
+                    self.mezzo("23", "Clodio", "3 min", ora: "8:15", "+3′", .ritardo),
+                    self.mezzo("715", "Teatro Marcello", "5 min", ora: "8:17", "+5′", .ritardo),
+                    self.mezzo("716", "Ballarin", "6 min", ora: "8:18", "orario", .orario),
+                    self.mezzo("715", "Tiberio Imperatore", "", ora: "8:24", "Soppressa", .orario, soppresso: true),
+                    self.mezzo("96", "Partigiani", "14 min", ora: "8:26", "orario", .orario),
+                ],
+                nota: self.notaDiretta, messaggio: nil, riprova: false
             ))
         }
     }
