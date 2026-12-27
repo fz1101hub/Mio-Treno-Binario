@@ -310,7 +310,8 @@ def main():
             tutti = t.schermo()
             riga = t.trova(T["funzionePorta"], schermo=tutti)
             tasto = riga and next((x for x in tutti if x[7] and x[4][1] - 30 <= riga[3][1] <= x[4][3] + 30), None)
-            if tasto:
+            # In fondo allo schermo il tocco può finire sulla barra: si scorre ancora un po'.
+            if tasto and tasto[3][1] < t.misure()[1] * 0.8:
                 break
             t.scorri()
         else:
@@ -328,6 +329,8 @@ def main():
             adb("emu", "geo", "fix", "12.4823", "41.8766")
             if t.trova(re.compile("Piramide"), 6):
                 break
+            if t.trova(T["riprova"], 1):
+                t.tocca(T["riprova"], 2)
         else:
             raise Problema("non arrivano le fermate vicine a Piramide")
         time.sleep(4)

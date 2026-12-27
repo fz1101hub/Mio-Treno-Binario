@@ -125,7 +125,14 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
 
     /** Quando si è scaricato l'elenco, e quando GitHub non ha risposto. */
     private var elencoMs = 0L
+
+    @Volatile
     private var fallitoMs = 0L
+
+    /** Chi tocca «Riprova» non aspetta il minuto di [conRete]. */
+    fun riprova() {
+        fallitoMs = 0L
+    }
 
     /** Le città che servivano e non si sono potute scaricare: senza rete lì si va a piedi e con le mappe. Le azzera chi comincia una ricerca. */
     @Volatile
@@ -228,7 +235,7 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
         if (c.byte !in 1..MASSIMO_BYTE) return false
         val dati = scarica(client, indirizzo + c.id + ".bin") { it } ?: return false
         if (dati.size != c.byte || Sha256.esadecimale(dati) != c.sha256.lowercase() || ReteUrbana.leggi(dati) == null) return false
-        // Senza i nomi per la diretta restano gli orari: si riprova con il pacchetto della settimana dopo.
+        // Senza i nomi per la diretta restano gli orari: si riprova al prossimo aggiornamento.
         val vivo = c.vivo?.takeIf { v ->
             val nomi = if (v.byte in 1..MASSIMO_BYTE) scarica(client, indirizzo + c.id + ".vivo") { it } else null
             nomi != null && nomi.size == v.byte && Sha256.esadecimale(nomi) == v.sha256.lowercase() && archivio.salva("${c.id}.vivo", nomi)
@@ -248,7 +255,11 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
         val nuove = blocco.withLock { nuovoElenco(client, indirizzo) }?.citta ?: return false
         var tutte = true
         for (c in nuove) blocco.withLock {
-            if (c.id in usate() && c.primo > scaricato(c.id)?.primo.orEmpty() && !prendi(client, indirizzo, c)) tutte = false
+            if (c.id !in usate()) return@withLock
+            val qui = scaricato(c.id)
+            // Si riprende anche se la volta scorsa erano mancati solo i nomi per la diretta.
+            val serve = c.primo > qui?.primo.orEmpty() || c.vivo != null && qui != null && qui.vivo == null
+            if (serve && !prendi(client, indirizzo, c)) tutte = false
         }
         return tutte
     }

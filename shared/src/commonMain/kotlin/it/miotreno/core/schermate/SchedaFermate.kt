@@ -145,6 +145,11 @@ object SchedaFermate {
         )
     }
 
+    /** «Riprova»: si chiede subito a GitHub, anche se un attimo fa non ha risposto. */
+    fun riprova() {
+        PortaAPorta.reti?.riprova()
+    }
+
     /** I mezzi da vedere con il filtro [linea]: otto, o tutti se ne resterebbero fuori due o meno; gli altri con «Altre 24». */
     fun visibili(p: PaginaFermata, linea: String?, tutte: Boolean): List<RigaPassaggio> =
         p.righe.filter { linea == null || it.targa == linea }.let { if (tutte || it.size <= VISIBILI + 2) it else it.take(VISIBILI) }

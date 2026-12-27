@@ -141,9 +141,16 @@ class Diretta internal constructor(
 /** Una corsa come la scrive il flusso. Gli istanti in secondi, i ritardi in secondi; null se non ci sono. */
 internal class CorsaDelFlusso(
     val linea: String, val inizio: String?, val data: String?, val soppressa: Boolean, val ritardo: Int?, val fermate: List<FermataDelFlusso>,
-)
+    val id: String = "", val dove: Punto? = null,
+) {
+    fun con(m: MezzoDelFlusso) = CorsaDelFlusso(linea.ifEmpty { m.linea }, inizio, data, soppressa, ritardo, fermate, id, m.dove)
+}
 
-internal class FermataDelFlusso(val fermata: String, val quando: Long?, val ritardo: Int?, val saltata: Boolean, val senzaDati: Boolean)
+/** [posto]: che fermata è della corsa, da 1; serve dove il flusso non ne scrive il nome (Torino). */
+internal class FermataDelFlusso(val fermata: String, val quando: Long?, val ritardo: Int?, val saltata: Boolean, val senzaDati: Boolean, val posto: Int = 0)
+
+/** Dov'è un mezzo e che linea fa, dal flusso delle posizioni. */
+internal class MezzoDelFlusso(val linea: String, val dove: Punto?)
 
 /** Legge i flussi (gtfs-realtime.proto) e dà ogni corsa a quella dell'orario sul telefono. */
 internal object InterpreteDiretta {
@@ -162,7 +169,45 @@ internal object InterpreteDiretta {
         return fuori
     }
 
+    /** Il flusso delle posizioni: per ogni corsa la linea e dov'è il mezzo. */
+    fun mezzi(dati: ByteArray): Map<String, MezzoDelFlusso> {
+        val fuori = HashMap<String, MezzoDelFlusso>()
+        val m = LettoreProtobuf(dati)
+        while (m.avanti()) {
+            if (m.campo != 2) { m.salta(); continue }
+            val entita = m.dentro()
+            runCatching {
+                while (entita.avanti()) {
+                    if (entita.campo != 4) { entita.salta(); continue }
+                    val v = entita.dentro()
+                    var id = ""
+                    var linea = ""
+                    var dove: Punto? = null
+                    while (v.avanti()) when (v.campo) {
+                        1 -> v.dentro().let { c -> while (c.avanti()) if (c.campo == 1) id = c.testo() else if (c.campo == 5) linea = c.testo() else c.salta() }
+                        2 -> dove = punto(v.dentro())
+                        else -> v.salta()
+                    }
+                    if (id.isNotEmpty()) fuori[id] = MezzoDelFlusso(linea, dove)
+                }
+            }
+        }
+        return fuori
+    }
+
+    private fun punto(m: LettoreProtobuf): Punto? {
+        var la = 0f
+        var lo = 0f
+        while (m.avanti()) when (m.campo) {
+            1 -> la = m.decimale()
+            2 -> lo = m.decimale()
+            else -> m.salta()
+        }
+        return if (la == 0f || lo == 0f) null else Punto(la.toDouble(), lo.toDouble())
+    }
+
     private fun corsa(m: LettoreProtobuf): CorsaDelFlusso {
+        var id = ""
         var linea = ""
         var inizio: String? = null
         var data: String? = null
@@ -173,6 +218,7 @@ internal object InterpreteDiretta {
             1 -> {
                 val v = m.dentro()
                 while (v.avanti()) when (v.campo) {
+                    1 -> id = v.testo()
                     2 -> inizio = v.testo()
                     3 -> data = v.testo()
                     4 -> soppressa = v.intero().toInt().let { it == CANCELLATA || it == TOLTA }
@@ -184,7 +230,7 @@ internal object InterpreteDiretta {
             5 -> ritardo = m.intero().toInt()
             else -> m.salta()
         }
-        return CorsaDelFlusso(linea, inizio, data, soppressa, ritardo, fermate)
+        return CorsaDelFlusso(linea, inizio, data, soppressa, ritardo, fermate, id)
     }
 
     private fun fermata(m: LettoreProtobuf): FermataDelFlusso {
@@ -192,7 +238,9 @@ internal object InterpreteDiretta {
         var arrivo: Pair<Long?, Int?> = null to null
         var partenza: Pair<Long?, Int?> = null to null
         var stato = 0
+        var posto = 0
         while (m.avanti()) when (m.campo) {
+            1 -> posto = m.intero().toInt()
             2 -> arrivo = evento(m.dentro())
             3 -> partenza = evento(m.dentro())
             4 -> nome = m.testo()
@@ -200,7 +248,7 @@ internal object InterpreteDiretta {
             else -> m.salta()
         }
         // Chi aspetta vuole sapere quando il mezzo arriva: la partenza vale se l'arrivo non c'è (al capolinea).
-        return FermataDelFlusso(nome, arrivo.first ?: partenza.first, arrivo.second ?: partenza.second, stato == 1, stato == 2)
+        return FermataDelFlusso(nome, arrivo.first ?: partenza.first, arrivo.second ?: partenza.second, stato == 1, stato == 2, posto)
     }
 
     private fun evento(m: LettoreProtobuf): Pair<Long?, Int?> {
@@ -223,10 +271,16 @@ internal object InterpreteDiretta {
         val mezzanotte = adessoMs / 1000 - adessoMs / 1000 % 60 - (d.ora * 60 + d.minuto) * 60L
         for (c in corse) {
             val linea = flusso.linee[c.linea] ?: continue
-            val fermate = c.fermate.mapNotNull { f -> if (f.senzaDati) null else flusso.fermate[f.fermata]?.let { it to f } }
+            var fermate = c.fermate.mapNotNull { f -> if (f.senzaDati) null else flusso.fermate[f.fermata]?.let { it to f } }
             val inizio = c.inizio?.let { minuti(it, c.data, giorno) }
-            val trovata = (if (fermate.isEmpty()) soloInizio(rete, giornata, linea, inizio) else conFermate(rete, giornata, linea, inizio, fermate, mezzanotte)) ?: continue
+            val posti = if (fermate.isEmpty()) c.fermate.filter { !it.senzaDati && it.fermata.isEmpty() && it.posto > 0 } else emptyList()
+            val trovata = when {
+                fermate.isNotEmpty() -> conFermate(rete, giornata, linea, inizio, fermate, mezzanotte)
+                posti.isNotEmpty() -> conPosti(rete, giornata, linea, inizio, posti, c.dove)
+                else -> diInizio(rete, giornata, linea, inizio).singleOrNull()
+            } ?: continue
             val (percorso, profilo, partenza) = trovata
+            if (posti.isNotEmpty()) fermate = posti.map { rete.fila[rete.percorsoInizio[percorso] + it.posto - 1] to it }
             ritardi(rete, percorso, profilo, partenza, c, fermate, mezzanotte)?.let { fuori[Diretta.chiave(profilo, partenza)] = it }
         }
     }
@@ -239,14 +293,30 @@ internal object InterpreteDiretta {
         return p[0] * 60 + p[1] + (del - oggi) * 1440
     }
 
-    /** Senza fermate (una corsa soppressa, o non ancora partita): vale se quella linea a quell'ora ne ha una sola. */
-    private fun soloInizio(rete: ReteUrbana, g: ReteUrbana.Giornata, linea: Int, inizio: Int?): Triple<Int, Int, Int>? {
-        if (inizio == null) return null
+    /** Le corse della linea che partono a quell'ora. Senza fermate (una soppressa, o non ancora partita) vale solo se è una. */
+    private fun diInizio(rete: ReteUrbana, g: ReteUrbana.Giornata, linea: Int, inizio: Int?): List<Triple<Int, Int, Int>> {
+        if (inizio == null) return emptyList()
         val trovate = ArrayList<Triple<Int, Int, Int>>()
         for (p in 0 until rete.percorsi) if (rete.percorsoLinea[p] == linea) for (pr in rete.percorsoProfili[p] until rete.percorsoProfili[p + 1]) {
             for (i in g.inizio[pr] until g.inizio[pr + 1]) if (g.partenze[i] == inizio) trovate += Triple(p, pr, inizio)
         }
-        return trovate.distinct().singleOrNull()
+        return trovate.distinct()
+    }
+
+    /**
+     * Dove il flusso dice solo «la quinta fermata»: la corsa è quella della linea che parte a quell'ora. Se ce ne sono due, una
+     * per verso, è quella la cui prossima fermata è vicina al mezzo; se non si capisce, resta l'orario.
+     */
+    private fun conPosti(rete: ReteUrbana, g: ReteUrbana.Giornata, linea: Int, inizio: Int?, posti: List<FermataDelFlusso>, dove: Punto?): Triple<Int, Int, Int>? {
+        val ultimo = posti.maxOf { it.posto }
+        val trovate = diInizio(rete, g, linea, inizio).filter { (p) -> rete.percorsoInizio[p + 1] - rete.percorsoInizio[p] >= ultimo }
+        if (trovate.size < 2) return trovate.singleOrNull()
+        if (dove == null) return null
+        val lontano = trovate.map { t ->
+            val f = rete.fermate[rete.fila[rete.percorsoInizio[t.first] + posti.first().posto - 1]]
+            t to ReteUrbana.metri(dove, Punto(f.latitudine, f.longitudine))
+        }.sortedBy { it.second }
+        return lontano[0].first.takeIf { lontano[0].second < VICINO_METRI && lontano[1].second > lontano[0].second * 2 + 200 }
     }
 
     /** La corsa della linea che ferma lì a quell'ora: l'orario è il tempo previsto meno il ritardo, o si conta dalla partenza. */
@@ -302,7 +372,7 @@ internal object InterpreteDiretta {
         var posto = 0
         var ultimo: Int? = null
         for ((f, dati) in fermate) {
-            var x = posto
+            var x = if (dati.fermata.isEmpty()) maxOf(posto, dati.posto - 1) else posto
             while (x < quante && rete.fila[base + x] != f) x++
             if (x == quante) continue
             val previsto = partenza + rete.tempi[rete.profiloTempi[profilo] + x]
@@ -324,6 +394,7 @@ internal object InterpreteDiretta {
         return Diretta.Corsa(r, c.soppressa)
     }
 
+    private const val VICINO_METRI = 1_500.0
     private const val TOLLERANZA = 2
     private const val MASSIMO_MINUTI = 150
     private const val GIORNO = 86_400
@@ -351,7 +422,7 @@ class FonteDiretta internal constructor(private val cliente: () -> HttpClient, i
                 val corse = HashMap<Long, Diretta.Corsa>()
                 val fonti = ArrayList<String>()
                 for (f in vivi.flussi) {
-                    val preso = presi[f.corse]?.takeIf { ora - it.quandoMs in 0..it.vale } ?: scarica(f.corse, presi[f.corse], ora).also { presi[f.corse] = it }
+                    val preso = presi[f.corse]?.takeIf { ora - it.quandoMs in 0..it.vale } ?: scarica(f, presi[f.corse], ora).also { presi[f.corse] = it }
                     if (preso.corse.isNullOrEmpty()) continue
                     InterpreteDiretta.abbina(c.rete, f, preso.corse, ora, corse)
                     if (f.fonte !in fonti) fonti += f.fonte
@@ -362,18 +433,27 @@ class FonteDiretta internal constructor(private val cliente: () -> HttpClient, i
     }
 
     /** Se dall'ultima volta non è cambiato niente, il server lo dice senza rimandare tutto. */
-    private suspend fun scarica(url: String, prima: Preso?, ora: Long): Preso = try {
+    private suspend fun scarica(f: FlussoVivo, prima: Preso?, ora: Long): Preso = try {
         val x = client ?: cliente().also { client = it }
-        val r = x.get(url) { prima?.takeIf { it.corse != null }?.modificato?.let { header(HttpHeaders.IfModifiedSince, it) } }
+        val r = x.get(f.corse) { prima?.takeIf { it.corse != null }?.modificato?.let { header(HttpHeaders.IfModifiedSince, it) } }
         when {
             r.status == HttpStatusCode.NotModified && prima != null -> Preso(ora, prima.corse, prima.modificato, prima.byte)
-            r.status.isSuccess() -> r.readRawBytes().let { Preso(ora, InterpreteDiretta.corse(it), r.headers[HttpHeaders.LastModified], it.size) }
+            r.status.isSuccess() -> r.readRawBytes().let { Preso(ora, conLinea(x, f, InterpreteDiretta.corse(it)), r.headers[HttpHeaders.LastModified], it.size) }
             else -> Preso(ora, null)
         }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Preso(ora, null)
+    }
+
+    /** A Torino le corse non dicono la linea: la dice il flusso delle posizioni. */
+    private suspend fun conLinea(x: HttpClient, f: FlussoVivo, corse: List<CorsaDelFlusso>): List<CorsaDelFlusso> {
+        if (f.posizioni.isEmpty() || corse.none { it.linea.isEmpty() && it.id.isNotEmpty() }) return corse
+        val r = x.get(f.posizioni)
+        if (!r.status.isSuccess()) return corse
+        val mezzi = InterpreteDiretta.mezzi(r.readRawBytes())
+        return corse.map { c -> mezzi[c.id]?.let(c::con) ?: c }
     }
 
     private fun giornoDi(ms: Long): Int = OraRoma.daEpoch(ms).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno).toInt() }

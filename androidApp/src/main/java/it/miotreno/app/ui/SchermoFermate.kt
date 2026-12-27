@@ -301,7 +301,8 @@ fun SchermataFermate(
     ContenutoFermate(
         pagina, altrove = luogo != null, senzaPosizione = luogo == null && !permesso, scioperi = scioperiInArrivo(app),
         azioni = AzioniFermate(
-            onTreni = onTreni, onAvvisi = onAvvisi, onCerca = onCerca, onFermata = onFermata, onVicinoATe = onVicinoATe, onPosizione = chiedi, onRiprova = { giro++ },
+            onTreni = onTreni, onAvvisi = onAvvisi, onCerca = onCerca, onFermata = onFermata, onVicinoATe = onVicinoATe, onPosizione = chiedi,
+            onRiprova = { SchedaFermate.riprova(); giro++ },
         ),
     )
 }
@@ -332,7 +333,7 @@ fun SchermataFermata(app: MioTrenoApp, stato: StatoSincronizzato, fermata: Ferma
             onLinea = { linea = it },
             onParti = { onParti(Luogo.stazione(fermata.nome, fermata.latitudine, fermata.longitudine)) },
             onMappe = { apriPunto(contesto, fermata) },
-            onRiprova = { giro++ },
+            onRiprova = { SchedaFermate.riprova(); giro++ },
         ),
     )
 }

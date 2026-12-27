@@ -7,6 +7,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import it.miotreno.core.citta.ArchivioCitta
+import it.miotreno.core.citta.FlussoVivo
 import it.miotreno.core.citta.CercaUrbana
 import it.miotreno.core.citta.Diretta
 import it.miotreno.core.citta.FermataSalvata
@@ -93,6 +94,26 @@ class FermateTest {
     fun pulisci() {
         PortaAPorta.reti = null
         ProssimiTreni.calcolo = null
+    }
+
+    /** Come scrive Torino: della corsa il codice, l'ora di partenza e «la terza fermata»; la linea è nel flusso delle posizioni. */
+    @Test
+    fun senzaLineaESenzaNomeDellaFermata() = runTest {
+        val linea = rete.linee.indexOfFirst { it.nome == "23" }
+        val viaggio = Messaggio().testo(1, "28A").testo(2, "08:12:00").testo(3, "20261228").tutto()
+        fun passaggio(posto: Long, ritardo: Long) = Messaggio().intero(1, posto).byte(2, Messaggio().intero(1, ritardo).tutto()).tutto()
+        val corse = Messaggio().byte(2, Messaggio().testo(1, "a").byte(3, Messaggio().byte(1, viaggio).byte(2, passaggio(3, 240)).byte(2, passaggio(4, 300)).tutto()).tutto()).tutto()
+        val posizioni = Messaggio().byte(2, Messaggio().testo(1, "b").byte(4, Messaggio().byte(1, Messaggio().testo(1, "28A").testo(5, "23U").tutto()).tutto()).tutto()).tutto()
+        val fonte = FonteDiretta({ HttpClient(MockEngine { r -> respond(if (r.url.toString().endsWith("posizioni")) posizioni else corse) }) }) { ms(8, 20) }
+        fun nomi(dove: String) = NomiVivi(listOf(FlussoVivo("https://gtt.invalid/corse", dove, "GTT", mapOf("23U" to linea), emptyMap())))
+        val d = fonte.per(CercaUrbana(rete, nomi("https://gtt.invalid/posizioni")))!!
+        assertEquals(listOf(1, listOf("GTT")), listOf(d.quante, d.fonti))
+        // La corsa delle 8:12 è già passata dalle prime due fermate e ha quattro minuti alla terza, cinque alla quarta.
+        val percorso = (0 until rete.percorsi).first { p -> rete.percorsoLinea[p] == linea && (rete.percorsoProfili[p] until rete.percorsoProfili[p + 1]).any { d.corsa(it, 8 * 60 + 12) != null } }
+        val corsa = (rete.percorsoProfili[percorso] until rete.percorsoProfili[percorso + 1]).firstNotNullOf { d.corsa(it, 8 * 60 + 12) }
+        assertEquals(listOf(Diretta.PASSATA, Diretta.PASSATA, 4, 5), corsa.ritardi.toList())
+        // Senza le posizioni non si sa di chi è il ritardo: resta l'orario.
+        assertNull(FonteDiretta({ HttpClient(MockEngine { respond(corse) }) }) { ms(8, 20) }.per(CercaUrbana(rete, nomi(""))))
     }
 
     @Test
@@ -239,6 +260,28 @@ class FermateTest {
             respond(if (x.endsWith("indice.json")) indice(true) else if (x.endsWith("prova.bin")) pacco else if (x.endsWith("prova.vivo")) vivo else flusso(*corse))
         })
     }.also { it.diretta.adesso = { adesso } }
+
+    @Test
+    fun riprovaChiedeSubito() = runTest {
+        var rete = false
+        var conVivo = false
+        fun client() = HttpClient(MockEngine { q ->
+            val x = q.url.toString()
+            if (!rete || x.endsWith(".vivo") && !conVivo) throw IllegalStateException("senza rete")
+            respond(if (x.endsWith("indice.json")) indice(true) else if (x.endsWith("prova.bin")) pacco else vivo)
+        })
+        val r = RetiUrbane(Archivio(mapOf("indice.json" to indice(true))), "https://dati.invalid/", ::client)
+        assertNull(r.per(piramide))
+        // La rete è tornata: da sola l'app aspetta un minuto, con «Riprova» no.
+        rete = true
+        assertNull(r.per(piramide))
+        r.riprova()
+        assertNull(r.per(piramide)!!.vivi)
+        // I nomi per la diretta erano mancati: arrivano con l'aggiornamento, anche se l'orario è lo stesso.
+        conVivo = true
+        assertTrue(r.aggiorna(client(), "https://dati.invalid/"))
+        assertTrue(r.per(piramide)!!.vivi != null)
+    }
 
     @Test
     fun laPaginaDellaFermata() = runTest {

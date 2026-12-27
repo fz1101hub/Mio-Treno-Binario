@@ -491,6 +491,14 @@ class LettoreProtobuf private constructor(private val b: ByteArray, private val 
         return b.decodeToString(da, a)
     }
 
+    /** Un numero con la virgola a 32 bit: latitudine e longitudine di un mezzo. */
+    fun decimale(): Float {
+        require(tipo == 5 && p + 4 <= fine) { "campo $campo di tipo $tipo" }
+        val v = (0..3).fold(0) { r, i -> r or ((b[p + i].toInt() and 0xFF) shl (8 * i)) }
+        p += 4
+        return Float.fromBits(v)
+    }
+
     fun salta() {
         when (tipo) {
             0 -> varint()

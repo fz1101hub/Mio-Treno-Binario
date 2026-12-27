@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import urllib.request
+import zipfile
 import zlib
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -136,6 +137,57 @@ def guarda(nome, url, corse, linee, fermate):
         print("NON SI LEGGE:", type(e).__name__, str(e)[:160], b[:120])
 
 
+def leggi(url):
+    r = urllib.request.Request(url, headers={"User-Agent": "MioTreno (https://github.com/fz1101hub/Mio-Treno-Binario)"})
+    with urllib.request.urlopen(r, timeout=60) as x:
+        return x.read(20_000_000)
+
+
+def minuti(t):
+    p = t.split(":")
+    return int(p[0]) * 60 + int(p[1]) if len(p) >= 2 else None
+
+
+def confronta(diretta, z):
+    """Dove le corse si chiamano come nell'orario ma non dicono la linea: quello che l'app ricostruisce è giusto? La linea viene dal
+    flusso delle posizioni, la corsa dall'ora di partenza, la fermata dal suo numero."""
+    vive, linea_di = {}, {}
+    for e in (v for k, v in campi(leggi(diretta["corse"])) if k == 2):
+        tu = primo(e, 3)
+        v = primo(tu, 1, b"") if tu is not None else b""
+        if testo(primo(v, 1)):
+            vive[testo(primo(v, 1))] = (testo(primo(v, 2)), [p for k, p in campi(tu) if k == 2])
+    for e in (v for k, v in campi(leggi(diretta["posizioni"])) if k == 2):
+        v = primo(primo(e, 4, b""), 1, b"")
+        linea_di[testo(primo(v, 1))] = testo(primo(v, 5))
+    vera = {t: r for t, r in citta_.tabella(z, "trips.txt", ("trip_id", "route_id")) if t in vive}
+    fermate = collections.defaultdict(list)
+    for t, a, p, n in citta_.tabella(z, "stop_times.txt", ("trip_id", "arrival_time", "departure_time", "stop_sequence")):
+        if t in vive:
+            fermate[t].append((int(n), a or p))
+    adesso = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1)))
+    ora, conto, piu, meno = adesso.hour * 60 + adesso.minute, collections.Counter(), [], []
+    for t, (inizio, passaggi) in vive.items():
+        l = sorted(fermate.get(t, []))
+        conto["corse"] += 1
+        conto["con la linea dalle posizioni"] += t in linea_di
+        conto["linea giusta"] += t in linea_di and linea_di[t] == vera.get(t)
+        if not l or not passaggi:
+            continue
+        conto["partenza uguale"] += minuti(inizio) == minuti(l[0][1])
+        conto["fermate numerate da 1 di fila"] += [n for n, _ in l] == list(range(1, len(l) + 1))
+        posto = primo(passaggi[0], 1, 0)
+        previsto = next((minuti(x) for n, x in l if n == posto), None)
+        ritardo = primo(primo(passaggi[0], 2) or primo(passaggi[0], 3) or b"", 1)
+        conto["prima fermata nell'orario"] += previsto is not None
+        if previsto is not None and ritardo is not None:
+            piu.append(abs(previsto + ritardo / 60 - ora))
+            meno.append(abs(previsto - ritardo / 60 - ora))
+    print("confronto con l'orario:", dict(conto))
+    if piu:
+        print("la prossima fermata dista da adesso, in minuti a metà: con il ritardo sommato", round(sorted(piu)[len(piu) // 2], 1), "· tolto", round(sorted(meno)[len(meno) // 2], 1))
+
+
 def main():
     archivi, solo = sys.argv[1], sys.argv[2:]
     os.makedirs(archivi, exist_ok=True)
@@ -148,7 +200,6 @@ def main():
             corse, linee, fermate = set(), set(), set()
             try:
                 zip_ = citta_.procura(chiave, f, archivi, False)[0]
-                import zipfile
                 with zipfile.ZipFile(zip_) as z:
                     for nome, colonna, dove in (("trips.txt", "trip_id", corse), ("routes.txt", "route_id", linee), ("stops.txt", "stop_id", fermate)):
                         dove.update(r[0] for r in citta_.tabella(z, nome, (colonna,)))
@@ -158,6 +209,12 @@ def main():
             for u in (f["diretta"]["corse"], f["diretta"].get("posizioni")):
                 if u:
                     guarda(c["nome"], u, corse, linee, fermate)
+            if f["diretta"].get("posizioni"):
+                try:
+                    with zipfile.ZipFile(zip_) as z:
+                        confronta(f["diretta"], z)
+                except Exception as e:  # noqa: BLE001
+                    print("confronto non riuscito:", type(e).__name__, str(e)[:160])
 
 
 if __name__ == "__main__":

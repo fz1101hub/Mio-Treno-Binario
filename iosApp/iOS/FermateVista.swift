@@ -263,7 +263,10 @@ struct VistaFermate: View {
                     giro += 1
                 }
             },
-            onRiprova: { giro += 1 }
+            onRiprova: {
+                SchedaFermate.shared.riprova()
+                giro += 1
+            }
         )
         .refreshable { await carica(preferite) }
         .avvisino($messaggio)
@@ -303,7 +306,10 @@ struct VistaFermata: View {
             pagina: pagina, linea: linea.flatMap { l in pagina?.linee.contains(l) == false ? nil : l }, onLinea: { linea = $0 },
             onParti: { onParti(Luogo.shared.stazione(nome: fermata.nome, latitudine: fermata.latitudine, longitudine: fermata.longitudine)) },
             onMappe: { Apri.punto(fermata.latitudine, fermata.longitudine, nome: fermata.nome) },
-            onRiprova: { giro += 1 }
+            onRiprova: {
+                SchedaFermate.shared.riprova()
+                giro += 1
+            }
         )
         .refreshable { await carica() }
         .navigationTitle(fermata.nome)
