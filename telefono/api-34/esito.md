@@ -1,16 +1,16 @@
 ### Telefono virtuale, Android API 34
 
-27 passi, 0 da guardare; memoria 125 MB.
+27 passi, 0 da guardare; memoria 133 MB.
 
-- ✅ installa (8 s)
-- ✅ primo avvio (42 s)
+- ✅ installa (6 s)
+- ✅ primo avvio (43 s)
 - ✅ cerca Milano Roma (38 s)
 - ✅ dettaglio (13 s)
 - ✅ segui (13 s)
-- ✅ Partenze (18 s)
+- ✅ Partenze (16 s)
 - ✅ Per te (11 s)
-- ✅ sveglia (33 s)
-- ✅ senza rete (52 s)
+- ✅ sveglia (30 s)
+- ✅ senza rete (53 s)
 - ✅ pagina allinea (7 s)
 - ✅ pagina agenda (7 s)
 - ✅ pagina cambioOrario (7 s)
@@ -26,6 +26,6 @@
 - ✅ caratteri al doppio (13 s)
 - ✅ tema scuro (9 s)
 - ✅ chiusa da Android (12 s)
-- ✅ tocchi a caso 7 (29 s)
-- ✅ tocchi a caso 21 (32 s)
+- ✅ tocchi a caso 7 (28 s)
+- ✅ tocchi a caso 21 (29 s)
 - ✅ tocchi a caso 42 (29 s)
