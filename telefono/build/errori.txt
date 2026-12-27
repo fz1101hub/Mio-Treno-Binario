@@ -1,0 +1,7 @@
+139:e: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/androidApp/src/main/java/it/miotreno/app/ui/SchermoFermate.kt:330:27 Unresolved reference 'app' on receiver of type 'Context'.
+141:> Task :androidApp:compileReleaseKotlin FAILED
+143:> Task :wearApp:minifyReleaseWithR8
+150:* What went wrong:
+223:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+342:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'app' on receiver of type 'Context'.
+385:BUILD FAILED in 3m 8s
