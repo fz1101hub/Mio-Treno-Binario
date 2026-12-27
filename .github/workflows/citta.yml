@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       guarda:
-        description: 'Con «esplora»: solo come sono scritti gli orari di questi nomi del catalogo (separati da spazi)'
+        description: 'Con «esplora»: solo come sono scritti gli orari di questi nomi del catalogo (separati da spazi); «diretta» per i flussi in tempo reale'
         type: string
         default: ''
   push:
@@ -43,6 +43,11 @@ jobs:
           COPIE: out
         run: |
           mkdir -p out
+          if [ "${GUARDA%% *}" = diretta ]; then
+            read -ra CITTA <<< "${GUARDA#diretta}"
+            python3 -I tools/citta/tempo_reale.py "$RUNNER_TEMP/esplora" "${CITTA[@]}" | tee out/diretta.txt
+            exit 0
+          fi
           if [ -n "$GUARDA" ]; then
             read -ra NOMI <<< "$GUARDA"
             python3 -I tools/citta/catalogo_nap.py guarda "$RUNNER_TEMP/esplora" "${NOMI[@]}" | tee out/guarda.txt
