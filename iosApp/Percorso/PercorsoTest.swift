@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 /// Usa Mio Treno su un iPhone virtuale come farebbe una persona: primo avvio, ricerca, dettaglio, le tre schede, le
@@ -167,5 +168,66 @@ final class PercorsoTest: XCTestCase {
             viva(nome)
         }
         XCUIDevice.shared.appearance = .light
+    }
+
+    /// Il primo elemento la cui etichetta contiene [pezzo], anche dentro a una riga letta tutta insieme.
+    private func contiene(_ pezzo: String, secondi: TimeInterval) -> XCUIElement? {
+        let come = NSPredicate(format: "label CONTAINS %@", pezzo)
+        let fine = Date().addingTimeInterval(secondi)
+        repeat {
+            for tipo in [app.buttons, app.staticTexts] {
+                let e = tipo.matching(come).firstMatch
+                if e.exists && e.isHittable { return e }
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        } while Date() < fine
+        return nil
+    }
+
+    func test5_inGiornata() {
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Per te"].waitForExistence(timeout: 20))
+        app.tabBars.buttons["Per te"].tap()
+        tocca("Dove vado in giornata", inizio: true, scorri: 5)
+        let meta = contiene("primo treno", secondi: 30)
+        foto("in-giornata")
+        guard let meta else { return XCTFail("nessuna meta in giornata") }
+        meta.tap()
+        let riga = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s).*\\d{1,2}:\\d\\d.*\\d{1,2}:\\d\\d.*")).firstMatch
+        let trovati = riga.waitForExistence(timeout: 60)
+        foto("dalla-meta-ai-treni")
+        XCTAssertTrue(trovati, "dalla meta non si arriva ai treni")
+        viva("in giornata")
+    }
+
+    func test6_busEMetro() {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 41.8766, longitude: 12.4823))
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Per te"].waitForExistence(timeout: 20))
+        app.tabBars.buttons["Per te"].tap()
+        tocca("Impostazioni", inizio: true, scorri: 5)
+        tocca("Funzioni", inizio: true, scorri: 2)
+        let interruttore = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Indirizzi e mezzi pubblici")).firstMatch
+        for _ in 0..<12 where !(interruttore.exists && interruttore.isHittable) { app.swipeUp() }
+        guard interruttore.exists else { return XCTFail("manca l'interruttore di «Indirizzi e mezzi pubblici»") }
+        // Il tasto è a destra: toccando il testo non cambia.
+        if interruttore.value as? String != "1" { interruttore.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        foto("funzione-accesa")
+        app.tabBars.buttons["Partenze"].tap()
+        tocca("Bus e metro")
+        if let usa = trova("Usa la mia posizione", secondi: 5) {
+            usa.tap()
+            consenti()
+        }
+        let fermata = contiene("Piramide", secondi: 60)
+        RunLoop.current.run(until: Date().addingTimeInterval(4))
+        foto("fermate-vicine")
+        guard let fermata else { return XCTFail("non arrivano le fermate vicine a Piramide") }
+        fermata.tap()
+        let aperta = trova("Parti da qui", secondi: 25)
+        foto("una-fermata")
+        XCTAssertNotNil(aperta, "non si apre la fermata")
+        viva("Bus e metro")
     }
 }
