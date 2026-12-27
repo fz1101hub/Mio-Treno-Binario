@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import urllib.request
+import zlib
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
@@ -74,9 +75,12 @@ def testo(x):
 def guarda(nome, url, corse, linee, fermate):
     print(f"\n== {nome} · {url}")
     try:
-        r = urllib.request.Request(url, headers={"User-Agent": "MioTreno (https://github.com/fz1101hub/Mio-Treno-Binario)"})
+        r = urllib.request.Request(url, headers={"User-Agent": "MioTreno (https://github.com/fz1101hub/Mio-Treno-Binario)", "Accept-Encoding": "gzip"})
         with urllib.request.urlopen(r, timeout=60) as x:
             b = x.read(20_000_000)
+            if x.headers.get("Content-Encoding") == "gzip":
+                print("in viaggio", len(b), "byte")
+                b = zlib.decompress(b, 31)
             print("tipo", x.headers.get("Content-Type"), "· compresso", x.headers.get("Content-Encoding"), "· ETag", bool(x.headers.get("ETag")), "· modificato", x.headers.get("Last-Modified"))
     except Exception as e:  # noqa: BLE001 - si dice e si va avanti
         print("NON RISPONDE:", type(e).__name__, str(e)[:160])
@@ -151,8 +155,9 @@ def main():
                 print(f"\n#### {c['nome']}: {len(corse)} corse, {len(linee)} linee, {len(fermate)} fermate nell'orario; linee {sorted(linee)[:4]}, fermate {sorted(fermate)[:4]}, corse {sorted(corse)[:3]}")
             except Exception as e:  # noqa: BLE001
                 print(f"\n#### {c['nome']}: orario non letto ({type(e).__name__}: {str(e)[:160]})")
-            for u in f["diretta"]:
-                guarda(c["nome"], u, corse, linee, fermate)
+            for u in (f["diretta"]["corse"], f["diretta"].get("posizioni")):
+                if u:
+                    guarda(c["nome"], u, corse, linee, fermate)
 
 
 if __name__ == "__main__":

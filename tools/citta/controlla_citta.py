@@ -24,12 +24,15 @@ def main():
     if not nuovo or not nuovo.get("citta"):
         raise SystemExit("::error::manca l'indice delle città: resta quello di prima")
     for c in nuovo["citta"]:
-        try:
-            dati = open(os.path.join(sys.argv[1], c["id"] + ".bin"), "rb").read()
-        except OSError:
-            dati = b""
-        if len(dati) != c["byte"] or hashlib.sha256(dati).hexdigest() != c["sha256"]:
-            raise SystemExit(f"::error::{c['id']}: il pacchetto non è quello dell'indice")
+        for tipo, voce in ((".bin", c), (".vivo", c.get("vivo"))):
+            if voce is None:
+                continue
+            try:
+                dati = open(os.path.join(sys.argv[1], c["id"] + tipo), "rb").read()
+            except OSError:
+                dati = b""
+            if len(dati) != voce["byte"] or hashlib.sha256(dati).hexdigest() != voce["sha256"]:
+                raise SystemExit(f"::error::{c['id']}{tipo}: il file non è quello dell'indice")
     sparite = {c["id"] for c in (prima or {}).get("citta", [])} - {c["id"] for c in nuovo["citta"]}
     if sparite and len(sparite) > 0.3 * len(prima["citta"]):
         raise SystemExit("::error::spariscono " + ", ".join(sorted(sparite)) + ": resta quello di prima")

@@ -23,6 +23,11 @@ in numeri a lunghezza variabile (7 bit per volta, prima i bassi; «z» = con seg
   profili; ogni profilo: i minuti fra una fermata e la successiva, il numero di gruppi di partenze, e per gruppo il servizio,
   quante partenze e i minuti dalla mezzanotte (il primo, poi le differenze).
 Le corse che fanno lo stesso percorso con gli stessi tempi sono un profilo solo: di ognuna resta l'ora di partenza.
+
+Dove l'azienda dice anche dove sono i mezzi («diretta» in citta.json), accanto c'è <id>.vivo, con i nomi che linee e fermate hanno
+nel suo flusso GTFS-Realtime. Formato «MTV1»: la firma, la lunghezza e il deflate come sopra, poi quanti flussi e per ognuno: gli
+indirizzi delle corse e delle posizioni e il nome di chi li dà (testi con la lunghezza davanti); quante linee, con il nome nel
+flusso e il posto nel pacchetto; quante fermate, con il nome e il posto (differenza da quella prima). Vale solo con il suo pacchetto.
 """
 
 import csv
@@ -381,6 +386,8 @@ class Rete:
         self.legate = {}
         self.percorsi = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))  # (linea, verso, fermate) → tempi → partenza → giorni
         self.corse = 0
+        self.vivi = []         # per ogni fonte con la diretta: (la configurazione, linee del flusso → linea, fonte)
+        self.posto = {}        # fermata → posto nel pacchetto, da byte()
 
     def fermata(self, fonte, s):
         """Le due paline di una fermata (stesso nome, entro 90 metri) sono un punto solo."""
@@ -403,6 +410,9 @@ class Rete:
         nomi = {**citta.get("linee", {}), **conf.get("linee", {})}
         az = self.aziende.setdefault((conf.get("azienda", ""), conf["attribuzione"]), len(self.aziende))
         dentro = {s: riquadro is None or (riquadro[0] <= la <= riquadro[1] and riquadro[2] <= lo <= riquadro[3]) for s, (_, la, lo) in fonte.fermate.items()}
+        vive = {}
+        if conf.get("diretta"):
+            self.vivi.append((conf["diretta"], vive, fonte))
         for tid, passaggi in fonte.passaggi.items():
             rid, giorni, verso = fonte.corse[tid]
             m, corto, lungo, colore, azienda = fonte.linee[rid]
@@ -419,7 +429,7 @@ class Rete:
             if len(fila) < 2:
                 continue
             m, nome, intero_ = self.nome(m, corto, lungo, nomi)
-            linea = self.linee.setdefault((m, nome, intero_, az), len(self.linee))
+            linea = vive[rid] = self.linee.setdefault((m, nome, intero_, az), len(self.linee))
             self.ultimi[linea] = max(self.ultimi.get(linea, 0), fonte.ultimi[fonte.gruppo(rid)])
             # I colori della città, se quelli dell'archivio non sono quelli dei cartelli.
             colore = citta.get("colori", {}).get(nome, colore)
@@ -488,7 +498,7 @@ class Rete:
             v(testo(nome))
             v(testo(attr))
         usate = sorted({f for _, _, fila in self.percorsi for f in fila}, key=lambda i: (round(self.fermate[i][1], 2), self.fermate[i][2]))
-        posto = {f: i for i, f in enumerate(usate)}
+        posto = self.posto = {f: i for i, f in enumerate(usate)}
         v(len(self.linee))
         for i, (m, nome, intero_, az) in enumerate(self.linee):
             v(m)
@@ -555,6 +565,46 @@ class Rete:
             "estratto": len(tutto), "ferro": sum(n for m, n in tipi.items() if m in FERRO), "bus": tipi[BUS],
             "riquadro": [round(f(self.fermate[i][k] for i in usate), 4) for f, k in ((min, 1), (max, 1), (min, 2), (max, 2))] if usate else None,
         }
+
+    def vivo(self):
+        """I nomi di linee e fermate nei flussi in tempo reale, dopo byte(); None se la città non ne ha."""
+        corpo = bytearray()
+
+        def v(n):
+            while n > 127:
+                corpo.append(n & 127 | 128)
+                n >>= 7
+            corpo.append(n)
+
+        def testo(t):
+            b = t.encode("utf-8")
+            v(len(b))
+            corpo.extend(b)
+
+        flussi = []
+        for diretta, linee, fonte in self.vivi:
+            fermate = sorted((self.posto[f], s) for (x, s), f in self.legate.items() if x == id(fonte) and f in self.posto)
+            if linee and fermate:
+                flussi.append((diretta, linee, fermate))
+        if not flussi:
+            return None
+        v(len(flussi))
+        for diretta, linee, fermate in flussi:
+            testo(diretta["corse"])
+            testo(diretta.get("posizioni", ""))
+            testo(diretta["fonte"])
+            v(len(linee))
+            for rid, linea in sorted(linee.items()):
+                testo(rid)
+                v(linea)
+            v(len(fermate))
+            prima = 0
+            for p, s in fermate:
+                testo(s)
+                v(p - prima)
+                prima = p
+        c = zlib.compressobj(9, zlib.DEFLATED, -15, 9)
+        return b"MTV1" + struct.pack("<I", len(corpo)) + c.compress(bytes(corpo)) + c.flush()
 
     def ultimo_giorno(self, primo):
         """Il giorno in cui finisce l'orario pubblicato, per metà delle linee."""
@@ -755,9 +805,15 @@ def main():
                 voce["parziale"] = True
             voce.update(fonti=prese, byte=len(dati), sha256=hashlib.sha256(dati).hexdigest(), primo=primo.isoformat(), ultimo=rete.ultimo_giorno(primo).isoformat(),
                         riquadro=misure.pop("riquadro"), aziende=sorted({a for a, _ in rete.aziende if a}), attribuzioni=[t for _, t in rete.aziende])
+            vivo = rete.vivo()
+            if vivo:
+                open(os.path.join(uscita, c["id"] + ".vivo"), "wb").write(vivo)
+                voce["vivo"] = {"byte": len(vivo), "sha256": hashlib.sha256(vivo).hexdigest()}
             esito = "nuovo"
         elif copre:
             open(file, "wb").write(open(os.path.join(precedenti, c["id"] + ".bin"), "rb").read())
+            if vecchio.get("vivo"):
+                open(os.path.join(uscita, c["id"] + ".vivo"), "wb").write(open(os.path.join(precedenti, c["id"] + ".vivo"), "rb").read())
             voce, misure, esito = vecchio, {}, "tenuto il precedente"
         else:
             tabella_md.append(f"| {c['nome']} | mancante | | | | | | |")
@@ -770,7 +826,7 @@ def main():
         if voce["ultimo"] < (oggi + datetime.timedelta(days=8)).isoformat():
             avvisi.append(f"{c['nome']}: orario solo fino al {voce['ultimo']}")
         tabella_md.append(f"| {c['nome']} | {esito} | {round(voce['byte'] / 1024)} | {misure.get('fermate', '')} | {misure.get('ferro', '')} + {misure.get('bus', '')} | "
-                          f"{misure.get('profili', '')} | {voce['ultimo']} | {', '.join(da)} |")
+                          f"{misure.get('profili', '')} | {voce['ultimo']} | {', '.join(da)}{', in diretta' if voce.get('vivo') else ''} |")
         print(c["id"], esito, voce["byte"], json.dumps(misure), f"{time.time() - inizio:.0f}s", *note, flush=True)
     if not indice:
         raise SystemExit("nessuna città")

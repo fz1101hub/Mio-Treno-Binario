@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       guarda:
-        description: 'Con «esplora»: solo come sono scritti gli orari di questi nomi del catalogo (separati da spazi); «diretta» per i flussi in tempo reale'
+        description: 'Con «esplora»: solo come sono scritti gli orari di questi nomi del catalogo (separati da spazi); «diretta» per i flussi in tempo reale, «scioperi» per il calendario del Ministero'
         type: string
         default: ''
   push:
@@ -46,6 +46,11 @@ jobs:
           if [ "${GUARDA%% *}" = diretta ]; then
             read -ra CITTA <<< "${GUARDA#diretta}"
             python3 -I tools/citta/tempo_reale.py "$RUNNER_TEMP/esplora" "${CITTA[@]}" | tee out/diretta.txt
+            exit 0
+          fi
+          if [ "$GUARDA" = scioperi ]; then
+            # Come scrive il Ministero gli scioperi dei mezzi delle città.
+            curl -fsSL --max-time 90 --retry 2 -o out/scioperi.xml https://scioperi.mit.gov.it/mit2/public/scioperi/rss
             exit 0
           fi
           if [ -n "$GUARDA" ]; then
@@ -98,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/dati-citta"
-          cp "$RUNNER_TEMP"/citta/*.bin "$RUNNER_TEMP/citta/indice.json" "$RUNNER_TEMP/dati-citta/"
+          cp "$RUNNER_TEMP"/citta/*.bin "$RUNNER_TEMP"/citta/*.vivo "$RUNNER_TEMP/citta/indice.json" "$RUNNER_TEMP/dati-citta/"
           bash .github/scripts/pubblica-dati.sh dati-citta "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["formato"])' "$RUNNER_TEMP/citta/indice.json")" "$RUNNER_TEMP/dati-citta"
       - name: Fonti ferme
         # Rosso (e quindi una mail di GitHub) se una città ha ancora i pacchetti di tre settimane fa.
