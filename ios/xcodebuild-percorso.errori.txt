@@ -1,0 +1,2 @@
+1015:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Percorso/PercorsoTest.swift:230: error: -[MioTrenoPercorso.PercorsoTest test6_busEMetro] : XCTAssertNotNil failed - non si apre la fermata
+1034:** TEST FAILED **
