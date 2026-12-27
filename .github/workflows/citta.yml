@@ -50,7 +50,7 @@ jobs:
           fi
           if [ "$GUARDA" = scioperi ]; then
             # Come scrive il Ministero gli scioperi dei mezzi delle città.
-            curl -fsSL --max-time 90 --retry 2 -o out/scioperi.xml https://scioperi.mit.gov.it/mit2/public/scioperi/rss
+            curl -fsSL --max-time 90 --retry 2 -o out/scioperi.xml https://scioperi.mit.gov.it/feed
             exit 0
           fi
           if [ -n "$GUARDA" ]; then
