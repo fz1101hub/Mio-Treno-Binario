@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="FermateTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:03:10.146Z" hostname="runnervmee2he" time="0.335">
+<testsuite name="FermateTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:07:12.889Z" hostname="runnervmee2he" time="0.608">
   <properties/>
-  <testcase name="doveNonCiSonoFermate[jvm]" classname="it.miotreno.core.FermateTest" time="0.085"/>
-  <testcase name="laPaginaDellaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.059"/>
-  <testcase name="laRicercaContaIRitardi[jvm]" classname="it.miotreno.core.FermateTest" time="0.015"/>
-  <testcase name="chiPassaEQuando[jvm]" classname="it.miotreno.core.FermateTest" time="0.001"/>
-  <testcase name="iRitardiVeri[jvm]" classname="it.miotreno.core.FermateTest" time="0.01"/>
-  <testcase name="unMinutoDiRitardoNonSpaventa[jvm]" classname="it.miotreno.core.FermateTest" time="0.091"/>
-  <testcase name="leCorseSoppresse[jvm]" classname="it.miotreno.core.FermateTest" time="0.011"/>
-  <testcase name="lePalineConLoStessoNomeSonoUnaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.0"/>
+  <testcase name="doveNonCiSonoFermate[jvm]" classname="it.miotreno.core.FermateTest" time="0.18"/>
+  <testcase name="laPaginaDellaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.126"/>
+  <testcase name="laRicercaContaIRitardi[jvm]" classname="it.miotreno.core.FermateTest" time="0.031"/>
+  <testcase name="chiPassaEQuando[jvm]" classname="it.miotreno.core.FermateTest" time="0.002"/>
+  <testcase name="iRitardiVeri[jvm]" classname="it.miotreno.core.FermateTest" time="0.035"/>
+  <testcase name="unMinutoDiRitardoNonSpaventa[jvm]" classname="it.miotreno.core.FermateTest" time="0.15"/>
+  <testcase name="leCorseSoppresse[jvm]" classname="it.miotreno.core.FermateTest" time="0.005"/>
+  <testcase name="lePalineConLoStessoNomeSonoUnaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.004"/>
   <testcase name="siCercanoPerNome[jvm]" classname="it.miotreno.core.FermateTest" time="0.001"/>
-  <testcase name="ilBusInRitardoFaRischiareIlTreno[jvm]" classname="it.miotreno.core.FermateTest" time="0.052"/>
+  <testcase name="ilBusInRitardoFaRischiareIlTreno[jvm]" classname="it.miotreno.core.FermateTest" time="0.055"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
