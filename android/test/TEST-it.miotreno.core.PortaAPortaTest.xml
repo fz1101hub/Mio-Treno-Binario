@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="PortaAPortaTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:36:27.729Z" hostname="runnervmee2he" time="0.413">
+<testsuite name="PortaAPortaTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:40:27.169Z" hostname="runnervmee2he" time="0.41">
   <properties/>
-  <testcase name="unaCittaAggiuntaDopoSiTrova[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.07"/>
-  <testcase name="pianoBConLaMetro[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.041"/>
-  <testcase name="doveMancanoITreniSiChiedeAncheFraLeStazioniPiuComode[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.01"/>
-  <testcase name="doveNonCiSonoOrariSiApronoLeMappe[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.025"/>
-  <testcase name="laCittaSiSceglieDalleFermateIntorno[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.001"/>
-  <testcase name="daCasaAlTreno[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.033"/>
-  <testcase name="laStradaInAvantiEAllIndietro[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.001"/>
-  <testcase name="indirizziRecenti[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.006"/>
-  <testcase name="ilPacchettoSiLeggeEUnoRovinatoNo[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.11"/>
-  <testcase name="iGiorniNonPubblicati[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.007"/>
-  <testcase name="gliOrariNuoviSoloDelleCittaUsate[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.05"/>
-  <testcase name="senzaTreniCiSonoIMezziDellaCitta[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.011"/>
-  <testcase name="leCittaSiScaricanoLaPrimaVolta[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.033"/>
+  <testcase name="unaCittaAggiuntaDopoSiTrova[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.062"/>
+  <testcase name="pianoBConLaMetro[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.031"/>
+  <testcase name="doveMancanoITreniSiChiedeAncheFraLeStazioniPiuComode[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.011"/>
+  <testcase name="doveNonCiSonoOrariSiApronoLeMappe[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.027"/>
+  <testcase name="laCittaSiSceglieDalleFermateIntorno[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.0"/>
+  <testcase name="daCasaAlTreno[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.031"/>
+  <testcase name="laStradaInAvantiEAllIndietro[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.002"/>
+  <testcase name="indirizziRecenti[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.007"/>
+  <testcase name="ilPacchettoSiLeggeEUnoRovinatoNo[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.132"/>
+  <testcase name="iGiorniNonPubblicati[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.001"/>
+  <testcase name="gliOrariNuoviSoloDelleCittaUsate[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.066"/>
+  <testcase name="senzaTreniCiSonoIMezziDellaCitta[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.015"/>
+  <testcase name="leCittaSiScaricanoLaPrimaVolta[jvm]" classname="it.miotreno.core.PortaAPortaTest" time="0.023"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
