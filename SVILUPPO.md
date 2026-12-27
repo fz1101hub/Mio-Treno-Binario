@@ -227,7 +227,8 @@ Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesc
 - **Ritardi in diretta.** Le città con `"diretta"` in `citta.json` hanno accanto al pacchetto un file `<id>.vivo` («MTV1»): i codici di linea e di
   fermata e gli indirizzi dei flussi GTFS-Realtime. `FonteDiretta` li legge al massimo ogni mezzo minuto e solo mentre si guarda una fermata o un
   viaggio; `Diretta` abbina ogni corsa all'orario (linea, fermata, minuto previsto) e la ricerca conta i ritardi veri. Dove il mezzo non
-  si trova resta «orario». `citta.yml` con «esplora» e `guarda: diretta` dice che cosa pubblica ogni flusso in quel momento.
+  si trova resta «orario». Torino non scrive la linea né la fermata: la linea viene dal flusso delle posizioni (la dicono otto
+  corse su dieci), la corsa dall'ora di partenza, la fermata dal suo numero. Parma non scrive il ritardo: è l'ora prevista meno l'orario. `citta.yml` con «esplora» e `guarda: diretta` dice che cosa pubblica ogni flusso in quel momento.
 - **Fermate.** «Treni | Bus e metro» in Partenze: `Fermate` (core/citta) unisce le paline con lo stesso nome vicine, `SchedaFermate` scrive le pagine.
 - **Bus in ritardo.** `PortaAPorta.viva()` rifà i conti di un viaggio aperto: se il bus fa perdere il treno, `StradaViva.rischio` ha un'altra strada.
 - **Piano B** aggiunge la stessa tratta con metro e bus se la funzione è accesa.
