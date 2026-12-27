@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ProssimiTreniTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:07:20.540Z" hostname="runnervmee2he" time="0.118">
+<testsuite name="ProssimiTreniTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:16:13.324Z" hostname="ip-10-0-136-212" time="0.079">
   <properties/>
-  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.064"/>
-  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.05"/>
-  <testcase name="unTrenoInRitardoSullaTratta[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.033"/>
+  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.026"/>
+  <testcase name="unTrenoInRitardoSullaTratta[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <testcase name="aQuelleDelSitoSiAggiungonoIDirettiCheNonVende[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
+  <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
   <testcase name="senzaIlSitoBastanoQuelleDelTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <testcase name="ilTrenoInRitardoSiPrendeAncora[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
