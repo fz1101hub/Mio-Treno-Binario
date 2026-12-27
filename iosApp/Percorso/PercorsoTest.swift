@@ -200,7 +200,22 @@ final class PercorsoTest: XCTestCase {
         viva("in giornata")
     }
 
+    /// Che cosa risponde da un iPhone il flusso dei ritardi di Roma: con le regole di iOS sulle connessioni può andare diversamente da Android.
+    private func scriviDiretta() {
+        guard let cartella = ProcessInfo.processInfo.environment["PERCORSO"],
+              let url = URL(string: "https://romamobilita.it/sites/default/files/rome_rtgtfs_trip_updates_feed.pb") else { return }
+        let fine = expectation(description: "diretta")
+        URLSession.shared.dataTask(with: url) { dati, risposta, errore in
+            let r = risposta as? HTTPURLResponse
+            let testo = "stato \(r?.statusCode ?? 0), \(dati?.count ?? 0) byte, \(r?.value(forHTTPHeaderField: "Last-Modified") ?? "senza data"), errore: \(errore.map { "\($0)" } ?? "nessuno")"
+            try? testo.write(to: URL(fileURLWithPath: cartella).appendingPathComponent("diretta.txt"), atomically: true, encoding: .utf8)
+            fine.fulfill()
+        }.resume()
+        wait(for: [fine], timeout: 60)
+    }
+
     func test6_busEMetro() {
+        scriviDiretta()
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 41.8766, longitude: 12.4823))
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["Per te"].waitForExistence(timeout: 20))
