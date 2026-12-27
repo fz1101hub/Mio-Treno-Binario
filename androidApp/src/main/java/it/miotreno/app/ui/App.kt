@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.NavBackStackEntry
+import it.miotreno.core.citta.FermataSalvata
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.seguito.TrenoSeguito
@@ -90,6 +91,10 @@ fun AppMioTreno(app: MioTrenoApp) {
     var trattaAttiva by rememberSaveable { mutableStateOf<String?>(null) }
     // Il verso scelto da una scorciatoia dell'icona («ritorno» o «andata», e quando); null = quello del momento.
     var versoChiesto by rememberSaveable { mutableStateOf<String?>(null) }
+    // «Bus e metro» in Partenze: se la si guarda, il luogo cercato (null: dove si è) e la fermata aperta.
+    var conBus by rememberSaveable { mutableStateOf(false) }
+    var luogoFermate by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
+    var fermataAperta by rememberSaveable(stateSaver = ricordo(FermataSalvata.serializer())) { mutableStateOf<FermataSalvata?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
     var casaPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var lavoroPrimoAvvio by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
@@ -302,7 +307,20 @@ fun AppMioTreno(app: MioTrenoApp) {
                 )
             }
             composable(Scheda.PARTENZE.rotta) {
-                SchermataLeTuePartenze(
+                val fermate = remember(stato) { dati.attiva(Funzione.PORTA) }
+                if (fermate && conBus) SchermataFermate(
+                    app = app,
+                    stato = stato,
+                    luogo = luogoFermate,
+                    onTreni = { conBus = false },
+                    onAvvisi = { nav.vai("avvisi") },
+                    onCerca = { nav.vai("cercaFermata") },
+                    onFermata = { f ->
+                        fermataAperta = f
+                        nav.vai("fermata")
+                    },
+                    onVicinoATe = { luogoFermate = null },
+                ) else SchermataLeTuePartenze(
                     app = app,
                     attiva = trattaAttiva,
                     versoChiesto = versoChiesto,
@@ -316,7 +334,35 @@ fun AppMioTreno(app: MioTrenoApp) {
                         trenoPianoB = null
                         nav.vai("pianoB")
                     },
+                    onBus = if (fermate) ({ conBus = true }) else null,
                 )
+            }
+            composable("cercaFermata") { voceCerca ->
+                RicercaStazione(
+                    app = app,
+                    stato = stato,
+                    titolo = Testi.t(Chiave.CERCA_FERMATA),
+                    onIndietro = { nav.indietro() },
+                    ancheOrario = true,
+                    indirizzi = true,
+                    onFermata = { f ->
+                        fermataAperta = f
+                        nav.navigate("fermata") { popUpTo("cercaFermata") { inclusive = true } }
+                    },
+                    onScelta = scelta@{ s ->
+                        if (!nav.ferma() || nav.currentBackStackEntry?.id != voceCerca.id) return@scelta
+                        // «La tua posizione»: le fermate vicine a te.
+                        luogoFermate = s.takeIf { it.nome != Testi.t(Chiave.TUA_POSIZIONE) }
+                        nav.popBackStack()
+                    },
+                )
+            }
+            composable("fermata") {
+                val f = fermataAperta
+                if (f == null) TornaIndietro(nav) else SchermataFermata(app, stato, f, onIndietro = { nav.indietro() }) { da ->
+                    piano.da = da
+                    vaiAScheda(nav, Scheda.PIANIFICA.rotta)
+                }
             }
             composable("dettaglio") { voceDettaglio ->
                 val s = soluzioneDi(voceDettaglio)
@@ -355,7 +401,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 if (s != null) {
                     SchermataViaggio(
                         app = app,
-                        soluzione = s,
+                        cercata = s,
                         da = piano.verso.da,
                         a = piano.verso.a,
                         onAlternativa = { alt -> apriDettaglio(alt) },

@@ -45,6 +45,10 @@ import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.Indirizzi
 import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.schermate.SchedaFermate
+import it.miotreno.core.schermate.FermataTrovata
+import it.miotreno.core.citta.Punto
+import it.miotreno.core.citta.FermataSalvata
 import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.fonti.ViaggiaTreno
@@ -67,6 +71,8 @@ fun RicercaStazione(
     ancheOrario: Boolean = false,
     /** «Porta a porta»: anche gli indirizzi e la tua posizione. */
     indirizzi: Boolean = false,
+    /** «Bus e metro»: prima le fermate che si chiamano così; gli altri luoghi per vedere quelle lì vicino. */
+    onFermata: ((FermataSalvata) -> Unit)? = null,
     onScelta: (Stazione) -> Unit,
 ) {
     val contesto = LocalContext.current
@@ -108,6 +114,23 @@ fun RicercaStazione(
     var cercoVie by remember { mutableStateOf(false) }
     var vieNonLette by remember { mutableStateOf(false) }
     // Le tue stazioni e quelle delle tue tratte, come su iPhone.
+    var fermate by remember { mutableStateOf<List<FermataTrovata>>(emptyList()) }
+    val fermatePreferite = remember(stato) { if (onFermata != null) app.dati.fermatePreferiteDa(stato) else emptyList() }
+    if (onFermata != null) LaunchedEffect(testo) {
+        if (testo.trim().length < 2) {
+            fermate = emptyList()
+            return@LaunchedEffect
+        }
+        delay(200)
+        val punto = PosizioneTelefono.attuale(contesto)?.let { Punto(it.lat, it.lon) }
+        fermate = try {
+            SchedaFermate.cerca(testo, punto)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
     val preferite = remember(stato) { SchedaPianifica.stazioniSuggerite(app.dati).filter { ancheOrario || ViaggiaTreno.conosce(it.codice) } }
     val campo = remember { FocusRequester() }
     if (onIndietro != null) LaunchedEffect(Unit) { runCatching { campo.requestFocus() } }
@@ -162,7 +185,7 @@ fun RicercaStazione(
         OutlinedTextField(
             value = testo,
             onValueChange = { testo = it },
-            label = { Text(Testi.t(if (indirizzi) Chiave.CERCA_INDIRIZZO else Chiave.CERCA_STAZIONE)) },
+            label = { Text(Testi.t(if (onFermata != null) Chiave.CERCA_FERMATA else if (indirizzi) Chiave.CERCA_INDIRIZZO else Chiave.CERCA_STAZIONE)) },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -182,8 +205,8 @@ fun RicercaStazione(
         val elenco = if (corto) preferite else risultati
         val vie = if (corto) recenti else luoghi
         when {
-            errore && vie.isEmpty() && !cercoVie -> Messaggio(Testi.t(Chiave.ERRORE_RETE))
-            !corto && elenco.isEmpty() && vie.isEmpty() -> Text(
+            errore && vie.isEmpty() && fermate.isEmpty() && !cercoVie -> Messaggio(Testi.t(Chiave.ERRORE_RETE))
+            !corto && elenco.isEmpty() && vie.isEmpty() && fermate.isEmpty() -> Text(
                 Testi.t(
                     when {
                         cercoStazioni -> Chiave.CERCO_STAZIONE
@@ -204,6 +227,15 @@ fun RicercaStazione(
                         if (PosizioneTelefono.permesso(contesto)) conPosizione() else permesso()
                     }
                 }
+                if (onFermata != null && corto && fermatePreferite.isNotEmpty()) {
+                    TitoloSezioneLink(Testi.t(Chiave.FERMATE_TROVATE))
+                    ElencoUnito { for (f in fermatePreferite) RigaLuogo(Icone.StellaPieno, f.nome) { onFermata(f) } }
+                }
+                if (onFermata != null && fermate.isNotEmpty()) {
+                    TitoloSezioneLink(Testi.t(Chiave.FERMATE_TROVATE))
+                    ElencoUnito { for (f in fermate.take(if (elenco.isEmpty() && vie.isEmpty()) 20 else 8)) RigaLuogo(Icone.Bus, f.nome, f.sotto) { onFermata(f.fermata) } }
+                    if (elenco.isNotEmpty() || vie.isNotEmpty()) TitoloSezioneLink(Testi.t(Chiave.FERMATE_LUOGHI))
+                }
                 if (elenco.isNotEmpty()) {
                     if (testo.isBlank()) TitoloSezioneLink(Testi.t(Chiave.MIE_STAZIONI))
                     ElencoUnito { for (s in elenco) RigaLuogo(Icone.Stazione, app.dati.nomeConLuogo(s)) { onScelta(s) } }
@@ -221,7 +253,7 @@ fun RicercaStazione(
 }
 
 @Composable
-private fun RigaLuogo(icona: ImageVector, nome: String, onClick: () -> Unit) {
+private fun RigaLuogo(icona: ImageVector, nome: String, sotto: String? = null, onClick: () -> Unit) {
     val p = colori
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).background(p.superficie).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
@@ -229,6 +261,9 @@ private fun RigaLuogo(icona: ImageVector, nome: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(icona, contentDescription = null, tint = p.testo2, modifier = Modifier.size(22.dp))
-        Text(nome, style = stile(16, colore = p.testo), modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(nome, style = stile(16, colore = p.testo))
+            if (sotto != null) Text(sotto, style = stile(13, colore = p.testo2))
+        }
     }
 }

@@ -22,6 +22,18 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import it.miotreno.core.schermate.TonoPassaggio
+import it.miotreno.core.schermate.SezioneFermata
+import it.miotreno.core.schermate.SceltaStrada
+import it.miotreno.core.schermate.RischioVista
+import it.miotreno.core.schermate.RigaPassaggio
+import it.miotreno.core.schermate.PaginaFermate
+import it.miotreno.core.schermate.PaginaFermata
+import it.miotreno.core.citta.FermataSalvata
+import it.miotreno.app.ui.ContenutoFermate
+import it.miotreno.app.ui.ContenutoFermata
+import it.miotreno.app.ui.AzioniFermate
+import it.miotreno.app.ui.AzioniFermata
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
 import it.miotreno.app.ui.ContenutoPreferenze
@@ -361,6 +373,113 @@ class SchermateTest {
         ContenutoViaggio(
             titolo = "Via Ostiense 100, Roma → Via Vigevano 20, Milano", sottotitolo = "Oggi · 4h 13m · diretto", tratti = listOf(trenoPorta), cambi = emptyList(),
             azioni = AzioniViaggio(), urbano = strada,
+        )
+    }
+
+    // Le quattro tavole nuove: l'itinerario in diretta, il bus in ritardo, le fermate vicine e una fermata.
+
+    private val stradaViva = StradaUrbana(
+        prima = listOf(
+            RigaUrbana(TipoTratto.PIEDI, ModoUrbano.BUS, "A piedi 4 min", "fino a Marmorata/Galvani · 200 m", "8:10", "8:14", null, "", ""),
+            RigaUrbana(
+                TipoTratto.MEZZO, ModoUrbano.BUS, "Bus 23 verso Pincherle", "da Marmorata/Galvani a Ostiense-Piramide · 1 fermata", "8:16", "8:18", null, "", "",
+                "8:15", "+1′", "In diretta · passa fra 10 min", TonoPassaggio.RITARDO,
+            ),
+            RigaUrbana(TipoTratto.PIEDI, ModoUrbano.BUS, "A piedi 3 min", "fino a Piramide · 120 m", "8:18", "8:21", null, "", ""),
+            RigaUrbana(
+                TipoTratto.MEZZO, ModoUrbano.METRO, "Metro B1 verso Jonio", "da Piramide a Termini · 4 fermate", "8:22", "8:29", 0x0570B5, "", "",
+                stato = "Orario previsto",
+            ),
+            RigaUrbana(TipoTratto.PIEDI, ModoUrbano.BUS, "A piedi 4 min", "fino a Roma Termini · 190 m", "8:29", "8:33", null, "", ""),
+        ),
+        dopo = emptyList(), brevePrima = null, breveDopo = null, nota = "In diretta da Roma Mobilità. Degli altri mezzi si sa solo l'orario previsto",
+    )
+
+    @Test
+    fun itinerarioInDiretta() = foto("M3-ItinerarioDiretta", null) {
+        ContenutoViaggio(
+            titolo = "Via Marmorata 60 → Milano Centrale", sottotitolo = "Oggi · 3h 51m · aggiornato alle 8:06", tratti = listOf(trenoPorta), cambi = emptyList(),
+            azioni = AzioniViaggio(), urbano = stradaViva,
+        )
+    }
+
+    @Test
+    fun busInRitardo() = foto("M3-BusInRitardo", null) {
+        ContenutoViaggio(
+            titolo = "Via Marmorata 60 → Milano Centrale", sottotitolo = "Oggi · aggiornato alle 8:08", tratti = listOf(trenoPorta), cambi = emptyList(),
+            azioni = AzioniViaggio(), urbano = stradaViva,
+            rischio = RischioVista(
+                "Bus 23: 9 minuti di ritardo", "Passa alle 8:24 invece delle 8:15. Se lo aspetti, a Roma Termini hai solo 3 min.", "Per prendere il treno delle 8:45",
+                listOf(
+                    SceltaStrada("A piedi 13 min + Metro B", "Esci alle 8:13 · A piedi 13 min fino a Piramide", "A Roma Termini alle 8:38", "7 min di margine", true),
+                    SceltaStrada("Aspetta Bus 23", "Passa alle 8:24 · poi Metro B1 delle 8:31", "A Roma Termini alle 8:42", "3 min di margine", false),
+                ),
+                "Cambia strada", "I minuti di margine contano anche la strada fino in stazione.",
+            ),
+        )
+    }
+
+    private fun mezzo(targa: String, verso: String, fra: String, poi: String?, ora: String, stato: String, tono: TonoPassaggio, soppresso: Boolean = false, colore: Int? = null) =
+        RigaPassaggio(targa, if (colore == null) ModoUrbano.BUS else ModoUrbano.METRO, colore, verso, fra, poi, ora, stato, tono, soppresso, "$targa $verso")
+
+    @Test
+    fun fermateVicine() = foto("M3-Fermate", 1) {
+        fun fermata(nome: String) = FermataSalvata(nome, 41.87, 12.48)
+        ContenutoFermate(
+            PaginaFermate(
+                "Fermate vicino a te · aggiornato alle 8:12",
+                listOf(
+                    SezioneFermata(
+                        fermata("Ostiense-Piramide"), "Ostiense-Piramide", "Bus · 1 min a piedi",
+                        listOf(
+                            mezzo("780", "Partigiani", "2 min", "poi 8:30 · 8:51", "8:14", "In orario", TonoPassaggio.VIVO),
+                            mezzo("23", "Clodio", "3 min", "poi 8:26 · 8:38", "8:15", "+3′", TonoPassaggio.RITARDO),
+                            mezzo("715", "Teatro Marcello", "5 min", "poi 8:35 · 8:57", "8:17", "+5′", TonoPassaggio.RITARDO),
+                        ),
+                        true,
+                    ),
+                    SezioneFermata(
+                        fermata("Piramide"), "Piramide", "Metro · 1 min a piedi",
+                        listOf(
+                            mezzo("B1", "Jonio", "1 min", "poi 8:22 · 8:31", "8:13", "orario", TonoPassaggio.ORARIO, colore = 0x0570B5),
+                            mezzo("B", "Rebibbia", "6 min", "poi 8:27 · 8:36", "8:18", "orario", TonoPassaggio.ORARIO, colore = 0x0570B5),
+                        ),
+                        false,
+                    ),
+                    SezioneFermata(
+                        fermata("Campo Boario"), "Campo Boario", "Bus · 2 min a piedi",
+                        listOf(mezzo("83", "L.go Valsabbia", "11 min", "poi 8:42", "8:23", "orario", TonoPassaggio.ORARIO)), false,
+                    ),
+                ),
+                "Il puntino vuol dire in diretta, da Roma Mobilità. «Orario»: quel mezzo non dice dove si trova.", null,
+            ),
+            altrove = false, senzaPosizione = false, scioperi = 0, azioni = AzioniFermate(),
+        )
+    }
+
+    @Test
+    fun fermateSenzaPosizione() = foto("M3-FermateSenzaPosizione", 1) {
+        ContenutoFermate(null, altrove = false, senzaPosizione = true, scioperi = 1, azioni = AzioniFermate())
+    }
+
+    @Test
+    fun unaFermata() = foto("M3-Fermata", null) {
+        ContenutoFermata(
+            "Ostiense-Piramide",
+            PaginaFermata(
+                "Ostiense-Piramide", "Bus · 1 min a piedi · aggiornato alle 8:12", listOf("23", "96", "715", "716", "780"),
+                listOf(
+                    mezzo("780", "Partigiani", "2 min", null, "8:14", "In orario", TonoPassaggio.VIVO),
+                    mezzo("23", "Clodio", "3 min", null, "8:15", "+3′", TonoPassaggio.RITARDO),
+                    mezzo("715", "Teatro Marcello", "5 min", null, "8:17", "+5′", TonoPassaggio.RITARDO),
+                    mezzo("716", "Ballarin", "6 min", null, "8:18", "orario", TonoPassaggio.ORARIO),
+                    mezzo("715", "Tiberio Imperatore", "", null, "8:24", "Soppressa", TonoPassaggio.ORARIO, soppresso = true),
+                    mezzo("96", "Partigiani", "14 min", null, "8:26", "orario", TonoPassaggio.ORARIO),
+                    mezzo("23", "Clodio", "9:26", null, "9:26", "orario", TonoPassaggio.ORARIO),
+                ),
+                "Il puntino vuol dire in diretta, da Roma Mobilità. «Orario»: quel mezzo non dice dove si trova.", null,
+            ),
+            linea = null, preferita = true, azioni = AzioniFermata(),
         )
     }
 

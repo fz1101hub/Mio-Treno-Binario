@@ -93,9 +93,12 @@ object ViaggioConCambio {
         val giorno = if (OraRoma.stessoGiorno(s.partenzaMs, adessoMs)) Testi.t(Chiave.OGGI) else OraRoma.data(s.partenzaMs)
         return SchedaViaggio(
             titolo = "${nomePorta(s.origine, s.prima)} → ${nomePorta(s.destinazione, s.dopo.ifEmpty { if (s.tratte.isEmpty()) s.prima else emptyList() })}",
-            sottotitolo = listOfNotNull(giorno, Formati.durata(s.durataMinuti), if (s.tratte.isEmpty()) cambiInCitta(s) else Formati.cambi(s.cambi), co2).joinToString(" · "),
+            sottotitolo = listOfNotNull(
+                giorno, Formati.durata(s.durataMinuti), if (s.tratte.isEmpty()) cambiInCitta(s) else Formati.cambi(s.cambi), co2,
+                if ((s.prima + s.dopo).any { it.fonte != null }) Testi.t(Chiave.AGGIORNATO_ALLE, OraRoma.oraMinuti(adessoMs)) else null,
+            ).joinToString(" · "),
             tratti = tratti.map { it.copy(cambio = null) },
-            urbano = SchedaUrbana.strada(s),
+            urbano = SchedaUrbana.strada(s, adessoMs),
             cambi = tratti.drop(1).mapIndexed { i, t ->
                 CambioViaggio(
                     t.cambio ?: FasciaCambio(StatoCoincidenza.ORARIO, Testi.t(Chiave.CAMBIO_A, NomiStazioni.bello(s.tratte[i].destinazione)), "", null),

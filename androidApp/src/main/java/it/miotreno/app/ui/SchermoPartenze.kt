@@ -89,6 +89,8 @@ fun ContenutoPartenze(
     scioperi: Int = 0,
     /** «Regionale 3214 soppresso»: con il Piano B acceso, l'invito a vedere le alternative. */
     pianoB: String? = null,
+    /** «Treni | Bus e metro» sotto il titolo, se c'è da scegliere. */
+    scelta: (@Composable () -> Unit)? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -99,6 +101,7 @@ fun ContenutoPartenze(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             TitoloGrande(Testi.t(Chiave.LE_TUE_PARTENZE))
+            scelta?.invoke()
             if (da == null || a == null) {
                 Text(Testi.t(Chiave.NESSUNA_TRATTA), style = stile(15, colore = p.testo2))
                 PulsantePieno(Testi.t(Chiave.CERCA_UNA_TRATTA), azioni.onCercaTratta)
@@ -277,6 +280,8 @@ fun SchermataLeTuePartenze(
     onMioMattino: () -> Unit,
     onCercaTratta: () -> Unit,
     onPianoB: (Tratta) -> Unit = {},
+    /** Passa a «Bus e metro»; null se «Indirizzi e mezzi pubblici» è spenta. */
+    onBus: (() -> Unit)? = null,
 ) {
     val contesto = LocalContext.current
     val stato by app.stato.collectAsStateWithLifecycle()
@@ -337,6 +342,7 @@ fun SchermataLeTuePartenze(
         avvisiNuovi = scioperi > 0,
         scioperi = scioperi,
         pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treni) else null,
+        scelta = onBus?.let { vai -> { SceltaPartenze(false) { if (it) vai() } } },
         azioni = AzioniPartenze(
             onAvvisi = onAvvisi,
             onCambiaDirezione = { girata = !girata },

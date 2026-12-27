@@ -23,17 +23,17 @@ data class RigaUrbana(
     /** «7:58» e «8:09»; null con le mappe, dove il tempo non si sa. */
     val parte: String?,
     val arriva: String?,
+    /** Il colore della linea, RGB; null se non ne ha uno. */
+    val colore: Int?,
+    /** Da dove e fin dove, per aprire le mappe: «41.87,12.48». */
+    val puntoDa: String,
+    val puntoA: String,
     /** L'ora dell'orario, da barrare accanto a [parte], e «+3′»: solo se il mezzo dice di essere in ritardo o in anticipo. */
     val barrata: String? = null,
     val ritardo: String? = null,
     /** «In diretta · passa fra 10 min»; «Orario previsto» se solo gli altri mezzi sono in diretta. */
     val stato: String? = null,
     val tono: TonoPassaggio = TonoPassaggio.ORARIO,
-    /** Il colore della linea, RGB; null se non ne ha uno. */
-    val colore: Int?,
-    /** Da dove e fin dove, per aprire le mappe: «41.87,12.48». */
-    val puntoDa: String,
-    val puntoA: String,
 )
 
 /** La strada fino alla stazione e quella dopo il treno. */

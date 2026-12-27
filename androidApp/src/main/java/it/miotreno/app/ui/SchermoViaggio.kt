@@ -1,6 +1,9 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.citta.RischioStrada
 import it.miotreno.core.schermate.RigaUrbana
+import it.miotreno.core.schermate.RischioVista
+import it.miotreno.core.schermate.SchedaUrbana
 import it.miotreno.core.schermate.StradaUrbana
 import it.miotreno.core.schermate.ViaggioConCambio
 import android.content.Intent
@@ -25,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +63,9 @@ class AzioniViaggio(
     val onSalva: () -> Unit = {},
     /** Un pezzo di strada in città, nelle mappe. */
     val onStrada: (RigaUrbana) -> Unit = {},
+    /** Il mezzo in ritardo fa rischiare il treno: si prende l'altra strada, o lo si aspetta lo stesso. */
+    val onCambiaStrada: () -> Unit = {},
+    val onAspetta: () -> Unit = {},
 )
 
 /** «Viaggio con cambio» come nella tavola M3-Viaggio; con [urbano] anche la strada fino alla stazione e quella dopo. */
@@ -71,6 +78,7 @@ fun ContenutoViaggio(
     azioni: AzioniViaggio,
     futuro: Boolean = false,
     urbano: StradaUrbana? = null,
+    rischio: RischioVista? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -85,11 +93,15 @@ fun ContenutoViaggio(
                 TestoTratta(titolo, stile(20, FontWeight.Bold, p.testo), righe = 2)
                 Text(sottotitolo, style = stile(13, colore = p.testo2))
             }
-            SchedaStrada(urbano?.prima.orEmpty(), azioni.onStrada)
-            tratti.forEachIndexed { i, t ->
-                if (i > 0) cambi.getOrNull(i - 1)?.let { RiquadroCambio(it) { azioni.onSeLaPerdi(i - 1) } }
-                Column(Modifier.fillMaxWidth().scheda(p, 20.dp)) { RigaTrattoScheda(t, conLinea = false) }
+            val treni: @Composable () -> Unit = {
+                tratti.forEachIndexed { i, t ->
+                    if (i > 0) cambi.getOrNull(i - 1)?.let { RiquadroCambio(it) { azioni.onSeLaPerdi(i - 1) } }
+                    Column(Modifier.fillMaxWidth().scheda(p, 20.dp)) { RigaTrattoScheda(t, conLinea = false) }
+                }
             }
+            // Con un'altra strada da scegliere i pezzi di quella di prima non servono: si rivedono dopo la scelta.
+            if (rischio?.pulsante == null) SchedaStrada(urbano?.prima.orEmpty(), azioni.onStrada)
+            if (rischio == null) treni() else RischioTreno(rischio, azioni.onCambiaStrada, azioni.onAspetta, treni)
             SchedaStrada(urbano?.dopo.orEmpty(), azioni.onStrada)
             urbano?.nota?.let { Text("$it.", style = stile(12, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp)) }
             // Se la strada dopo il treno c'è già, le mappe non servono.
@@ -161,7 +173,7 @@ private fun RiquadroCambio(c: CambioViaggio, onSeLaPerdi: () -> Unit) {
 @Composable
 fun SchermataViaggio(
     app: MioTrenoApp,
-    soluzione: Soluzione,
+    cercata: Soluzione,
     da: Stazione?,
     a: Stazione?,
     onAlternativa: (Soluzione) -> Unit,
@@ -173,6 +185,11 @@ fun SchermataViaggio(
     var andamenti by remember { mutableStateOf<List<Andamento?>>(emptyList()) }
     var alternative by remember { mutableStateOf<Map<Int, Soluzione>>(emptyMap()) }
     var co2 by remember { mutableStateOf<String?>(null) }
+    var rischio by remember { mutableStateOf<RischioStrada?>(null) }
+    // Presa un'altra strada fino alla stazione, il viaggio è quello; un mezzo che si vuole aspettare non si ripropone.
+    var cambiata by rememberSaveable(stateSaver = ricordo(Soluzione.serializer())) { mutableStateOf<Soluzione?>(null) }
+    var aspettata by rememberSaveable { mutableStateOf<Int?>(null) }
+    val soluzione = cambiata ?: cercata
 
     MentreSiVede(soluzione) {
         // Senza ViaggiaTreno o lefrecce.it si vede l'orario della soluzione, o l'ultimo dato avuto.
@@ -182,6 +199,7 @@ fun SchermataViaggio(
                 andamenti = d.andamenti
                 alternative = d.alternative
                 co2 = d.co2
+                rischio = d.rischio
             }
             if (Agenda.futuro(soluzione.partenzaMs, adessoMs())) break
             delay(60_000)
@@ -211,6 +229,7 @@ fun SchermataViaggio(
         cambi = scheda.cambi,
         futuro = futuro,
         urbano = scheda.urbano,
+        rischio = rischio?.takeIf { it.mezzo.corsa?.partenza != aspettata }?.let { SchedaUrbana.rischio(it) },
         azioni = AzioniViaggio(
             onIndietro = onIndietro,
             onCondividi = {
@@ -220,6 +239,14 @@ fun SchermataViaggio(
             },
             onSeLaPerdi = { i -> alternative[i]?.let(onAlternativa) },
             onStrada = { r -> apriStrada(contesto, r.puntoDa, r.puntoA, aPiedi = r.tipo == TipoTratto.PIEDI) },
+            onCambiaStrada = {
+                rischio?.altra?.let { altra ->
+                    cambiata = ViaggioConCambio.conStrada(soluzione, altra)
+                    viva = null
+                    rischio = null
+                }
+            },
+            onAspetta = { aspettata = rischio?.mezzo?.corsa?.partenza },
             onPoi = {
                 apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
             },
