@@ -1,23 +1,18 @@
 ### Telefono virtuale, Android API 34
 
-29 passi, 1 da guardare; memoria 113 MB.
+29 passi, 0 da guardare; memoria 111 MB.
 
-- ✅ installa (10 s)
-- ✅ primo avvio (46 s)
-- ✅ cerca Milano Roma (40 s)
-- ✅ dettaglio (14 s)
+- ✅ installa (6 s)
+- ✅ primo avvio (42 s)
+- ✅ cerca Milano Roma (38 s)
+- ✅ dettaglio (13 s)
 - ✅ segui (13 s)
-- ✅ Partenze (16 s)
+- ✅ Partenze (18 s)
 - ✅ Per te (11 s)
-- ❌ bus e metro (103 s)
-
-```
-non si apre la fermata
-```
-
-- ✅ dove vado in giornata (25 s)
-- ✅ sveglia (31 s)
-- ✅ senza rete (55 s)
+- ✅ bus e metro (86 s)
+- ✅ dove vado in giornata (30 s)
+- ✅ sveglia (32 s)
+- ✅ senza rete (56 s)
 - ✅ pagina allinea (7 s)
 - ✅ pagina agenda (7 s)
 - ✅ pagina cambioOrario (7 s)
@@ -29,10 +24,10 @@ non si apre la fermata
 - ✅ pagina indennizzo (7 s)
 - ✅ pagina mattino (7 s)
 - ✅ pagina inViaggio (7 s)
-- ✅ gira il telefono (10 s)
-- ✅ caratteri al doppio (14 s)
+- ✅ gira il telefono (9 s)
+- ✅ caratteri al doppio (13 s)
 - ✅ tema scuro (9 s)
-- ✅ chiusa da Android (13 s)
-- ✅ tocchi a caso 7 (32 s)
-- ✅ tocchi a caso 21 (35 s)
-- ✅ tocchi a caso 42 (31 s)
+- ✅ chiusa da Android (12 s)
+- ✅ tocchi a caso 7 (29 s)
+- ✅ tocchi a caso 21 (29 s)
+- ✅ tocchi a caso 42 (28 s)
