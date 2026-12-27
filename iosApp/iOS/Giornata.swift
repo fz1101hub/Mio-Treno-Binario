@@ -80,14 +80,14 @@ struct ContenutoGite: View {
 
     @ViewBuilder
     private func gruppo(_ g: GruppoMete) -> some View {
-        let tutte = aperti.contains(g.titolo)
-        let altre = g.mete.count - Int(SchedaGite.shared.VISIBILI)
+        let viste = aperti.contains(g.titolo) ? g.mete : SchedaGite.shared.visibili(g: g)
+        let altre = g.mete.count - viste.count
         TitoloSezione(testo: g.titolo).padding(.top, -10)
         GruppoRighe {
-            ForEach(tutte ? g.mete : Array(g.mete.prefix(Int(SchedaGite.shared.VISIBILI))), id: \.meta.stazione.codice) { m in
+            ForEach(viste, id: \.meta.stazione.codice) { m in
                 Button { onMeta(m) } label: { RigaGita(riga: m) }.buttonStyle(.plain)
             }
-            if altre > 0, !tutte {
+            if altre > 0 {
                 Button { withAnimation(.snappy) { _ = aperti.insert(g.titolo) } } label: {
                     Text(t(.gitaAltre, String(altre))).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).padding(.horizontal, 16).contentShape(Rectangle())

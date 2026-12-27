@@ -306,7 +306,17 @@ def main():
         scheda("schedaPerTe")()
         t.tocca(T["schedaImpostazioni"], 3, scorri=6)
         t.tocca(T["funzioniTitolo"], 5, scorri=3)
-        t.tocca(T["funzionePorta"], 5, scorri=12)
+        for _ in range(12):
+            tutti = t.schermo()
+            riga = t.trova(T["funzionePorta"], schermo=tutti)
+            tasto = riga and next((x for x in tutti if x[7] and x[4][1] - 30 <= riga[3][1] <= x[4][3] + 30), None)
+            if tasto:
+                break
+            t.scorri()
+        else:
+            raise Problema("non trovo l'interruttore di «Indirizzi e mezzi pubblici»")
+        shell(f"input tap {tasto[3][0]} {tasto[3][1]}")
+        time.sleep(1.5)
         t.foto("funzione-accesa")
         adb("emu", "geo", "fix", "12.4823", "41.8766")
         scheda("schedaPartenze")()

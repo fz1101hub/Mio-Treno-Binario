@@ -44,8 +44,10 @@ object SchedaGite {
     const val DURATA = 90
     const val ENTRO = 22
 
-    /** Quante mete si vedono per gruppo prima di «Altre 12». */
-    const val VISIBILI = 6
+    /** Le mete da vedere prima di «Altre 12»: sei, o tutte se ne resterebbero fuori due o meno. */
+    fun visibili(g: GruppoMete): List<RigaMeta> = if (g.mete.size <= VISIBILI + 2) g.mete else g.mete.take(VISIBILI)
+
+    private const val VISIBILI = 6
 
     /** Da dove si parte: la prima tratta, o una stazione preferita. */
     fun partenza(dati: DatiUtente): Stazione? = dati.tratte().firstOrNull()?.da ?: dati.stazioniPreferite().firstOrNull()

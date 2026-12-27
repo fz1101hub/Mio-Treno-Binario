@@ -32,10 +32,9 @@ data class Meta(
     /** Il primo treno utile e l'ultimo per tornare. */
     val andata: TrenoGita,
     val ritorno: TrenoGita,
-    /** Quanti treni diretti ci sono, fra andata e ritorno. */
-    val treni: Int,
-    /** Quanto è importante la stazione: i minuti per cambiare, di più nei nodi. */
-    val nodo: Int = 0,
+    /** Quanto conta il posto: 2 se ci ferma l'alta velocità, 1 un Intercity, 0 solo i regionali. */
+    val peso: Int = 0,
+    val metri: Double = 0.0,
 ) {
     /** I minuti che restano là. */
     val permanenza: Int get() = ((ritorno.parteMs - andata.arrivaMs) / 60_000L).toInt()
@@ -58,17 +57,19 @@ object Gite {
         var minuti = Int.MAX_VALUE
         var andata: Triple<Int, Int, Int>? = null
         var ritorno: Triple<Int, Int, Int>? = null
-        val treni = HashSet<Int>()
     }
 
     fun cerca(o: Orario, s: SceltaGita): List<Meta> {
         val casa = o.nodo(s.da.codice) ?: return emptyList()
         val punto = Punto(o.nodi[casa].latitudine, o.nodi[casa].longitudine)
         val mete = HashMap<Int, Raccolta>()
+        val pesi = IntArray(o.nodi.size)
         for (k in 0 until o.corse) {
             if (o.bus(k) || !o.attiva(k, s.giorno)) continue
             val prima = o.corsaPrima[k]
             val fine = prima + o.corsaFermate[k]
+            val peso = peso(tipo(o, k))
+            if (peso > 0) for (i in prima until fine) o.fermataNodo[i].let { pesi[it] = maxOf(pesi[it], peso) }
             val qui = (prima until fine).firstOrNull { o.fermataNodo[it] == casa } ?: continue
             if (s.evitati.isNotEmpty() && tipo(o, k) in s.evitati) continue
             val vincoli = o.fermataVincoli
@@ -79,7 +80,6 @@ object Gite {
                 if (arriva > s.entro || vincoli[i].toInt() and 2 != 0) continue
                 val r = mete.getOrPut(o.fermataNodo[i]) { Raccolta() }
                 r.minuti = minOf(r.minuti, arriva - parte)
-                r.treni += parte
                 if (r.andata.let { it == null || arriva < it.third }) r.andata = Triple(k, parte, arriva)
             }
             val arriva = o.fermataArrivo[qui]
@@ -88,7 +88,6 @@ object Gite {
                 if (arriva - la > s.massimoMinuti) break
                 if (la < s.dalle || vincoli[i].toInt() and 1 != 0) continue
                 val r = mete.getOrPut(o.fermataNodo[i]) { Raccolta() }
-                r.treni += -la
                 if (r.ritorno.let { it == null || la > it.second }) r.ritorno = Triple(k, la, arriva)
             }
         }
@@ -103,9 +102,17 @@ object Gite {
             if (ritorno.second - andata.third < PERMANENZA_MINUTI || nodo.codice.isEmpty()) return@mapNotNull null
             // I posti di servizio e gli aeroporti non sono mete.
             if (NON_METE.any { it in nodo.nome.uppercase() }) return@mapNotNull null
-            if (ReteUrbana.metri(punto, Punto(nodo.latitudine, nodo.longitudine)) < VICINO_METRI) return@mapNotNull null
-            Meta(Stazione(nodo.codice, nodo.nome), r.minuti, treno(andata), treno(ritorno), r.treni.size, nodo.cambio)
-        }.sortedWith(compareByDescending<Meta> { it.nodo }.thenByDescending { it.treni }.thenBy { it.minuti })
+            val metri = ReteUrbana.metri(punto, Punto(nodo.latitudine, nodo.longitudine))
+            if (metri < VICINO_METRI) return@mapNotNull null
+            Meta(Stazione(nodo.codice, nodo.nome), r.minuti, treno(andata), treno(ritorno), pesi[n], metri)
+        }.sortedWith(compareByDescending<Meta> { it.peso }.thenByDescending { it.metri })
+    }
+
+    /** I posti dove fermano i treni a lunga percorrenza vengono prima; poi, a parità, i più lontani: le fermate dei pendolari per ultime. */
+    private fun peso(t: TipoPreferenza): Int = when (t) {
+        TipoPreferenza.FRECCE, TipoPreferenza.ITALO -> 2
+        TipoPreferenza.INTERCITY, TipoPreferenza.NOTTE -> 1
+        else -> 0
     }
 
     private fun tipo(o: Orario, corsa: Int): TipoPreferenza = o.sigla(corsa).let { s -> PreferenzeViaggio.tipoDi(Tappa("", "", 0L, 0L, "", "", s, NomiTreni.lungo(s), null)) }

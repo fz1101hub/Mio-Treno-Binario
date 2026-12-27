@@ -810,7 +810,7 @@ class SchermateTest {
     fun doveVadoInGiornata() = foto("M3-Giornata", null) {
         val da = Stazione("S08409", "Roma Termini")
         fun meta(nome: String, sotto: String, torna: String, arrivi: String) = RigaMeta(
-            Meta(Stazione(nome, nome), 0, TrenoGita("", 0L, 0L), TrenoGita("", 0L, 0L), 1),
+            Meta(Stazione(nome, nome), 0, TrenoGita("", 0L, 0L), TrenoGita("", 0L, 0L)),
             nome, sotto, torna, "arrivi $arrivi", nome,
         )
         ContenutoGite(

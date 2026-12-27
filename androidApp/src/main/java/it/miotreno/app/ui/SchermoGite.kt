@@ -137,9 +137,10 @@ private fun GruppoGite(g: GruppoMete, onMeta: (RigaMeta) -> Unit) {
     var tutte by rememberSaveable(g.titolo, g.mete.size) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
         Text(g.titolo, style = stile(15, FontWeight.Bold, p.testo), modifier = Modifier.semantics { heading() })
-        for (m in if (tutte) g.mete else g.mete.take(SchedaGite.VISIBILI)) RigaGita(m) { onMeta(m) }
-        val altre = g.mete.size - SchedaGite.VISIBILI
-        if (altre > 0 && !tutte) Row(
+        val viste = if (tutte) g.mete else SchedaGite.visibili(g)
+        for (m in viste) RigaGita(m) { onMeta(m) }
+        val altre = g.mete.size - viste.size
+        if (altre > 0) Row(
             Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { tutte = true }.padding(end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) { Text(Testi.t(Chiave.GITA_ALTRE, altre.toString()), style = stile(14, FontWeight.Medium, p.primario)) }

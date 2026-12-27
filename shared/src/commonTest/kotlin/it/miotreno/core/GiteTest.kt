@@ -36,6 +36,7 @@ class GiteTest {
         assertEquals("Civitavecchia", m.stazione.nomeBello)
         assertEquals(listOf("8:00", "9:00", "18:30", "19:10"), listOf(m.andata.parteMs, m.andata.arrivaMs, m.ritorno.parteMs, m.ritorno.arrivaMs).map(OraRoma::oraMinuti))
         assertEquals(60, m.minuti)
+        assertEquals(1, m.peso) // ci ferma un Intercity
         // Senza gli Intercity e con il rientro entro mezzanotte l'ultimo è quello delle 21:40; entro le 14, quello delle 12:10.
         assertEquals("21:40", OraRoma.oraMinuti(Gite.cerca(o, SceltaGita(termini, giorno, 7 * 60, 24 * 60, 90, setOf(TipoPreferenza.INTERCITY))).single().ritorno.parteMs))
         assertEquals(3 * 60 + 10, Gite.cerca(o, SceltaGita(termini, giorno, 7 * 60, 14 * 60, 90)).single().permanenza)

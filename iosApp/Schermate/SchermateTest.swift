@@ -783,7 +783,7 @@ final class SchermateTest: XCTestCase {
         func meta(_ nome: String, _ sotto: String, _ torna: String, _ arrivi: String) -> RigaMeta {
             let treno = TrenoGita(nome: "", parteMs: 0, arrivaMs: 0)
             return RigaMeta(
-                meta: Meta(stazione: Stazione(codice: nome, nome: nome), minuti: 0, andata: treno, ritorno: treno, treni: 1, nodo: 0),
+                meta: Meta(stazione: Stazione(codice: nome, nome: nome), minuti: 0, andata: treno, ritorno: treno, peso: 0, metri: 0),
                 nome: nome, sotto: sotto, ritorno: torna, arrivo: "arrivi " + arrivi, voce: nome
             )
         }
