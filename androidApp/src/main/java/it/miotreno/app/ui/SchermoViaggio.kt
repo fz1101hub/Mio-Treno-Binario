@@ -99,9 +99,10 @@ fun ContenutoViaggio(
                     Column(Modifier.fillMaxWidth().scheda(p, 20.dp)) { RigaTrattoScheda(t, conLinea = false) }
                 }
             }
-            // Con un'altra strada da scegliere i pezzi di quella di prima non servono: si rivedono dopo la scelta.
+            // Con un'altra strada da scegliere il resto non serve: si rivede dopo la scelta.
             if (rischio?.pulsante == null) SchedaStrada(urbano?.prima.orEmpty(), azioni.onStrada)
             if (rischio == null) treni() else RischioTreno(rischio, azioni.onCambiaStrada, azioni.onAspetta, treni)
+            if (rischio?.pulsante != null) return@Column
             SchedaStrada(urbano?.dopo.orEmpty(), azioni.onStrada)
             urbano?.nota?.let { Text("$it.", style = stile(12, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp)) }
             // Se la strada dopo il treno c'è già, le mappe non servono.

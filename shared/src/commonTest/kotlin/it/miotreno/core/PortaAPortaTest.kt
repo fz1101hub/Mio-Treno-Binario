@@ -51,14 +51,16 @@ import kotlin.test.assertTrue
 
 internal class StazioneDiProva(val codice: String, val nome: String, val lat: Double, val lon: Double, val cambio: Int)
 
+/** Una corsa di prova: ogni fermata è l'indice della stazione e il minuto. */
+internal class CorsaDiProva(val sigla: String, val numero: Int, val fermate: List<Pair<Int, Int>>)
+
 /** Quattro stazioni e due treni al giorno: Termini–Milano alle 8:45 e Cuneo–Milano alle 9:00, da un giorno prima di [giorno] a sei dopo. */
-internal fun treniDiProva(giorno: Int, altri: List<StazioneDiProva> = emptyList()): Orario {
+internal fun treniDiProva(giorno: Int, altri: List<StazioneDiProva> = emptyList(), altre: List<CorsaDiProva> = emptyList()): Orario {
     val nodi = listOf(
         StazioneDiProva("S08409", "Roma Termini", 41.9010, 12.5018, 10), StazioneDiProva("S08217", "Roma Tiburtina", 41.9104, 12.5305, 5), StazioneDiProva("S08406", "Roma Ostiense", 41.8722, 12.4840, 5),
         StazioneDiProva("S01700", "Milano Centrale", 45.4862, 9.2043, 10), StazioneDiProva("S02000", "Cuneo", 44.3890, 7.5360, 5),
     ) + altri
-    class C(val sigla: String, val numero: Int, val fermate: List<Pair<Int, Int>>)
-    val corse = listOf(C("FR", 9600, listOf(0 to 8 * 60 + 45, 3 to 12 * 60)), C("REG", 2100, listOf(4 to 9 * 60, 3 to 12 * 60 + 30)))
+    val corse = listOf(CorsaDiProva("FR", 9600, listOf(0 to 8 * 60 + 45, 3 to 12 * 60)), CorsaDiProva("REG", 2100, listOf(4 to 9 * 60, 3 to 12 * 60 + 30))) + altre
     val stringhe = (nodi.flatMap { listOf(it.codice, it.nome) } + corse.map { it.sigla } + listOf("prova", "")).distinct()
     val b = ArrayList<Byte>()
     fun u8(x: Int) { b.add(x.toByte()) }

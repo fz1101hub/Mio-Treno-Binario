@@ -1,5 +1,15 @@
 package it.miotreno.app.ui
 
+import kotlinx.coroutines.CancellationException
+import it.miotreno.core.schermate.ContoVista
+import it.miotreno.core.abbonamento.Conviene
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.layout.widthIn
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -111,7 +121,81 @@ class AzioniAbbonamento(
     val onCerca: () -> Unit = {},
     val onRimuovi: () -> Unit = {},
     val onAggiungi: () -> Unit = {},
+    /** «Ti conviene?»: il biglietto, l'abbonamento al mese e i viaggi, come li scrive l'utente. */
+    val onConto: (String?, String?, Int?) -> Unit = { _, _, _ -> },
 )
+
+/** «Ti conviene l'abbonamento?»: i tre numeri, da correggere, e la risposta. */
+@Composable
+private fun SchedaConto(c: ContoVista, onConto: (String?, String?, Int?) -> Unit) {
+    val p = colori
+    TitoloGruppo(Testi.t(Chiave.CONTO_TITOLO), sopra = 4)
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.superficie).border(1.dp, p.divisore, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(c.tratta, style = stile(15, FontWeight.Medium, p.testo))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CampoPrezzo(Testi.t(Chiave.CONTO_BIGLIETTO), c.biglietto, c.tratta, Modifier.weight(1f)) { onConto(it, null, null) }
+            CampoPrezzo(Testi.t(Chiave.CONTO_MESE), c.mese, c.tratta, Modifier.weight(1f)) { onConto(null, it, null) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(Testi.t(Chiave.CONTO_VIAGGI), style = stile(15, colore = p.testo))
+                Text(c.notaViaggi, style = stile(12, colore = p.testo2))
+            }
+            TastoConto("−", Testi.t(Chiave.CONTO_MENO)) { onConto(null, null, c.viaggi - 1) }
+            Text(
+                c.viaggi.toString(), style = stile(18, FontWeight.Bold, p.testo, cifreUguali = true), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.widthIn(min = 36.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            TastoConto("+", Testi.t(Chiave.CONTO_PIU)) { onConto(null, null, c.viaggi + 1) }
+        }
+        val titolo = c.titolo
+        if (titolo != null) Column(
+            Modifier.fillMaxWidth().background(if (c.conviene) p.tonale else p.neutroSfondo, RoundedCornerShape(12.dp)).padding(12.dp).semantics(mergeDescendants = true) { },
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(titolo, style = stile(16, FontWeight.Bold, if (c.conviene) p.suTonale else p.testo))
+            c.testo?.let { Text(it, style = stile(14, colore = p.testo)) }
+            c.soglia?.let { Text(it, style = stile(13, colore = p.testo2)) }
+        }
+        Text(Testi.t(Chiave.CONTO_NOTA), style = stile(12, colore = p.testo2))
+    }
+}
+
+/** Un prezzo che si può correggere; quello trovato da solo arriva finché non si scrive. */
+@Composable
+private fun CampoPrezzo(etichetta: String, valore: String, tratta: String, modifier: Modifier, onScritto: (String) -> Unit) {
+    val p = colori
+    var testo by remember(tratta) { mutableStateOf(valore) }
+    var toccato by remember(tratta) { mutableStateOf(false) }
+    if (!toccato && testo != valore) testo = valore
+    OutlinedTextField(
+        value = testo,
+        onValueChange = { nuovo ->
+            toccato = true
+            testo = nuovo.filter { it.isDigit() || it == ',' || it == '.' }.take(7)
+            onScritto(testo)
+        },
+        label = { Text(etichetta, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        suffix = { Text("€") },
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = p.bordo, focusedBorderColor = p.primario),
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun TastoConto(segno: String, descrizione: String, onClick: () -> Unit) {
+    val p = colori
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(p.tonale).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = descrizione },
+        contentAlignment = Alignment.Center,
+    ) { Text(segno, style = stile(20, FontWeight.Medium, p.suTonale)) }
+}
 
 /** Abbonamento come nella tavola M3-Abbonamento (con [a] null: nessun abbonamento ancora). */
 @Composable
@@ -126,6 +210,7 @@ fun ContenutoAbbonamento(
     bonusBuono: Boolean,
     statoSpese: String?,
     azioni: AzioniAbbonamento,
+    conto: ContoVista? = null,
 ) {
     val p = colori
     var conferma by remember { mutableStateOf(false) }
@@ -138,6 +223,7 @@ fun ContenutoAbbonamento(
             if (a == null) {
                 Text(Testi.t(Chiave.ABBONAMENTO_NESSUNO), style = stile(15, colore = p.testo2), modifier = Modifier.padding(vertical = 8.dp))
                 PulsantePienoLargo(Testi.t(Chiave.ABBONAMENTO_AGGIUNGI), azioni.onAggiungi)
+                if (conto != null) SchedaConto(conto, azioni.onConto)
                 return@Column
             }
             val giorni = a.giorniAllaScadenza(adessoMs)
@@ -209,6 +295,8 @@ fun ContenutoAbbonamento(
                 }
             }
 
+            if (conto != null) SchedaConto(conto, azioni.onConto)
+
             Text(Testi.t(Chiave.ABBONAMENTO_RINNOVA_NOTA), style = stile(12, colore = p.testo2).copy(lineHeight = 17.4.sp), modifier = Modifier.padding(horizontal = 2.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PulsanteContorno(Testi.t(Chiave.CERCA_UN_TRENO), null, azioni.onCerca, Modifier.weight(1f))
@@ -261,7 +349,21 @@ fun SchermataAbbonamento(
     val v = remember(stato, viaggi) { Abbonamenti.pagina(dati, abbonamenti, viaggi, adesso) }
     val anticipo = remember(stato) { dati.anticipoRinnovo }
     val permesso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    // «Ti conviene?»: il biglietto di domani su lefrecce.it, se non l'ha già scritto l'utente.
+    var trovato by remember { mutableStateOf<Int?>(null) }
+    val conto = remember(stato, viaggi, trovato) { Abbonamenti.conto(dati, stato, viaggi, trovato, adesso) }
+    LaunchedEffect(conto?.tratta) {
+        if (conto == null || conto.biglietto.isNotEmpty()) return@LaunchedEffect
+        trovato = try {
+            Conviene.biglietto(app.leFrecce, conto.da, conto.a, conto.veloce, adessoMs())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
     ContenutoAbbonamento(
+        conto = conto,
         a = a,
         adessoMs = adesso,
         anticipo = anticipo,
@@ -288,6 +390,7 @@ fun SchermataAbbonamento(
             onCerca = { a?.let(onCerca) },
             onRimuovi = { a?.let { dati.togliAbbonamento(it.id) } },
             onAggiungi = onAggiungi,
+            onConto = { biglietto, mese, quanti -> conto?.let { Abbonamenti.scriviConto(dati, it, biglietto, mese, quanti) } },
         ),
     )
 }

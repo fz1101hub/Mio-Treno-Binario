@@ -77,6 +77,9 @@ struct Radice: View {
                 if url.host() == "stazione", let dove { ambiente.daAprire = "stazione:" + dove }
             }
             .avvisino($messaggio)
+            .sheet(isPresented: Binding(get: { ambiente.daMandare != nil }, set: { if !$0 { ambiente.daMandare = nil } })) {
+                FoglioCondividi(testo: ambiente.daMandare ?? "").presentationDetents([.medium, .large])
+            }
             // Anche con la «Vista semplice» o al primo avvio: treno seguito, promemoria e copie non dipendono da cosa si vede.
             .onChange(of: fase, initial: true) { _, nuova in cambiata(nuova) }
     }

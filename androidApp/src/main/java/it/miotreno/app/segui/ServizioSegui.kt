@@ -230,9 +230,16 @@ class ServizioSegui : Service() {
             .setSilent(locali.inSilenzio(adessoMs()))
             .setAutoCancel(true)
             .setContentIntent(apri)
+            // «Avvisa chi ti aspetta»: apre la scelta di chi e con quale app, con il messaggio già scritto. Da solo non parte niente.
+            .apply { avviso.messaggio?.let { addAction(0, Testi.t(Chiave.AVVISA_CHI_ASPETTA), manda(it)) } }
             .build()
         runCatching { NotificationManagerCompat.from(this).notify(ID_AVVISO + avviso.tipo.ordinal, n) }
     }
+
+    private fun manda(messaggio: String): PendingIntent = PendingIntent.getActivity(
+        this, 41, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, messaggio), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     /** Con «Piano B» acceso, l'avviso di un treno soppresso o molto in ritardo apre le alternative. */
     private fun pianoB(avviso: AvvisoSeguito, treno: TrenoSeguito, a: Andamento): String? {

@@ -80,6 +80,17 @@ final class PianoViaggio: ObservableObject {
         a = x
     }
 
+    /// Una gita da «Dove vado in giornata»: andata e ritorno nello stesso giorno.
+    func apri(_ g: ApriGita) {
+        da = g.da
+        a = g.a
+        giorno = g.giorno
+        ora = (g.ora, g.minuto)
+        andataRitorno = true
+        alRitorno = false
+        tornaScelto = g.ritorno
+    }
+
     func subito() {
         giorno = 0
         ora = nil

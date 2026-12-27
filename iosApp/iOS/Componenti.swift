@@ -655,6 +655,14 @@ struct RiquadroImpostazioni: View {
     }
 }
 
+/// Il foglio di iOS per mandare un testo a chi si vuole.
+struct FoglioCondividi: UIViewControllerRepresentable {
+    let testo: String
+
+    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [testo], applicationActivities: nil) }
+    func updateUIViewController(_ controllore: UIActivityViewController, context: Context) {}
+}
+
 /// Apre un indirizzo o un luogo in un'altra app.
 @MainActor
 enum Apri {
@@ -749,15 +757,32 @@ final class Tocchi: NSObject, UNUserNotificationCenterDelegate {
     static let shared = Tocchi()
     /// La chiave di userInfo con la schermata da aprire («mattino», «avvisi», «pianoB:…»).
     nonisolated static let dove = "apri"
+    /// Il messaggio pronto di «Avvisa chi ti aspetta», e le notifiche che ne hanno il pulsante.
+    nonisolated static let messaggio = "messaggio"
+    nonisolated static let conMessaggio = "conMessaggio"
 
-    func avvia() { UNUserNotificationCenter.current().delegate = self }
+    func avvia() {
+        UNUserNotificationCenter.current().delegate = self
+        aggiornaPulsanti()
+    }
+
+    /// I nomi dei pulsanti nelle notifiche, nella lingua di adesso.
+    func aggiornaPulsanti() {
+        let avvisa = UNNotificationAction(identifier: Self.messaggio, title: t(.avvisaChiAspetta), options: [.foreground])
+        UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: Self.conMessaggio, actions: [avvisa], intentIdentifiers: [])])
+    }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions { [.banner, .list, .sound] }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let dove = response.notification.request.content.userInfo[Tocchi.dove] as? String else { return }
+        let info = response.notification.request.content.userInfo
+        if response.actionIdentifier == Tocchi.messaggio, let testo = info[Tocchi.messaggio] as? String {
+            await MainActor.run { Ambiente.condiviso.daMandare = testo }
+            return
+        }
+        guard let dove = info[Tocchi.dove] as? String else { return }
         await MainActor.run { Ambiente.condiviso.daAprire = dove }
     }
 }

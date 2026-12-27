@@ -2,6 +2,7 @@ package it.miotreno.core
 
 import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.abbonamento.BonusAbbonamento
+import it.miotreno.core.abbonamento.Conviene
 import it.miotreno.core.abbonamento.Spese730
 import it.miotreno.core.abbonamento.TipoAbbonamento
 import it.miotreno.core.dati.DatiUtente
@@ -13,6 +14,7 @@ import it.miotreno.core.sincro.Registro
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.viaggi.Viaggio
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -128,5 +130,49 @@ class AbbonamentoTest {
         assertTrue(e.mesi.size in 12..13)
         assertEquals(2, e.mesi.first().disservizi)
         assertTrue(e.chiedibileDaMs > annuale.scadenzaMs)
+    }
+
+    private fun viaggio(giorniFa: Int, da: String, a: String, categoria: String = "REG", soppresso: Boolean = false) =
+        Viaggio("$giorniFa-$da-$categoria", "$categoria 1", categoria, da, a, adesso - giorniFa * 86_400_000L, 0, soppresso)
+
+    @Test
+    fun tiConviene() {
+        Testi.lingua = Lingua.IT
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        fun conto(viaggi: List<Viaggio> = emptyList(), trovato: Int? = null) = Abbonamenti.conto(dati, dati.registro.stato, viaggi, trovato, adesso)
+        // Senza abbonamento e senza tratte non c'è niente da confrontare; con una tratta mancano i prezzi.
+        assertEquals(null, conto())
+        dati.aggiungiTratta(da, a)
+        assertEquals(null, conto()?.titolo)
+        assertEquals(40, conto()?.viaggi)
+        // Il biglietto da lefrecce.it, l'abbonamento scritto da chi usa l'app: 40 × 2,10 = 84 contro 55.
+        Abbonamenti.scriviConto(dati, conto()!!, mese = "55")
+        val c = conto(trovato = 210)!!
+        assertEquals(listOf("2,10", "55,00"), listOf(c.biglietto, c.mese))
+        assertTrue(c.conviene)
+        assertEquals("L'abbonamento ti conviene", c.titolo)
+        assertTrue("84,00" in c.testo!! && "29,00" in c.testo!!, c.testo)
+        assertTrue("da 27 viaggi" in c.soglia!!, c.soglia) // 26 × 2,10 = 54,60; 27 × 2,10 = 56,70
+        // Con pochi viaggi convengono i biglietti, e il biglietto scritto a mano vince su quello trovato.
+        Abbonamenti.scriviConto(dati, c, biglietto = "2", viaggi = 10)
+        val d = conto(trovato = 210)!!
+        assertFalse(d.conviene)
+        assertEquals("Ti convengono i biglietti", d.titolo)
+        assertTrue("35,00" in d.testo!!, d.testo)
+        // Un prezzo cancellato torna a quello trovato.
+        Abbonamenti.scriviConto(dati, d, biglietto = "")
+        assertEquals("2,10", conto(trovato = 210)?.biglietto)
+    }
+
+    @Test
+    fun iViaggiDelMeseVengonoDalDiario() {
+        val casa = da.nomeBello
+        val lavoro = a.nomeBello
+        val diario = listOf(viaggio(1, casa, lavoro), viaggio(2, lavoro, casa), viaggio(3, casa, lavoro, soppresso = true), viaggio(4, casa, "Napoli Centrale"), viaggio(5, casa, lavoro, "FR"), viaggio(40, casa, lavoro))
+        assertEquals(2, Conviene.viaggiDelMese(diario, da, a, false, adesso))
+        assertEquals(3, Conviene.viaggiDelMese(diario, da, a, true, adesso))
+        // Un diario appena cominciato non basta per dirlo.
+        assertEquals(null, Conviene.viaggiDelMese(diario.take(5), da, a, false, adesso))
+        assertEquals(2500, Conviene.alMese(Abbonamento.nuovo(TipoAbbonamento.ANNUALE, da, a, adesso, 30000)))
     }
 }

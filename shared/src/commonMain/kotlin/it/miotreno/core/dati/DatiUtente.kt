@@ -3,6 +3,7 @@ package it.miotreno.core.dati
 import it.miotreno.core.citta.FermataSalvata
 import it.miotreno.core.citta.Luogo
 import it.miotreno.core.abbonamento.Abbonamento
+import it.miotreno.core.abbonamento.ContoAbbonamento
 import it.miotreno.core.agenda.ViaggioInProgramma
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
@@ -281,6 +282,11 @@ class DatiUtente(val registro: Registro) {
     fun salvaAbbonamento(abbonamento: Abbonamento) =
         registro.imposta(ABBONAMENTO + abbonamento.id, json.encodeToString(abbonamento))
 
+    /** «Ti conviene?»: i prezzi e i viaggi scritti dall'utente. */
+    var contoAbbonamento: ContoAbbonamento?
+        get() = registro.valore(CONTO_ABBONAMENTO)?.let { runCatching { json.decodeFromString<ContoAbbonamento>(it) }.getOrNull() }
+        set(valore) = registro.imposta(CONTO_ABBONAMENTO, valore?.let { json.encodeToString(it) })
+
     fun togliAbbonamento(id: String) = registro.cancella(ABBONAMENTO + id)
 
     /** Quanti giorni prima della scadenza ricordare il rinnovo (1, 3 o 7; 0 = nessun promemoria, all'inizio). */
@@ -406,6 +412,7 @@ class DatiUtente(val registro: Registro) {
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
         const val PREFERENZE_VIAGGIO = "preferenze/viaggio"
         const val RITORNO = "impostazioni/ritornoDalle13"
+        const val CONTO_ABBONAMENTO = "abbonamento/conto"
         const val PARTI_DA_ABBONAMENTO = "abbonamento/partiDaTratta"
         const val SOLO_TRENI_VALIDI = "abbonamento/soloTreniValidi"
         const val RICORDA_INDENNIZZO = "abbonamento/ricordaIndennizzo"

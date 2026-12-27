@@ -41,11 +41,14 @@ riusa deve citare SNCF e condividere allo stesso modo quella parte. Lo script ch
 
 Le Marche ci sono nel punto di accesso nazionale, ma la Regione li pubblica come «non commerciale, non opere derivate»: qui non si usano.
 
+I ritardi in diretta (GTFS-Realtime) sono di Roma Mobilità, GTT, ACTV, TEP e Regione Toscana, con le stesse licenze degli orari: l'app li legge
+direttamente e non li ripubblica. I file `.vivo` contengono solo i codici che servono per abbinarli all'orario.
+
 Mio Treno è gratuita e senza pubblicità: chi ne ricava qualcosa di commerciale deve togliere i dati di GTT o chiedere a loro.
 
 ## Altro
 
-- **Dal vivo**, letti dall'app e mai ripubblicati: ViaggiaTreno, lefrecce.it, Italo in Viaggio, RFI, Ministero dei Trasporti, Open-Meteo (CC BY 4.0),
+- **Dal vivo**, letti dall'app e mai ripubblicati: ViaggiaTreno, lefrecce.it, Italo in Viaggio, RFI, Ministero dei Trasporti (scioperi.mit.gov.it), Open-Meteo (CC BY 4.0),
   transport.opendata.ch, SNCF e Trenitalia France (transport.data.gouv.fr).
 - **Statistiche di puntualità**: raccolte dal progetto [Binario](https://github.com/fz1101hub/binario) dagli andamenti di ViaggiaTreno. Non sono ufficiali.
 - **`stazioni_curato.json`**: nomi, codici e coordinate delle stazioni messi insieme per il progetto Binario da ViaggiaTreno e dagli orari pubblicati qui sopra.

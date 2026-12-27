@@ -37,6 +37,7 @@ object PerTe {
     const val IMPOSTAZIONI = "impostazioni"
     const val AGENDA = "agenda"
     const val ALTRE_FERROVIE = "altreFerrovie"
+    const val GITA = "gita"
 
     /** Oltre questi minuti a piedi non si scrive (la stazione è lontana da dove sei adesso). */
     const val MASSIMO_A_PIEDI = 45
@@ -85,6 +86,7 @@ object PerTe {
         }
         if (dati.attiva(Funzione.SALA_BLU)) add(VocePerTe(ACCESSIBILITA, Testi.t(Chiave.SALA_BLU_TITOLO), Testi.t(Chiave.SALA_BLU_LINK)))
         add(VocePerTe(AGENDA, Testi.t(Chiave.AGENDA_TITOLO), SchedaAgenda.sotto(dati.viaggiInProgramma(adessoMs), adessoMs)))
+        add(VocePerTe(GITA, Testi.t(Chiave.GITA_TITOLO), Testi.t(Chiave.GITA_SOTTO)))
         add(VocePerTe(ORARI, Testi.t(Chiave.ORARI_SALVATI), Testi.t(Chiave.ORARI_SALVATI_SOTTO, orariSalvati.toString())))
         add(VocePerTe(ALTRE_FERROVIE, Testi.t(Chiave.ALTRE_FERROVIE), Testi.t(Chiave.ALTRE_FERROVIE_NOTA)))
         add(VocePerTe(IMPOSTAZIONI, Testi.t(Chiave.SCHEDA_IMPOSTAZIONI), Testi.t(Chiave.IMPOSTAZIONI_SOTTO)))
@@ -199,6 +201,7 @@ object Fonti {
         // Dove l'orario non c'è o è a metà si dice: chi non vede il suo bus deve sapere perché.
         val nota = listOfNotNull(
             Testi.t(Chiave.FONTE_CITTA_NOTA, reti?.citta.orEmpty().size.toString(), chi.joinToString("; ")),
+            Testi.t(Chiave.FONTE_CITTA_DIRETTA).takeIf { reti?.citta.orEmpty().any { it.vivo != null } },
             reti?.citta.orEmpty().filter { it.parziale }.takeIf { it.isNotEmpty() }?.let { l -> Testi.t(Chiave.CITTA_PARZIALI, l.joinToString(", ") { it.nome }) },
             reti?.mancano.orEmpty().takeIf { it.isNotEmpty() }?.let { Testi.t(Chiave.CITTA_MANCANO, it.joinToString(", ")) },
         ).joinToString("\n")

@@ -13,6 +13,9 @@ import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.seguito.TrattoSeguente
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.Registro
+import it.miotreno.core.testi.Lingua
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tempo.OraRoma
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -272,5 +275,19 @@ class SeguitoTest {
     private companion object {
         /** Martedì 1 dicembre 2026, 17:00. */
         const val BASE = 1_796_140_800_000L
+    }
+
+    @Test
+    fun ilMessaggioPerChiTiAspetta() {
+        Testi.lingua = Lingua.IT
+        val f = arrayOf(fermata("A", 0, passata = true), fermata("B", 30), fermata("C", 60))
+        val t = Seguito.daAndamento(treno(0, *f)).copy(scendi = "S-B")
+        // In orario non c'è niente da dire; con dodici minuti si dice quando arrivi dove scendi, non al capolinea.
+        assertNull(Seguito.messaggio(t, treno(4, *f)))
+        val m = Seguito.messaggio(t, treno(12, *f))!!
+        assertTrue("REG 3214" in m && "12 min" in m && OraRoma.oraMinuti(BASE + 42 * 60_000L) in m, m)
+        // Già sceso: non serve più.
+        assertNull(Seguito.messaggio(t, treno(12, fermata("A", 0, true), fermata("B", 30, true), fermata("C", 60))))
+        assertTrue("soppresso" in Seguito.messaggio(t, treno(0, *f).copy(soppresso = true))!!)
     }
 }

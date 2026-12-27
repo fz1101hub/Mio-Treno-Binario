@@ -3,6 +3,8 @@ package it.miotreno.core.abbonamento
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.preferenze.PreferenzeViaggio
+import it.miotreno.core.preferenze.TipoPreferenza
 import it.miotreno.core.regole.Indennizzo
 import it.miotreno.core.regole.Puntualita
 import it.miotreno.core.tempo.OraRoma
@@ -115,6 +117,53 @@ data class Abbonamento(
     }
 }
 
+/** Che cosa ha scritto l'utente in «Ti conviene?»: i prezzi di una tratta e quante volte la fa al mese; null: si usa quello che si sa già. */
+@Serializable
+data class ContoAbbonamento(val tratta: String, val bigliettoCentesimi: Int? = null, val meseCentesimi: Int? = null, val viaggi: Int? = null)
+
+/** Biglietti o abbonamento: [risparmio] è quanto si risparmia al mese con l'abbonamento (sotto zero: con i biglietti). */
+data class EsitoConto(val spesaBiglietti: Int, val risparmio: Int, /** Da quanti viaggi al mese l'abbonamento costa meno. */ val daViaggi: Int)
+
+/**
+ * «Ti conviene?»: i viaggi di un mese per il prezzo di un biglietto, confrontati con l'abbonamento. Il biglietto è quello dei
+ * regionali su lefrecce.it, l'abbonamento lo scrive l'utente (ogni regione ha le sue tariffe), i viaggi sono quelli del diario.
+ */
+object Conviene {
+    fun esito(viaggi: Int, bigliettoCentesimi: Int, meseCentesimi: Int): EsitoConto =
+        EsitoConto(viaggi * bigliettoCentesimi, viaggi * bigliettoCentesimi - meseCentesimi, meseCentesimi / bigliettoCentesimi + 1)
+
+    /** I viaggi fatti sulla tratta negli ultimi trenta giorni; null se il diario ha meno di due settimane e non basta per dirlo. */
+    fun viaggiDelMese(viaggi: List<Viaggio>, da: Stazione, a: Stazione, veloce: Boolean, adessoMs: Long): Int? {
+        val primo = viaggi.minOfOrNull { it.partenzaMs } ?: return null
+        if (adessoMs - primo < 14 * GIORNO) return null
+        fun fra(v: Viaggio, x: Stazione, y: Stazione) = LeFrecce.somiglianza(x.nomeBello, v.da) > 0.85 && LeFrecce.somiglianza(y.nomeBello, v.a) > 0.85
+        return viaggi.count {
+            it.partenzaMs in adessoMs - 30 * GIORNO until adessoMs && !it.soppresso && (veloce || !BonusAbbonamento.altaVelocita(it)) && (fra(it, da, a) || fra(it, a, da))
+        }.takeIf { it > 0 }
+    }
+
+    /** Quanto costa al mese un abbonamento salvato: un dodicesimo di quello annuale. */
+    fun alMese(a: Abbonamento): Int? = a.prezzoCentesimi?.let {
+        when (a.tipoAbbonamento) {
+            TipoAbbonamento.SETTIMANALE -> it * 52 / 12
+            TipoAbbonamento.MENSILE -> it
+            TipoAbbonamento.ANNUALE -> it / 12
+        }
+    }
+
+    /** Il biglietto più economico di domani su un treno su cui l'abbonamento vale; null se non si sa. */
+    @Throws(Exception::class)
+    suspend fun biglietto(leFrecce: LeFrecce, da: Stazione, a: Stazione, veloce: Boolean, adessoMs: Long): Int? {
+        val idDa = leFrecce.idDi(da) ?: return null
+        val idA = leFrecce.idDi(a) ?: return null
+        val domani = OraRoma.mezzanotte(adessoMs) + 32 * 3_600_000L
+        return leFrecce.soluzioni(idDa, idA, domani).filter { s -> veloce || s.tratte.all { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.REGIONALI } }
+            .mapNotNull { it.prezzoCentesimi }.filter { it > 0 }.minOrNull()
+    }
+
+    private const val GIORNO = 86_400_000L
+}
+
 /** Detrazione degli abbonamenti al trasporto pubblico nel 730: 19% della spesa, fino a 250 euro di spesa. */
 object Spese730 {
     const val TETTO_CENTESIMI = 25_000
@@ -161,10 +210,11 @@ object BonusAbbonamento {
 
     fun disservizio(v: Viaggio): Boolean = v.soppresso || v.ritardo > RITARDO_MINUTI
 
+    internal fun altaVelocita(v: Viaggio): Boolean = v.categoria.trim().uppercase().let { Puntualita.freccia(it) || it == Italo.SIGLA || it == "ITALO" }
+
     /** Un viaggio che conta: con un treno su cui l'abbonamento vale, da o per una delle sue stazioni. */
     private fun dellaTratta(v: Viaggio, abbonamento: Abbonamento): Boolean {
-        val categoria = v.categoria.trim().uppercase()
-        if (Puntualita.freccia(categoria) || categoria == Italo.SIGLA || categoria == "ITALO") return false
+        if (altaVelocita(v)) return false
         val stazioni = listOf(abbonamento.da.nomeBello, abbonamento.a.nomeBello)
         return stazioni.any { s -> LeFrecce.somiglianza(s, v.da) > 0.85 || LeFrecce.somiglianza(s, v.a) > 0.85 }
     }

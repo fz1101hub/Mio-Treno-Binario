@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.app.widget.ScelteWidget
+import it.miotreno.core.schermate.SchedaGite
 import it.miotreno.core.schermate.TornoACasa
 import it.miotreno.core.schermate.SchedaPianoB
 import androidx.compose.foundation.layout.padding
@@ -94,6 +95,7 @@ fun AppMioTreno(app: MioTrenoApp) {
     var versoChiesto by rememberSaveable { mutableStateOf<String?>(null) }
     // «Bus e metro» in Partenze: se la si guarda, il luogo cercato (null: dove si è) e la fermata aperta.
     var conBus by rememberSaveable { mutableStateOf(false) }
+    var gitaDa by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var luogoFermate by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var fermataAperta by rememberSaveable(stateSaver = ricordo(FermataSalvata.serializer())) { mutableStateOf<FermataSalvata?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
@@ -269,6 +271,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             "lavoro" -> Chiave.LAVORO
                             "stazione" -> Chiave.SEG_STAZIONE
                             "indirizzoCasa" -> Chiave.ULTIMO_INDIRIZZO_CASA
+                            "gita" -> Chiave.GITA_PARTO_DA
                             else -> Chiave.PARTENZA_DA
                         },
                     ),
@@ -289,6 +292,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             }
                             "stazione" -> apriStazione(s)
                             "indirizzoCasa" -> dati.indirizzoCasa = TornoACasa.indirizzo(s)
+                            "gita" -> gitaDa = s
                             else -> piano.da = s
                         }
                         if (campo == "nuovaDa") {
@@ -457,6 +461,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onImpostazioni = { nav.vai("impostazioni") },
                     onAgenda = { nav.vai("agenda") },
                     onAltreFerrovie = { nav.vai("estero") },
+                    onGita = { nav.vai("gita") },
                     onIndirizzoCasa = { nav.vai("scegli/indirizzoCasa") },
                 )
             }
@@ -497,6 +502,19 @@ fun AppMioTreno(app: MioTrenoApp) {
             }
             composable("estero") {
                 SchermataEstero(app, onTreno = apriDettaglio, onRegionali = { nav.vai("regionali") }, onIndietro = { nav.indietro() })
+            }
+            composable("gita") {
+                SchermataGite(
+                    app = app,
+                    da = gitaDa ?: remember(stato) { SchedaGite.partenza(dati) },
+                    onDa = { nav.vai("scegli/gita") },
+                    onApri = { g ->
+                        if (nav.currentDestination?.route != "gita") return@SchermataGite
+                        piano.apri(g)
+                        nav.vai("risultati")
+                    },
+                    onIndietro = { nav.indietro() },
+                )
             }
             composable("regionali") {
                 SchermataRegionali(app, onIndietro = { nav.indietro() })

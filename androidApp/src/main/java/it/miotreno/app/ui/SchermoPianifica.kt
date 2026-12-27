@@ -65,6 +65,7 @@ import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.ricerca.Dettato
+import it.miotreno.core.schermate.ApriGita
 import it.miotreno.core.schermate.QuandoTorno
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SchedaPianifica
@@ -130,6 +131,17 @@ class PianoViaggio {
         val x = da
         da = a
         a = x
+    }
+
+    /** Una gita da «Dove vado in giornata»: andata e ritorno nello stesso giorno. */
+    fun apri(g: ApriGita) {
+        da = g.da
+        a = g.a
+        giorno = g.giorno
+        ora = g.ora to g.minuto
+        andataRitorno = true
+        alRitorno = false
+        tornaScelto = g.ritorno
     }
 
     /** Da adesso, oggi, solo andata (dalle scorciatoie dell'icona). */

@@ -286,27 +286,32 @@ struct ContenutoViaggio: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .scheda()
-            // Con un'altra strada da scegliere i pezzi di quella di prima non servono: si rivedono dopo la scelta.
+            // Con un'altra strada da scegliere il resto non serve: si rivede dopo la scelta.
             if rischio?.pulsante == nil, let strada = scheda.urbano, !strada.prima.isEmpty { StradaVista(righe: strada.prima) }
             if let rischio { RischioTreno(rischio: rischio, onCambia: onCambiaStrada, onAspetta: onAspetta) { treni } } else { treni }
-            if let strada = scheda.urbano {
-                if !strada.dopo.isEmpty { StradaVista(righe: strada.dopo) }
-                if let nota = strada.nota { Nota(testo: nota + ".") }
-            }
-            // Se la strada dopo il treno c'è già, le mappe non servono; senza treni non c'è niente da seguire.
-            if !scheda.tratti.isEmpty {
-                if scheda.urbano?.dopo.isEmpty != false {
-                    GruppoRighe {
-                        Button(action: onPoi) {
-                            RigaMenu(titolo: t(.poiFinoDestinazione), sotto: t(Apri.googleMaps ? .comeArrivoSotto : .comeArrivoGoogle), icona: ("mappin.and.ellipse", Binario.verde), esterno: true)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                PulsantePrimario(testo: t(futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
-            }
-            PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)
+            if rischio?.pulsante == nil { dopoITreni }
         }
+    }
+
+    @ViewBuilder
+    private var dopoITreni: some View {
+        if let strada = scheda.urbano {
+            if !strada.dopo.isEmpty { StradaVista(righe: strada.dopo) }
+            if let nota = strada.nota { Nota(testo: nota + ".") }
+        }
+        // Se la strada dopo il treno c'è già, le mappe non servono; senza treni non c'è niente da seguire.
+        if !scheda.tratti.isEmpty {
+            if scheda.urbano?.dopo.isEmpty != false {
+                GruppoRighe {
+                    Button(action: onPoi) {
+                        RigaMenu(titolo: t(.poiFinoDestinazione), sotto: t(Apri.googleMaps ? .comeArrivoSotto : .comeArrivoGoogle), icona: ("mappin.and.ellipse", Binario.verde), esterno: true)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            PulsantePrimario(testo: t(futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
+        }
+        PulsanteSecondario(testo: t(.salvaOrario), azione: onSalva)
     }
 
     private var treni: some View {

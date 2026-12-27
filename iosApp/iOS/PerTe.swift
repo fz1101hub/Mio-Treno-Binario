@@ -6,7 +6,7 @@ import SwiftUI
 enum DestinazionePerTe: Hashable {
     case preferiti, treno, inViaggio, mattino, puntualita, mese, anno, lavori, cambio, accessibilita, orari
     case impostazioni, funzioni, informazioni, fonti, privacy, sincronizzazione, siri
-    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo, allinea, copie, agenda, estero, regionali
+    case abbonamento, bonus, spese, lavoro, sveglia, preferenze, avvisi, indennizzo, allinea, copie, agenda, estero, regionali, gita, risultati
     /// Il treno di oggi con quel numero, dal promemoria di un viaggio.
     case trenoNumero(Int32)
     /// «codice|nome|codice|nome|numero», dalla notifica del treno seguito.
@@ -77,13 +77,14 @@ struct ContenutoPerTe<Altro: View>: View {
         if chiave.hasPrefix(PerTe.shared.TRATTA) { return Binario.verdeTratte }
         let ogniGiorno = [PerTe.shared.PREFERITI, PerTe.shared.SEGUITO, PerTe.shared.MATTINO, PerTe.shared.LAVORI, PerTe.shared.CAMBIO]
         if ogniGiorno.contains(chiave) { return Binario.arancio }
-        if [PerTe.shared.AGENDA, PerTe.shared.ORARI, PerTe.shared.ALTRE_FERROVIE].contains(chiave) { return Color(esadecimale: 0x0E7490) }
+        if [PerTe.shared.AGENDA, PerTe.shared.ORARI, PerTe.shared.ALTRE_FERROVIE, PerTe.shared.GITA].contains(chiave) { return Color(esadecimale: 0x0E7490) }
         return chiave == PerTe.shared.IMPOSTAZIONI ? Color(esadecimale: 0x6C6C70) : Binario.viola
     }
 }
 
 struct VistaPerTe: View {
     @EnvironmentObject private var ambiente: Ambiente
+    @EnvironmentObject private var piano: PianoViaggio
     @Binding var percorso: [DestinazionePerTe]
     let onStazione: (Stazione) -> Void
     let onTratta: (String) -> Void
@@ -177,6 +178,12 @@ struct VistaPerTe: View {
         case .copie: VistaCopie()
         case .agenda: VistaAgenda(onCerca: onCerca)
         case .estero: VistaEstero(onRegionali: { percorso.append(.regionali) })
+        case .gita:
+            VistaGite { g in
+                piano.apri(g)
+                percorso.append(.risultati)
+            }
+        case .risultati: VistaRisultati(piano: piano)
         case .regionali: VistaRegionali()
         case .trenoNumero(let n): VistaTrenoNumero(numero: n)
         case .siri: VistaSiri()
@@ -206,7 +213,7 @@ struct VistaPerTe: View {
         let dove: [String: DestinazionePerTe] = [
             p.PREFERITI: .preferiti, p.SEGUITO: .inViaggio, p.MATTINO: .mattino, p.PUNTUALITA: .puntualita, p.MESE: .mese, p.ANNO: .anno,
             p.LAVORI: .lavori, p.CAMBIO: .cambio, p.ACCESSIBILITA: .accessibilita, p.ORARI: .orari, p.IMPOSTAZIONI: .impostazioni,
-            p.AGENDA: .agenda, p.ALTRE_FERROVIE: .estero,
+            p.AGENDA: .agenda, p.ALTRE_FERROVIE: .estero, p.GITA: .gita,
         ]
         guard let d = dove[chiave] else { return }
         // Senza un treno seguito si va a cercarne uno.

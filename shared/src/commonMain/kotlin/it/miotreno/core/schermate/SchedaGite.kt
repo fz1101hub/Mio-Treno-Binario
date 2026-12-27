@@ -1,0 +1,116 @@
+package it.miotreno.core.schermate
+
+import it.miotreno.core.citta.Punto
+import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.gita.Gite
+import it.miotreno.core.gita.Meta
+import it.miotreno.core.gita.SceltaGita
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.preferenze.PreferenzeViaggio
+import it.miotreno.core.preferenze.TipoPreferenza
+import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
+import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.ProssimiTreni
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+// «Dove vado in giornata», uguale su Android e iPhone.
+
+/** Una scelta fra le pillole: il valore e come si scrive. */
+data class SceltaPillola(val valore: Int, val nome: String)
+
+/** «Latina», «32 min · primo treno 7:06», «21:00», «arrivi 21:34». */
+data class RigaMeta(val meta: Meta, val nome: String, val sotto: String, val ritorno: String, val arrivo: String, val voce: String)
+
+data class GruppoMete(val titolo: String, val mete: List<RigaMeta>)
+
+data class PaginaGite(
+    /** «77 mete con treno diretto». */
+    val quante: String,
+    val gruppi: List<GruppoMete>,
+    /** Perché non c'è niente, o che cosa manca. */
+    val messaggio: String?,
+    val nota: String?,
+    /** L'orario si sta ancora aprendo: si riprova fra poco. */
+    val riprova: Boolean = false,
+)
+
+/** Che cosa chiedere a Pianifica: da dove, per dove, il giorno, l'ora dell'andata e il ritorno. */
+data class ApriGita(val da: Stazione, val a: Stazione, val giorno: Int, val ora: Int, val minuto: Int, val ritorno: QuandoTorno)
+
+object SchedaGite {
+    const val DURATA = 90
+    const val ENTRO = 22
+
+    /** Quante mete si vedono per gruppo prima di «Altre 12». */
+    const val VISIBILI = 6
+
+    /** Da dove si parte: la prima tratta, o una stazione preferita. */
+    fun partenza(dati: DatiUtente): Stazione? = dati.tratte().firstOrNull()?.da ?: dati.stazioniPreferite().firstOrNull()
+
+    /** «Oggi», «Domani», «mar 29»: una settimana. Dopo le tre del pomeriggio non si comincia da oggi. */
+    fun giorni(adessoMs: Long): List<SceltaPillola> = (primoGiorno(adessoMs)..7).map { g ->
+        val d = OraRoma.daEpoch(OraRoma.mezzanotte(adessoMs) + g * 86_400_000L + 12 * 3_600_000L)
+        SceltaPillola(
+            g,
+            when (g) {
+                0 -> Testi.t(Chiave.OGGI)
+                1 -> Testi.t(Chiave.DOMANI)
+                else -> Formati.nomeGiorno(OraRoma.giornoSettimana(OraRoma.giorniDaData(d.anno, d.mese, d.giorno))).take(3) + " " + d.giorno
+            },
+        )
+    }
+
+    private fun primoGiorno(adessoMs: Long): Int = if (OraRoma.daEpoch(adessoMs).ora < 15) 0 else 1
+
+    /** Il giorno proposto: il primo dell'elenco. */
+    fun giornoProposto(adessoMs: Long): Int = primoGiorno(adessoMs)
+
+    fun durate(): List<SceltaPillola> = listOf(60, 90, 120, 180).map { SceltaPillola(it, Formati.durataCorta(it)) }
+
+    fun rientri(): List<SceltaPillola> = listOf(18, 20, 22, 24).map { SceltaPillola(it, it.toString()) }
+
+    /** Le mete da [da] nel [giorno] (da oggi), con al massimo [durata] minuti di treno e il ritorno entro le [entro]. */
+    @Throws(Exception::class)
+    suspend fun pagina(da: Stazione, giorno: Int, durata: Int, entro: Int, preferenze: PreferenzeViaggio, adessoMs: Long): PaginaGite = withContext(Dispatchers.Default) {
+        val o = ProssimiTreni.calcolo?.orario
+        val nodo = o?.nodo(da.codice)
+        if (o == null || nodo == null) return@withContext PaginaGite("", emptyList(), Testi.t(if (o == null) Chiave.GITA_SENZA_ORARIO else Chiave.GITA_STAZIONE_IGNOTA), null, riprova = o == null)
+        val oggi = OraRoma.daEpoch(adessoMs)
+        val dalle = if (giorno == 0) maxOf(INIZIO, oggi.ora * 60 + oggi.minuto + PRIMA_DI_PARTIRE) else INIZIO
+        val evitati = TipoPreferenza.entries.filterTo(HashSet()) { preferenze.stato(it) == PreferenzeViaggio.EVITATO }
+        val scelta = SceltaGita(da, OraRoma.giorniDaData(oggi.anno, oggi.mese, oggi.giorno).toInt() + giorno, dalle, entro * 60, durata, evitati)
+        val mete = Gite.cerca(o, scelta)
+        val limiti = SOGLIE.filter { it < durata } + durata
+        val gruppi = limiti.mapIndexedNotNull { i, massimo ->
+            val sue = mete.filter { it.minuti in (limiti.getOrNull(i - 1)?.plus(1) ?: 0)..massimo }
+            if (sue.isEmpty()) null else GruppoMete(Testi.t(Chiave.GITA_FINO_A, Formati.durataCorta(massimo)), sue.map(::riga))
+        }
+        val incompleto = o.incompletoVicino(Punto(o.nodi[nodo].latitudine, o.nodi[nodo].longitudine))
+        PaginaGite(
+            quante = Testi.t(if (mete.size == 1) Chiave.GITA_UNA_META else Chiave.GITA_METE, mete.size.toString()), gruppi = gruppi,
+            messaggio = if (mete.isEmpty()) Testi.t(Chiave.GITA_NESSUNA) else null, nota = listOfNotNull(Chiave.GITA_NOTA, Chiave.GITA_SENZA_EVITATI.takeIf { evitati.isNotEmpty() }, Chiave.GITA_INCOMPLETA.takeIf { incompleto }).joinToString(" ", transform = Testi::t),
+        )
+    }
+
+    private fun riga(m: Meta): RigaMeta {
+        val nome = m.stazione.nomeBello
+        val sotto = Formati.durataCorta(m.minuti) + " · " + Testi.t(Chiave.GITA_PRIMO_TRENO, OraRoma.oraMinuti(m.andata.parteMs))
+        val ritorno = OraRoma.oraMinuti(m.ritorno.parteMs)
+        val arrivo = Testi.t(Chiave.GITA_ARRIVI, OraRoma.oraMinuti(m.ritorno.arrivaMs))
+        return RigaMeta(m, nome, sotto, ritorno, arrivo, listOf(nome, sotto, Testi.t(Chiave.GITA_ULTIMO_RITORNO) + " " + ritorno, arrivo).joinToString(", "))
+    }
+
+    /** Pianifica con l'andata dal primo treno, e il ritorno da un'ora prima dell'ultimo. */
+    fun apri(da: Stazione, giorno: Int, m: Meta): ApriGita {
+        val andata = OraRoma.daEpoch(m.andata.parteMs)
+        val torna = OraRoma.daEpoch(m.ritorno.parteMs - 3_600_000L)
+        return ApriGita(da, m.stazione, giorno, andata.ora, andata.minuto, QuandoTorno(giorno, torna.ora, torna.minuto))
+    }
+
+    private val SOGLIE = listOf(30, 60, 90, 120)
+    private const val INIZIO = 7 * 60
+    private const val PRIMA_DI_PARTIRE = 20
+}

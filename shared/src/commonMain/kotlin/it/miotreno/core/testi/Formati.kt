@@ -14,6 +14,13 @@ object Formati {
         }
     }
 
+    /** 60 → "1h", 90 → "1h 30m", 45 → "45 min": nelle pillole e nelle righe strette. */
+    fun durataCorta(minuti: Int): String = when {
+        minuti < 60 -> durata(minuti)
+        minuti % 60 == 0 -> "${minuti / 60}h"
+        else -> "${minuti / 60}h ${minuti % 60}m"
+    }
+
     /** 0 → "Diretto", 1 → "1 cambio", 2 → "2 cambi". */
     fun cambi(numero: Int): String = when {
         numero <= 0 -> Testi.t(Chiave.DIRETTO)

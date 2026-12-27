@@ -1,19 +1,20 @@
 # Informativa sulla privacy di Mio Treno
 
-*Ultimo aggiornamento: 25 dicembre 2026 · [English version below](#mio-treno-privacy-policy)*
+*Ultimo aggiornamento: 27 dicembre 2026 · [English version below](#mio-treno-privacy-policy)*
 
 Mio Treno è un'app gratuita e open source, senza pubblicità, senza account e senza server propri. Chi la sviluppa **non riceve
 nessun dato** su di te: non ci sono statistiche d'uso, identificativi pubblicitari o rapporti di errore.
 
 ## Che cosa resta sul telefono
 
-Tratte, stazioni e treni preferiti, viaggi fatti e in programma, orari salvati, abbonamenti, indirizzi cercati di recente e
-impostazioni stanno solo sul tuo dispositivo. Escono solo se lo decidi tu:
+Tratte, stazioni e treni preferiti, viaggi fatti e in programma, orari salvati, abbonamenti, fermate preferite, l'indirizzo di casa,
+indirizzi cercati di recente e impostazioni stanno solo sul tuo dispositivo. Escono solo se lo decidi tu:
 
 - con il **backup di Android** o di **iCloud** del telefono, se lo usi;
-- con **iCloud**, se accendi la sincronizzazione su iPhone (indirizzi recenti esclusi);
+- con **iCloud**, se accendi la sincronizzazione su iPhone (indirizzo di casa e indirizzi recenti esclusi);
 - verso il tuo **orologio**, tramite Google Play Services (Wear OS) o WatchConnectivity (Apple Watch);
-- con un **codice QR** o un **file**, se li mandi tu da «Allinea» o «Esporta tutti i dati».
+- con un **codice QR** o un **file**, se li mandi tu da «Allinea» o «Esporta tutti i dati» (senza l'indirizzo di casa);
+- con un **messaggio**, se tocchi «Avvisa chi ti aspetta»: il testo è pronto, ma lo mandi tu a chi vuoi, con l'app che scegli.
 
 Puoi cancellare tutto da Per te › Impostazioni › Informazioni › Privacy e dati › **Cancella tutto**, e gli indirizzi recenti anche da soli,
 dalla ricerca.
@@ -29,6 +30,7 @@ Le richieste vanno direttamente a chi pubblica i dati. Come ogni sito, chi rispo
 | Italo in Viaggio | stazioni e numeri dei treni | treni Italo |
 | RFI | stazione o numero del treno | binari, avvisi, accessibilità |
 | Ministero dei Trasporti | niente oltre alla richiesta | calendario degli scioperi |
+| Roma Mobilità, GTT, ACTV, TEP, Regione Toscana | niente oltre alla richiesta: né la fermata né dove sei | ritardi di bus e metro in quelle città, mentre guardi una fermata o un viaggio |
 | Open-Meteo | le coordinate della **stazione**, non le tue | meteo del mattino |
 | transport.opendata.ch, transport.data.gouv.fr | il nome della stazione svizzera; niente per i treni francesi | treni all'estero |
 | GitHub | quali città usi (il nome del file di orari), mai l'indirizzo | gli orari di metro e bus la prima volta che servono, e gli aggiornamenti |
@@ -40,7 +42,7 @@ Le richieste vanno direttamente a chi pubblica i dati. Come ogni sito, chi rispo
 
 Si chiedono solo quando accendi la funzione che li usa, e l'app funziona anche senza.
 
-- **Posizione** (solo con l'app aperta): stazione più vicina, minuti a piedi e «quando uscire», viaggio da dove sei, arrivo in stazione,
+- **Posizione** (solo con l'app aperta): stazione e fermate più vicine, minuti a piedi e «quando uscire», viaggio da dove sei, arrivo in stazione,
   stima del ritardo, sveglia di fermata, stazioni vicine su Android Auto. Resta sul telefono: esce solo il punto di partenza, se apri tu le mappe.
 - **Notifiche e sveglie**: avvisi, promemoria e sveglia.
 - **Calendario** (sola lettura): il treno per i tuoi appuntamenti. Gli appuntamenti non escono dal telefono; a lefrecce.it va solo la tratta.
@@ -57,16 +59,17 @@ Per domande: [apri una segnalazione](https://github.com/fz1101hub/Mio-Treno-Bina
 
 # Mio Treno privacy policy
 
-*Last updated: 25 December 2026*
+*Last updated: 27 December 2026*
 
 Mio Treno is a free, open-source app with no ads, no account and no servers of its own. Its developer **receives no data** about you: there
 are no usage statistics, advertising identifiers or crash reports.
 
 ## What stays on your phone
 
-Routes, favourite stations and trains, past and planned trips, saved timetables, season tickets, recent addresses and settings are stored only
+Routes, favourite stations and trains, past and planned trips, saved timetables, season tickets, favourite stops, your home address, recent addresses and settings are stored only
 on your device. They leave it only if you choose so: with your phone's **Android or iCloud backup**; with **iCloud**, if you turn on sync on
-iPhone (recent addresses excluded); to your own **watch**; or with a **QR code** or **file** that you send yourself.
+iPhone (home and recent addresses excluded); to your own **watch**; with a **QR code** or **file** that you send yourself (without your home
+address); or with a **message** you send yourself from “Tell whoever is waiting for you”.
 
 You can delete everything from For you › Settings › About › Privacy and data › **Delete everything**, and recent addresses on their own from the search.
 
@@ -81,6 +84,7 @@ Requests go straight to whoever publishes the data. As with any website, they al
 | Italo in Viaggio | stations and train numbers | Italo trains |
 | RFI | station or train number | platforms, notices, accessibility |
 | Italian Ministry of Transport | nothing beyond the request | strike calendar |
+| Roma Mobilità, GTT, ACTV, TEP, Regione Toscana | nothing beyond the request: neither the stop nor where you are | metro and bus delays in those cities, while you look at a stop or a trip |
 | Open-Meteo | the coordinates of the **station**, not yours | morning weather |
 | transport.opendata.ch, transport.data.gouv.fr | the Swiss station name; nothing for French trains | trains abroad |
 | GitHub | which cities you use (the timetable file name), never the address | metro and bus times the first time you need them, and updates |

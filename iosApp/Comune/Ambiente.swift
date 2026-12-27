@@ -39,6 +39,8 @@ final class Ambiente: ObservableObject {
     var ultimeProposte: (quando: Int64, casa: String, proposte: [Proposta])?
     /// La schermata da aprire: arriva dalle notifiche e dalla Live Activity («mattino», «avvisi», «pianoB:…»).
     @Published var daAprire: String?
+    /// Da una notifica, «Avvisa chi ti aspetta»: il messaggio da mandare.
+    @Published var daMandare: String?
     /// Telefono riavviato e non ancora sbloccato: i dati ci sono ma iOS non li lascia leggere. Non si scrive niente e non si
     /// toccano promemoria e sveglie finché non si leggono davvero.
     @Published private(set) var bloccato = false

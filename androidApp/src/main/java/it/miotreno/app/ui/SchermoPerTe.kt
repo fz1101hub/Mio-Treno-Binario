@@ -163,6 +163,7 @@ private fun iconaPerTe(chiave: String): ImageVector = when (chiave) {
     PerTe.ORARI -> Icone.Segnalibro
     PerTe.AGENDA -> Icone.Valigia
     PerTe.ALTRE_FERROVIE -> Icone.Mondo
+    PerTe.GITA -> Icone.Percorso
     PerTe.MATTINO, PerTe.IMPOSTAZIONI -> Icone.Sole
     else -> Icone.Stella
 }
@@ -191,6 +192,7 @@ fun SchermataPerTe(
     onAgenda: () -> Unit,
     onAltreFerrovie: () -> Unit,
     onIndirizzoCasa: () -> Unit = {},
+    onGita: () -> Unit = {},
 ) {
     val contesto = LocalContext.current
     val orari by app.orariSalvati.collectAsStateWithLifecycle()
@@ -243,6 +245,7 @@ fun SchermataPerTe(
                 chiave == "impostazioni" -> onImpostazioni()
                 chiave == PerTe.AGENDA -> onAgenda()
                 chiave == PerTe.ALTRE_FERROVIE -> onAltreFerrovie()
+                chiave == PerTe.GITA -> onGita()
             }
         },
         onAggiungiTratta = onAggiungiTratta,

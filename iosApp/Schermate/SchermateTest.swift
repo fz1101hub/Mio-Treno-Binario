@@ -768,4 +768,57 @@ final class SchermateTest: XCTestCase {
             ))
         }
     }
+
+    func testTiConviene() {
+        let conto = ContoVista(
+            tratta: "Roma Ostiense ↔ Orte", da: Stazione(codice: "S08415", nome: "Roma Ostiense"), a: Stazione(codice: "S08300", nome: "Orte"), veloce: false,
+            biglietto: "5,20", mese: "82,00", viaggi: 34, notaViaggi: "Nel diario ce ne sono 34 negli ultimi 30 giorni. Andata e ritorno contano due.",
+            titolo: "L'abbonamento ti conviene", testo: "34 biglietti da 5,20 € fanno 176,80 €; l'abbonamento costa 82,00 €. Risparmi 94,80 € al mese.",
+            soglia: "L'abbonamento costa meno da 16 viaggi al mese in su.", conviene: true
+        )
+        dentro("iOS-TiConviene", t(.abbonamentoTitolo)) { Schermata { SchedaConto(conto: conto) { _, _, _ in } } }
+    }
+
+    func testDoveVadoInGiornata() {
+        func meta(_ nome: String, _ sotto: String, _ torna: String, _ arrivi: String) -> RigaMeta {
+            let treno = TrenoGita(nome: "", parteMs: 0, arrivaMs: 0)
+            return RigaMeta(
+                meta: Meta(stazione: Stazione(codice: nome, nome: nome), minuti: 0, andata: treno, ritorno: treno, treni: 1, nodo: 0),
+                nome: nome, sotto: sotto, ritorno: torna, arrivo: "arrivi " + arrivi, voce: nome
+            )
+        }
+        let pagina = PaginaGite(
+            quante: "77 mete con treno diretto",
+            gruppi: [
+                GruppoMete(titolo: "Fino a 1h", mete: [
+                    meta("Latina", "32 min · primo treno 7:06", "21:00", "21:34"), meta("Civitavecchia", "45 min · primo treno 7:12", "20:44", "21:48"),
+                    meta("Santa Marinella", "55 min · primo treno 7:12", "20:51", "21:48"),
+                ]),
+                GruppoMete(titolo: "Fino a 1h 30m", mete: [
+                    meta("Napoli Centrale", "1h 8m · primo treno 7:01", "20:20", "21:30"), meta("Terni", "1h 2m · primo treno 7:10", "19:17", "20:55"),
+                    meta("Anzio", "1h 5m · primo treno 7:42", "20:12", "21:25"),
+                ]),
+            ],
+            messaggio: nil, nota: nil, riprova: false
+        )
+        let giorni = ["Oggi", "Domani", "mar 29", "mer 30", "gio 31"].enumerated().map { SceltaPillola(valore: Int32($0.offset), nome: $0.element) }
+        dentro("iOS-Giornata", t(.gitaTitolo)) {
+            ContenutoGite(da: "Roma Termini", giorni: giorni, giorno: .constant(2), durata: .constant(90), entro: .constant(22), pagina: pagina)
+        }
+    }
+
+    func testAvvisaChiTiAspetta() {
+        dentro("iOS-AvvisaChiAspetta", t(.inViaggio)) {
+            ContenutoInViaggio(
+                v: StatoViaggio(
+                    treno: "Regionale 3214 · per Orte", titolo: "Scendi tra 2 fermate", arrivo: "Arrivo previsto 18:52 · binario 2", prossima: "Settebagni", prossimaPrevista: "18:31",
+                    prossimaProgrammata: "18:19", ritardo: 12, soppresso: false, concluso: false, scendi: "Orte",
+                    fermate: [FermataViaggio(ora: "18:31", nome: "Settebagni", tipo: .prossima), FermataViaggio(ora: "18:52", nome: "Orte", tipo: .tua)],
+                    notificaTitolo: "", notificaTesto: ""
+                ),
+                stima: TestoStima(titolo: "Stima dalla posizione: +12′", sotto: "Il dato ufficiale è di 1 minuto fa"), stimaAccesa: .constant(true), sveglia: .constant(true),
+                messaggio: "Il mio treno (REG 3214) ha 12 min di ritardo: arrivo a Orte verso le 18:52."
+            )
+        }
+    }
 }

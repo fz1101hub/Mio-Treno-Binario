@@ -109,6 +109,21 @@ object Seguito {
         return programmato + ritardoA(a, f) * 60_000L
     }
 
+    /**
+     * «Il mio treno (FR 9518) ha 12 min di ritardo: arrivo a Torino Porta Nuova verso le 22:17.»: da mandare a chi aspetta. Con un cambio
+     * davanti l'arrivo finale non si sa ancora, e si dice solo il ritardo. Null sotto i cinque minuti.
+     */
+    fun messaggio(treno: TrenoSeguito, a: Andamento): String? {
+        if (a.soppresso) return Testi.t(Chiave.AVVISA_SOPPRESSO, treno.sigla)
+        if (a.ritardo < SOGLIA_MESSAGGIO || sceso(a, treno)) return null
+        val dove = doveScendi(a, treno.scendi)
+        val quando = arrivoStimato(a, treno.scendi)
+        return if (treno.seguenti.isNotEmpty() || dove == null || quando == null) Testi.t(Chiave.AVVISA_RITARDO, treno.sigla, a.ritardo.toString())
+        else Testi.t(Chiave.AVVISA_ARRIVO, treno.sigla, a.ritardo.toString(), dove.nomeBello, OraRoma.oraMinuti(quando))
+    }
+
+    private const val SOGLIA_MESSAGGIO = 5
+
     /** Sei già sul treno (o il treno è ripartito senza di te): fermo dove sali, si può ancora prendere. */
     fun salito(a: Andamento, treno: TrenoSeguito, adessoMs: Long): Boolean = doveSali(a, treno)?.let { a.ripartito(it, adessoMs) } ?: !a.nonPartito
 
@@ -292,6 +307,8 @@ data class AvvisoSeguito(
     val titolo: String,
     val testo: String,
     val tipo: TipoAvvisoSeguito = TipoAvvisoSeguito.RITARDO,
+    /** «Avvisa chi ti aspetta»: il messaggio già pronto, da mandare a chi si vuole; null se non c'è niente da dire. */
+    val messaggio: String? = null,
 )
 
 /** Quello che [ControlloAvvisi] ricorda fra un controllo e l'altro, anche se il telefono chiude l'app. */
@@ -344,6 +361,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
                 Testi.t(Chiave.RITARDO_LUNGO, a.ritardo.toString()),
                 Seguito.arrivoStimato(a, treno.scendi)?.let { Testi.t(Chiave.ARRIVO_PREVISTO, OraRoma.oraMinuti(it)) },
             ).joinToString(" · "),
+            messaggio = Seguito.messaggio(treno, a),
         )
     }
 
@@ -368,7 +386,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val avvisi = mutableListOf<AvvisoSeguito>()
         if (a.soppresso && !memoria.soppressoAvvisato) {
             memoria = memoria.copy(soppressoAvvisato = true)
-            avvisi += AvvisoSeguito("${treno.sigla} · ${Testi.t(Chiave.SOPPRESSO)}", Testi.t(Chiave.AVVISO_SOPPRESSO, treno.sigla), TipoAvvisoSeguito.SOPPRESSO)
+            avvisi += AvvisoSeguito("${treno.sigla} · ${Testi.t(Chiave.SOPPRESSO)}", Testi.t(Chiave.AVVISO_SOPPRESSO, treno.sigla), TipoAvvisoSeguito.SOPPRESSO, Seguito.messaggio(treno, a))
         }
         if (a.soppresso) return avvisi
         // Questo si dice anche al primo controllo: chi sale o scende lì deve saperlo comunque.

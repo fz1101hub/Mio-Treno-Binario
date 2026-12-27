@@ -224,6 +224,12 @@ Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesc
   arriva in più stazioni insieme). Un indirizzo è una `Stazione` con codice «luogo:lat,lon» (`Luogo`).
 - **Schermate.** `Soluzione.prima` e `dopo` sono la strada in città, `SchedaUrbana` la scrive; senza treni il viaggio è tutto in
   `prima`. Gli indirizzi li cerca il servizio del telefono: `Indirizzi.kt` (Geocoder) e `PortaAPorta.swift` (MKLocalSearch).
+- **Ritardi in diretta.** Le città con `"diretta"` in `citta.json` hanno accanto al pacchetto un file `<id>.vivo` («MTV1»): i codici di linea e di
+  fermata e gli indirizzi dei flussi GTFS-Realtime. `FonteDiretta` li legge al massimo ogni mezzo minuto e solo mentre si guarda una fermata o un
+  viaggio; `Diretta` abbina ogni corsa all'orario (linea, fermata, minuto previsto) e la ricerca conta i ritardi veri. Dove il mezzo non
+  si trova resta «orario». `citta.yml` con «esplora» e `guarda: diretta` dice che cosa pubblica ogni flusso in quel momento.
+- **Fermate.** «Treni | Bus e metro» in Partenze: `Fermate` (core/citta) unisce le paline con lo stesso nome vicine, `SchedaFermate` scrive le pagine.
+- **Bus in ritardo.** `PortaAPorta.viva()` rifà i conti di un viaggio aperto: se il bus fa perdere il treno, `StradaViva.rischio` ha un'altra strada.
 - **Piano B** aggiunge la stessa tratta con metro e bus se la funzione è accesa.
 - `PortaVeraTest` prova il giro Roma–Milano scaricando gli orari veri, come un telefono, e apre tutti i pacchetti.
 - **Emilia-Romagna.** Trenitalia Tper, che fa i regionali, non pubblica l'orario come dati aperti (cercato il 26 dicembre 2026: non è nei dati di
@@ -260,14 +266,26 @@ revisione solo sulle correzioni. Le regole nuove da ricordare:
 L'indirizzo si cambia in `tools/orari/pack.json` o `tools/citta/citta.json`, l'attribuzione anche in `LICENZE-DATI.md`; il push rifà gli orari. I codici delle
 linee regionali senza ViaggiaTreno sono in `LineeRegionali.kt`: se una fonte cambia i `route_id`, vanno rivisti lì.
 
+### Funzioni aggiunte il 27 dicembre 2026
+
+Chieste da Francesca, dentro alle funzioni che c'erano già (l'elenco resta di 19):
+
+- **Fermate vicine** e **ritardi veri dei bus**: sopra, in «Indirizzi e mezzi pubblici».
+- **Scioperi di bus e metro**: lo stesso calendario del Ministero (`core/fonti/Scioperi.kt`), solo per le regioni e le province delle città usate. Il
+  calendario ha cambiato indirizzo: la pagina `scioperi.mit.gov.it/scioperi?per_page=100` li ha tutti, il feed solo i primi venti.
+- **L'ultimo treno che porta a casa**: con l'indirizzo di casa (facoltativo, mai fuori dal telefono) `UltimoTreno.finoACasa` scarta i treni dopo i quali
+  non c'è più un mezzo.
+- **Ti conviene l'abbonamento?**: `Conviene` (core/abbonamento), i viaggi del diario per il biglietto di lefrecce.it contro il prezzo scritto dall'utente.
+- **Dove vado in giornata**: `Gite` (core/gita) e `SchedaGite`, un giro solo dell'orario sul telefono. In Per te. Niente mete con cambi.
+- **Avvisa chi ti aspetta**: `Seguito.messaggio` prepara il testo; lo manda chi usa l'app, dal foglio di condivisione.
+
 ## Prossimi passi
 
 1. Aspettano Francesca:
    - **Biglietto** e **Convalida**: alcuni biglietti veri (PDF o email Trenitalia/Italo).
    - **Google Drive** (sincronizzazione tra telefoni Android): serve un progetto Google Cloud.
    - **Temi** oltre Binario; **Arrivo in stazione** e **Ultimo treno** con la posizione in background (per ora no).
-2. Nelle tavole ma non nelle fonti: in Lavori l'ora dei lavori e il treno che cambia (il feed RFI dà titolo, data e regione);
-   i ritardi di metro e bus (esistono flussi GTFS-RT a Roma, Torino, Venezia e in Toscana).
+2. Nelle tavole ma non nelle fonti: in Lavori l'ora dei lavori e il treno che cambia (il feed RFI dà titolo, data e regione).
 3. Schermate per gli store; icona in formato Icon Composer per Liquid Glass.
 
 ## Note tecniche

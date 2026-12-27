@@ -348,6 +348,11 @@ final class GestoreSegui {
         c.title = avviso.titolo
         c.body = avviso.testo
         c.userInfo = [Tocchi.dove: apri]
+        // «Avvisa chi ti aspetta»: il messaggio già scritto, da mandare a chi si sceglie. Da solo non parte niente.
+        if let messaggio = avviso.messaggio {
+            c.userInfo[Tocchi.messaggio] = messaggio
+            c.categoryIdentifier = Tocchi.conMessaggio
+        }
         c.sound = avviso.tipo != .sveglia && Locali.inSilenzio(adesso()) ? nil : .default
         if avviso.tipo == .sveglia || avviso.tipo == .uscire { c.interruptionLevel = .timeSensitive }
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "segui-avviso-" + avviso.tipo.name, content: c, trigger: nil))

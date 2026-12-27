@@ -22,6 +22,19 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import it.miotreno.app.ui.AzioniGita
+import it.miotreno.app.ui.ContenutoGite
+import it.miotreno.app.ui.ContenutoUltimo
+import it.miotreno.app.ui.ScelteGita
+import it.miotreno.app.ui.colori
+import it.miotreno.core.gita.Meta
+import it.miotreno.core.gita.TrenoGita
+import it.miotreno.core.schermate.ContoVista
+import it.miotreno.core.schermate.GruppoMete
+import it.miotreno.core.schermate.PaginaGite
+import it.miotreno.core.schermate.RigaMeta
+import it.miotreno.core.schermate.SceltaPillola
+import it.miotreno.core.schermate.UltimoVista
 import it.miotreno.core.schermate.TonoPassaggio
 import it.miotreno.core.schermate.SezioneFermata
 import it.miotreno.core.schermate.SceltaStrada
@@ -552,6 +565,38 @@ class SchermateTest {
     }
 
     @Test
+    fun avvisaChiTiAspetta() = foto("M3-AvvisaChiAspetta", null) {
+        ContenutoInViaggio(
+            v = StatoViaggio(
+                treno = "Frecciarossa 9518 · per Torino P. Nuova",
+                titolo = "Scendi tra 4 fermate",
+                arrivo = "Arrivo previsto 22:11 · binario 17",
+                prossima = "Bologna Centrale",
+                prossimaPrevista = "19:55",
+                prossimaProgrammata = "19:49",
+                ritardo = 6,
+                soppresso = false,
+                concluso = false,
+                scendi = "Torino Porta Nuova",
+                fermate = listOf(
+                    FermataViaggio("19:10", "Firenze S. M. Novella", TipoFermataViaggio.PASSATA),
+                    FermataViaggio("19:49", "Bologna Centrale", TipoFermataViaggio.PROSSIMA),
+                    FermataViaggio("20:55", "Milano Centrale", TipoFermataViaggio.DOPO),
+                    FermataViaggio("21:52", "Torino Porta Susa", TipoFermataViaggio.DOPO),
+                    FermataViaggio("22:05", "Torino Porta Nuova", TipoFermataViaggio.TUA),
+                ),
+                notificaTitolo = "FR 9518 · +6 min · scendi tra 4 fermate",
+                notificaTesto = "Prossima: Bologna C. 19:55 · arrivo 22:11, bin. 17",
+            ),
+            stimaAccesa = true,
+            stimaTitolo = "Stima dalla tua posizione: circa +8 min",
+            stimaSotto = "Arrivo ~22:13. È una stima: vale il dato ufficiale. La posizione resta sul telefono.",
+            sveglia = true,
+            azioni = AzioniInViaggio(), avvisa = true,
+        )
+    }
+
+    @Test
     fun primoUltimo() = foto("M3-PrimoUltimo", null) {
         ContenutoPrimoUltimo(
             verso = 1,
@@ -729,6 +774,62 @@ class SchermateTest {
             partiDaTratta = true, soloValidi = true,
             statoBonus = "Probabilmente ti spetta il 10% · dall'8 dicembre", bonusBuono = true,
             statoSpese = "2026: 47,50 € di detrazione", azioni = AzioniAbbonamento(),
+        )
+    }
+
+    private val contoDiProva = ContoVista(
+        "Roma Ostiense ↔ Orte", Stazione("S08415", "Roma Ostiense"), Stazione("S08300", "Orte"), false, "5,20", "82,00", 34,
+        "Nel diario ce ne sono 34 negli ultimi 30 giorni. Andata e ritorno contano due.", "L'abbonamento ti conviene",
+        "34 biglietti da 5,20 € fanno 176,80 €; l'abbonamento costa 82,00 €. Risparmi 94,80 € al mese.", "L'abbonamento costa meno da 16 viaggi al mese in su.", true,
+    )
+
+    @Test
+    fun tiConviene() = foto("M3-TiConviene", null) {
+        ContenutoAbbonamento(
+            a = null, adessoMs = 0L, anticipo = 0, notaPromemoria = null, partiDaTratta = false, soloValidi = false, statoBonus = null, bonusBuono = false, statoSpese = null,
+            azioni = AzioniAbbonamento(), conto = contoDiProva,
+        )
+    }
+
+    @Test
+    fun ultimoPerCasa() = foto("M3-UltimoPerCasa", null) {
+        Column(
+            Modifier.fillMaxSize().background(colori.sfondo).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ContenutoUltimo(
+                listOf("22:12"), UltimoVista(
+                    "Prendi il 22:12: a casa alle 23:24", "Roma Termini → Roma Trastevere, poi Tram 8 delle 22:51",
+                    "C'è anche il 23:12, ma dopo non ci sono più mezzi.",
+                ), false, false, "Casa: Via Marmorata 60", {}, {},
+            )
+            ContenutoUltimo(listOf("22:12 → 22:31 · Regionale 21844", "23:12 → 23:31 · Regionale 21848"), null, false, false, null, {}, {})
+        }
+    }
+
+    @Test
+    fun doveVadoInGiornata() = foto("M3-Giornata", null) {
+        val da = Stazione("S08409", "Roma Termini")
+        fun meta(nome: String, sotto: String, torna: String, arrivi: String) = RigaMeta(
+            Meta(Stazione(nome, nome), 0, TrenoGita("", 0L, 0L), TrenoGita("", 0L, 0L), 1),
+            nome, sotto, torna, "arrivi $arrivi", nome,
+        )
+        ContenutoGite(
+            ScelteGita(da.nomeBello, listOf("Oggi", "Domani", "mar 29", "mer 30", "gio 31").mapIndexed { i, n -> SceltaPillola(i, n) }, 2, 90, 22),
+            PaginaGite(
+                "77 mete con treno diretto",
+                listOf(
+                    GruppoMete("Fino a 1h", listOf(
+                        meta("Latina", "32 min · primo treno 7:06", "21:00", "21:34"), meta("Civitavecchia", "45 min · primo treno 7:12", "20:44", "21:48"),
+                        meta("Santa Marinella", "55 min · primo treno 7:12", "20:51", "21:48"),
+                    )),
+                    GruppoMete("Fino a 1h 30m", listOf(
+                        meta("Napoli Centrale", "1h 8m · primo treno 7:01", "20:20", "21:30"), meta("Terni", "1h 2m · primo treno 7:10", "19:17", "20:55"),
+                        meta("Anzio", "1h 5m · primo treno 7:42", "20:12", "21:25"),
+                    )),
+                ),
+                null, null,
+            ),
+            AzioniGita(),
         )
     }
 

@@ -124,6 +124,8 @@ struct ContenutoInViaggio: View {
     /// «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative.
     var pianoB: String?
     var onPianoB: () -> Void = {}
+    /// Il treno è in ritardo: il messaggio già pronto per chi aspetta.
+    var messaggio: String?
 
     var body: some View {
         Schermata(spazio: 12) {
@@ -143,6 +145,13 @@ struct ContenutoInViaggio: View {
                 }
             }
             if let pianoB { InvitoPianoB(testo: pianoB, azione: onPianoB) }
+            if let messaggio {
+                ShareLink(item: messaggio) {
+                    Label(t(.avvisaChiAspetta), systemImage: "paperplane").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
+                        .frame(maxWidth: .infinity, minHeight: 50).background(Binario.scheda, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
             if !v.concluso {
                 GruppoRighe {
                     RigaInterruttore(titolo: stima.titolo, sotto: stima.sotto, acceso: $stimaAccesa)
@@ -225,7 +234,8 @@ struct VistaInViaggio: View {
                     stimaAccesa: Binding(get: { treno.opzioni.stima }, set: { cambia(treno.opzioni.conStima(accesa: $0), treno) }),
                     sveglia: Binding(get: { treno.opzioni.sveglia }, set: { cambia(treno.opzioni.con(quale: .sveglia, acceso: $0), treno) }),
                     pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treno: treno, a: a) : nil,
-                    onPianoB: { alternative = SchedaPianoB.shared.indirizzo(treno: treno, a: a) }
+                    onPianoB: { alternative = SchedaPianoB.shared.indirizzo(treno: treno, a: a) },
+                    messaggio: Seguito.shared.messaggio(treno: treno, a: a)
                 )
             } else {
                 StatoVuoto(caso: treno == nil ? .testo(t(.nessunTrenoSeguito)) : errore ? .errore { Task { await carica() } } : .attesa)

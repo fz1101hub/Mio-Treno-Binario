@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,6 +72,7 @@ class AzioniInViaggio(
     val onStima: (Boolean) -> Unit = {},
     val onSveglia: (Boolean) -> Unit = {},
     val onPianoB: () -> Unit = {},
+    val onAvvisa: () -> Unit = {},
 )
 
 /** «In viaggio» come nella tavola M3-InViaggio. */
@@ -84,6 +86,8 @@ fun ContenutoInViaggio(
     azioni: AzioniInViaggio,
     /** «Regionale 3214 soppresso»: con «Piano B» acceso, l'invito a vedere le alternative. */
     pianoB: String? = null,
+    /** Il treno è in ritardo: il pulsante per avvisare chi aspetta. */
+    avvisa: Boolean = false,
     /** Sotto la sveglia: le notifiche sono spente, quindi non suonerebbe. */
     avviso: @Composable () -> Unit = {},
 ) {
@@ -146,6 +150,7 @@ fun ContenutoInViaggio(
                 }
             }
             if (pianoB != null) InvitoPianoB(pianoB, azioni.onPianoB)
+            if (avvisa) PulsanteContorno(Testi.t(Chiave.AVVISA_CHI_ASPETTA), Icone.Condividi, azioni.onAvvisa, Modifier.fillMaxWidth())
             RigaScelta(Icone.Segnaposto, stimaTitolo, stimaSotto, stimaAccesa, Testi.t(Chiave.STIMA_TITOLO), tonale = true, onCambia = azioni.onStima)
             RigaScelta(
                 Icone.Sveglia, Testi.t(Chiave.SVEGLIA_PRIMA_DI, v.scendi), Testi.t(Chiave.SVEGLIA_PRIMA_SOTTO), sveglia,
@@ -326,6 +331,8 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     val v = Seguito.statoViaggio(treno, a)
     val minuti = stima
     val stimaScritta = testoStima(treno, a, minuti)
+    // «Avvisa chi ti aspetta»: il messaggio pronto, quando il treno è in ritardo o soppresso.
+    val messaggio = Seguito.messaggio(treno, a)
     ContenutoInViaggio(
         v = v,
         stimaAccesa = treno.opzioni.stima,
@@ -348,7 +355,14 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
                 if (acceso) conNotifiche { cambia(nuovo) } else cambia(nuovo)
             },
             onPianoB = { SchedaPianoB.indirizzo(treno, a)?.let { SchedaPianoB.daIndirizzo(it) }?.let(onPianoB) },
+            onAvvisa = {
+                messaggio?.let { m ->
+                    val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m)
+                    runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
+                }
+            },
         ),
+        avvisa = messaggio != null,
         pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
         avviso = { RiquadroNotificheSpente() },
     )

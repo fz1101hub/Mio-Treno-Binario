@@ -2,10 +2,14 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.abbonamento.BonusAbbonamento
+import it.miotreno.core.abbonamento.ContoAbbonamento
+import it.miotreno.core.abbonamento.Conviene
 import it.miotreno.core.abbonamento.EsitoPeriodo
 import it.miotreno.core.abbonamento.Spese730
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.modello.Stazione
+import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
@@ -62,7 +66,70 @@ data class PaginaSpese(val anno: Int, val etichetta: String, val detrazione: Str
 /** Un promemoria degli abbonamenti; [quandoMs] null: non serve più, va tolto. */
 data class PromemoriaAbbonamento(val nome: String, val quandoMs: Long?, val titolo: String, val testo: String, val apri: String)
 
+/** «Ti conviene l'abbonamento?»: i tre numeri, da correggere, e la risposta. */
+data class ContoVista(
+    /** «Roma Ostiense ↔ Orte». */
+    val tratta: String,
+    val da: Stazione,
+    val a: Stazione,
+    val veloce: Boolean,
+    /** «5,20», «55,00»: quello che c'è già nei campi; vuoti se non si sa. */
+    val biglietto: String,
+    val mese: String,
+    val viaggi: Int,
+    /** Da dove vengono i viaggi: dal diario, o una stima. */
+    val notaViaggi: String,
+    /** «L'abbonamento ti conviene»; null se manca un prezzo. */
+    val titolo: String?,
+    val testo: String?,
+    val soglia: String?,
+    val conviene: Boolean,
+)
+
 object Abbonamenti {
+    /** «Ti conviene?» per l'abbonamento salvato o, senza, per la prima tratta; null se non c'è una tratta. [trovato]: il biglietto di lefrecce.it. */
+    fun conto(dati: DatiUtente, stato: StatoSincronizzato, viaggi: List<Viaggio>, trovato: Int?, adessoMs: Long): ContoVista? {
+        val abbonamento = attuale(dati.abbonamentiDa(stato), adessoMs)
+        val prima = dati.tratteDa(stato).firstOrNull()
+        val da = abbonamento?.da ?: prima?.da ?: return null
+        val a = abbonamento?.a ?: prima?.a ?: return null
+        val veloce = abbonamento?.veloce == true
+        val scritto = dati.contoAbbonamento?.takeIf { it.tratta == chiaveConto(da, a) }
+        val biglietto = scritto?.bigliettoCentesimi ?: trovato
+        val mese = scritto?.meseCentesimi ?: abbonamento?.let(Conviene::alMese)
+        val dalDiario = Conviene.viaggiDelMese(viaggi, da, a, veloce, adessoMs)
+        val quanti = scritto?.viaggi ?: dalDiario ?: VIAGGI_DI_BASE
+        val e = if (biglietto == null || mese == null) null else Conviene.esito(quanti, biglietto, mese)
+        return ContoVista(
+            tratta = "${da.nomeBello} ↔ ${a.nomeBello}", da = da, a = a, veloce = veloce,
+            biglietto = ViaggiLavoro.prezzoDaScrivere(biglietto), mese = ViaggiLavoro.prezzoDaScrivere(mese), viaggi = quanti,
+            notaViaggi = if (dalDiario != null) Testi.t(Chiave.CONTO_DAL_DIARIO, dalDiario.toString()) else Testi.t(Chiave.CONTO_STIMA),
+            titolo = e?.let { Testi.t(if (it.risparmio > 0) Chiave.CONTO_CONVIENE else if (it.risparmio < 0) Chiave.CONTO_NON_CONVIENE else Chiave.CONTO_UGUALE) },
+            testo = e?.let { x ->
+                Testi.riempi(Testi.t(Chiave.CONTO_TESTO), listOf(quanti.toString(), Formati.euro(biglietto!!), Formati.euro(x.spesaBiglietti), Formati.euro(mese!!))) +
+                    if (x.risparmio == 0) "" else " " + Testi.t(if (x.risparmio > 0) Chiave.CONTO_RISPARMI else Chiave.CONTO_SPENDI, Formati.euro(kotlin.math.abs(x.risparmio)))
+            },
+            soglia = e?.let { Testi.t(Chiave.CONTO_SOGLIA, it.daViaggi.toString()) },
+            conviene = (e?.risparmio ?: 0) > 0,
+        )
+    }
+
+    private fun chiaveConto(da: Stazione, a: Stazione) = listOf(da.codice, a.codice).sorted().joinToString("-")
+
+    /** Salva quello che si è scritto: un campo lasciato vuoto torna a quello che si sa già. */
+    fun scriviConto(dati: DatiUtente, c: ContoVista, biglietto: String? = null, mese: String? = null, viaggi: Int? = null) {
+        val chiave = chiaveConto(c.da, c.a)
+        val prima = dati.contoAbbonamento?.takeIf { it.tratta == chiave } ?: ContoAbbonamento(chiave)
+        dati.contoAbbonamento = prima.copy(
+            bigliettoCentesimi = if (biglietto != null) ViaggiLavoro.centesimi(biglietto) else prima.bigliettoCentesimi,
+            meseCentesimi = if (mese != null) ViaggiLavoro.centesimi(mese) else prima.meseCentesimi,
+            viaggi = viaggi?.coerceIn(1, 200) ?: prima.viaggi,
+        )
+    }
+
+    /** Venti giorni di lavoro, andata e ritorno. */
+    private const val VIAGGI_DI_BASE = 40
+
     /** Quello valido adesso, o l'ultimo a scadere. */
     fun attuale(abbonamenti: List<Abbonamento>, adessoMs: Long): Abbonamento? =
         abbonamenti.firstOrNull { it.valido(adessoMs) } ?: abbonamenti.maxByOrNull { it.scadenzaMs }

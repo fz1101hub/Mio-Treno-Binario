@@ -7,6 +7,8 @@ struct ContenutoAbbonamento: View {
     @Binding var anticipo: Int32
     @Binding var partiDaTratta: Bool
     @Binding var soloValidi: Bool
+    var conto: ContoVista?
+    var onConto: (String?, String?, Int32?) -> Void = { _, _, _ in }
     var onBonus: () -> Void = {}
     var onSpese: () -> Void = {}
     var onCerca: () -> Void = {}
@@ -49,11 +51,72 @@ struct ContenutoAbbonamento: View {
                     }
                 }
             }
+            if let conto { SchedaConto(conto: conto, onConto: onConto) }
             Nota(testo: t(.abbonamentoRinnovaNota)).padding(.horizontal, 12)
             PulsantePrimario(testo: t(.cercaUnTreno), azione: onCerca).padding(.top, 4)
             Button(t(.abbonamentoTogli), action: onRimuovi)
                 .font(.body).tint(Binario.errore).frame(maxWidth: .infinity, minHeight: 44)
         }
+    }
+}
+
+/// «Ti conviene l'abbonamento?»: i tre numeri, da correggere, e la risposta.
+struct SchedaConto: View {
+    let conto: ContoVista
+    let onConto: (String?, String?, Int32?) -> Void
+
+    var body: some View {
+        TitoloGruppo(testo: t(.contoTitolo))
+        VStack(alignment: .leading, spacing: 12) {
+            Text(conto.tratta).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+            HStack(alignment: .top, spacing: 10) {
+                CampoPrezzo(etichetta: t(.contoBiglietto), valore: conto.biglietto) { onConto($0, nil, nil) }
+                CampoPrezzo(etichetta: t(.contoMese), valore: conto.mese) { onConto(nil, $0, nil) }
+            }
+            .id(conto.tratta)
+            Stepper(value: Binding(get: { conto.viaggi }, set: { onConto(nil, nil, $0) }), in: 1...200) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t(.contoViaggi) + ": \(conto.viaggi)").font(.callout).monospacedDigit().foregroundStyle(Binario.testo)
+                    Text(conto.notaViaggi).font(.footnote).foregroundStyle(Binario.testo2)
+                }
+            }
+            if let titolo = conto.titolo {
+                Riquadro(titolo: titolo, testo: [conto.testo, conto.soglia].compactMap { $0 }.joined(separator: "\n"), tono: conto.conviene ? .ok : .neutro)
+            }
+            Text(t(.contoNota)).font(.footnote).foregroundStyle(Binario.testo2)
+        }
+        .padding(16)
+        .scheda()
+    }
+}
+
+/// Un prezzo che si può correggere; quello trovato da solo arriva finché non si scrive.
+private struct CampoPrezzo: View {
+    let etichetta: String
+    let valore: String
+    let onScritto: (String) -> Void
+    @State private var testo = ""
+    @State private var toccato = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(etichetta).font(.footnote).foregroundStyle(Binario.testo2)
+            HStack(spacing: 4) {
+                TextField("–", text: Binding(get: { toccato ? testo : valore }, set: { nuovo in
+                    let pulito = String(nuovo.filter { $0.isNumber || $0 == "," || $0 == "." }.prefix(7))
+                    guard pulito != (toccato ? testo : valore) else { return }
+                    toccato = true
+                    testo = pulito
+                    onScritto(pulito)
+                }))
+                .keyboardType(.decimalPad).font(.body.weight(.semibold)).monospacedDigit()
+                .accessibilityLabel(etichetta)
+                Text("€").font(.body).foregroundStyle(Binario.testo2)
+            }
+            .padding(.horizontal, 12).frame(minHeight: 44)
+            .background(Binario.riempimento, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -80,9 +143,16 @@ struct VistaAbbonamento: View {
     let onCerca: () -> Void
     @State private var aggiungi = false
     @State private var conferma = false
+    /// Il biglietto di domani su lefrecce.it, per «Ti conviene?».
+    @State private var trovato: KotlinInt?
 
     var body: some View {
         let dati = ambiente.dati
+        let conto = Abbonamenti.shared.conto(dati: dati, stato: ambiente.stato, viaggi: ambiente.viaggi, trovato: trovato, adessoMs: adesso())
+        let scrivi: (String?, String?, Int32?) -> Void = { biglietto, mese, quanti in
+            guard let conto else { return }
+            Abbonamenti.shared.scriviConto(dati: dati, c: conto, biglietto: biglietto, mese: mese, viaggi: quanti.map { KotlinInt(int: $0) })
+        }
         let pagina = Abbonamenti.shared.pagina(dati: dati, abbonamenti: dati.abbonamentiDa(stato: ambiente.stato), viaggi: ambiente.viaggi, adessoMs: adesso())
         Group {
             if let pagina {
@@ -94,6 +164,7 @@ struct VistaAbbonamento: View {
                     }),
                     partiDaTratta: Binding(get: { dati.partiDaAbbonamento }, set: { dati.partiDaAbbonamento = $0 }),
                     soloValidi: Binding(get: { dati.soloTreniValidi }, set: { dati.soloTreniValidi = $0 }),
+                    conto: conto, onConto: scrivi,
                     onBonus: { percorso.append(.bonus) },
                     onSpese: { percorso.append(.spese) },
                     onCerca: {
@@ -113,6 +184,7 @@ struct VistaAbbonamento: View {
                 Schermata {
                     StatoVuoto(caso: .testo(t(.abbonamentoNessuno)))
                     PulsantePrimario(testo: t(.abbonamentoAggiungi)) { aggiungi = true }
+                    if let conto { SchedaConto(conto: conto, onConto: scrivi) }
                 }
             }
         }
@@ -126,6 +198,10 @@ struct VistaAbbonamento: View {
             }
         }
         .sheet(isPresented: $aggiungi) { VistaNuovoAbbonamento().environmentObject(ambiente) }
+        .task(id: conto?.tratta) {
+            guard let conto, conto.biglietto.isEmpty else { return }
+            trovato = try? await Conviene.shared.biglietto(leFrecce: ambiente.leFrecce, da: conto.da, a: conto.a, veloce: conto.veloce, adessoMs: adesso())
+        }
     }
 }
 

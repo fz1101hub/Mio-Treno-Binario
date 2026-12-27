@@ -127,10 +127,14 @@ fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta, casa: Stazione? = null, onCas
             // Restano gli ultimi treni.
         }
     }
+    ContenutoUltimo(treni?.map { UltimoTreno.descrizione(it, verso) }, finoACasa, errore, senzaOrari, casa?.let(TornoACasa::casa), onCasa) { app.dati.indirizzoCasa = null }
+}
+
+/** La scheda: [elenco] gli ultimi due treni (null: si cercano), [utile] quello che porta fino a casa, [casa] l'indirizzo scritto. */
+@Composable
+fun ContenutoUltimo(elenco: List<String>?, utile: UltimoVista?, errore: Boolean, senzaOrari: Boolean, casa: String?, onCasa: () -> Unit, onTogli: () -> Unit) {
     val p = colori
     Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val elenco = treni
-        val utile = finoACasa
         when {
             utile != null && elenco?.isEmpty() != true -> {
                 Text(utile.titolo, style = stile(16, FontWeight.Bold, p.testo))
@@ -141,7 +145,7 @@ fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta, casa: Stazione? = null, onCas
             elenco == null -> Text("…", style = stile(14, colore = p.testo2))
             elenco.isEmpty() -> Text(Testi.t(Chiave.ULTIMO_NESSUNO), style = stile(14, colore = p.avviso))
             else -> elenco.forEachIndexed { i, s ->
-                Text(UltimoTreno.descrizione(s, verso), style = stile(15, if (i == elenco.lastIndex) FontWeight.Bold else FontWeight.Normal, p.testo))
+                Text(s, style = stile(15, if (i == elenco.lastIndex) FontWeight.Bold else FontWeight.Normal, p.testo))
             }
         }
         if (senzaOrari && !elenco.isNullOrEmpty()) Text(Testi.t(Chiave.ULTIMO_SENZA_ORARI), style = stile(12, colore = p.testo2))
@@ -150,10 +154,10 @@ fun SchedaUltimo(app: MioTrenoApp, tratta: Tratta, casa: Stazione? = null, onCas
         )
         if (casa == null) LinkFreccia(Testi.t(Chiave.ULTIMO_AGGIUNGI_CASA), onCasa)
         else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LinkFreccia(TornoACasa.casa(casa), onCasa)
+            LinkFreccia(casa, onCasa)
             Text(
                 Testi.t(Chiave.RIMUOVI), style = stile(14, FontWeight.Medium, p.errore),
-                modifier = Modifier.heightIn(min = 40.dp).clickable(role = Role.Button) { app.dati.indirizzoCasa = null }.wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp),
+                modifier = Modifier.heightIn(min = 40.dp).clickable(role = Role.Button, onClick = onTogli).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp),
             )
         }
     }
