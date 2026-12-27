@@ -38,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -230,6 +231,7 @@ class AzioniFermata(
 @Composable
 fun ContenutoFermata(nome: String, pagina: PaginaFermata?, linea: String?, preferita: Boolean, azioni: AzioniFermata) {
     val p = colori
+    var tutte by rememberSaveable(nome, linea) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(nome, azioni.onIndietro) {
             PulsanteIcona(
@@ -253,7 +255,12 @@ fun ContenutoFermata(nome: String, pagina: PaginaFermata?, linea: String?, prefe
                 for (l in pagina.linee) ChipScelta(l, linea == l) { azioni.onLinea(l) }
             }
             Column(Modifier.fillMaxWidth().semantics { contentDescription = Testi.t(Chiave.PROSSIMI_PASSAGGI) }) {
-                for (r in pagina.righe) if (linea == null || r.targa == linea) RigaMezzo(r, r.ora, sopra = false)
+                for (r in SchedaFermate.visibili(pagina, linea, tutte)) RigaMezzo(r, r.ora, sopra = false)
+                val altre = SchedaFermate.altre(pagina, linea, tutte)
+                if (altre > 0) Row(
+                    Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { tutte = true }.padding(end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { Text(Testi.t(Chiave.GITA_ALTRE, altre.toString()), style = stile(14, FontWeight.Medium, p.primario)) }
             }
             pagina.messaggio?.let { Messaggio(it, if (pagina.riprova) Testi.t(Chiave.RIPROVA) else null, azioni.onRiprova) }
             pagina.nota?.let { Text(it, style = stile(13, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp)) }

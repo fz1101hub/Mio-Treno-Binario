@@ -145,6 +145,13 @@ object SchedaFermate {
         )
     }
 
+    /** I mezzi da vedere con il filtro [linea]: otto, o tutti se ne resterebbero fuori due o meno; gli altri con «Altre 24». */
+    fun visibili(p: PaginaFermata, linea: String?, tutte: Boolean): List<RigaPassaggio> =
+        p.righe.filter { linea == null || it.targa == linea }.let { if (tutte || it.size <= VISIBILI + 2) it else it.take(VISIBILI) }
+
+    /** Quanti restano fuori da [visibili]. */
+    fun altre(p: PaginaFermata, linea: String?, tutte: Boolean): Int = p.righe.count { linea == null || it.targa == linea } - visibili(p, linea, tutte).size
+
     /** Le fermate che si chiamano come [testo], nella città dove si è o in quelle già usate. */
     @Throws(Exception::class)
     suspend fun cerca(testo: String, punto: Punto?): List<FermataTrovata> = withContext(Dispatchers.Default) {
@@ -210,6 +217,7 @@ object SchedaFermate {
     /** «poi 8:30 · 8:51»: quelli dopo si dicono se passano nelle tre ore dopo il primo. */
     private const val POI_MS = 3 * 3_600_000L
     private const val MASSIMO = 40
+    private const val VISIBILI = 8
     private const val QUANTE_TROVATE = 20
     private const val PREFERITE_METRI = 25_000.0
 }

@@ -333,8 +333,10 @@ def main():
         time.sleep(4)
         t.foto("fermate-vicine")
         t.tocca(re.compile("^.*Piramide"), 5)
-        if not t.trova(T["partiDaQui"], 20):
-            raise Problema("non si apre la fermata")
+        if not t.trova(T["partiDaQui"], 12):
+            t.scorri()
+            if not t.trova(T["partiDaQui"], 5):
+                raise Problema("non si apre la fermata")
         time.sleep(3)
 
     def giornata():

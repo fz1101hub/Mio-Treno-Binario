@@ -225,8 +225,12 @@ final class PercorsoTest: XCTestCase {
         foto("fermate-vicine")
         guard let fermata else { return XCTFail("non arrivano le fermate vicine a Piramide") }
         fermata.tap()
-        let aperta = trova("Parti da qui", secondi: 25)
+        var aperta = trova("Parti da qui", secondi: 12)
         foto("una-fermata")
+        if aperta == nil {
+            app.swipeUp()
+            aperta = trova("Parti da qui", secondi: 5)
+        }
         XCTAssertNotNil(aperta, "non si apre la fermata")
         viva("Bus e metro")
     }

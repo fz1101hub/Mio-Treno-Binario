@@ -179,6 +179,7 @@ func iconaMezzo(_ modo: ModoUrbano) -> String {
 /// Una fermata: tutti i mezzi delle prossime ore, con il filtro per linea.
 struct ContenutoFermata: View {
     let pagina: PaginaFermata?
+    @State private var tutte = false
     var linea: String?
     var onLinea: (String?) -> Void = { _ in }
     var onParti: () -> Void = {}
@@ -199,9 +200,19 @@ struct ContenutoFermata: View {
                     .scrollClipDisabled()
                     .accessibilityLabel(t(.linee))
                 }
-                let righe = pagina.righe.filter { linea == nil || $0.targa == linea }
+                let righe = SchedaFermate.shared.visibili(p: pagina, linea: linea, tutte: tutte)
+                let altre = SchedaFermate.shared.altre(p: pagina, linea: linea, tutte: tutte)
                 if !righe.isEmpty {
-                    GruppoRighe { ForEach(Array(righe.enumerated()), id: \.offset) { _, r in RigaMezzo(riga: r, sotto: r.ora) } }
+                    GruppoRighe {
+                        ForEach(Array(righe.enumerated()), id: \.offset) { _, r in RigaMezzo(riga: r, sotto: r.ora) }
+                        if altre > 0 {
+                            Button { withAnimation(.snappy) { tutte = true } } label: {
+                                Text(t(.gitaAltre, String(altre))).font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
+                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).padding(.horizontal, 16).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                 }
                 if let messaggio = pagina.messaggio {
                     StatoVuoto(caso: .testo(messaggio))
