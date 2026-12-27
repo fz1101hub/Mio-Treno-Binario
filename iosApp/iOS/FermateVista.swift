@@ -84,7 +84,8 @@ struct ContenutoFermate: View {
             .accessibilityAddTraits(.isHeader)
             ForEach(Array(s.righe.enumerated()), id: \.offset) { _, r in
                 Divisore(inizio: 0)
-                RigaMezzo(riga: r, sotto: r.poi)
+                // Anche toccando un mezzo si apre la fermata: per chi ascolta basta il titolo.
+                RigaMezzo(riga: r, sotto: r.poi).contentShape(Rectangle()).onTapGesture { onFermata(s.fermata) }
             }
             if s.righe.isEmpty {
                 Divisore(inizio: 0)

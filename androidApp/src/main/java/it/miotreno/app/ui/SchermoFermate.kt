@@ -6,6 +6,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -144,20 +146,22 @@ private fun SezioneFermataVista(s: SezioneFermata, onApri: () -> Unit) {
             }
             Icon(Icone.Avanti, contentDescription = null, tint = p.primario, modifier = Modifier.size(20.dp))
         }
-        for (r in s.righe) RigaMezzo(r, r.poi, sopra = true)
+        // Anche toccando un mezzo si apre la fermata: per chi ascolta basta il titolo.
+        for (r in s.righe) RigaMezzo(r, r.poi, sopra = true, onClick = onApri)
         if (s.righe.isEmpty()) Text(Testi.t(Chiave.FERMATE_NESSUN_PASSAGGIO), style = stile(13, colore = p.testo2), modifier = Modifier.padding(vertical = 6.dp))
     }
 }
 
 /** Un mezzo: la targhetta, dove va e fra quanto passa, dopo la linea tratteggiata come i ritardi dei treni. */
 @Composable
-private fun RigaMezzo(r: RigaPassaggio, sotto: String?, sopra: Boolean) {
+private fun RigaMezzo(r: RigaPassaggio, sotto: String?, sopra: Boolean, onClick: (() -> Unit)? = null) {
     val p = colori
     val linea = p.divisore
     val scala = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 58.dp).height(IntrinsicSize.Min)
             .drawBehind { (if (sopra) 0.5f else size.height - 0.5f).let { y -> drawLine(linea, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx()) } }
+            .then(if (onClick != null) Modifier.pointerInput(onClick) { detectTapGestures { onClick() } } else Modifier)
             .clearAndSetSemantics { contentDescription = r.voce },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

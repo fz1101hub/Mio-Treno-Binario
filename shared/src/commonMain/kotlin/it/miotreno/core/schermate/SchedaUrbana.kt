@@ -1,5 +1,6 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.citta.Fermate
 import it.miotreno.core.citta.ModoUrbano
 import it.miotreno.core.citta.RischioStrada
 import it.miotreno.core.citta.TipoTratto
@@ -165,7 +166,7 @@ object SchedaUrbana {
             tipo = t.tipo, modo = modo(t),
             titolo = when (t.tipo) {
                 TipoTratto.PIEDI -> nome(t)
-                TipoTratto.MEZZO -> if (t.verso.isEmpty()) nome(t) else Testi.t(Chiave.URBANO_VERSO, nome(t), t.verso)
+                TipoTratto.MEZZO -> if (t.verso.isEmpty()) nome(t) else Testi.t(Chiave.URBANO_VERSO, nome(t), Fermate.pulito(t.verso))
                 TipoTratto.MAPPE -> if (t.a.isNotEmpty()) Testi.t(Chiave.URBANO_MAPPE_FINO, t.a) else Testi.t(Chiave.URBANO_MAPPE_DA, t.da)
             },
             sotto = when (t.tipo) {

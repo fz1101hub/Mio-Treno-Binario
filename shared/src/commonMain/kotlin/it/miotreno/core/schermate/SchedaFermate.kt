@@ -161,7 +161,7 @@ object SchedaFermate {
 
     /** Per ogni linea e direzione il primo mezzo, con quelli dopo accanto. */
     private fun raggruppa(passaggi: List<Passaggio>, adessoMs: Long): List<RigaPassaggio> =
-        passaggi.filter { !it.soppresso }.groupBy { Triple(it.linea.modo, it.linea.nome + it.linea.intero, it.verso) }.values.map { l -> riga(l.first(), l.drop(1).take(2), adessoMs) }
+        passaggi.filter { !it.soppresso }.groupBy { Triple(it.linea.modo, it.linea.nome + it.linea.intero, it.verso) }.values.map { l -> riga(l.first(), l.drop(1).filter { it.ms - l.first().ms <= POI_MS }.take(2), adessoMs) }
 
     private fun riga(p: Passaggio, dopo: List<Passaggio>, adessoMs: Long): RigaPassaggio {
         val minuti = ((p.ms - (adessoMs - adessoMs % 60_000L)) / 60_000L).toInt()
@@ -174,7 +174,9 @@ object SchedaFermate {
             r == 0 -> Testi.t(Chiave.PASSA_IN_ORARIO)
             else -> (if (r > 0) "+" else "−") + kotlin.math.abs(r) + "′"
         }
-        val verso = listOf(p.linea.intero, p.verso).filter { it.isNotEmpty() }.distinct().joinToString(" · ")
+        // Senza le sigle in fondo: «(Mb - Rl)».
+        val dove = Fermate.pulito(p.verso)
+        val verso = listOf(p.linea.intero, dove).filter { it.isNotEmpty() }.distinct().joinToString(" · ")
         val nome = p.linea.intero.ifEmpty { SchedaUrbana.nome(p.linea.modo, p.linea.nome) }
         return RigaPassaggio(
             targa = p.linea.nome.takeIf { p.linea.intero.isEmpty() }.orEmpty(), modo = p.linea.modo, colore = if (p.linea.modo == ModoUrbano.BUS) null else p.linea.colore,
@@ -182,7 +184,7 @@ object SchedaFermate {
             ora = ora, stato = stato,
             tono = if (r == null) TonoPassaggio.ORARIO else if (r > 0) TonoPassaggio.RITARDO else TonoPassaggio.VIVO, soppresso = p.soppresso,
             voce = listOfNotNull(
-                Testi.t(Chiave.URBANO_VERSO, nome, p.verso), if (p.soppresso) ora else fra,
+                Testi.t(Chiave.URBANO_VERSO, nome, dove), if (p.soppresso) ora else fra,
                 if (r != null && r > 0) Testi.t(Chiave.RITARDO_MIN_PILL, r.toString()) else stato,
             ).joinToString(", "),
         )
@@ -205,6 +207,8 @@ object SchedaFermate {
     private val NUMERI = compareBy<String>({ it.takeWhile(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE }, { it })
 
     private const val RIGHE = 3
+    /** «poi 8:30 · 8:51»: quelli dopo si dicono se passano nelle tre ore dopo il primo. */
+    private const val POI_MS = 3 * 3_600_000L
     private const val MASSIMO = 40
     private const val QUANTE_TROVATE = 20
     private const val PREFERITE_METRI = 25_000.0

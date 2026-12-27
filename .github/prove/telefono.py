@@ -187,7 +187,7 @@ class Telefono:
 
     def consenti(self):
         """La domanda di Android per un permesso, se c'è."""
-        e = self.trova(re.compile(r"^(Consenti|Allow|Mentre usi l.app|While using the app)$"), 3)
+        e = self.trova(re.compile(r"^(Consenti|Allow|Mentre usi l.app|While using the app)$", re.I), 3)
         if e:
             shell(f"input tap {e[3][0]} {e[3][1]}")
             time.sleep(1)

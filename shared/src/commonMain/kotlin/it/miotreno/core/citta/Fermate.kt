@@ -117,8 +117,8 @@ class Fermate(val rete: ReteUrbana) {
     }
 
     /**
-     * Chi passa da [f] secondo l'orario, da [indietro] minuti fa (un bus in ritardo deve ancora arrivare) fino alla mattina dopo, in
-     * ordine di ora. Una corsa che ferma a due paline della stessa fermata conta una volta.
+     * Chi passa da [f] secondo l'orario, da [indietro] minuti fa (un bus in ritardo deve ancora arrivare) alla mattina dopo e per dodici
+     * ore al massimo, in ordine di ora. Una corsa che ferma a due paline della stessa fermata conta una volta.
      */
     fun passaggi(f: Fermata, adessoMs: Long, indietro: Int = 0): List<Passaggio> {
         val d = OraRoma.daEpoch(adessoMs)
@@ -134,12 +134,15 @@ class Fermate(val rete: ReteUrbana) {
             // La stessa corsa ferma anche a una palina prima di questa fermata: si sale lì.
             val inizio = rete.percorsoInizio[p]
             if ((maxOf(0, posto - 2) until posto).any { rete.fila[inizio + it] in f.paline }) continue
+            // Finisce qui fra una o due fermate: non porta da nessuna parte.
+            val fine = rete.percorsoInizio[p + 1] - 1
+            if (fine - (inizio + posto) <= 2 && rete.fila[fine] in f.paline) continue
             val linea = rete.linee[rete.percorsoLinea[p]]
             for (profilo in rete.percorsoProfili[p] until rete.percorsoProfili[p + 1]) {
                 val dopo = rete.tempi[rete.profiloTempi[profilo] + posto]
                 for (i in giornata.inizio[profilo] until giornata.inizio[profilo + 1]) {
                     val m = giornata.partenze[i] + dopo
-                    if (m < adesso - indietro || m > ULTIMO_MINUTO) continue
+                    if (m < adesso - indietro || m > minOf(ULTIMO_MINUTO, adesso + ORIZZONTE)) continue
                     trovati += Passaggio(linea, rete.percorsoVerso[p], minutoMs + (m - adesso) * 60_000L, profilo = profilo, partenza = giornata.partenze[i], posto = posto)
                 }
             }
@@ -160,6 +163,9 @@ class Fermate(val rete: ReteUrbana) {
         /** Le sei del mattino dopo: oltre, l'orario è quello del giorno seguente. */
         private const val ULTIMO_MINUTO = 1_800
 
+        /** Dodici ore: alle quattro di notte non serve sapere quando passa il notturno della notte dopo. */
+        private const val ORIZZONTE = 720
+
         /** Di quanti minuti può essere in ritardo un bus che deve ancora passare. */
         private const val INDIETRO = 90
         private val ORDINE = listOf(ModoUrbano.METRO, ModoUrbano.TRAM, ModoUrbano.BUS, ModoUrbano.BATTELLO, ModoUrbano.FUNICOLARE, ModoUrbano.NAVETTA, ModoUrbano.ASCENSORE)
@@ -171,9 +177,12 @@ class Fermate(val rete: ReteUrbana) {
 
         internal fun pulito(nome: String): String = nome.replace(SIGLA, "").trim().ifEmpty { nome }
 
+        /** «P.le» e «Ple», «L.go» e «Lgo»: nello stesso orario si trovano scritti nei due modi. */
+        private val ABBREVIATO = Regex("\\b([a-z])\\.(le|zza|za|go|ta|tta|te)\\b")
+
         /** Per confrontare i nomi: minuscole, senza accenti né segni. */
         internal fun chiave(nome: String): String = buildString {
-            for (c in nome.lowercase()) {
+            for (c in nome.lowercase().replace(ABBREVIATO, "$1$2")) {
                 val i = ACCENTI.indexOf(c)
                 val x = if (i >= 0) SENZA[i] else c
                 if (x.isLetterOrDigit()) append(x) else if (isNotEmpty() && last() != ' ') append(' ')

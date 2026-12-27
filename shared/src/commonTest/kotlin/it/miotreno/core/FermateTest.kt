@@ -96,6 +96,22 @@ class FermateTest {
     }
 
     @Test
+    fun iNomiScrittiInDueModi() {
+        assertEquals(Fermate.chiave("Ple Ostiense-Piramide"), Fermate.chiave("P.le Ostiense-Piramide"))
+        assertEquals("p s paolo", Fermate.chiave("P. S. Paolo"))
+        assertEquals("s paolo", Fermate.chiave("S.Paolo"))
+        assertEquals("Ple Ostiense-Piramide", Fermate.pulito("Ple Ostiense-Piramide (Mb - Rl)"))
+    }
+
+    @Test
+    fun allAlbaNonSiDiceLaNotteDopo() {
+        // Alle 21:30 la metro della sera c'è; alle 6 del mattino quella dopo le 18 no.
+        val metro = fermate.vicine(piramide).first { it.modi == listOf(ModoUrbano.METRO) }
+        assertTrue(fermate.passaggi(metro, ms(6, 0)).last().ms <= ms(18, 0))
+        assertTrue(fermate.passaggi(metro, ms(21, 30)).last().ms > ms(0, 0, 29))
+    }
+
+    @Test
     fun ilFlussoNonSiRiscaricaSeNonECambiato() = runTest {
         var ora = ms(8, 15)
         val chieste = ArrayList<String?>()
