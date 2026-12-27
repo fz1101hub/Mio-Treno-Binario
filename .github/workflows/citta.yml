@@ -50,7 +50,9 @@ jobs:
           fi
           if [ "$GUARDA" = scioperi ]; then
             # Come scrive il Ministero gli scioperi dei mezzi delle città.
-            curl -fsSL --max-time 90 --retry 2 -o out/scioperi.xml https://scioperi.mit.gov.it/feed
+            for u in feed 'feed?page=2' robots.txt scioperi 'scioperi?page=2' 'scioperi?page=4' 'scioperi?page=5'; do
+              curl -sSL --max-time 90 --retry 2 -D - -o "out/scioperi-$(tr -c 'a-z0-9\n' - <<< "$u")txt" "https://scioperi.mit.gov.it/$u" | grep -iE '^(HTTP|content-|cache|last-mod|etag)' | sed "s#^#$u #" | tee -a out/scioperi.txt
+            done
             exit 0
           fi
           if [ -n "$GUARDA" ]; then
