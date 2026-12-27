@@ -1,5 +1,6 @@
 package it.miotreno.core.dati
 
+import it.miotreno.core.citta.FermataSalvata
 import it.miotreno.core.citta.Luogo
 import it.miotreno.core.abbonamento.Abbonamento
 import it.miotreno.core.agenda.ViaggioInProgramma
@@ -133,6 +134,20 @@ class DatiUtente(val registro: Registro) {
         set(valore) = registro.imposta(METEO, if (valore) null else "0")
 
     fun meteoRiepilogoDa(stato: StatoSincronizzato): Boolean = stato.valore(METEO) != "0"
+
+    // --- Fermate di bus e metro preferite ---------------------------------------------------
+
+    fun fermatePreferiteDa(stato: StatoSincronizzato): List<FermataSalvata> =
+        stato.chiavi(FERMATA).mapNotNull { chiave ->
+            stato.valore(chiave)?.let { runCatching { json.decodeFromString<FermataSalvata>(it) }.getOrNull() }
+        }.sortedBy { it.nome }
+
+    fun fermatePreferite(): List<FermataSalvata> = fermatePreferiteDa(registro.stato)
+
+    fun fermataPreferita(f: FermataSalvata): Boolean = registro.valore(FERMATA + f.chiave) != null
+
+    /** Aggiunge la fermata ai preferiti, o la toglie se c'è già. */
+    fun commutaFermata(f: FermataSalvata) = if (fermataPreferita(f)) registro.cancella(FERMATA + f.chiave) else registro.imposta(FERMATA + f.chiave, json.encodeToString(f))
 
     // --- Treni preferiti ---------------------------------------------------------------------
 
@@ -353,6 +368,7 @@ class DatiUtente(val registro: Registro) {
         const val PRIMO_AVVIO = "app/primoAvvio"
         const val FUNZIONE = "funzioni/"
         const val STAZIONE = "preferiti/stazioni/"
+        const val FERMATA = "preferiti/fermate/"
         const val ULTIMA_STAZIONE = "app/ultimaStazione"
         const val LUOGHI = "app/luoghiRecenti"
         private const val MASSIMO_LUOGHI = 5

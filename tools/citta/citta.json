@@ -22,163 +22,163 @@
     ["Agrigento", 37.3111, 13.5765, 4], ["Caltanissetta", 37.4901, 14.0629, 4], ["Ragusa", 36.9269, 14.7255, 4]
   ],
   "citta": [
-    {"id": "roma", "nome": "Roma", "linee": {"MEA": "A", "MEB": "B", "MEB1": "B1", "MEC": "C"}, "fonti": [
+    {"id": "roma", "nome": "Roma", "regione": "Lazio", "province": ["Roma"], "linee": {"MEA": "A", "MEB": "B", "MEB1": "B1", "MEC": "C"}, "fonti": [
       {"url": ["https://romamobilita.it/sites/default/files/rome_static_gtfs.zip"], "diretta": {"fonte": "Roma Mobilità", "corse": "https://romamobilita.it/sites/default/files/rome_rtgtfs_trip_updates_feed.pb", "posizioni": "https://romamobilita.it/sites/default/files/rome_rtgtfs_vehicle_positions_feed.pb"}, "azienda": "ATAC", "attribuzione": "Roma Servizi per la Mobilità, CC BY 3.0 IT"}]},
-    {"id": "milano", "nome": "Milano", "linee": {"1:1": "M1", "1:2": "M2", "1:3": "M3", "1:4": "M4", "1:5": "M5"}, "colori": {"M1": "E3001B", "M2": "5F8F1F", "M3": "FCC300", "M4": "1D2F7D", "M5": "9A6AAE"}, "fonti": [
+    {"id": "milano", "nome": "Milano", "regione": "Lombardia", "province": ["Milano"], "linee": {"1:1": "M1", "1:2": "M2", "1:3": "M3", "1:4": "M4", "1:5": "M5"}, "colori": {"M1": "E3001B", "M2": "5F8F1F", "M3": "FCC300", "M4": "1D2F7D", "M5": "9A6AAE"}, "fonti": [
       {"url": ["https://dati.comune.milano.it/gtfs.zip", "https://dati.comune.milano.it/dataset/ae3f3db9-de61-45b7-94e7-9395c0e3ef53/resource/6251f156-4c74-4a0b-904e-01bcb701a686/download/gtfs.zip"], "azienda": "ATM", "attribuzione": "Comune di Milano / AMAT, dati ATM, CC BY 4.0"}]},
-    {"id": "torino", "nome": "Torino", "linee": {"4:79": "=Dentera Sassi–Superga"}, "fonti": [
+    {"id": "torino", "nome": "Torino", "regione": "Piemonte", "province": ["Torino"], "linee": {"4:79": "=Dentera Sassi–Superga"}, "fonti": [
       {"url": ["https://www.gtt.to.it/open_data/gtt_gtfs.zip", "https://files.mobilitydatabase.org/mdb-2687/latest.zip"], "diretta": {"fonte": "GTT", "corse": "https://percorsieorari.gtt.to.it/das_gtfsrt/trip_update.aspx", "posizioni": "https://percorsieorari.gtt.to.it/das_gtfsrt/vehicle_position.aspx"}, "azienda": "GTT", "attribuzione": "GTT S.p.A. – Gruppo Torinese Trasporti"}]},
-    {"id": "napoli", "nome": "Napoli", "linee": {"L1": "1", "L6": "6", "F1": "=Funicolare di Chiaia", "F2": "=Funicolare di Montesanto", "F3": "=Funicolare Centrale", "F4": "=Funicolare di Mergellina", "CHIAIA": "5=Ascensore Chiaia", "ACTON": "5=Ascensore Acton", "ECHIA": "5=Ascensore Monte Echia", "VENTA": "5=Ascensore Ventaglieri", "SANITA": "5=Ascensore Sanità", "ALIB": "=Alibus"}, "fonti": [
+    {"id": "napoli", "nome": "Napoli", "regione": "Campania", "province": ["Napoli"], "linee": {"L1": "1", "L6": "6", "F1": "=Funicolare di Chiaia", "F2": "=Funicolare di Montesanto", "F3": "=Funicolare Centrale", "F4": "=Funicolare di Mergellina", "CHIAIA": "5=Ascensore Chiaia", "ACTON": "5=Ascensore Acton", "ECHIA": "5=Ascensore Monte Echia", "VENTA": "5=Ascensore Ventaglieri", "SANITA": "5=Ascensore Sanità", "ALIB": "=Alibus"}, "fonti": [
       {"url": ["https://www.anm.it/google/google-transit.zip"], "azienda": "ANM", "attribuzione": "ANM Azienda Napoletana Mobilità", "senza": ["FS", "Trenitalia"]}]},
-    {"id": "genova", "nome": "Genova", "linee": {"MM": "=Metropolitana di Genova", "FGR": "=Ferrovia Principe–Granarolo", "FRI": "=Funicolare Zecca–Righi", "VLB": "=Volabus"}, "fonti": [
+    {"id": "genova", "nome": "Genova", "regione": "Liguria", "province": ["Genova"], "linee": {"MM": "=Metropolitana di Genova", "FGR": "=Ferrovia Principe–Granarolo", "FRI": "=Funicolare Zecca–Righi", "VLB": "=Volabus"}, "fonti": [
       {"url": ["https://www.amt.genova.it/amt/GTFS/GTFS_AMT_GENOVA.zip", "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip"], "azienda": "AMT", "attribuzione": "AMT Genova / Comune di Genova, CC BY 4.0"}]},
-    {"id": "bologna", "nome": "Bologna", "fonti": [
+    {"id": "bologna", "nome": "Bologna", "regione": "Emilia Romagna", "province": ["Bologna"], "fonti": [
       {"pagina": "https://solweb.tper.it/web/tools/open-data/open-data.aspx", "modello": "filename=gommagtfsbo&(?:amp;)?version=(\\d{8})", "url": ["https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsbo&version={versione}&format=zip"], "versione": "20261006", "azienda": "TPER", "attribuzione": "TPER S.p.A., CC BY 3.0 IT"},
       {"pagina": "https://solweb.tper.it/web/tools/open-data/open-data.aspx", "modello": "filename=gtfsmex&(?:amp;)?version=(\\d{8})", "url": ["https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gtfsmex&version={versione}&format=zip"], "versione": "20260421", "azienda": "Marconi Express", "attribuzione": "TPER S.p.A. (Marconi Express), CC BY 3.0 IT"}]},
-    {"id": "ferrara", "nome": "Ferrara", "fonti": [
+    {"id": "ferrara", "nome": "Ferrara", "regione": "Emilia Romagna", "province": ["Ferrara"], "fonti": [
       {"pagina": "https://solweb.tper.it/web/tools/open-data/open-data.aspx", "modello": "filename=gommagtfsfe&(?:amp;)?version=(\\d{8})", "url": ["https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsfe&version={versione}&format=zip"], "versione": "20260904", "azienda": "TPER", "attribuzione": "TPER S.p.A., CC BY 3.0 IT"}]},
-    {"id": "firenze", "nome": "Firenze", "riquadro": [43.66, 43.92, 11.0, 11.42], "fonti": [
+    {"id": "firenze", "nome": "Firenze", "regione": "Toscana", "province": ["Firenze"], "riquadro": [43.66, 43.92, 11.0, 11.42], "fonti": [
       {"id": "gest", "url": ["https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/1f62d551-65f4-49f8-9a99-e19b02077be3/download/gest.gtfs"], "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / GEST S.p.A., CC BY 4.0"},
       {"id": "toscana", "nomi": [["^0g(?=\\d)", "G"], ["^0o(?=\\d)", "O"]], "url": ["https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs"], "diretta": {"fonte": "Regione Toscana", "corse": "https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs-rt/trip-updates", "posizioni": "https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs-rt/vehicle-positions"}, "azienda": "Autolinee Toscane", "attribuzione": "Regione Toscana / Autolinee Toscane, CC BY 4.0", "senza": ["GEST", "Trenitalia", "TFT", "Trasporto Ferroviario Toscano"]}]},
-    {"id": "pisa", "nome": "Pisa", "riquadro": [43.64, 43.79, 10.25, 10.52], "fonti": [
+    {"id": "pisa", "nome": "Pisa", "regione": "Toscana", "province": ["Pisa"], "riquadro": [43.64, 43.79, 10.25, 10.52], "fonti": [
       {"id": "toscana"}]},
-    {"id": "livorno", "nome": "Livorno", "riquadro": [43.46, 43.62, 10.27, 10.41], "fonti": [
+    {"id": "livorno", "nome": "Livorno", "regione": "Toscana", "province": ["Livorno"], "riquadro": [43.46, 43.62, 10.27, 10.41], "fonti": [
       {"id": "toscana"}]},
-    {"id": "lucca", "nome": "Lucca", "riquadro": [43.8, 43.9, 10.42, 10.62], "fonti": [
+    {"id": "lucca", "nome": "Lucca", "regione": "Toscana", "province": ["Lucca"], "riquadro": [43.8, 43.9, 10.42, 10.62], "fonti": [
       {"id": "toscana"}]},
-    {"id": "siena", "nome": "Siena", "riquadro": [43.27, 43.37, 11.25, 11.41], "fonti": [
+    {"id": "siena", "nome": "Siena", "regione": "Toscana", "province": ["Siena"], "riquadro": [43.27, 43.37, 11.25, 11.41], "fonti": [
       {"id": "toscana"}]},
-    {"id": "arezzo", "nome": "Arezzo", "riquadro": [43.42, 43.52, 11.8, 11.95], "fonti": [
+    {"id": "arezzo", "nome": "Arezzo", "regione": "Toscana", "province": ["Arezzo"], "riquadro": [43.42, 43.52, 11.8, 11.95], "fonti": [
       {"id": "toscana"}]},
-    {"id": "grosseto", "nome": "Grosseto", "riquadro": [42.70, 42.83, 11.04, 11.19], "fonti": [{"id": "toscana"}]},
-    {"id": "empoli", "nome": "Empoli e Valdelsa", "riquadro": [43.38, 43.78, 10.8, 11.2], "fonti": [{"id": "toscana"}]},
-    {"id": "pontedera", "nome": "Pontedera e Volterra", "riquadro": [43.36, 43.72, 10.52, 10.9], "fonti": [{"id": "toscana"}]},
-    {"id": "piombino", "nome": "Piombino, Cecina e isola d'Elba", "riquadro": [42.7, 43.46, 10.08, 10.75], "fonti": [{"id": "toscana"}]},
-    {"id": "follonica", "nome": "Follonica, Orbetello e Maremma", "riquadro": [42.35, 42.99, 10.72, 11.7], "fonti": [{"id": "toscana"}]},
-    {"id": "montecatini", "nome": "Montecatini e Pescia", "riquadro": [43.82, 43.98, 10.62, 10.88], "fonti": [{"id": "toscana"}]},
-    {"id": "valdarno", "nome": "Valdarno", "riquadro": [43.44, 43.68, 11.42, 11.72], "fonti": [{"id": "toscana"}]},
-    {"id": "chiusi", "nome": "Chiusi, Chianciano e Montepulciano", "riquadro": [42.95, 43.2, 11.65, 12.02], "fonti": [{"id": "toscana"}]},
-    {"id": "mugello", "nome": "Mugello", "riquadro": [43.88, 44.12, 11.2, 11.62], "fonti": [{"id": "toscana"}]},
-    {"id": "garfagnana", "nome": "Garfagnana", "riquadro": [43.92, 44.25, 10.2, 10.66], "fonti": [{"id": "toscana"}]},
-    {"id": "lunigiana", "nome": "Lunigiana", "riquadro": [44.1, 44.48, 9.75, 10.25], "fonti": [{"id": "toscana"}]},
-    {"id": "massa", "nome": "Massa e Carrara", "riquadro": [44.00, 44.12, 10.00, 10.20], "fonti": [{"id": "toscana"}]},
-    {"id": "viareggio", "nome": "Viareggio", "riquadro": [43.83, 43.98, 10.18, 10.31], "fonti": [{"id": "toscana"}]},
-    {"id": "prato-pistoia", "nome": "Prato e Pistoia", "riquadro": [43.82, 43.98, 10.85, 11.16], "fonti": [
+    {"id": "grosseto", "nome": "Grosseto", "regione": "Toscana", "province": ["Grosseto"], "riquadro": [42.70, 42.83, 11.04, 11.19], "fonti": [{"id": "toscana"}]},
+    {"id": "empoli", "nome": "Empoli e Valdelsa", "regione": "Toscana", "province": ["Firenze", "Siena"], "riquadro": [43.38, 43.78, 10.8, 11.2], "fonti": [{"id": "toscana"}]},
+    {"id": "pontedera", "nome": "Pontedera e Volterra", "regione": "Toscana", "province": ["Pisa"], "riquadro": [43.36, 43.72, 10.52, 10.9], "fonti": [{"id": "toscana"}]},
+    {"id": "piombino", "nome": "Piombino, Cecina e isola d'Elba", "regione": "Toscana", "province": ["Livorno"], "riquadro": [42.7, 43.46, 10.08, 10.75], "fonti": [{"id": "toscana"}]},
+    {"id": "follonica", "nome": "Follonica, Orbetello e Maremma", "regione": "Toscana", "province": ["Grosseto"], "riquadro": [42.35, 42.99, 10.72, 11.7], "fonti": [{"id": "toscana"}]},
+    {"id": "montecatini", "nome": "Montecatini e Pescia", "regione": "Toscana", "province": ["Pistoia"], "riquadro": [43.82, 43.98, 10.62, 10.88], "fonti": [{"id": "toscana"}]},
+    {"id": "valdarno", "nome": "Valdarno", "regione": "Toscana", "province": ["Arezzo"], "riquadro": [43.44, 43.68, 11.42, 11.72], "fonti": [{"id": "toscana"}]},
+    {"id": "chiusi", "nome": "Chiusi, Chianciano e Montepulciano", "regione": "Toscana", "province": ["Siena"], "riquadro": [42.95, 43.2, 11.65, 12.02], "fonti": [{"id": "toscana"}]},
+    {"id": "mugello", "nome": "Mugello", "regione": "Toscana", "province": ["Firenze"], "riquadro": [43.88, 44.12, 11.2, 11.62], "fonti": [{"id": "toscana"}]},
+    {"id": "garfagnana", "nome": "Garfagnana", "regione": "Toscana", "province": ["Lucca"], "riquadro": [43.92, 44.25, 10.2, 10.66], "fonti": [{"id": "toscana"}]},
+    {"id": "lunigiana", "nome": "Lunigiana", "regione": "Toscana", "province": ["Massa-Carrara"], "riquadro": [44.1, 44.48, 9.75, 10.25], "fonti": [{"id": "toscana"}]},
+    {"id": "massa", "nome": "Massa e Carrara", "regione": "Toscana", "province": ["Massa-Carrara"], "riquadro": [44.00, 44.12, 10.00, 10.20], "fonti": [{"id": "toscana"}]},
+    {"id": "viareggio", "nome": "Viareggio", "regione": "Toscana", "province": ["Lucca"], "riquadro": [43.83, 43.98, 10.18, 10.31], "fonti": [{"id": "toscana"}]},
+    {"id": "prato-pistoia", "nome": "Prato e Pistoia", "regione": "Toscana", "province": ["Prato", "Pistoia"], "riquadro": [43.82, 43.98, 10.85, 11.16], "fonti": [
       {"id": "toscana"}]},
-    {"id": "venezia", "nome": "Venezia e Mestre", "fonti": [
+    {"id": "venezia", "nome": "Venezia e Mestre", "regione": "Veneto", "province": ["Venezia"], "fonti": [
       {"url": ["https://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_aut.zip"], "diretta": {"fonte": "ACTV", "corse": "https://tpl.actv.it/aut/GTFSRT/tripUpdates", "posizioni": "https://tpl.actv.it/aut/GTFSRT/vehiclePositions"}, "azienda": "ACTV", "attribuzione": "ACTV S.p.A."},
       {"url": ["https://actv.avmspa.it/sites/default/files/attachments/opendata/navigazione/actv_nav.zip"], "diretta": {"fonte": "ACTV", "corse": "https://tpl.actv.it/nav/GTFSRT/tripUpdates", "posizioni": "https://tpl.actv.it/nav/GTFSRT/vehiclePositions"}, "azienda": "ACTV", "attribuzione": "ACTV S.p.A."}]},
-    {"id": "treviso", "nome": "Treviso", "fonti": [
+    {"id": "treviso", "nome": "Treviso", "regione": "Veneto", "province": ["Treviso"], "fonti": [
       {"url": ["https://mobilitadimarca.it/treviso/google_transit.zip"], "azienda": "Mobilità di Marca", "attribuzione": "Mobilità di Marca, CC BY 4.0"}]},
-    {"id": "trento", "nome": "Trento e Rovereto", "linee": {"0:Fu": "5=Funivia Trento–Sardagna"}, "fonti": [
+    {"id": "trento", "nome": "Trento e Rovereto", "regione": "Trentino Alto Adige", "province": ["Trento"], "linee": {"0:Fu": "5=Funivia Trento–Sardagna"}, "fonti": [
       {"url": ["https://www.trentinotrasporti.it/opendata/google_transit_urbano_tte.zip"], "azienda": "Trentino Trasporti", "attribuzione": "Trentino Trasporti, CC BY 4.0"}]},
-    {"id": "bolzano", "nome": "Bolzano e Merano", "riquadro": [46.4, 46.72, 11.08, 11.42], "fonti": [
+    {"id": "bolzano", "nome": "Bolzano e Merano", "regione": "Trentino Alto Adige", "province": ["Bolzano"], "riquadro": [46.4, 46.72, 11.08, 11.42], "fonti": [
       {"url": ["https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw"], "azienda": "südtirolmobil", "attribuzione": "Open Data Hub Alto Adige / STA, CC0"}]},
-    {"id": "parma", "nome": "Parma", "fonti": [
+    {"id": "parma", "nome": "Parma", "regione": "Emilia Romagna", "province": ["Parma"], "fonti": [
       {"url": ["https://temporeale.cl.tep.pr.it/temporeale/gtfs.zip"], "diretta": {"fonte": "TEP", "corse": "https://temporeale.cl.tep.pr.it/temporeale/trip_updates.pb", "posizioni": "https://temporeale.cl.tep.pr.it/temporeale/vehicle_positions.pb"}, "azienda": "TEP", "attribuzione": "TEP S.p.A., CC BY 4.0"}]},
-    {"id": "varese", "nome": "Varese", "fonti": [
+    {"id": "varese", "nome": "Varese", "regione": "Lombardia", "province": ["Varese"], "fonti": [
       {"url": ["https://www.ctpi.it/Google_Transit/google_transit.zip"], "azienda": "CTPI", "attribuzione": "CTPI Autolinee Varesine"}]},
-    {"id": "bari", "nome": "Bari", "fonti": [
+    {"id": "bari", "nome": "Bari", "regione": "Puglia", "province": ["Bari"], "fonti": [
       {"url": ["https://www.amtabservizio.it/gtfs/google_transit.zip"], "azienda": "AMTAB", "attribuzione": "AMTAB S.p.A."}]},
-    {"id": "lecce", "nome": "Lecce", "fonti": [
+    {"id": "lecce", "nome": "Lecce", "regione": "Puglia", "province": ["Lecce"], "fonti": [
       {"url": ["https://www.sgmlecce.it/images/Servizi_trasparenti/GTFS/google_transit.zip", "https://dati.comune.lecce.it/trasporti/gtfs/google_transit.zip"], "azienda": "SGM", "attribuzione": "SGM S.p.A. Lecce, CC BY 4.0"}]},
-    {"id": "taranto", "nome": "Taranto", "fonti": [
+    {"id": "taranto", "nome": "Taranto", "regione": "Puglia", "province": ["Taranto"], "fonti": [
       {"nap": "IT-ITF4-KYMA", "url": ["https://www.kymamobilita.it/wp-content/uploads/2022/12/google_transit.zip"], "azienda": "Kyma Mobilità", "nomi": [["^0+(?=\\d)", ""]], "attribuzione": "Kyma Mobilità AMAT Taranto (NAP CCISS)"}]},
-    {"id": "brindisi", "nome": "Brindisi", "fonti": [
+    {"id": "brindisi", "nome": "Brindisi", "regione": "Puglia", "province": ["Brindisi"], "fonti": [
       {"url": ["https://www.stpbrindisi.it/attachments/article/963/Urbano_Brindisi.zip"], "azienda": "STP Brindisi", "attribuzione": "STP Brindisi, CC BY 4.0"}]},
-    {"id": "palermo", "nome": "Palermo", "linee": {"TRAM1": "1", "TRAM2": "2", "TRAM3": "3", "TRAM4": "4"}, "fonti": [
+    {"id": "palermo", "nome": "Palermo", "regione": "Sicilia", "province": ["Palermo"], "linee": {"TRAM1": "1", "TRAM2": "2", "TRAM3": "3", "TRAM4": "4"}, "fonti": [
       {"url": ["https://opendata.comune.palermo.it/js/server/uploads/dataset/gtfs/amat_gtfs.zip"], "azienda": "AMAT", "attribuzione": "AMAT Palermo / Comune di Palermo, CC BY 4.0"}]},
-    {"id": "catania", "nome": "Catania", "linee": {"ALIB": "=Alibus"}, "fonti": [
+    {"id": "catania", "nome": "Catania", "regione": "Sicilia", "province": ["Catania"], "linee": {"ALIB": "=Alibus"}, "fonti": [
       {"url": ["https://www.amts.ct.it/GTFS/AMTCT.zip"], "azienda": "AMTS", "attribuzione": "AMTS Catania"},
       {"url": ["https://www.circumetnea.it/download/general-transit-feed-specification-fce-01-02-2025-28-02-2028/?wpdmdl=17798"], "azienda": "FCE", "attribuzione": "Ferrovia Circumetnea"}]},
-    {"id": "messina", "nome": "Messina", "fonti": [
+    {"id": "messina", "nome": "Messina", "regione": "Sicilia", "province": ["Messina"], "fonti": [
       {"url": ["https://www.atmmessinaspa.it/GTFS/GTFS_ATM_SPA.zip"], "azienda": "ATM Messina", "attribuzione": "ATM Messina S.p.A., CC BY 4.0"}]},
-    {"id": "cagliari", "nome": "Cagliari", "riquadro": [39.15, 39.36, 8.98, 9.32], "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3"}, "fonti": [
+    {"id": "cagliari", "nome": "Cagliari", "regione": "Sardegna", "province": ["Cagliari"], "riquadro": [39.15, 39.36, 8.98, 9.32], "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3"}, "fonti": [
       {"url": ["https://www.ctmcagliari.it/open_data/GTFS.zip"], "azienda": "CTM", "attribuzione": "CTM S.p.A. Cagliari, CC BY 3.0"},
       {"id": "arst", "url": ["https://arstspa.info/arst-cagliari-it.zip"], "azienda": "ARST", "attribuzione": "ARST S.p.A., CC BY 4.0", "ferro": true}]},
-    {"id": "sassari", "nome": "Sassari", "riquadro": [40.68, 40.86, 8.3, 8.64], "linee": {"METROSS": "=Metrosassari"}, "fonti": [{"nap": "IT-ITG2-ATP_SASSARI", "azienda": "ATP Sassari", "attribuzione": "ATP Sassari (NAP CCISS)"}, {"id": "arst"}]},
-    {"id": "olbia", "nome": "Olbia", "fonti": [
+    {"id": "sassari", "nome": "Sassari", "regione": "Sardegna", "province": ["Sassari"], "riquadro": [40.68, 40.86, 8.3, 8.64], "linee": {"METROSS": "=Metrosassari"}, "fonti": [{"nap": "IT-ITG2-ATP_SASSARI", "azienda": "ATP Sassari", "attribuzione": "ATP Sassari (NAP CCISS)"}, {"id": "arst"}]},
+    {"id": "olbia", "nome": "Olbia", "regione": "Sardegna", "province": ["Sassari", "Olbia-Tempio", "Gallura"], "fonti": [
       {"url": ["https://www.aspo.it/wp-content/uploads/open_data.zip"], "azienda": "ASPO", "attribuzione": "ASPO Olbia, CC BY 4.0"}]},
-    {"id": "nuoro", "nome": "Nuoro", "fonti": [{"nap": "IT-ITG2-ATP_NUORO", "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro (NAP CCISS)"}]},
-    {"id": "sardegna", "nome": "Oristano, Alghero e il resto della Sardegna", "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3", "METROSS": "=Metrosassari"}, "fonti": [{"nap": "IT-ITG2-ARST", "azienda": "ARST", "nomi": [["^Linea (\\S+).*$", "\\1"]], "attribuzione": "ARST (NAP CCISS)"}]},
-    {"id": "calabria", "nome": "Calabria", "fonti": [
+    {"id": "nuoro", "nome": "Nuoro", "regione": "Sardegna", "province": ["Nuoro"], "fonti": [{"nap": "IT-ITG2-ATP_NUORO", "azienda": "ATP Nuoro", "attribuzione": "ATP Nuoro (NAP CCISS)"}]},
+    {"id": "sardegna", "nome": "Oristano, Alghero e il resto della Sardegna", "regione": "Sardegna", "province": ["Oristano", "Sassari", "Nuoro", "Cagliari"], "linee": {"METROCA 1-3": "=Metrocagliari 1-3", "METROCA 2-3": "=Metrocagliari 2-3", "METROSS": "=Metrosassari"}, "fonti": [{"nap": "IT-ITG2-ARST", "azienda": "ARST", "nomi": [["^Linea (\\S+).*$", "\\1"]], "attribuzione": "ARST (NAP CCISS)"}]},
+    {"id": "calabria", "nome": "Calabria", "regione": "Calabria", "province": ["Catanzaro", "Cosenza", "Crotone", "Reggio Calabria", "Vibo Valentia"], "fonti": [
       {"url": ["https://mobilita.regione.calabria.it/gtfs/otp_gtfs.zip"], "azienda": "", "attribuzione": "Regione Calabria", "senza": ["Trenitalia"]}]},
-    {"id": "emilia", "nome": "Modena, Reggio Emilia e Piacenza", "fonti": [
+    {"id": "emilia", "nome": "Modena, Reggio Emilia e Piacenza", "regione": "Emilia Romagna", "province": ["Modena", "Reggio Emilia", "Piacenza"], "fonti": [
       {"nap": "IT-ITH5-SETA-MOREPC", "azienda": "SETA", "nomi": [["^0+(?=\\d)", ""]], "fermate": [["^CIM\\d+$", "CIM"], [" - Capolinea$", ""]], "attribuzione": "SETA (NAP CCISS)"}]},
-    {"id": "romagna", "nome": "Romagna", "linee": {"9311": "=Metromare"}, "fonti": [
+    {"id": "romagna", "nome": "Romagna", "regione": "Emilia Romagna", "province": ["Ravenna", "Forlì-Cesena", "Rimini"], "linee": {"9311": "=Metromare"}, "fonti": [
       {"nap": "IT-ITH5-START-RN", "azienda": "Start Romagna", "fermate": [["^\\d+ (?=\\D)", ""], ["\\s*\\(pens\\.[^)]*\\)", ""]], "attribuzione": "Start Romagna (NAP CCISS)"},
       {"nap": "IT-ITH5-START-FC", "azienda": "Start Romagna", "attribuzione": "Start Romagna (NAP CCISS)"},
       {"nap": "IT-ITH5-START-RA", "azienda": "Start Romagna", "attribuzione": "Start Romagna (NAP CCISS)"}]},
-    {"id": "bergamo", "nome": "Bergamo", "linee": {"FUN.C": "=Funicolare di Città Alta", "FSV": "=Funicolare di San Vigilio"}, "fonti": [
+    {"id": "bergamo", "nome": "Bergamo", "regione": "Lombardia", "province": ["Bergamo"], "linee": {"FUN.C": "=Funicolare di Città Alta", "FSV": "=Funicolare di San Vigilio"}, "fonti": [
       {"nap": "IT-ITC4-ATB_45", "azienda": "ATB", "fermate": [["^\\d+ (?=\\D)", ""], [" (?:fermata|fr\\.?) ?\\d+$", ""], ["^Staz\\.Inf\\.Fun\\.\\s*(.*)$", "Funicolare \\1, stazione bassa"], ["^Staz\\.Sup\\.Fun\\.\\s*(.*)$", "Funicolare \\1, stazione alta"]], "attribuzione": "ATB (NAP CCISS)"},
       {"nap": "IT-ITC4-TEB_288", "campi": {"fermata": "ShortName"}, "azienda": "TEB", "fermate": [["^\\d+ (?=\\D)", ""]], "attribuzione": "TEB (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-EST_211", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-OV_212", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"},
       {"nap": "IT-ITC4-BGTRASP-SUD_213", "azienda": "Bergamo Trasporti", "attribuzione": "Bergamo Trasporti (NAP CCISS)"}]},
-    {"id": "brescia", "nome": "Brescia", "linee": {"LM1": "=Metro di Brescia"}, "fonti": [
+    {"id": "brescia", "nome": "Brescia", "regione": "Lombardia", "province": ["Brescia"], "linee": {"LM1": "=Metro di Brescia"}, "fonti": [
       {"nap": "IT-ITC4-BRESCIATRASP_204", "azienda": "Brescia Mobilità", "attribuzione": "Brescia Mobilità (NAP CCISS)", "nomi": [["^L0*(?=\\d)", ""]], "fermate": [["^Brescia, ?", ""], [",? ?Metro$", ""]]},
       {"nap": "IT-ITC4-TRASPBS-NORD_216", "azienda": "Arriva Brescia", "attribuzione": "Arriva Brescia (NAP CCISS)"},
       {"nap": "IT-ITC4-TRASPBS-SUD_217", "azienda": "Arriva Brescia", "attribuzione": "Arriva Brescia (NAP CCISS)"}]},
-    {"id": "mantova", "nome": "Mantova", "fonti": [
+    {"id": "mantova", "nome": "Mantova", "regione": "Lombardia", "province": ["Mantova"], "fonti": [
       {"nap": "IT-ITC4-APAM_202", "azienda": "APAM", "fermate": [["^([A-Z0-9 .'()À-Ù]{4,}?)\\s*-\\s.*$", "\\1"]], "attribuzione": "APAM (NAP CCISS)"}]},
-    {"id": "cremona", "nome": "Cremona", "fonti": [
+    {"id": "cremona", "nome": "Cremona", "regione": "Lombardia", "province": ["Cremona"], "fonti": [
       {"nap": "IT-ITC4-ARRIVA-ITA_892", "azienda": "Arriva Italia", "attribuzione": "Arriva Italia (NAP CCISS)"}]},
-    {"id": "pavia", "nome": "Pavia", "riquadro": [45.0, 45.47, 8.85, 9.45], "fonti": [
+    {"id": "pavia", "nome": "Pavia", "regione": "Lombardia", "province": ["Pavia"], "riquadro": [45.0, 45.47, 8.85, 9.45], "fonti": [
       {"nap": "IT-ITC4-AUTOGUIDOVIE_201", "azienda": "Autoguidovie", "attribuzione": "Autoguidovie (NAP CCISS)", "id": "autoguidovie"}]},
-    {"id": "monza", "nome": "Monza e Brianza", "riquadro": [45.5, 45.76, 9.1, 9.56], "fonti": [
+    {"id": "monza", "nome": "Monza e Brianza", "regione": "Lombardia", "province": ["Monza e Brianza"], "riquadro": [45.5, 45.76, 9.1, 9.56], "fonti": [
       {"nap": "IT-ITC4-NET_151", "azienda": "NET", "nomi": [["^Z(\\d+) [AR]$", "z\\1"]], "attribuzione": "NET (NAP CCISS)"},
       {"id": "autoguidovie"}]},
-    {"id": "lodi", "nome": "Lodi e Crema", "riquadro": [45.1, 45.52, 9.25, 9.9], "fonti": [
+    {"id": "lodi", "nome": "Lodi e Crema", "regione": "Lombardia", "province": ["Lodi", "Cremona"], "riquadro": [45.1, 45.52, 9.25, 9.9], "fonti": [
       {"nap": "IT-ITC4-STAR-MOB_206", "azienda": "Star Mobility", "attribuzione": "Star Mobility (NAP CCISS)"},
       {"id": "autoguidovie"}]},
-    {"id": "lecco", "nome": "Lecco", "fonti": [
+    {"id": "lecco", "nome": "Lecco", "regione": "Lombardia", "province": ["Lecco"], "fonti": [
       {"nap": "IT-ITC4-LECCOTRASP_196", "azienda": "Lecco Trasporti", "attribuzione": "Lecco Trasporti (NAP CCISS)"}]},
-    {"id": "como", "nome": "Como", "parziale": true, "fonti": [
+    {"id": "como", "nome": "Como", "regione": "Lombardia", "province": ["Como"], "parziale": true, "fonti": [
       {"nap": "IT-ITC4-STECAV_198", "azienda": "ASF Autolinee", "attribuzione": "ASF Autolinee (NAP CCISS)"},
       {"nap": "IT-ITC4-FNMA_268", "azienda": "FNM Autoservizi", "attribuzione": "FNM Autoservizi (NAP CCISS)"}]},
-    {"id": "sondrio", "nome": "Sondrio", "fonti": [
+    {"id": "sondrio", "nome": "Sondrio", "regione": "Lombardia", "province": ["Sondrio"], "fonti": [
       {"nap": "IT-ITC4-STPS_117", "azienda": "STPS", "attribuzione": "STPS (NAP CCISS)"}]},
-    {"id": "legnano", "nome": "Legnano, Busto Arsizio e Gallarate", "fonti": [
+    {"id": "legnano", "nome": "Legnano, Busto Arsizio e Gallarate", "regione": "Lombardia", "province": ["Milano", "Varese"], "fonti": [
       {"nap": "IT-ITC4-STIE_116", "azienda": "STIE", "attribuzione": "STIE (NAP CCISS)"},
       {"nap": "IT-ITC4-MOVIBUS_274", "azienda": "Movibus", "attribuzione": "Movibus (NAP CCISS)"},
       {"nap": "IT-ITC4-AMSC_310", "azienda": "AMSC", "attribuzione": "AMSC (NAP CCISS)"}]},
-    {"id": "novara", "nome": "Novara", "fonti": [
+    {"id": "novara", "nome": "Novara", "regione": "Piemonte", "province": ["Novara"], "fonti": [
       {"nap": "IT-ITC1-CCA-NO", "azienda": "SUN", "attribuzione": "SUN (NAP CCISS)"}]},
-    {"id": "cuneo", "nome": "Cuneo, Alba e Bra", "fonti": [
+    {"id": "cuneo", "nome": "Cuneo, Alba e Bra", "regione": "Piemonte", "province": ["Cuneo"], "fonti": [
       {"nap": "IT-ITC1-CCA-CN", "azienda": "Consorzio Granda Bus", "nomi": [["^GB0*(?=\\d)", ""], ["^0*(\\d+)CN$", "\\1"]], "attribuzione": "Consorzio Granda Bus (NAP CCISS)"}]},
-    {"id": "asti", "nome": "Asti", "fonti": [
+    {"id": "asti", "nome": "Asti", "regione": "Piemonte", "province": ["Asti"], "fonti": [
       {"nap": "IT-ITC1-CCA-AT", "campi": {"linea": "PublicCode"}, "azienda": "ASP", "attribuzione": "ASP (NAP CCISS)"}]},
-    {"id": "alessandria", "nome": "Alessandria", "fonti": [
+    {"id": "alessandria", "nome": "Alessandria", "regione": "Piemonte", "province": ["Alessandria"], "fonti": [
       {"nap": "IT-ITC1-CCA-AMG", "azienda": "AMAG Mobilità", "attribuzione": "AMAG Mobilità (NAP CCISS)"}]},
-    {"id": "casale", "nome": "Casale Monferrato", "fonti": [
+    {"id": "casale", "nome": "Casale Monferrato", "regione": "Piemonte", "province": ["Alessandria"], "fonti": [
       {"nap": "IT-ITC1-CCA-AMC", "azienda": "AMC", "attribuzione": "AMC (NAP CCISS)"}]},
-    {"id": "biella", "nome": "Biella e Vercelli", "fonti": [
+    {"id": "biella", "nome": "Biella e Vercelli", "regione": "Piemonte", "province": ["Biella", "Vercelli"], "fonti": [
       {"url": ["http://www.magellanoprogetti.it/atap/google_transit.zip"], "azienda": "ATAP", "attribuzione": "ATAP S.p.A."}]},
-    {"id": "verbania", "nome": "Verbania e Ossola", "riquadro": [45.6, 46.25, 8.0, 8.72], "fonti": [
+    {"id": "verbania", "nome": "Verbania e Ossola", "regione": "Piemonte", "province": ["Verbano-Cusio-Ossola"], "riquadro": [45.6, 46.25, 8.0, 8.72], "fonti": [
       {"nap": "IT-ITC1-CCA-VCO", "azienda": "VCO Trasporti", "attribuzione": "VCO Trasporti (NAP CCISS)"}]},
-    {"id": "pescara", "nome": "Pescara e Chieti", "fonti": [
+    {"id": "pescara", "nome": "Pescara e Chieti", "regione": "Abruzzo", "province": ["Pescara", "Chieti"], "fonti": [
       {"nap": "IT-ITF1-TUA-MAAS", "azienda": "TUA", "attribuzione": "TUA (NAP CCISS)"},
       {"nap": "IT-ITF1-13", "azienda": "La Panoramica", "attribuzione": "La Panoramica (NAP CCISS)"}]},
-    {"id": "salerno", "nome": "Salerno", "fonti": [
+    {"id": "salerno", "nome": "Salerno", "regione": "Campania", "province": ["Salerno"], "fonti": [
       {"nap": "IT-ITF3-BUSITALIA_CAMPANIA", "azienda": "Busitalia Campania", "attribuzione": "Busitalia Campania (NAP CCISS)"},
       {"nap": "IT-ITF3-SITA_SUD", "azienda": "SITA Sud", "attribuzione": "SITA Sud (NAP CCISS)"}]},
-    {"id": "campania", "nome": "Avellino, Benevento e Caserta", "fonti": [
+    {"id": "campania", "nome": "Avellino, Benevento e Caserta", "regione": "Campania", "province": ["Avellino", "Benevento", "Caserta"], "fonti": [
       {"nap": "IT-ITF3-AIR", "azienda": "AIR Campania", "attribuzione": "AIR Campania (NAP CCISS)"}]},
-    {"id": "foggia", "nome": "Foggia", "fonti": [
+    {"id": "foggia", "nome": "Foggia", "regione": "Puglia", "province": ["Foggia"], "fonti": [
       {"nap": "IT-ITF4-ATAF", "campi": {"linea": "Description"}, "azienda": "ATAF", "attribuzione": "ATAF (NAP CCISS)"}]},
-    {"id": "padova", "nome": "Padova", "fonti": [{"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}, {"nap": "IT-ITH3-BIV", "campi": {"linea": "Description", "fermata": "Description"}, "azienda": "Busitalia Veneto", "nomi": [["^LINEA (?:URBANA|CONURBATA) (\\S+).*$", "\\1"], [" \\(.*$", ""], ["^([^-]+?) ?-.*- ?([^-]+)$", "\\1-\\2"], [" ?- ?", "-"]], "fermate": [["\\s+R$", ""]], "attribuzione": "Busitalia Veneto (NAP CCISS)"}]},
-    {"id": "verona", "nome": "Verona", "fonti": [{"nap": "IT-ITH3-ATV", "azienda": "ATV", "fermate": [["\\s+(?:[AB]|[A-F]\\d)$", ""]], "attribuzione": "ATV Verona (NAP CCISS)"}]},
-    {"id": "jesolo", "nome": "San Donà, Jesolo e Portogruaro", "fonti": [{"nap": "IT-ITH3-ATVO", "azienda": "ATVO", "nomi": [["^.{9,}$", "ATVO"]], "fermate": [["\\s*\\*+$", ""]], "attribuzione": "ATVO (NAP CCISS)"}]},
-    {"id": "trieste", "nome": "Trieste e Gorizia", "riquadro": [45.57, 46.02, 13.36, 13.95], "fonti": [{"id": "fvg", "nap": "IT-ITH4-TPLFVG", "azienda": "TPL FVG", "attribuzione": "TPL FVG (NAP CCISS)"}]},
-    {"id": "udine", "nome": "Udine", "riquadro": [45.62, 46.7, 12.93, 13.7], "fonti": [{"id": "fvg"}]},
-    {"id": "pordenone", "nome": "Pordenone", "riquadro": [45.7, 46.5, 12.3, 13.0], "fonti": [{"id": "fvg"}]},
-    {"id": "molise", "nome": "Molise", "parziale": true, "fonti": [{"nap": "IT-ITF2-REGIONEMOLISE", "azienda": "Autolinee del Molise", "attribuzione": "Regione Molise (NAP CCISS)"}]},
-    {"id": "trani", "nome": "Trani", "fonti": [{"nap": "IT-ITF4-AMET", "azienda": "AMET", "fermate": [["^TRANI\\s*-\\s*", ""], ["\\s*\\*+$", ""], [" civico ", " "]], "attribuzione": "AMET Trani (NAP CCISS)"}]},
-    {"id": "laspezia", "nome": "La Spezia", "fonti": [
+    {"id": "padova", "nome": "Padova", "regione": "Veneto", "province": ["Padova"], "fonti": [{"url": ["https://gtfs-biv.fsbusitalia.com/GTFS-BIV-TRAM/gtfs-biv-tram.zip"], "azienda": "Busitalia Veneto", "attribuzione": "Busitalia Veneto", "tipi": {"3": 0}}, {"nap": "IT-ITH3-BIV", "campi": {"linea": "Description", "fermata": "Description"}, "azienda": "Busitalia Veneto", "nomi": [["^LINEA (?:URBANA|CONURBATA) (\\S+).*$", "\\1"], [" \\(.*$", ""], ["^([^-]+?) ?-.*- ?([^-]+)$", "\\1-\\2"], [" ?- ?", "-"]], "fermate": [["\\s+R$", ""]], "attribuzione": "Busitalia Veneto (NAP CCISS)"}]},
+    {"id": "verona", "nome": "Verona", "regione": "Veneto", "province": ["Verona"], "fonti": [{"nap": "IT-ITH3-ATV", "azienda": "ATV", "fermate": [["\\s+(?:[AB]|[A-F]\\d)$", ""]], "attribuzione": "ATV Verona (NAP CCISS)"}]},
+    {"id": "jesolo", "nome": "San Donà, Jesolo e Portogruaro", "regione": "Veneto", "province": ["Venezia"], "fonti": [{"nap": "IT-ITH3-ATVO", "azienda": "ATVO", "nomi": [["^.{9,}$", "ATVO"]], "fermate": [["\\s*\\*+$", ""]], "attribuzione": "ATVO (NAP CCISS)"}]},
+    {"id": "trieste", "nome": "Trieste e Gorizia", "regione": "Friuli Venezia Giulia", "province": ["Trieste", "Gorizia"], "riquadro": [45.57, 46.02, 13.36, 13.95], "fonti": [{"id": "fvg", "nap": "IT-ITH4-TPLFVG", "azienda": "TPL FVG", "attribuzione": "TPL FVG (NAP CCISS)"}]},
+    {"id": "udine", "nome": "Udine", "regione": "Friuli Venezia Giulia", "province": ["Udine"], "riquadro": [45.62, 46.7, 12.93, 13.7], "fonti": [{"id": "fvg"}]},
+    {"id": "pordenone", "nome": "Pordenone", "regione": "Friuli Venezia Giulia", "province": ["Pordenone"], "riquadro": [45.7, 46.5, 12.3, 13.0], "fonti": [{"id": "fvg"}]},
+    {"id": "molise", "nome": "Molise", "regione": "Molise", "province": ["Campobasso", "Isernia"], "parziale": true, "fonti": [{"nap": "IT-ITF2-REGIONEMOLISE", "azienda": "Autolinee del Molise", "attribuzione": "Regione Molise (NAP CCISS)"}]},
+    {"id": "trani", "nome": "Trani", "regione": "Puglia", "province": ["Barletta-Andria-Trani"], "fonti": [{"nap": "IT-ITF4-AMET", "azienda": "AMET", "fermate": [["^TRANI\\s*-\\s*", ""], ["\\s*\\*+$", ""], [" civico ", " "]], "attribuzione": "AMET Trani (NAP CCISS)"}]},
+    {"id": "laspezia", "nome": "La Spezia", "regione": "Liguria", "province": ["La Spezia"], "fonti": [
       {"nap": "IT-ITC3-ATC", "azienda": "ATC", "attribuzione": "ATC (NAP CCISS)"}]},
-    {"id": "savona", "nome": "Savona", "fonti": [
+    {"id": "savona", "nome": "Savona", "regione": "Liguria", "province": ["Savona"], "fonti": [
       {"nap": "IT-ITC3-TPLLINEA", "azienda": "TPL Linea", "attribuzione": "TPL Linea (NAP CCISS)"}]},
-    {"id": "imperia", "nome": "Imperia e Sanremo", "fonti": [
+    {"id": "imperia", "nome": "Imperia e Sanremo", "regione": "Liguria", "province": ["Imperia"], "fonti": [
       {"nap": "IT-ITC3-RT", "azienda": "Riviera Trasporti", "attribuzione": "Riviera Trasporti (NAP CCISS)"}]}
 ]
 }

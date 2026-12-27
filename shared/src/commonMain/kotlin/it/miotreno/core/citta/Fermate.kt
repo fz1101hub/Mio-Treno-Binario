@@ -36,11 +36,12 @@ data class Passaggio(
     val previstoMs: Long,
     val ritardo: Int? = null,
     val soppresso: Boolean = false,
-    /** La palina, il percorso e il posto nel percorso: servono per la diretta. */
-    internal val palina: Int = -1,
-    internal val percorso: Int = -1,
+    /** La corsa nel pacchetto e il posto nel percorso: servono per la diretta. */
+    internal val profilo: Int = -1,
+    internal val partenza: Int = 0,
     internal val posto: Int = -1,
 ) {
+    /** Quando passa davvero, per quanto se ne sa. */
     val ms: Long get() = previstoMs + (ritardo ?: 0) * 60_000L
 }
 
@@ -106,6 +107,15 @@ class Fermate(val rete: ReteUrbana) {
             .sortedWith(compareBy({ !it.second }, { it.first.metri ?: 0.0 }, { it.first.nome })).take(quante).map { it.first }
     }
 
+    /** Chi passa da [f] da adesso in poi, con i ritardi di [diretta]: un bus in ritardo resta finché non è passato, uno in anticipo va via prima. */
+    fun prossimi(f: Fermata, adessoMs: Long, diretta: Diretta?): List<Passaggio> {
+        val minuto = adessoMs - adessoMs % 60_000L
+        return passaggi(f, adessoMs, if (diretta == null) 0 else INDIETRO).mapNotNull { p ->
+            val s = diretta?.stato(p.profilo, p.partenza, p.posto) ?: return@mapNotNull p
+            if (s.passato) null else p.copy(ritardo = if (s.soppresso) null else s.ritardo, soppresso = s.soppresso)
+        }.filter { it.ms >= minuto }.sortedBy { it.ms }
+    }
+
     /**
      * Chi passa da [f] secondo l'orario, da [indietro] minuti fa (un bus in ritardo deve ancora arrivare) fino alla mattina dopo, in
      * ordine di ora. Una corsa che ferma a due paline della stessa fermata conta una volta.
@@ -130,7 +140,7 @@ class Fermate(val rete: ReteUrbana) {
                 for (i in giornata.inizio[profilo] until giornata.inizio[profilo + 1]) {
                     val m = giornata.partenze[i] + dopo
                     if (m < adesso - indietro || m > ULTIMO_MINUTO) continue
-                    trovati += Passaggio(linea, rete.percorsoVerso[p], minutoMs + (m - adesso) * 60_000L, palina = palina, percorso = p, posto = posto)
+                    trovati += Passaggio(linea, rete.percorsoVerso[p], minutoMs + (m - adesso) * 60_000L, profilo = profilo, partenza = giornata.partenze[i], posto = posto)
                 }
             }
         }
@@ -149,6 +159,9 @@ class Fermate(val rete: ReteUrbana) {
 
         /** Le sei del mattino dopo: oltre, l'orario è quello del giorno seguente. */
         private const val ULTIMO_MINUTO = 1_800
+
+        /** Di quanti minuti può essere in ritardo un bus che deve ancora passare. */
+        private const val INDIETRO = 90
         private val ORDINE = listOf(ModoUrbano.METRO, ModoUrbano.TRAM, ModoUrbano.BUS, ModoUrbano.BATTELLO, ModoUrbano.FUNICOLARE, ModoUrbano.NAVETTA, ModoUrbano.ASCENSORE)
         private const val ACCENTI = "àáâäèéêëìíîïòóôöùúûü"
         private const val SENZA = "aaaaeeeeiiiioooouuuu"

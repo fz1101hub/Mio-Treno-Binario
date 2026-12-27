@@ -435,12 +435,12 @@ gruppoStazioni	Nelle tue stazioni	At your stations	Dans vos gares	En tus estacio
 gruppoRegione	Nella regione	In the region	Dans la région	En la región	In der Region	Na região
 gruppoScioperi	Scioperi	Strikes	Grèves	Huelgas	Streiks	Greves
 ricordamiScioperi	Ricordami gli scioperi	Remind me of strikes	Me rappeler les grèves	Recuérdame las huelgas	An Streiks erinnern	Lembrar-me das greves
-ricordamiScioperiSotto	Alle 18 del giorno prima, solo se tocca i tuoi treni	At 6 pm the day before, only if it affects your trains	À 18 h la veille, seulement si vos trains sont concernés	A las 18 del día antes, solo si afecta a tus trenes	Um 18 Uhr am Vortag, nur wenn deine Züge betroffen sind	Às 18h da véspera, só se afetar os seus comboios
+ricordamiScioperiSotto	Alle 18 del giorno prima, solo se tocca i tuoi treni o le città dove usi bus e metro	At 6 pm the day before, only if it affects your trains or the cities where you use bus and metro	À 18 h la veille, seulement si vos trains ou les villes où vous prenez bus et métro sont concernés	A las 18 del día antes, solo si afecta a tus trenes o a las ciudades donde usas bus y metro	Um 18 Uhr am Vortag, nur wenn deine Züge oder die Städte betroffen sind, in denen du Bus und U-Bahn nutzt	Às 18h da véspera, só se afetar os seus comboios ou as cidades onde usa autocarro e metro
 ricordamiScioperiDescrizione	Ricordami gli scioperi il giorno prima	Remind me of strikes the day before	Me rappeler les grèves la veille	Recuérdame las huelgas el día antes	Am Vortag an Streiks erinnern	Lembrar-me das greves na véspera
 treniGarantiti	Elenco dei treni garantiti	List of guaranteed trains	Liste des trains garantis	Lista de trenes garantizados	Liste der garantierten Züge	Lista de comboios garantidos
 fonteMinistero	Ministero dei Trasporti	Ministry of Transport	Ministère des Transports	Ministerio de Transportes	Verkehrsministerium	Ministério dos Transportes
 nessunAvviso	Nessun avviso per le tue linee e stazioni.	No alerts for your lines and stations.	Aucune alerte pour vos lignes et gares.	Ningún aviso para tus líneas y estaciones.	Keine Meldungen für deine Linien und Bahnhöfe.	Nenhum aviso para as suas linhas e estações.
-nessunSciopero	Nessuno sciopero dei treni in programma.	No train strikes scheduled.	Aucune grève des trains prévue.	No hay huelgas de trenes previstas.	Keine Bahnstreiks geplant.	Nenhuma greve de comboios prevista.
+nessunSciopero	Nessuno sciopero in programma.	No strikes scheduled.	Aucune grève prévue.	No hay huelgas previstas.	Keine Streiks geplant.	Nenhuma greve prevista.
 scioperoDomani	Domani sciopero dei treni	Train strike tomorrow	Grève des trains demain	Mañana huelga de trenes	Morgen Bahnstreik	Amanhã greve de comboios
 canaleScioperi	Scioperi	Strikes	Grèves	Huelgas	Streiks	Greves
 preferenzeViaggio	Preferenze di viaggio	Travel preferences	Préférences de voyage	Preferencias de viaje	Reiseeinstellungen	Preferências de viagem
@@ -1354,3 +1354,57 @@ soloOrarioAlle	Senza tempo reale · solo orario, {0}	No live data · timetable o
 orarioSenzaTper	Mancano i regionali di Trenitalia Tper (Emilia-Romagna), che non pubblica l'orario come dati aperti: con la rete si trovano su lefrecce.it.	Trenitalia Tper regional trains (Emilia-Romagna) are missing, as their timetable isn't published as open data: when online they come from lefrecce.it.	Il manque les trains régionaux de Trenitalia Tper (Émilie-Romagne), dont les horaires ne sont pas publiés en données ouvertes : en ligne, ils viennent de lefrecce.it.	Faltan los regionales de Trenitalia Tper (Emilia-Romaña), que no publica el horario como datos abiertos: con conexión se encuentran en lefrecce.it.	Es fehlen die Regionalzüge von Trenitalia Tper (Emilia-Romagna), deren Fahrplan nicht als offene Daten vorliegt: Online kommen sie von lefrecce.it.	Faltam os regionais da Trenitalia Tper (Emília-Romanha), que não publica o horário como dados abertos: com rede vêm de lefrecce.it.
 
 mezziDaScaricare	Gli orari di metro e bus di {0} si scaricano la prima volta che servono: senza rete qui si va a piedi o con le mappe.	Metro and bus times for {0} are downloaded the first time you need them: offline, you walk here or use maps.	Les horaires de métro et bus de {0} se téléchargent à la première utilisation : hors ligne, ici c'est à pied ou avec les cartes.	Los horarios de metro y bus de {0} se descargan la primera vez que hacen falta: sin conexión, aquí se va a pie o con los mapas.	Metro- und Buszeiten für {0} werden beim ersten Gebrauch geladen: Offline geht es hier zu Fuß oder mit Karten weiter.	Os horários de metro e autocarro de {0} são descarregados na primeira utilização: sem rede, aqui vai-se a pé ou com os mapas.
+
+scioperoTreni	Treni	Trains	Trains	Trenes	Züge	Comboios
+scioperoMezzi	Bus e metro	Bus and metro	Bus et métro	Bus y metro	Bus und U-Bahn	Autocarro e metro
+scioperoTutto	Treni, bus e metro	Trains, bus and metro	Trains, bus et métro	Trenes, bus y metro	Züge, Bus und U-Bahn	Comboios, autocarro e metro
+scioperoDomaniMezzi	Domani sciopero di bus e metro	Bus and metro strike tomorrow	Grève des bus et du métro demain	Mañana huelga de bus y metro	Morgen Streik bei Bus und U-Bahn	Amanhã greve de autocarro e metro
+scioperoDomaniTutto	Domani sciopero di treni, bus e metro	Train, bus and metro strike tomorrow	Grève des trains, des bus et du métro demain	Mañana huelga de trenes, bus y metro	Morgen Streik bei Bahn, Bus und U-Bahn	Amanhã greve de comboios, autocarro e metro
+
+segBusMetro	Bus e metro	Bus and metro	Bus et métro	Bus y metro	Bus und U-Bahn	Autocarro e metro
+segMostra	Che cosa mostrare	What to show	Que montrer	Qué mostrar	Was angezeigt wird	O que mostrar
+fermateVicine	Fermate vicino a te	Stops near you	Arrêts près de vous	Paradas cerca de ti	Haltestellen in deiner Nähe	Paragens perto de si
+fermateVicineA	Fermate vicino a {0}	Stops near {0}	Arrêts près de {0}	Paradas cerca de {0}	Haltestellen nahe {0}	Paragens perto de {0}
+aggiornatoAlle	aggiornato alle {0}	updated at {0}	mis à jour à {0}	actualizado a las {0}	aktualisiert um {0}	atualizado às {0}
+cercaFermata	Cerca una fermata	Search for a stop	Chercher un arrêt	Buscar una parada	Haltestelle suchen	Procurar uma paragem
+fermateTrovate	Fermate	Stops	Arrêts	Paradas	Haltestellen	Paragens
+fermateLuoghi	Fermate vicino a	Stops near	Arrêts près de	Paradas cerca de	Haltestellen nahe	Paragens perto de
+fermateNessuna	Qui vicino non ci sono fermate di cui abbiamo gli orari.	There are no stops nearby whose timetable we have.	Aucun arrêt dont nous ayons les horaires à proximité.	Aquí cerca no hay paradas de las que tengamos los horarios.	In der Nähe gibt es keine Haltestellen, deren Fahrplan wir haben.	Aqui perto não há paragens de que tenhamos os horários.
+fermateNessunPassaggio	Nessun passaggio nelle prossime ore.	No departures in the next few hours.	Aucun passage dans les prochaines heures.	Ningún paso en las próximas horas.	In den nächsten Stunden fährt hier nichts.	Nenhuma passagem nas próximas horas.
+fermateSenzaRete	Gli orari di questa città si scaricano una volta sola, ma ora manca la connessione.	This city's timetables are downloaded only once, but there is no connection right now.	Les horaires de cette ville se téléchargent une seule fois, mais il n'y a pas de connexion.	Los horarios de esta ciudad se descargan una sola vez, pero ahora no hay conexión.	Die Fahrpläne dieser Stadt werden nur einmal geladen, aber gerade fehlt die Verbindung.	Os horários desta cidade descarregam-se uma só vez, mas agora não há ligação.
+fermataNonPiu	Questa fermata non è negli orari di adesso.	This stop is not in the current timetable.	Cet arrêt ne figure pas dans les horaires actuels.	Esta parada no está en los horarios actuales.	Diese Haltestelle steht nicht im aktuellen Fahrplan.	Esta paragem não está nos horários atuais.
+fermatePosizione	Per vedere le fermate vicine serve la tua posizione. Resta sul telefono.	To see nearby stops we need your location. It stays on your phone.	Pour voir les arrêts proches, il faut votre position. Elle reste sur le téléphone.	Para ver las paradas cercanas hace falta tu ubicación. Se queda en el teléfono.	Für Haltestellen in der Nähe wird dein Standort gebraucht. Er bleibt auf dem Telefon.	Para ver as paragens próximas é precisa a sua localização. Fica no telemóvel.
+usaPosizione	Usa la mia posizione	Use my location	Utiliser ma position	Usar mi ubicación	Meinen Standort verwenden	Usar a minha localização
+tutteLinee	Tutte	All	Toutes	Todas	Alle	Todas
+linee	Linee	Lines	Lignes	Líneas	Linien	Linhas
+prossimiPassaggi	Prossimi passaggi	Next departures	Prochains passages	Próximos pasos	Nächste Abfahrten	Próximas passagens
+partiDaQui	Parti da qui	Start from here	Partir d'ici	Salir de aquí	Von hier starten	Partir daqui
+apriInMappe	Apri in Mappe	Open in Maps	Ouvrir la carte	Abrir en Mapas	In Karten öffnen	Abrir em Mapas
+passaOra	ora	now	0 min	ya	jetzt	já
+passaPoi	poi {0}	then {0}	puis {0}	luego {0}	dann {0}	depois {0}
+passaOrario	orario	scheduled	horaire	horario	Fahrplan	horário
+passaInOrario	In orario	On time	À l'heure	Puntual	Pünktlich	À hora
+soppressa	Soppressa	Cancelled	Supprimé	Suprimido	Fällt aus	Suprimida
+passaNota	Il puntino vuol dire in diretta, da {0}. «Orario»: quel mezzo non dice dove si trova.	The dot means live, from {0}. “Scheduled”: that vehicle doesn't say where it is.	Le point signifie en direct, par {0}. « Horaire » : ce véhicule n'indique pas sa position.	El punto quiere decir en directo, de {0}. «Horario»: ese vehículo no dice dónde está.	Der Punkt bedeutet live, von {0}. „Fahrplan“: Dieses Fahrzeug meldet seine Position nicht.	O ponto quer dizer em direto, de {0}. «Horário»: esse veículo não diz onde está.
+
+urbanoDiretta	In diretta	Live	En direct	En directo	Live	Em direto
+urbanoPassaFra	passa fra {0} min	in {0} min	dans {0} min	pasa en {0} min	in {0} min	passa em {0} min
+urbanoOrarioPrevisto	Orario previsto	Scheduled time	Horaire prévu	Horario previsto	Fahrplanzeit	Horário previsto
+urbanoInDiretta	In diretta da {0}	Live from {0}	En direct par {0}	En directo de {0}	Live von {0}	Em direto de {0}
+urbanoInDirettaAltri	In diretta da {0}. Degli altri mezzi si sa solo l'orario previsto	Live from {0}. For the others only the scheduled time is known	En direct par {0}. Pour les autres, seul l'horaire prévu est connu	En directo de {0}. De los demás solo se sabe el horario previsto	Live von {0}. Von den anderen ist nur die Fahrplanzeit bekannt	Em direto de {0}. Dos outros só se sabe o horário previsto
+rischioRitardo	{0}: {1} minuti di ritardo	{0}: {1} minutes late	{0} : {1} minutes de retard	{0}: {1} minutos de retraso	{0}: {1} Minuten Verspätung	{0}: {1} minutos de atraso
+rischioUnMinuto	{0}: {1} minuto di ritardo	{0}: {1} minute late	{0} : {1} minute de retard	{0}: {1} minuto de retraso	{0}: {1} Minute Verspätung	{0}: {1} minuto de atraso
+rischioSoppresso	{0} delle {1}: soppresso	{0} at {1}: cancelled	{0} de {1} : supprimé	{0} de las {1}: suprimido	{0} um {1}: fällt aus	{0} das {1}: suprimido
+rischioSolo	Passa alle {0} invece delle {1}. Se lo aspetti, a {2} hai solo {3} min.	It comes at {0} instead of {1}. If you wait for it, you only have {3} min at {2}.	Il passe à {0} au lieu de {1}. Si vous l'attendez, il ne reste que {3} min à {2}.	Pasa a las {0} en vez de las {1}. Si lo esperas, en {2} solo tienes {3} min.	Er kommt um {0} statt um {1}. Wenn du wartest, bleiben dir in {2} nur {3} Min.	Passa às {0} em vez das {1}. Se esperar, em {2} só tem {3} min.
+rischioPerdi	Passa alle {0} invece delle {1}. Se lo aspetti, perdi il treno delle {2}.	It comes at {0} instead of {1}. If you wait for it, you miss the {2} train.	Il passe à {0} au lieu de {1}. Si vous l'attendez, vous ratez le train de {2}.	Pasa a las {0} en vez de las {1}. Si lo esperas, pierdes el tren de las {2}.	Er kommt um {0} statt um {1}. Wenn du wartest, verpasst du den Zug um {2}.	Passa às {0} em vez das {1}. Se esperar, perde o comboio das {2}.
+rischioNonPassa	Non passa: ti conviene un'altra strada.	It isn't running: better take another route.	Il ne passe pas : mieux vaut un autre chemin.	No pasa: te conviene otro camino.	Er fährt nicht: Nimm besser einen anderen Weg.	Não passa: convém-lhe outro caminho.
+rischioNessuna	Non passa, e non troviamo un'altra strada in tempo.	It isn't running, and we can't find another route in time.	Il ne passe pas, et nous ne trouvons pas d'autre chemin à temps.	No pasa, y no encontramos otro camino a tiempo.	Er fährt nicht, und wir finden keinen anderen Weg, der rechtzeitig ankommt.	Não passa, e não encontramos outro caminho a tempo.
+rischioPerIlTreno	Per prendere il treno delle {0}	To catch the {0} train	Pour prendre le train de {0}	Para coger el tren de las {0}	Um den Zug um {0} zu erreichen	Para apanhar o comboio das {0}
+rischioAspetta	Aspetta {0}	Wait for {0}	Attendre {0}	Esperar {0}	Auf {0} warten	Esperar {0}
+rischioPassaAlle	Passa alle {0}	Comes at {0}	Passe à {0}	Pasa a las {0}	Kommt um {0}	Passa às {0}
+rischioPoiDelle	poi {0} delle {1}	then {0} at {1}	puis {0} de {1}	luego {0} de las {1}	dann {0} um {1}	depois {0} das {1}
+rischioArrivo	A {0} alle {1}	At {0} by {1}	À {0} à {1}	En {0} a las {1}	In {0} um {1}	Em {0} às {1}
+rischioMargine	{0} min di margine	{0} min to spare	{0} min de marge	{0} min de margen	{0} Min. Puffer	{0} min de margem
+rischioPerso	Treno perso	Train missed	Train raté	Tren perdido	Zug verpasst	Comboio perdido
+rischioCambia	Cambia strada	Change route	Changer de chemin	Cambiar de camino	Weg ändern	Mudar de caminho
+rischioNota	I minuti di margine contano anche la strada fino in stazione.	The minutes to spare include the walk to the station.	Les minutes de marge comprennent le chemin jusqu'à la gare.	Los minutos de margen incluyen el camino hasta la estación.	Der Puffer enthält schon den Weg bis zum Bahnhof.	Os minutos de margem já contam o caminho até à estação.

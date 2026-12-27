@@ -160,7 +160,7 @@ object Mattino {
     /** Lo sciopero dei prossimi sette giorni. */
     fun sciopero(scioperi: List<Sciopero>, adessoMs: Long): AvvisoMattino? =
         Scioperi.prossimi(scioperi, adessoMs).firstOrNull { (it.inizioMs ?: Long.MAX_VALUE) < adessoMs + 7 * GIORNO }?.let { s ->
-            AvvisoMattino(s.titolo, listOfNotNull(Scioperi.periodo(s), s.testo.takeIf { it.isNotEmpty() }).joinToString(" · "), sciopero = true)
+            AvvisoMattino(Avvisi.titolo(s), listOfNotNull(Scioperi.periodo(s), s.testo.takeIf { it.isNotEmpty() }).joinToString(" · "), sciopero = true)
         }
 
     /** Un viaggio degli ultimi tre giorni arrivato abbastanza tardi da avere un indennizzo. */

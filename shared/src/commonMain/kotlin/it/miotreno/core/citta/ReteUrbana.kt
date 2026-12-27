@@ -1,6 +1,7 @@
 package it.miotreno.core.citta
 
 import it.miotreno.core.tempo.OraRoma
+import kotlin.concurrent.Volatile
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -97,12 +98,23 @@ class ReteUrbana private constructor(
      * Gli orari di un giorno: per ogni profilo le partenze, in minuti dalla mezzanotte, comprese quelle della sera prima che
      * girano dopo mezzanotte e quelle della mattina dopo.
      */
-    internal class Giornata(val inizio: IntArray, val partenze: IntArray)
+    internal class Giornata(
+        val inizio: IntArray,
+        val partenze: IntArray,
+        /** Con la diretta: di quanti minuti è spostata ogni partenza, o [SOLO_ORARIO]; null senza. */
+        val ritardi: IntArray? = null,
+    ) {
+        companion object {
+            const val SOLO_ORARIO = Int.MIN_VALUE
+        }
+    }
 
-    private val giornate = LinkedHashMap<Int, Giornata>()
+    /** Le ultime due; l'elenco si sostituisce intero, perché le fermate e le ricerche possono chiederle insieme. */
+    @Volatile
+    private var giornate: List<Pair<Int, Giornata>> = emptyList()
 
     internal fun giornata(giorno: Int): Giornata? {
-        giornate[giorno]?.let { return it }
+        giornate.firstOrNull { it.first == giorno }?.let { return it.second }
         val bit = IntArray(3) { nelPacchetto(giorno + it - 1) }
         if (bit[1] < 0) return null
         val inizio = IntArray(profili + 1)
@@ -127,8 +139,7 @@ class ReteUrbana private constructor(
         }
         inizio[profili] = n
         val g = Giornata(inizio, tutte.copyOf(n))
-        giornate[giorno] = g
-        while (giornate.size > 2) giornate.remove(giornate.keys.first())
+        giornate = (giornate + (giorno to g)).takeLast(2)
         return g
     }
 

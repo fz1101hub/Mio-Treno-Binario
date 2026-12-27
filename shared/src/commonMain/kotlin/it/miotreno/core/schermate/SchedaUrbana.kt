@@ -1,10 +1,13 @@
 package it.miotreno.core.schermate
 
 import it.miotreno.core.citta.ModoUrbano
+import it.miotreno.core.citta.RischioStrada
 import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.citta.TrattoUrbano
 import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -20,6 +23,12 @@ data class RigaUrbana(
     /** «7:58» e «8:09»; null con le mappe, dove il tempo non si sa. */
     val parte: String?,
     val arriva: String?,
+    /** L'ora dell'orario, da barrare accanto a [parte], e «+3′»: solo se il mezzo dice di essere in ritardo o in anticipo. */
+    val barrata: String? = null,
+    val ritardo: String? = null,
+    /** «In diretta · passa fra 10 min»; «Orario previsto» se solo gli altri mezzi sono in diretta. */
+    val stato: String? = null,
+    val tono: TonoPassaggio = TonoPassaggio.ORARIO,
     /** Il colore della linea, RGB; null se non ne ha uno. */
     val colore: Int?,
     /** Da dove e fin dove, per aprire le mappe: «41.87,12.48». */
@@ -38,13 +47,67 @@ data class StradaUrbana(
     val nota: String?,
 )
 
+/** Un modo di arrivare alla stazione: «Metro B», «Esci alle 8:13», «A Termini alle 8:38», «7 min di margine». */
+data class SceltaStrada(val titolo: String, val sotto: String, val arrivo: String, val margine: String, val buona: Boolean)
+
+/** L'avviso quando un mezzo in ritardo fa rischiare il treno, con le due strade. */
+data class RischioVista(
+    val titolo: String,
+    val testo: String,
+    /** «Per prendere il treno delle 8:45». */
+    val sezione: String,
+    /** Prima quella che conviene; una sola se non c'è un'alternativa. */
+    val scelte: List<SceltaStrada>,
+    /** «Cambia strada»: null se non c'è niente di meglio. */
+    val pulsante: String?,
+    val nota: String,
+)
+
 object SchedaUrbana {
-    fun strada(s: Soluzione): StradaUrbana? {
+    /** Che cosa mostrare di [r]. */
+    fun rischio(r: RischioStrada): RischioVista {
+        val nome = nome(r.mezzo)
+        val stazione = NomiStazioni.bello(r.stazione)
+        val treno = OraRoma.oraMinuti(r.trenoMs)
+        val previsto = OraRoma.oraMinuti(r.mezzo.previstoMs)
+        fun scelta(titolo: String, sotto: String, tratti: List<TrattoUrbano>, margine: Int) = SceltaStrada(
+            titolo, sotto, Testi.t(Chiave.RISCHIO_ARRIVO, stazione, OraRoma.oraMinuti(tratti.last().arrivoMs)),
+            if (margine > 0) Testi.t(Chiave.RISCHIO_MARGINE, margine.toString()) else Testi.t(Chiave.RISCHIO_PERSO), margine >= BUON_MARGINE,
+        )
+        val altra = r.altra?.let { l ->
+            val primo = l.first()
+            val camminata = primo.takeIf { it.tipo == TipoTratto.PIEDI }?.let { nome(it) + if (it.a.isNotEmpty()) " " + Testi.t(Chiave.URBANO_FINO, it.a) else "" }
+            scelta(mezzi(l), listOfNotNull(Testi.t(Chiave.URBANO_ESCI, OraRoma.oraMinuti(primo.partenzaMs)), camminata).joinToString(" · "), l, r.margineAltra ?: 0)
+        }
+        val poi = r.attesa.dropWhile { it.corsa != r.mezzo.corsa }.drop(1).firstOrNull { it.tipo == TipoTratto.MEZZO }
+        val attesa = if (r.soppresso) null else scelta(
+            Testi.t(Chiave.RISCHIO_ASPETTA, nome),
+            listOfNotNull(
+                Testi.t(Chiave.RISCHIO_PASSA_ALLE, OraRoma.oraMinuti(r.mezzo.partenzaMs)), poi?.let { Testi.t(Chiave.RISCHIO_POI_DELLE, nome(it), OraRoma.oraMinuti(it.partenzaMs)) },
+            ).joinToString(" · "),
+            r.attesa, r.margine,
+        )
+        return RischioVista(
+            titolo = if (r.soppresso) Testi.t(Chiave.RISCHIO_SOPPRESSO, nome, previsto) else Testi.t(if (r.mezzo.ritardo == 1) Chiave.RISCHIO_UN_MINUTO else Chiave.RISCHIO_RITARDO, nome, (r.mezzo.ritardo ?: 0).toString()),
+            testo = when {
+                r.soppresso -> if (altra == null) Testi.t(Chiave.RISCHIO_NESSUNA) else Testi.t(Chiave.RISCHIO_NON_PASSA)
+                r.margine > 0 -> Testi.t(Chiave.RISCHIO_SOLO, OraRoma.oraMinuti(r.mezzo.partenzaMs), previsto, stazione, r.margine.toString())
+                else -> Testi.t(Chiave.RISCHIO_PERDI, OraRoma.oraMinuti(r.mezzo.partenzaMs), previsto, treno)
+            },
+            sezione = Testi.t(Chiave.RISCHIO_PER_IL_TRENO, treno),
+            scelte = listOfNotNull(altra, attesa),
+            pulsante = if (altra == null) null else Testi.t(Chiave.RISCHIO_CAMBIA),
+            nota = Testi.t(Chiave.RISCHIO_NOTA),
+        )
+    }
+
+    fun strada(s: Soluzione, adessoMs: Long = adessoMs()): StradaUrbana? {
         if (s.prima.isEmpty() && s.dopo.isEmpty()) return null
         val mezzi = (s.prima + s.dopo).filter { it.tipo == TipoTratto.MEZZO }
+        val fonti = mezzi.mapNotNull { it.fonte }.distinct()
         return StradaUrbana(
-            prima = s.prima.map { riga(it) },
-            dopo = s.dopo.map { riga(it) },
+            prima = s.prima.map { riga(it, fonti.isNotEmpty(), adessoMs) },
+            dopo = s.dopo.map { riga(it, fonti.isNotEmpty(), adessoMs) },
             brevePrima = s.prima.takeIf { it.isNotEmpty() }?.let { t ->
                 if (t.first().tipo == TipoTratto.MAPPE) Testi.t(Chiave.URBANO_MAPPE_FINO, t.first().a)
                 else Testi.t(Chiave.URBANO_ESCI, OraRoma.oraMinuti(t.first().partenzaMs)) + " · " + mezzi(t)
@@ -54,6 +117,7 @@ object SchedaUrbana {
                 else Testi.t(Chiave.URBANO_POI, mezzi(t)) + " · " + Testi.t(Chiave.URBANO_ARRIVI, OraRoma.oraMinuti(t.last().arrivoMs))
             },
             nota = when {
+                fonti.isNotEmpty() -> Testi.t(if (mezzi.all { it.fonte != null }) Chiave.URBANO_IN_DIRETTA else Chiave.URBANO_IN_DIRETTA_ALTRI, fonti.joinToString(", "))
                 mezzi.any { it.indicativo } -> Testi.t(Chiave.URBANO_INDICATIVO)
                 mezzi.isNotEmpty() -> Testi.t(Chiave.URBANO_PREVISTI)
                 else -> null
@@ -72,8 +136,11 @@ object SchedaUrbana {
         t.tipo == TipoTratto.PIEDI -> Testi.t(Chiave.URBANO_PIEDI, minuti(t).toString())
         t.tipo == TipoTratto.MAPPE -> if (t.a.isNotEmpty()) Testi.t(Chiave.URBANO_MAPPE_FINO, t.a) else Testi.t(Chiave.URBANO_MAPPE_DA, t.da)
         t.intero.isNotEmpty() -> t.intero
-        else -> "${Testi.t(chiave(modo(t)))} ${t.linea}".trim()
+        else -> nome(modo(t), t.linea)
     }
+
+    /** «Bus 64»; senza il numero, solo il mezzo. */
+    internal fun nome(modo: ModoUrbano, linea: String): String = "${Testi.t(chiave(modo))} $linea".trim()
 
     private fun modo(t: TrattoUrbano): ModoUrbano = ModoUrbano.entries.getOrElse(t.modo) { ModoUrbano.BUS }
 
@@ -89,7 +156,10 @@ object SchedaUrbana {
 
     private fun minuti(t: TrattoUrbano): Int = ((t.arrivoMs - t.partenzaMs) / 60_000L).toInt()
 
-    private fun riga(t: TrattoUrbano): RigaUrbana {
+    /** [altriVivi]: nella stessa strada c'è un mezzo in diretta, e degli altri si dice che è solo l'orario. */
+    private fun riga(t: TrattoUrbano, altriVivi: Boolean, adessoMs: Long): RigaUrbana {
+        val r = t.ritardo
+        val fra = ((t.partenzaMs - (adessoMs - adessoMs % 60_000L)) / 60_000L).toInt()
         val km = (t.metri / 100).let { "${it / 10},${it % 10}" }
         return RigaUrbana(
             tipo = t.tipo, modo = modo(t),
@@ -106,6 +176,15 @@ object SchedaUrbana {
             },
             parte = if (t.tipo == TipoTratto.MAPPE) null else OraRoma.oraMinuti(t.partenzaMs),
             arriva = if (t.tipo == TipoTratto.MAPPE) null else OraRoma.oraMinuti(t.arrivoMs),
+            barrata = if (r == null || r == 0) null else OraRoma.oraMinuti(t.previstoMs),
+            ritardo = if (r == null || r == 0) null else (if (r > 0) "+" else "−") + kotlin.math.abs(r) + "′",
+            stato = when {
+                t.tipo != TipoTratto.MEZZO -> null
+                r == null -> if (altriVivi) Testi.t(Chiave.URBANO_ORARIO_PREVISTO) else null
+                fra in 1..59 -> Testi.t(Chiave.URBANO_DIRETTA) + " · " + Testi.t(Chiave.URBANO_PASSA_FRA, fra.toString())
+                else -> Testi.t(Chiave.URBANO_DIRETTA)
+            },
+            tono = if (r == null) TonoPassaggio.ORARIO else if (r > 0) TonoPassaggio.RITARDO else TonoPassaggio.VIVO,
             colore = t.colore,
             puntoDa = "${t.latitudineDa},${t.longitudineDa}", puntoA = "${t.latitudineA},${t.longitudineA}",
         )
@@ -123,4 +202,7 @@ object SchedaUrbana {
 
     /** Da quanti minuti una camminata si dice anche nel riassunto. */
     private const val CAMMINATA = 10
+
+    /** Con questi minuti in stazione si è tranquilli. */
+    private const val BUON_MARGINE = 5
 }

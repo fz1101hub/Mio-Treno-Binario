@@ -49,6 +49,43 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+internal class StazioneDiProva(val codice: String, val nome: String, val lat: Double, val lon: Double, val cambio: Int)
+
+/** Quattro stazioni e due treni al giorno: Termini–Milano alle 8:45 e Cuneo–Milano alle 9:00, da un giorno prima di [giorno] a sei dopo. */
+internal fun treniDiProva(giorno: Int, altri: List<StazioneDiProva> = emptyList()): Orario {
+    val nodi = listOf(
+        StazioneDiProva("S08409", "Roma Termini", 41.9010, 12.5018, 10), StazioneDiProva("S08217", "Roma Tiburtina", 41.9104, 12.5305, 5), StazioneDiProva("S08406", "Roma Ostiense", 41.8722, 12.4840, 5),
+        StazioneDiProva("S01700", "Milano Centrale", 45.4862, 9.2043, 10), StazioneDiProva("S02000", "Cuneo", 44.3890, 7.5360, 5),
+    ) + altri
+    class C(val sigla: String, val numero: Int, val fermate: List<Pair<Int, Int>>)
+    val corse = listOf(C("FR", 9600, listOf(0 to 8 * 60 + 45, 3 to 12 * 60)), C("REG", 2100, listOf(4 to 9 * 60, 3 to 12 * 60 + 30)))
+    val stringhe = (nodi.flatMap { listOf(it.codice, it.nome) } + corse.map { it.sigla } + listOf("prova", "")).distinct()
+    val b = ArrayList<Byte>()
+    fun u8(x: Int) { b.add(x.toByte()) }
+    fun u16(x: Int) { u8(x and 0xFF); u8(x shr 8 and 0xFF) }
+    fun i32(x: Int) { u16(x and 0xFFFF); u16(x ushr 16 and 0xFFFF) }
+    fun s(x: String) = i32(stringhe.indexOf(x))
+    "MTO2".forEach { u8(it.code) }
+    i32(giorno - 1); u16(8)
+    i32(stringhe.size)
+    stringhe.forEach { x -> val e = x.encodeToByteArray(); u16(e.size); e.forEach { b.add(it) } }
+    u16(1); s("prova"); s("prova"); s(""); i32(giorno + 6); u8(0)
+    i32(nodi.size)
+    for (n in nodi) { s(n.codice); s(n.nome); i32(kotlin.math.round(n.lat * 1e6).toInt()); i32(kotlin.math.round(n.lon * 1e6).toInt()); u8(n.cambio) }
+    i32(1); u16(1); u8(0xFF)
+    i32(corse.size)
+    var prima = 0
+    for (c in corse) { i32(0); u8(0); u8(0); i32(c.numero); s(c.sigla); s(""); i32(prima); u16(c.fermate.size); prima += c.fermate.size }
+    val fermate = corse.flatMap { it.fermate }
+    i32(fermate.size)
+    fermate.forEach { u16(it.first) }
+    fermate.forEach { u16(it.second) }
+    fermate.forEach { u16(it.second) }
+    fermate.forEach { _ -> u8(0) }
+    i32(0)
+    return Orario.leggi(b.toByteArray())!!
+}
+
 /**
  * «Porta a porta» su una città inventata, fatta da tools/citta/costruisci_citta.py: la metro B ogni 10 minuti (Garbatella,
  * Piramide dopo 3, Termini dopo 12, Tiburtina dopo 20) e il bus 64 ogni quarto d'ora nei feriali, con l'orario pubblicato
@@ -74,41 +111,7 @@ class PortaAPortaTest {
     /** Quattro stazioni e due treni: Termini–Milano alle 8:45, Cuneo–Milano alle 9:00. */
     private val orario: Orario by lazy { faiOrario() }
 
-    private class N(val codice: String, val nome: String, val lat: Double, val lon: Double, val cambio: Int)
-
-    private fun faiOrario(altri: List<N> = emptyList()): Orario {
-        val nodi = listOf(
-            N("S08409", "Roma Termini", 41.9010, 12.5018, 10), N("S08217", "Roma Tiburtina", 41.9104, 12.5305, 5), N("S08406", "Roma Ostiense", 41.8722, 12.4840, 5),
-            N("S01700", "Milano Centrale", 45.4862, 9.2043, 10), N("S02000", "Cuneo", 44.3890, 7.5360, 5),
-        ) + altri
-        class C(val sigla: String, val numero: Int, val fermate: List<Pair<Int, Int>>)
-        val corse = listOf(C("FR", 9600, listOf(0 to 8 * 60 + 45, 3 to 12 * 60)), C("REG", 2100, listOf(4 to 9 * 60, 3 to 12 * 60 + 30)))
-        val stringhe = (nodi.flatMap { listOf(it.codice, it.nome) } + corse.map { it.sigla } + listOf("prova", "")).distinct()
-        val b = ArrayList<Byte>()
-        fun u8(x: Int) { b.add(x.toByte()) }
-        fun u16(x: Int) { u8(x and 0xFF); u8(x shr 8 and 0xFF) }
-        fun i32(x: Int) { u16(x and 0xFFFF); u16(x ushr 16 and 0xFFFF) }
-        fun s(x: String) = i32(stringhe.indexOf(x))
-        "MTO2".forEach { u8(it.code) }
-        i32(giorno - 1); u16(8)
-        i32(stringhe.size)
-        stringhe.forEach { x -> val e = x.encodeToByteArray(); u16(e.size); e.forEach { b.add(it) } }
-        u16(1); s("prova"); s("prova"); s(""); i32(giorno + 6); u8(0)
-        i32(nodi.size)
-        for (n in nodi) { s(n.codice); s(n.nome); i32(kotlin.math.round(n.lat * 1e6).toInt()); i32(kotlin.math.round(n.lon * 1e6).toInt()); u8(n.cambio) }
-        i32(1); u16(1); u8(0xFF)
-        i32(corse.size)
-        var prima = 0
-        for (c in corse) { i32(0); u8(0); u8(0); i32(c.numero); s(c.sigla); s(""); i32(prima); u16(c.fermate.size); prima += c.fermate.size }
-        val fermate = corse.flatMap { it.fermate }
-        i32(fermate.size)
-        fermate.forEach { u16(it.first) }
-        fermate.forEach { u16(it.second) }
-        fermate.forEach { u16(it.second) }
-        fermate.forEach { _ -> u8(0) }
-        i32(0)
-        return Orario.leggi(b.toByteArray())!!
-    }
+    private fun faiOrario(altri: List<StazioneDiProva> = emptyList()): Orario = treniDiProva(giorno, altri)
 
     private class Archivio(val app: Map<String, ByteArray>) : ArchivioCitta {
         val scaricati = HashMap<String, ByteArray>()
@@ -243,7 +246,7 @@ class PortaAPortaTest {
     @Test
     fun doveMancanoITreniSiChiedeAncheFraLeStazioniPiuComode() = runTest {
         // Trastevere è di un'impresa che non pubblica l'orario: sul telefono non ha treni, ma da lì se ne chiedono a lefrecce.it.
-        val conTrastevere = faiOrario(listOf(N("S08405", "Roma Trastevere", 41.8650, 12.4800, 0)))
+        val conTrastevere = faiOrario(listOf(StazioneDiProva("S08405", "Roma Trastevere", 41.8650, 12.4800, 0)))
         usa(conTrastevere)
         val coppie = PortaAPorta.coppie(casa, milano, ms(8, 0))
         assertEquals(listOf("S08409" to "S01700", "S08405" to "S01700"), coppie.map { it.da.codice to it.a.codice })

@@ -821,6 +821,7 @@ def main():
             print(c["id"], "mancante", *note, flush=True)
             continue
         voce["celle"] = celle(open(file, "rb").read())
+        voce["regione"], voce["province"] = c["regione"], c["province"]  # per gli scioperi dei mezzi di quella città
         indice.append(voce)
         avvisi += [f"{c['nome']}: {n}" for n in note]
         if voce["ultimo"] < (oggi + datetime.timedelta(days=8)).isoformat():

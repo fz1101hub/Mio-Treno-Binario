@@ -79,23 +79,22 @@ object PromemoriaScioperi {
         val letto = withTimeoutOrNull(9_000) { app.aggiornaScioperi(forza = true) } == true
         if (!letto && !app.scioperiLetti) return false
         val tratte = app.dati.tratte()
-        val domani = Scioperi.domani(app.scioperi.value, adessoMs()).filter { Avvisi.toccaLeTratte(it, tratte) }
+        val domani = Scioperi.domani(app.scioperi.value, adessoMs()).filter { Avvisi.daRicordare(it, tratte) }
         if (domani.isEmpty() || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return true
         val gestore = context.getSystemService(NotificationManager::class.java) ?: return true
         gestore.createNotificationChannel(
             NotificationChannel(CANALE, Testi.t(Chiave.CANALE_SCIOPERI), NotificationManager.IMPORTANCE_DEFAULT),
         )
-        val primo = domani.first()
-        val testo = listOfNotNull(Scioperi.periodo(primo), primo.titolo).joinToString(" · ")
+        val avviso = Avvisi.avviso(domani, adessoMs())
         val apri = PendingIntent.getActivity(
             context, 8, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, "avvisi").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CANALE)
             .setSmallIcon(R.drawable.ic_notifica)
-            .setContentTitle(Testi.t(Chiave.SCIOPERO_DOMANI))
-            .setContentText(testo)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(testo))
+            .setContentTitle(avviso.titolo)
+            .setContentText(avviso.testo)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(avviso.testo))
             .setSilent(app.locali.inSilenzio(adessoMs()))
             .setAutoCancel(true)
             .setContentIntent(apri)

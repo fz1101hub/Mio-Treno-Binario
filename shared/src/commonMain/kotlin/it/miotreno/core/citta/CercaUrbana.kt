@@ -20,6 +20,13 @@ data class PezzoUrbano(
     val puntoDa: Punto,
     val puntoA: Punto,
     val indicativo: Boolean = false,
+    /** Con la diretta: di quanti minuti il mezzo è in ritardo, già contati in [parte] e [arriva]; null se si sa solo l'orario. */
+    val ritardo: Int? = null,
+    /** Quale corsa è nel pacchetto, e dove si sale e si scende: serve per guardarla di nuovo in diretta. */
+    internal val profilo: Int = -1,
+    internal val partenza: Int = 0,
+    internal val postoDa: Int = 0,
+    internal val postoA: Int = 0,
 )
 
 /** Un viaggio in città: [parte] quando si esce, [arriva] quando si è là. */
@@ -45,7 +52,15 @@ data class Cammino(val metriMinuto: Int = 60, val massimoMinuti: Int = 15) {
  * Cerca il viaggio in città con metro, tram, bus e un po' di strada a piedi (RAPTOR: un giro per ogni mezzo preso). In avanti
  * trova l'arrivo più presto partendo a una certa ora; all'indietro l'uscita più tardi per arrivare entro un'ora.
  */
-class CercaUrbana(val rete: ReteUrbana) {
+class CercaUrbana internal constructor(val rete: ReteUrbana, internal val vivi: NomiVivi?) {
+    constructor(rete: ReteUrbana) : this(rete, null)
+
+    /** Le fermate con chi ci passa. */
+    val fermate: Fermate by lazy { Fermate(rete) }
+
+    /** I mezzi in diretta di cui tenere conto nelle ricerche, messi e tolti da chi le fa; null: solo l'orario. */
+    internal var diretta: Diretta? = null
+
     /** Le fermate vicine a ogni fermata, a piedi: si calcolano la prima volta che servono. */
     private val piedi = arrayOfNulls<IntArray>(rete.fermate.size)
 
@@ -98,7 +113,7 @@ class CercaUrbana(val rete: ReteUrbana) {
      */
     private inner class Ricerca(private val inizio: Punto, private val fine: Punto?, private val giorno: Int, private val minuti: Int, private val avanti: Boolean) {
         private val n = rete.fermate.size
-        private val giornata = rete.giornata(giorno)
+        private val giornata = rete.giornata(giorno)?.let { g -> diretta?.takeIf { it.giorno == giorno }?.applica(g, rete.profili) ?: g }
 
         /** Per ogni giro il costo a cui si è alla fermata, e come: il profilo e la partenza presi, o la fermata da cui si cammina. */
         private val costo = Array(GIRI + 1) { IntArray(n) { INFINITO } }
@@ -107,6 +122,7 @@ class CercaUrbana(val rete: ReteUrbana) {
         private val costoMezzo = Array(GIRI + 1) { IntArray(n) { INFINITO } }
         private val profilo = Array(GIRI + 1) { IntArray(n) { NIENTE } }
         private val partenza = Array(GIRI + 1) { IntArray(n) }
+        private val ritardo = Array(GIRI + 1) { IntArray(if (diretta == null) 0 else n) }
         private val salita = Array(GIRI + 1) { IntArray(n) }
         private val discesa = Array(GIRI + 1) { IntArray(n) }
         private val aPiediDa = Array(GIRI + 1) { IntArray(n) { NIENTE } }
@@ -194,6 +210,7 @@ class CercaUrbana(val rete: ReteUrbana) {
                         costoMezzo[giro][s] = c
                         profilo[giro][s] = pr
                         partenza[giro][s] = g.partenze[corsa]
+                        g.ritardi?.let { ritardo[giro][s] = it[corsa] }
                         salita[giro][s] = su
                         discesa[giro][s] = i
                         aPiediDa[giro][s] = NIENTE
@@ -287,9 +304,10 @@ class CercaUrbana(val rete: ReteUrbana) {
                 val giu = rete.fermate[rete.fila[base + j]]
                 val linea = rete.linee[rete.percorsoLinea[percorso]]
                 val tempi = rete.profiloTempi[pr]
+                val vivo = giornata?.ritardi?.let { ritardo[giro][s] }?.takeIf { it != ReteUrbana.Giornata.SOLO_ORARIO }
                 pezzi += PezzoUrbano(
                     linea, rete.percorsoVerso[percorso], su.nome, giu.nome, partenza[giro][s] + rete.tempi[tempi + i], partenza[giro][s] + rete.tempi[tempi + j],
-                    j - i, 0, su.punto, giu.punto, rete.indicativo(linea, giorno),
+                    j - i, 0, su.punto, giu.punto, rete.indicativo(linea, giorno), vivo, pr, partenza[giro][s] - (vivo ?: 0), i, j,
                 )
                 s = rete.fila[base + salita[giro][s]]
                 giro--

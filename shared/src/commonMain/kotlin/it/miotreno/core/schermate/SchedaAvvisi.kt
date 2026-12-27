@@ -29,17 +29,32 @@ data class PromemoriaSciopero(val quandoMs: Long, val titolo: String, val testo:
 enum class StatoFonte { ATTESA, ERRORE, LETTA }
 
 object Avvisi {
-    /** Lo sciopero è nazionale o nomina una stazione delle tue tratte. */
+    /** Lo sciopero dei treni è nazionale o nomina una stazione delle tue tratte. */
     fun toccaLeTratte(s: Sciopero, tratte: List<Tratta>): Boolean {
+        if (!s.treni) return false
         if (s.nazionale) return true
-        return Lavori.nomina(s.titolo + " " + s.testo, tratte.flatMap { listOf(it.da, it.a) })
+        return Lavori.nomina(listOf(s.titolo, s.testo, s.provincia).joinToString(" "), tratte.flatMap { listOf(it.da, it.a) })
     }
 
-    /** Una notifica per giorno, alle 18 del giorno prima, per gli scioperi in arrivo che toccano le tue tratte. */
+    /** Uno sciopero da ricordare: tocca i tuoi treni, o ferma bus e metro di una città che usi (l'elenco ha solo quelli). */
+    fun daRicordare(s: Sciopero, tratte: List<Tratta>): Boolean = !s.treni || toccaLeTratte(s, tratte)
+
+    /** «Bus e metro · AMT di Genova». */
+    fun titolo(s: Sciopero): String = Testi.t(if (!s.treni) Chiave.SCIOPERO_MEZZI else if (s.mezzi) Chiave.SCIOPERO_TUTTO else Chiave.SCIOPERO_TRENI) + " · " + s.titolo
+
+    /** Una notifica per giorno, alle 18 del giorno prima, per gli scioperi in arrivo che toccano le tue tratte o le tue città. */
     fun promemoria(scioperi: List<Sciopero>, tratte: List<Tratta>, adessoMs: Long): List<PromemoriaSciopero> =
-        Scioperi.prossimi(scioperi, adessoMs).filter { toccaLeTratte(it, tratte) }.mapNotNull { s ->
-            quandoPromemoria(s, adessoMs)?.let { PromemoriaSciopero(it, Testi.t(Chiave.SCIOPERO_DOMANI), listOfNotNull(Scioperi.periodo(s), s.titolo).joinToString(" · ")) }
-        }.distinctBy { it.quandoMs }
+        Scioperi.prossimi(scioperi, adessoMs).filter { daRicordare(it, tratte) }.groupBy { quandoPromemoria(it, adessoMs) }
+            .mapNotNull { (quando, delGiorno) -> quando?.let { avviso(delGiorno, it) } }.sortedBy { it.quandoMs }
+
+    /** La notifica per gli scioperi di domani. */
+    fun avviso(delGiorno: List<Sciopero>, quandoMs: Long): PromemoriaSciopero {
+        val treni = delGiorno.any { it.treni }
+        val mezzi = delGiorno.any { it.mezzi }
+        val chiave = if (treni && mezzi) Chiave.SCIOPERO_DOMANI_TUTTO else if (mezzi) Chiave.SCIOPERO_DOMANI_MEZZI else Chiave.SCIOPERO_DOMANI
+        val righe = delGiorno.take(3).map { listOfNotNull(Scioperi.periodo(it), if (treni && mezzi) titolo(it) else it.titolo).joinToString(" · ") }
+        return PromemoriaSciopero(quandoMs, Testi.t(chiave), righe.joinToString("\n"))
+    }
 
     /** Le 18 del giorno prima; null se è già passato. */
     fun quandoPromemoria(s: Sciopero, adessoMs: Long): Long? {
@@ -50,7 +65,7 @@ object Avvisi {
     /** La pagina di Trenitalia con i treni garantiti durante gli scioperi (Infomobilità). */
     const val TRENI_GARANTITI = "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.html"
 
-    /** Quanti scioperi dei treni cominciano nei prossimi 7 giorni. */
+    /** Quanti scioperi cominciano nei prossimi 7 giorni. */
     fun scioperiInArrivo(scioperi: List<Sciopero>, adessoMs: Long): Int =
         Scioperi.prossimi(scioperi, adessoMs).count { s -> (s.inizioMs ?: Long.MAX_VALUE) < adessoMs + 7 * 86_400_000L }
 
@@ -78,7 +93,7 @@ object Avvisi {
             Testi.t(Chiave.GRUPPO_SCIOPERI),
             Scioperi.prossimi(scioperi, adessoMs).take(6).map { s ->
                 AvvisoVista(
-                    TipoAvviso.SCIOPERO, s.titolo,
+                    TipoAvviso.SCIOPERO, titolo(s),
                     listOfNotNull(Scioperi.periodo(s), s.testo.takeIf { it.isNotEmpty() }).joinToString(" · "),
                     Testi.t(Chiave.FONTE_MINISTERO), s.link ?: Scioperi.PAGINA,
                 )

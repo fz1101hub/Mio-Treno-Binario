@@ -136,8 +136,7 @@ class RevisioneTest {
     @Test
     fun nazionaleSoloSeLoE() {
         fun s(testo: String) = Sciopero("Sciopero", testo, null, 0L, 0L, 0L).nazionale
-        assertTrue(s("Settore: ferroviario. Rilevanza: Nazionale"))
-        assertFalse(s("Segreterie nazionali Filt. Rilevanza: Regionale Lombardia"))
+        assertFalse(Sciopero("Sciopero", "Segreterie nazionali", null, 0L, 0L, 0L, rilevanza = "Regionale").nazionale)
         assertFalse(s("Aeroporto internazionale di Fiumicino"))
         assertTrue(s("Sciopero nazionale del personale"))
     }

@@ -45,6 +45,11 @@ data class VoceCitta(
      * ognuna le colonne dalla precedente e le fermate. Così si sceglie la città senza scaricarle.
      */
     val celle: List<Int> = emptyList(),
+    /** Dov'è, per gli scioperi dei suoi mezzi: «Lombardia», e le province. */
+    val regione: String = "",
+    val province: List<String> = emptyList(),
+    /** Dove l'azienda dice anche dove sono i mezzi: il file con i nomi che linee e fermate hanno nei suoi flussi. */
+    val vivo: FileVivo? = null,
 ) {
     /** Le fermate nelle nove caselle intorno a [punto]; uno se l'elenco è di prima delle caselle e il punto è nel riquadro. */
     internal fun fermateVicine(punto: Punto): Int {
@@ -81,6 +86,9 @@ data class VoceCitta(
 }
 
 @Serializable
+data class FileVivo(val byte: Int, val sha256: String)
+
+@Serializable
 private data class IndiceCitta(
     val formato: String,
     /** Il giorno in cui è stato fatto. */
@@ -106,6 +114,9 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
     private val blocco = Mutex()
     private val aperte = LinkedHashMap<String, CercaUrbana>()
 
+    /** I ritardi veri, nelle città che li danno. */
+    val diretta: FonteDiretta = FonteDiretta(cliente)
+
     /** Quello dentro l'app o quello arrivato con l'ultimo scaricamento, il più nuovo. */
     @Volatile
     private var elencoInUso: IndiceCitta? = null
@@ -130,6 +141,9 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
     /** Le città di cui si è già usato l'orario: solo queste si aggiornano. */
     private fun usate(): Set<String> = archivio.scaricato(USATE)?.decodeToString().orEmpty().split(' ').filter { it.isNotEmpty() }.toSet()
 
+    /** Le città di cui si è già usato l'orario, per avvisare dei loro scioperi. */
+    val cittaUsate: List<VoceCitta> get() = usate().let { u -> citta.filter { it.id in u } }
+
     /** La rete della città in cui si trova [punto]: quella con più fermate lì intorno; null dove non ci sono orari, o se non si possono scaricare. */
     suspend fun per(punto: Punto): CercaUrbana? = blocco.withLock {
         var vicine = vicine(punto)
@@ -139,6 +153,11 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
             .maxByOrNull { (_, r) -> r.rete.vicine(punto, VICINO_METRI).size }?.takeIf { (_, r) -> r.rete.vicine(punto, VICINO_METRI).isNotEmpty() } ?: return@withLock null
         if (scelta.id !in usate()) archivio.salva(USATE, (usate() + scelta.id).joinToString(" ").encodeToByteArray())
         rete
+    }
+
+    /** Le reti già sul telefono, per cercare una fermata senza sapere dove si è: quelle aperte, o le prime usate. */
+    suspend fun aperteOUsate(): List<CercaUrbana> = blocco.withLock {
+        aperte.values.toList().ifEmpty { usate().take(MASSIMO_APERTE).mapNotNull { id -> citta.firstOrNull { it.id == id }?.let(::apri) } }
     }
 
     /** Le città con più fermate intorno a [punto], secondo l'elenco: quasi sempre una; al confine fra due reti, tutte e due. */
@@ -156,9 +175,10 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
             return it
         }
         // Quello scaricato vale se è più nuovo di quello dentro l'app, se c'è (solo nelle build di prova).
-        val scaricato = scaricato(c.id)?.let { archivio.scaricato("${c.id}.bin") }?.let { ReteUrbana.leggi(it) }
+        val voce = scaricato(c.id)
+        val scaricato = voce?.let { archivio.scaricato("${c.id}.bin") }?.let { ReteUrbana.leggi(it) }
         val rete = scaricato ?: archivio.dallApp("${c.id}.bin")?.let { ReteUrbana.leggi(it) } ?: return null
-        val cerca = CercaUrbana(rete)
+        val cerca = CercaUrbana(rete, scaricato?.let { r -> voce.vivo?.let { archivio.scaricato("${c.id}.vivo") }?.let { NomiVivi.leggi(it, r) } })
         aperte[c.id] = cerca
         while (aperte.size > MASSIMO_APERTE) aperte.remove(aperte.keys.first())
         return cerca
@@ -208,8 +228,13 @@ class RetiUrbane internal constructor(private val archivio: ArchivioCitta, priva
         if (c.byte !in 1..MASSIMO_BYTE) return false
         val dati = scarica(client, indirizzo + c.id + ".bin") { it } ?: return false
         if (dati.size != c.byte || Sha256.esadecimale(dati) != c.sha256.lowercase() || ReteUrbana.leggi(dati) == null) return false
+        // Senza i nomi per la diretta restano gli orari: si riprova con il pacchetto della settimana dopo.
+        val vivo = c.vivo?.takeIf { v ->
+            val nomi = if (v.byte in 1..MASSIMO_BYTE) scarica(client, indirizzo + c.id + ".vivo") { it } else null
+            nomi != null && nomi.size == v.byte && Sha256.esadecimale(nomi) == v.sha256.lowercase() && archivio.salva("${c.id}.vivo", nomi)
+        }
         // Le caselle delle fermate servono solo nell'elenco.
-        val voce = formato.encodeToString(VoceCitta.serializer(), c.copy(celle = emptyList())).encodeToByteArray()
+        val voce = formato.encodeToString(VoceCitta.serializer(), c.copy(celle = emptyList(), vivo = vivo)).encodeToByteArray()
         if (!archivio.salva("${c.id}.bin", dati) || !archivio.salva("${c.id}.json", voce)) return false
         aperte.remove(c.id)
         return true

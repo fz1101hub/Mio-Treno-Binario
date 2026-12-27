@@ -26,7 +26,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** I messaggi GTFS-Realtime scritti a mano, come li manda transport.data.gouv.fr. */
-private class Messaggio {
+internal class Messaggio {
     private val b = ArrayList<Byte>()
 
     private fun varint(x: Long) {

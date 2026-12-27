@@ -1,5 +1,7 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.citta.PortaAPorta
+import it.miotreno.core.citta.RischioStrada
 import it.miotreno.core.citta.TrattoUrbano
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
@@ -41,6 +43,8 @@ data class ViaggioScaricato(
     val andamenti: List<Andamento?>,
     val alternative: Map<Int, Soluzione>,
     val co2: String?,
+    /** Un mezzo in ritardo fa rischiare il treno: che cosa si può fare. */
+    val rischio: RischioStrada? = null,
 )
 
 object ViaggioConCambio {
@@ -56,8 +60,10 @@ object ViaggioConCambio {
         val andamenti = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
         val oggi = adessoMs()
         val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, andamenti[i], andamenti[i]?.let { ViaggiaTreno.diQuestaCorsa(it, t) } == true, statistiche) }
-        val v = Risultati.conRitardo(SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) }))
-        val co2 = provaONull {
+        val senzaMezzi = Risultati.conRitardo(SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) }))
+        val strada = provaONull { PortaAPorta.viva(senzaMezzi.soluzione, oggi) }
+        val v = if (strada == null) senzaMezzi else senzaMezzi.copy(soluzione = strada.soluzione)
+        val co2 = if (tratti.isEmpty()) null else provaONull {
             val pa = tratti.first().codicePartenza?.let { viaggiaTreno.posizioneStazione(it) }
             val pb = tratti.last().codiceArrivo?.let { viaggiaTreno.posizioneStazione(it) }
             if (pa == null || pb == null) null else {
@@ -78,7 +84,7 @@ object ViaggioConCambio {
                 }?.let { alternative[i] = it }
             }
         }
-        return ViaggioScaricato(v, andamenti, alternative, co2)
+        return ViaggioScaricato(v, andamenti, alternative, co2, strada?.rischio)
     }
 
     fun scheda(v: SoluzioneViva, alternative: Map<Int, Soluzione>, co2: String?, bici: Boolean, adessoMs: Long): SchedaViaggio {
@@ -97,6 +103,12 @@ object ViaggioConCambio {
                 )
             },
         )
+    }
+
+    /** Il viaggio con l'altra strada fino alla stazione, quando un mezzo in ritardo fa rischiare il treno. */
+    fun conStrada(s: Soluzione, altra: List<TrattoUrbano>): Soluzione {
+        val parte = altra.first().partenzaMs
+        return s.copy(prima = altra, partenzaMs = parte, partenza = OraRoma.oraMinuti(parte), durata = Formati.durata(((s.arrivoMs - parte) / 60_000L).toInt()))
     }
 
     /** Un indirizzo resta com'è scritto; una stazione prende il nome bello. */

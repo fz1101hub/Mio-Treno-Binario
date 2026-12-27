@@ -222,7 +222,7 @@ class MioTrenoApp : Application() {
 
     private val _scioperi = MutableStateFlow<List<Sciopero>>(emptyList())
 
-    /** Gli scioperi dei treni del calendario del Ministero, aggiornati al massimo ogni mezz'ora. */
+    /** Gli scioperi dei treni, e dei mezzi nelle città che si usano, dal calendario del Ministero: aggiornati al massimo ogni mezz'ora. */
     val scioperi: StateFlow<List<Sciopero>> get() = _scioperi
     private var scioperiMs = 0L
 
@@ -233,7 +233,7 @@ class MioTrenoApp : Application() {
     suspend fun aggiornaScioperi(forza: Boolean = false): Boolean {
         if (!forza && adessoMs() - scioperiMs < 30 * 60_000L) return true
         return try {
-            _scioperi.value = calendarioScioperi.ferroviari()
+            _scioperi.value = calendarioScioperi.tuoi(dati)
             scioperiMs = adessoMs()
             true
         } catch (e: kotlinx.coroutines.CancellationException) {

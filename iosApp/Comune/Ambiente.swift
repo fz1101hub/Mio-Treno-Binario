@@ -142,7 +142,7 @@ final class Ambiente: ObservableObject {
     @discardableResult
     func aggiornaScioperi() async -> Bool {
         let ora = Int64(Date().timeIntervalSince1970 * 1000)
-        if ora - scioperiAlle > 6 * 3_600_000, let nuovi = try? await calendarioScioperi.ferroviari() {
+        if ora - scioperiAlle > 6 * 3_600_000, let nuovi = try? await calendarioScioperi.tuoi(dati: dati) {
             scioperi = nuovi
             scioperiAlle = ora
         }
