@@ -1,119 +1,22 @@
 
-#### Roma: 257174 corse, 434 linee, 8301 fermate nell'orario; linee ['01', '011', '012', '013'], fermate ['05000', '05001', '05004', '05008'], corse ['0#1-2', '0#1-3', '0#1-4']
-
-== Roma · https://romamobilita.it/sites/default/files/rome_rtgtfs_trip_updates_feed.pb
-tipo None · compresso None · ETag False · modificato Sun, 27 Dec 2026 07:41:08 GMT
-546375 byte · 692 voci · di 9 secondi fa
-{'corse': 692, "corsa nell'orario": 692, 'con linea': 689, "linea nell'orario": 689, 'stato 0': 692, 'ritardo della corsa': 688, 'passaggi': 13837, 'passaggi con fermata': 13837, "fermata nell'orario": 13837, 'passaggi con posto': 13837, 'saltati': 0, 'passaggi con ora': 13834, 'passaggi con ritardo': 13594}
-passaggi per corsa: [(3, 32), (7, 30), (8, 25), (17, 25), (12, 24), (21, 23)]
-ritardi in secondi: minimo -2188 metà -153 massimo 7136
-   ('0#3481-8', '451', '08:46:00', '20261227', [(1, '79644', [(2, 1798357560), (3, 29)]), (2, '77993', [(2, 1798357656), (3, 9)]), (3, '30947', [(1, -18), (2, 1798357718), (3, 29)])])
-   ('0#3470-8', '451', '08:32:00', '20261227', [(13, '31010', [(1, -492), (2, 1798357288), (3, 23)]), (14, '30983', [(1, -494), (2, 1798357330), (3, 23)]), (15, '30984', [(1, -502), (2, 1798357402), (3, 23)])])
-   ('0#3445-8', '451', '08:37:00', '20261227', [(1, '78124', [(1, 240), (2, 1798357260), (3, 15)]), (2, '75310', [(1, 240), (2, 1798357320), (3, 9)]), (3, '31120', [(1, 230), (2, 1798357406), (3, 15)])])
-
-== Roma · https://romamobilita.it/sites/default/files/rome_rtgtfs_vehicle_positions_feed.pb
-tipo None · compresso None · ETag False · modificato Sun, 27 Dec 2026 07:41:08 GMT
-73332 byte · 692 voci · di 10 secondi fa
-{'posizioni': 692, "corsa nell'orario": 692, 'con linea': 689, "linea nell'orario": 689, 'stato 0': 692}
-passaggi per corsa: []
-   ('0#3481-8', '451', 'fermata', 1, '79644', 'stato', 1, 'ora', 1798357202)
-   ('0#3470-8', '451', 'fermata', 12, '72581', 'stato', 2, 'ora', 1798357208)
-
 #### Torino: 72250 corse, 215 linee, 7082 fermate nell'orario; linee ['102U', '1068E', '1085E', '1086E'], fermate ['10', '100', '1000', '1001'], corse ['2098984E', '2099023E', '2099024E']
 
 == Torino · https://percorsieorari.gtt.to.it/das_gtfsrt/trip_update.aspx
 tipo application/octet-stream · compresso None · ETag False · modificato None
-35789 byte · 180 voci · di 1 secondi fa
-{'corse': 180, "corsa nell'orario": 180, 'con linea': 0, "linea nell'orario": 0, 'stato 0': 180, 'ritardo della corsa': 0, 'passaggi': 1265, 'passaggi con fermata': 0, "fermata nell'orario": 0, 'passaggi con posto': 1265, 'saltati': 0, 'passaggi con ritardo': 890, 'passaggi con ora': 375}
-passaggi per corsa: [(7, 34), (8, 33), (6, 25), (9, 22), (5, 13), (10, 13)]
-ritardi in secondi: minimo -763 metà -140 massimo 464
-   ('28712331U', '', '07:54:00', '20261227', [(46, '', [(1, -360)]), (47, '', [(1, -388)]), (48, '', [(1, -388)])])
-   ('28751120U', '', '08:06:00', '20261227', [(32, '', [(1, -139)]), (33, '', [(1, -150)]), (34, '', [(1, -136)])])
-   ('28751233U', '', '08:26:00', '20261227', [(21, '', [(1, -108)]), (22, '', [(1, -120)]), (23, '', [(1, 76)])])
+37338 byte · 196 voci · di 1 secondi fa
+{'corse': 196, "corsa nell'orario": 196, 'con linea': 0, "linea nell'orario": 0, 'stato 0': 196, 'ritardo della corsa': 0, 'passaggi': 1276, 'passaggi con fermata': 0, "fermata nell'orario": 0, 'passaggi con posto': 1276, 'saltati': 0, 'passaggi con ora': 335, 'passaggi con ritardo': 941}
+passaggi per corsa: [(7, 34), (8, 27), (9, 25), (4, 21), (6, 18), (2, 17)]
+ritardi in secondi: minimo -785 metà -121 massimo 655
+   ('28748374U', '', '08:32:00', '20261227', [(15, '', [(2, 1798357600)]), (16, '', [(2, 1798357625)]), (17, '', [(2, 1798357725)])])
+   ('28713394U', '', '08:44:00', '20261227', [(7, '', [(1, -106)]), (8, '', [(1, -140)]), (9, '', [(1, -140)])])
+   ('28751225U', '', '08:04:00', '20261227', [(46, '', [(1, 492)]), (47, '', [(1, 462)]), (48, '', [(1, 472)])])
 
 == Torino · https://percorsieorari.gtt.to.it/das_gtfsrt/vehicle_position.aspx
 tipo application/octet-stream · compresso None · ETag False · modificato None
-16044 byte · 185 voci · di 0 secondi fa
-{'posizioni': 185, "corsa nell'orario": 177, 'con linea': 185, "linea nell'orario": 185, 'stato 0': 185}
+16221 byte · 186 voci · di 1 secondi fa
+{'posizioni': 186, "corsa nell'orario": 181, 'con linea': 186, "linea nell'orario": 186, 'stato 0': 186}
 passaggi per corsa: []
-   ('', '2U', 'fermata', None, '', 'stato', None, 'ora', 1798357253)
-   ('28709738U', '2U', 'fermata', None, '', 'stato', None, 'ora', 1798357265)
-
-#### Firenze: 229175 corse, 948 linee, 33953 fermate nell'orario; linee ['1', '10', '100', '1000'], fermate ['134489', '134512', '134517', '134518'], corse ['10-2', '10-3', '1000-12']
-
-== Firenze · https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs-rt/trip-updates
-tipo application/octet-stream · compresso None · ETag False · modificato None
-256513 byte · 542 voci · di 156 secondi fa
-{'corse': 542, "corsa nell'orario": 540, 'con linea': 542, "linea nell'orario": 540, 'stato 0': 542, 'ritardo della corsa': 480, 'passaggi': 7754, 'passaggi con fermata': 7754, "fermata nell'orario": 7754, 'passaggi con posto': 7754, 'saltati': 0, 'passaggi con ritardo': 6898, 'passaggi con ora': 7213}
-passaggi per corsa: [(2, 150), (10, 26), (14, 17), (21, 16), (20, 16), (6, 16)]
-ritardi in secondi: minimo -1488 metà -50 massimo 1006
-   ('10523-3', '569', '08:05:00', '20261227', [(34, '137415', [(1, -22), (2, 1798357320), (3, 19)]), (44, '157493', [])])
-   ('10523-4', '569', '09:05:00', '20261227', [(1, '157493', [(2, 1798358700), (3, 19)]), (3, '137265', [(1, 8), (2, 1798358832), (3, 19)]), (4, '137344', [(1, -2), (2, 1798358878), (3, 19)])])
-   ('10664-4', '569', '08:33:00', '20261227', [(6, '158376', [(1, 82), (2, 1798357330), (3, 71)]), (7, '158458', [(1, 74), (2, 1798357356), (3, 71)]), (8, '158372', [(1, 66), (2, 1798357378), (3, 71)])])
-
-== Firenze · https://regionetoscana.smartregion.toscana.it/mobility/artifacts/gtfs-rt/vehicle-positions
-tipo application/octet-stream · compresso None · ETag False · modificato None
-22101 byte · 255 voci · di 153 secondi fa
-{'posizioni': 255, "corsa nell'orario": 254, 'con linea': 255, "linea nell'orario": 254, 'stato 0': 255}
-passaggi per corsa: []
-   ('50715-8', '489', 'fermata', 1, '136924', 'stato', 1, 'ora', 1798357296)
-   ('43306-4', '473', 'fermata', 27, '175211', 'stato', 2, 'ora', 1798357314)
-
-#### Venezia e Mestre: 54213 corse, 96 linee, 2244 fermate nell'orario; linee ['10E_EN', '10S_UM', '10_UM', '11E_EN'], fermate ['10', '100', '1004', '1005'], corse ['AUT_ACTV_802_10', 'AUT_ACTV_802_1000', 'AUT_ACTV_802_10000']
-
-== Venezia e Mestre · https://tpl.actv.it/aut/GTFSRT/tripUpdates
-tipo application/x-protobuf · compresso None · ETag False · modificato None
-61026 byte · 78 voci · di 0 secondi fa
-{'corse': 78, "corsa nell'orario": 70, 'con linea': 78, "linea nell'orario": 78, 'stato 0': 78, 'ritardo della corsa': 78, 'passaggi': 1348, 'passaggi con fermata': 1348, "fermata nell'orario": 1348, 'passaggi con posto': 1348, 'saltati': 0, 'passaggi con ritardo': 1348, 'passaggi con ora': 1348}
-passaggi per corsa: [(1, 5), (22, 4), (9, 4), (8, 4), (2, 4), (18, 4)]
-ritardi in secondi: minimo -891 metà 40 massimo 2460
-   ('AUT_ACTV_802_21923', '53E_ES', '08:30:00', '20261227', [(10, '2425', [(1, 350), (2, 1798357550)]), (11, '2424', [(1, 329), (2, 1798357649)]), (12, '3435', [(1, 412), (2, 1798357732)])])
-   ('AUT_ACTV_802_21052', 'A_UL', '08:46:00', '20261227', [(1, '4525', [(1, 0), (2, 1798357560)]), (2, '4629', [(1, 3), (2, 1798357623)]), (3, '4528', [(1, 16), (2, 1798357636)])])
-   ('AUT_ACTV_802_18743', '34H_UM', '08:09:00', '20261227', [(30, '1400', [(1, 128), (2, 1798357568)])])
-
-== Venezia e Mestre · https://tpl.actv.it/aut/GTFSRT/vehiclePositions
-tipo application/x-protobuf · compresso None · ETag False · modificato None
-13162 byte · 126 voci · di 1 secondi fa
-{'posizioni': 126, "corsa nell'orario": 70, 'con linea': 78, "linea nell'orario": 78, 'stato 0': 126}
-passaggi per corsa: []
-   ('', '', 'fermata', None, '', 'stato', None, 'ora', 1798357467)
-   ('', '', 'fermata', None, '', 'stato', None, 'ora', 1798357469)
-
-#### Venezia e Mestre: 18942 corse, 22 linee, 156 fermate nell'orario; linee ['10_UN', '11_UN', '12_UN', '13_UN'], fermate ['15009', '15020', '15065', '15076'], corse ['NAV_ACTV_657_10', 'NAV_ACTV_657_1000', 'NAV_ACTV_657_10001']
-
-== Venezia e Mestre · https://tpl.actv.it/nav/GTFSRT/tripUpdates
-tipo application/x-protobuf · compresso None · ETag False · modificato None
-9182 byte · 25 voci · di 1 secondi fa
-{'corse': 25, "corsa nell'orario": 0, 'con linea': 19, "linea nell'orario": 19, 'stato 0': 25, 'ritardo della corsa': 25, 'passaggi': 153, 'passaggi con fermata': 153, "fermata nell'orario": 153, 'passaggi con posto': 153, 'saltati': 0, 'passaggi con ritardo': 153, 'passaggi con ora': 153}
-passaggi per corsa: [(0, 7), (2, 3), (12, 2), (6, 2), (1, 2), (8, 1)]
-ritardi in secondi: minimo -227 metà -18 massimo 2361
-   ('AUT_ACTV_657_3286', '1_UN', '08:21:00', '20261227', [(10, '5042', [(1, -33), (2, 1798357647)]), (11, '5044', [(1, -55), (2, 1798357805)]), (12, '5045', [(1, -54), (2, 1798357986)])])
-   ('AUT_ACTV_657_3805', '2_UN', '08:01:00', '20261227', [(12, '5032', [(1, 52), (2, 1798357612)]), (13, '5038', [(1, -172), (2, 1798358108)])])
-   ('AUT_ACTV_657_3659', '2_UN', '08:37:00', '20261227', [(2, '5033', [(1, -80), (2, 1798357600)]), (3, '5031', [(1, -70), (2, 1798357850)]), (4, '5075', [(1, -155), (2, 1798358245)])])
-
-== Venezia e Mestre · https://tpl.actv.it/nav/GTFSRT/vehiclePositions
-tipo application/x-protobuf · compresso None · ETag False · modificato None
-3820 byte · 42 voci · di 0 secondi fa
-{'posizioni': 42, "corsa nell'orario": 0, 'con linea': 18, "linea nell'orario": 18, 'stato 0': 42}
-passaggi per corsa: []
-   ('AUT_ACTV_657_3489', '2_UN', 'fermata', 8, '5139', 'stato', None, 'ora', 1798357478)
-   ('AUT_ACTV_657_3761', '', 'fermata', 12, '5032', 'stato', None, 'ora', 1798357466)
-
-#### Parma: 8531 corse, 156 linee, 4600 fermate nell'orario; linee ['1', '102', '103', '105'], fermate ['102099', '102100', '102101', '102102'], corse ['238_461697', '238_461699', '238_461700']
-
-== Parma · https://temporeale.cl.tep.pr.it/temporeale/trip_updates.pb
-tipo application/octet-stream · compresso None · ETag True · modificato Sun, 27 Dec 2026 07:44:26 GMT
-5502 byte · 15 voci · di 34 secondi fa
-{'corse': 15, "corsa nell'orario": 0, 'con linea': 15, "linea nell'orario": 15, 'stato 0': 15, 'ritardo della corsa': 0, 'passaggi': 268, 'passaggi con fermata': 268, "fermata nell'orario": 268, 'passaggi con posto': 0, 'saltati': 0, 'passaggi con ora': 268}
-passaggi per corsa: [(19, 2), (2, 2), (12, 1), (9, 1), (21, 1), (23, 1)]
-   ('', '1', '08:44:00', '20261227', [(None, '200579', [(2, 1798357440)]), (None, '200575', [(2, 1798357471)]), (None, '200574', [(2, 1798357500)])])
-   ('', '3', '08:27:00', '20261227', [(None, '200235', [(2, 1798357444)]), (None, '200237', [(2, 1798357514)]), (None, '200239', [(2, 1798357560)])])
-   ('', '3', '08:27:00', '20261227', [(None, '200203', [(2, 1798357440)]), (None, '200281', [(2, 1798357500)]), (None, '200285', [(2, 1798357562)])])
-
-== Parma · https://temporeale.cl.tep.pr.it/temporeale/vehicle_positions.pb
-tipo application/octet-stream · compresso None · ETag True · modificato Sun, 27 Dec 2026 07:44:26 GMT
-1277 byte · 15 voci · di 34 secondi fa
-{'posizioni': 15, "corsa nell'orario": 0, 'con linea': 15, "linea nell'orario": 15, 'stato 0': 15}
-passaggi per corsa: []
-   ('', '8', 'fermata', None, '200217', 'stato', None, 'ora', 1798357444)
-   ('', '13', 'fermata', None, '200898', 'stato', None, 'ora', 1798357445)
+   ('28709738U', '2U', 'fermata', None, '', 'stato', None, 'ora', 1798357874)
+   ('28709752U', '2U', 'fermata', None, '', 'stato', None, 'ora', 1798357874)
+confronto con l'orario: {'corse': 196, 'con la linea dalle posizioni': 155, 'linea giusta': 155, 'partenza uguale': 196, 'fermate numerate da 1 di fila': 196, "prima fermata nell'orario": 196}
+la prossima fermata dista da adesso, in minuti a metà: con il ritardo sommato 2.4 · tolto 3.0
