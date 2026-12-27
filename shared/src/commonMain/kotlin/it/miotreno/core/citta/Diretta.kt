@@ -2,7 +2,10 @@ package it.miotreno.core.citta
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.statement.readRawBytes
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import it.miotreno.core.fonti.LettoreProtobuf
 import it.miotreno.core.tempo.OraRoma
@@ -329,7 +332,11 @@ internal object InterpreteDiretta {
 
 /** Scarica i flussi, ognuno al massimo ogni mezzo minuto e solo mentre qualcuno guarda. */
 class FonteDiretta internal constructor(private val cliente: () -> HttpClient, internal var adesso: () -> Long = ::adessoMs) {
-    private class Preso(val quandoMs: Long, val corse: List<CorsaDelFlusso>?)
+    /** Un flusso già letto: quando, che cosa diceva, la data che gli dà il server e quanto pesava. */
+    private class Preso(val quandoMs: Long, val corse: List<CorsaDelFlusso>?, val modificato: String? = null, val byte: Int = 0) {
+        /** Di giorno un flusso può pesare molto più che di notte: più è pesante, meno spesso si rilegge. */
+        val vale: Long get() = if (byte <= LEGGERO) FRESCO_MS else if (byte <= PESANTE) 2 * FRESCO_MS else 4 * FRESCO_MS
+    }
 
     private val blocco = Mutex()
     private val presi = HashMap<String, Preso>()
@@ -344,7 +351,7 @@ class FonteDiretta internal constructor(private val cliente: () -> HttpClient, i
                 val corse = HashMap<Long, Diretta.Corsa>()
                 val fonti = ArrayList<String>()
                 for (f in vivi.flussi) {
-                    val preso = presi[f.corse]?.takeIf { ora - it.quandoMs in 0..FRESCO_MS } ?: Preso(ora, scarica(f.corse)).also { presi[f.corse] = it }
+                    val preso = presi[f.corse]?.takeIf { ora - it.quandoMs in 0..it.vale } ?: scarica(f.corse, presi[f.corse], ora).also { presi[f.corse] = it }
                     if (preso.corse.isNullOrEmpty()) continue
                     InterpreteDiretta.abbina(c.rete, f, preso.corse, ora, corse)
                     if (f.fonte !in fonti) fonti += f.fonte
@@ -354,18 +361,26 @@ class FonteDiretta internal constructor(private val cliente: () -> HttpClient, i
         }
     }
 
-    private suspend fun scarica(url: String): List<CorsaDelFlusso>? = try {
+    /** Se dall'ultima volta non è cambiato niente, il server lo dice senza rimandare tutto. */
+    private suspend fun scarica(url: String, prima: Preso?, ora: Long): Preso = try {
         val x = client ?: cliente().also { client = it }
-        x.get(url).let { if (it.status.isSuccess()) InterpreteDiretta.corse(it.readRawBytes()) else null }
+        val r = x.get(url) { prima?.takeIf { it.corse != null }?.modificato?.let { header(HttpHeaders.IfModifiedSince, it) } }
+        when {
+            r.status == HttpStatusCode.NotModified && prima != null -> Preso(ora, prima.corse, prima.modificato, prima.byte)
+            r.status.isSuccess() -> r.readRawBytes().let { Preso(ora, InterpreteDiretta.corse(it), r.headers[HttpHeaders.LastModified], it.size) }
+            else -> Preso(ora, null)
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        null
+        Preso(ora, null)
     }
 
     private fun giornoDi(ms: Long): Int = OraRoma.daEpoch(ms).let { OraRoma.giorniDaData(it.anno, it.mese, it.giorno).toInt() }
 
     private companion object {
         const val FRESCO_MS = 28_000L
+        const val LEGGERO = 200_000
+        const val PESANTE = 600_000
     }
 }

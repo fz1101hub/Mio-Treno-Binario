@@ -100,13 +100,16 @@ object SchedaFermate {
         }
         val citta = punto?.let { reti?.per(it) }
         val vicine = if (punto == null || citta == null) emptyList() else citta.fermate.vicine(punto)
+        // L'ora in cui si sono letti i ritardi, che di giorno può essere di un minuto o due fa.
+        var letti = adessoMs
         if (vicine.isNotEmpty()) {
             val viva = reti?.diretta?.per(citta!!)
+            viva?.let { letti = minOf(letti, it.quandoMs) }
             for (f in vicine) aggiungi(f, citta!!.fermate, viva, false)
         }
         val senzaRete = reti?.nonScaricate?.isNotEmpty() == true
         PaginaFermate(
-            titolo = (if (luogo == null) Testi.t(Chiave.FERMATE_VICINE) else Testi.t(Chiave.FERMATE_VICINE_A, luogo)) + " · " + aggiornato(adessoMs),
+            titolo = (if (luogo == null) Testi.t(Chiave.FERMATE_VICINE) else Testi.t(Chiave.FERMATE_VICINE_A, luogo)) + " · " + aggiornato(letti),
             sezioni = sezioni,
             nota = if (sezioni.isEmpty()) null else nota(fonti.toList()),
             messaggio = when {
@@ -134,7 +137,7 @@ object SchedaFermate {
         val passaggi = citta.fermate.prossimi(trovata, adessoMs, viva)
         val righe = passaggi.take(MASSIMO).map { riga(it, emptyList(), adessoMs) }
         PaginaFermata(
-            nome = trovata.nome, sotto = listOf(sotto(trovata), aggiornato(adessoMs)).joinToString(" · "),
+            nome = trovata.nome, sotto = listOf(sotto(trovata), aggiornato(minOf(adessoMs, viva?.quandoMs ?: adessoMs))).joinToString(" · "),
             linee = righe.map { it.targa }.filter { it.isNotEmpty() }.distinct().sortedWith(NUMERI).takeIf { it.size > 1 }.orEmpty(),
             righe = righe,
             nota = nota(viva?.fonti.orEmpty()),

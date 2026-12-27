@@ -3,6 +3,9 @@ package it.miotreno.core
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import it.miotreno.core.citta.ArchivioCitta
 import it.miotreno.core.citta.CercaUrbana
 import it.miotreno.core.citta.Diretta
@@ -90,6 +93,28 @@ class FermateTest {
     fun pulisci() {
         PortaAPorta.reti = null
         ProssimiTreni.calcolo = null
+    }
+
+    @Test
+    fun ilFlussoNonSiRiscaricaSeNonECambiato() = runTest {
+        var ora = ms(8, 15)
+        val chieste = ArrayList<String?>()
+        val fonte = FonteDiretta({
+            HttpClient(MockEngine { r ->
+                chieste += r.headers[HttpHeaders.IfModifiedSince]
+                if (r.headers[HttpHeaders.IfModifiedSince] != null) respond("", HttpStatusCode.NotModified)
+                else respond(flusso(Corsa("R23", "08:12:00", listOf(Triple("81", ms(8, 29), 7 * 60)))), headers = headersOf(HttpHeaders.LastModified, "Mon, 28 Dec 2026 07:00:00 GMT"))
+            })
+        }) { ora }
+        val cerca = CercaUrbana(rete, NomiVivi.leggi(vivo, rete))
+        assertTrue(fonte.per(cerca) != null)
+        ora += 10_000L
+        assertTrue(fonte.per(cerca) != null)
+        assertEquals(1, chieste.size)
+        ora += 30_000L
+        // Il server dice «non è cambiato»: valgono le corse di prima, e l'ora è quella di adesso.
+        assertEquals(ora, fonte.per(cerca)?.quandoMs)
+        assertEquals(listOf(null, "Mon, 28 Dec 2026 07:00:00 GMT"), chieste.toList())
     }
 
     @Test
