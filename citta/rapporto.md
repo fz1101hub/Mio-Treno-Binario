@@ -1,6 +1,6 @@
 ### Orari delle città, 2026-12-27
 
-81 città, 4306 KB in tutto.
+81 città, 4286 KB in tutto.
 
 | Città | Esito | KB | Fermate | Linee ferro + bus | Profili | Fino al | Da |
 |---|---|---|---|---|---|---|---|
@@ -8,29 +8,29 @@
 | Milano | nuovo | 135 | 2905 | 22 + 146 | 8086 | 2026-12-27 | dati.comune.milano.it |
 | Torino | nuovo | 179 | 4492 | 11 + 203 | 8838 | 2027-02-05 | www.gtt.to.it, in diretta |
 | Napoli | nuovo | 79 | 1947 | 8 + 98 | 5310 | 2026-12-31 | www.anm.it |
-| Genova | nuovo | 93 | 2507 | 3 + 147 | 5734 | 2026-12-28 | www.amt.genova.it |
+| Genova | nuovo | 74 | 2506 | 3 + 147 | 3783 | 2027-01-04 | www.amt.genova.it |
 | Bologna | nuovo | 108 | 3640 | 1 + 233 | 3914 | 2027-02-05 | solweb.tper.it, solweb.tper.it |
 | Ferrara | nuovo | 39 | 1665 | 0 + 76 | 924 | 2027-02-05 | solweb.tper.it |
-| Firenze | nuovo | 140 | 4130 | 2 + 162 | 5715 | 2027-01-15 | dati.toscana.it, regionetoscana.smartregion.toscana.it, in diretta |
-| Pisa | nuovo | 15 | 841 | 0 + 39 | 216 | 2027-01-15 | , in diretta |
-| Livorno | nuovo | 10 | 471 | 0 + 27 | 179 | 2027-01-15 | , in diretta |
-| Lucca | nuovo | 14 | 710 | 0 + 41 | 250 | 2027-01-15 | , in diretta |
-| Siena | nuovo | 22 | 642 | 0 + 130 | 695 | 2027-01-15 | , in diretta |
-| Arezzo | nuovo | 15 | 616 | 0 + 37 | 337 | 2027-01-15 | , in diretta |
-| Grosseto | nuovo | 8 | 261 | 0 + 39 | 251 | 2027-01-15 | , in diretta |
-| Empoli e Valdelsa | nuovo | 60 | 2584 | 0 + 116 | 1379 | 2027-01-15 | , in diretta |
-| Pontedera e Volterra | nuovo | 28 | 1546 | 0 + 57 | 623 | 2027-01-15 | , in diretta |
-| Piombino, Cecina e isola d'Elba | nuovo | 39 | 1889 | 0 + 64 | 594 | 2027-01-15 | , in diretta |
-| Follonica, Orbetello e Maremma | nuovo | 36 | 1447 | 0 + 93 | 825 | 2027-01-15 | , in diretta |
-| Montecatini e Pescia | nuovo | 16 | 664 | 0 + 36 | 302 | 2027-01-15 | , in diretta |
-| Valdarno | nuovo | 20 | 649 | 0 + 36 | 642 | 2027-01-15 | , in diretta |
-| Chiusi, Chianciano e Montepulciano | nuovo | 15 | 692 | 0 + 29 | 245 | 2027-01-15 | , in diretta |
-| Mugello | nuovo | 15 | 399 | 0 + 20 | 631 | 2027-01-15 | , in diretta |
-| Garfagnana | nuovo | 22 | 1061 | 0 + 46 | 470 | 2027-01-15 | , in diretta |
-| Lunigiana | nuovo | 17 | 750 | 0 + 42 | 418 | 2027-01-15 | , in diretta |
-| Massa e Carrara | nuovo | 12 | 488 | 0 + 38 | 260 | 2027-01-15 | , in diretta |
-| Viareggio | nuovo | 10 | 433 | 0 + 22 | 216 | 2027-01-15 | , in diretta |
-| Prato e Pistoia | nuovo | 44 | 1928 | 0 + 78 | 861 | 2027-01-15 | , in diretta |
+| Firenze | nuovo | 140 | 4132 | 2 + 162 | 5719 | 2027-01-16 | dati.toscana.it, regionetoscana.smartregion.toscana.it, in diretta |
+| Pisa | nuovo | 15 | 841 | 0 + 39 | 216 | 2027-01-16 | , in diretta |
+| Livorno | nuovo | 10 | 471 | 0 + 27 | 179 | 2027-01-16 | , in diretta |
+| Lucca | nuovo | 14 | 710 | 0 + 41 | 250 | 2027-01-16 | , in diretta |
+| Siena | nuovo | 22 | 642 | 0 + 130 | 695 | 2027-01-16 | , in diretta |
+| Arezzo | nuovo | 15 | 616 | 0 + 37 | 337 | 2027-01-16 | , in diretta |
+| Grosseto | nuovo | 8 | 261 | 0 + 39 | 251 | 2027-01-16 | , in diretta |
+| Empoli e Valdelsa | nuovo | 60 | 2584 | 0 + 116 | 1379 | 2027-01-16 | , in diretta |
+| Pontedera e Volterra | nuovo | 28 | 1546 | 0 + 57 | 623 | 2027-01-16 | , in diretta |
+| Piombino, Cecina e isola d'Elba | nuovo | 39 | 1889 | 0 + 64 | 594 | 2027-01-16 | , in diretta |
+| Follonica, Orbetello e Maremma | nuovo | 36 | 1447 | 0 + 93 | 824 | 2027-01-16 | , in diretta |
+| Montecatini e Pescia | nuovo | 16 | 664 | 0 + 36 | 302 | 2027-01-16 | , in diretta |
+| Valdarno | nuovo | 20 | 649 | 0 + 36 | 642 | 2027-01-16 | , in diretta |
+| Chiusi, Chianciano e Montepulciano | nuovo | 15 | 691 | 0 + 29 | 242 | 2027-01-16 | , in diretta |
+| Mugello | nuovo | 15 | 399 | 0 + 20 | 631 | 2027-01-16 | , in diretta |
+| Garfagnana | nuovo | 22 | 1060 | 0 + 46 | 468 | 2027-01-16 | , in diretta |
+| Lunigiana | nuovo | 17 | 750 | 0 + 42 | 418 | 2027-01-16 | , in diretta |
+| Massa e Carrara | nuovo | 12 | 488 | 0 + 38 | 260 | 2027-01-16 | , in diretta |
+| Viareggio | nuovo | 10 | 432 | 0 + 22 | 214 | 2027-01-16 | , in diretta |
+| Prato e Pistoia | nuovo | 44 | 1928 | 0 + 78 | 861 | 2027-01-16 | , in diretta |
 | Venezia e Mestre | nuovo | 42 | 1514 | 2 + 94 | 1027 | 2027-01-31 | actv.avmspa.it, actv.avmspa.it, in diretta |
 | Treviso | nuovo | 67 | 2868 | 0 + 133 | 1531 | 2027-02-05 | mobilitadimarca.it |
 | Trento e Rovereto | nuovo | 21 | 759 | 1 + 35 | 504 | 2027-02-05 | www.trentinotrasporti.it |
@@ -95,7 +95,6 @@ Senza orario: Agrigento, Ancona, Aosta, Ascoli Piceno, Belluno, Caltanissetta, C
 - Napoli: napoli-0: 421: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
 - Napoli: napoli-0: 412: 1 giorni con poche corse, rifatti su giorni uguali (26/12)
 - Napoli: orario solo fino al 2026-12-31
-- Genova: orario solo fino al 2026-12-28
 - Bari: orario solo fino al 2026-12-31
 - Taranto: orario solo fino al 2026-12-31
 - Brindisi: orario solo fino al 2026-12-31
