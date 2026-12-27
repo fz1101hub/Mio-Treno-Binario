@@ -4,6 +4,8 @@ import it.miotreno.core.schermate.UltimoVista
 import it.miotreno.core.schermate.TornoACasa
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
@@ -149,11 +151,10 @@ fun ContenutoUltimo(elenco: List<String>?, utile: UltimoVista?, errore: Boolean,
             }
         }
         if (senzaOrari && !elenco.isNullOrEmpty()) Text(Testi.t(Chiave.ULTIMO_SENZA_ORARI), style = stile(12, colore = p.testo2))
-        Text(
-            Testi.t(if (casa == null) Chiave.ULTIMO_AGGIUNGI_NOTA else Chiave.ULTIMO_NOTA), style = stile(12, colore = p.testo2),
-        )
-        if (casa == null) LinkFreccia(Testi.t(Chiave.ULTIMO_AGGIUNGI_CASA), onCasa)
-        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (casa == null) Text(Testi.t(Chiave.ULTIMO_AGGIUNGI_NOTA), style = stile(12, colore = p.testo2))
+        // Il testo del collegamento in fila con quello sopra: il suo margine è di 12.
+        if (casa == null) Box(Modifier.offset(x = (-12).dp)) { LinkFreccia(Testi.t(Chiave.ULTIMO_AGGIUNGI_CASA), onCasa) }
+        else Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LinkFreccia(casa, onCasa)
             Text(
                 Testi.t(Chiave.RIMUOVI), style = stile(14, FontWeight.Medium, p.errore),

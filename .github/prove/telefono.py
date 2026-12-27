@@ -301,6 +301,44 @@ def main():
             time.sleep(1.5)
         return fai
 
+    def bus_e_metro():
+        """Accende «Indirizzi e mezzi pubblici» e guarda le fermate vicine a Piramide, con gli orari scaricati davvero."""
+        scheda("schedaPerTe")()
+        t.tocca(T["schedaImpostazioni"], 3, scorri=6)
+        t.tocca(T["funzioniTitolo"], 5, scorri=3)
+        t.tocca(T["funzionePorta"], 5, scorri=12)
+        t.foto("funzione-accesa")
+        adb("emu", "geo", "fix", "12.4823", "41.8766")
+        scheda("schedaPartenze")()
+        t.tocca(T["segBusMetro"], 8)
+        if t.trova(T["svegliaConsenti"], 4):
+            t.tocca(T["svegliaConsenti"], 2)
+            t.consenti()
+        for _ in range(8):
+            adb("emu", "geo", "fix", "12.4823", "41.8766")
+            if t.trova(re.compile("Piramide"), 6):
+                break
+        else:
+            raise Problema("non arrivano le fermate vicine a Piramide")
+        time.sleep(4)
+        t.foto("fermate-vicine")
+        t.tocca(re.compile("^.*Piramide"), 5)
+        if not t.trova(T["partiDaQui"], 20):
+            raise Problema("non si apre la fermata")
+        time.sleep(3)
+
+    def giornata():
+        scheda("schedaPerTe")()
+        t.tocca(T["gitaTitolo"], 3, scorri=6)
+        primo = re.compile(re.escape(T["gitaPrimoTreno"].split("{")[0]) + r"\d")
+        if not t.trova(primo, 30):
+            raise Problema("nessuna meta in giornata")
+        t.foto("in-giornata")
+        t.tocca(primo, 5)
+        if not t.trova(re.compile(r"\b\d{1,2}:\d\d\b.*"), 45):
+            raise Problema("dalla meta non si arriva ai treni")
+        time.sleep(3)
+
     def sveglia():
         t.apri("sveglia")
         if not t.trova(re.compile(re.escape(T["funzioneSveglia"])), 10):
@@ -423,6 +461,8 @@ def main():
     t.passo("Per te", scheda("schedaPerTe"))
     if int(android or 0) < 33:
         t.passo("lingua dentro l'app", lingua)
+    t.passo("bus e metro", bus_e_metro)
+    t.passo("dove vado in giornata", giornata)
     t.passo("sveglia", sveglia)
     t.passo("senza rete", senza_rete)
     if quanto == "completa":
