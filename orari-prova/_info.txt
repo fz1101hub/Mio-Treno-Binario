@@ -1,0 +1,4 @@
+commit: 72fe69bd8ddb5eb5c97b4c197a17bde0ad7e1fa4
+workflow: Orari ufficiali / job: prendi
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/52298663208
+data: 2026-12-28 12:53:20 UTC

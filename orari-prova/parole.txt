@@ -1,0 +1,6 @@
+HTTP/2 200 
+content-length: 11267470
+last-modified: Tue, 15 Dec 2026 15:32:49 GMT
+etag: "0x8DF5AC0AD5DC421"
+d21957f6795fc84a9b829341a26eb1352925d53a7b1993b4e249eee9eeebdad4  -
+370 pagine, 378891 parole; caratteri: FuturaPT-Bold, FuturaPT-Demi, FuturaPT-LightObl, FuturaPT-Light, FuturaPT-DemiObl, FuturaPT-Book, FuturaPT-BookObl, PlusJakartaSans-Regular, PlusJakartaSans-Bold, HelveticaNeueLTPro-BdCn, Futura-Heavy, Arial-BoldMT, PlusJakartaSans-ExtraBold, PlusJakartaSans-Medium, PlusJakartaSans-SemiBold, MicrosoftSansSerif, CenturyGothic, CenturyGothic,Bold, Arial, CenturyGothic-Bold, Infotra1, LogoFS, Infotra2, FontTrainNote, infotra1, ArialMT, Arial,Bold, Arial,Italic, Arial,BoldItalic, FontTimeNotes, FuturaSerieBQBookDemiBold-Book, FuturaSerieBQBookDemiBold,Bold, MinionPro-Regular, MinionPro-Bold, Arial-ItalicMT, Arial-BoldItalicMT, *Times New Roman-Bold-435, *Microsoft Sans Serif-436, Helvetica, FuturaPT-Medium, FuturaSerieBQBook-Book, FuturaSerieBQDemiBold-Bold
