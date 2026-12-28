@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiaTrenoTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T22:07:47.764Z" hostname="runnervmee2he" time="0.008">
+<testsuite name="ViaggiaTrenoTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T23:42:19.062Z" hostname="runnervmee2he" time="0.009">
   <properties/>
   <testcase name="maiInChiaro[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.003"/>
   <testcase name="codificaComePython[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.0"/>
-  <testcase name="inChiaroSoloSeLoDiceViaggiaTreno[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.005"/>
+  <testcase name="inChiaroSoloSeLoDiceViaggiaTreno[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.006"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="TestiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T22:07:47.748Z" hostname="runnervmee2he" time="0.006">
+<testsuite name="TestiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T23:42:19.048Z" hostname="runnervmee2he" time="0.006">
   <properties/>
   <testcase name="ogniTestoInOgniLingua[jvm]" classname="it.miotreno.core.TestiTest" time="0.006"/>
   <testcase name="segnaposto[jvm]" classname="it.miotreno.core.TestiTest" time="0.0"/>

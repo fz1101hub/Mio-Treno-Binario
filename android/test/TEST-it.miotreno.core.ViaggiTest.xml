@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T22:07:47.757Z" hostname="runnervmee2he" time="0.006">
+<testsuite name="ViaggiTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T23:42:19.056Z" hostname="runnervmee2he" time="0.006">
   <properties/>
-  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
+  <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
   <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
   <testcase name="aGennaioSiRaccontaLAnnoFinito[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
   <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
