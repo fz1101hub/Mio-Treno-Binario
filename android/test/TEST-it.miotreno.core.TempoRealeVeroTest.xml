@@ -1,42 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="TempoRealeVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:30:48.954Z" hostname="runnervmee2he" time="15.042">
+<testsuite name="TempoRealeVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:33:28.056Z" hostname="runnervmee2he" time="6.588">
   <properties/>
-  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="15.042"/>
+  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="6.588"/>
   <system-out><![CDATA[Modena–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Vignola–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Rimini–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Roma Termini–Orte: 6 treni diretti su lefrecce, 6 nell'orario
-   NC000022 Baggiovara: 830030005
-   NC000024 Bagnolo Soave: 830098135
-   NC000050 Bologna S. Rita: 830027295
-   NC000051 Bologna Zanolini: 830027204
-   NC000061 Brescello-Viadana: 830028314
-   NC000068 Ca' dell'Orbo: 830027210
-   NC000131 Cona F.C.: 830033002
-   NC000265 Modena Policlinico: 830090666
-   NC000331 Pieverossa: 830080309
-   NC000366 Reggio Emilia S. Croce: 830029201
-   NC000368 Reggio San Lazzaro: null
-   NC000372 Riale: 830090657
-   NC000395 San Bernardino di Novellara: 830029205
-   NC000397 San Polo d'Enza: null
-   NC000398 San Tomaso: null
-   NC000520 Zola Chiesa: 830005918
-   NC000677 Bibbiano Fossa: 830090667
-   NC000681 Bivio Barco: 830080320
-   NC000684 Bologna Autostazione Centrale: 830014706
-   NC000685 Bologna Roveri: 830027294
-   NC000692 Bosco: 830029301
-   NC000731 Casalecchio-Ceretolo: null
-   NC000851 Ferrara Città del Ragazzo: null
-   NC001135 Reggio Emilia Santo Stefano: null
-   NC001136 Reggio Via Fanti: 830098151
-   NC001180 San Giovanni Novellara: null
-   NC001245 Sassuolo Quattroponti: null
-   NC001246 Sassuolo terminal: 830030006
-   NC001248 Savignano Centro: 830005977
-   NC001428 Modena Fornaci: null
-   NC001621 San Giacomo (fc): null
+Riale: 830090657
+Bologna Roveri: 830027294
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
