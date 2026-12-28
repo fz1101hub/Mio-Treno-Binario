@@ -2,6 +2,7 @@ package it.miotreno.core.risultati
 
 import it.miotreno.core.citta.PortaAPorta
 import it.miotreno.core.fonti.Francia
+import it.miotreno.core.fonti.InterpreteMonitor
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
@@ -115,6 +116,9 @@ object Risultati {
     ): List<SoluzioneViva> = coroutineScope {
         // Per numero e sigla (Italo si chiede a Italo, le ferrovie che ViaggiaTreno non segue non si chiedono); poi
         // ogni tratta tiene l'andamento solo se è proprio il suo treno (ViaggiaTreno.scegli).
+        // Quelli che partono fra poco si guardano anche sul monitor della stazione, per il binario.
+        val tappe = soluzioni.flatMap { it.tratte }.distinct()
+        val monitorati = tappe.filter { viaggiaTreno.daConfermare(it) }.map { t -> async { t to viaggiaTreno.rigaMonitor(t) } }
         val numeri = soluzioni.flatMap { s -> s.tratte.mapNotNull { t -> t.numero?.let { chiaveTreno(t.sigla) to it } } }.distinct()
         val andamenti = numeri.map { chiave ->
             async {
@@ -124,13 +128,19 @@ object Risultati {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    emptyList()
+                    null
                 }
             }
         }.awaitAll().toMap()
+        // Dove ViaggiaTreno non ha risposto basta il monitor di RFI.
+        fun chiave(t: Tappa) = t.numero?.let { chiaveTreno(t.sigla) to it }
+        fun muto(t: Tappa) = chiave(t).let { it in andamenti && andamenti[it] == null }
+        val righe = monitorati.awaitAll().toMap() +
+            tappe.filter { muto(it) && !viaggiaTreno.daConfermare(it) }.map { t -> async { t to viaggiaTreno.rigaMonitor(t) } }.awaitAll()
         soluzioni.map { s ->
             val tratti = s.tratte.map { t ->
-                val andamento = t.numero?.let { andamenti[chiaveTreno(t.sigla) to it] }?.let { ViaggiaTreno.scegli(it, t) }
+                val andamento = chiave(t)?.let { andamenti[it] }?.let { ViaggiaTreno.scegli(it, t) }?.let { viaggiaTreno.confermato(it, t, righe[t]) }
+                    ?: righe[t]?.takeIf { muto(t) }?.let { InterpreteMonitor.andamento(it, t) }
                 tratto(t, andamento, andamento != null && ViaggiaTreno.diQuestaCorsa(andamento, t), statistiche)
             }
             SoluzioneViva(s, tratti, tratti.zipWithNext { a, b -> coincidenza(a, b) })
@@ -144,7 +154,7 @@ object Risultati {
     fun tratto(t: Tappa, andamento: Andamento?, diOggi: Boolean, statistiche: StatistichePuntualita?): TrattoVivo {
         val da = andamento?.fermate?.let { trova(it, t.origine) }
         val a = andamento?.fermate?.let { trova(it, t.destinazione) }
-        val vivo = diOggi && andamento != null && (!andamento.nonPartito || andamento.codiceOrigine == Francia.ORIGINE && andamento.ritardoNoto)
+        val vivo = diOggi && andamento?.ritardoNoto == true
         val numero = t.numero
         val statDa = if (numero != null && da != null) statistiche?.fermata(numero, da.codice)?.second else null
         val statA = if (numero != null && a != null) statistiche?.fermata(numero, a.codice)?.second else null

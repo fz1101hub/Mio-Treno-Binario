@@ -61,7 +61,12 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
   quello che dicono loro. L'orario sul telefono serve senza rete, per le imprese che lefrecce.it non vende (Italo, le ferrovie
   regionali) e per «Dove vado in giornata». Per i treni di Trenitalia e Trenitalia Tper (`PackOrario.suLefrecce`) `UnisciSoluzioni` non
   aggiunge quelli che lefrecce.it non propone: quel giorno non viaggiano. `TempoRealeVeroTest` controlla a ogni build che i due orari
-  abbiano gli stessi treni.
+  abbiano gli stessi treni, che ViaggiaTreno risponda e che i suoi ritardi siano quelli dei monitor di RFI.
+- **Due fonti per la partenza.** Nell'ultima mezz'ora binario e ritardo di dove si sale si confermano con il monitor di RFI della stazione
+  (`ViaggiaTreno.confermato`, `InterpreteMonitor.conferma`; nei tabelloni `TabelloneCompleto`). Il binario del monitor vince: il 28 dicembre 2026
+  a 2 minuti dalla partenza ViaggiaTreno ne aveva ancora uno vecchio. Il ritardo resta quello di ViaggiaTreno, che è al minuto (il monitor va di 5
+  in 5), tranne quando non lo sa ancora o è rimasto indietro. Se ViaggiaTreno non risponde bastano i monitor; se non rispondono nemmeno loro
+  l'app scrive «Ritardi non disponibili», mai «Tempo reale» (`SaluteFonti.aggiornati`).
 
 ## Fatto
 

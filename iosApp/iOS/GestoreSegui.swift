@@ -124,9 +124,7 @@ final class GestoreSegui {
     /// Un giro di aggiornamento; restituisce false quando non c'è più niente da seguire.
     func aggiornaUnaVolta(ambiente: Ambiente) async -> Bool {
         guard let richiesto = ambiente.dati.trenoSeguito(adessoMs: adesso()) else { return false }
-        guard let a = try? await ambiente.viaggiaTreno.andamento(
-            codiceOrigine: richiesto.codiceOrigine, numero: richiesto.numero, dataPartenzaMs: richiesto.dataPartenzaMs
-        ) else { return true } // rete assente: si riprova al giro dopo
+        guard let a = try? await Seguito.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, treno: richiesto) else { return true } // rete assente: si riprova al giro dopo
         // Mentre si aspettava la risposta si può aver smesso di seguirlo, o cambiato treno.
         guard !Task.isCancelled, let treno = ambiente.dati.trenoSeguito(adessoMs: adesso()), Self.nome(treno) == Self.nome(richiesto)
         else { return ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil }

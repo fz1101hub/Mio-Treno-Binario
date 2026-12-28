@@ -106,7 +106,7 @@ class ServizioSegui : Service() {
             controllo = c
             // Se il telefono si addormenta mentre si aspetta la rete, la sveglia di sistema lo riaccende.
             prenota(ATTESA_RETE_MS)
-            val fresco = senzaErrori { withTimeoutOrNull(25_000) { app.viaggiaTreno.andamento(treno.codiceOrigine, treno.numero, treno.dataPartenzaMs) } }
+            val fresco = senzaErrori { withTimeoutOrNull(25_000) { Seguito.andamento(app.viaggiaTreno, treno) } }
             // Mentre si aspettava la rete il treno può essere cambiato (o si è smesso di seguirlo).
             if (app.dati.trenoSeguito(adessoMs())?.let(c::diTreno) != true) continue
             if (fresco != null) {

@@ -108,6 +108,8 @@ fun ContenutoRisultati(
     /** Quante soluzioni sono arrivate, anche se il filtro non le mostra, e se ce ne sono altre da chiedere. */
     arrivate: Int = schede.size,
     ancora: Boolean = false,
+    /** I ritardi sono arrivati insieme agli orari. */
+    vivo: Boolean = true,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -143,7 +145,7 @@ fun ContenutoRisultati(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (aggiornato != null) PillolaTempoReale(aggiornato, Modifier.weight(1f)) else Box(Modifier.weight(1f))
+                if (aggiornato != null) PillolaTempoReale(aggiornato, Modifier.weight(1f), vivo) else Box(Modifier.weight(1f))
                 Row(
                     Modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = azioni.onAggiorna)
                         .padding(horizontal = 10.dp),
@@ -443,6 +445,7 @@ fun SchermataRisultati(
         titolo = if (da != null && a != null) Luogo.titolo(da, a) else "",
         sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, piano.andataRitorno, adessoMs()),
         aggiornato = quando?.let { ricerca.aggiornati },
+        vivo = ricerca.vivi,
         filtro = filtro,
         schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici) },
         caricamento = caricamento,

@@ -239,7 +239,7 @@ object Polso {
     /** Com'è adesso il treno seguito, per i widget; null se il viaggio è finito. */
     @Throws(Exception::class)
     suspend fun seguito(viaggiaTreno: ViaggiaTreno, treno: TrenoSeguito): SeguitoBreve? {
-        val a = viaggiaTreno.andamento(treno.codiceOrigine, treno.numero, treno.dataPartenzaMs)
+        val a = Seguito.andamento(viaggiaTreno, treno)
         val v = Seguito.statoViaggio(treno, a)
         if (v.concluso && !a.soppresso) return null
         val scendi = Seguito.doveScendi(a, treno.scendi)

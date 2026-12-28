@@ -527,14 +527,15 @@ fun ColonnaRitardo(
 
 /** «● Dati in tempo reale · aggiornati alle 17:28». */
 @Composable
-fun PillolaTempoReale(testo: String, modifier: Modifier = Modifier) {
+fun PillolaTempoReale(testo: String, modifier: Modifier = Modifier, vivo: Boolean = true) {
     val p = colori
     Row(
         modifier.heightIn(min = 30.dp).background(p.tonale, RoundedCornerShape(15.dp)).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(8.dp).background(p.linea, CircleShape))
+        // Verde solo se i dati sono davvero dal vivo.
+        Box(Modifier.size(8.dp).background(if (vivo) p.linea else p.suTonale.copy(alpha = 0.35f), CircleShape))
         Text(testo, style = stile(12, FontWeight.Medium, p.suTonale), maxLines = righe(1), overflow = TextOverflow.Ellipsis)
     }
 }

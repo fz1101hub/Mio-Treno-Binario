@@ -32,6 +32,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** La fonte non ha risposto o ha risposto male. Il messaggio è per i log, non per l'utente. */
 class ErroreFonte(messaggio: String, causa: Throwable? = null) : Exception(messaggio, causa)
@@ -58,13 +59,17 @@ class ViaggiaTreno(
     private val italo: Italo?,
     /** Se c'è, si possono aprire anche i treni francesi dell'orario sul telefono, con i ritardi di SNCF. */
     val francia: Francia?,
+    /** Se c'è, binario e ritardo alla partenza si confermano con il monitor di RFI della stazione. */
+    private val monitor: MonitorRfi? = null,
 ) {
+    constructor(client: HttpClient, italo: Italo?, francia: Francia?) : this(client, italo, francia, null)
+
     constructor(client: HttpClient) : this(client, null, null)
 
     constructor(client: HttpClient, italo: Italo?) : this(client, italo, null)
 
     /** Con Italo e i treni francesi; per Swift, che non vede i valori predefiniti dei parametri. */
-    constructor() : this(creaClientHttp(), Italo(), Francia.condivisa)
+    constructor() : this(creaClientHttp(), Italo(), Francia.condivisa, MonitorRfi.condiviso)
 
     /** Le richieste («partenze», «andamentoTreno»…) che ViaggiaTreno serve solo in HTTP: si va lì subito, senza farsi rimandare ogni volta. */
     @Volatile
@@ -153,12 +158,60 @@ class ViaggiaTreno(
         else -> andamentiDiOggi(numero)
     }
 
-    /** L'andamento del treno di [tappa], solo se è proprio quel treno ([scegli]). */
+    /**
+     * L'andamento del treno di [tappa], solo se è proprio quel treno ([scegli]). Se parte fra poco, binario e ritardo sono confermati dal
+     * monitor della stazione dove si sale; se ViaggiaTreno non risponde, bastano quelli.
+     */
     @Throws(Exception::class)
-    suspend fun andamentoDellaTappa(tappa: Tappa): Andamento? {
-        val numero = tappa.numero ?: return null
-        if (tappa.sigla in Francia.SIGLE) return francia?.stato(tappa, adessoMs())?.andamento?.takeIf { corrisponde(it, tappa) }
-        return scegli(andamentiPerSigla(tappa.sigla, numero), tappa)
+    suspend fun andamentoDellaTappa(tappa: Tappa): Andamento? = coroutineScope {
+        val numero = tappa.numero ?: return@coroutineScope null
+        if (tappa.sigla in Francia.SIGLE) return@coroutineScope francia?.stato(tappa, adessoMs())?.andamento?.takeIf { corrisponde(it, tappa) }
+        val riga = if (daConfermare(tappa)) async { rigaMonitor(tappa) } else null
+        try {
+            val a = scegli(andamentiPerSigla(tappa.sigla, numero), tappa)
+            if (a == null) null.also { riga?.cancel() } else confermato(a, tappa, riga?.await())
+        } catch (e: ErroreFonte) {
+            (if (riga != null) riga.await() else rigaMonitor(tappa))?.let { InterpreteMonitor.andamento(it, tappa) } ?: throw e
+        }
+    }
+
+    /** Il treno parte così presto che il binario va guardato anche sul monitor della stazione. */
+    fun daConfermare(tappa: Tappa): Boolean = InterpreteMonitor.traPoco(tappa.partenzaMs, adessoMs())
+
+    /** Il treno della [tappa] sul monitor di RFI della stazione dove si sale; null se non c'è, o se non risponde in fretta. */
+    suspend fun rigaMonitor(tappa: Tappa): RigaMonitor? {
+        val numero = tappa.numero
+        if (numero == null || tappa.sigla in Francia.SIGLE || tappa.sigla in SENZA_VIAGGIATRENO) return null
+        return rigaMonitor(tappa.origine, numero, tappa.partenzaMs)
+    }
+
+    private suspend fun rigaMonitor(stazione: String, numero: Int, partenzaMs: Long): RigaMonitor? {
+        val adesso = adessoMs()
+        if (monitor == null || !InterpreteMonitor.sulMonitor(partenzaMs, adesso)) return null
+        return try {
+            withTimeoutOrNull(MONITOR_MS) { monitor.partenza(stazione, numero, partenzaMs, adesso) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** [a] con quello che la [riga] del monitor dice della partenza della [tappa]. */
+    fun confermato(a: Andamento, tappa: Tappa, riga: RigaMonitor?): Andamento {
+        if (riga == null || !diQuestaCorsa(a, tappa)) return a
+        val posto = a.fermate.indices.filter { i -> a.fermate[i].partenzaProgrammataMs.let { it != null && abs(it - tappa.partenzaMs) <= TOLLERANZA_MS } }
+            .maxByOrNull { LeFrecce.somiglianza(a.fermate[it].nome, tappa.origine) } ?: return a
+        return InterpreteMonitor.conferma(a, posto, riga, adessoMs())
+    }
+
+    /** [a] con binario e ritardo della fermata [codice] (null: il capolinea) confermati dal monitor, se da lì si parte fra poco. */
+    suspend fun confermato(a: Andamento, codice: String?): Andamento {
+        val posto = if (codice == null) 0 else a.fermate.indexOfFirst { it.codice == codice }
+        val f = a.fermate.getOrNull(posto) ?: return a
+        val parte = f.partenzaProgrammataMs ?: return a
+        if (f.partenzaRealeMs != null || !InterpreteMonitor.traPoco(parte, adessoMs()) || a.codiceOrigine == Francia.ORIGINE) return a
+        return rigaMonitor(f.nome, a.numero, parte)?.let { InterpreteMonitor.conferma(a, posto, it, adessoMs()) } ?: a
     }
 
     /**
@@ -323,6 +376,9 @@ class ViaggiaTreno(
 
     companion object {
         private const val INSIEME = 8
+
+        /** Il monitor conferma, non deve far aspettare. */
+        private const val MONITOR_MS = 6_000L
         private const val SITO_IN_CHIARO = "http://www.viaggiatreno.it/"
         private const val CIFRATO = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
         private const val IN_CHIARO = SITO_IN_CHIARO + "infomobilita/resteasy/viaggiatreno"

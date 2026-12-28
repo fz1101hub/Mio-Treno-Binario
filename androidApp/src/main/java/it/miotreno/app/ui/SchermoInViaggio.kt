@@ -275,7 +275,7 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         val t = treno ?: return@MentreSiVede
         while (true) {
             try {
-                andamento = app.viaggiaTreno.andamento(t.codiceOrigine, t.numero, t.dataPartenzaMs)
+                andamento = Seguito.andamento(app.viaggiaTreno, t)
                 errore = false
             } catch (e: CancellationException) {
                 throw e

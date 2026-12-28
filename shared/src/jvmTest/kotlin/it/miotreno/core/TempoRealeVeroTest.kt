@@ -2,6 +2,7 @@ package it.miotreno.core
 
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.MonitorRfi
+import it.miotreno.core.fonti.TabelloneCompleto
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
@@ -75,8 +76,17 @@ class TempoRealeVeroTest {
             for ((v, r) in coppie) if (v.ritardo - (r.ritardo ?: 0) !in -5..5 || v.soppresso != r.soppresso || r.binario != null && v.binario != null && v.binario != r.binario) {
                 println("   ${v.sigla} delle ${v.orario} (fra ${(v.orarioMs - adesso) / 60_000} min): ViaggiaTreno ${v.ritardo}′ bin. ${v.binarioProgrammato}/${v.binarioEffettivo} sopp. ${v.soppresso}; RFI ${r.ritardo}′ bin. ${r.binario} sopp. ${r.soppresso}")
             }
+            val completo = runCatching { TabelloneCompleto.carica(viaggiaTreno, monitor, TipoTabellone.PARTENZE, Stazione(codice, nome), adessoMs()) }.getOrDefault(emptyList())
+            val vicine = completo.filter { it.previstoMs <= adesso + 30 * 60_000L }
+            println("   nell'app, entro mezz'ora: ${vicine.size} treni, ${vicine.count { it.binario != null }} con il binario, ${vicine.count { it.binarioEffettivo != null }} confermati, " +
+                "cambiati: ${vicine.filter { it.binarioCambiato }.map { "${it.sigla} ${it.binarioProgrammato}→${it.binarioEffettivo}" }}")
             confrontati += scarti.size
             vicini += scarti.count { it in -5..5 }
+        }
+        // I nomi delle stazioni grandi si ritrovano nel monitor? Senza, lì il binario non si conferma.
+        file?.let { Orario.leggi(it.readBytes()) }?.let { o ->
+            val grandi = o.nodi.filter { it.cambio >= 10 && it.codice.startsWith("S") }
+            println("Stazioni grandi che il monitor non ha: " + grandi.filter { runCatching { monitor.luogo(it.nome) }.getOrNull() == null }.map { it.nome } + " su ${grandi.size}")
         }
         println("In tutto $confrontati treni, $vicini con lo stesso ritardo (entro 5 minuti)")
         assertTrue(confrontati < 30 || vicini * 10 >= confrontati * 8, "ViaggiaTreno e RFI dicono ritardi diversi: $vicini su $confrontati")

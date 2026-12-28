@@ -274,7 +274,7 @@ struct VistaInViaggio: View {
         // In galleria: l'ultimo dato avuto da chi segue il treno.
         if andamento == nil { andamento = GestoreSegui.shared.ultimo(di: treno) }
         do {
-            andamento = try await ambiente.viaggiaTreno.andamento(codiceOrigine: treno.codiceOrigine, numero: treno.numero, dataPartenzaMs: treno.dataPartenzaMs)
+            andamento = try await Seguito.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, treno: treno)
             errore = false
         } catch {
             if !Task.isCancelled { errore = true }

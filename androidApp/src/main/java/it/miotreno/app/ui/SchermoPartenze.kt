@@ -91,6 +91,8 @@ fun ContenutoPartenze(
     pianoB: String? = null,
     /** «Treni | Bus e metro» sotto il titolo, se c'è da scegliere. */
     scelta: (@Composable () -> Unit)? = null,
+    /** I ritardi sono arrivati insieme agli orari. */
+    vivo: Boolean = true,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -115,7 +117,7 @@ fun ContenutoPartenze(
                 }
                 PulsanteIcona(Icone.Freccia, Testi.t(Chiave.CAMBIA_DIREZIONE), azioni.onCambiaDirezione, tinta = p.suTonale, sfondo = p.tonale)
             }
-            if (aggiornato != null) PillolaTempoReale(aggiornato, Modifier.fillMaxWidth())
+            if (aggiornato != null) PillolaTempoReale(aggiornato, Modifier.fillMaxWidth(), vivo)
             when {
                 prossima != null -> SchedaProssimaCorsa(prossima) { azioni.onCorsa(prossima.chiave) }
                 caricamento -> Attesa()
@@ -335,6 +337,7 @@ fun SchermataLeTuePartenze(
         da = tratta?.da?.nomeBello,
         a = tratta?.a?.nomeBello,
         aggiornato = quando?.let { SaluteFonti.aggiornati(it, breve = false) },
+        vivo = quando?.let { SaluteFonti.vivi(it) } != false,
         prossima = prossima,
         altre = altre,
         caricamento = caricamento,

@@ -190,7 +190,7 @@ class Francia(private val client: HttpClient, private val monitor: MonitorRfi?) 
             MONITOR.firstOrNull { it.codice == f.codice || f.codice.isEmpty() && it.nome.equals(f.nome, ignoreCase = true) }
 
         /** La stessa per tutta l'app (o tutto il widget): i flussi si scaricano una volta sola, anche con più schermate o widget. */
-        val condivisa: Francia by lazy { Francia(creaClientHttp(), MonitorRfi()) }
+        val condivisa: Francia by lazy { Francia(creaClientHttp(), MonitorRfi.condiviso) }
 
         /** Il treno della [tappa] con le sole fermate che si sanno. */
         internal fun corsaDi(tappa: Tappa, numero: Int) = CorsaOrario(

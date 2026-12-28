@@ -81,7 +81,7 @@ object Preferiti {
         val a = ViaggiaTreno.scegliAlle(viaggiaTreno.andamentiPerSigla(t.sigla, t.numero), t.da, t.partenza) ?: return null
         val adesso = adessoMs()
         val passaOggi = OraRoma.stessoGiorno(a.dataPartenzaMs, adesso) || a.fermate.any { f -> f.orarioProgrammatoMs?.let { OraRoma.stessoGiorno(it, adesso) } == true }
-        return a.takeIf { passaOggi }
+        return a.takeIf { passaOggi }?.let { if (t.da == null) it else viaggiaTreno.confermato(it, t.da.codice) }
     }
 }
 

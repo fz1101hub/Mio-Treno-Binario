@@ -273,6 +273,10 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     var aggiornati: String? = null
         private set
 
+    /** I ritardi sono arrivati insieme agli orari (o non c'è niente da dire). */
+    var vivi: Boolean = true
+        private set
+
     /** Che cosa manca in questi risultati e perché, sotto l'elenco; null se c'è tutto. */
     var manca: String? = null
         private set
@@ -281,6 +285,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val ora = adessoMs()
         quandoMs = ora
         // Metro e bus hanno solo l'orario previsto: «tempo reale» si dice dei treni.
+        vivi = SaluteFonti.vivi(ora)
         aggiornati = if (trovate.any { it.tratti.isNotEmpty() }) SaluteFonti.aggiornati(ora, breve = true) else null
         val citta = PortaAPorta.reti?.nonScaricate.orEmpty().takeIf { porta != null && it.isNotEmpty() }?.sorted()?.joinToString(", ")
         manca = listOfNotNull(

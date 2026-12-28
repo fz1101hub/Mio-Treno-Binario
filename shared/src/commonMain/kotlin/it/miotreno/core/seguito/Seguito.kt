@@ -74,6 +74,11 @@ object Seguito {
     /** Quanto a lungo seguire al massimo un treno dopo l'arrivo previsto. */
     const val MARGINE_MS = 2 * 3_600_000L
 
+    /** Com'è adesso il treno seguito; finché non si sale, con binario e ritardo di dove si sale confermati dal monitor della stazione. */
+    @Throws(Exception::class)
+    suspend fun andamento(viaggiaTreno: ViaggiaTreno, treno: TrenoSeguito): Andamento =
+        viaggiaTreno.confermato(viaggiaTreno.andamento(treno.codiceOrigine, treno.numero, treno.dataPartenzaMs), treno.sali)
+
     fun fermata(a: Andamento, codice: String?): Fermata? = codice?.let { c -> a.fermate.firstOrNull { it.codice == c } }
 
     /** Il ritardo da contare a una fermata: quello registrato se è passata, quello di adesso se deve ancora arrivare. */

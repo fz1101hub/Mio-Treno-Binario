@@ -2,6 +2,7 @@ package it.miotreno.core.fonti
 
 import it.miotreno.core.stima.Posizione
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Binari
 import it.miotreno.core.modello.CorsaTrovata
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.RigaTabellone
@@ -53,8 +54,9 @@ object InterpreteViaggiaTreno {
                 orarioMs = orarioMs,
                 orario = o.testo(if (partenza) "compOrarioPartenza" else "compOrarioArrivo") ?: "",
                 ritardo = o.intero("ritardo") ?: 0,
-                binarioProgrammato = o.binario(
-                    if (partenza) "binarioProgrammatoPartenzaDescrizione" else "binarioProgrammatoArrivoDescrizione",
+                binarioProgrammato = programmato(
+                    o.binario(if (partenza) "binarioProgrammatoPartenzaDescrizione" else "binarioProgrammatoArrivoDescrizione"),
+                    o.binario(if (partenza) "binarioEffettivoPartenzaDescrizione" else "binarioEffettivoArrivoDescrizione"),
                 ),
                 binarioEffettivo = o.binario(
                     if (partenza) "binarioEffettivoPartenzaDescrizione" else "binarioEffettivoArrivoDescrizione",
@@ -66,6 +68,10 @@ object InterpreteViaggiaTreno {
             )
         }
     }
+
+    /** Il binario previsto; scritto come quello [effettivo] se è lo stesso, o sembrerebbe cambiato. */
+    private fun programmato(previsto: String?, effettivo: String?): String? =
+        if (previsto != null && effettivo != null && Binari.stesso(previsto, effettivo)) effettivo else previsto
 
     /** "3214 - ROMA OSTIENSE - 02/12/26|3214-S08409-1764630000000" una per riga. */
     fun corseTrovate(testo: String): List<CorsaTrovata> = testo.lineSequence()
@@ -85,6 +91,7 @@ object InterpreteViaggiaTreno {
         val numero = o.intero("numeroTreno") ?: return null
         val fermate = (o["fermate"] as? JsonArray).orEmpty().mapNotNull { elemento ->
             val f = elemento as? JsonObject ?: return@mapNotNull null
+            val effettivo = f.binario("binarioEffettivoPartenzaDescrizione") ?: f.binario("binarioEffettivoArrivoDescrizione")
             Fermata(
                 codice = f.testo("id") ?: "",
                 nome = f.testo("stazione") ?: "",
@@ -94,10 +101,10 @@ object InterpreteViaggiaTreno {
                 arrivoRealeMs = f.lungo("arrivoReale"),
                 partenzaRealeMs = f.lungo("partenzaReale"),
                 ritardo = f.intero("ritardo") ?: 0,
-                binarioProgrammato = f.binario("binarioProgrammatoPartenzaDescrizione")
-                    ?: f.binario("binarioProgrammatoArrivoDescrizione"),
-                binarioEffettivo = f.binario("binarioEffettivoPartenzaDescrizione")
-                    ?: f.binario("binarioEffettivoArrivoDescrizione"),
+                binarioProgrammato = programmato(
+                    f.binario("binarioProgrammatoPartenzaDescrizione") ?: f.binario("binarioProgrammatoArrivoDescrizione"), effettivo,
+                ),
+                binarioEffettivo = effettivo,
                 soppressa = f.intero("actualFermataType") == 3,
             )
         }
