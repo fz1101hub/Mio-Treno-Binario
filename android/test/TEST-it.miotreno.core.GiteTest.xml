@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="GiteTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:53:24.366Z" hostname="runnervmee2he" time="0.016">
+<testsuite name="GiteTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:12:52.864Z" hostname="runnervmee2he" time="0.01">
   <properties/>
-  <testcase name="iGiorniDaScegliere[jvm]" classname="it.miotreno.core.GiteTest" time="0.005"/>
-  <testcase name="andataERitornoDiretti[jvm]" classname="it.miotreno.core.GiteTest" time="0.007"/>
-  <testcase name="soloSeSiTorna[jvm]" classname="it.miotreno.core.GiteTest" time="0.003"/>
+  <testcase name="iGiorniDaScegliere[jvm]" classname="it.miotreno.core.GiteTest" time="0.002"/>
+  <testcase name="andataERitornoDiretti[jvm]" classname="it.miotreno.core.GiteTest" time="0.005"/>
+  <testcase name="soloSeSiTorna[jvm]" classname="it.miotreno.core.GiteTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

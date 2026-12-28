@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TempoRealeVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:12:55.869Z" hostname="runnervmee2he" time="41.674">
+  <properties/>
+  <testcase name="chiHaPiuTreni[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="41.674"/>
+  <system-out><![CDATA[Modena–Bologna oggi [Modena, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 17:06; orario 10
+   dal vivo 17415: niente
+   dal vivo 3927: niente
+   dal vivo 19601: niente
+Modena–Bologna domani [Modena, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 8:24; orario 10
+Rimini–Bologna oggi [Rimini, Bologna Centrale]: lefrecce 10 viaggi, 8 diretti fino alle 16:20; orario 8
+   dal vivo 8818: niente
+   dal vivo 3920: niente
+   dal vivo 17554: niente
+Rimini–Bologna domani [Rimini, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 10:17; orario 10
+Porretta–Bologna oggi [Porretta Terme, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 5:00; orario 10
+   dal vivo 17690: niente
+   dal vivo 17694: niente
+   dal vivo 17700: niente
+Porretta–Bologna domani [Porretta Terme, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 15:32; orario 10
+Vignola–Bologna oggi [Vignola, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 6:20; orario 10
+   solo orario: BUS null 22:30–23:45 su ViaggiaTreno: null
+   dal vivo 90020: niente
+   dal vivo 90022: niente
+   dal vivo 90024: niente
+Vignola–Bologna domani [Vignola, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 16:01; orario 10
+Reggio Emilia–Sassuolo Radici oggi [Reggio Emilia, Sassuolo Radici]: lefrecce lefrecce risponde 400 a /ticket/solutions
+Reggio Emilia–Sassuolo Radici domani [Reggio Emilia, Sassuolo Radici]: lefrecce lefrecce risponde 400 a /ticket/solutions
+Ferrara–Bologna oggi [Ferrara, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 16:50; orario 12
+   solo orario: ITA 8915 15:11–15:39 su ViaggiaTreno: -1
+   solo orario: ITA 8919 16:11–16:39 su ViaggiaTreno: -1
+   dal vivo 17963: niente
+   dal vivo 3977: niente
+   dal vivo 8915: niente
+Ferrara–Bologna domani [Ferrara, Bologna Centrale]: lefrecce 10 viaggi, 10 diretti fino alle 10:29; orario 12
+   solo orario: ITA 8903 8:11–8:39 su ViaggiaTreno: null
+   solo orario: ITA 8907 10:11–10:39 su ViaggiaTreno: null
+Milano Centrale–Piacenza oggi [Milano Centrale, Piacenza]: lefrecce 10 viaggi, 5 diretti fino alle 17:36; orario 5
+   dal vivo 613: niente
+   dal vivo 2471: niente
+   dal vivo 2473: niente
+Milano Centrale–Piacenza domani [Milano Centrale, Piacenza]: lefrecce 10 viaggi, 7 diretti fino alle 12:14; orario 7
+Firenze SMN–Prato oggi [Firenze S. M. Novella, Prato Centrale]: lefrecce 10 viaggi, 9 diretti fino alle 17:09; orario 9
+   dal vivo 18472: niente
+   dal vivo 18674: niente
+   dal vivo 18520: niente
+Firenze SMN–Prato domani [Firenze S. M. Novella, Prato Centrale]: lefrecce 10 viaggi, 7 diretti fino alle 9:47; orario 8
+   solo orario: REG 18662 9:47–10:17 su ViaggiaTreno: null
+Torino PN–Asti oggi [Torino Porta Nuova, Asti]: lefrecce 10 viaggi, 10 diretti fino alle 18:50; orario 10
+   dal vivo 2131: niente
+   dal vivo 8623: niente
+   dal vivo 795: niente
+Torino PN–Asti domani [Torino Porta Nuova, Asti]: lefrecce 10 viaggi, 10 diretti fino alle 15:10; orario 10
+Napoli C.le–Caserta oggi [Napoli Centrale, Caserta]: lefrecce 10 viaggi, 7 diretti fino alle 17:06; orario 7
+   dal vivo 5790: niente
+   dal vivo 21151: niente
+   dal vivo 5792: niente
+Napoli C.le–Caserta domani [Napoli Centrale, Caserta]: lefrecce 10 viaggi, 7 diretti fino alle 10:01; orario 7
+Roma Termini–Orte oggi [Roma Termini, Orte]: lefrecce 10 viaggi, 9 diretti fino alle 18:14; orario 9
+   dal vivo 4730: niente
+   dal vivo 540: niente
+   dal vivo 592: niente
+Roma Termini–Orte domani [Roma Termini, Orte]: lefrecce 10 viaggi, 6 diretti fino alle 11:59; orario 6
+Mestre–Padova oggi [Venezia Mestre, Padova]: lefrecce 10 viaggi, 10 diretti fino alle 15:30; orario 13
+   solo orario: ITA 8915 14:17–14:33 su ViaggiaTreno: -1
+   solo orario: ITA 8986 15:09–15:24 su ViaggiaTreno: -1
+   solo orario: ITA 8919 15:17–15:33 su ViaggiaTreno: -1
+   dal vivo 8915: niente
+   dal vivo 17202: niente
+   dal vivo 3496: niente
+Mestre–Padova domani [Venezia Mestre, Padova]: lefrecce 10 viaggi, 10 diretti fino alle 7:53; orario 11
+   solo orario: ITA 8903 7:17–7:33 su ViaggiaTreno: null
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
