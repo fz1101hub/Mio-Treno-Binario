@@ -1,7 +1,7 @@
 name: Orari ufficiali
 # Ogni settimana scarica gli orari di Pianifica direttamente da chi li pubblica (tools/orari/pack.json: Regione
 # Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS, AMT Genova, Cotral, SNCF; Italo e
-# Trenitalia dalla conversione GTFS di Clément Desouche), li controlla e costruisce l'indice che le app mettono
+# Trenitalia dalla conversione GTFS di Clément Desouche; Trenitalia Tper dal PDF dell'orario regionale), li controlla e costruisce l'indice che le app mettono
 # dentro. L'indice e il rapporto vanno sul ramo ci-risultati, cartella orari/; le build Android lo prendono da lì.
 # Gli archivi restano nella cache: una fonte che non risponde o pubblica un file rotto lascia quello di prima. Due volte a
 # settimana, perché GitHub butta le cache non lette da sette giorni. Un indice peggiore di quello di prima non si pubblica
@@ -40,13 +40,14 @@ jobs:
           PRENDI: ${{ inputs.prendi }}
         run: |
           [[ "$PRENDI" =~ ^[A-Za-z_-]+$ ]] || { echo "nome non valido"; exit 1; }
-          python3 -m pip install -q --disable-pip-version-check pdfplumber==0.11.10
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q --disable-pip-version-check --require-hashes --only-binary :all: -r tools/orari/requisiti.txt
           mkdir -p out
           curl -fsSL --max-time 240 --retry 2 -A 'MioTreno-orari/1.0 (app open source Mio Treno)' -D "$RUNNER_TEMP/testata.txt" -o "$RUNNER_TEMP/orario.pdf" \
             "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/orari-regionali/$PRENDI.pdf"
           grep -iE '^(HTTP|last-mod|content-len|etag)' "$RUNNER_TEMP/testata.txt" | tee out/parole.txt
           sha256sum < "$RUNNER_TEMP/orario.pdf" | tee -a out/parole.txt
-          python3 tools/orari/parole_pdf.py "$RUNNER_TEMP/orario.pdf" out/parole.json.gz | tee -a out/parole.txt
+          "$RUNNER_TEMP/python/bin/python3" -I tools/orari/parole_pdf.py "$RUNNER_TEMP/orario.pdf" out/parole.json.gz | tee -a out/parole.txt
           bash .github/scripts/pubblica-esito.sh out orari-prova
   orari:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.prendi != '') }}
@@ -60,11 +61,21 @@ jobs:
           path: ${{ runner.temp }}/archivi-orari
           key: orari-archivi-${{ github.run_id }}
           restore-keys: orari-archivi-
+      - name: Il lettore di PDF
+        # In un ambiente a parte, che python3 -I vede. Se non si installa, resta l'orario di Tper della volta prima.
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q --disable-pip-version-check --require-hashes --only-binary :all: -r tools/orari/requisiti.txt
       - name: Scarica e controlla
         # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -I tools/orari/aggiorna_orari.py "$RUNNER_TEMP/archivi-orari" out
+        run: |
+          mkdir -p out
+          PY="$RUNNER_TEMP/python/bin/python3"
+          [ -x "$PY" ] || PY=python3
+          "$PY" -I tools/orari/aggiorna_orari.py "$RUNNER_TEMP/archivi-orari" out | tee out/scarico.txt
       - name: Costruisci l'indice
         run: python3 -I tools/orari/costruisci_orari.py "$RUNNER_TEMP/archivi-orari" out/orario.bin | tee out/costruzione.txt
       - name: Controlla l'indice nuovo

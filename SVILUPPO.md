@@ -233,10 +233,13 @@ Tutto sul telefono, senza Transitous né altri intermediari (deciso con Francesc
 - **Bus in ritardo.** `PortaAPorta.viva()` rifà i conti di un viaggio aperto: se il bus fa perdere il treno, `StradaViva.rischio` ha un'altra strada.
 - **Piano B** aggiunge la stessa tratta con metro e bus se la funzione è accesa.
 - `PortaVeraTest` prova il giro Roma–Milano scaricando gli orari veri, come un telefono, e apre tutti i pacchetti.
-- **Emilia-Romagna.** Trenitalia Tper, che fa i regionali, non pubblica l'orario come dati aperti (cercato il 26 dicembre 2026: non è nei dati di
-  Trenitalia, della Regione o del NAP). Le sue stazioni sono nell'indice dei treni senza corse e con il cambio a 0 («senzaOrario» in
-  `pack.json`): lì vicino `PortaAPorta.piuComode` chiede a lefrecce.it anche fra le due stazioni più comode, e senza rete i risultati dicono che
-  quei treni mancano.
+- **Emilia-Romagna.** L'orario di Trenitalia Tper, che fa i regionali, non è fra i dati aperti di nessuno (Trenitalia, Regione, NAP: cercato il 26 e il
+  28 dicembre 2026). È però nel PDF dell'orario regionale di Trenitalia, tutti i quadri dall'1 al 26, con i bus sostitutivi. Lo legge
+  `tools/orari/orario_pdf.py`: i giorni vengono dalle note e dalla fascia a sinistra delle ore, e quello che non si capisce fa saltare il treno.
+  Provato sui treni di Trenitalia, che stanno negli stessi quadri e sono anche nel NAP: stessi giorni, stesse ore. Se il PDF cambia forma il
+  lettore si ferma e resta l'orario di prima. Se manca del tutto, le stazioni entrano nell'indice senza corse e con il cambio a 0
+  («senzaOrario» in `pack.json`): lì vicino `PortaAPorta.piuComode` chiede a lefrecce.it anche fra le due stazioni più comode, e senza
+  rete i risultati dicono che quei treni mancano. Per provare il lettore su un PDF nuovo: «Orari ufficiali» con `prendi: Regionale_Emilia`.
 
 ### Audit del 24 dicembre 2026
 

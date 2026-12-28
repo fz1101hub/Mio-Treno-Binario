@@ -633,6 +633,9 @@ class Indice:
             lat = numero_decimale(r.get("stop_lat"), -90, 90)
             lon = numero_decimale(r.get("stop_lon"), -180, 180)
             trovata = None
+            if pack["codici"] == "catalogo" and r.get("stop_code") in catalogo.per_id:
+                trovata = catalogo.pref(catalogo.per_id[r["stop_code"]])
+                per_codice += 1
             if pack["codici"] in ("trenitalia", "italo"):
                 madre = fermate.get(r.get("parent_station", ""), r)
                 trovata = catalogo.per_codice_pack(pack["codici"], r.get("stop_code") or madre.get("stop_code"), lat, lon)
@@ -844,8 +847,10 @@ def main():
             print(f"{pack['id']}: archivio non leggibile ({type(e).__name__}), resta fuori")
     if not indice.pack:
         raise SystemExit("nessun archivio leggibile")
+    dentro_ = {indice.stringhe[p[0]] for p in indice.pack}
     for voce in configurazione.get("senzaOrario", ()):
-        indice.senza_orario(voce, catalogo)
+        if voce.get("pack") not in dentro_:
+            indice.senza_orario(voce, catalogo)
     indice.scrivi(uscita)
 
 

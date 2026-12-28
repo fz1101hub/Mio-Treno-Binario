@@ -9,7 +9,7 @@ import json
 import sys
 
 # Senza una di queste Pianifica non serve più a tanti.
-IMPORTANTI = {"trenitalia": "Trenitalia", "italo": "Italo", "trenord": "Trenord", "eav": "EAV", "sta": "Alto Adige", "cotral": "Cotral"}
+IMPORTANTI = {"trenitalia": "Trenitalia", "italo": "Italo", "trenord": "Trenord", "eav": "EAV", "sta": "Alto Adige", "cotral": "Cotral", "tper": "Trenitalia Tper"}
 GIORNI_AVANTI = 5
 GIORNI_FERMA = 21
 # Più di così e un pacchetto di città è quello di prima, tenuto perché la fonte non risponde.

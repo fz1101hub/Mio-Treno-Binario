@@ -1,5 +1,5 @@
 {
-  "descrizione": "Le fonti degli orari di Pianifica, scaricate ogni settimana dal workflow «Orari ufficiali» (tools/orari/aggiorna_orari.py) direttamente da chi le pubblica: Regione Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS (NeTEx, convertiti qui), AMT Genova, Cotral, SNCF; Italo e Trenitalia dalla conversione GTFS dei loro dati NAP di Clément Desouche, all'ultimo commit. Un file nuovo che non passa i controlli lascia al suo posto quello della settimana prima. «locale»: ferrovia del posto, che vince quando lo stesso treno è in due fonti. «linee»: solo quelle linee, qualunque sia il loro tipo (la fonte le segna come bus). «zona»: solo le corse che fermano in quei riquadri [sud, ovest, nord, est]. «stazioni»: codici della fonte legati a mano a una stazione del catalogo. «catalogo»: false se i nomi della fonte non bastano a riconoscere le stazioni (Cotral ha una «Viterbo» e una «Civita Castellana» che non sono quelle di Trenitalia). «nomi»: come si chiamano nell'app le fermate dal nome troppo corto. In «senzaOrario» le imprese che non pubblicano l'orario: Trenitalia Tper fa i regionali dell'Emilia-Romagna ma non è nei dati di Trenitalia, né in quelli della Regione o del NAP (cercato il 26 dicembre 2026; la copia della Liguria è del 2024). Le sue stazioni ([lat, lon] della zona) entrano nell'indice senza treni.",
+  "descrizione": "Le fonti degli orari di Pianifica, scaricate ogni settimana dal workflow «Orari ufficiali» (tools/orari/aggiorna_orari.py) direttamente da chi le pubblica: Regione Lombardia, Open Data Hub, EAV, Regione Toscana, Trentino Trasporti, ARST, NAP CCISS (NeTEx, convertiti qui), AMT Genova, Cotral, SNCF; Italo e Trenitalia dalla conversione GTFS dei loro dati NAP di Clément Desouche, all'ultimo commit. Un file nuovo che non passa i controlli lascia al suo posto quello della settimana prima. «locale»: ferrovia del posto, che vince quando lo stesso treno è in due fonti. «linee»: solo quelle linee, qualunque sia il loro tipo (la fonte le segna come bus). «zona»: solo le corse che fermano in quei riquadri [sud, ovest, nord, est]. «stazioni»: codici della fonte legati a mano a una stazione del catalogo. «catalogo»: false se i nomi della fonte non bastano a riconoscere le stazioni (Cotral ha una «Viterbo» e una «Civita Castellana» che non sono quelle di Trenitalia). «nomi»: come si chiamano nell'app le fermate dal nome troppo corto. «pdf»: l'orario di Trenitalia Tper (i regionali dell'Emilia-Romagna) non è nei dati aperti di nessuno, ma è nel PDF dell'orario regionale di Trenitalia, che orario_pdf.py legge e controlla; «nota» è la nota dei treni da tenere, «minimo» quanti ce ne sono almeno in un giorno feriale, «nomi» le stazioni che nel PDF hanno un nome diverso dal catalogo. «senzaOrario»: se quel pack non c'è, le sue stazioni ([lat, lon] della zona) entrano nell'indice senza treni, e l'app dice che lì mancano.",
   "pack": [
     {
       "id": "italo",
@@ -28,6 +28,70 @@
       "locale": false,
       "bus": true,
       "attribuzione": "Trenitalia S.p.A. via National Access Point CCISS (CAD art. 52, Reg. UE 2017/1926), conversione GTFS © Clément Desouche, CC BY 4.0"
+    },
+    {
+      "id": "tper",
+      "nome": "Trenitalia Tper",
+      "fonte": {
+        "tipo": "pdf",
+        "url": [
+          "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/orari-regionali/Regionale_Emilia.pdf"
+        ],
+        "nota": "Servizio di Trenitalia Tper",
+        "minimo": 600,
+        "zona": [43.0, 7.0, 46.9, 14.0],
+        "nomi": {
+          "Ancona": "S07113",
+          "Bagnolo Soave": "NC000024",
+          "Bazzano (BO)": "S05975",
+          "Bertola Baggiovara": "NC000022",
+          "Bibbiano Fossa": "NC000677",
+          "Bibbiano v. Monti": "S05926",
+          "Bivio Barco": "NC000681",
+          "Bologna C.le Autostazione": "NC000684",
+          "Brescello-Viadana": "NC000061",
+          "Budrio stazione": "S05017",
+          "Casalecchio Ceretolo": "NC000731",
+          "Castel Maggiore": "S05724",
+          "Castelbolognese-Riolo T.": "S05056",
+          "Castelfranco d'Emilia": "S05037",
+          "Cattolica-Gabicce": "S07102",
+          "Cervia-Milano M.ma": "S05814",
+          "Ciano Via Tedaldo da Canossa": "S05922",
+          "Falconara M.ma": "S07111",
+          "Genova P. Principe": "S04700",
+          "Marradi-Palazzuolo s.S.": "S06610",
+          "Modena Fornaci": "NC001428",
+          "Modena p. Manzoni": "S05188",
+          "Modena policlinico": "NC000265",
+          "Musiano-Pian di M.": "S05139",
+          "Pieverossa": "NC000331",
+          "Reggio E. S.Lazzaro": "NC000368",
+          "Reggio S.Croce": "NC000366",
+          "Reggio S.Stefano": "NC001135",
+          "Reggio Stadio": "S05191",
+          "Reggio Via Fanti": "NC001136",
+          "Riale": "NC000372",
+          "Rimini": "S05071",
+          "Rovereto-S.V.-Medelana": "S05173",
+          "S. Bernardino di Novellara": "NC000395",
+          "S. Giacomo": "NC001621",
+          "S. Giovanni": "NC001180",
+          "S. Polo d'Enza": "NC000397",
+          "S. Tomaso": "NC000398",
+          "S.Benedetto S.-C.P.": "S05134",
+          "Sassuolo Quattr.": "NC001245",
+          "Sassuolo Terminal": "NC001246",
+          "Savignano Centro": "NC001248",
+          "Vernio-Montepiano-Cantag.": "S05135",
+          "Verona P.N.": "S02430",
+          "Zola Chiesa": "NC000520"
+        }
+      },
+      "codici": "catalogo",
+      "locale": false,
+      "bus": true,
+      "attribuzione": "Trenitalia S.p.A., orario regionale dell'Emilia-Romagna (PDF su trenitalia.com), senza una licenza dichiarata"
     },
     {
       "id": "sta",
@@ -260,7 +324,97 @@
   "senzaOrario": [
     {
       "nome": "Trenitalia Tper",
-      "zona": [[44.6, 9.2], [45.05, 9.2], [45.14, 9.55], [45.03, 10.1], [45.02, 10.5], [45.12, 10.7], [45.08, 11.3], [45.0, 11.9], [44.98, 12.45], [44.8, 12.5], [44.35, 12.4], [44.2, 12.6], [43.97, 12.78], [43.75, 12.5], [43.73, 12.0], [43.95, 11.7], [44.1, 11.4], [44.06, 11.0], [44.12, 10.6], [44.25, 10.2], [44.42, 9.85], [44.4, 9.5]],
+      "pack": "tper",
+      "zona": [
+        [
+          44.6,
+          9.2
+        ],
+        [
+          45.05,
+          9.2
+        ],
+        [
+          45.14,
+          9.55
+        ],
+        [
+          45.03,
+          10.1
+        ],
+        [
+          45.02,
+          10.5
+        ],
+        [
+          45.12,
+          10.7
+        ],
+        [
+          45.08,
+          11.3
+        ],
+        [
+          45.0,
+          11.9
+        ],
+        [
+          44.98,
+          12.45
+        ],
+        [
+          44.8,
+          12.5
+        ],
+        [
+          44.35,
+          12.4
+        ],
+        [
+          44.2,
+          12.6
+        ],
+        [
+          43.97,
+          12.78
+        ],
+        [
+          43.75,
+          12.5
+        ],
+        [
+          43.73,
+          12.0
+        ],
+        [
+          43.95,
+          11.7
+        ],
+        [
+          44.1,
+          11.4
+        ],
+        [
+          44.06,
+          11.0
+        ],
+        [
+          44.12,
+          10.6
+        ],
+        [
+          44.25,
+          10.2
+        ],
+        [
+          44.42,
+          9.85
+        ],
+        [
+          44.4,
+          9.5
+        ]
+      ],
       "escluse": "posto mov|^p\\.? ?m\\b|interporto|via boschetto|aleotti|bologna (ravone|fiere|c\\.le/av)|grondola|modena piazza manzoni"
     }
   ],

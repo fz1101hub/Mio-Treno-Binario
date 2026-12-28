@@ -18,6 +18,7 @@ I file sono **rielaborati**: si tengono solo le corse dei prossimi giorni, si ra
 | ARST, Trentino Trasporti, AMT Genova | CC BY 4.0 |
 | T.F.T.: Regione Toscana | CC BY |
 | Ferrovie Appulo Lucane, Ferrotramviaria, Ferrovie del Gargano, Mi.Co.Tra.: National Access Point CCISS (NeTEx) | dati aperti del punto di accesso nazionale (Reg. UE 2017/1926) |
+| Trenitalia Tper: orario regionale dell'Emilia-Romagna di Trenitalia (PDF su trenitalia.com) | nessuna licenza dichiarata; si cita la fonte |
 | Metromare e Roma–Viterbo: Cotral | nessuna licenza dichiarata; si cita la fonte |
 | Treni della Riviera e del Fréjus: SNCF Voyageurs | **ODbL 1.0** |
 

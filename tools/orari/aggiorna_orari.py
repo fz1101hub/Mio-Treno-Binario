@@ -6,6 +6,9 @@ Uso (in CI, workflow «Orari ufficiali»; sempre con python3 -I, quello che si s
 Per ogni fonte di pack.json:
   - «gtfs»: scarica il primo indirizzo che risponde (gli altri sono copie di riserva dello stesso file);
   - «netex»: scarica dal NAP CCISS e converte in GTFS con netex_gtfs.py (solo libreria standard, niente eseguito);
+  - «pdf»: scarica il PDF dell'orario regionale di Trenitalia, ne prende le parole (parole_pdf.py, con pdfplumber) e le legge
+    (orario_pdf.py, che si ferma se il PDF non è più fatto come prima). Se l'orario nuovo non è ancora cominciato, fino ad allora
+    restano le corse di quello vecchio;
   - «github»: la conversione GTFS di Clément Desouche dei dati NAP di Italo e Trenitalia, all'ultimo commit che ha
     toccato il file.
 Poi controlla il file: si apre, ha le tabelle GTFS, ha corse ferroviarie nelle prossime due settimane. Se il controllo
@@ -31,9 +34,11 @@ import zipfile
 from pathlib import Path
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, QUI)  # solo per netex_gtfs.py e tempo_reale.py, accanto a questo file; gli archivi sono altrove
+sys.path.insert(0, QUI)  # solo per gli script accanto a questo file; gli archivi sono altrove
 
 import netex_gtfs  # noqa: E402
+import orario_pdf  # noqa: E402
+import parole_pdf  # noqa: E402
 import tempo_reale  # noqa: E402
 
 AGENTE = "MioTreno-orari/1.0 (aggiornamento settimanale degli orari aperti per l'app open source Mio Treno)"
@@ -215,13 +220,19 @@ def procura(pack, cartella):
     errori = []
     for url in fonte["url"]:
         try:
-            scarica(url, grezzo if fonte["tipo"] == "netex" else nuovo)
+            scarica(url, grezzo if fonte["tipo"] in ("netex", "pdf") else nuovo)
         except RuntimeError as e:
             errori.append(f"{url.split('/')[2]}: {e}")
             continue
         if fonte["tipo"] == "netex":
             netex_gtfs.convert(Path(grezzo), Path(nuovo), source_label=pack["nome"])
             os.remove(grezzo)
+        elif fonte["tipo"] == "pdf":
+            orario_pdf.gtfs(parole_pdf.parole(grezzo), nuovo, pack)
+            os.remove(grezzo)
+            prima = os.path.join(cartella, pack["id"] + ".zip")
+            if os.path.exists(prima):
+                orario_pdf.tieni_i_giorni_prima(prima, nuovo)
         return nuovo, url
     raise RuntimeError("; ".join(errori))
 
