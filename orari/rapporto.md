@@ -2,8 +2,9 @@
 
 | Fonte | Esito | Corse nei prossimi 14 giorni | Fino al | MB | Da |
 |---|---|---|---|---|---|
-| Italo | nuovo | 231 | 2027-06-12 | 5.1 | raw.githubusercontent.com |
+| Italo | uguale | 231 | 2027-06-12 | 5.1 | raw.githubusercontent.com |
 | Trenitalia | uguale | 12245 | 2027-06-12 | 5.1 | raw.githubusercontent.com |
+| Trenitalia Tper | nuovo | 1401 | 2027-06-12 | 0.2 | www.trenitalia.com |
 | Alto Adige (STA) | uguale | 524 | 2027-12-11 | 39.7 | gtfs.api.opendatahub.com |
 | ARST | uguale | 116 | 2027-12-31 | 19.7 | arstspa.info |
 | EAV | uguale | 963 | 2027-12-31 | 4.8 | www.wimob.it |

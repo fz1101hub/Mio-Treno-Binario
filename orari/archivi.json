@@ -7,7 +7,7 @@
     "attive": 231,
     "primo": "2026-12-26",
     "ultimo": "2027-06-12",
-    "esito": "nuovo",
+    "esito": "uguale",
     "secondi": 1,
     "byte": 5354713
   },
@@ -23,6 +23,18 @@
     "secondi": 3,
     "byte": 5313507
   },
+  "tper": {
+    "fonte": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/orari-regionali/Regionale_Emilia.pdf",
+    "sha256": "88c05732d00187a68ae7143088c5953a3725b030eb770c28987f9999119c4b8c",
+    "scaricato": "2026-12-28",
+    "corse": 1718,
+    "attive": 1401,
+    "primo": "2026-12-13",
+    "ultimo": "2027-06-12",
+    "esito": "nuovo",
+    "secondi": 51,
+    "byte": 167054
+  },
   "sta": {
     "fonte": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw",
     "sha256": "cf2229a8094ae849becf40ae72d83b7f9c534a0d17dc1e9f9658f005115c916b",
@@ -32,7 +44,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 4,
     "byte": 41649602
   },
   "arst": {
@@ -44,7 +56,7 @@
     "primo": "2026-01-01",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 3,
+    "secondi": 4,
     "byte": 20659423
   },
   "eav": {
@@ -116,7 +128,7 @@
     "primo": "2026-12-16",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 1,
     "byte": 26995
   },
   "fdg": {
@@ -128,7 +140,7 @@
     "primo": "2026-12-14",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 1,
     "byte": 7829
   },
   "micotra": {
@@ -152,7 +164,7 @@
     "primo": "2026-12-24",
     "ultimo": "2027-02-12",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 10450021
   },
   "cotral": {
@@ -176,7 +188,7 @@
     "primo": "2026-12-27",
     "ultimo": "2027-06-25",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 3,
     "byte": 5056686
   }
 }

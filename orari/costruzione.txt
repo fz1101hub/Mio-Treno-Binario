@@ -1,6 +1,7 @@
   italo: 122 corse copia di un'altra, 48 tolte del tutto
 italo: 239 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
-trenitalia: 16356 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
+trenitalia: 16356 corse, 1894 stazioni del catalogo su 1918 (3654 fermate per codice), ultimo giorno 2027-06-12
+tper: 1687 corse, 314 stazioni del catalogo su 314 (314 fermate per codice), ultimo giorno 2027-06-12
 sta: orario pubblicato fino al 2027-12-11, poi indicativo
 sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
@@ -37,6 +38,5 @@ cotral: orario pubblicato fino al 2027-01-10, poi indicativo
 cotral: 777 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
 sncf: 1969 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-06-25
-Trenitalia Tper: orario non pubblicato, 175 stazioni senza treni
-orario: 3001 nodi, 25290 corse, 299642 fermate, 2863 servizi, 254 percorsi a piedi, 2976270 byte
-controllo: 154213 corse nei prossimi 14 giorni, prima 154213
+orario: 3018 nodi, 26977 corse, 317914 fermate, 2967 servizi, 270 percorsi a piedi, 3150911 byte
+controllo: 166571 corse nei prossimi 14 giorni, prima 154213
