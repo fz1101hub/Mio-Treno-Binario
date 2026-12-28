@@ -123,8 +123,8 @@ struct SchedaFranciaVista: View {
                 if r.soppresso {
                     Text(t(.soppresso)).font(.footnote.weight(.bold)).foregroundStyle(tono.colore)
                 } else if let minuti = r.ritardo?.int32Value {
-                    Text(minuti > 0 ? "+\(minuti)′" : "0′").font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(tono.colore)
-                    Text(minuti > 0 ? t(.voceRitardo).lowercased() : t(.inOrario)).font(.caption2).foregroundStyle(Binario.testo2)
+                    Text(TestoRitardo.shared.numero(minuti: minuti)).font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(tono.colore)
+                    Text(minuti > 0 ? t(.voceRitardo).lowercased() : t(minuti < 0 ? .inAnticipo : .inOrario)).font(.caption2).foregroundStyle(Binario.testo2)
                 } else {
                     Text("–").font(.title3.weight(.bold)).foregroundStyle(Binario.testo2)
                 }
@@ -239,7 +239,7 @@ struct ContenutoEstero: View {
                 Text(r.treno).font(.footnote).foregroundStyle(Binario.testo2).lineLimit(1)
             }
             Spacer(minLength: 8)
-            Text(r.ritardo > 0 ? "+\(r.ritardo)′" : "0′").font(.callout.weight(.bold)).foregroundStyle(Tono.ritardo(r.ritardo).colore)
+            Text(TestoRitardo.shared.numero(minuti: r.ritardo)).font(.callout.weight(.bold)).foregroundStyle(Tono.ritardo(r.ritardo).colore)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .frame(minHeight: 62)

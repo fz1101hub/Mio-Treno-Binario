@@ -61,6 +61,8 @@ object Semplice {
                 ritardo > 0 -> Testi.t(Chiave.VS_RITARDO, ritardo.toString())
                 // Non è ancora partito, o non si sa: «in orario» sarebbe una promessa.
                 treno.ritardo == null -> Testi.t(Chiave.VS_NESSUN_RITARDO)
+                ritardo == -1 -> Testi.t(Chiave.VS_ANTICIPO_UNO)
+                ritardo < 0 -> Testi.t(Chiave.VS_ANTICIPO, (-ritardo).toString())
                 else -> Testi.t(Chiave.VS_IN_ORARIO)
             },
             tono = when {

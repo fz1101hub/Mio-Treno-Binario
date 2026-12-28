@@ -188,7 +188,7 @@ struct ContenutoInViaggio: View {
 
     private var pillola: some View {
         let tono = Tono.ritardo(v.ritardo, soppresso: v.soppresso)
-        let testo = v.soppresso ? t(.soppresso) : (v.ritardo > 0 ? "+\(v.ritardo)′" : "0′")
+        let testo = v.soppresso ? t(.soppresso) : TestoRitardo.shared.numero(minuti: v.ritardo)
         return VStack(spacing: 2) {
             if !v.soppresso { Text(t(.voceRitardo)).font(.caption2.weight(.bold)) }
             Text(testo).font(v.soppresso ? .footnote.weight(.bold) : .title2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)

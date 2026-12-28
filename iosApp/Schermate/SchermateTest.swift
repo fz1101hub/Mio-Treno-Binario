@@ -162,7 +162,7 @@ final class SchermateTest: XCTestCase {
                     storico: false, soppresso: false, parteAlle: "parte 17:45", ultimo: false, preferito: true
                 ),
                 altre: [
-                    CorsaPartenza(chiave: "2", ora: "17:57", treno: "Regionale 3276", destinazione: "Orte", binario: "9", binarioPrima: nil, ritardo: self.k(0), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false),
+                    CorsaPartenza(chiave: "2", ora: "17:57", treno: "Regionale 3276", destinazione: "Orte", binario: "9", binarioPrima: nil, ritardo: self.k(-2), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false),
                     CorsaPartenza(chiave: "3", ora: "18:12", treno: "Regionale 3278", destinazione: "Fara Sabina", binario: "7", binarioPrima: "9", ritardo: self.k(12), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false),
                     CorsaPartenza(chiave: "4", ora: "18:27", treno: "Regionale 3280", destinazione: "Orte", binario: nil, binarioPrima: nil, ritardo: nil, storico: false, soppresso: true, parteAlle: nil, ultimo: true, preferito: false),
                 ]

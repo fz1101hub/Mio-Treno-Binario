@@ -14,10 +14,10 @@ struct RigaWidget: Identifiable {
     /// Quando parte davvero: dopo, la riga sparisce da sola.
     var quandoMs: Int64 = .max
 
-    /// "0′", "+5′" o "Soppresso".
+    /// "0′", "+5′", "−2′" o "Soppresso".
     var ritardoBreve: String {
         if soppresso { return t(.soppresso) }
-        return ritardo > 0 ? t(.ritardoMinuti, String(ritardo)) : "0′"
+        return TestoRitardo.shared.numero(minuti: ritardo)
     }
 
     /// Per VoiceOver: «17:40, Torino P. Nuova, 5 minuti di ritardo, Binario 12».

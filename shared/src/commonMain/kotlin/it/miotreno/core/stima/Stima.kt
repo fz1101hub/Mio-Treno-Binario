@@ -5,6 +5,7 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
@@ -78,5 +79,5 @@ object Stima {
 
     /** "Stima dalla tua posizione: circa +8 min" / "…: in orario". */
     fun testo(minuti: Int): String =
-        if (minuti > 0) Testi.t(Chiave.STIMA_POSIZIONE, Testi.t(Chiave.RITARDO_MIN, minuti.toString())) else Testi.t(Chiave.STIMA_IN_ORARIO)
+        if (minuti != 0) Testi.t(Chiave.STIMA_POSIZIONE, TestoRitardo.inMinuti(minuti)) else Testi.t(Chiave.STIMA_IN_ORARIO)
 }

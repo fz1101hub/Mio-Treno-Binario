@@ -118,7 +118,7 @@ private struct DatoVecchio: View {
     }
 }
 
-/// «+6′» in arancio, «0′» in verde, «Soppresso» in rosso.
+/// «+6′» in arancio, «0′» e «−2′» in verde, «Soppresso» in rosso.
 private struct PillolaRitardo: View {
     let stato: AttributiTreno.ContentState
 
@@ -128,7 +128,7 @@ private struct PillolaRitardo: View {
             : stato.ritardo > 0 ? (Color(esadecimale: 0x8F4F14), Color(esadecimale: 0xFFF1E2)) : (Color(esadecimale: 0x00513A), Color(esadecimale: 0xD8F4EA))
         Text(numero(stato)).font(.footnote.weight(.bold)).foregroundStyle(colori.0)
             .padding(.horizontal, 10).padding(.vertical, 4).background(colori.1, in: Capsule())
-            .accessibilityLabel(stato.soppresso ? t(.soppresso) : stato.ritardo > 0 ? t(.ritardoLungo, String(stato.ritardo)) : t(.inOrario))
+            .accessibilityLabel(stato.soppresso ? t(.soppresso) : TestoRitardo.shared.aParole(minuti: Int32(stato.ritardo)))
     }
 }
 
@@ -160,7 +160,7 @@ private let chiaro = Color(esadecimale: 0xC9F2E1)
 
 private func numero(_ s: AttributiTreno.ContentState) -> String {
     if s.soppresso { return t(.soppresso) }
-    return s.ritardo > 0 ? "+\(s.ritardo)′" : "0′"
+    return TestoRitardo.shared.numero(minuti: Int32(s.ritardo))
 }
 
 private func arrivo(_ s: AttributiTreno.ContentState) -> String {

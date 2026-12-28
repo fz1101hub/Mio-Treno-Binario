@@ -37,6 +37,7 @@ import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -289,7 +290,7 @@ class ServizioSegui : Service() {
             .addExtras(
                 Bundle().apply {
                     putBoolean(EXTRA_RICHIEDI_PROMOZIONE, evidenza)
-                    if (evidenza && stato != null) putString(EXTRA_TESTO_BREVE, if (stato.ritardo > 0) "+${stato.ritardo}′" else treno.sigla)
+                    if (evidenza && stato != null) putString(EXTRA_TESTO_BREVE, if (stato.ritardo != 0) TestoRitardo.numero(stato.ritardo) else treno.sigla)
                 },
             )
         if (concluso) {

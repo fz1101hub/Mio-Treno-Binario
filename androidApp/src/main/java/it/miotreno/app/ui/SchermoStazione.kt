@@ -62,6 +62,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -298,7 +299,7 @@ internal fun FoglioCorsaMonitor(r: RigaTabellone, tipo: TipoTabellone, onChiudi:
                     r.binario?.let { Testi.t(Chiave.BINARIO_NUMERO, it) },
                     when {
                         r.soppresso -> Testi.t(Chiave.SOPPRESSO)
-                        r.ritardo > 0 -> Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString())
+                        r.ritardo != 0 -> TestoRitardo.numero(r.ritardo)
                         else -> null
                     },
                 )

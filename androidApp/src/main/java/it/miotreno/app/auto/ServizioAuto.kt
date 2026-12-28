@@ -52,6 +52,7 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -157,7 +158,7 @@ class SchermoStazioni(contesto: CarContext) : Screen(contesto) {
         when {
             // «Reg 3214 · 8:15 (+3′) · bin. 7», in giallo se ritarda: si capisce anche senza colori.
             p != null -> {
-                val treno = listOfNotNull(p.sigla, p.ora + (p.ritardoTesto.takeIf { p.soppresso || (p.ritardo ?: 0) > 0 }?.let { " ($it)" } ?: ""), p.binario?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(" · ")
+                val treno = listOfNotNull(p.sigla, p.ora + (p.ritardoTesto.takeIf { p.soppresso || (p.ritardo ?: 0) != 0 }?.let { " ($it)" } ?: ""), p.binario?.let { Testi.t(Chiave.BINARIO, it) }).joinToString(" · ")
                 val colore = when (p.gravita) {
                     GravitaRitardo.MOLTO -> CarColor.RED
                     GravitaRitardo.POCO -> CarColor.YELLOW
@@ -282,7 +283,7 @@ class SchermoPartenze(
     private fun riga(r: RigaTabellone): Row {
         val (testoRitardo, colore) = when {
             r.soppresso -> Testi.t(Chiave.SOPPRESSO) to CarColor.RED
-            r.ritardo <= 0 -> Testi.t(Chiave.IN_ORARIO) to CarColor.GREEN
+            r.ritardo <= 0 -> TestoRitardo.breve(r.ritardo) to CarColor.GREEN
             r.ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString()) to CarColor.YELLOW
             else -> Testi.t(Chiave.RITARDO_MINUTI, r.ritardo.toString()) to CarColor.RED
         }

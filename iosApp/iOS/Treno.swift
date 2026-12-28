@@ -129,7 +129,7 @@ struct ContenutoTreno<Extra: View>: View {
         let tono = Tono.ritardo(minuti, soppresso: d.soppresso)
         return VStack(spacing: 2) {
             if !d.soppresso { Text(t(.voceRitardo)).font(.caption2.weight(.bold)) }
-            Text(d.soppresso ? t(.soppresso) : minuti.map { $0 > 0 ? "+\($0)′" : "0′" } ?? "–")
+            Text(d.soppresso ? t(.soppresso) : minuti.map { TestoRitardo.shared.numero(minuti: $0) } ?? "–")
                 .font(d.soppresso ? .footnote.weight(.bold) : .title2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
             Text(d.dati).font(.caption2)
         }

@@ -10,6 +10,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -227,8 +228,7 @@ object Seguito {
         }
         val ritardo = when {
             a.soppresso -> Testi.t(Chiave.SOPPRESSO)
-            a.ritardo > 0 -> Testi.t(Chiave.RITARDO_MIN, a.ritardo.toString())
-            else -> Testi.t(Chiave.IN_ORARIO)
+            else -> TestoRitardo.inMinuti(a.ritardo)
         }
         val notificaTitolo = listOf(treno.sigla, ritardo, titolo.replaceFirstChar { it.lowercaseChar() })
             .distinct().joinToString(" · ")

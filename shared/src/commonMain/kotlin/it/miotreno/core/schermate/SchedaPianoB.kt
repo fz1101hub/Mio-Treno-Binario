@@ -17,6 +17,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
@@ -164,11 +165,7 @@ object SchedaPianoB {
                     sulPrevisto = sulPrevisto(arrivo(t)),
                     mezzo = listOfNotNull(
                         nome(t), t.binario?.let { Testi.t(Chiave.BINARIO_NUMERO, it) },
-                        when {
-                            ritardo == null -> null
-                            ritardo <= 0 -> Testi.t(Chiave.IN_ORARIO)
-                            else -> "+$ritardo′"
-                        },
+                        ritardo?.let(TestoRitardo::breve),
                     ).joinToString(" · "),
                     valido = if (abbonamento == null) null else Testi.t(if (veloce) Chiave.PIANO_NON_VALE else Chiave.PIANO_VALE),
                     vale = !veloce,

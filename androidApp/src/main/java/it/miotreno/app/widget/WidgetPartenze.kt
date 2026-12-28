@@ -54,6 +54,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -187,7 +188,7 @@ private fun Testo(testo: String) {
 private fun RigaWidget(riga: RigaTabellone) {
     val (ritardo, colore) = when {
         riga.soppresso -> Testi.t(Chiave.SOPPRESSO) to Rosso
-        riga.ritardo <= 0 -> "0′" to Verde
+        riga.ritardo <= 0 -> TestoRitardo.numero(riga.ritardo) to Verde
         riga.ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, riga.ritardo.toString()) to Arancione
         else -> Testi.t(Chiave.RITARDO_MINUTI, riga.ritardo.toString()) to Rosso
     }

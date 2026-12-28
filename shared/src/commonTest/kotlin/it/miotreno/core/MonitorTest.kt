@@ -18,6 +18,12 @@ import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.TestoRitardo
+import it.miotreno.core.tratte.ProssimoTreno
+import it.miotreno.core.tratte.Tratta
+import it.miotreno.core.voce.FrasiVoce
+import it.miotreno.core.schermate.LeTuePartenze
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tempo.partenzaPrevista
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +102,25 @@ class MonitorTest {
         assertEquals(fra4, r.previstoMs)
         assertEquals(listOf(fra4, fra4, fra4 + 5 * 60_000L), listOf(-5, null, 5).map { partenzaPrevista(fra4, it) })
         assertEquals(fra4, Seguito.partenzaStimata(treno(-5, false, fermata("BOLOGNA", fra4, "17")), null))
+    }
+
+    /** Lo stesso treno, −2 minuti: si legge «−2′» dappertutto, con la partenza alla sua ora. */
+    @Test
+    fun ilRitardoNegativoSiScrive() {
+        assertEquals(listOf("+5′", "0′", "−2′"), listOf(5, 0, -2).map(TestoRitardo::numero))
+        assertEquals(listOf("+5 min", "in orario", "−2 min"), listOf(5, 0, -2).map(TestoRitardo::inMinuti))
+        assertEquals(
+            listOf("5 minuti di ritardo", "1 minuto di ritardo", "in orario", "1 minuto di anticipo", "2 minuti di anticipo"),
+            listOf(5, 1, 0, -1, -2).map(TestoRitardo::aParole),
+        )
+        val parte = adesso + 60 * 60_000L
+        val tappa = Tappa("Milano Porta Garibaldi", "Roma Ostiense", parte, parte + 8 * 3_600_000L, "22:18", "6:18", "ICN", "InterCityNotte", 797)
+        val treno = ProssimoTreno(Soluzione(tappa.origine, tappa.destinazione, parte, tappa.arrivoMs, "22:18", "6:18", "8 h", listOf(tappa), null, ""), -2, false, "14")
+        val corsa = LeTuePartenze.corsa(treno, null, emptyMap(), emptySet())
+        assertEquals(listOf<Any?>(-2, false, null), listOf(corsa.ritardo, corsa.storico, corsa.parteAlle))
+        val voce = FrasiVoce.ritardo(Tratta("t", Stazione("S1", "Milano Porta Garibaldi"), Stazione("S2", "Roma Ostiense")), listOf(treno), adesso, null)
+        assertTrue("Ha 2 minuti di anticipo: parte alle 22:18." in voce.frase, voce.frase)
+        assertTrue(voce.breve.endsWith("−2′"), voce.breve)
     }
 
     @Test

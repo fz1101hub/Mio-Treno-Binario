@@ -175,12 +175,12 @@ struct EtichettaMinuti: View {
             .accessibilityLabel(voce ?? testo)
     }
 
-    /// «+5′» per un ritardo, «0′» in orario, «soppresso».
+    /// «+5′» per un ritardo, «0′» in orario, «−2′» in anticipo, «soppresso».
     static func ritardo(_ minuti: Int32?, soppresso: Bool = false, storico: Bool = false) -> EtichettaMinuti {
         if soppresso { return EtichettaMinuti(testo: t(.soppresso), tono: .errore) }
         let voce = Polso.shared.ritardoAVoce(ritardo: minuti.map { KotlinInt(int: $0) }, soppresso: false)
         guard let minuti else { return EtichettaMinuti(testo: "–", tono: .neutro, voce: voce) }
-        let numero = minuti > 0 ? "+\(minuti)′" : "0′"
+        let numero = TestoRitardo.shared.numero(minuti: minuti)
         if storico { return EtichettaMinuti(testo: t(.diSolito, numero), tono: .neutro, voce: t(.diSolito, voce)) }
         return EtichettaMinuti(testo: numero, tono: Tono.ritardo(minuti), voce: voce)
     }

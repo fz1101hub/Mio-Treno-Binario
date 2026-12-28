@@ -19,6 +19,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
@@ -59,13 +60,12 @@ data class CorsaBreve(
             else -> GravitaRitardo.MOLTO
         }
 
-    /** «+5′», «0′», «Soppresso», vuoto se non si sa ancora. */
+    /** «+5′», «0′», «−2′», «Soppresso», vuoto se non si sa ancora. */
     val ritardoTesto: String
         get() = when {
             soppresso -> Testi.t(Chiave.SOPPRESSO)
             ritardo == null -> ""
-            ritardo > 0 -> "+$ritardo′"
-            else -> "0′"
+            else -> TestoRitardo.numero(ritardo)
         }
 
     /** «FR 9518 · bin. 12». */
@@ -116,7 +116,7 @@ data class SeguitoBreve(
 ) {
     val gravita: GravitaRitardo
         get() = if (soppresso || ritardo >= 10) GravitaRitardo.MOLTO else if (ritardo > 0) GravitaRitardo.POCO else GravitaRitardo.IN_ORARIO
-    val ritardoTesto: String get() = if (soppresso) Testi.t(Chiave.SOPPRESSO) else if (ritardo > 0) "+$ritardo′" else "0′"
+    val ritardoTesto: String get() = if (soppresso) Testi.t(Chiave.SOPPRESSO) else TestoRitardo.numero(ritardo)
 }
 
 object Polso {
@@ -135,9 +135,7 @@ object Polso {
     fun ritardoAVoce(ritardo: Int?, soppresso: Boolean): String = when {
         soppresso -> Testi.t(Chiave.SOPPRESSO)
         ritardo == null -> Testi.t(Chiave.RITARDO_SCONOSCIUTO)
-        ritardo == 1 -> Testi.t(Chiave.VS_RITARDO_UNO)
-        ritardo > 0 -> Testi.t(Chiave.RITARDO_LUNGO, ritardo.toString())
-        else -> Testi.t(Chiave.IN_ORARIO)
+        else -> TestoRitardo.aParole(ritardo)
     }
 
     /** «Binario 12», «Binario 12 previsto», «Binario 12, prima era il 9». */

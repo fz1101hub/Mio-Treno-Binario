@@ -10,6 +10,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.Tratta
 
 // «Viaggi in programma», uguale su Android e iPhone.
@@ -107,6 +108,6 @@ object SchedaAgenda {
     /** Con il ritardo e il binario se si sanno già: «Roma Termini → Firenze S.M.N. · +5′ · bin. 8». */
     fun notificaTesto(v: ViaggioInProgramma, ritardo: Int?, binario: String?): String = listOfNotNull(
         listOf(v.da, v.a).filter { it.isNotEmpty() }.joinToString(" → ").ifEmpty { null },
-        ritardo?.let { if (it > 0) "+$it′" else Testi.t(Chiave.IN_ORARIO) }, binario?.let { Testi.t(Chiave.BINARIO, it) },
+        ritardo?.let(TestoRitardo::breve), binario?.let { Testi.t(Chiave.BINARIO, it) },
     ).joinToString(" · ")
 }

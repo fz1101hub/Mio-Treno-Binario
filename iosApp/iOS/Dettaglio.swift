@@ -121,7 +121,7 @@ struct ContenutoDettaglio: View {
         let ritardo = d.ritardo?.int32Value
         let testo = d.soppresso ? t(.soppresso)
             : ritardo == nil ? t(.ritardoSconosciuto)
-            : (ritardo ?? 0) <= 0 ? t(.inOrario) : t(.ritardoMinPill, String(ritardo ?? 0))
+            : TestoRitardo.shared.inMinuti(minuti: ritardo ?? 0)
         return EtichettaMinuti(testo: testo, tono: Tono.ritardo(ritardo, soppresso: d.soppresso))
     }
 

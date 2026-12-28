@@ -96,7 +96,7 @@ struct ContenutoPartenze: View {
                     let tono = Tono.ritardo(c.ritardo?.int32Value, soppresso: c.soppresso)
                     let minuti = c.ritardo?.int32Value ?? 0
                     quadro(
-                        t(c.storico ? .voceDiSolito : .voceRitardo), c.soppresso ? "×" : (minuti > 0 ? "+\(minuti)′" : "0′"),
+                        t(c.storico ? .voceDiSolito : .voceRitardo), c.soppresso ? "×" : TestoRitardo.shared.numero(minuti: minuti),
                         c.storico ? Binario.testo3 : tono.colore, c.storico ? Binario.riempimento : tono.sfondo
                     )
                 }

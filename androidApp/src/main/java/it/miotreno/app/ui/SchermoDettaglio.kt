@@ -66,6 +66,7 @@ import it.miotreno.core.schermate.DettaglioCorsa
 import it.miotreno.core.schermate.datiDettaglio
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.delay
 
 class AzioniDettaglio(
@@ -116,7 +117,7 @@ fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, a
                 val (testo, sfondo, colore) = when {
                     d.soppresso -> Triple(Testi.t(Chiave.SOPPRESSO), p.erroreSfondo, p.errore)
                     ritardoOra == null -> Triple(Testi.t(Chiave.RITARDO_SCONOSCIUTO), p.chip, p.testo2)
-                    ritardoOra <= 0 -> Triple(Testi.t(Chiave.IN_ORARIO), p.tonale, p.suTonale)
+                    ritardoOra <= 0 -> Triple(TestoRitardo.inMinuti(ritardoOra), p.tonale, p.suTonale)
                     ritardoOra >= 10 -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, ritardoOra.toString()), p.erroreSfondo, p.errore)
                     else -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, ritardoOra.toString()), p.avvisoSfondo, p.avviso)
                 }

@@ -9,6 +9,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.viaggi.Viaggio
 
 // «Indennizzo» e «Riepilogo del ritardo», uguali su Android e iPhone.
@@ -159,7 +160,7 @@ object Ritardi {
         if (!soppresso && a1.arrivoRealeMs == null) return null
         val previsto = a1.arrivoProgrammatoMs ?: a1.orarioProgrammatoMs ?: return null
         val partenza = da.partenzaProgrammataMs ?: a.dataPartenzaMs
-        val ritardo = a1.arrivoRealeMs?.let { ((it - previsto) / 60_000L).toInt() }?.coerceAtLeast(0) ?: a.ritardo
+        val ritardo = a1.arrivoRealeMs?.let { ((it - previsto) / 60_000L).toInt() } ?: a.ritardo
         return scheda(nome(a.categoria, a.numero.toString()), partenza, da.nomeBello, previsto, a1.nomeBello, a1.arrivoRealeMs, ritardo, soppresso, a.categoria)
     }
 
@@ -170,7 +171,7 @@ object Ritardi {
         val giorno = Formati.giornoEsteso(partenzaMs, conAnno = true).replaceFirstChar { it.uppercase() }
         val partenza = "$da ${OraRoma.oraMinuti(partenzaMs)}"
         val previsto = "$a ${OraRoma.oraMinuti(previstoMs)}"
-        val testoRitardo = if (soppresso) Testi.t(Chiave.SOPPRESSO) else "+$ritardo min"
+        val testoRitardo = if (soppresso) Testi.t(Chiave.SOPPRESSO) else TestoRitardo.inMinuti(ritardo)
         val nomeFonte = if (categoria.uppercase() == "ITALO") "Italo in Viaggio" else "ViaggiaTreno"
         val fonte = if (reale != null) Testi.t(Chiave.RITARDO_FONTE, nomeFonte, reale, a) else Testi.t(Chiave.RITARDO_FONTE_SENZA_ORA, nomeFonte)
         return RiepilogoRitardo(

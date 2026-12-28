@@ -18,6 +18,7 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.OrarioTratta
 import it.miotreno.core.tratte.ProssimiTreni
@@ -63,7 +64,7 @@ data class RispostaVoce(
             else -> listOfNotNull(
                 parteAlle,
                 binario?.let { Testi.t(Chiave.BINARIO, it) },
-                ritardo?.takeIf { it > 0 }?.let { Testi.t(Chiave.RITARDO_MINUTI, it.toString()) },
+                ritardo?.takeIf { it != 0 }?.let(TestoRitardo::numero),
             ).joinToString(" · ")
         }
 }
@@ -157,7 +158,8 @@ object FrasiVoce {
         if (a.arrivato) return RispostaVoce(Testi.t(Chiave.VOCE_GIA_ARRIVATO, nome), titolo = nome, ritardo = a.ritardo)
         val stato = when {
             !a.ritardoNoto -> null
-            a.ritardo <= 0 -> Testi.t(Chiave.VOCE_IN_ORARIO)
+            a.ritardo == 0 -> Testi.t(Chiave.VOCE_IN_ORARIO)
+            a.ritardo < 0 -> TestoRitardo.aParole(a.ritardo).replaceFirstChar { it.uppercase() } + "."
             else -> Testi.t(Chiave.RITARDO_MIN_PILL, a.ritardo.toString()) + "."
         }
         return RispostaVoce(
@@ -200,7 +202,9 @@ object FrasiVoce {
         val r = p.ritardo ?: return Testi.t(Chiave.VOCE_SENZA_NOTIZIE)
         val parte = OraRoma.oraMinuti(partenzaMs(p))
         return when {
-            r <= 0 -> Testi.t(Chiave.VOCE_IN_ORARIO)
+            r == 0 -> Testi.t(Chiave.VOCE_IN_ORARIO)
+            r == -1 -> bella(Testi.t(Chiave.VOCE_ANTICIPO_UNO, parte))
+            r < 0 -> bella(Testi.t(Chiave.VOCE_ANTICIPO_PIU, (-r).toString(), parte))
             r == 1 -> bella(Testi.t(Chiave.VOCE_RITARDO_UNO, parte))
             else -> bella(Testi.t(Chiave.VOCE_RITARDO_PIU, r.toString(), parte))
         }

@@ -95,7 +95,7 @@ private struct RigaOrologio: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(riga.orario).font(.headline)
-                Text(riga.soppresso ? s.testo : (riga.ritardo > 0 ? s.testo : "0′"))
+                Text(riga.soppresso ? s.testo : TestoRitardo.shared.numero(minuti: riga.ritardo))
                     .font(.headline)
                     .foregroundStyle(s.colore)
             }

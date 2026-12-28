@@ -73,6 +73,7 @@ import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
 import kotlinx.coroutines.CancellationException
@@ -321,8 +322,7 @@ fun ContenutoPianifica(
 fun ritardoAParole(minuti: Int?, storico: Boolean, soppresso: Boolean): String = when {
     soppresso -> Testi.t(Chiave.SOPPRESSO)
     minuti == null -> Testi.t(Chiave.RITARDO_SCONOSCIUTO)
-    minuti <= 0 -> Testi.t(Chiave.IN_ORARIO)
-    else -> Testi.t(Chiave.RITARDO_LUNGO, minuti.toString())
+    else -> TestoRitardo.aParole(minuti)
 }.let { if (storico) Testi.t(Chiave.VOCE_DI_SOLITO).lowercase() + " " + it else it }
 
 @Composable

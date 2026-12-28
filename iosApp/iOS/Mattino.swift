@@ -120,7 +120,7 @@ struct ContenutoMattino: View {
 
     /// «+3′ · 8:15» in ambra quando ritarda, «0′» chiaro in orario, «di solito +2′» se non è ancora partito.
     private func pillola(_ r: Int32, _ u: UscitaVista) -> some View {
-        let numero = r > 0 ? "+\(r)′" : "0′"
+        let numero = TestoRitardo.shared.numero(minuti: r)
         let testo = u.storico ? t(.diSolito, numero) : numero
         return Text(testo).font(.footnote.weight(.bold))
             .foregroundStyle(r > 0 && !u.storico ? Color(esadecimale: 0x5A3000) : Binario.scuro)

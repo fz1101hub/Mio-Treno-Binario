@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 
 /**
  * I colori della tavola «Stile Binario 2.0» (pagina M3 del progetto grafico). Lo schema scuro viene
@@ -200,8 +201,8 @@ fun coloreRitardo(p: Palette, minuti: Int, storico: Boolean = false): Color = wh
     else -> p.avviso
 }
 
-/** "+5′" o "0′", come nelle tavole. */
-fun numeroRitardo(minuti: Int): String = (if (minuti > 0) "+$minuti" else "0") + "′"
+/** "+5′", "0′" o "−2′" se è in anticipo. */
+fun numeroRitardo(minuti: Int): String = TestoRitardo.numero(minuti)
 
 /** Testata con il marchio, sulle tre sezioni: logo, MIO TRENO e la campanella di avvisi e scioperi. */
 @Composable

@@ -49,7 +49,7 @@ struct StatoRitardo {
         if soppresso {
             testo = t(.soppresso); colore = Binario.errore; sfondo = Binario.erroreSfondo
         } else if ritardo <= 0 {
-            testo = t(.inOrario); colore = Binario.ok; sfondo = Binario.okSfondo
+            testo = TestoRitardo.shared.breve(minuti: ritardo); colore = Binario.ok; sfondo = Binario.okSfondo
         } else if ritardo < 10 {
             testo = t(.ritardoMinuti, String(ritardo)); colore = Binario.avviso; sfondo = Binario.avvisoSfondo
         } else {
@@ -83,10 +83,8 @@ extension RigaTabellone {
         if let b = binario { parti.append(t(.binario, b)) }
         if soppresso {
             parti.append(t(.soppresso))
-        } else if ritardo > 0 {
-            parti.append(t(.ritardoLungo, String(ritardo)))
         } else {
-            parti.append(t(.inOrario))
+            parti.append(TestoRitardo.shared.aParole(minuti: ritardo))
         }
         return parti.joined(separator: ", ")
     }

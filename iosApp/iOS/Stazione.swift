@@ -225,7 +225,7 @@ private struct FoglioCorsaMonitor: View {
 
     private var riassunto: String {
         let dove = t(tipo == .partenze ? .perLuogo : .daLuogo, r.luogoBello)
-        let ritardo = r.soppresso ? t(.soppresso) : (r.ritardo > 0 ? t(.ritardoMinuti, String(r.ritardo)) : nil)
+        let ritardo = r.soppresso ? t(.soppresso) : (r.ritardo != 0 ? TestoRitardo.shared.numero(minuti: r.ritardo) : nil)
         return [dove.prefix(1).uppercased() + dove.dropFirst(), r.orario, r.binario.map { t(.binarioNumero, $0) }, ritardo]
             .compactMap { $0 }.joined(separator: " · ")
     }

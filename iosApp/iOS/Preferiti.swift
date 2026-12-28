@@ -61,7 +61,7 @@ struct ContenutoPreferiti: View {
         switch s.stato {
         case .ritardo:
             let tono = Tono.ritardo(s.ritardo)
-            Text(s.ritardo > 0 ? "+\(s.ritardo)′" : "0′").font(.title3.weight(.bold)).foregroundStyle(tono.colore)
+            Text(TestoRitardo.shared.numero(minuti: s.ritardo)).font(.title3.weight(.bold)).foregroundStyle(tono.colore)
         case .partito: Text(t(.partitoFrase)).font(.callout.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
         case .soppresso: Text(t(.soppresso)).font(.callout.weight(.semibold)).foregroundStyle(Binario.errore)
         case .nonCircola: Text(t(.nonCircolaFrase)).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo2)

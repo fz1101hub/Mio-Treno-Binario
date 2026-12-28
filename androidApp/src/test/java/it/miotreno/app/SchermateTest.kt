@@ -274,7 +274,7 @@ class SchermateTest {
             aggiornato = "Dati in tempo reale · aggiornati alle 17:28",
             prossima = CorsaPartenza("p", "17:40", "Frecciarossa 9518", "Torino Porta Nuova", "12", ritardo = 5, parteAlle = "parte 17:45"),
             altre = listOf(
-                CorsaPartenza("1", "18:20", "IC 597", "Torino P. Nuova", "9", binarioPrima = "7", ritardo = 0, preferito = true),
+                CorsaPartenza("1", "18:20", "IC 597", "Torino P. Nuova", "9", binarioPrima = "7", ritardo = -2, preferito = true),
                 CorsaPartenza("2", "19:05", "FR 9522", "Torino P. Nuova", "14", ritardo = 2, storico = true, preferito = true),
                 CorsaPartenza("3", "19:50", "FR 9526", "Torino P. Nuova", "10", ritardo = 4, storico = true, ultimo = true, preferito = true),
             ),

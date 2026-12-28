@@ -3,6 +3,7 @@ package it.miotreno.core.riepilogo
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
@@ -52,8 +53,7 @@ object Riepilogo {
             val stato = when {
                 p.soppresso -> Testi.t(Chiave.SOPPRESSO)
                 ritardo == null -> ""
-                ritardo > 0 -> Testi.t(Chiave.RITARDO_MINUTI, ritardo.toString())
-                else -> Testi.t(Chiave.IN_ORARIO)
+                else -> TestoRitardo.breve(ritardo)
             }
             val treno = p.soluzione.tratte.firstOrNull()?.nomeTreno ?: ""
             listOf(p.soluzione.partenza, treno, stato, p.binario?.let { Testi.t(Chiave.BINARIO, it) } ?: "")

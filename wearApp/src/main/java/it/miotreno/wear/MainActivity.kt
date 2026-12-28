@@ -54,6 +54,7 @@ import it.miotreno.core.tratte.ProssimoTreno
 import it.miotreno.core.tratte.Tratta
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.testi.TestoRitardo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -196,7 +197,7 @@ private fun Partenze(app: MioTrenoWear, stazione: Stazione) {
 private fun RigaOrologio(riga: RigaTabellone) {
     val (testoRitardo, colore) = when {
         riga.soppresso -> Testi.t(Chiave.SOPPRESSO) to Rosso
-        riga.ritardo <= 0 -> "0′" to Verde
+        riga.ritardo <= 0 -> TestoRitardo.numero(riga.ritardo) to Verde
         riga.ritardo < 10 -> Testi.t(Chiave.RITARDO_MINUTI, riga.ritardo.toString()) to Arancione
         else -> Testi.t(Chiave.RITARDO_MINUTI, riga.ritardo.toString()) to Rosso
     }
