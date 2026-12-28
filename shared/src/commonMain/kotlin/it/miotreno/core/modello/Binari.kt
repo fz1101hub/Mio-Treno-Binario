@@ -22,5 +22,16 @@ object Binari {
         else -> if (b.count { it.isLetter() } > a.count { it.isLetter() }) b else a
     }
 
+    /**
+     * Il binario [previsto] accanto a quello [effettivo]: scritto uguale se è lo stesso, o sembrerebbe cambiato. Con «X» ViaggiaTreno dice
+     * che è ancora da decidere (Intercity Notte a Napoli): quando si sa, non è cambiato niente.
+     */
+    fun previsto(previsto: String?, effettivo: String?): String? = when {
+        previsto == null || effettivo == null -> previsto
+        stesso(previsto, effettivo) -> effettivo
+        previsto.trim().uppercase() == "X" -> null
+        else -> previsto
+    }
+
     private fun numero(t: String): Int = t.toIntOrNull() ?: t.map { ROMANI.getValue(it) }.let { v -> v.indices.sumOf { i -> if (i + 1 < v.size && v[i] < v[i + 1]) -v[i] else v[i] } }
 }

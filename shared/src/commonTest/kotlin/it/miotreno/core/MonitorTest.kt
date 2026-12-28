@@ -18,7 +18,9 @@ import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -56,6 +58,8 @@ class MonitorTest {
         // Lo stesso, scritto in un altro modo: confermato, non cambiato.
         val roma = dopo(treno(0, true, fermata("ROMA", adesso + 3 * 60_000L, "20 BIS")), riga(9434, "21:21", null, "20B")).fermate[0]
         assertEquals(roma.binarioProgrammato, roma.binarioEffettivo)
+        // «X» è «da decidere»: il binario arriva, non cambia. Un cambio vero invece si dice.
+        assertEquals(listOf(null, "13"), dopo(treno(0, true, fermata("NAPOLI", adesso + 9 * 60_000L, "X")), riga(9434, "21:27", null, "13")).fermate[0].let { listOf(it.binarioProgrammato, it.binarioEffettivo) })
         // Fra un'ora resta «previsto», a meno che non sia già un altro.
         val tardi = fermata("BOLOGNA", adesso + 60 * 60_000L, "3")
         assertEquals(null, dopo(treno(0, true, tardi), riga(9434, "22:18", null, "3")).fermate[0].binarioEffettivo)
@@ -90,7 +94,7 @@ class MonitorTest {
 
     /** ViaggiaTreno fermo: ritardo e binario arrivano dal monitor, con una pagina sola per tutti i treni della stazione. */
     @Test
-    fun senzaViaggiaTrenoBastaIlMonitor() = runTest {
+    fun senzaViaggiaTrenoBastaIlMonitor() = runTest { withContext(Dispatchers.Default) {  // Il monitor ha un tempo massimo: serve l'orologio vero.
         SaluteFonti.azzera()
         val ora = adessoMs()
         fun tappa(numero: Int, fra: Int): Tappa {
@@ -130,5 +134,5 @@ class MonitorTest {
         SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, true)
         assertEquals("Tempo reale · aggiornati alle 21:18", SaluteFonti.aggiornati(adesso, breve = true))
         SaluteFonti.azzera()
-    }
+    } }
 }

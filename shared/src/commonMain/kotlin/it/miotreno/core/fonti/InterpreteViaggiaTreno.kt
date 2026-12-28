@@ -54,7 +54,7 @@ object InterpreteViaggiaTreno {
                 orarioMs = orarioMs,
                 orario = o.testo(if (partenza) "compOrarioPartenza" else "compOrarioArrivo") ?: "",
                 ritardo = o.intero("ritardo") ?: 0,
-                binarioProgrammato = programmato(
+                binarioProgrammato = Binari.previsto(
                     o.binario(if (partenza) "binarioProgrammatoPartenzaDescrizione" else "binarioProgrammatoArrivoDescrizione"),
                     o.binario(if (partenza) "binarioEffettivoPartenzaDescrizione" else "binarioEffettivoArrivoDescrizione"),
                 ),
@@ -68,10 +68,6 @@ object InterpreteViaggiaTreno {
             )
         }
     }
-
-    /** Il binario previsto; scritto come quello [effettivo] se è lo stesso, o sembrerebbe cambiato. */
-    private fun programmato(previsto: String?, effettivo: String?): String? =
-        if (previsto != null && effettivo != null && Binari.stesso(previsto, effettivo)) effettivo else previsto
 
     /** "3214 - ROMA OSTIENSE - 02/12/26|3214-S08409-1764630000000" una per riga. */
     fun corseTrovate(testo: String): List<CorsaTrovata> = testo.lineSequence()
@@ -101,7 +97,7 @@ object InterpreteViaggiaTreno {
                 arrivoRealeMs = f.lungo("arrivoReale"),
                 partenzaRealeMs = f.lungo("partenzaReale"),
                 ritardo = f.intero("ritardo") ?: 0,
-                binarioProgrammato = programmato(
+                binarioProgrammato = Binari.previsto(
                     f.binario("binarioProgrammatoPartenzaDescrizione") ?: f.binario("binarioProgrammatoArrivoDescrizione"), effettivo,
                 ),
                 binarioEffettivo = effettivo,

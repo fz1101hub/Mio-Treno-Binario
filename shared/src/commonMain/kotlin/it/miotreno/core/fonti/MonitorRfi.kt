@@ -162,7 +162,7 @@ object InterpreteMonitor {
         val mostrato = r.binario?.replace('-', ' ') ?: return previsto to effettivo
         val noto = effettivo ?: previsto
         return when {
-            noto != null && !Binari.stesso(noto, mostrato) -> (if (previsto != null && Binari.stesso(previsto, mostrato)) mostrato else previsto) to mostrato
+            noto != null && !Binari.stesso(noto, mostrato) -> Binari.previsto(previsto, mostrato) to mostrato
             !vicino -> previsto to effettivo
             else -> (noto?.let { Binari.completo(it, mostrato) } ?: mostrato).let { it to it }
         }
