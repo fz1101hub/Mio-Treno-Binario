@@ -1,2 +1,0 @@
-573:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Percorso/PercorsoTest.swift:105: error: -[MioTrenoPercorso.PercorsoTest test1_primoAvvioERicerca] : XCTAssertTrue failed - nel dettaglio manca «Segui»
-1051:** TEST FAILED **
