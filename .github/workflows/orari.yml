@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       prendi:
-        description: 'Invece di fare l''indice, tiene per un giorno fra gli artifact il PDF di un orario di Trenitalia (es. Regionale_Emilia), per provare il lettore'
+        description: 'Invece di fare l''indice, legge le parole del PDF di un orario di Trenitalia (es. Regionale_Emilia) in ci-risultati/orari-prova, per provare il lettore'
         type: string
         default: ''
   push:
@@ -32,23 +32,22 @@ jobs:
   prendi:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.prendi != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - name: Scarica il PDF
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Scarica il PDF e leggi le parole
         env:
           PRENDI: ${{ inputs.prendi }}
         run: |
           [[ "$PRENDI" =~ ^[A-Za-z_-]+$ ]] || { echo "nome non valido"; exit 1; }
+          python3 -m pip install -q --disable-pip-version-check pdfplumber==0.11.10
           mkdir -p out
-          curl -fsSL --max-time 240 --retry 2 -A 'MioTreno-orari/1.0 (app open source Mio Treno)' -D - -o out/orario.pdf \
-            "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/orari-regionali/$PRENDI.pdf" | grep -iE '^(HTTP|last-mod|content-len|etag)'
-          sha256sum out/orario.pdf
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: orario-pdf
-          path: out/orario.pdf
-          retention-days: 1
-          compression-level: 0
+          curl -fsSL --max-time 240 --retry 2 -A 'MioTreno-orari/1.0 (app open source Mio Treno)' -D "$RUNNER_TEMP/testata.txt" -o "$RUNNER_TEMP/orario.pdf" \
+            "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/orario-digitale/orari-regionali/$PRENDI.pdf"
+          grep -iE '^(HTTP|last-mod|content-len|etag)' "$RUNNER_TEMP/testata.txt" | tee out/parole.txt
+          sha256sum < "$RUNNER_TEMP/orario.pdf" | tee -a out/parole.txt
+          python3 tools/orari/parole_pdf.py "$RUNNER_TEMP/orario.pdf" out/parole.json.gz | tee -a out/parole.txt
+          bash .github/scripts/pubblica-esito.sh out orari-prova
   orari:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.prendi != '') }}
     runs-on: ubuntu-latest
