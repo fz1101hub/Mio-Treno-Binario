@@ -1,1 +1,7 @@
-164:BUILD SUCCESSFUL in 1m 22s
+153:MonitorTest[jvm] > senzaViaggiaTrenoBastaIlMonitor[jvm] FAILED
+155:        Caused by: it.miotreno.core.fonti.ErroreFonte at MonitorTest.kt:93
+156:            Caused by: it.miotreno.core.fonti.ErroreFonte at MonitorTest.kt:93
+186:> Task :shared:jvmTest FAILED
+194:* What went wrong:
+231:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/reports/tests/jvmTest/index.html
+348:BUILD FAILED in 1m 58s
