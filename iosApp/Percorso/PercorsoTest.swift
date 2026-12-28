@@ -102,14 +102,15 @@ final class PercorsoTest: XCTestCase {
         riga.tap()
         RunLoop.current.run(until: Date().addingTimeInterval(4))
         foto("dettaglio")
-        XCTAssertTrue(trova("Segui il viaggio", secondi: 10) != nil || trova("Metti in agenda", inizio: true, secondi: 1) != nil || scorriFinoASegui(), "nel dettaglio manca «Segui»")
+        // La sera il primo treno è di domani: al posto di «Segui» c'è «Aggiungi ai viaggi in programma».
+        XCTAssertTrue(trova("Segui il viaggio", secondi: 10) != nil || trova("Aggiungi ai viaggi", inizio: true, secondi: 1) != nil || scorriFinoASegui(), "nel dettaglio manca «Segui»")
         viva("dettaglio")
     }
 
     private func scorriFinoASegui() -> Bool {
         for _ in 0..<4 {
             app.swipeUp()
-            for nome in ["Segui", "Metti"] where trova(nome, inizio: true, secondi: 1) != nil { return true }
+            for nome in ["Segui", "Aggiungi ai viaggi"] where trova(nome, inizio: true, secondi: 1) != nil { return true }
         }
         return false
     }
