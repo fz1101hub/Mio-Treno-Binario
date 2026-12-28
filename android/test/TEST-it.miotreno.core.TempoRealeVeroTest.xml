@@ -1,21 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="TempoRealeVeroTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T19:46:31.004Z" hostname="runnervmee2he" time="12.642">
+<testsuite name="TempoRealeVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T20:17:08.274Z" hostname="ip-10-0-143-6" time="44.834">
   <properties/>
-  <testcase name="viaggiaTrenoRisponde[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="5.041"/>
-  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="7.6"/>
-  <system-out><![CDATA[Bologna Centrale: 39 partenze su ViaggiaTreno
-Modena–Bologna 2477 delle 20:27: 34 fermate, ritardo 26
-Modena–Bologna 2090 delle 20:56: 30 fermate, ritardo 9
-Vignola–Bologna 90032 delle 21:01: 18 fermate, ritardo 0
+  <testcase name="viaggiaTrenoRisponde[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="3.838"/>
+  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="7.96"/>
+  <testcase name="ritardiConfermatiDaRfi[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="33.036"/>
+  <system-out><![CDATA[Bologna Centrale: 34 partenze su ViaggiaTreno
+Modena–Bologna 2090 delle 20:56: 30 fermate, ritardo 10
+Modena–Bologna 2091 delle 20:58: 30 fermate, ritardo 10
+Vignola–Bologna 90032 delle 21:01: 18 fermate, ritardo -3
 Vignola–Bologna 90034 delle 21:37: 18 fermate, ritardo 0
-Rimini–Bologna 4004 delle 20:43: 17 fermate, ritardo 1
-Rimini–Bologna 3934 delle 20:50: 13 fermate, ritardo 0
+Rimini–Bologna 3934 delle 20:50: 13 fermate, ritardo 1
+Rimini–Bologna 8830 delle 21:15: 13 fermate, ritardo 2
 Modena–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Vignola–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Rimini–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Roma Termini–Orte: 6 treni diretti su lefrecce, 6 nell'orario
 Riale: 830090657
 Bologna Roveri: 830027294
+Bologna Centrale: ViaggiaTreno 38, RFI 39, in tutti e due 29; ritardo uguale 14, entro 2 minuti 20, entro 5 26; binario uguale 15 su 27
+   FR 9432 delle 21:21 (fra 3 min): ViaggiaTreno -2′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
+   REG 19624 delle 21:23 (fra 5 min): ViaggiaTreno 0′ bin. 3/null sopp. false; RFI null′ bin. 1 sopp. false
+   FR 9567 delle 21:27 (fra 9 min): ViaggiaTreno 12′ bin. 19 AV/AV sopp. false; RFI 5′ bin. 19 sopp. false
+   FR 9560 delle 21:36 (fra 18 min): ViaggiaTreno 8′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
+   FR 9328 delle 21:51 (fra 33 min): ViaggiaTreno 6′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
+   FR 9668 delle 21:56 (fra 38 min): ViaggiaTreno -3′ bin. 16 AV/AV sopp. false; RFI null′ bin. 16 sopp. false
+   FR 9434 delle 22:01 (fra 43 min): ViaggiaTreno -1′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
+   REG 17853 delle 22:05 (fra 47 min): ViaggiaTreno 0′ bin. 1 EST/null sopp. false; RFI null′ bin. 1-EST sopp. false
+   REG 17922 delle 22:10 (fra 52 min): ViaggiaTreno 0′ bin. 1 OVEST/null sopp. false; RFI null′ bin. 1-OVEST sopp. false
+   FR 9330 delle 22:16 (fra 58 min): ViaggiaTreno -4′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
+   REG 19626 delle 22:23 (fra 65 min): ViaggiaTreno 0′ bin. 4 OVEST/null sopp. false; RFI null′ bin. 4-OVEST sopp. false
+   FR 9592 delle 22:38 (fra 80 min): ViaggiaTreno -5′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
+Milano Centrale: ViaggiaTreno 27, RFI 30, in tutti e due 24; ritardo uguale 23, entro 2 minuti 23, entro 5 24; binario uguale 7 su 7
+Roma Termini: ViaggiaTreno 33, RFI 33, in tutti e due 29; ritardo uguale 24, entro 2 minuti 24, entro 5 24; binario uguale 4 su 6
+   REG 20047 delle 21:21 (fra 3 min): ViaggiaTreno 0′ bin. 20 BIS/20 BIS sopp. false; RFI null′ bin. 20B sopp. false
+   FR 9653 delle 21:30 (fra 12 min): ViaggiaTreno 13′ bin. 9/null sopp. false; RFI null′ bin. null sopp. false
+   FR 9674 delle 21:40 (fra 22 min): ViaggiaTreno -9′ bin. 10/null sopp. false; RFI null′ bin. null sopp. false
+   REG 4108 delle 21:46 (fra 28 min): ViaggiaTreno 0′ bin. 2/null sopp. false; RFI null′ bin. 1EST sopp. false
+   FR 9657 delle 21:53 (fra 35 min): ViaggiaTreno 6′ bin. 6/null sopp. false; RFI null′ bin. null sopp. false
+   FR 9661 delle 22:25 (fra 67 min): ViaggiaTreno 12′ bin. 8/null sopp. false; RFI null′ bin. null sopp. false
+   FR 9435 delle 22:40 (fra 82 min): ViaggiaTreno 11′ bin. 4/null sopp. false; RFI null′ bin. null sopp. false
+Firenze Santa Maria Novella: ViaggiaTreno 23, RFI 25, in tutti e due 20; ritardo uguale 12, entro 2 minuti 13, entro 5 16; binario uguale 5 su 7
+   REG 18534 delle 21:09 (fra -8 min): ViaggiaTreno 0′ bin. 6/5 sopp. false; RFI 10′ bin. 5 sopp. false
+   FR 9563 delle 21:14 (fra -3 min): ViaggiaTreno 4′ bin. 11/null sopp. false; RFI null′ bin. 12 sopp. false
+   FR 9434 delle 21:20 (fra 2 min): ViaggiaTreno -1′ bin. 10/null sopp. false; RFI null′ bin. 9 sopp. false
+   FR 9437 delle 21:48 (fra 30 min): ViaggiaTreno 8′ bin. 11/null sopp. false; RFI null′ bin. null sopp. false
+   IC 599 delle 21:52 (fra 34 min): ViaggiaTreno 41′ bin. 13/null sopp. false; RFI 15′ bin. null sopp. false
+   FR 9567 delle 22:14 (fra 56 min): ViaggiaTreno 12′ bin. 11/null sopp. false; RFI null′ bin. null sopp. false
+Napoli Centrale: ViaggiaTreno 16, RFI 15, in tutti e due 14; ritardo uguale 8, entro 2 minuti 11, entro 5 11; binario uguale 3 su 3
+   IC 511 delle 20:45 (fra -32 min): ViaggiaTreno 72′ bin. 15/null sopp. false; RFI 60′ bin. null sopp. false
+   FR 9551 delle 21:25 (fra 7 min): ViaggiaTreno 17′ bin. 18/null sopp. false; RFI 10′ bin. null sopp. false
+   FR 9653 delle 22:50 (fra 92 min): ViaggiaTreno 14′ bin. null/null sopp. false; RFI null′ bin. null sopp. false
+Torino Porta Nuova: ViaggiaTreno 10, RFI 10, in tutti e due 9; ritardo uguale 8, entro 2 minuti 8, entro 5 9; binario uguale 2 su 2
+Padova: ViaggiaTreno 19, RFI 18, in tutti e due 16; ritardo uguale 5, entro 2 minuti 11, entro 5 12; binario uguale 16 su 16
+   FR 9757 delle 21:16 (fra -1 min): ViaggiaTreno 21′ bin. 5/null sopp. false; RFI 15′ bin. 5 sopp. false
+   FR 8828 delle 21:40 (fra 22 min): ViaggiaTreno 8′ bin. 2/null sopp. false; RFI null′ bin. 2 sopp. false
+   FR 9759 delle 21:44 (fra 26 min): ViaggiaTreno 11′ bin. 5/null sopp. false; RFI null′ bin. 5 sopp. false
+   REG 17247 delle 22:10 (fra 52 min): ViaggiaTreno 9′ bin. 5/null sopp. false; RFI null′ bin. 5 sopp. false
+Rimini: ViaggiaTreno 7, RFI 10, in tutti e due 7; ritardo uguale 2, entro 2 minuti 4, entro 5 5; binario uguale 7 su 7
+   FR 8825 delle 21:51 (fra 33 min): ViaggiaTreno 10′ bin. 3/null sopp. false; RFI null′ bin. 3 sopp. false
+   REG 3939 delle 22:03 (fra 45 min): ViaggiaTreno 14′ bin. 3/null sopp. false; RFI 5′ bin. 3 sopp. false
+In tutto 148 treni, 127 con lo stesso ritardo (entro 5 minuti)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
