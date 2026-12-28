@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AgendaTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:33:25.404Z" hostname="runnervmee2he" time="0.067">
+<testsuite name="AgendaTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-28T19:46:20.081Z" hostname="runnervmee2he" time="0.293">
   <properties/>
-  <testcase name="orariConIPuntiNonSonoUnaData[jvm]" classname="it.miotreno.core.AgendaTest" time="0.018"/>
-  <testcase name="laRigaDellaTavola[jvm]" classname="it.miotreno.core.AgendaTest" time="0.009"/>
-  <testcase name="salvataggioEGruppi[jvm]" classname="it.miotreno.core.AgendaTest" time="0.01"/>
-  <testcase name="senzaLArrivoNonSiInventa[jvm]" classname="it.miotreno.core.AgendaTest" time="0.001"/>
-  <testcase name="laMailInRighe[jvm]" classname="it.miotreno.core.AgendaTest" time="0.004"/>
-  <testcase name="ingleseItaloEdErrori[jvm]" classname="it.miotreno.core.AgendaTest" time="0.002"/>
-  <testcase name="righeVuoteAMontagne[jvm]" classname="it.miotreno.core.AgendaTest" time="0.001"/>
-  <testcase name="ilTabelloneSvizzero[jvm]" classname="it.miotreno.core.AgendaTest" time="0.021"/>
+  <testcase name="orariConIPuntiNonSonoUnaData[jvm]" classname="it.miotreno.core.AgendaTest" time="0.084"/>
+  <testcase name="laRigaDellaTavola[jvm]" classname="it.miotreno.core.AgendaTest" time="0.049"/>
+  <testcase name="salvataggioEGruppi[jvm]" classname="it.miotreno.core.AgendaTest" time="0.042"/>
+  <testcase name="senzaLArrivoNonSiInventa[jvm]" classname="it.miotreno.core.AgendaTest" time="0.006"/>
+  <testcase name="laMailInRighe[jvm]" classname="it.miotreno.core.AgendaTest" time="0.022"/>
+  <testcase name="ingleseItaloEdErrori[jvm]" classname="it.miotreno.core.AgendaTest" time="0.009"/>
+  <testcase name="righeVuoteAMontagne[jvm]" classname="it.miotreno.core.AgendaTest" time="0.004"/>
+  <testcase name="ilTabelloneSvizzero[jvm]" classname="it.miotreno.core.AgendaTest" time="0.063"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

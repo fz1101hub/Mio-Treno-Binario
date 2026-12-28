@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ScioperiTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:33:27.956Z" hostname="runnervmee2he" time="0.019">
+<testsuite name="ScioperiTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-28T19:46:30.502Z" hostname="runnervmee2he" time="0.106">
   <properties/>
-  <testcase name="soloLeCittaCheUsi[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.006"/>
-  <testcase name="laNotificaDelGiornoPrima[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.003"/>
-  <testcase name="trenieMezzi[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.003"/>
-  <testcase name="oreEPeriodo[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.002"/>
-  <testcase name="prossimiEDomani[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.002"/>
-  <testcase name="senzaOreValeTuttoIlGiorno[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.001"/>
-  <testcase name="unAltraPaginaNonVale[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.002"/>
+  <testcase name="soloLeCittaCheUsi[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.03"/>
+  <testcase name="laNotificaDelGiornoPrima[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.014"/>
+  <testcase name="trenieMezzi[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.017"/>
+  <testcase name="oreEPeriodo[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.01"/>
+  <testcase name="prossimiEDomani[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.008"/>
+  <testcase name="senzaOreValeTuttoIlGiorno[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.017"/>
+  <testcase name="unAltraPaginaNonVale[jvm]" classname="it.miotreno.core.ScioperiTest" time="0.009"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

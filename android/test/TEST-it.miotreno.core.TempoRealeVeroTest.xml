@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="TempoRealeVeroTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-28T13:33:28.056Z" hostname="runnervmee2he" time="6.588">
+<testsuite name="TempoRealeVeroTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-28T19:46:31.004Z" hostname="runnervmee2he" time="12.642">
   <properties/>
-  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="6.588"/>
-  <system-out><![CDATA[Modena–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
+  <testcase name="viaggiaTrenoRisponde[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="5.041"/>
+  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="7.6"/>
+  <system-out><![CDATA[Bologna Centrale: 39 partenze su ViaggiaTreno
+Modena–Bologna 2477 delle 20:27: 34 fermate, ritardo 26
+Modena–Bologna 2090 delle 20:56: 30 fermate, ritardo 9
+Vignola–Bologna 90032 delle 21:01: 18 fermate, ritardo 0
+Vignola–Bologna 90034 delle 21:37: 18 fermate, ritardo 0
+Rimini–Bologna 4004 delle 20:43: 17 fermate, ritardo 1
+Rimini–Bologna 3934 delle 20:50: 13 fermate, ritardo 0
+Modena–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Vignola–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Rimini–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Roma Termini–Orte: 6 treni diretti su lefrecce, 6 nell'orario
