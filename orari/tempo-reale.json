@@ -1,8 +1,8 @@
 {
   "sncf": {
-    "byteInRete": 167801,
-    "byte": 920132,
-    "corse": 1280,
+    "byteInRete": 163683,
+    "byte": 892891,
+    "corse": 1251,
     "avvisi": 0,
     "esempi": [
       {
@@ -246,112 +246,145 @@
       },
       {
         "trip": {
-          "trip_id": "OCESN4655F1187_F:IC:FR:Line::3418b67d-a81f-4dde-b3b0-60cc96ed86f4::87581009:87751008:10:1239:20270116",
-          "start_time": "06:10:00",
+          "trip_id": "OCESN9898F1187_F:OUI:FR:Line::4FA25873-A63A-4A2D-B62F-EF950E45D8A9::87773002:82001000:13:1415:20270312",
+          "start_time": "06:25:00",
           "start_date": "20261228"
         },
         "stop_time_update": [
           {
             "departure": {
-              "delay": 2100,
-              "time": 1798436700
+              "delay": 0,
+              "time": 1798435500
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87581009"
+            "stop_id": "StopPoint:OCETGV INOUI-87773002"
           },
           {
             "arrival": {
-              "delay": 2700,
-              "time": 1798441680
+              "delay": 0,
+              "time": 1798437240
             },
             "departure": {
-              "delay": 2700,
-              "time": 1798441800
+              "delay": 0,
+              "time": 1798437540
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87586008"
+            "stop_id": "StopPoint:OCETGV INOUI-87775007"
           },
           {
             "arrival": {
-              "delay": 2700,
-              "time": 1798443900
+              "delay": 0,
+              "time": 1798440180
             },
             "departure": {
-              "delay": 2700,
-              "time": 1798444020
+              "delay": 0,
+              "time": 1798440480
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87611244"
+            "stop_id": "StopPoint:OCETGV INOUI-87763029"
           },
           {
             "arrival": {
-              "delay": 2700,
-              "time": 1798446180
+              "delay": 0,
+              "time": 1798442640
             },
             "departure": {
-              "delay": 2700,
-              "time": 1798446540
+              "delay": 0,
+              "time": 1798443120
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87611004"
+            "stop_id": "StopPoint:OCETGV INOUI-87723197"
           },
           {
             "arrival": {
-              "delay": 3000,
-              "time": 1798449360
+              "delay": 1200,
+              "time": 1798449420
             },
             "departure": {
-              "delay": 3000,
-              "time": 1798449540
+              "delay": 1200,
+              "time": 1798450020
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87615286"
+            "stop_id": "StopPoint:OCETGV INOUI-87713040"
           },
           {
             "arrival": {
-              "delay": 3000,
-              "time": 1798451280
+              "delay": 1200,
+              "time": 1798451640
             },
             "departure": {
-              "delay": 3000,
-              "time": 1798451460
+              "delay": 1200,
+              "time": 1798451760
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87781104"
+            "stop_id": "StopPoint:OCETGV INOUI-87300863"
           },
           {
             "arrival": {
-              "delay": 3000,
-              "time": 1798452240
+              "delay": 1200,
+              "time": 1798453020
             },
             "departure": {
-              "delay": 3300,
-              "time": 1798452720
+              "delay": 1200,
+              "time": 1798453140
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87781005"
+            "stop_id": "StopPoint:OCETGV INOUI-87300822"
           },
           {
             "arrival": {
-              "delay": 3300,
-              "time": 1798454940
+              "delay": 1200,
+              "time": 1798454460
             },
             "departure": {
-              "delay": 3300,
-              "time": 1798455180
+              "delay": 1200,
+              "time": 1798454640
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87773002"
+            "stop_id": "StopPoint:OCETGV INOUI-87182063"
           },
           {
             "arrival": {
-              "delay": 3300,
-              "time": 1798456680
+              "delay": 1200,
+              "time": 1798456140
             },
             "departure": {
-              "delay": 3300,
-              "time": 1798456920
+              "delay": 1200,
+              "time": 1798456320
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87775007"
+            "stop_id": "StopPoint:OCETGV INOUI-87182014"
           },
           {
             "arrival": {
-              "delay": 3300,
-              "time": 1798461240
+              "delay": 1200,
+              "time": 1798458240
             },
-            "stop_id": "StopPoint:OCEINTERCITES-87751008"
+            "departure": {
+              "delay": 1200,
+              "time": 1798458660
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87212027"
+          },
+          {
+            "arrival": {
+              "delay": 1800,
+              "time": 1798462440
+            },
+            "departure": {
+              "delay": 1500,
+              "time": 1798462440
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87192039"
+          },
+          {
+            "arrival": {
+              "delay": 1500,
+              "time": 1798463580
+            },
+            "departure": {
+              "delay": 1500,
+              "time": 1798463760
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-87191007"
+          },
+          {
+            "arrival": {
+              "delay": 1500,
+              "time": 1798465200
+            },
+            "stop_id": "StopPoint:OCETGV INOUI-82001000"
           }
         ]
       }
@@ -392,64 +425,6 @@
           1798473000
         ],
         [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      ],
-      [
-        "OCESA86032F5111_F:",
-        "20261228",
-        [
-          1798452420,
-          1798453380,
-          1798453680,
-          1798453860,
-          1798454100,
-          1798454520,
-          1798454760,
-          1798455000,
-          1798455300,
-          1798455480,
-          1798455780,
-          1798456260,
-          1798456740,
-          1798456980,
-          1798457220,
-          1798457460,
-          1798457760,
-          1798457940,
-          1798458180,
-          1798458540,
-          1798459200,
-          1798459380,
-          1798459620,
-          1798460100,
-          1798460520
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0,
           0,
           0,
@@ -1070,26 +1045,84 @@
           0,
           0
         ]
+      ],
+      [
+        "OCESA86048F5111_F:",
+        "20261228",
+        [
+          1798465260,
+          1798466220,
+          1798466460,
+          1798466640,
+          1798466880,
+          1798467300,
+          1798467540,
+          1798467780,
+          1798468080,
+          1798468260,
+          1798468560,
+          1798468980,
+          1798469400,
+          1798469640,
+          1798469880,
+          1798470180,
+          1798470480,
+          1798470660,
+          1798470900,
+          1798471320,
+          1798471860,
+          1798472040,
+          1798472220,
+          1798472700,
+          1798473120
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
       ]
     ],
     "imprese": {
-      "OCESN": 1204,
-      "OCEBO": 19,
-      "OCESA": 26,
-      "OCEEA": 18,
-      "OCELO": 13
+      "OCESN": 1181,
+      "OCESA": 27,
+      "OCEBO": 16,
+      "OCEEA": 17,
+      "OCELO": 10
     },
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798460678
+      "3": 1798461986
     }
   },
   "sncf-avvisi": {
-    "byteInRete": 107823,
-    "byte": 635785,
+    "byteInRete": 108119,
+    "byte": 630922,
     "corse": 0,
-    "avvisi": 311,
+    "avvisi": 308,
     "esempi": [
       {
         "corse": [
@@ -1258,7 +1291,7 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798460716
+      "3": 1798462028
     }
   },
   "trenitalia-france": {
@@ -1978,7 +2011,7 @@
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798460730
+      "3": 1798462020
     }
   },
   "monitor": {
@@ -1990,27 +2023,9 @@
     "VENTIMIGLIA": {
       "numero": 339,
       "partenze": {
-        "byteInRete": 177222,
-        "byte": 177222,
+        "byteInRete": 169997,
+        "byte": 169997,
         "righe": [
-          [
-            "TRENITALIA",
-            "REG",
-            "12269",
-            "SAVONA",
-            "13:28",
-            "",
-            "7"
-          ],
-          [
-            "SNCF",
-            "REG",
-            "86044",
-            "GRASSE",
-            "13:41",
-            "",
-            "3"
-          ],
           [
             "TRENITALIA",
             "RV",
@@ -2144,7 +2159,7 @@
             "GRASSE",
             "17:11",
             "",
-            "4"
+            "3"
           ],
           [
             "TRENITALIA",
@@ -2153,7 +2168,7 @@
             "TORINO PORTA NUOVA",
             "17:28",
             "",
-            "1"
+            "2"
           ],
           [
             "TRENITALIA",
@@ -2162,7 +2177,7 @@
             "GENOVA BRIGNOLE",
             "17:57",
             "",
-            "5"
+            "1"
           ],
           [
             "TRENITALIA",
@@ -2180,13 +2195,22 @@
             "GRASSE",
             "18:11",
             "",
-            "5"
+            "4"
+          ],
+          [
+            "TRENITALIA",
+            "REG",
+            "12279",
+            "SAVONA",
+            "18:28",
+            "",
+            "2"
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 131647,
-        "byte": 131647,
+        "byteInRete": 138853,
+        "byte": 138853,
         "righe": [
           [
             "TRENITALIA",
@@ -2312,7 +2336,7 @@
             "GRASSE",
             "17:17",
             "",
-            "4"
+            "5"
           ],
           [
             "SNCF",
@@ -2330,7 +2354,7 @@
             "SAVONA",
             "17:49",
             "",
-            "7"
+            "6"
           ],
           [
             "TRENITALIA",
@@ -2348,7 +2372,7 @@
             "GENOVA BRIGNOLE",
             "18:02",
             "",
-            "5"
+            "2"
           ],
           [
             "SNCF",
@@ -2357,7 +2381,16 @@
             "GRASSE",
             "18:17",
             "",
-            "5"
+            "3"
+          ],
+          [
+            "TRENITALIA",
+            "RV",
+            "3131",
+            "TORINO PORTA NUOVA",
+            "18:47",
+            "",
+            "1"
           ]
         ]
       }
@@ -2365,117 +2398,9 @@
     "MILANO PORTA GARIBALDI": {
       "numero": 1715,
       "partenze": {
-        "byteInRete": 300596,
-        "byte": 300596,
+        "byteInRete": 297099,
+        "byte": 297099,
         "righe": [
-          [
-            "TRENORD",
-            "S13",
-            "24342",
-            "MILANO BOVISA POLITECNICO",
-            "13:26",
-            "",
-            "2 SOT"
-          ],
-          [
-            "TRENORD",
-            "RE",
-            "2945",
-            "MILANO CENTRALE",
-            "13:26",
-            "",
-            "20"
-          ],
-          [
-            "TRENORD",
-            "REG",
-            "25847",
-            "PONTE S.PIETRO",
-            "13:31",
-            "",
-            "16"
-          ],
-          [
-            "TRENORD",
-            "RE",
-            "2526",
-            "PORTO CERESIO",
-            "13:32",
-            "",
-            "3"
-          ],
-          [
-            "TRENORD",
-            "S13",
-            "24343",
-            "PAVIA",
-            "13:33",
-            "",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S5",
-            "24542",
-            "VARESE",
-            "13:34",
-            "",
-            "2 SOT"
-          ],
-          [
-            "TRENORD",
-            "RE",
-            "2948",
-            "GALLARATE",
-            "13:35",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "S11",
-            "25048",
-            "COMO S.GIOVANNI",
-            "13:39",
-            "",
-            "15"
-          ],
-          [
-            "TRENITALIA",
-            "REG",
-            "10228",
-            "DOMODOSSOLA",
-            "13:40",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "S6",
-            "24643",
-            "PIOLTELLO LIMITO",
-            "13:40",
-            "1",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S1",
-            "24045",
-            "LODI",
-            "13:44",
-            "",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S1",
-            "24042",
-            "MILANO BOVISA POLITECNICO",
-            "13:45",
-            "",
-            "2 SOT"
-          ],
           [
             "FRECCIAROSSA",
             "ALTA VELOCITA& 39;",
@@ -2483,7 +2408,7 @@
             "LECCE",
             "13:48",
             "",
-            ""
+            "16"
           ],
           [
             "TRENORD",
@@ -2491,7 +2416,7 @@
             "24644",
             "NOVARA",
             "13:49",
-            "",
+            "2",
             "2 SOT"
           ],
           [
@@ -2501,7 +2426,7 @@
             "LECCO",
             "13:52",
             "",
-            ""
+            "17"
           ],
           [
             "TRENORD",
@@ -2518,7 +2443,7 @@
             "24344",
             "MILANO BOVISA POLITECNICO",
             "13:56",
-            "",
+            "6",
             "2 SOT"
           ],
           [
@@ -2528,7 +2453,7 @@
             "MILANO CENTRALE",
             "13:56",
             "",
-            ""
+            "20"
           ],
           [
             "TRENORD",
@@ -2592,156 +2517,129 @@
             "14:15",
             "",
             "2 SOT"
-          ]
-        ]
-      },
-      "arrivi": {
-        "byteInRete": 233077,
-        "byte": 233077,
-        "righe": [
-          [
-            "TRENORD",
-            "REG",
-            "10225",
-            "ARONA",
-            "13:20",
-            "5",
-            "4"
-          ],
-          [
-            "TRENORD",
-            "S5",
-            "24543",
-            "VARESE",
-            "13:24",
-            "1",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S13",
-            "24342",
-            "PAVIA",
-            "13:25",
-            "",
-            "2 SOT"
-          ],
-          [
-            "TRENORD",
-            "RE",
-            "2525",
-            "PORTO CERESIO",
-            "13:28",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "REG",
-            "25846",
-            "PONTE S.PIETRO",
-            "13:29",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "S13",
-            "24343",
-            "MILANO BOVISA POLITECNICO",
-            "13:32",
-            "",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S5",
-            "24542",
-            "TREVIGLIO",
-            "13:33",
-            "",
-            "2 SOT"
-          ],
-          [
-            "TRENORD",
-            "RE",
-            "2948",
-            "MILANO CENTRALE",
-            "13:34",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "S8",
-            "24847",
-            "LECCO",
-            "13:38",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "S6",
-            "24643",
-            "NOVARA",
-            "13:39",
-            "1",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S1",
-            "24045",
-            "MILANO BOVISA POLITECNICO",
-            "13:43",
-            "",
-            "1 SOT"
-          ],
-          [
-            "TRENORD",
-            "S7",
-            "24784",
-            "VILLASANTA PARCO",
-            "13:43",
-            "",
-            ""
-          ],
-          [
-            "TRENORD",
-            "S1",
-            "24042",
-            "LODI",
-            "13:44",
-            "",
-            "2 SOT"
           ],
           [
             "FRECCIAROSSA",
             "ALTA VELOCITA& 39;",
-            "9831",
+            "9310",
             "TORINO PORTA NUOVA",
-            "13:45",
+            "14:15",
             "",
             ""
           ],
+          [
+            "TRENORD",
+            "S7",
+            "24787",
+            "VILLASANTA PARCO",
+            "14:17",
+            "",
+            "19"
+          ],
+          [
+            "TRENORD",
+            "S6",
+            "24646",
+            "NOVARA",
+            "14:19",
+            "",
+            "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "S8",
+            "24850",
+            "LECCO",
+            "14:22",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "REG",
+            "10471",
+            "STRADELLA",
+            "14:24",
+            "",
+            "2"
+          ],
+          [
+            "TRENORD",
+            "S5",
+            "24547",
+            "TREVIGLIO",
+            "14:25",
+            "",
+            "1 SOT"
+          ],
+          [
+            "TRENORD",
+            "S13",
+            "24346",
+            "MILANO BOVISA POLITECNICO",
+            "14:26",
+            "",
+            "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2949",
+            "MILANO CENTRALE",
+            "14:26",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "REG",
+            "25851",
+            "PONTE S.PIETRO",
+            "14:31",
+            "",
+            "18"
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2528",
+            "PORTO CERESIO",
+            "14:32",
+            "",
+            "5"
+          ],
+          [
+            "TRENORD",
+            "S13",
+            "24347",
+            "PAVIA",
+            "14:33",
+            "",
+            "1 SOT"
+          ],
+          [
+            "TRENORD",
+            "S5",
+            "24546",
+            "VARESE",
+            "14:34",
+            "",
+            "2 SOT"
+          ]
+        ]
+      },
+      "arrivi": {
+        "byteInRete": 227862,
+        "byte": 227862,
+        "righe": [
           [
             "TRENORD",
             "S6",
             "24644",
             "PIOLTELLO LIMITO",
             "13:48",
-            "",
+            "2",
             "2 SOT"
-          ],
-          [
-            "SNCF",
-            "TGV",
-            "9243",
-            "PARIS GARE DE LYON",
-            "13:50",
-            "",
-            ""
           ],
           [
             "TRENORD",
@@ -2750,7 +2648,7 @@
             "COMO S.GIOVANNI",
             "13:51",
             "",
-            ""
+            "15"
           ],
           [
             "TRENORD",
@@ -2767,7 +2665,7 @@
             "24344",
             "PAVIA",
             "13:55",
-            "",
+            "6",
             "2 SOT"
           ],
           [
@@ -2777,7 +2675,7 @@
             "GALLARATE",
             "13:55",
             "",
-            ""
+            "20"
           ],
           [
             "TRENORD",
@@ -2823,6 +2721,141 @@
             "14:09",
             "",
             "1 SOT"
+          ],
+          [
+            "FRECCIAROSSA",
+            "ALTA VELOCITA& 39;",
+            "9310",
+            "NAPOLI CENTRALE",
+            "14:12",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "S1",
+            "24047",
+            "MILANO BOVISA POLITECNICO",
+            "14:13",
+            "",
+            "1 SOT"
+          ],
+          [
+            "TRENORD",
+            "S1",
+            "24044",
+            "LODI",
+            "14:14",
+            "",
+            "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "S6",
+            "24646",
+            "PIOLTELLO LIMITO",
+            "14:18",
+            "",
+            "2 SOT"
+          ],
+          [
+            "TRENITALIA",
+            "REG",
+            "10227",
+            "ARONA",
+            "14:20",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "S11",
+            "25049",
+            "COMO S.GIOVANNI",
+            "14:21",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "S5",
+            "24547",
+            "VARESE",
+            "14:24",
+            "",
+            "1 SOT"
+          ],
+          [
+            "TRENORD",
+            "S13",
+            "24346",
+            "PAVIA",
+            "14:25",
+            "",
+            "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2949",
+            "GALLARATE",
+            "14:25",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2527",
+            "PORTO CERESIO",
+            "14:28",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "REG",
+            "25850",
+            "PONTE S.PIETRO",
+            "14:29",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "S13",
+            "24347",
+            "MILANO BOVISA POLITECNICO",
+            "14:32",
+            "",
+            "1 SOT"
+          ],
+          [
+            "TRENORD",
+            "S5",
+            "24546",
+            "TREVIGLIO",
+            "14:33",
+            "",
+            "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2952",
+            "MILANO CENTRALE",
+            "14:34",
+            "",
+            ""
+          ],
+          [
+            "TRENORD",
+            "REG",
+            "10466",
+            "PIACENZA",
+            "14:36",
+            "",
+            ""
           ]
         ]
       }
@@ -2830,53 +2863,17 @@
     "TORINO PORTA SUSA": {
       "numero": 3163,
       "partenze": {
-        "byteInRete": 358985,
-        "byte": 358985,
+        "byteInRete": 365180,
+        "byte": 365180,
         "righe": [
-          [
-            "FRECCIAROSSA",
-            "ALTA VELOCITA& 39;",
-            "9281",
-            "MILANO CENTRALE",
-            "13:22",
-            "10",
-            "2"
-          ],
-          [
-            "TRENITALIA",
-            "FM4",
-            "26439",
-            "GERMAGNANO",
-            "13:23",
-            "",
-            "6"
-          ],
           [
             "ITALO",
             "ALTA VELOCITA& 39;",
             "8143",
             "REGGIO DI CALABRIA CENTRALE",
             "13:28",
-            "5",
+            "30",
             "2"
-          ],
-          [
-            "TRENITALIA",
-            "RV",
-            "2729",
-            "IVREA",
-            "13:32",
-            "",
-            "4"
-          ],
-          [
-            "TRENITALIA",
-            "FM4",
-            "26448",
-            "ALBA",
-            "13:33",
-            "",
-            "5"
           ],
           [
             "SNCF",
@@ -2886,15 +2883,6 @@
             "13:41",
             "",
             "1"
-          ],
-          [
-            "TRENITALIA",
-            "FM1",
-            "26132",
-            "CHIERI",
-            "13:43",
-            "",
-            "5"
           ],
           [
             "TRENITALIA",
@@ -2988,21 +2976,21 @@
           ],
           [
             "TRENITALIA",
-            "FM1",
-            "26134",
-            "CHIERI",
-            "14:13",
-            "",
-            "5"
-          ],
-          [
-            "TRENITALIA",
             "FM6",
             "26618",
             "TORINO AEROPORTO DI CASELLE",
             "14:13",
             "",
             "6"
+          ],
+          [
+            "TRENITALIA",
+            "FM1",
+            "26134",
+            "CHIERI",
+            "14:13",
+            "",
+            "5"
           ],
           [
             "TRENITALIA",
@@ -3057,84 +3045,66 @@
             "14:33",
             "",
             "5"
-          ]
-        ]
-      },
-      "arrivi": {
-        "byteInRete": 291893,
-        "byte": 291893,
-        "righe": [
-          [
-            "FRECCIAROSSA",
-            "ALTA VELOCITA& 39;",
-            "9281",
-            "PARIS GARE DE LYON",
-            "13:20",
-            "10",
-            "2"
           ],
           [
             "ITALO",
             "ALTA VELOCITA& 39;",
-            "8143",
-            "TORINO PORTA NUOVA",
-            "13:26",
-            "5",
+            "9947",
+            "SALERNO",
+            "14:40",
+            "",
             "2"
           ],
           [
             "TRENITALIA",
-            "RV",
-            "2729",
-            "TORINO PORTA NUOVA",
-            "13:31",
-            "",
-            "4"
-          ],
-          [
-            "TRENITALIA",
-            "FM4",
-            "26448",
-            "GERMAGNANO",
-            "13:32",
-            "",
-            "5"
-          ],
-          [
-            "SNCF",
-            "TGV",
-            "9246",
-            "MILANO PORTA GARIBALDI",
-            "13:39",
-            "",
-            "1"
-          ],
-          [
-            "TRENITALIA",
             "FM1",
-            "26132",
-            "RIVAROLO",
-            "13:42",
-            "",
-            "5"
-          ],
-          [
-            "TRENITALIA",
-            "FM1",
-            "26028",
+            "26136",
             "CHIERI",
-            "13:47",
+            "14:43",
+            "",
+            "5"
+          ],
+          [
+            "TRENITALIA",
+            "FM2",
+            "26312",
+            "CHIVASSO",
+            "14:43",
+            "",
+            "6"
+          ],
+          [
+            "TRENITALIA",
+            "FM1",
+            "26032",
+            "RIVAROLO",
+            "14:48",
             "",
             "6"
           ],
           [
             "TRENITALIA",
             "FM6",
-            "26668",
-            "TORINO AEROPORTO DI CASELLE",
-            "13:47",
+            "26670",
+            "ASTI",
+            "14:48",
             "",
             "5"
+          ]
+        ]
+      },
+      "arrivi": {
+        "byteInRete": 292694,
+        "byte": 292694,
+        "righe": [
+          [
+            "ITALO",
+            "ALTA VELOCITA& 39;",
+            "8143",
+            "TORINO PORTA NUOVA",
+            "13:26",
+            "30",
+            "2"
           ],
           [
             "FRECCIAROSSA",
@@ -3288,6 +3258,69 @@
             "14:29",
             "",
             "1"
+          ],
+          [
+            "TRENITALIA",
+            "FM4",
+            "26454",
+            "GERMAGNANO",
+            "14:32",
+            "",
+            "5"
+          ],
+          [
+            "ITALO",
+            "ALTA VELOCITA& 39;",
+            "9947",
+            "TORINO PORTA NUOVA",
+            "14:38",
+            "",
+            "2"
+          ],
+          [
+            "TRENITALIA",
+            "FM1",
+            "26136",
+            "RIVAROLO",
+            "14:42",
+            "",
+            "5"
+          ],
+          [
+            "TRENITALIA",
+            "FM2",
+            "26312",
+            "PINEROLO",
+            "14:42",
+            "",
+            "6"
+          ],
+          [
+            "TRENITALIA",
+            "FM1",
+            "26032",
+            "CHIERI",
+            "14:47",
+            "",
+            "6"
+          ],
+          [
+            "TRENITALIA",
+            "FM6",
+            "26670",
+            "TORINO AEROPORTO DI CASELLE",
+            "14:47",
+            "",
+            "5"
+          ],
+          [
+            "FRECCIAROSSA",
+            "ALTA VELOCITA& 39;",
+            "9323",
+            "TORINO PORTA NUOVA",
+            "14:48",
+            "",
+            "2"
           ]
         ]
       }
