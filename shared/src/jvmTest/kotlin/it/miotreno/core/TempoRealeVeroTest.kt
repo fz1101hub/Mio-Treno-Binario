@@ -1,6 +1,7 @@
 package it.miotreno.core
 
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.MonitorRfi
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
@@ -48,6 +49,37 @@ class TempoRealeVeroTest {
             val a = runCatching { viaggiaTreno.andamentoDellaTappa(s.tratte[0]) }
             println("$nome ${s.tratte[0].numero} delle ${s.tratte[0].partenza}: " + (a.getOrNull()?.let { "${it.fermate.size} fermate, ritardo ${it.ritardo}" } ?: a.exceptionOrNull()?.message ?: "non c'è"))
         }
+    }
+
+    /** Ritardi e binari di ViaggiaTreno contro i monitor di stazione di RFI: due fonti ufficiali diverse per lo stesso treno, nello stesso minuto. */
+    @Test
+    fun ritardiConfermatiDaRfi() = runBlocking {
+        val viaggiaTreno = ViaggiaTreno()
+        val monitor = MonitorRfi()
+        var confrontati = 0
+        var vicini = 0
+        for ((nome, codice) in listOf(
+            "Bologna Centrale" to "S05043", "Milano Centrale" to "S01700", "Roma Termini" to "S08409", "Firenze Santa Maria Novella" to "S06421",
+            "Napoli Centrale" to "S09218", "Torino Porta Nuova" to "S00219", "Padova" to "S02581", "Rimini" to "S05071",
+        )) {
+            val adesso = adessoMs()
+            val vt = runCatching { viaggiaTreno.tabelloneConRitardatari(TipoTabellone.PARTENZE, codice) }.getOrElse { println("$nome: ${it.message}"); null } ?: continue
+            val rfi = runCatching { monitor.righe(TipoTabellone.PARTENZE, nome) }.getOrElse { println("$nome: ${it.message}"); null } ?: continue
+            val coppie = vt.mapNotNull { v -> rfi.firstOrNull { it.numero == v.numero && it.orario.padStart(5, '0') == v.orario.padStart(5, '0') }?.let { v to it } }
+            val scarti = coppie.map { (v, r) -> v.ritardo - (r.ritardo ?: 0) }
+            val conBinario = coppie.filter { (v, r) -> v.binario != null && r.binario != null }
+            println(
+                "$nome: ViaggiaTreno ${vt.size}, RFI ${rfi.size}, in tutti e due ${coppie.size}; ritardo uguale ${scarti.count { it == 0 }}, entro 2 minuti ${scarti.count { it in -2..2 }}, " +
+                    "entro 5 ${scarti.count { it in -5..5 }}; binario uguale ${conBinario.count { (v, r) -> v.binario == r.binario }} su ${conBinario.size}",
+            )
+            for ((v, r) in coppie) if (v.ritardo - (r.ritardo ?: 0) !in -5..5 || v.soppresso != r.soppresso || r.binario != null && v.binario != null && v.binario != r.binario) {
+                println("   ${v.sigla} delle ${v.orario} (fra ${(v.orarioMs - adesso) / 60_000} min): ViaggiaTreno ${v.ritardo}′ bin. ${v.binarioProgrammato}/${v.binarioEffettivo} sopp. ${v.soppresso}; RFI ${r.ritardo}′ bin. ${r.binario} sopp. ${r.soppresso}")
+            }
+            confrontati += scarti.size
+            vicini += scarti.count { it in -5..5 }
+        }
+        println("In tutto $confrontati treni, $vicini con lo stesso ritardo (entro 5 minuti)")
+        assertTrue(confrontati < 30 || vicini * 10 >= confrontati * 8, "ViaggiaTreno e RFI dicono ritardi diversi: $vicini su $confrontati")
     }
 
     @Test
