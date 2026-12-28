@@ -1,15 +1,15 @@
 {
   "italo": {
-    "fonte": "https://raw.githubusercontent.com/deryclem/italo-gtfs/3ed7faf79bded48725545a3d463233a52c046861/gtfs-italo.zip",
-    "sha256": "453cdd544cb75023c15d2815f5fc271a925c79127e1ecc12ff8c7572fed7ee3f",
+    "fonte": "https://raw.githubusercontent.com/deryclem/italo-gtfs/d513c8dc3493e9a52bfdf69a9b6b9bda727d9100/gtfs-italo.zip",
+    "sha256": "11013161d075de6affd779c1e2ba57c10f2f35548ead6420439da62be315562d",
     "scaricato": "2026-12-28",
-    "corse": 322,
-    "attive": 244,
-    "primo": "2026-12-19",
+    "corse": 287,
+    "attive": 231,
+    "primo": "2026-12-26",
     "ultimo": "2027-06-12",
-    "esito": "uguale",
-    "secondi": 0,
-    "byte": 5956353
+    "esito": "nuovo",
+    "secondi": 1,
+    "byte": 5354713
   },
   "trenitalia": {
     "fonte": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/aa73ed1d6bf737928459b9ed16593f77c8635a03/gtfs-trenitalia.zip",
@@ -19,8 +19,8 @@
     "attive": 12245,
     "primo": "2026-12-19",
     "ultimo": "2027-06-12",
-    "esito": "nuovo",
-    "secondi": 5,
+    "esito": "uguale",
+    "secondi": 3,
     "byte": 5313507
   },
   "sta": {
@@ -32,7 +32,7 @@
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
     "esito": "uguale",
-    "secondi": 2,
+    "secondi": 3,
     "byte": 41649602
   },
   "arst": {
@@ -92,7 +92,7 @@
     "primo": "2026-09-10",
     "ultimo": "2027-06-25",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 11108124
   },
   "fal": {
@@ -116,7 +116,7 @@
     "primo": "2026-12-16",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 26995
   },
   "fdg": {
@@ -128,7 +128,7 @@
     "primo": "2026-12-14",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 7829
   },
   "micotra": {
@@ -152,7 +152,7 @@
     "primo": "2026-12-24",
     "ultimo": "2027-02-12",
     "esito": "uguale",
-    "secondi": 0,
+    "secondi": 1,
     "byte": 10450021
   },
   "cotral": {
@@ -164,7 +164,7 @@
     "primo": "2026-12-10",
     "ultimo": "2027-01-10",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 263725
   },
   "sncf": {

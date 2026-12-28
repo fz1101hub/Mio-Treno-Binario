@@ -1,8 +1,8 @@
 {
   "sncf": {
-    "byteInRete": 163683,
-    "byte": 892891,
-    "corse": 1251,
+    "byteInRete": 160517,
+    "byte": 876253,
+    "corse": 1231,
     "avvisi": 0,
     "esempi": [
       {
@@ -363,8 +363,8 @@
               "time": 1798462440
             },
             "departure": {
-              "delay": 1500,
-              "time": 1798462440
+              "delay": 1620,
+              "time": 1798462560
             },
             "stop_id": "StopPoint:OCETGV INOUI-87192039"
           },
@@ -506,12 +506,12 @@
         ],
         [
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
         ]
       ],
       [
@@ -1103,26 +1103,48 @@
           0,
           0
         ]
+      ],
+      [
+        "OCESN9255F1187_F:O",
+        "20261228",
+        [
+          1798465680,
+          1798476240,
+          1798478760,
+          1798480500,
+          1798482180,
+          1798485900,
+          1798491000
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
       ]
     ],
     "imprese": {
-      "OCESN": 1181,
+      "OCESN": 1164,
       "OCESA": 27,
-      "OCEBO": 16,
-      "OCEEA": 17,
+      "OCEBO": 15,
+      "OCEEA": 15,
       "OCELO": 10
     },
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798461986
+      "3": 1798462268
     }
   },
   "sncf-avvisi": {
-    "byteInRete": 108119,
-    "byte": 630922,
+    "byteInRete": 107404,
+    "byte": 627165,
     "corse": 0,
-    "avvisi": 308,
+    "avvisi": 305,
     "esempi": [
       {
         "corse": [
@@ -1291,7 +1313,7 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798462028
+      "3": 1798462216
     }
   },
   "trenitalia-france": {
@@ -2011,7 +2033,7 @@
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798462020
+      "3": 1798462260
     }
   },
   "monitor": {
@@ -2209,18 +2231,9 @@
         ]
       },
       "arrivi": {
-        "byteInRete": 138853,
-        "byte": 138853,
+        "byteInRete": 125432,
+        "byte": 125432,
         "righe": [
-          [
-            "TRENITALIA",
-            "REG",
-            "12264",
-            "SAVONA",
-            "13:49",
-            "",
-            "1"
-          ],
           [
             "TRENITALIA",
             "RV",
@@ -2398,25 +2411,16 @@
     "MILANO PORTA GARIBALDI": {
       "numero": 1715,
       "partenze": {
-        "byteInRete": 297099,
-        "byte": 297099,
+        "byteInRete": 298140,
+        "byte": 298140,
         "righe": [
-          [
-            "FRECCIAROSSA",
-            "ALTA VELOCITA& 39;",
-            "9831",
-            "LECCE",
-            "13:48",
-            "",
-            "16"
-          ],
           [
             "TRENORD",
             "S6",
             "24644",
             "NOVARA",
             "13:49",
-            "2",
+            "3",
             "2 SOT"
           ],
           [
@@ -2443,7 +2447,7 @@
             "24344",
             "MILANO BOVISA POLITECNICO",
             "13:56",
-            "6",
+            "5",
             "2 SOT"
           ],
           [
@@ -2578,7 +2582,7 @@
             "24346",
             "MILANO BOVISA POLITECNICO",
             "14:26",
-            "",
+            "5",
             "2 SOT"
           ],
           [
@@ -2625,12 +2629,21 @@
             "14:34",
             "",
             "2 SOT"
+          ],
+          [
+            "TRENORD",
+            "RE",
+            "2952",
+            "GALLARATE",
+            "14:35",
+            "",
+            ""
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 227862,
-        "byte": 227862,
+        "byteInRete": 228886,
+        "byte": 228886,
         "righe": [
           [
             "TRENORD",
@@ -2638,17 +2651,8 @@
             "24644",
             "PIOLTELLO LIMITO",
             "13:48",
-            "2",
+            "3",
             "2 SOT"
-          ],
-          [
-            "TRENORD",
-            "S11",
-            "25047",
-            "COMO S.GIOVANNI",
-            "13:51",
-            "",
-            "15"
           ],
           [
             "TRENORD",
@@ -2665,7 +2669,7 @@
             "24344",
             "PAVIA",
             "13:55",
-            "6",
+            "5",
             "2 SOT"
           ],
           [
@@ -2791,7 +2795,7 @@
             "24346",
             "PAVIA",
             "14:25",
-            "",
+            "5",
             "2 SOT"
           ],
           [
@@ -2856,6 +2860,15 @@
             "14:36",
             "",
             ""
+          ],
+          [
+            "TRENORD",
+            "S8",
+            "24851",
+            "LECCO",
+            "14:38",
+            "",
+            ""
           ]
         ]
       }
@@ -2863,8 +2876,8 @@
     "TORINO PORTA SUSA": {
       "numero": 3163,
       "partenze": {
-        "byteInRete": 365180,
-        "byte": 365180,
+        "byteInRete": 357874,
+        "byte": 357874,
         "righe": [
           [
             "ITALO",
@@ -2874,33 +2887,6 @@
             "13:28",
             "30",
             "2"
-          ],
-          [
-            "SNCF",
-            "TGV",
-            "9246",
-            "PARIS GARE DE LYON",
-            "13:41",
-            "",
-            "1"
-          ],
-          [
-            "TRENITALIA",
-            "FM1",
-            "26028",
-            "RIVAROLO",
-            "13:48",
-            "",
-            "6"
-          ],
-          [
-            "TRENITALIA",
-            "FM6",
-            "26668",
-            "ASTI",
-            "13:48",
-            "",
-            "5"
           ],
           [
             "FRECCIAROSSA",
@@ -2976,21 +2962,21 @@
           ],
           [
             "TRENITALIA",
-            "FM6",
-            "26618",
-            "TORINO AEROPORTO DI CASELLE",
-            "14:13",
-            "",
-            "6"
-          ],
-          [
-            "TRENITALIA",
             "FM1",
             "26134",
             "CHIERI",
             "14:13",
             "",
             "5"
+          ],
+          [
+            "TRENITALIA",
+            "FM6",
+            "26618",
+            "TORINO AEROPORTO DI CASELLE",
+            "14:13",
+            "",
+            "6"
           ],
           [
             "TRENITALIA",
@@ -3090,12 +3076,39 @@
             "14:48",
             "",
             "5"
+          ],
+          [
+            "FRECCIAROSSA",
+            "ALTA VELOCITA& 39;",
+            "9323",
+            "ROMA TERMINI",
+            "14:50",
+            "",
+            "2"
+          ],
+          [
+            "TRENITALIA",
+            "FM7",
+            "26718",
+            "CIRIE& 39;",
+            "14:53",
+            "",
+            "6"
+          ],
+          [
+            "TRENITALIA",
+            "FM2",
+            "26270",
+            "PINEROLO",
+            "14:54",
+            "",
+            "5"
           ]
         ]
       },
       "arrivi": {
-        "byteInRete": 292694,
-        "byte": 292694,
+        "byteInRete": 297566,
+        "byte": 297566,
         "righe": [
           [
             "ITALO",
@@ -3104,15 +3117,6 @@
             "TORINO PORTA NUOVA",
             "13:26",
             "30",
-            "2"
-          ],
-          [
-            "FRECCIAROSSA",
-            "ALTA VELOCITA& 39;",
-            "9321",
-            "TORINO PORTA NUOVA",
-            "13:48",
-            "",
             "2"
           ],
           [
@@ -3321,6 +3325,15 @@
             "14:48",
             "",
             "2"
+          ],
+          [
+            "TRENITALIA",
+            "FM7",
+            "26718",
+            "FOSSANO",
+            "14:52",
+            "",
+            "6"
           ]
         ]
       }

@@ -1,4 +1,4 @@
-  italo: 137 corse copia di un'altra, 63 tolte del tutto
+  italo: 122 corse copia di un'altra, 48 tolte del tutto
 italo: 239 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
 trenitalia: 16356 corse, 1893 stazioni del catalogo su 1918 (3652 fermate per codice), ultimo giorno 2027-06-12
 sta: orario pubblicato fino al 2027-12-11, poi indicativo
