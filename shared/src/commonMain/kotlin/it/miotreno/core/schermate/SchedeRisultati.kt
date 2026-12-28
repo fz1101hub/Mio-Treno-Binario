@@ -330,8 +330,8 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
 
     /** Le soluzioni di lefrecce.it; null se una stazione non la vende. */
     private suspend fun daLeFrecce(da: Stazione, a: Stazione, partenzaMs: Long, conId: (Pair<Long, Long>) -> Unit = {}): List<Soluzione>? {
-        // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce non le vende: solo il telefono.
-        val vendute = ViaggiaTreno.conosce(da.codice) && ViaggiaTreno.conosce(a.codice)
+        // Le ferrovie regionali lefrecce non le vende: solo il telefono.
+        val vendute = ProssimiTreni.venduta(da.codice) && ProssimiTreni.venduta(a.codice)
         val idDa = (if (vendute) leFrecce.idDi(da) else null) ?: return null
         val idA = leFrecce.idDi(a) ?: return null
         conId(idDa to idA)

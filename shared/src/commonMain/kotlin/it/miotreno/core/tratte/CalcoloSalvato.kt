@@ -23,6 +23,7 @@ import it.miotreno.core.tempo.OraRoma
  * nome ⇥ nome ⇥ …
  * R codice partenza|codice arrivo ⇥ nome della partenza ⇥ nome dell'arrivo     (i nomi sono posti nella riga sopra)
  * minuti dalla partenza prima;treno;treno                                       treno = scarto,durata,sigla,numero,da,a,piedi prima,piedi dopo
+ *                                                                               («-0» invece di «0»: il treno c'è anche su lefrecce.it)
  * C sigla ⇥ numero ⇥ pack ⇥ giorno ⇥ codice,nome,arrivo,partenza;…             (la corsa intera di un treno seguito)
  * ```
  */
@@ -78,7 +79,7 @@ class CalcoloSalvato(testo: String?) : CalcoloSulTelefono {
             Tappa(
                 origine = numero(4)?.let { nomi[it] } ?: rotta.da, destinazione = numero(5)?.let { nomi[it] } ?: rotta.a,
                 partenzaMs = parte, arrivoMs = arriva, partenza = OraRoma.oraMinuti(parte), arrivo = OraRoma.oraMinuti(arriva),
-                sigla = sigla, categoria = NomiTreni.lungo(sigla), numero = numero(3), piediPrimaMinuti = numero(6), piediDopoMinuti = numero(7),
+                sigla = sigla, categoria = NomiTreni.lungo(sigla), numero = numero(3), piediPrimaMinuti = numero(6), piediDopoMinuti = numero(7), suLefrecce = c[0] == SU_LEFRECCE,
             )
         }
         val parte = minuto * MINUTO
@@ -97,6 +98,7 @@ class CalcoloSalvato(testo: String?) : CalcoloSulTelefono {
 
     companion object {
         private const val FORMATO = "MT1"
+        private const val SU_LEFRECCE = "-0"
         private const val MINUTO = 60_000L
         private const val QUANTE = 10
 
@@ -166,7 +168,7 @@ class CalcoloSalvato(testo: String?) : CalcoloSulTelefono {
                     for (t in s.tratte) {
                         val sale = (t.partenzaMs / MINUTO).toInt()
                         val campi = listOf(
-                            b(sale - parte), b((t.arrivoMs / MINUTO).toInt() - sale), nome(t.sigla), t.numero?.let { b(it) }.orEmpty(),
+                            if (t.suLefrecce && s.tratte.size == 1 && sale == parte) SU_LEFRECCE else b(sale - parte), b((t.arrivoMs / MINUTO).toInt() - sale), nome(t.sigla), t.numero?.let { b(it) }.orEmpty(),
                             if (t.origine == prima.origine) "" else nome(t.origine), if (t.destinazione == prima.destinazione) "" else nome(t.destinazione),
                             t.piediPrimaMinuti?.let { b(it) }.orEmpty(), t.piediDopoMinuti?.let { b(it) }.orEmpty(),
                         )

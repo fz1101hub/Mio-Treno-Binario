@@ -2,7 +2,6 @@ package it.miotreno.core.tratte
 
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
-import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.fonti.colTreno
 import it.miotreno.core.modello.Stazione
 import kotlinx.coroutines.CancellationException
@@ -34,7 +33,7 @@ class OrarioTratta private constructor(private val leFrecce: LeFrecce, private v
         @Throws(Exception::class)
         suspend fun fra(leFrecce: LeFrecce, da: Stazione, a: Stazione): OrarioTratta? {
             val sulTelefono = ProssimiTreni.calcolo != null
-            val ids = if (!sulTelefono || ViaggiaTreno.conosce(da.codice) && ViaggiaTreno.conosce(a.codice)) {
+            val ids = if (!sulTelefono || ProssimiTreni.venduta(da.codice) && ProssimiTreni.venduta(a.codice)) {
                 try {
                     leFrecce.idDi(da)?.let { idDa -> leFrecce.idDi(a)?.let { idDa to it } }
                 } catch (e: CancellationException) {

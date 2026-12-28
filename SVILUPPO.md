@@ -57,6 +57,11 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 - Cotral: si usa anche senza licenza pubblicata, citando la fonte.
 - Android Auto: resta (categoria POI). CarPlay: widget small e Live Activity, niente app completa.
 - Google Cloud rimandato.
+- **Il tempo reale vince** (deciso con Francesca il 28 dicembre 2026). Quando lefrecce.it, ViaggiaTreno o il flusso di un'azienda rispondono, vale
+  quello che dicono loro. L'orario sul telefono serve senza rete, per le imprese che lefrecce.it non vende (Italo, le ferrovie
+  regionali) e per «Dove vado in giornata». Per i treni di Trenitalia e Trenitalia Tper (`PackOrario.suLefrecce`) `UnisciSoluzioni` non
+  aggiunge quelli che lefrecce.it non propone: quel giorno non viaggiano. `TempoRealeVeroTest` controlla a ogni build che i due orari
+  abbiano gli stessi treni.
 
 ## Fatto
 
@@ -305,7 +310,7 @@ Chieste da Francesca, dentro alle funzioni che c'erano già (l'elenco resta di 1
   (Regione Lombardia), Alto Adige (Open Data Hub), EAV, TFT (Regione Toscana), Trento–Malè (Trentino Trasporti),
   ARST, Genova–Casella (AMT, copia https di MobilityData), Cotral, SNCF (solo le corse vicine all'Italia), FAL, Ferrotramviaria, Ferrovie del Gargano e Mi.Co.Tra.
   (NeTEx del NAP CCISS, convertiti con `tools/orari/netex_gtfs.py`); Italo e Trenitalia dalla conversione GTFS di
-  Clément Desouche, all'ultimo commit. Ogni file si controlla (tabelle GTFS, corse ferroviarie nei prossimi 14
+  Clément Desouche, all'ultimo commit; Trenitalia Tper dal PDF dell'orario regionale (`tools/orari/orario_pdf.py`). Ogni file si controlla (tabelle GTFS, corse ferroviarie nei prossimi 14
   giorni); se non va resta quello della settimana prima (cache della CI). `tools/orari/costruisci_orari.py` fa
   l'indice «MTO2» (stazioni dal catalogo curato, codici ViaggiaTreno), pubblicato su `ci-risultati/orari/` con il
   rapporto (`rapporto.md`, `archivi.json`); le build Android e di rilascio lo prendono con

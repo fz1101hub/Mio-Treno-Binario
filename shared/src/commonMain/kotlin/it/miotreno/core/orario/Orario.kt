@@ -125,13 +125,22 @@ class Orario private constructor(
                 val arriva = istante(g, fermataArrivo[scende])
                 val tappa = Tappa(
                     nodi[origine].nome, nodi[arrivo].nome, parte, arriva, OraRoma.oraMinuti(parte), OraRoma.oraMinuti(arriva), sigla(k), NomiTreni.lungo(sigla(k)), numero(k),
-                    indicativo = indicativa(k, g),
+                    indicativo = indicativa(k, g), suLefrecce = packDi(k).suLefrecce,
                 )
                 trovati[chiave] = locale to CalcoloSalvato.viaggio(tappa.origine, tappa.destinazione, parte, arriva, listOf(tappa))
             }
         }
         return trovati.values.map { it.second }.sortedWith(compareBy({ it.partenzaMs }, { it.arrivoMs }))
     }
+
+    private val nodiSuLefrecce: BooleanArray by lazy {
+        BooleanArray(nodi.size).also { si ->
+            for (k in 0 until corse) if (packDi(k).suLefrecce) for (i in corsaPrima[k] until corsaPrima[k] + corsaFermate[k]) si[fermataNodo[i]] = true
+        }
+    }
+
+    /** Alla stazione [codice] fermano treni che lefrecce.it conosce. */
+    fun suLefrecce(codice: String): Boolean = nodo(codice)?.let { nodiSuLefrecce[it] } == true
 
     /** Tutte le fermate della corsa [corsa] che parte nel giorno [giorno]. */
     internal fun corsaIntera(corsa: Int, giorno: Int): CorsaOrario {
@@ -295,7 +304,10 @@ data class FermataOrario(val codice: String, val nome: String, val arrivoMs: Lon
 /** Una corsa dell'orario sul telefono in un giorno, con tutte le fermate. [giornoMs]: la mezzanotte del giorno di servizio. */
 data class CorsaOrario(val sigla: String, val numero: Int, val pack: String, val giornoMs: Long, val fermate: List<FermataOrario>)
 
-data class PackOrario(val id: String, val nome: String, val attribuzione: String, val ultimoGiorno: Int, val locale: Boolean)
+data class PackOrario(val id: String, val nome: String, val attribuzione: String, val ultimoGiorno: Int, val locale: Boolean) {
+    /** Le imprese di cui lefrecce.it ha tutti i treni, con le modifiche del giorno (controllato da TempoRealeVeroTest). */
+    val suLefrecce: Boolean get() = id == "trenitalia" || id == "tper"
+}
 
 /**
  * Una stazione dell'orario: [codice] è il codice ViaggiaTreno o del catalogo di Binario ("NC001084"), oppure

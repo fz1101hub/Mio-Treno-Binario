@@ -26,7 +26,7 @@ private val STRINGHE = listOf(
     "locale", "Locale", "EAV",
 )
 
-internal fun orarioDiProva(primoGiorno: Int): ByteArray {
+internal fun orarioDiProva(primoGiorno: Int, nazionale: String = "nazionale"): ByteArray {
     val corse = listOf(
         // REG 100: Alfa 8:00, Beta 8:30, Gamma 9:00
         Corsa(7, 100, 0, listOf(Triple(0, 480, 480), Triple(1, 510, 511), Triple(2, 540, 540)), listOf(0, 0, 0)),
@@ -49,7 +49,7 @@ internal fun orarioDiProva(primoGiorno: Int): ByteArray {
     w.i32(primoGiorno)
     w.u16(10)
     w.i32(STRINGHE.size)
-    STRINGHE.forEach { w.testo(it) }
+    STRINGHE.forEach { w.testo(if (it == "nazionale") nazionale else it) }
     w.u16(2)
     w.i32(9); w.i32(10); w.i32(11); w.i32(primoGiorno + 9); w.u8(0)
     w.i32(14); w.i32(15); w.i32(11); w.i32(primoGiorno + 9); w.u8(1)
@@ -96,6 +96,18 @@ class OrarioTest {
         assertTrue(o.pack[1].locale)
         assertEquals(listOf("Delta"), o.cercaStazioni("del", 5).map { it.nome })
         assertNull(Orario.leggi("non è un orario".encodeToByteArray()))
+    }
+
+    @Test
+    fun treniCheLefrecceConosce() {
+        val tper = assertNotNull(Orario.leggi(orarioDiProva(giorno, "tper")))
+        // A Delta non ferma nessun treno; il 900 della ferrovia del posto su lefrecce non c'è.
+        assertEquals(listOf(true, true, true, false, false), listOf("S1", "S2", "S3", "S4", "S9").map { tper.suLefrecce(it) })
+        assertEquals(listOf(true), tper.diretti("S1", "S2", ms(7, 0), ms(8, 0)).map { it.tratte[0].suLefrecce })
+        assertEquals(listOf(false), tper.diretti("S2", "S1", ms(11, 0), ms(13, 0)).map { it.tratte[0].suLefrecce })
+        assertTrue(Pianificatore(tper).soluzioni("S1", "S3", ms(8, 11)).all { s -> s.tratte.all { it.suLefrecce } })
+        val altra = assertNotNull(Orario.leggi(orarioDiProva(giorno)))
+        assertEquals(false, altra.suLefrecce("S1") || altra.diretti("S1", "S2", ms(7, 0), ms(8, 0)).any { it.tratte[0].suLefrecce })
     }
 
     @Test

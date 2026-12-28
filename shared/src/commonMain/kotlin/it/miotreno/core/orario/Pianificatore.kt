@@ -338,6 +338,7 @@ class Pianificatore(private val orario: Orario) {
                 piediPrimaMinuti = treno.piediPrima.takeIf { it > 0 },
                 piediDopoMinuti = if (n == v.treni.lastIndex) v.piediDopo.takeIf { it > 0 } else null,
                 indicativo = orario.indicativa(corsa, giorno + treno.scarto),
+                suLefrecce = orario.packDi(corsa).suLefrecce,
             )
         }
         val partenzaMs = if (soloTreno) tappe.first().partenzaMs else istante(giorno, v.partenza)
@@ -400,15 +401,22 @@ object UnisciSoluzioni {
      * Le soluzioni di [lefrecce] più quelle del [telefono] con una sequenza di treni che lefrecce non ha (Italo, le
      * ferrovie regionali, cambi fra imprese). Se lefrecce ha risposto, quelle del telefono si fermano alla sua ultima
      * partenza: le altre arrivano con «altre soluzioni», così l'elenco resta in ordine.
+     *
+     * Il tempo reale vince sull'orario salvato: un viaggio con solo treni che lefrecce conosce, e che lei non propone, quel giorno
+     * non c'è (lavori, soppressioni) e non si aggiunge.
      */
     fun unisci(lefrecce: List<Soluzione>, telefono: List<Soluzione>): List<Soluzione> {
         val limite = lefrecce.maxOfOrNull { it.partenzaMs } ?: Long.MAX_VALUE
         val aggiunte = telefono.filter { s ->
-            s.partenzaMs <= limite && lefrecce.none { l ->
+            s.partenzaMs <= limite && !(s.partenzaMs < limite && lefrecce.isNotEmpty() && loSaLefrecce(s)) && lefrecce.none { l ->
                 l.tratte.map { it.numero } == s.tratte.map { it.numero } &&
                     kotlin.math.abs(l.partenzaMs - s.partenzaMs) <= STESSA_CORSA_MS
             }
         }
         return (lefrecce + aggiunte).sortedBy { it.partenzaMs }
     }
+
+    /** Solo treni di lefrecce, senza pezzi a piedi fra una stazione e l'altra, che lefrecce non sa fare. */
+    private fun loSaLefrecce(s: Soluzione): Boolean =
+        s.tratte.isNotEmpty() && s.tratte.all { it.suLefrecce && it.piediPrimaMinuti == null && it.piediDopoMinuti == null }
 }

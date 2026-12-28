@@ -107,7 +107,7 @@ final class SchermateTest: XCTestCase {
                 ),
                 tappa: Tappa(
                     origine: "Roma Termini", destinazione: "Torino Porta Nuova", partenzaMs: 1_796_143_200_000, arrivoMs: 1_796_159_100_000, partenza: "17:40", arrivo: "22:05",
-                    sigla: "FR", categoria: "Frecciarossa", numero: self.k(9518), piediPrimaMinuti: nil, piediDopoMinuti: nil, indicativo: false
+                    sigla: "FR", categoria: "Frecciarossa", numero: self.k(9518), piediPrimaMinuti: nil, piediDopoMinuti: nil, indicativo: false, suLefrecce: false
                 ),
                 scheda: .constant(0)
             )

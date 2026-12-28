@@ -21,6 +21,7 @@ import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.schermate.Polso
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.orario.UnisciSoluzioni
 import it.miotreno.core.tratte.CalcoloSalvato
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -55,6 +56,23 @@ class ProssimiTreniTest {
     fun senzaIlSitoBastanoQuelleDelTelefono() {
         val telefono = listOf(soluzione(0, "EAV" to 7), soluzione(20, "REG" to 1, "REG" to 2))
         assertEquals(telefono, ProssimiTreni.unisci(emptyList(), telefono))
+    }
+
+    @Test
+    fun ilTempoRealeVinceSullOrarioSalvato() {
+        fun salvata(minuti: Int, numero: Int, piedi: Int? = null) =
+            soluzione(minuti, "REG" to numero).let { s -> s.copy(tratte = s.tratte.map { it.copy(suLefrecce = true, piediDopoMinuti = piedi) }) }
+        val sito = listOf(soluzione(0, "REG" to 1), soluzione(60, "REG" to 5))
+        // Il 2 c'è nell'orario ma lefrecce non lo dà: quel giorno non viaggia. Il 3 arriva in una stazione accanto, e lefrecce a piedi non va.
+        // Il 6 parte nell'ultimo minuto dell'elenco, dove la pagina di lefrecce si interrompe.
+        val telefono = listOf(salvata(0, 1), salvata(10, 2), salvata(20, 3, piedi = 4), soluzione(30, "IT" to 4), salvata(60, 6), salvata(70, 7))
+        assertEquals(listOf(1, 3, 4, 5, 6), UnisciSoluzioni.unisci(sito, telefono).map { it.tratte.first().numero })
+        // Se lefrecce non risponde vale tutto l'orario.
+        assertEquals(telefono, UnisciSoluzioni.unisci(emptyList(), telefono))
+        // Widget e orologi lo sanno anche loro.
+        val salvate = CalcoloSalvato(CalcoloSalvato.testo(mapOf(("A" to "B") to telefono), emptyList())).soluzioni("A", "B", 0L)
+        assertEquals(telefono.map { it.tratte[0].numero to it.tratte[0].suLefrecce }, salvate.map { it.tratte[0].numero to it.tratte[0].suLefrecce })
+        assertEquals(telefono.map { it.partenzaMs to it.arrivoMs }, salvate.map { it.tratte[0].partenzaMs to it.tratte[0].arrivoMs })
     }
 
     private fun prossimo(minuti: Int, numero: Int, ritardo: Int?) =

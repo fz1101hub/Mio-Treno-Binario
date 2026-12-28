@@ -90,6 +90,9 @@ class LeFrecceTest {
         assertEquals(830008409L, lf.idDi(Stazione("S08409", "ROMA TERMINI")))
         // codice sconosciuto a lefrecce: vale il nome più simile
         assertEquals(830008409L, lf.idDi(Stazione("S99999", "ROMA TERMINI")))
+        // Senza codice (una fermata piccola) il nome deve essere quello: «Roma Termini» non è «Roma Trastevere».
+        assertEquals(830008409L, lf.idDi(Stazione("NC000001", "Roma Termini")))
+        assertNull(lf.idDi(Stazione("NC000002", "Roma Trastevere")))
         assertTrue(LeFrecce.somiglianza("ROMA TERMINI", "Roma Termini") > 0.99)
     }
 

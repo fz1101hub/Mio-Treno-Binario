@@ -37,6 +37,8 @@ class OrarioVeroTest {
         "Udine–Villach (Mi.Co.Tra.)" to ("S03026" to "NC000503"),
         "Genova Manin–Casella" to ("NC001831" to "NC001849"),
         "Sassari–Alghero (ARST)" to ("S12807" to "NC000005"),
+        "Vignola–Bologna (Trenitalia Tper)" to ("S05978" to "S05043"),
+        "Reggio Emilia–Ciano d'Enza (Trenitalia Tper)" to ("S05023" to "S05921"),
         "Milano Centrale–Merano" to ("S01700" to "S02216"),
     )
 

@@ -65,6 +65,8 @@ data class Tappa(
     val piediDopoMinuti: Int? = null,
     /** L'orario di quel giorno non è ancora pubblicato dalla ferrovia: vale quello di un giorno uguale. */
     val indicativo: Boolean = false,
+    /** Dall'orario sul telefono, ma di un'impresa che lefrecce.it conosce dal vivo: se lefrecce risponde vale quello che dice lei. */
+    val suLefrecce: Boolean = false,
 ) {
     /** «FR 9524», «Regionale 3214»; senza numero («Mezzi urbani») solo il nome. */
     val nomeTreno: String
@@ -172,7 +174,8 @@ class LeFrecce(
         if (daCodice != null && trovate.any { it.id == daCodice }) return daCodice
         val singole = trovate.filter { !it.multistazione }.ifEmpty { trovate }
         val migliore = singole.maxByOrNull { somiglianza(stazione.nome, it.nome) }
-        if (migliore != null && (somiglianza(stazione.nome, migliore.nome) > 0.75 || daCodice == null)) return migliore.id
+        // Senza il codice il nome deve essere proprio quello: una stazione sbagliata è peggio di nessuna.
+        if (migliore != null && somiglianza(stazione.nome, migliore.nome) > (if (daCodice == null) 0.9 else 0.75)) return migliore.id
         return daCodice
     }
 

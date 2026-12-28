@@ -1,6 +1,7 @@
 package it.miotreno.core.tratte
 
 import it.miotreno.core.fonti.colTreno
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Fermata
@@ -211,9 +212,15 @@ object ProssimiTreni {
     internal fun unisci(vendute: List<Soluzione>, calcolate: List<Soluzione>): List<Soluzione> =
         UnisciSoluzioni.unisci(vendute, if (vendute.isEmpty()) calcolate else calcolate.filter { it.cambi == 0 })
 
+    /**
+     * lefrecce.it vende questa stazione: tutte quelle di ViaggiaTreno e, fra quelle che ViaggiaTreno non conosce, dove passano
+     * i suoi treni (le fermate piccole di Trenitalia Tper). Le ferrovie regionali no.
+     */
+    suspend fun venduta(codice: String): Boolean =
+        ViaggiaTreno.conosce(codice) || withContext(Dispatchers.Default) { calcolo?.orario?.suLefrecce(codice) == true }
+
     private suspend fun dalSito(leFrecce: LeFrecce, tratta: Tratta, adesso: Long): List<Soluzione> = coroutineScope {
-        // Le stazioni che ViaggiaTreno non conosce (ferrovie regionali) lefrecce.it non le vende.
-        if (!ViaggiaTreno.conosce(tratta.da.codice) || !ViaggiaTreno.conosce(tratta.a.codice)) return@coroutineScope emptyList()
+        if (!venduta(tratta.da.codice) || !venduta(tratta.a.codice)) return@coroutineScope emptyList()
         val idDa = async { leFrecce.idDi(tratta.da) }
         val idA = async { leFrecce.idDi(tratta.a) }
         val da = idDa.await() ?: return@coroutineScope emptyList()
