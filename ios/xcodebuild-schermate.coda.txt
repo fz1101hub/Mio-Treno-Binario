@@ -1,119 +1,119 @@
-Test Suite 'All tests' started at 2026-12-27 08:06:22.273.
-Test Suite 'MioTrenoSchermate.xctest' started at 2026-12-27 08:06:22.275.
-Test Suite 'SchermateTest' started at 2026-12-27 08:06:22.275.
+Test Suite 'All tests' started at 2026-12-28 13:52:12.847.
+Test Suite 'MioTrenoSchermate.xctest' started at 2026-12-28 13:52:12.847.
+Test Suite 'SchermateTest' started at 2026-12-28 13:52:12.847.
 Test Case '-[MioTrenoSchermate.SchermateTest testAbbonamento]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testAbbonamento]' passed (1.816 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testAbbonamento]' passed (1.736 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testAccessibilita]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testAccessibilita]' passed (1.138 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testAccessibilita]' passed (1.139 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testAgenda]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testAgenda]' passed (1.130 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testAgenda]' passed (1.159 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testAllinea]' started.
-2026-12-27 08:06:26.514287+0000 MioTreno[19367:57795] The filter 'CIPortraitEffectSpillCorrection' is not implemented in the bundle at /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreImage/PortraitFilters.cifilter.
-Test Case '-[MioTrenoSchermate.SchermateTest testAllinea]' passed (1.269 seconds).
+2026-12-28 13:52:17.001142+0000 MioTreno[23192:66663] The filter 'CIPortraitEffectSpillCorrection' is not implemented in the bundle at /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreImage/PortraitFilters.cifilter.
+Test Case '-[MioTrenoSchermate.SchermateTest testAllinea]' passed (1.212 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testAndataRitorno]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testAndataRitorno]' passed (1.523 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testAndataRitorno]' passed (1.437 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testAnno]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testAnno]' passed (1.214 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testAnno]' passed (1.194 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testAvvisaChiTiAspetta]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testAvvisaChiTiAspetta]' passed (1.175 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testAvvisaChiTiAspetta]' passed (1.137 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testBonus]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testBonus]' passed (1.136 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testBonus]' passed (1.159 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testCambioOrario]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testCambioOrario]' passed (1.122 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testCambioOrario]' passed (1.180 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testCopie]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testCopie]' passed (1.049 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testCopie]' passed (1.121 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testDettaglio]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testDettaglio]' passed (1.100 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testDettaglio]' passed (1.077 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testDoveVadoInGiornata]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testDoveVadoInGiornata]' passed (1.114 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testDoveVadoInGiornata]' passed (1.071 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testEstero]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testEstero]' passed (1.106 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testEstero]' passed (1.162 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testFermateVicine]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testFermateVicine]' passed (2.316 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testFermateVicine]' passed (2.319 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testFonti]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testFonti]' passed (1.265 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testFonti]' passed (1.273 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testFunzioni]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testFunzioni]' passed (1.223 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testFunzioni]' passed (1.181 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testImpostazioni]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testImpostazioni]' passed (1.180 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testImpostazioni]' passed (1.095 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testIndennizzo]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testIndennizzo]' passed (1.317 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testIndennizzo]' passed (1.094 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testInformazioni]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testInformazioni]' passed (1.197 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testInformazioni]' passed (1.067 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testInViaggio]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testInViaggio]' passed (1.102 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testInViaggio]' passed (1.043 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testItinerarioInDiretta]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testItinerarioInDiretta]' passed (2.209 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testItinerarioInDiretta]' passed (2.119 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testLavori]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testLavori]' passed (1.191 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testLavori]' passed (1.017 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testMese]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testMese]' passed (1.151 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testMese]' passed (1.038 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testNotaSpese]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testNotaSpese]' passed (1.187 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testNotaSpese]' passed (1.048 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testOrariSalvati]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testOrariSalvati]' passed (1.224 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testOrariSalvati]' passed (1.057 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPartenze]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPartenze]' passed (1.415 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPartenze]' passed (1.197 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPerTe]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPerTe]' passed (1.419 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPerTe]' passed (1.241 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPianifica]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPianifica]' passed (1.346 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPianifica]' passed (1.049 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPianificaScura]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPianificaScura]' passed (1.348 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPianificaScura]' passed (1.111 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPianoB]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPianoB]' passed (1.309 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPianoB]' passed (1.089 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPortaRisultati]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPortaRisultati]' passed (1.152 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPortaRisultati]' passed (1.048 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPortaViaggio]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPortaViaggio]' passed (1.067 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPortaViaggio]' passed (1.040 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPreferiti]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPreferiti]' passed (1.090 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPreferiti]' passed (1.176 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPrimoAvvio]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPrimoAvvio]' passed (1.106 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPrimoAvvio]' passed (0.985 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPrivacy]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPrivacy]' passed (1.234 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPrivacy]' passed (1.044 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testPuntualita]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testPuntualita]' passed (1.176 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testPuntualita]' passed (1.119 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testRegionali]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testRegionali]' passed (1.217 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testRegionali]' passed (1.040 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testRiepilogo]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testRiepilogo]' passed (1.221 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testRiepilogo]' passed (1.075 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testRiepilogoRitardo]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testRiepilogoRitardo]' passed (1.163 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testRiepilogoRitardo]' passed (1.185 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testRisultati]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testRisultati]' passed (1.043 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testRisultati]' passed (1.112 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testRisultatiRitorno]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testRisultatiRitorno]' passed (1.057 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testRisultatiRitorno]' passed (1.084 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testSegui]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testSegui]' passed (1.082 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testSegui]' passed (1.132 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testSincronizzazione]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testSincronizzazione]' passed (1.157 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testSincronizzazione]' passed (1.083 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testSiri]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testSiri]' passed (1.043 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testSiri]' passed (1.051 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testSpese730]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testSpese730]' passed (1.189 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testSpese730]' passed (1.093 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testStazione]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testStazione]' passed (1.153 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testStazione]' passed (1.107 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testSveglia]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testSveglia]' passed (1.263 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testSveglia]' passed (1.079 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testTiConviene]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testTiConviene]' passed (1.303 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testTiConviene]' passed (1.299 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testUnaFermata]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testUnaFermata]' passed (1.145 seconds).
+Test Case '-[MioTrenoSchermate.SchermateTest testUnaFermata]' passed (1.210 seconds).
 Test Case '-[MioTrenoSchermate.SchermateTest testVistaSemplice]' started.
-Test Case '-[MioTrenoSchermate.SchermateTest testVistaSemplice]' passed (1.058 seconds).
-Test Suite 'SchermateTest' passed at 2026-12-27 08:07:24.517.
-	 Executed 50 tests, with 0 failures (0 unexpected) in 62.208 (62.242) seconds
-Test Suite 'MioTrenoSchermate.xctest' passed at 2026-12-27 08:07:24.519.
-	 Executed 50 tests, with 0 failures (0 unexpected) in 62.208 (62.244) seconds
-Test Suite 'All tests' passed at 2026-12-27 08:07:24.519.
-	 Executed 50 tests, with 0 failures (0 unexpected) in 62.208 (62.246) seconds
-2026-12-27 08:07:26.300 xcodebuild[15466:45410] [MT] IDETestOperationsObserverDebug: 277.496 elapsed -- Testing started completed.
-2026-12-27 08:07:26.304 xcodebuild[15466:45410] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-27 08:07:26.304 xcodebuild[15466:45410] [MT] IDETestOperationsObserverDebug: 277.496 sec, +277.496 sec -- end
+Test Case '-[MioTrenoSchermate.SchermateTest testVistaSemplice]' passed (1.049 seconds).
+Test Suite 'SchermateTest' passed at 2026-12-28 13:53:11.708.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 58.834 (58.861) seconds
+Test Suite 'MioTrenoSchermate.xctest' passed at 2026-12-28 13:53:11.709.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 58.834 (58.861) seconds
+Test Suite 'All tests' passed at 2026-12-28 13:53:11.709.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 58.834 (58.862) seconds
+2026-12-28 13:53:13.308 xcodebuild[20335:56802] [MT] IDETestOperationsObserverDebug: 287.202 elapsed -- Testing started completed.
+2026-12-28 13:53:13.308 xcodebuild[20335:56802] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 13:53:13.308 xcodebuild[20335:56802] [MT] IDETestOperationsObserverDebug: 287.202 sec, +287.202 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTreno-2026.12.27_08-02-25-+0000.xcresult
+	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTreno-2026.12.28_13-48-04-+0000.xcresult
 
 ** TEST SUCCEEDED **
 
