@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="MonitorTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T20:33:44.569Z" hostname="runnervmee2he" time="0.07">
+<testsuite name="MonitorTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T21:07:45.923Z" hostname="runnervmee2he" time="0.085">
   <properties/>
-  <testcase name="senzaViaggiaTrenoBastaIlMonitor[jvm]" classname="it.miotreno.core.MonitorTest" time="0.068"/>
-  <testcase name="ilTabelloneConfermato[jvm]" classname="it.miotreno.core.MonitorTest" time="0.0"/>
-  <testcase name="ilMonitorConferma[jvm]" classname="it.miotreno.core.MonitorTest" time="0.001"/>
-  <testcase name="loStessoBinario[jvm]" classname="it.miotreno.core.MonitorTest" time="0.0"/>
+  <testcase name="senzaViaggiaTrenoBastaIlMonitor[jvm]" classname="it.miotreno.core.MonitorTest" time="0.077"/>
+  <testcase name="unTrenoInAnticipoAspetta[jvm]" classname="it.miotreno.core.MonitorTest" time="0.0"/>
+  <testcase name="ilTabelloneConfermato[jvm]" classname="it.miotreno.core.MonitorTest" time="0.001"/>
+  <testcase name="ilMonitorConferma[jvm]" classname="it.miotreno.core.MonitorTest" time="0.003"/>
+  <testcase name="loStessoBinario[jvm]" classname="it.miotreno.core.MonitorTest" time="0.001"/>
   <testcase name="iNomiAbbreviati[jvm]" classname="it.miotreno.core.MonitorTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
