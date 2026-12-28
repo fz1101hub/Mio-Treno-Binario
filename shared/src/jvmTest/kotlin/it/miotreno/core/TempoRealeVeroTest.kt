@@ -1,7 +1,9 @@
 package it.miotreno.core
 
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
@@ -25,6 +27,28 @@ class TempoRealeVeroTest {
         "Rimini–Bologna" to ("S05071" to "S05043"),
         "Roma Termini–Orte" to ("S08409" to "S08209"),
     )
+
+    /**
+     * ViaggiaTreno risponde all'app, anche per i treni di Trenitalia Tper? Dal 25 al 28 dicembre 2026 non rispondeva più (rimandava dall'HTTPS
+     * all'HTTP) e nessuna prova se n'era accorta: i ritardi mancavano e basta. Una rete che non va non fa fallire, una risposta diversa sì.
+     */
+    @Test
+    fun viaggiaTrenoRisponde() = runBlocking {
+        val viaggiaTreno = ViaggiaTreno()
+        val partenze = try {
+            viaggiaTreno.tabellone(TipoTabellone.PARTENZE, "S05043", adessoMs())
+        } catch (e: Exception) {
+            println("Bologna Centrale: ${e.message}")
+            assertTrue(" risponde " !in e.message.orEmpty(), e.message)
+            return@runBlocking
+        }
+        println("Bologna Centrale: ${partenze.size} partenze su ViaggiaTreno")
+        val orario = file?.let { Orario.leggi(it.readBytes()) } ?: return@runBlocking
+        for ((nome, coppia) in tratte.take(3)) for (s in orario.diretti(coppia.first, coppia.second, adessoMs() - 30 * 60_000L, adessoMs() + 90 * 60_000L).take(2)) {
+            val a = runCatching { viaggiaTreno.andamentoDellaTappa(s.tratte[0]) }
+            println("$nome ${s.tratte[0].numero} delle ${s.tratte[0].partenza}: " + (a.getOrNull()?.let { "${it.fermate.size} fermate, ritardo ${it.ritardo}" } ?: a.exceptionOrNull()?.message ?: "non c'è"))
+        }
+    }
 
     @Test
     fun gliStessiTreniDiLefrecce() = runBlocking {

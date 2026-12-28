@@ -67,7 +67,7 @@ Xcode 26.0.1 in CI per il framework. Con AGP 9 le app Android usano il Kotlin in
 
 - [x] Repository: LICENSE, NOTICE, README, questo file
 - [x] CI: Android/Wear OS, iOS/watchOS, ricognizione; esiti sul ramo `ci-risultati`
-- [x] `shared/`: modelli, client ViaggiaTreno (HTTPS con ripiego HTTP), interprete tollerante, ora italiana,
+- [x] `shared/`: modelli, client ViaggiaTreno (HTTPS, e HTTP solo dove è lui a rimandarci), interprete tollerante, ora italiana,
       sincronizzazione LWW, 19 funzioni, regole indennizzo e puntualità, testi in 6 lingue — 29 test verdi
 - [x] Android: partenze/arrivi (aggiornamento ogni minuto, ritardatari di 2 ore prima), treno per numero,
       andamento, preferiti, funzioni, informazioni, primo avvio, tema chiaro e scuro

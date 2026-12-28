@@ -4,6 +4,7 @@ import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.ricerca.CercaStazioni
 import it.miotreno.core.seguito.TrattoSeguente
+import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.sync.withPermit
@@ -49,7 +50,7 @@ fun creaClientHttp(): HttpClient = HttpClient {
 
 /**
  * Accesso a ViaggiaTreno (RFI). Le richieste partono dal dispositivo: nessun server in mezzo.
- * Prova in HTTPS e, se non va, in HTTP (alcuni percorsi storici rispondono solo così).
+ * In HTTPS; in HTTP solo dove è ViaggiaTreno, in HTTPS, a rimandare lì ([scarica]).
  */
 class ViaggiaTreno(
     private val client: HttpClient,
@@ -65,8 +66,9 @@ class ViaggiaTreno(
     /** Con Italo e i treni francesi; per Swift, che non vede i valori predefiniti dei parametri. */
     constructor() : this(creaClientHttp(), Italo(), Francia.condivisa)
 
-    /** Solo HTTPS: in chiaro, chi controlla la rete Wi-Fi potrebbe inventare un treno soppresso. */
-    private val base = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
+    /** Le richieste («partenze», «andamentoTreno»…) che ViaggiaTreno serve solo in HTTP: si va lì subito, senza farsi rimandare ogni volta. */
+    @Volatile
+    private var inChiaro = emptySet<String>()
 
     @Throws(Exception::class)
     suspend fun cercaStazioni(testo: String): List<Stazione> {
@@ -281,13 +283,18 @@ class ViaggiaTreno(
         return tutte.minByOrNull { Stima.distanzaKm(tu, it.second) }?.first
     }
 
+    /**
+     * ViaggiaTreno può rimandare chi chiede in HTTPS allo stesso indirizzo in HTTP (visto il 28 dicembre 2026), e il client da solo non ci
+     * va. Ci si va solo se il rinvio arriva in HTTPS, cioè da ViaggiaTreno: chi blocca l'HTTPS su una rete Wi-Fi non basta a far parlare
+     * l'app in chiaro. In chiaro non passa niente di personale: solo stazioni e numeri di treno.
+     */
     private suspend fun scarica(percorso: String): String {
+        val richiesta = percorso.substringBefore('/')
         val errore: Throwable = try {
-            val (codice, testo) = porta.withPermit {
-                val risposta = client.get("$base/$percorso") {
-                    header("Accept", "application/json, text/plain, */*")
-                }
-                risposta.status.value to risposta.bodyAsText()
+            var (codice, testo) = chiedi(if (richiesta in inChiaro) IN_CHIARO else CIFRATO, percorso)
+            if (codice == RIMANDATO) {
+                inChiaro = inChiaro + richiesta
+                chiedi(IN_CHIARO, percorso).let { codice = it.first; testo = it.second }
             }
             if (codice in 200..299 && !nonSonoDati(testo)) return testo.also { SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, true) }
             ErroreFonte("ViaggiaTreno risponde $codice a $percorso")
@@ -296,14 +303,30 @@ class ViaggiaTreno(
         } catch (e: Throwable) {
             e
         }
+        // La prossima volta si ricomincia dall'HTTPS.
+        inChiaro = inChiaro - richiesta
         SaluteFonti.segna(SaluteFonti.VIAGGIATRENO, false)
         throw ErroreFonte("ViaggiaTreno non raggiungibile: ${errore.message}", errore)
+    }
+
+    /** Il codice della risposta e il testo; [RIMANDATO] se da [base] in HTTPS si è rimandati a ViaggiaTreno in HTTP. */
+    private suspend fun chiedi(base: String, percorso: String): Pair<Int, String> = porta.withPermit {
+        val risposta = client.get("$base/$percorso") {
+            header("Accept", "application/json, text/plain, */*")
+        }
+        val codice = risposta.status.value
+        if (base == CIFRATO && codice in 300..399 && risposta.headers["Location"].orEmpty().startsWith(SITO_IN_CHIARO)) RIMANDATO to ""
+        else codice to risposta.bodyAsText()
     }
 
     private fun chiave(r: RigaTabellone) = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}"
 
     companion object {
         private const val INSIEME = 8
+        private const val SITO_IN_CHIARO = "http://www.viaggiatreno.it/"
+        private const val CIFRATO = "https://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
+        private const val IN_CHIARO = SITO_IN_CHIARO + "infomobilita/resteasy/viaggiatreno"
+        private const val RIMANDATO = -1
 
         /** Il [codice] è di una stazione di ViaggiaTreno ("S08409"), non solo dell'orario sul telefono ("eav:12", "NC000969")? */
         fun conosce(codice: String): Boolean = codice.startsWith("S")

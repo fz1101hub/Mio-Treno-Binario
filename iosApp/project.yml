@@ -76,6 +76,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        # In HTTP solo ViaggiaTreno: chi chiede in HTTPS viene rimandato lì.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            www.viaggiatreno.it:
+              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app
@@ -141,6 +146,11 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # In HTTP solo ViaggiaTreno: chi chiede in HTTPS viene rimandato lì.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            www.viaggiatreno.it:
+              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.widget
@@ -203,6 +213,11 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # In HTTP solo ViaggiaTreno: chi chiede in HTTPS viene rimandato lì.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            www.viaggiatreno.it:
+              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.miotreno.app.watchkitapp.widget
@@ -231,6 +246,11 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         WKApplication: true
         WKCompanionAppBundleIdentifier: it.miotreno.app
+        # In HTTP solo ViaggiaTreno: chi chiede in HTTPS viene rimandato lì.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            www.viaggiatreno.it:
+              NSExceptionAllowsInsecureHTTPLoads: true
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

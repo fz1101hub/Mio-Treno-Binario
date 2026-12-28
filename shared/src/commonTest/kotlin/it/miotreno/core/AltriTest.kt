@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.funzioni.Funzione
@@ -123,6 +124,36 @@ class ViaggiaTrenoTest {
         assertEquals(1, chiamate.size)
         assertTrue(chiamate[0].startsWith("https://"))
         assertTrue(chiamate[0].endsWith("/autocompletaStazione/roma%20t"), chiamate[0])
+    }
+
+    @Test
+    fun inChiaroSoloSeLoDiceViaggiaTreno() = runTest {
+        val chiamate = mutableListOf<String>()
+        var verso = "http://www.viaggiatreno.it/"
+        var chiaroVa = true
+        val vt = ViaggiaTreno(HttpClient(MockEngine { r ->
+            chiamate += r.url.protocol.name
+            if (r.url.protocol.name == "https") respond("", HttpStatusCode.Found, headersOf("Location", verso + r.url.encodedPath.drop(1)))
+            else if (chiaroVa) respond("ROMA TERMINI|S08409", HttpStatusCode.OK)
+            else respond("", HttpStatusCode.InternalServerError)
+        }))
+        assertEquals(1, vt.cercaStazioni("roma t").size)
+        // La seconda volta si va subito dove risponde; se lì non va più, si ricomincia dall'HTTPS.
+        assertEquals(1, vt.cercaStazioni("roma te").size)
+        chiaroVa = false
+        assertTrue(runCatching { vt.cercaStazioni("roma ter") }.isFailure)
+        chiaroVa = true
+        assertEquals(1, vt.cercaStazioni("roma term").size)
+        assertEquals(listOf("https", "http", "http", "http", "https", "http"), chiamate)
+        // Un rinvio verso un altro sito (la pagina di un Wi-Fi d'albergo) non si segue.
+        verso = "http://albergo.example/"
+        chiamate.clear()
+        assertTrue(runCatching { ViaggiaTreno(HttpClient(MockEngine { r ->
+            chiamate += r.url.toString()
+            respond("", HttpStatusCode.Found, headersOf("Location", verso))
+        })).cercaStazioni("roma t") }.isFailure)
+        assertEquals(1, chiamate.count { "viaggiatreno.it" in it })
+        assertTrue(chiamate.none { it.startsWith("http://") })
     }
 }
 
