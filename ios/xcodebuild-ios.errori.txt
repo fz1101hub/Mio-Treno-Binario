@@ -1,2 +1,3 @@
-2164:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/SeguiTreno.swift:111:115: warning: 'timeSensitive' was deprecated in iOS 15.0: Use time-sensitive entitlement
-2405:** BUILD SUCCEEDED **
+926:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Widget/VistaAttivitaTreno.swift:131:67: error: cannot find 'TestoRitardo' in scope
+929:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Widget/VistaAttivitaTreno.swift:163:12: error: cannot find 'TestoRitardo' in scope
+985:** BUILD FAILED **
