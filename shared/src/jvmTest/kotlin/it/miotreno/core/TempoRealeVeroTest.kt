@@ -52,9 +52,9 @@ class TempoRealeVeroTest {
             vivi += dalVivo.size
             uguali += dalVivo.count { it.numero in numeri }
         }
-        // Le fermate piccole di Tper, senza codice di ViaggiaTreno: su lefrecce si trovano per nome.
-        for (n in orario.nodi.filter { it.codice.startsWith("NC") && orario.suLefrecce(it.codice) && it.latitudine in 44.0..45.1 && it.longitudine in 10.0..12.4 }) {
-            println("   ${n.codice} ${n.nome}: " + runCatching { leFrecce.idDi(Stazione(n.codice, n.nome)) }.getOrElse { it.message })
+        // Le fermate piccole di Tper, senza codice di ViaggiaTreno, su lefrecce si trovano per nome.
+        for (codice in listOf("NC000372", "NC000685")) orario.nodo(codice)?.let { orario.nodi[it] }?.let { n ->
+            println("${n.nome}: " + runCatching { leFrecce.idDi(Stazione(n.codice, n.nome)) }.getOrElse { it.message })
         }
         // Qualche giorno di lavori può cambiare molto: metà è già un orario che non è più quello.
         assertTrue(vivi < 10 || uguali * 2 >= vivi, "lefrecce ha $vivi treni diretti, l'orario ne conosce $uguali: va guardato")
