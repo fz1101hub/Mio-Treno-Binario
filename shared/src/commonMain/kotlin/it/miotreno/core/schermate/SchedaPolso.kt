@@ -1,5 +1,6 @@
 package it.miotreno.core.schermate
 
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.tratte.CalcoloSalvato
 import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.LeFrecce
@@ -158,7 +159,7 @@ object Polso {
             luogo = NomiStazioni.corto(NomiStazioni.bello(s.tratte.lastOrNull()?.destinazione.orEmpty())),
             binario = p.binario, binarioPrima = p.binarioPrima, binarioConfermato = p.binarioConfermato,
             ritardo = p.ritardo, soppresso = p.soppresso,
-            quandoMs = s.partenzaMs + (p.ritardo ?: 0) * 60_000L,
+            quandoMs = partenzaPrevista(s.partenzaMs, p.ritardo),
         )
     }
 

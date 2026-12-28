@@ -24,6 +24,7 @@ import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.core.risultati.TrattoVivo
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
@@ -137,7 +138,7 @@ fun schedaDa(v: SoluzioneViva, preferita: Boolean, bici: Boolean = false): Sched
                     Testi.t(Chiave.A_PIEDI_DA, m.toString(), NomiStazioni.bello(daDove))
                 },
                 when {
-                    vivo != null -> Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(t.tappa.partenzaMs + vivo * 60_000L))
+                    vivo != null -> Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(partenzaPrevista(t.tappa.partenzaMs, vivo)))
                     inOrario != null -> Testi.t(Chiave.IN_ORARIO_VOLTE, inOrario.first.toString(), inOrario.second.toString())
                     else -> null
                 },

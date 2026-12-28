@@ -2,10 +2,12 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -54,10 +56,12 @@ fun datiTreno(a: Andamento, quandoMs: Long, preferito: Boolean, seguito: Boolean
         else -> null
     }
     val primo = a.fermate.firstOrNull()
+    // L'ora scritta è quella di partenza, e in anticipo non si parte; al capolinea è l'arrivo.
+    fun prevista(f: Fermata, ms: Long) = if (f.partenzaProgrammataMs != null) partenzaPrevista(ms, ritardo) else ms + (ritardo ?: 0) * 60_000L
     val fermate = a.fermate.map { f ->
         val programmato = f.orarioProgrammatoMs
         val reale = f.partenzaRealeMs ?: f.arrivoRealeMs
-        val prevista = if (!f.passata && programmato != null) OraRoma.oraMinuti(programmato + (ritardo ?: 0) * 60_000L) else null
+        val prevista = if (!f.passata && programmato != null) OraRoma.oraMinuti(prevista(f, programmato)) else null
         FermataTreno(
             ora = programmato?.let { OraRoma.oraMinuti(it) } ?: "–",
             prevista = prevista,
@@ -79,7 +83,7 @@ fun datiTreno(a: Andamento, quandoMs: Long, preferito: Boolean, seguito: Boolean
         sotto = "${a.origineBella} → ${a.destinazioneBella}",
         ultimo = ultimo,
         prossimaNome = prossima?.nomeBello,
-        prossimaPrevista = prossima?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it + (ritardo ?: 0) * 60_000L) },
+        prossimaPrevista = prossima?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(prevista(prossima, it)) },
         prossimaOrario = prossima?.orarioProgrammatoMs?.let { OraRoma.oraMinuti(it) },
         ritardo = ritardo,
         soppresso = a.soppresso,

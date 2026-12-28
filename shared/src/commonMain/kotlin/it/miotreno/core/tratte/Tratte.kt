@@ -1,6 +1,7 @@
 package it.miotreno.core.tratte
 
 import it.miotreno.core.fonti.colTreno
+import it.miotreno.core.tempo.partenzaPrevista
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import it.miotreno.core.modello.NomiTreni
@@ -161,7 +162,7 @@ object ProssimiTreni {
     }
 
     /** Quando parte davvero; un treno soppresso resta alla sua ora. */
-    private fun prevista(t: ProssimoTreno): Long = t.soluzione.partenzaMs + (if (t.soppresso) 0 else t.ritardo ?: 0) * 60_000L
+    private fun prevista(t: ProssimoTreno): Long = partenzaPrevista(t.soluzione.partenzaMs, if (t.soppresso) 0 else t.ritardo)
 
     /** I treni diretti della tratta che dovevano già essere partiti e non lo sono: dal tabellone, controllando dove vanno. */
     private suspend fun ritardatari(viaggiaTreno: ViaggiaTreno, tratta: Tratta, adesso: Long): List<ProssimoTreno> = try {
@@ -173,7 +174,7 @@ object ProssimiTreni {
                         ?.takeIf { a -> a.fermate.none { it.codice == tratta.da.codice && it.partenzaRealeMs != null } }
                         ?.let { diretto(it, tratta) }
                 }
-            }.awaitAll().filterNotNull().filter { !it.soppresso && it.soluzione.partenzaMs + (it.ritardo ?: 0) * 60_000L >= adesso - 60_000L }
+            }.awaitAll().filterNotNull().filter { !it.soppresso && partenzaPrevista(it.soluzione.partenzaMs, it.ritardo) >= adesso - 60_000L }
         }
     } catch (e: CancellationException) {
         throw e

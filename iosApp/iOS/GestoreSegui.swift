@@ -288,7 +288,7 @@ final class GestoreSegui {
             return
         }
         // La Live Activity comincia 30 minuti prima della partenza (o subito, se il treno è già in viaggio).
-        let parteMs: Int64 = (treno.partenzaMs?.int64Value ?? 0) + Int64(a.ritardo) * 60_000
+        let parteMs: Int64 = (treno.partenzaMs?.int64Value ?? 0) + Int64(max(a.ritardo, 0)) * 60_000
         let inizioMs = parteMs - 30 * 60_000
         guard treno.opzioni.inEvidenza, ActivityAuthorizationInfo().areActivitiesEnabled else {
             for avviso in avvisi { await notifica(avviso, apri: apri) }

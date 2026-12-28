@@ -16,8 +16,10 @@ import it.miotreno.core.modello.Binari
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.risultati.Risultati
+import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tempo.partenzaPrevista
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -84,6 +86,16 @@ class MonitorTest {
         val tardi = InterpreteMonitor.conferma(r(adesso - 9 * 60_000L, 0, "6"), riga(18534, "21:09", 10, "5"), adesso)
         assertEquals(listOf<Any?>(10, "5", true), listOf(tardi.ritardo, tardi.binario, tardi.binarioCambiato))
         assertEquals(12, InterpreteMonitor.conferma(r(adesso + 9 * 60_000L, 12, null), riga(18534, "21:27", 5, null), adesso).ritardo)
+    }
+
+    /** Cinque minuti in anticipo a quattro dalla partenza: è ancora in stazione, non è sparito, e parte alla sua ora. */
+    @Test
+    fun unTrenoInAnticipoAspetta() {
+        val fra4 = adesso + 4 * 60_000L
+        val r = RigaTabellone(9592, "FR", "FR 9592", "MILANO", fra4, OraRoma.oraMinuti(fra4), -5, "17", null, false, false, "S1", 0L)
+        assertEquals(fra4, r.previstoMs)
+        assertEquals(listOf(fra4, fra4, fra4 + 5 * 60_000L), listOf(-5, null, 5).map { partenzaPrevista(fra4, it) })
+        assertEquals(fra4, Seguito.partenzaStimata(treno(-5, false, fermata("BOLOGNA", fra4, "17")), null))
     }
 
     @Test

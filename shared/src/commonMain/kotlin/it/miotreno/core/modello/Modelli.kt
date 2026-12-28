@@ -2,6 +2,7 @@ package it.miotreno.core.modello
 
 import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.Francia
+import it.miotreno.core.tempo.partenzaPrevista
 import kotlinx.serialization.Serializable
 
 /** Una stazione di ViaggiaTreno, es. codice "S08409", nome "ROMA TERMINI". */
@@ -55,8 +56,8 @@ data class RigaTabellone(
     val binarioCambiato: Boolean
         get() = binarioEffettivo != null && binarioProgrammato != null && binarioEffettivo != binarioProgrammato
 
-    /** Orario previsto tenendo conto del ritardo. */
-    val previstoMs: Long get() = orarioMs + ritardo * 60_000L
+    /** Orario previsto tenendo conto del ritardo; un treno in anticipo resta sul tabellone fino alla sua ora. */
+    val previstoMs: Long get() = partenzaPrevista(orarioMs, ritardo)
 }
 
 /** Una fermata nell'andamento di un treno. */

@@ -3,6 +3,7 @@ package it.miotreno.core.schermate
 import it.miotreno.core.fonti.PartenzaSvizzera
 import it.miotreno.core.fonti.TabelloneSvizzero
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -34,7 +35,7 @@ object SchedaEstero {
     )
 
     fun righe(t: TabelloneSvizzero, adessoMs: Long): List<RigaEstero> =
-        t.partenze.filter { it.partenzaMs + it.ritardo * 60_000L >= adessoMs - 60_000L }.map(::riga)
+        t.partenze.filter { partenzaPrevista(it.partenzaMs, it.ritardo) >= adessoMs - 60_000L }.map(::riga)
 
     private fun riga(p: PartenzaSvizzera): RigaEstero {
         // «S10» si scrive attaccato; i numeri di servizio lunghi (000123) non servono a chi viaggia.

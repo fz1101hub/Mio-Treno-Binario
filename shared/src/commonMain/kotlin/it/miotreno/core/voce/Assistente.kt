@@ -13,6 +13,7 @@ import it.miotreno.core.stima.Posizione
 import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Lingua
@@ -181,7 +182,7 @@ object FrasiVoce {
         tratta = tratta.nomeBreve,
     )
 
-    private fun partenzaMs(p: ProssimoTreno): Long = p.soluzione.partenzaMs + (p.ritardo ?: 0).coerceAtLeast(0) * MINUTO
+    private fun partenzaMs(p: ProssimoTreno): Long = partenzaPrevista(p.soluzione.partenzaMs, p.ritardo)
 
     private fun nomeTreno(s: Soluzione): String {
         val t = s.tratte.firstOrNull() ?: return ""

@@ -2,6 +2,7 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimoTreno
@@ -43,7 +44,7 @@ object Semplice {
         val soppresso = treno?.soppresso == true
         val prima = treno?.binarioPrima
         val binario = treno?.binario
-        val partenza = treno?.let { it.soluzione.partenzaMs + ritardo * MINUTO }
+        val partenza = treno?.let { partenzaPrevista(it.soluzione.partenzaMs, ritardo) }
         val uscita = if (partenza != null && piedi != null) ((partenza - piedi * MINUTO - adessoMs) / MINUTO).toInt() else null
         val tappa = treno?.soluzione?.tratte?.firstOrNull()
         return VistaSempliceDati(

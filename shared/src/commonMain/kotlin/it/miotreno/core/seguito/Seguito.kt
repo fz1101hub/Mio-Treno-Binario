@@ -7,6 +7,7 @@ import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
@@ -91,7 +92,7 @@ object Seguito {
         // Già al binario: riparte all'ora dell'orario, o appena può se è arrivato dopo.
         val arrivato = f.arrivoRealeMs
         if (arrivato != null && f.partenzaRealeMs == null) return maxOf(programmata, arrivato + 60_000L)
-        return programmata + ritardoA(a, f) * 60_000L
+        return partenzaPrevista(programmata, ritardoA(a, f))
     }
 
     /** Dove sali: la fermata scelta, o la prima. */
@@ -220,7 +221,7 @@ object Seguito {
                 }
                 // Dove il treno deve ancora arrivare, l'ora prevista: la stessa scritta in alto.
                 val programmata = if (i == iScendi) f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs else f.orarioProgrammatoMs
-                val ora = programmata?.let { it + (if (f.passata) 0 else a.ritardo) * 60_000L }
+                val ora = programmata?.let { if (f.passata) it else if (i == iScendi) it + a.ritardo * 60_000L else partenzaPrevista(it, a.ritardo) }
                 elenco += FermataViaggio(ora?.let { OraRoma.oraMinuti(it) } ?: "", f.nomeBello, tipo)
             }
         }

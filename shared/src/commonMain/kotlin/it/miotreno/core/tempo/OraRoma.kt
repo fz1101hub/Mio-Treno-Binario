@@ -165,3 +165,6 @@ object OraRoma {
 
     private fun floorMod(a: Long, b: Long): Long = a - floorDiv(a, b) * b
 }
+
+/** Quando parte davvero un treno delle [orarioMs]: più tardi se è in ritardo, mai prima; chi è in anticipo aspetta il suo orario. */
+fun partenzaPrevista(orarioMs: Long, ritardo: Int?): Long = orarioMs + (ritardo ?: 0).coerceAtLeast(0) * 60_000L

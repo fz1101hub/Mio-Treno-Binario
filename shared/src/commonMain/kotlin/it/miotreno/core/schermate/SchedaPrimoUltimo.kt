@@ -11,6 +11,7 @@ import it.miotreno.core.primoultimo.PrimoUltimo
 import it.miotreno.core.puntualita.StatistichePuntualita
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
@@ -119,7 +120,7 @@ object SchedePrimoUltimo {
                 } else {
                     colonna = ColonnaEstremo.ADESSO
                     ritardo = a.ritardo
-                    nota = Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(s.partenzaMs + a.ritardo * 60_000L))
+                    nota = Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(partenzaPrevista(s.partenzaMs, a.ritardo)))
                 }
             }
         }

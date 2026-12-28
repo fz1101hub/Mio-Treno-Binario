@@ -11,6 +11,7 @@ import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.orario.TrenoFrancia
 import it.miotreno.core.orario.TreniFrancia
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
@@ -80,7 +81,7 @@ object SchedaFrancia {
             }
         }.awaitAll()
         // I TER già partiti si tolgono; quelli in ritardo si possono ancora prendere.
-        righe.filter { (t, r) -> t.lungo || t.parteMs + (r.ritardo ?: 0) * 60_000L >= adessoMs - 60_000L && (r.ritardo != null || t.parteMs >= adessoMs) }
+        righe.filter { (t, r) -> t.lungo || partenzaPrevista(t.parteMs, r.ritardo) >= adessoMs - 60_000L && (r.ritardo != null || t.parteMs >= adessoMs) }
             .map { it.second }.take(massimo(quante))
     }
 

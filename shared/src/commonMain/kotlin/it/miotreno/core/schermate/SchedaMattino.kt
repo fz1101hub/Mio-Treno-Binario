@@ -11,6 +11,7 @@ import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.regole.Indennizzo
 import it.miotreno.core.regole.IndennizzoTreno
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
@@ -64,7 +65,7 @@ object Mattino {
     private const val MINUTO = 60_000L
     private const val GIORNO = 86_400_000L
 
-    private fun partenza(t: ProssimoTreno) = t.soluzione.partenzaMs + (t.ritardo ?: 0) * MINUTO
+    private fun partenza(t: ProssimoTreno) = partenzaPrevista(t.soluzione.partenzaMs, t.ritardo)
 
     private fun nomeTreno(t: ProssimoTreno): String {
         val tappa = t.soluzione.tratte.firstOrNull() ?: return ""
