@@ -15,6 +15,6 @@ micotra: uguale (0 corse nei prossimi 14 giorni, fino al 2026-12-12)
 casella: uguale (104 corse nei prossimi 14 giorni, fino al 2027-02-12)
 cotral: uguale (777 corse nei prossimi 14 giorni, fino al 2027-01-10)
 sncf: uguale (17542 corse nei prossimi 14 giorni, fino al 2027-06-25)
-tempo reale sncf: 1169 corse, 0 avvisi, 153064 byte in rete, 830669 estratti
-tempo reale sncf-avvisi: 0 corse, 295 avvisi, 106239 byte in rete, 623421 estratti
-tempo reale trenitalia-france: 40 corse, 0 avvisi, 2414 byte in rete, 7116 estratti
+tempo reale sncf: 1095 corse, 0 avvisi, 142908 byte in rete, 769169 estratti
+tempo reale sncf-avvisi: 0 corse, 292 avvisi, 105226 byte in rete, 618585 estratti
+tempo reale trenitalia-france: 40 corse, 0 avvisi, 2456 byte in rete, 7135 estratti

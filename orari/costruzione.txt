@@ -39,4 +39,4 @@ cotral: 777 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo 
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
 sncf: 1969 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-06-25
 orario: 3018 nodi, 26977 corse, 317914 fermate, 2967 servizi, 270 percorsi a piedi, 3150911 byte
-controllo: 166571 corse nei prossimi 14 giorni, prima 154213
+controllo: 166571 corse nei prossimi 14 giorni, prima 166571
