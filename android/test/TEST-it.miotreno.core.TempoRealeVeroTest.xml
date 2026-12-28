@@ -1,50 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="TempoRealeVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T21:07:52.765Z" hostname="runnervmee2he" time="47.292">
+<testsuite name="TempoRealeVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-28T22:07:06.792Z" hostname="runnervmee2he" time="40.955">
   <properties/>
-  <testcase name="viaggiaTrenoRisponde[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="4.277"/>
-  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="7.312"/>
-  <testcase name="ritardiConfermatiDaRfi[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="35.694"/>
-  <system-out><![CDATA[Bologna Centrale: 21 partenze su ViaggiaTreno
-Modena–Bologna 2479 delle 21:38: 18 fermate, ritardo 8
-Modena–Bologna 3943 delle 21:58: 8 fermate, ritardo 1
-Vignola–Bologna null delle 22:30: non c'è
-Rimini–Bologna 3932 delle 22:04: 17 fermate, ritardo 3
+  <testcase name="viaggiaTrenoRisponde[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="3.866"/>
+  <testcase name="gliStessiTreniDiLefrecce[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="8.93"/>
+  <testcase name="ritardiConfermatiDaRfi[jvm]" classname="it.miotreno.core.TempoRealeVeroTest" time="28.159"/>
+  <system-out><![CDATA[Bologna Centrale: 8 partenze su ViaggiaTreno
+Modena–Bologna 17423 delle 22:48: 4 fermate, ritardo 2
+Modena–Bologna 3945 delle 22:54: 8 fermate, ritardo 3
 Modena–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Vignola–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Rimini–Bologna: 10 treni diretti su lefrecce, 10 nell'orario
 Roma Termini–Orte: 6 treni diretti su lefrecce, 6 nell'orario
 Riale: 830090657
 Bologna Roveri: 830027294
-Bologna Centrale: ViaggiaTreno 22, RFI 23, in tutti e due 15; ritardo uguale 9, entro 2 minuti 11, entro 5 12; binario uguale 10 su 15
-   REG 17922 delle 22:10 (fra 1 min): ViaggiaTreno 0′ bin. 1 OVEST/null sopp. false; RFI null′ bin. 1-OVEST sopp. false
-   FR 9330 delle 22:16 (fra 7 min): ViaggiaTreno 10′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
-   FR 8830 delle 22:18 (fra 9 min): ViaggiaTreno -8′ bin. 4/null sopp. false; RFI null′ bin. 4 sopp. false
-   REG 19626 delle 22:23 (fra 14 min): ViaggiaTreno 0′ bin. 4 OVEST/null sopp. false; RFI null′ bin. 4-OVEST sopp. false
-   FR 9592 delle 22:38 (fra 29 min): ViaggiaTreno 0′ bin. 17 AV/AV sopp. false; RFI null′ bin. 17 sopp. false
-   EN 294 delle 22:54 (fra 45 min): ViaggiaTreno 16′ bin. 9/null sopp. false; RFI null′ bin. 9 sopp. false
-   REG 17940 delle 23:02 (fra 53 min): ViaggiaTreno 0′ bin. 10/null sopp. false; RFI null′ bin. 7 sopp. false
-   nell'app, entro mezz'ora: 16 treni, 16 con il binario, 14 confermati, cambiati: []
-Milano Centrale: ViaggiaTreno 15, RFI 14, in tutti e due 12; ritardo uguale 12, entro 2 minuti 12, entro 5 12; binario uguale 4 su 4
-   nell'app, entro mezz'ora: 9 treni, 8 con il binario, 7 confermati, cambiati: [REG 2982 1→2, REG 2245 12→11]
-Roma Termini: ViaggiaTreno 19, RFI 14, in tutti e due 14; ritardo uguale 12, entro 2 minuti 12, entro 5 12; binario uguale 3 su 4
-   FR 9661 delle 22:25 (fra 16 min): ViaggiaTreno 11′ bin. 8/null sopp. false; RFI null′ bin. null sopp. false
-   FR 9435 delle 22:40 (fra 31 min): ViaggiaTreno 14′ bin. 4/null sopp. false; RFI null′ bin. null sopp. false
-   REG 20049 delle 22:45 (fra 36 min): ViaggiaTreno 0′ bin. 17/20 BIS sopp. false; RFI null′ bin. 20B sopp. false
-   nell'app, entro mezz'ora: 11 treni, 10 con il binario, 8 confermati, cambiati: [FR 8223 12→11]
-Firenze Santa Maria Novella: ViaggiaTreno 12, RFI 12, in tutti e due 10; ritardo uguale 8, entro 2 minuti 8, entro 5 9; binario uguale 3 su 3
-   IC 599 delle 21:52 (fra -16 min): ViaggiaTreno 47′ bin. 13/null sopp. false; RFI 40′ bin. null sopp. false
-   nell'app, entro mezz'ora: 7 treni, 5 con il binario, 5 confermati, cambiati: [FR 9592 10→9]
-Napoli Centrale: ViaggiaTreno 7, RFI 7, in tutti e due 6; ritardo uguale 3, entro 2 minuti 4, entro 5 5; binario uguale 3 su 3
-   FR 9653 delle 22:50 (fra 41 min): ViaggiaTreno 10′ bin. null/null sopp. false; RFI null′ bin. null sopp. false
-   nell'app, entro mezz'ora: 5 treni, 5 con il binario, 4 confermati, cambiati: []
-Torino Porta Nuova: ViaggiaTreno 7, RFI 5, in tutti e due 5; ritardo uguale 4, entro 2 minuti 4, entro 5 5; binario uguale 2 su 2
-   nell'app, entro mezz'ora: 5 treni, 5 con il binario, 4 confermati, cambiati: [REG 2045 XVIII→11]
-Padova: ViaggiaTreno 10, RFI 9, in tutti e due 9; ritardo uguale 3, entro 2 minuti 5, entro 5 9; binario uguale 9 su 9
-   nell'app, entro mezz'ora: 4 treni, 4 con il binario, 4 confermati, cambiati: []
-Rimini: ViaggiaTreno 5, RFI 6, in tutti e due 3; ritardo uguale 1, entro 2 minuti 2, entro 5 3; binario uguale 3 su 3
-   nell'app, entro mezz'ora: 3 treni, 3 con il binario, 3 confermati, cambiati: [FR 8825 3→2, REG 3932 2→1]
+Bologna Centrale: ViaggiaTreno 8, RFI 8, in tutti e due 7; ritardo uguale 3, entro 2 minuti 3, entro 5 4; binario uguale 6 su 7
+   EN 294 delle 22:54 (fra -13 min): ViaggiaTreno 20′ bin. 9/null sopp. false; RFI 15′ bin. 10 sopp. false
+   ICN 765 delle 23:39 (fra 31 min): ViaggiaTreno 16′ bin. 4/null sopp. false; RFI 10′ bin. 4 sopp. false
+   ICN 755 delle 00:10 (fra 62 min): ViaggiaTreno 6′ bin. 4/null sopp. false; RFI null′ bin. 4 sopp. false
+   ICN 757 delle 00:35 (fra 87 min): ViaggiaTreno 14′ bin. 6/null sopp. false; RFI null′ bin. 6 sopp. false
+   nell'app, entro mezz'ora: 3 treni, 3 con il binario, 3 confermati, cambiati: [EN 294 9→10, REG 17940 10→7]
+Milano Centrale: ViaggiaTreno 7, RFI 5, in tutti e due 5; ritardo uguale 5, entro 2 minuti 5, entro 5 5; binario uguale 4 su 4
+   nell'app, entro mezz'ora: 5 treni, 5 con il binario, 5 confermati, cambiati: [REG 2387 17→20]
+Roma Termini: ViaggiaTreno 5, RFI 4, in tutti e due 4; ritardo uguale 4, entro 2 minuti 4, entro 5 4; binario uguale 2 su 2
+   nell'app, entro mezz'ora: 5 treni, 4 con il binario, 3 confermati, cambiati: [REG 4692 23→24]
+Firenze Santa Maria Novella: ViaggiaTreno 5, RFI 5, in tutti e due 5; ritardo uguale 5, entro 2 minuti 5, entro 5 5; binario uguale 4 su 4
+   nell'app, entro mezz'ora: 3 treni, 3 con il binario, 3 confermati, cambiati: []
+Napoli Centrale: ViaggiaTreno 2, RFI 3, in tutti e due 1; ritardo uguale 0, entro 2 minuti 1, entro 5 1; binario uguale 0 su 0
+   nell'app, entro mezz'ora: 1 treni, 1 con il binario, 1 confermati, cambiati: []
+Torino Porta Nuova: ViaggiaTreno 1, RFI 1, in tutti e due 1; ritardo uguale 1, entro 2 minuti 1, entro 5 1; binario uguale 1 su 1
+   nell'app, entro mezz'ora: 1 treni, 1 con il binario, 1 confermati, cambiati: []
+Padova: ViaggiaTreno 3, RFI 1, in tutti e due 1; ritardo uguale 0, entro 2 minuti 1, entro 5 1; binario uguale 1 su 1
+   nell'app, entro mezz'ora: 3 treni, 3 con il binario, 3 confermati, cambiati: []
+Rimini: ViaggiaTreno 0, RFI 4, in tutti e due 0; ritardo uguale 0, entro 2 minuti 0, entro 5 0; binario uguale 0 su 0
+   nell'app, entro mezz'ora: 0 treni, 0 con il binario, 0 confermati, cambiati: []
 Stazioni grandi che il monitor non ha: [] su 19
-In tutto 74 treni, 67 con lo stesso ritardo (entro 5 minuti)
+In tutto 24 treni, 21 con lo stesso ritardo (entro 5 minuti)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

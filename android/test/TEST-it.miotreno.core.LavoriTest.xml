@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LavoriTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T21:07:45.732Z" hostname="runnervmee2he" time="0.074">
+<testsuite name="LavoriTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-28T22:07:02.043Z" hostname="runnervmee2he" time="0.046">
   <properties/>
-  <testcase name="soloQuelliDelleTueTratte[jvm]" classname="it.miotreno.core.LavoriTest" time="0.023"/>
-  <testcase name="regioniEAnticipo[jvm]" classname="it.miotreno.core.LavoriTest" time="0.018"/>
-  <testcase name="leggeIlFeed[jvm]" classname="it.miotreno.core.LavoriTest" time="0.008"/>
+  <testcase name="soloQuelliDelleTueTratte[jvm]" classname="it.miotreno.core.LavoriTest" time="0.018"/>
+  <testcase name="regioniEAnticipo[jvm]" classname="it.miotreno.core.LavoriTest" time="0.005"/>
+  <testcase name="leggeIlFeed[jvm]" classname="it.miotreno.core.LavoriTest" time="0.002"/>
   <testcase name="iTitoliSiLeggonoComeSonoScritti[jvm]" classname="it.miotreno.core.LavoriTest" time="0.001"/>
-  <testcase name="notifica[jvm]" classname="it.miotreno.core.LavoriTest" time="0.011"/>
-  <testcase name="primaGliAvvisiCheNominanoProprioLaStazione[jvm]" classname="it.miotreno.core.LavoriTest" time="0.007"/>
+  <testcase name="notifica[jvm]" classname="it.miotreno.core.LavoriTest" time="0.001"/>
+  <testcase name="primaGliAvvisiCheNominanoProprioLaStazione[jvm]" classname="it.miotreno.core.LavoriTest" time="0.011"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

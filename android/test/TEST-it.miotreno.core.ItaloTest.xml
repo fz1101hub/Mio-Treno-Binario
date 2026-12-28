@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ItaloTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-28T21:07:45.696Z" hostname="runnervmee2he" time="0.021">
+<testsuite name="ItaloTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-28T22:07:02.029Z" hostname="runnervmee2he" time="0.012">
   <properties/>
-  <testcase name="ritardoVecchioNonVale[jvm]" classname="it.miotreno.core.ItaloTest" time="0.002"/>
-  <testcase name="tabelloneFresco[jvm]" classname="it.miotreno.core.ItaloTest" time="0.001"/>
+  <testcase name="ritardoVecchioNonVale[jvm]" classname="it.miotreno.core.ItaloTest" time="0.001"/>
+  <testcase name="tabelloneFresco[jvm]" classname="it.miotreno.core.ItaloTest" time="0.0"/>
   <testcase name="treno[jvm]" classname="it.miotreno.core.ItaloTest" time="0.008"/>
   <testcase name="codiciEOrari[jvm]" classname="it.miotreno.core.ItaloTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
