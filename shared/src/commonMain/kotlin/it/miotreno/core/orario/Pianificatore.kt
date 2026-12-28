@@ -405,8 +405,11 @@ object UnisciSoluzioni {
      * Il tempo reale vince sull'orario salvato: un viaggio con solo treni che lefrecce conosce, e che lei non propone, quel giorno
      * non c'è (lavori, soppressioni) e non si aggiunge.
      */
-    fun unisci(lefrecce: List<Soluzione>, telefono: List<Soluzione>): List<Soluzione> {
-        val limite = lefrecce.maxOfOrNull { it.partenzaMs } ?: Long.MAX_VALUE
+    fun unisci(lefrecce: List<Soluzione>, telefono: List<Soluzione>): List<Soluzione> =
+        unisci(lefrecce, telefono, lefrecce.maxOfOrNull { it.partenzaMs } ?: Long.MAX_VALUE)
+
+    /** Come [unisci], quando lefrecce ha risposto per tutte le partenze fino a [limite]. */
+    internal fun unisci(lefrecce: List<Soluzione>, telefono: List<Soluzione>, limite: Long): List<Soluzione> {
         val aggiunte = telefono.filter { s ->
             s.partenzaMs <= limite && !(s.partenzaMs < limite && lefrecce.isNotEmpty() && loSaLefrecce(s)) && lefrecce.none { l ->
                 l.tratte.map { it.numero } == s.tratte.map { it.numero } &&

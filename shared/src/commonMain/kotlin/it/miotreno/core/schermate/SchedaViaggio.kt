@@ -97,7 +97,10 @@ object ViaggioConCambio {
                 giorno, Formati.durata(s.durataMinuti), if (s.tratte.isEmpty()) cambiInCitta(s) else Formati.cambi(s.cambi), co2,
                 if ((s.prima + s.dopo).any { it.fonte != null }) Testi.t(Chiave.AGGIORNATO_ALLE, OraRoma.oraMinuti(adessoMs)) else null,
             ).joinToString(" · "),
-            tratti = tratti.map { it.copy(cambio = null) },
+            tratti = tratti.mapIndexed { i, t ->
+                val solito = v.tratti[i].statistichePartenza?.diSolitoAlBinario?.breve.takeIf { t.binarioDa == null && !t.soppresso }
+                t.copy(cambio = null, nota = listOfNotNull(t.nota, solito).joinToString(" · ").ifEmpty { null })
+            },
             urbano = SchedaUrbana.strada(s, adessoMs),
             cambi = tratti.drop(1).mapIndexed { i, t ->
                 CambioViaggio(

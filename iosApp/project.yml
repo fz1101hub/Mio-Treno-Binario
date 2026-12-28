@@ -49,7 +49,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSSupportsLiveActivities: true
         NSAlarmKitUsageDescription: "Mio Treno usa una sveglia di sistema per la funzione Sveglia, e la anticipa se il treno della mattina salta o c'è sciopero."
-        NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione, solo con l'app aperta, per la stazione e le fermate vicine, il viaggio da dove sei, quando uscire, l'arrivo in stazione, la stima del ritardo e la sveglia di fermata. Resta sul telefono."
+        NSLocationWhenInUseUsageDescription: "Mio Treno usa la posizione, solo con l'app aperta, per la stazione e le fermate vicine, il viaggio da dove sei, quando uscire, l'arrivo in stazione, riconoscere il treno, la stima del ritardo e la sveglia di fermata. Resta sul telefono."
         NSSpeechRecognitionUsageDescription: "Mio Treno trasforma in testo la ricerca che detti, per esempio «da Roma a Milano domani alle 8»."
         # Il file di «Allinea», aperto da Messaggi, File o AirDrop.
         CFBundleDocumentTypes:

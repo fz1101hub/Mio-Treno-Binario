@@ -1,7 +1,12 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.shape.CircleShape
+import it.miotreno.core.schermate.StatoLinea
+import it.miotreno.core.schermate.LivelloLinea
+import it.miotreno.core.schermate.LineaAdesso
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick
+import it.miotreno.core.puntualita.PuntualitaFermata
 import it.miotreno.core.fonti.SaluteFonti
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.schermate.SchedaPianoB
@@ -93,6 +98,8 @@ fun ContenutoPartenze(
     scelta: (@Composable () -> Unit)? = null,
     /** I ritardi sono arrivati insieme agli orari. */
     vivo: Boolean = true,
+    /** «Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo». */
+    linea: StatoLinea? = null,
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -118,6 +125,7 @@ fun ContenutoPartenze(
                 PulsanteIcona(Icone.Freccia, Testi.t(Chiave.CAMBIA_DIREZIONE), azioni.onCambiaDirezione, tinta = p.suTonale, sfondo = p.tonale)
             }
             if (aggiornato != null) PillolaTempoReale(aggiornato, Modifier.fillMaxWidth(), vivo)
+            if (linea != null) RigaLinea(linea)
             when {
                 prossima != null -> SchedaProssimaCorsa(prossima) { azioni.onCorsa(prossima.chiave) }
                 caricamento -> Attesa()
@@ -140,13 +148,29 @@ fun ContenutoPartenze(
     }
 }
 
+/** Com'è la linea adesso: un pallino del colore giusto e una frase. */
+@Composable
+private fun RigaLinea(l: StatoLinea) {
+    val p = colori
+    val colore = when (l.livello) {
+        LivelloLinea.REGOLARE -> p.linea
+        LivelloLinea.RALLENTATA -> p.avviso
+        LivelloLinea.IN_RITARDO -> p.errore
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.padding(top = 5.dp).size(8.dp).background(colore, CircleShape))
+        Text(l.testo, style = stile(13, colore = p.testo))
+    }
+}
+
 @Composable
 private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
     val ritardoOra = c.ritardo
     val p = colori
     val descrizione = listOfNotNull(
         Testi.t(Chiave.PROSSIMA_CORSA), c.treno, Testi.t(Chiave.ALLE_ORE, c.ora), c.destinazione,
-        c.binario?.let { Testi.t(Chiave.BINARIO, it) }, ritardoAParole(ritardoOra, c.storico, c.soppresso), c.parteAlle,
+        c.binario?.let { Testi.t(Chiave.BINARIO, it) } ?: c.binarioSolito?.let { it.breve + ", " + it.conteggio },
+        ritardoAParole(ritardoOra, c.storico, c.soppresso), c.parteAlle,
     ).joinToString(", ")
     // Tutta la scheda apre i dettagli: con TalkBack è una voce sola, con la sua azione.
     Row(
@@ -164,14 +188,23 @@ private fun SchedaProssimaCorsa(c: CorsaPartenza, onDettagli: () -> Unit) {
             Text(c.destinazione, style = stile(14, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(p.divisore))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    buildAnnotatedString {
-                        append(Testi.t(Chiave.BINARIO_PAROLA) + " ")
-                        withStyle(SpanStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = p.testo)) { append(c.binario ?: "–") }
-                    },
-                    style = stile(15, colore = p.testo2),
-                    modifier = Modifier.weight(1f),
-                )
+                val solito = c.binarioSolito
+                if (solito != null) {
+                    // Non è confermato: senza grassetto, con quante volte su quante.
+                    Column(Modifier.weight(1f)) {
+                        Text(solito.breve.replaceFirstChar { it.uppercase() }, style = stile(14, colore = p.testo2))
+                        Text(solito.conteggio, style = stile(12, colore = p.testo2))
+                    }
+                } else {
+                    Text(
+                        buildAnnotatedString {
+                            append(Testi.t(Chiave.BINARIO_PAROLA) + " ")
+                            withStyle(SpanStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = p.testo)) { append(c.binario ?: "–") }
+                        },
+                        style = stile(15, colore = p.testo2),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 LinkFreccia(Testi.t(Chiave.DETTAGLI), onDettagli, dimensione = 15, dimensioneIcona = 18.dp, altezza = 40.dp)
             }
         }
@@ -201,7 +234,7 @@ private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: (
     val linea = p.divisore
     val descrizione = listOfNotNull(
         Testi.t(Chiave.ALLE_ORE, c.ora), c.treno, c.destinazione,
-        c.binario?.let { if (binarioPrimaOra != null) Testi.t(Chiave.BINARIO_ERA, it, binarioPrimaOra) else Testi.t(Chiave.BINARIO, it) },
+        c.binario?.let { if (binarioPrimaOra != null) Testi.t(Chiave.BINARIO_ERA, it, binarioPrimaOra) else Testi.t(Chiave.BINARIO, it) } ?: c.binarioSolito?.breve,
         ritardoAParole(c.ritardo, c.storico, c.soppresso),
         if (c.ultimo) Testi.t(Chiave.ULTIMO_DI_OGGI).lowercase() else null,
     ).joinToString(", ")
@@ -238,6 +271,8 @@ private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: (
                                 } else {
                                     append(testo)
                                 }
+                            } else {
+                                c.binarioSolito?.let { append(" · " + it.breve) }
                             }
                         },
                         style = stile(13, colore = p.testo2),
@@ -299,7 +334,7 @@ fun SchermataLeTuePartenze(
     val tratta = base?.versoDelMomento(adessoMs(), app.dati.ritornoDalle13)?.let { if (girata) it.girata() else it }
 
     var treni by remember { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
-    var diSolito by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+    var diSolito by remember { mutableStateOf<Map<Int, PuntualitaFermata>>(emptyMap()) }
     var caricamento by remember { mutableStateOf(true) }
     var errore by remember { mutableStateOf(false) }
     var quando by remember { mutableStateOf<Long?>(null) }
@@ -328,6 +363,16 @@ fun SchermataLeTuePartenze(
         }
     }
 
+    var linea by remember(tratta?.id) { mutableStateOf<StatoLinea?>(null) }
+    // Cambia più piano del prossimo treno: si guarda ogni quattro minuti, solo se la pagina si vede.
+    MentreSiVede(tratta?.id, giro) {
+        if (tratta == null) return@MentreSiVede
+        while (true) {
+            linea = LineaAdesso.stato(app.viaggiaTreno, tratta.da, tratta.a, adessoMs())
+            delay(LineaAdesso.OGNI_MS)
+        }
+    }
+
     val scioperi = scioperiInArrivo(app)
     val mostrati = treni.take(quanti)
     val prossima = mostrati.firstOrNull()?.let { LeTuePartenze.corsa(it, treni.getOrNull(1), diSolito, preferiti) }
@@ -338,6 +383,7 @@ fun SchermataLeTuePartenze(
         a = tratta?.a?.nomeBello,
         aggiornato = quando?.let { SaluteFonti.aggiornati(it, breve = false) },
         vivo = quando?.let { SaluteFonti.vivi(it) } != false,
+        linea = linea,
         prossima = prossima,
         altre = altre,
         caricamento = caricamento,

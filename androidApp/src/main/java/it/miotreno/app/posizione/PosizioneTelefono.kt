@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import it.miotreno.core.stima.Posizione
+import it.miotreno.core.stima.Rilevamento
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** La posizione del telefono, una volta sola e solo quando la chiede l'utente. Non esce dal telefono. */
@@ -26,14 +27,23 @@ object PosizioneTelefono {
      * Prima l'ultima nota, se è di adesso; poi GPS e rete insieme, e vale la prima risposta abbastanza precisa: al chiuso il
      * GPS può non rispondere mai. Se non arriva niente, l'ultima nota di meno di 5 minuti fa.
      */
+    suspend fun attuale(context: Context): Posizione? = leggi(context)?.let { Posizione(it.latitude, it.longitude) }
+
+    /** Come [attuale], con la direzione e la velocità se il GPS le sa: per «Su che treno sono?». */
+    suspend fun rilevamento(context: Context): Rilevamento? = leggi(context)?.let { l ->
+        Rilevamento(
+            Posizione(l.latitude, l.longitude), l.time, if (l.hasAccuracy()) l.accuracy.toDouble() else 100.0,
+            if (l.hasBearing() && l.hasSpeed() && l.speed > 0f) l.bearing.toDouble() else null, if (l.hasSpeed()) l.speed.toDouble() else null,
+        )
+    }
+
     @SuppressLint("MissingPermission")
-    suspend fun attuale(context: Context): Posizione? {
+    private suspend fun leggi(context: Context): Location? {
         if (!permesso(context)) return null
         val lm = context.getSystemService(LocationManager::class.java) ?: return null
         val fornitori = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
             .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
-        val trovata = nota(lm, fornitori, 45_000L) ?: chiedi(context, lm, fornitori) ?: nota(lm, fornitori, 5 * 60_000L)
-        return trovata?.let { Posizione(it.latitude, it.longitude) }
+        return nota(lm, fornitori, 45_000L) ?: chiedi(context, lm, fornitori) ?: nota(lm, fornitori, 5 * 60_000L)
     }
 
     @SuppressLint("MissingPermission")

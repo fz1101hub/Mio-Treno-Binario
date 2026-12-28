@@ -106,7 +106,7 @@ struct VistaTabellone: View {
     @State private var tipo: TipoTabellone = .partenze
     @State private var filtro: TipoTreno = .tutti
     @State private var righe: [RigaTabellone] = []
-    @State private var diSolito: [Int32: KotlinInt] = [:]
+    @State private var diSolito: [Int32: PuntualitaFermata] = [:]
     @State private var quando: Int64?
     @State private var errore = false
     @State private var giro = 0
@@ -119,7 +119,7 @@ struct VistaTabellone: View {
         let preferita = ambiente.dati.preferita(codice: stazione.codice)
         ContenutoStazione(
             aggiornato: quando.map { t(.siAggiornaDaSolo, oraMinuti($0)) }, tipo: $tipo, filtro: $filtro,
-            righe: righe.map { SchedaStazioneKt.rigaStazione(r: $0, diSolito: diSolito[$0.numero]) },
+            righe: righe.map { SchedaStazioneKt.rigaStazione(r: $0, giorni: diSolito[$0.numero]) },
             caricamento: quando == nil && !errore, errore: errore,
             onRiga: { chiave in
                 guard let r = righe.first(where: { "\($0.codiceOrigine)/\($0.numero)/\($0.dataPartenzaMs)" == chiave }) else { return }
@@ -171,8 +171,8 @@ struct VistaTabellone: View {
             quando = adesso()
             errore = false
             if let s = await ArchivioPuntualita.shared.carica() {
-                var nuovo: [Int32: KotlinInt] = [:]
-                for r in trovate { nuovo[r.numero] = s.diSolito(numero: r.numero, codiceStazione: stazione.codice) }
+                var nuovo: [Int32: PuntualitaFermata] = [:]
+                for r in trovate { nuovo[r.numero] = s.fermata(numero: r.numero, stazione: stazione.codice)?.second }
                 diSolito = nuovo
             }
         } catch {

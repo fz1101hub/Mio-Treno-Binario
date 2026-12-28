@@ -6,6 +6,8 @@ import SwiftUI
 
 struct ContenutoGite: View {
     let da: String?
+    /// «A metà strada»: da dove parte l'altra persona; nil da soli.
+    var altra: String?
     let giorni: [SceltaPillola]
     @Binding var giorno: Int32
     @Binding var durata: Int32
@@ -13,6 +15,8 @@ struct ContenutoGite: View {
     let pagina: PaginaGite?
     var onDa: () -> Void = {}
     var onMeta: (RigaMeta) -> Void = { _ in }
+    var onAltra: () -> Void = {}
+    var onTogliAltra: () -> Void = {}
     @State private var aperti: Set<String> = []
 
     var body: some View {
@@ -32,6 +36,33 @@ struct ContenutoGite: View {
             }
             .buttonStyle(.plain)
             .scheda()
+            if let altra {
+                HStack(spacing: 8) {
+                    Button(action: onAltra) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(t(.metaAltraPersona)).font(.footnote).foregroundStyle(Binario.testo2)
+                            Text(altra).font(.body.weight(.semibold)).foregroundStyle(Binario.testo).multilineTextAlignment(.leading)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .accessibilityElement(children: .combine)
+                    }
+                    .buttonStyle(.plain)
+                    Button(action: onTogliAltra) {
+                        Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(Binario.testo2).frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(t(.metaTogli))
+                }
+                .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 6)
+                .scheda()
+            } else if da != nil {
+                Button(action: onAltra) {
+                    Label(t(.metaAggiungi), systemImage: "person.badge.plus").font(.subheadline.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
+                        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).padding(.horizontal, 4).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
             fila(t(.gitaGiorno), giorni, $giorno)
             fila(t(.gitaInTreno), SchedaGite.shared.durate(), $durata)
             fila(t(.gitaTornoEntro), SchedaGite.shared.rientri(), $entro)
@@ -40,7 +71,7 @@ struct ContenutoGite: View {
                     HStack {
                         Text(pagina.quante)
                         Spacer(minLength: 8)
-                        Text(t(.gitaUltimoRitorno))
+                        Text(pagina.colonna)
                     }
                     .font(.footnote).foregroundStyle(Binario.testo2)
                     .padding(.horizontal, 4).padding(.top, 4)
@@ -132,6 +163,8 @@ struct VistaGite: View {
     @State private var entro = SchedaGite.shared.ENTRO
     @State private var pagina: PaginaGite?
     @State private var cerca = false
+    @State private var altra: Stazione?
+    @State private var cercaAltra = false
 
     var body: some View {
         let _ = ambiente.stato
@@ -139,8 +172,9 @@ struct VistaGite: View {
         let giorni = SchedaGite.shared.giorni(adessoMs: adesso())
         let scelto = max(giorno, giorni.first?.valore ?? 0)
         ContenutoGite(
-            da: da?.nomeBello, giorni: giorni, giorno: Binding(get: { scelto }, set: { giorno = $0 }), durata: $durata, entro: $entro, pagina: pagina,
-            onDa: { cerca = true }, onMeta: { m in if let da { onApri(SchedaGite.shared.apri(da: da, giorno: scelto, m: m.meta)) } }
+            da: da?.nomeBello, altra: altra?.nomeBello, giorni: giorni, giorno: Binding(get: { scelto }, set: { giorno = $0 }), durata: $durata, entro: $entro, pagina: pagina,
+            onDa: { cerca = true }, onMeta: { m in if let da { onApri(SchedaGite.shared.apri(da: da, giorno: scelto, m: m.meta)) } },
+            onAltra: { cercaAltra = true }, onTogliAltra: { withAnimation(.snappy) { altra = nil; pagina = nil } }
         )
         .navigationTitle(t(.gitaTitolo))
         .navigationBarTitleDisplayMode(.inline)
@@ -154,11 +188,23 @@ struct VistaGite: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { cerca = false } } }
             }
         }
-        .task(id: "\(da?.codice ?? "")-\(scelto)-\(durata)-\(entro)") {
+        .sheet(isPresented: $cercaAltra) {
+            NavigationStack {
+                RicercaStazione(titolo: t(.metaAltraPersona), ancheOrario: true) { s in
+                    pagina = nil
+                    altra = s
+                    // In due si guarda più lontano: 90 minuti da Roma e da Milano non si toccano.
+                    durata = max(durata, SchedaGite.shared.DURATA_INSIEME)
+                    cercaAltra = false
+                }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { cercaAltra = false } } }
+            }
+        }
+        .task(id: "\(da?.codice ?? "")-\(altra?.codice ?? "")-\(scelto)-\(durata)-\(entro)") {
             guard let da else { return }
             while !Task.isCancelled {
                 guard let nuova = try? await SchedaGite.shared.pagina(
-                    da: da, giorno: scelto, durata: durata, entro: entro, preferenze: ambiente.dati.preferenzeViaggio, adessoMs: adesso()
+                    da: da, altra: altra, giorno: scelto, durata: durata, entro: entro, preferenze: ambiente.dati.preferenzeViaggio, adessoMs: adesso()
                 ), !Task.isCancelled else { return }
                 pagina = nuova
                 if !nuova.riprova { return }

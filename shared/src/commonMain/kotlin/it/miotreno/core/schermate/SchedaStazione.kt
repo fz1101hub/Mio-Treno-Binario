@@ -2,6 +2,7 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.RigaTabellone
+import it.miotreno.core.puntualita.PuntualitaFermata
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 
@@ -43,8 +44,9 @@ data class RigaStazione(
     val tipo: TipoTreno,
 )
 
-/** Da una riga di ViaggiaTreno (o Italo) alla riga della tavola; «di solito» per i treni non ancora partiti. */
-fun rigaStazione(r: RigaTabellone, diSolito: Int?): RigaStazione {
+/** Da una riga di ViaggiaTreno (o Italo) alla riga della tavola; ritardo e binario «di solito» finché quelli veri non si sanno. */
+fun rigaStazione(r: RigaTabellone, giorni: PuntualitaFermata?): RigaStazione {
+    val diSolito = giorni?.ritardoSolito
     val effettivo = r.binarioEffettivo
     val programmato = r.binarioProgrammato
     val cambiato = effettivo != null && programmato != null && effettivo != programmato
@@ -54,7 +56,10 @@ fun rigaStazione(r: RigaTabellone, diSolito: Int?): RigaStazione {
         chiave = "${r.codiceOrigine}/${r.numero}/${r.dataPartenzaMs}",
         ora = r.orario,
         luogo = NomiStazioni.bello(r.luogo),
-        treno = r.impresa?.let { "${impresaBella(it)} · ${r.sigla}" } ?: r.sigla,
+        treno = listOfNotNull(
+            r.impresa?.let { impresaBella(it) }, r.sigla,
+            giorni?.diSolitoAlBinario?.breve.takeIf { effettivo == null && programmato == null && !r.soppresso },
+        ).joinToString(" · "),
         binario = effettivo ?: programmato,
         statoBinario = when {
             cambiato -> StatoBinario.CAMBIATO

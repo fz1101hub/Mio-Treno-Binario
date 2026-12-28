@@ -2,6 +2,7 @@ package it.miotreno.app.ui
 
 import android.widget.Toast
 import androidx.compose.runtime.mutableLongStateOf
+import it.miotreno.core.puntualita.PuntualitaFermata
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.schermate.LeTuePartenze
 import it.miotreno.core.schermate.Mattino
@@ -254,7 +255,7 @@ fun SchermataMattino(
     var treni by remember(tratta?.id) { mutableStateOf<List<ProssimoTreno>>(emptyList()) }
     var treniMs by remember(tratta?.id) { mutableLongStateOf(0L) }
     var errore by remember(tratta?.id) { mutableStateOf(false) }
-    var diSolito by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+    var diSolito by remember { mutableStateOf<Map<Int, PuntualitaFermata>>(emptyMap()) }
     var piedi by remember(tratta?.id) { mutableStateOf<Int?>(null) }
     var meteo by remember(tratta?.id) { mutableStateOf<MeteoVista?>(null) }
     var lineaAvviso by remember(tratta?.id) { mutableStateOf<AvvisoMattino?>(null) }

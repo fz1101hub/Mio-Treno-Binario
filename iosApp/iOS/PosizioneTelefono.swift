@@ -28,6 +28,16 @@ final class PosizioneTelefono: NSObject, CLLocationManagerDelegate {
         return Posizione(lat: dove.coordinate.latitude, lon: dove.coordinate.longitude)
     }
 
+    /// Come [attuale], con l'ora, la direzione e la velocità: per «Su che treno sono?». Con la posizione approssimativa non si può dire.
+    func rilevamento() async -> Rilevamento? {
+        guard let dove = await posizione(secondi: 12), dove.horizontalAccuracy >= 0, dove.horizontalAccuracy <= 3000 else { return nil }
+        return Rilevamento(
+            dove: Posizione(lat: dove.coordinate.latitude, lon: dove.coordinate.longitude), quandoMs: Int64(dove.timestamp.timeIntervalSince1970 * 1000),
+            precisioneMetri: dove.horizontalAccuracy, direzione: dove.course >= 0 && dove.speed > 0 ? KotlinDouble(double: dove.course) : nil,
+            velocita: dove.speed >= 0 ? KotlinDouble(double: dove.speed) : nil
+        )
+    }
+
     private func posizione(secondi: Double) async -> CLLocation? {
         if gestore.authorizationStatus == .notDetermined {
             await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in

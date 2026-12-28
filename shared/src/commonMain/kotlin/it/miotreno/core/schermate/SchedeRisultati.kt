@@ -30,9 +30,11 @@ import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 
 // Quello che si vede nei risultati, uguale su Android e iPhone: ogni piattaforma lo disegna con il suo stile.
 
@@ -75,6 +77,8 @@ data class SchedaRisultato(
     val preferita: Boolean = false,
     /** «Porta a porta»: la strada in città; senza treni è tutto il viaggio. */
     val urbano: StradaUrbana? = null,
+    /** «Arrivo entro»: «L'ultimo comodo · arrivi 12 min prima». */
+    val entro: EtichettaEntro? = null,
 )
 
 internal fun nomeLungo(t: TrattoVivo): String {
@@ -214,6 +218,9 @@ data class RigaRisultato(
     /** C'è almeno un treno: un viaggio solo di metro e bus non si mette fra i preferiti. */
     var conTreno: Boolean = true
         internal set
+
+    /** «Arrivo entro»: «L'ultimo comodo · arrivi 12 min prima». */
+    var entro: EtichettaEntro? = null
 }
 
 fun rigaDa(v: SoluzioneViva, preferita: Boolean): RigaRisultato {
@@ -319,6 +326,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     suspend fun cerca(
         da: Stazione, a: Stazione, partenzaMs: Long, dalTelefono: List<Soluzione>, statistiche: StatistichePuntualita?,
     ): Boolean {
+        entroMs = null
         ids = null
         pagine = 0
         porta = (da to a).takeIf { Luogo.vale(da.codice) || Luogo.vale(a.codice) }
@@ -342,6 +350,72 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val idA = leFrecce.idDi(a) ?: return null
         conId(idDa to idA)
         return leFrecce.soluzioni(idDa, idA, partenzaMs)
+    }
+
+    /** «Arrivo entro»: l'ora a cui bisogna essere là; null se si cerca per ora di partenza. */
+    var entroMs: Long? = null
+        private set
+
+    /**
+     * «Devo essere a Milano entro le 9:30»: le ultime soluzioni che arrivano in tempo, dalla più comoda. Nessuna fonte cerca per ora
+     * di arrivo: si chiede da un po' prima, quanto lo dice l'orario sul telefono ([ArrivoEntro.ultime]). I treni di lefrecce.it
+     * restano quelli che dà lei; il telefono aggiunge Italo e le ferrovie regionali. Falso se non risponde nessuno.
+     */
+    @Throws(Exception::class)
+    suspend fun cercaEntro(da: Stazione, a: Stazione, entroMs: Long, statistiche: StatistichePuntualita?): Boolean {
+        this.entroMs = entroMs
+        val adesso = adessoMs()
+        if (Luogo.vale(da.codice) || Luogo.vale(a.codice)) return cercaEntroPorta(da, a, entroMs, adesso, statistiche)
+        porta = null
+        ids = null
+        val calcolo = ProssimiTreni.calcolo
+        fun telefono(ms: Long) = calcolo?.soluzioni(da.codice, a.codice, ms).orEmpty()
+        val (durata, dalTelefono) = withContext(Dispatchers.Default) {
+            val saggio = telefono(maxOf(adesso, entroMs - 3 * ORA_MS)).ifEmpty { telefono(maxOf(adesso, entroMs - 12 * ORA_MS)) }
+            val durata = saggio.minOfOrNull { it.arrivoMs - it.partenzaMs }
+            durata to if (durata == null) emptyList() else ArrivoEntro.ultime(adesso, entroMs, durata) { telefono(it) }
+        }
+        // La terza dal fondo dice da quando chiedere: su una linea fitta basta una pagina.
+        val stretta = dalTelefono.getOrNull(dalTelefono.size - 3)?.let { entroMs - it.partenzaMs - 74 * 60_000L } ?: durata
+        val dalSito = protetta {
+            var primaRisposta: List<Soluzione>? = null
+            ArrivoEntro.ultime(adesso, entroMs, stretta, dalTelefono.size.coerceIn(1, 3)) { ms ->
+                val coppia = ids
+                val pagina = if (coppia != null) leFrecce.soluzioni(coppia.first, coppia.second, ms) else daLeFrecce(da, a, ms) { ids = it }
+                if (primaRisposta == null) primaRisposta = pagina
+                pagina.orEmpty()
+            }.takeIf { primaRisposta != null }
+        }
+        val unite = UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono, Long.MAX_VALUE)
+        if (unite.isEmpty() && dalSito == null && durata == null) return false
+        return mostraEntro(da, a, unite, protetta { Risultati.arricchisci(viaggiaTreno, statistiche, unite.takeLast(ArrivoEntro.QUANTE)) })
+    }
+
+    private fun mostraEntro(da: Stazione, a: Stazione, unite: List<Soluzione>, vive: List<SoluzioneViva>?): Boolean {
+        trovate.clear()
+        trovate += (vive ?: return false).sortedByDescending { it.soluzione.partenzaMs }
+        arrivati(da, a)
+        fine = true
+        return unite.isEmpty() || trovate.isNotEmpty()
+    }
+
+    /** Con un indirizzo la strada in città cambia a ogni ora: si cerca avanti come al solito e si tiene quello che arriva in tempo. */
+    private suspend fun cercaEntroPorta(da: Stazione, a: Stazione, entroMs: Long, adesso: Long, statistiche: StatistichePuntualita?): Boolean {
+        porta = da to a
+        var risposta = false
+        for (ore in listOf(3L, 7L)) {
+            pagine = 0
+            fine = false
+            trovate.clear()
+            val inizio = maxOf(adesso, entroMs - ore * ORA_MS)
+            if (!primePorta(da, a, inizio, statistiche)) continue
+            risposta = true
+            while (!fine && (trovate.minOfOrNull { it.soluzione.arrivoMs - it.soluzione.partenzaMs } ?: 0L) + (prossimaPartenzaMs ?: entroMs) <= entroMs) altre(emptyList(), statistiche)
+            if (trovate.any { it.soluzione.arrivoMs <= entroMs } || inizio == adesso) break
+        }
+        if (!risposta) return false
+        val utili = trovate.filter { it.soluzione.arrivoMs <= entroMs }.sortedBy { it.soluzione.partenzaMs }.takeLast(ArrivoEntro.QUANTE)
+        return mostraEntro(da, a, utili.map { it.soluzione }, utili)
     }
 
     /** Gli indirizzi di «Porta a porta», o null se si cerca fra due stazioni. */
@@ -422,6 +496,8 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         /** Quante volte al massimo si caricano altre soluzioni scorrendo. */
         const val MASSIMO_PAGINE = 4
 
+        private const val ORA_MS = 3_600_000L
+
         /** Quanti viaggi solo con i mezzi della città. */
         private const val MASSIMO_IN_CITTA = 3
     }
@@ -446,14 +522,22 @@ object SceltaSoluzioni {
         mostrate(soluzioni, dati, da, a, filtro, tutti = false)
 
     /** [tutti]: anche i treni su cui l'abbonamento non vale («Mostra tutti»). */
-    fun mostrate(soluzioni: List<SoluzioneViva>, dati: DatiUtente, da: Stazione?, a: Stazione?, filtro: FiltroSoluzioni, tutti: Boolean): List<SoluzioneViva> {
+    fun mostrate(soluzioni: List<SoluzioneViva>, dati: DatiUtente, da: Stazione?, a: Stazione?, filtro: FiltroSoluzioni, tutti: Boolean): List<SoluzioneViva> =
+        mostrate(soluzioni, dati, da, a, filtro, tutti, entro = false)
+
+    /** [entro]: con «Arrivo entro» il primo dell'elenco è l'ultimo che arriva in tempo. */
+    fun mostrate(
+        soluzioni: List<SoluzioneViva>, dati: DatiUtente, da: Stazione?, a: Stazione?, filtro: FiltroSoluzioni, tutti: Boolean, entro: Boolean,
+    ): List<SoluzioneViva> {
         val preferenze = dati.preferenzeViaggio
         val conPreferenze = PreferenzeViaggio.applica(soluzioni.map { it.soluzione }, preferenze)
             .mapNotNull { s -> soluzioni.firstOrNull { it.soluzione === s } }
         val soloValidi = !tutti && soloValidi(dati, da, a)
         // Se l'abbonamento non vale su niente si mostrano tutti: «nessuna soluzione» farebbe credere che non ci siano treni.
         val valide = if (!soloValidi) conPreferenze else conPreferenze.filter { valido(it.soluzione) }.ifEmpty { conPreferenze }
-        return Risultati.filtra(valide, filtro).distinctBy { chiaveSoluzione(it.soluzione) }
+        val filtrate = Risultati.filtra(valide, filtro).distinctBy { chiaveSoluzione(it.soluzione) }
+        val perOra = entro && (filtro == FiltroSoluzioni.TUTTI || filtro == FiltroSoluzioni.DIRETTI)
+        return if (perOra) filtrate.sortedByDescending { it.soluzione.partenzaMs } else filtrate
     }
 
     /** Senza Frecce e Italo: ci vale un abbonamento regionale. */

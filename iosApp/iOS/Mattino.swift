@@ -156,7 +156,7 @@ struct VistaMattino: View {
     @EnvironmentObject private var ambiente: Ambiente
     let trattaId: String?
     @State private var treni: [ProssimoTreno] = []
-    @State private var diSolito: [KotlinInt: KotlinInt] = [:]
+    @State private var diSolito: [KotlinInt: PuntualitaFermata] = [:]
     @State private var piedi: Int32?
     @State private var meteo: MeteoVista?
     @State private var lineaAvviso: AvvisoMattino?

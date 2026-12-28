@@ -2,6 +2,17 @@
 
 package it.miotreno.app.ui
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import it.miotreno.core.stima.TrenoPossibile
+import it.miotreno.core.stima.SuCheTreno
+import it.miotreno.core.stima.EsitoSuCheTreno
 import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -65,20 +76,58 @@ import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
-/** Cerca un treno per numero e ne mostra l'andamento. */
+/** Cerca un treno per numero, o lo riconosce da dove si è. */
 @Composable
-fun SchermataTreno(onIndietro: () -> Unit, onCerca: (Int) -> Unit) {
-    val p = colori
+fun SchermataTreno(app: MioTrenoApp, onIndietro: () -> Unit, onCerca: (Int) -> Unit) {
+    val contesto = LocalContext.current
+    val ambito = rememberCoroutineScope()
+    val tastiera = LocalSoftwareKeyboardController.current
     var testo by rememberSaveable { mutableStateOf("") }
+    var cerco by remember { mutableStateOf(false) }
+    // Resta mentre si guarda un treno trovato: se non è lui si torna agli altri.
+    var esito by rememberSaveable(stateSaver = ricordo(EsitoSuCheTreno.serializer())) { mutableStateOf<EsitoSuCheTreno?>(null) }
     val campo = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { campo.requestFocus() } }
-    val cerca = { testo.trim().toIntOrNull()?.let(onCerca) }
+    // Tornando da un treno trovato la tastiera coprirebbe gli altri.
+    LaunchedEffect(Unit) { if (esito == null) runCatching { campo.requestFocus() } }
+    val riconosci: () -> Unit = {
+        tastiera?.hide()
+        cerco = true
+        ambito.launch {
+            val r = PosizioneTelefono.rilevamento(contesto)
+            esito = if (r == null) EsitoSuCheTreno("", emptyList(), Testi.t(Chiave.STIMA_NO_POSIZIONE)) else SuCheTreno.riconosci(app.viaggiaTreno, r)
+            cerco = false
+        }
+    }
+    val permesso = rememberPermesso(*PERMESSI_POSIZIONE) { dato -> if (dato) riconosci() }
+    ContenutoCercaTreno(
+        testo, { testo = it }, campo, cerco, esito,
+        onIndietro = onIndietro,
+        onCerca = { testo.trim().toIntOrNull()?.let(onCerca) },
+        onSuCheTreno = { if (PosizioneTelefono.permesso(contesto)) riconosci() else permesso() },
+        onTreno = onCerca,
+    )
+}
+
+/** La ricerca per numero e «Su che treno sono?», senza dati né posizione. */
+@Composable
+fun ContenutoCercaTreno(
+    testo: String,
+    onTesto: (String) -> Unit,
+    campo: FocusRequester,
+    cerco: Boolean,
+    esito: EsitoSuCheTreno?,
+    onIndietro: () -> Unit = {},
+    onCerca: () -> Unit = {},
+    onSuCheTreno: () -> Unit = {},
+    onTreno: (Int) -> Unit = {},
+) {
+    val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.CERCA_TRENO_NUMERO), onIndietro)
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             OutlinedTextField(
                 value = testo,
-                onValueChange = { nuovo -> testo = nuovo.filter { it.isDigit() }.take(6) },
+                onValueChange = { nuovo -> onTesto(nuovo.filter { it.isDigit() }.take(6)) },
                 label = { Text(Testi.t(Chiave.CERCA_TRENO)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
@@ -90,11 +139,62 @@ fun SchermataTreno(onIndietro: () -> Unit, onCerca: (Int) -> Unit) {
                 ),
                 leadingIcon = { Icon(Icone.Treno, contentDescription = null, tint = p.testo2, modifier = Modifier.size(22.dp)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { cerca() }),
+                keyboardActions = KeyboardActions(onSearch = { onCerca() }),
                 modifier = Modifier.fillMaxWidth().focusRequester(campo),
             )
-            PulsantePieno(Testi.t(Chiave.CERCA), { cerca() }, abilitato = testo.isNotBlank())
+            PulsantePieno(Testi.t(Chiave.CERCA), onCerca, abilitato = testo.isNotBlank())
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.barra)
+                    .clickable(enabled = !cerco, role = Role.Button, onClick = onSuCheTreno).padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icone.Mirino, contentDescription = null, tint = p.suTonale, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(Testi.t(Chiave.SU_CHE_TRENO), style = stile(15, FontWeight.Bold, p.testo))
+                    Text(Testi.t(if (cerco) Chiave.SU_CHE_TRENO_CERCO else Chiave.SU_CHE_TRENO_SOTTO), style = stile(12, colore = p.testo2))
+                }
+                Icon(if (esito == null) Icone.Avanti else Icone.Ricarica, contentDescription = null, tint = p.testo2, modifier = Modifier.size(20.dp))
+            }
+            if (cerco) Attesa()
+            else if (esito != null) TreniQui(esito, onTreno)
         }
+    }
+}
+
+@Composable
+private fun TreniQui(esito: EsitoSuCheTreno, onTreno: (Int) -> Unit) {
+    val p = colori
+    val messaggio = esito.messaggio
+    if (messaggio != null) {
+        Text(messaggio, style = stile(14, colore = p.testo2))
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TitoloSezioneLink(esito.titolo)
+        ElencoUnito { for (t in esito.treni) RigaTrenoQui(t) { onTreno(t.numero) } }
+        Text(Testi.t(Chiave.SU_CHE_TRENO_TOCCA), style = stile(13, colore = p.testo2))
+    }
+}
+
+@Composable
+private fun RigaTrenoQui(t: TrenoPossibile, onClick: () -> Unit) {
+    val p = colori
+    val descrizione = listOf(t.nome, t.verso, t.dove, ritardoAParole(t.ritardo, storico = false, soppresso = false)).joinToString(", ")
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).height(IntrinsicSize.Min).background(p.superficie).clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = descrizione
+                role = Role.Button
+            },
+    ) {
+        Column(Modifier.weight(1f).align(Alignment.CenterVertically).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(t.nome, style = stile(16, FontWeight.Medium, p.testo))
+            Text(t.verso.replaceFirstChar { it.uppercase() }, style = stile(14, colore = p.testo))
+            Text(t.dove.replaceFirstChar { it.uppercase() }, style = stile(12, colore = p.testo2))
+        }
+        DivisoreTratteggiato()
+        ColonnaRitardoTratta(t.ritardo, storico = false, soppresso = false)
     }
 }
 

@@ -7,6 +7,7 @@ struct SchedaRisultatoVista: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let e = r.entro { RigaEntro(e: e) }
             HStack(alignment: .center, spacing: 8) {
                 Text("\(r.parte) → \(r.arriva)").font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(Binario.testo)
                     .strikethrough(r.soppresso)
@@ -55,6 +56,23 @@ struct SchedaRisultatoVista: View {
     }
 }
 
+/// «L'ultimo comodo · arrivi 12 min prima», in cima alla scheda.
+private struct RigaEntro: View {
+    let e: EtichettaEntro
+
+    var body: some View {
+        let limite = e.comodita == .alLimite
+        let colore = limite ? Binario.avviso : e.comodita == .ultimo ? Binario.verdeTesto : Binario.testo2
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: limite ? "exclamationmark.triangle.fill" : "clock").accessibilityHidden(true)
+            (Text(e.titolo).fontWeight(.semibold) + Text(" · " + e.testo))
+        }
+        .font(.footnote)
+        .foregroundStyle(colore)
+        .padding(.bottom, 2)
+    }
+}
+
 struct ContenutoRisultati: View {
     let aggiornato: String?
     @Binding var filtro: FiltroSoluzioni
@@ -70,6 +88,8 @@ struct ContenutoRisultati: View {
     /// «5 treni nascosti: l'abbonamento non vale…».
     var nascosti: String?
     var nota = t(.fonteLeFrecce)
+    /// Che cosa dire se non c'è niente: con «Arrivo entro», che nessun treno arriva in tempo.
+    var nessuna = t(.nessunaSoluzione)
     var onMostraTutti: () -> Void = {}
     var onRiga: (String) -> Void = { _ in }
     var onPreferita: (String) -> Void = { _ in }
@@ -107,7 +127,7 @@ struct ContenutoRisultati: View {
                     // Il filtro non mostra niente, ma i treni dopo possono andare bene: si continua a cercare.
                     StatoVuoto(caso: .attesa).task(id: arrivate) { onAltre() }
                 } else if righe.isEmpty {
-                    StatoVuoto(caso: .testo(t(.nessunaSoluzione)))
+                    StatoVuoto(caso: .testo(nessuna))
                 }
                 ForEach(righe, id: \.chiave) { r in
                     Button { onRiga(r.chiave) } label: { SchedaRisultatoVista(r: r) }
@@ -166,16 +186,23 @@ struct VistaRisultati: View {
         let _ = ambiente.stato
         let verso = piano.verso
         let r = questa
-        let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a, filtro: filtro, tutti: tutti)
+        let mostrate = SceltaSoluzioni.shared.mostrate(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a, filtro: filtro, tutti: tutti, entro: verso.entro)
+        let entroMs = verso.entro ? r.ricerca?.entroMs?.int64Value : nil
+        let etichette = entroMs.map { ArrivoEntro.shared.etichette(soluzioni: mostrate, entroMs: $0) } ?? [:]
         ContenutoRisultati(
             aggiornato: r.quando == nil ? nil : r.ricerca?.aggiornati,
             filtro: $filtro,
             ritorno: piano.andataRitorno ? $piano.alRitorno : nil,
-            righe: mostrate.map { SchedeRisultatiKt.rigaDa(v: $0, preferita: SceltaSoluzioni.shared.preferita(s: $0.soluzione, dati: ambiente.dati)) },
+            righe: mostrate.map { v in
+                let riga = SchedeRisultatiKt.rigaDa(v: v, preferita: SceltaSoluzioni.shared.preferita(s: v.soluzione, dati: ambiente.dati))
+                riga.entro = etichette[riga.chiave]
+                return riga
+            },
             avviso: ambiente.dati.attiva(funzione: .salaBlu) || ambiente.dati.preferenzeViaggio.sedia ? t(.salaBluPromemoria) : nil,
             caricamento: r.caricamento, errore: r.errore, finite: r.finite, arrivate: r.soluzioni.count,
             nascosti: tutti ? nil : SceltaSoluzioni.shared.nascoste(soluzioni: r.soluzioni, dati: ambiente.dati, da: verso.da, a: verso.a),
-            nota: SceltaSoluzioni.shared.nota(soluzioni: r.soluzioni, ricerca: r.ricerca), onMostraTutti: { tutti = true },
+            nota: SceltaSoluzioni.shared.nota(soluzioni: r.soluzioni, ricerca: r.ricerca),
+            nessuna: entroMs.map { ArrivoEntro.shared.nessuna(entroMs: $0) } ?? t(.nessunaSoluzione), onMostraTutti: { tutti = true },
             onRiga: { chiave in aperta = trova(chiave) },
             onPreferita: { chiave in
                 guard let s = trova(chiave) else { return }
@@ -210,7 +237,7 @@ struct VistaRisultati: View {
 
     private var chiave: String {
         let v = piano.verso
-        let quando = "\(v.giorno) \(v.ora.map { "\($0.ora):\($0.minuto)" } ?? "")"
+        let quando = "\(v.giorno) \(v.ora.map { "\($0.ora):\($0.minuto)" } ?? "")\(v.entro ? " entro" : "")"
         return "\(v.da?.codice ?? "")-\(v.a?.codice ?? "")-\(quando)-\(questa.giro)-\(piano.andataRitorno && piano.alRitorno)"
     }
 
@@ -276,8 +303,13 @@ struct VistaRisultati: View {
         q.caricamento = true
         q.errore = false
         let partenza = verso.quandoMs()
-        let telefono = await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: partenza)
-        let riuscita = try? await r.cerca(da: da, a: a, partenzaMs: partenza, dalTelefono: telefono, statistiche: await ArchivioPuntualita.shared.carica())
+        let riuscita: KotlinBoolean?
+        if verso.entro {
+            riuscita = try? await r.cercaEntro(da: da, a: a, entroMs: partenza, statistiche: await ArchivioPuntualita.shared.carica())
+        } else {
+            let telefono = await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: partenza)
+            riuscita = try? await r.cerca(da: da, a: a, partenzaMs: partenza, dalTelefono: telefono, statistiche: await ArchivioPuntualita.shared.carica())
+        }
         if Task.isCancelled { return }
         q.errore = riuscita?.boolValue != true
         if !q.errore {

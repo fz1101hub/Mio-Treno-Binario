@@ -3,8 +3,10 @@ package it.miotreno.core.schermate
 import it.miotreno.core.citta.Punto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.gita.Gite
+import it.miotreno.core.gita.Incontro
 import it.miotreno.core.gita.Meta
 import it.miotreno.core.gita.SceltaGita
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.preferenze.TipoPreferenza
@@ -35,6 +37,8 @@ data class PaginaGite(
     val nota: String?,
     /** L'orario si sta ancora aprendo: si riprova fra poco. */
     val riprova: Boolean = false,
+    /** Che cos'è il numero a destra: «ultimo ritorno», o «insieme» quando ci si incontra in due. */
+    val colonna: String = Testi.t(Chiave.GITA_ULTIMO_RITORNO),
 )
 
 /** Che cosa chiedere a Pianifica: da dove, per dove, il giorno, l'ora dell'andata e il ritorno. */
@@ -76,14 +80,22 @@ object SchedaGite {
 
     /** Le mete da [da] nel [giorno] (da oggi), con al massimo [durata] minuti di treno e il ritorno entro le [entro]. */
     @Throws(Exception::class)
-    suspend fun pagina(da: Stazione, giorno: Int, durata: Int, entro: Int, preferenze: PreferenzeViaggio, adessoMs: Long): PaginaGite = withContext(Dispatchers.Default) {
+    suspend fun pagina(da: Stazione, giorno: Int, durata: Int, entro: Int, preferenze: PreferenzeViaggio, adessoMs: Long): PaginaGite =
+        pagina(da, null, giorno, durata, entro, preferenze, adessoMs)
+
+    /** Con [altra], la stazione di un'altra persona, i posti a metà strada fra i due. */
+    @Throws(Exception::class)
+    suspend fun pagina(da: Stazione, altra: Stazione?, giorno: Int, durata: Int, entro: Int, preferenze: PreferenzeViaggio, adessoMs: Long): PaginaGite = withContext(Dispatchers.Default) {
         val o = ProssimiTreni.calcolo?.orario
         val nodo = o?.nodo(da.codice)
-        if (o == null || nodo == null) return@withContext PaginaGite("", emptyList(), Testi.t(if (o == null) Chiave.GITA_SENZA_ORARIO else Chiave.GITA_STAZIONE_IGNOTA), null, riprova = o == null)
+        if (o == null || nodo == null || altra != null && o.nodo(altra.codice) == null) {
+            return@withContext PaginaGite("", emptyList(), Testi.t(if (o == null) Chiave.GITA_SENZA_ORARIO else Chiave.GITA_STAZIONE_IGNOTA), null, riprova = o == null)
+        }
         val oggi = OraRoma.daEpoch(adessoMs)
         val dalle = if (giorno == 0) maxOf(INIZIO, oggi.ora * 60 + oggi.minuto + PRIMA_DI_PARTIRE) else INIZIO
         val evitati = TipoPreferenza.entries.filterTo(HashSet()) { preferenze.stato(it) == PreferenzeViaggio.EVITATO }
         val scelta = SceltaGita(da, OraRoma.giorniDaData(oggi.anno, oggi.mese, oggi.giorno).toInt() + giorno, dalle, entro * 60, durata, evitati)
+        if (altra != null) return@withContext insieme(Gite.aMetaStrada(o, scelta, altra), altra, evitati.isNotEmpty())
         val mete = Gite.cerca(o, scelta)
         val limiti = SOGLIE.filter { it < durata } + durata
         val gruppi = limiti.mapIndexedNotNull { i, massimo ->
@@ -96,6 +108,27 @@ object SchedaGite {
             messaggio = if (mete.isEmpty()) Testi.t(Chiave.GITA_NESSUNA) else null, nota = listOfNotNull(Chiave.GITA_NOTA, Chiave.GITA_SENZA_EVITATI.takeIf { evitati.isNotEmpty() }, Chiave.GITA_INCOMPLETA.takeIf { incompleto }).joinToString(" ", transform = Testi::t),
         )
     }
+
+    /** I posti a metà strada: quanto ci mette ognuno, e quanto tempo restano insieme. */
+    private fun insieme(incontri: List<Incontro>, altra: Stazione, evitati: Boolean): PaginaGite {
+        val righe = incontri.map { i ->
+            val nome = i.mia.stazione.nomeBello
+            val sotto = Testi.t(Chiave.META_TU, Formati.durataCorta(i.mia.minuti), OraRoma.oraMinuti(i.mia.andata.parteMs)) + "\n" +
+                Testi.t(Chiave.META_ALTRA, NomiStazioni.citta(altra.nomeBello), Formati.durataCorta(i.altra.minuti), OraRoma.oraMinuti(i.altra.andata.parteMs))
+            val tempo = Formati.durataCorta(i.insieme)
+            RigaMeta(i.mia, nome, sotto, tempo, Testi.t(Chiave.META_INSIEME), listOf(nome, sotto.replace("\n", ", "), tempo + " " + Testi.t(Chiave.META_INSIEME)).joinToString(", "))
+        }
+        return PaginaGite(
+            quante = Testi.t(if (righe.size == 1) Chiave.META_UN_POSTO else Chiave.META_POSTI, righe.size.toString()),
+            gruppi = if (righe.isEmpty()) emptyList() else listOf(GruppoMete(Testi.t(Chiave.META_TITOLO), righe)),
+            messaggio = if (righe.isEmpty()) Testi.t(Chiave.META_NESSUNA) else null,
+            nota = listOfNotNull(Chiave.META_NOTA, Chiave.GITA_SENZA_EVITATI.takeIf { evitati }).joinToString(" ", transform = Testi::t),
+            colonna = Testi.t(Chiave.META_COLONNA),
+        )
+    }
+
+    /** Con due persone si cerca più lontano. */
+    const val DURATA_INSIEME = 180
 
     private fun riga(m: Meta): RigaMeta {
         val nome = m.stazione.nomeBello

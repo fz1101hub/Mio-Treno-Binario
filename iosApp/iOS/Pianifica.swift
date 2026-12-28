@@ -26,6 +26,15 @@ final class PianoViaggio: ObservableObject {
     }
     /// nil = adesso.
     @Published var ora: (ora: Int32, minuto: Int32)?
+    /// [ora] è quella entro cui arrivare («Arrivo entro»), non quella di partenza.
+    @Published var entro = false
+
+    /// L'ora scelta; con [entro] un'ora di oggi già passata è di domani.
+    func scegli(ora scelta: (ora: Int32, minuto: Int32)?, entro: Bool) {
+        ora = scelta
+        self.entro = entro && scelta != nil
+        if let scelta, entro { giorno = SchedaPianifica.shared.giornoEntro(giorno: giorno, ora: scelta.ora, minuto: scelta.minuto, adessoMs: adesso()) }
+    }
     /// «Andata e ritorno» invece di «Solo andata».
     @Published var andataRitorno = false
     /// Nei risultati di un'andata e ritorno si guarda il ritorno.
@@ -43,17 +52,18 @@ final class PianoViaggio: ObservableObject {
         let a: Stazione?
         let giorno: Int32
         let ora: (ora: Int32, minuto: Int32)?
+        var entro = false
 
         fileprivate var h: KotlinInt? { ora.map { KotlinInt(int: $0.ora) } }
         fileprivate var m: KotlinInt? { ora.map { KotlinInt(int: $0.minuto) } }
 
         func quandoMs() -> Int64 { SchedaPianifica.shared.quandoMs(giorno: giorno, ora: h, minuto: m, adessoMs: adesso()) }
         func sotto(andataRitorno: Bool) -> String {
-            SchedaPianifica.shared.sottoRisultati(giorno: giorno, ora: h, minuto: m, andataRitorno: andataRitorno, adessoMs: adesso())
+            SchedaPianifica.shared.sottoRisultati(giorno: giorno, ora: h, minuto: m, entro: entro, andataRitorno: andataRitorno, adessoMs: adesso())
         }
     }
 
-    private var andata: Verso { Verso(da: da, a: a, giorno: giorno, ora: ora) }
+    private var andata: Verso { Verso(da: da, a: a, giorno: giorno, ora: ora, entro: entro) }
 
     /// Quando si torna, mai prima dell'andata; nil con «Solo andata».
     var ritorno: QuandoTorno? {
@@ -86,6 +96,7 @@ final class PianoViaggio: ObservableObject {
         a = g.a
         giorno = g.giorno
         ora = (g.ora, g.minuto)
+        entro = false
         andataRitorno = true
         alRitorno = false
         tornaScelto = g.ritorno
@@ -94,13 +105,14 @@ final class PianoViaggio: ObservableObject {
     func subito() {
         giorno = 0
         ora = nil
+        entro = false
         andataRitorno = false
         alRitorno = false
     }
 
     var testoGiorno: String { SchedaPianifica.shared.testoGiorno(giorno: giorno, adessoMs: adesso()) }
     var testoOra: String {
-        SchedaPianifica.shared.testoOra(ora: ora.map { KotlinInt(int: $0.ora) }, minuto: ora.map { KotlinInt(int: $0.minuto) })
+        SchedaPianifica.shared.campoOra(ora: ora.map { KotlinInt(int: $0.ora) }, minuto: ora.map { KotlinInt(int: $0.minuto) }, entro: entro)
     }
 }
 
@@ -293,11 +305,11 @@ struct VistaPianifica: View {
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { foglio = nil } } }
                 }
             case .giorno: FoglioGiorno(giorno: $piano.giorno)
-            case .ora: FoglioOra(ora: $piano.ora)
+            case .ora: FoglioOra(ora: piano.ora, entro: piano.entro) { piano.scegli(ora: $0, entro: $1) }
             case .giornoRitorno:
                 FoglioGiorno(giorno: Binding(get: { piano.ritorno?.giorno ?? 0 }, set: { piano.torna(giorno: $0) }), ritornoDal: piano.giorno)
             case .oraRitorno:
-                FoglioOra(ora: Binding(get: { piano.ritorno.map { ($0.ora, $0.minuto) } }, set: { o in if let o { piano.torna(ora: o.ora, minuto: o.minuto) } }), ritorno: true)
+                FoglioOra(ora: piano.ritorno.map { ($0.ora, $0.minuto) }, ritorno: true) { o, _ in if let o { piano.torna(ora: o.ora, minuto: o.minuto) } }
             }
         }
         .sheet(isPresented: $mostraDettatura, onDismiss: { dettatura.chiudi(usa: false) }) { FoglioDettatura(dettatura: dettatura) }
@@ -355,7 +367,7 @@ struct VistaPianifica: View {
     private func usa(_ frase: String) async {
         let r = Dettato.shared.interpreta(frase: frase)
         if let g = r.giorno { piano.giorno = g.int32Value }
-        if let o = r.ora, let h = o.first, let m = o.second { piano.ora = (h.int32Value, m.int32Value) }
+        if let o = r.ora, let h = o.first, let m = o.second { piano.scegli(ora: (h.int32Value, m.int32Value), entro: r.entro) }
         do {
             if r.da == nil, r.a == nil, r.giorno == nil, r.ora == nil { messaggio = t(.dettaNonCapita, frase) }
             if let nome = r.da {
@@ -418,37 +430,58 @@ private struct FoglioGiorno: View {
 }
 
 private struct FoglioOra: View {
-    @Binding var ora: (ora: Int32, minuto: Int32)?
-    /// Il ritorno ha sempre un'ora: «Adesso» è solo per l'andata.
+    let ora: (ora: Int32, minuto: Int32)?
+    /// Il ritorno ha sempre un'ora, di partenza: «Adesso» e «Arrivo entro» sono solo per l'andata.
     var ritorno = false
+    let onScelta: ((ora: Int32, minuto: Int32)?, Bool) -> Void
     @Environment(\.dismiss) private var chiudi
     @State private var scelta = Date()
+    @State private var entro: Bool
+
+    init(ora: (ora: Int32, minuto: Int32)?, entro: Bool = false, ritorno: Bool = false, onScelta: @escaping ((ora: Int32, minuto: Int32)?, Bool) -> Void) {
+        self.ora = ora
+        self.ritorno = ritorno
+        self.onScelta = onScelta
+        _entro = State(initialValue: entro)
+    }
 
     var body: some View {
         NavigationStack {
-            DatePicker("", selection: $scelta, displayedComponents: .hourAndMinute)
-                .datePickerStyle(.wheel)
-                .labelsHidden()
-                .environment(\.locale, Locale(identifier: "it_IT"))
+            VStack(spacing: 8) {
+                if !ritorno { SceltaEntro(entro: $entro).padding(.horizontal, 16) }
+                DatePicker("", selection: $scelta, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .environment(\.locale, Locale(identifier: "it_IT"))
+            }
                 .navigationTitle(t(ritorno ? .ritornoOra : .scegliOra))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        if ritorno { Button(t(.annulla)) { chiudi() } } else { Button(t(.adesso)) { ora = nil; chiudi() } }
+                        if ritorno { Button(t(.annulla)) { chiudi() } } else { Button(t(.adesso)) { onScelta(nil, false); chiudi() } }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(t(.fatto)) {
                             let p = Calendar.current.dateComponents([.hour, .minute], from: scelta)
-                            ora = (Int32(p.hour ?? 0), Int32(p.minute ?? 0))
+                            onScelta((Int32(p.hour ?? 0), Int32(p.minute ?? 0)), entro)
                             chiudi()
                         }
                     }
                 }
         }
-        .presentationDetents([.height(320)])
+        .presentationDetents([.height(ritorno ? 320 : 370)])
         .onAppear {
             if let ora { scelta = Calendar.current.date(bySettingHour: Int(ora.ora), minute: Int(ora.minuto), second: 0, of: Date()) ?? Date() }
         }
+    }
+}
+
+/// «Parto alle | Arrivo entro», sopra l'orologio.
+struct SceltaEntro: View {
+    @Binding var entro: Bool
+
+    var body: some View {
+        Selettore(voci: [VoceScelta(false, t(.partoAlle)), VoceScelta(true, t(.arrivoEntro))], scelta: $entro)
     }
 }
 

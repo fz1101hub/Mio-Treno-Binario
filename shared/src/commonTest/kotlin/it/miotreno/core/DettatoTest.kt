@@ -73,6 +73,31 @@ class DettatoTest {
     }
 
     @Test
+    fun arrivareEntro() {
+        fun d(frase: String) = Dettato.interpreta(frase, 5)
+        fun prova(frase: String, da: String?, a: String?, ora: Pair<Int, Int>?, entro: Boolean) {
+            val r = d(frase)
+            assertEquals(listOf<Any?>(da, a, ora, entro), listOf(r.da, r.a, r.ora, r.entro), frase)
+        }
+        prova("devo essere a Milano entro le 9:30", null, "Milano", 9 to 30, true)
+        prova("devo essere a Milano Centrale domani entro le 9 e mezza", null, "Milano Centrale", 9 to 30, true)
+        prova("da Pavia a Milano per le 8 e 15", "Pavia", "Milano", 8 to 15, true)
+        prova("da Roma devo arrivare a Firenze entro mezzogiorno", "Roma", "Firenze", 12 to 0, true)
+        prova("arrivare a Torino da Asti alle 18", "Asti", "Torino", 18 to 0, true)
+        prova("da Orte a Roma entro l'una", "Orte", "Roma", 13 to 0, true)
+        prova("I need to be in Milan by 9:30", null, "Milan", 9 to 30, true)
+        prova("from Pavia to Milan before 9 am", "Pavia", "Milan", 9 to 0, true)
+        prova("de Turin à Milan avant 9h", "Turin", "Milan", 9 to 0, true)
+        prova("de Roma a Milán antes de las 9", "Roma", "Milán", 9 to 0, true)
+        prova("von Verona nach Trient bis 9 Uhr", "Verona", "Trient", 9 to 0, true)
+        prova("de Roma para Milão até às 9", "Roma", "Milão", 9 to 0, true)
+        // Senza un'ora non c'è niente entro cui arrivare; «alle» da solo resta l'ora di partenza.
+        prova("voglio arrivare a Bologna", null, "Bologna", null, false)
+        prova("da Roma a Milano alle 9", "Roma", "Milano", 9 to 0, false)
+        prova("per Milano Centrale alle 17:45", null, "Milano Centrale", 17 to 45, false)
+    }
+
+    @Test
     fun laNotteIlMezzogiornoEIMinuti() {
         fun d(frase: String, ora: Int = 21) = Dettato.interpreta(frase, 5, ora).let { it.giorno to it.ora }
         assertEquals(1 to (2 to 0), d("stanotte alle 2 da Roma a Napoli"))

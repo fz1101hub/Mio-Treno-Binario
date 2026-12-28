@@ -14,6 +14,8 @@ data class RicercaDettata(
     val giorno: Int?,
     /** Ora e minuti; null = adesso. */
     val ora: Pair<Int, Int>?,
+    /** «Devo essere a Milano entro le 9:30»: l'ora è quella di arrivo. */
+    val entro: Boolean = false,
 )
 
 object Dettato {
@@ -45,6 +47,18 @@ object Dettato {
     private val ORA = Regex(
         "(?<=\\s)(?:alle|all'|verso le|dopo le|at|around|after|à|vers|après|a las|a la|sobre las|um|gegen|ab|nach|às|as|depois das)\\s*(\\d{1,2})" +
             "(?:\\s*(?:[:.]|h|uhr|heures?|horas?|e|and|et|y|und)?\\s*(\\d{2})|\\s+(?:e|and|et|y|und)\\s+(\\d))?\\s*(?:h|uhr|heures?|horas?|o'clock)?(?=\\s|$|am|pm|a\\.m|p\\.m)",
+        RegexOption.IGNORE_CASE,
+    )
+    /** «Entro le 9», «per le 9», «by 9», «avant 9h», «antes de las 9», «bis 9 Uhr», «até às 9»: poi si legge come «alle 9». */
+    private val ENTRO = Regex(
+        "(?<=\\s)(?:entro (?:le|l')|entro|per le|by|before|no later than|avant|antes de las?|para las?|bis|vor|até às|até as|até|antes das)\\s*(?=\\d)", RegexOption.IGNORE_CASE,
+    )
+    private val ENTRO_MEZZOGIORNO = Regex("(?<=\\s)(?:entro|per|before|by|avant|antes del?|bis|vor|até ao?|antes do)\\s+(mezzogiorno|noon|midi|mediodía|mittags?|meio-dia)(?=\\s)", RegexOption.IGNORE_CASE)
+
+    /** «Devo essere a Milano alle 9», «arrivare a Milano alle 9»: anche così l'ora è quella di arrivo. Le parole si tolgono dai nomi. */
+    private val ARRIVARE = Regex(
+        "(?<=\\s)(?:(?:devo|voglio|vorrei|dobbiamo|vogliamo|per|I (?:need|have|want) to|I'd like to|je (?:dois|veux)|tengo que|quiero|ich (?:muss|will|möchte)|(?:tenho|quero)(?: de| que)?)\\s+)?" +
+            "(?:essere|arrivare|arrivo|arrivando|arrivi|be(?= (?:in|at) )|arrive|arriving|être|arriver|estar|llegar|chegar|ankommen|sein)(?=\\s)",
         RegexOption.IGNORE_CASE,
     )
     private val ORA_SOLA = Regex("\\b(\\d{1,2})[:.](\\d{2})\\b")
@@ -87,8 +101,15 @@ object Dettato {
     /** [oggi] è il giorno della settimana (1 lunedì … 7 domenica): serve per «lunedì»; [oraAdesso] per «stanotte». */
     fun interpreta(frase: String, oggi: Int, oraAdesso: Int = 12): RicercaDettata {
         var testo = " " + frase.trim().replace('’', '\'').replace(Regex("[,;!?]"), " ").replace(Regex("\\s+"), " ") + " "
+        testo = testo.replace(Regex("(?<=\\s)(?:entro|per) l'una(?=\\s)", RegexOption.IGNORE_CASE), "entro le 13")
         testo = testo.replace(Regex("(?<=\\s)all'una(?=\\s(?:di|della) notte)", RegexOption.IGNORE_CASE), "alle 1").replace(Regex("(?<=\\s)all'una(?=\\s)", RegexOption.IGNORE_CASE), "alle 13")
         fun togli(r: Regex): MatchResult? = r.find(testo)?.also { testo = testo.replaceRange(it.range, " ") }
+
+        // «Entro le 9:30» diventa «alle 9:30», e resta segnato che è un'ora di arrivo.
+        var entro = false
+        ENTRO_MEZZOGIORNO.find(testo)?.let { entro = true; testo = testo.replaceRange(it.range, "alle 12") }
+        ENTRO.find(testo)?.let { entro = true; testo = testo.replaceRange(it.range, "alle ") }
+        if (togli(ARRIVARE) != null) entro = true
 
         // L'ora per prima: le parole vicine («8 di sera») poi si tolgono dai nomi.
         var ora: Pair<Int, Int>? = null
@@ -146,7 +167,9 @@ object Dettato {
         val parole = testo.split(' ').filter { it.isNotEmpty() }
         val iDa = parole.indexOfFirst { it.lowercase() in PAROLE_DA }
         // Il primo «a» dopo il nome di partenza; se l'arrivo viene prima («a Bologna da Firenze»), il primo in assoluto.
-        fun arrivo(i: Int) = parole[i].lowercase() in PAROLE_A && !nelNome(parole, i)
+        // «Be in Milan by 9», «estar en Milán antes de las 9».
+        val versi = if (entro && parole.none { it.lowercase() in PAROLE_A }) listOf("in", "en", "em", "at") else PAROLE_A
+        fun arrivo(i: Int) = parole[i].lowercase() in versi && !nelNome(parole, i)
         val iA = parole.indices.firstOrNull { i -> arrivo(i) && (iDa < 0 || i > iDa + 1) }
             ?: parole.indices.firstOrNull { i -> arrivo(i) && i < iDa }
             ?: -1
@@ -177,7 +200,7 @@ object Dettato {
                 a = null
             }
         }
-        return RicercaDettata(pulisci(da), pulisci(a), giorno, ora)
+        return RicercaDettata(pulisci(da), pulisci(a), giorno, ora, entro && ora != null)
     }
 
     /** Toglie le parole di contorno rimaste attaccate ai nomi: «treno», «stazione di». */

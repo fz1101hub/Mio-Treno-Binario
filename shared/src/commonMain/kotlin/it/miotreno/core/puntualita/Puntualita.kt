@@ -3,6 +3,8 @@ package it.miotreno.core.puntualita
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
 import kotlin.math.roundToInt
 
 /**
@@ -24,6 +26,11 @@ data class PuntualitaFermata(
     val volteSulBinario: Int,
 ) {
     val entro5: Int get() = cumulativi.getOrElse(2) { 0 }
+
+    /** Il binario da cui passa quasi sempre: almeno sei volte su dieci, altrimenti «di solito» non vuol dire niente. */
+    val diSolitoAlBinario: BinarioSolito?
+        get() = binarioSolito?.takeIf { it.isNotBlank() && volteSulBinario >= StatistichePuntualita.MINIMO_CAMPIONI && volteSulBinario * 10 >= campioni * 6 }
+            ?.let { BinarioSolito(it, volteSulBinario, maxOf(campioni, volteSulBinario)) }
     val entro15: Int get() = cumulativi.getOrElse(4) { 0 }
 
     /**
@@ -41,6 +48,15 @@ data class PuntualitaFermata(
 
     /** Le volte in orario: entro 5 minuti per Frecce, Eurocity, Euronight e Italo, entro 15 per gli altri. */
     fun volteInOrario(categoria: String): Int = if (StatistichePuntualita.veloce(categoria)) entro5 else entro15
+}
+
+/** «Di solito bin. 8, 28 volte su 30»: si mostra solo finché il binario vero non si sa. */
+data class BinarioSolito(val binario: String, val volte: Int, val su: Int) {
+    /** «di solito bin. 8». */
+    val breve: String get() = Testi.t(Chiave.BINARIO_DI_SOLITO, binario)
+
+    /** «28 volte su 30». */
+    val conteggio: String get() = Testi.t(Chiave.BINARIO_DI_SOLITO_VOLTE, volte.toString(), su.toString())
 }
 
 data class PuntualitaTreno(

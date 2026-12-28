@@ -1,5 +1,8 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.EtichettaEntro
+import it.miotreno.core.schermate.Comodita
+import it.miotreno.core.schermate.ArrivoEntro
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -110,6 +113,8 @@ fun ContenutoRisultati(
     ancora: Boolean = false,
     /** I ritardi sono arrivati insieme agli orari. */
     vivo: Boolean = true,
+    /** Che cosa dire se non c'è niente: con «Arrivo entro», che nessun treno arriva in tempo. */
+    nessuna: String = Testi.t(Chiave.NESSUNA_SOLUZIONE),
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -206,7 +211,7 @@ fun ContenutoRisultati(
                     Attesa()
                 }
                 errore -> Messaggio(Testi.t(Chiave.ERRORE_RETE), Testi.t(Chiave.RIPROVA), azioni.onRiprova)
-                else -> Messaggio(Testi.t(Chiave.NESSUNA_SOLUZIONE))
+                else -> Messaggio(nessuna)
             }
         }
     }
@@ -216,7 +221,7 @@ fun ContenutoRisultati(
 internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, onPreferita: (() -> Unit)?) {
     val p = colori
     val urbano = s.urbano
-    val descrizione = listOfNotNull(urbano?.brevePrima).plus(s.tratti.map { t ->
+    val descrizione = listOfNotNull(s.entro?.let { it.titolo + ", " + it.testo }, urbano?.brevePrima).plus(s.tratti.map { t ->
         listOfNotNull(
             t.cambio?.let { listOfNotNull(it.titolo, it.sotto, it.storico).joinToString(", ") },
             t.treno, Testi.t(Chiave.ALLE_ORE, t.parte), t.da, t.binarioDa?.let { Testi.t(Chiave.BINARIO, it) },
@@ -231,6 +236,7 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
                     role = Role.Button
                 },
         ) {
+            s.entro?.let { FasciaEntro(it) }
             if (s.tratti.isEmpty()) RigheStrada(urbano?.prima.orEmpty(), onMappe = null) else urbano?.brevePrima?.let { FasciaStrada(it) }
             for (t in s.tratti) {
                 t.cambio?.let { FasciaCambioVista(it) }
@@ -273,6 +279,28 @@ internal fun SchedaSoluzioneTavola(s: SchedaRisultato, onDettagli: () -> Unit, o
                 )
             }
             LinkFreccia(Testi.t(Chiave.DETTAGLI), onDettagli, descrizione = Testi.t(Chiave.DETTAGLI_SOLUZIONE, parte))
+        }
+    }
+}
+
+/** «L'ultimo comodo · arrivi 12 min prima», sopra la scheda. */
+@Composable
+private fun FasciaEntro(e: EtichettaEntro) {
+    val p = colori
+    val (sfondo, testo) = when (e.comodita) {
+        Comodita.ULTIMO -> p.tonale to p.suTonale
+        Comodita.PRIMA -> p.neutroSfondo to p.testo2
+        Comodita.AL_LIMITE -> p.avvisoSfondo to p.avviso
+    }
+    Row(
+        Modifier.fillMaxWidth().background(sfondo).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(if (e.comodita == Comodita.AL_LIMITE) Icone.Allarme else Icone.Orologio, contentDescription = null, tint = testo, modifier = Modifier.size(18.dp))
+        Column {
+            Text(e.titolo, style = stile(13, FontWeight.Bold, testo))
+            Text(e.testo.replaceFirstChar { it.uppercase() }, style = stile(12, colore = testo))
         }
     }
 }
@@ -397,7 +425,7 @@ fun SchermataRisultati(
     val verso = piano.verso
     val da = verso.da
     val a = verso.a
-    val ricerca = remember(da?.codice, a?.codice, verso.giorno, verso.ora) { piano.ricerca(verso) { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
+    val ricerca = remember(da?.codice, a?.codice, verso.giorno, verso.ora, verso.entro) { piano.ricerca(verso) { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
     var soluzioni by remember(ricerca) { mutableStateOf(ricerca.soluzioni) }
     var caricamento by remember(ricerca) { mutableStateOf(ricerca.soluzioni.isEmpty()) }
     var errore by remember { mutableStateOf(false) }
@@ -421,7 +449,8 @@ fun SchermataRisultati(
         if (!chiesto && alle != null && ricerca.soluzioni.isNotEmpty() && adessoMs() - alle < 2 * 60_000L) return@LaunchedEffect
         caricamento = true
         val partenza = verso.quandoMs()
-        val riuscita = ricerca.cerca(da, a, partenza, app.soluzioniDalTelefono(da.codice, a.codice, partenza), app.puntualita())
+        val riuscita = if (verso.entro) ricerca.cercaEntro(da, a, partenza, app.puntualita())
+        else ricerca.cerca(da, a, partenza, app.soluzioniDalTelefono(da.codice, a.codice, partenza), app.puntualita())
         errore = !riuscita
         if (riuscita) {
             soluzioni = ricerca.soluzioni
@@ -439,15 +468,18 @@ fun SchermataRisultati(
     val stato by app.stato.collectAsStateWithLifecycle()
     val preferenze = remember(stato) { app.dati.preferenzeViaggioDa(stato) }
     val salaBlu = remember(stato) { app.dati.attiva(Funzione.SALA_BLU) } || preferenze.sedia
-    val mostrate = remember(stato, soluzioni, filtro, tutti) { SceltaSoluzioni.mostrate(soluzioni, app.dati, da, a, filtro, tutti) }
+    val mostrate = remember(stato, soluzioni, filtro, tutti) { SceltaSoluzioni.mostrate(soluzioni, app.dati, da, a, filtro, tutti, verso.entro) }
+    val entroMs = ricerca.entroMs.takeIf { verso.entro }
+    val etichette = remember(mostrate, entroMs) { entroMs?.let { ArrivoEntro.etichette(mostrate, it) }.orEmpty() }
 
     ContenutoRisultati(
         titolo = if (da != null && a != null) Luogo.titolo(da, a) else "",
-        sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, piano.andataRitorno, adessoMs()),
+        sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, verso.entro, piano.andataRitorno, adessoMs()),
         aggiornato = quando?.let { ricerca.aggiornati },
         vivo = ricerca.vivi,
         filtro = filtro,
-        schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici) },
+        schede = mostrate.map { v -> schedaDa(v, SceltaSoluzioni.preferita(v.soluzione, app.dati), preferenze.bici).copy(entro = etichette[chiaveSoluzione(v.soluzione)]) },
+        nessuna = if (entroMs != null) ArrivoEntro.nessuna(entroMs) else Testi.t(Chiave.NESSUNA_SOLUZIONE),
         caricamento = caricamento,
         errore = errore,
         avviso = if (salaBlu) Testi.t(Chiave.SALA_BLU_PROMEMORIA) else null,

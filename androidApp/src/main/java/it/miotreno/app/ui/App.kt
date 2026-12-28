@@ -96,6 +96,8 @@ fun AppMioTreno(app: MioTrenoApp) {
     // «Bus e metro» in Partenze: se la si guarda, il luogo cercato (null: dove si è) e la fermata aperta.
     var conBus by rememberSaveable { mutableStateOf(false) }
     var gitaDa by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
+    // «A metà strada»: da dove parte l'altra persona.
+    var gitaAltra by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var luogoFermate by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var fermataAperta by rememberSaveable(stateSaver = ricordo(FermataSalvata.serializer())) { mutableStateOf<FermataSalvata?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
@@ -272,6 +274,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             "stazione" -> Chiave.SEG_STAZIONE
                             "indirizzoCasa" -> Chiave.ULTIMO_INDIRIZZO_CASA
                             "gita" -> Chiave.GITA_PARTO_DA
+                            "gitaAltra" -> Chiave.META_ALTRA_PERSONA
                             else -> Chiave.PARTENZA_DA
                         },
                     ),
@@ -293,6 +296,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             "stazione" -> apriStazione(s)
                             "indirizzoCasa" -> dati.indirizzoCasa = TornoACasa.indirizzo(s)
                             "gita" -> gitaDa = s
+                            "gitaAltra" -> gitaAltra = s
                             else -> piano.da = s
                         }
                         if (campo == "nuovaDa") {
@@ -508,6 +512,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                     app = app,
                     da = gitaDa ?: remember(stato) { SchedaGite.partenza(dati) },
                     onDa = { nav.vai("scegli/gita") },
+                    altra = gitaAltra,
+                    onAltra = { nav.vai("scegli/gitaAltra") },
+                    onTogliAltra = { gitaAltra = null },
                     onApri = { g ->
                         if (nav.currentDestination?.route != "gita") return@SchermataGite
                         piano.apri(g)
@@ -586,7 +593,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                 SchermataSpese730(app = app, stato = stato, onAggiungi = { nav.vai("abbonamento/nuovo") }, onIndietro = { nav.indietro() })
             }
             composable("treno") {
-                SchermataTreno(onIndietro = { nav.indietro() }, onCerca = { n -> nav.vai("trenoNumero/$n") })
+                SchermataTreno(app, onIndietro = { nav.indietro() }, onCerca = { n -> nav.vai("trenoNumero/$n") })
             }
             composable("trenoNumero/{numero}") { voceTreno ->
                 val numero = voceTreno.arguments?.getString("numero")?.toIntOrNull() ?: 0

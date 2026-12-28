@@ -27,6 +27,17 @@ import it.miotreno.app.ui.ContenutoGite
 import it.miotreno.app.ui.ContenutoUltimo
 import it.miotreno.app.ui.ScelteGita
 import it.miotreno.app.ui.colori
+import it.miotreno.core.stima.TrenoPossibile
+import it.miotreno.core.stima.EsitoSuCheTreno
+import it.miotreno.core.schermate.StatoLinea
+import it.miotreno.core.schermate.LivelloLinea
+import it.miotreno.core.schermate.EtichettaEntro
+import it.miotreno.core.schermate.Comodita
+import it.miotreno.core.puntualita.BinarioSolito
+import it.miotreno.app.ui.SceltaEntro
+import it.miotreno.app.ui.ContenutoCercaTreno
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.remember
 import it.miotreno.core.gita.Meta
 import it.miotreno.core.gita.TrenoGita
 import it.miotreno.core.schermate.ContoVista
@@ -830,6 +841,89 @@ class SchermateTest {
                 null, null,
             ),
             AzioniGita(),
+        )
+    }
+
+    @Test
+    fun metaStrada() = foto("M3-MetaStrada", null) {
+        fun posto(nome: String, io: String, altra: String, insieme: String) = RigaMeta(
+            Meta(Stazione(nome, nome), 0, TrenoGita("", 0L, 0L), TrenoGita("", 0L, 0L)), nome, io + "\n" + altra, insieme, "insieme", nome,
+        )
+        ContenutoGite(
+            ScelteGita("Roma Termini", listOf("Oggi", "Domani", "mar 29", "mer 30", "gio 31").mapIndexed { i, n -> SceltaPillola(i, n) }, 2, 180, 22, "Milano Centrale"),
+            PaginaGite(
+                "2 posti per incontrarvi",
+                listOf(
+                    GruppoMete("A metà strada", listOf(
+                        posto("Firenze S. M. Novella", "Tu 1h 35m · parti alle 7:21", "Da Milano 1h 51m · parte alle 7:09", "10h 51m"),
+                        posto("Bologna Centrale", "Tu 2h 3m · parti alle 7:00", "Da Milano 1h 5m · parte alle 7:59", "10h 29m"),
+                    )),
+                ),
+                null, Testi.t(Chiave.META_NOTA), colonna = "tempo insieme",
+            ),
+            AzioniGita(),
+        )
+    }
+
+    @Test
+    fun arrivoEntro() = foto("M3-ArrivoEntro", 0) {
+        fun scheda(chiave: String, treno: String, parte: String, arriva: String, ritardo: Int, e: EtichettaEntro?) = SchedaRisultato(
+            chiave, listOf(TrattoScheda(treno, parte, "Pavia", null, StatoBinario.PREVISTO, null, arriva, "Milano Centrale", null, ritardo, true, false, "27/30 in orario")),
+            "35 min", "Diretto", null, "da 4,60 €", entro = e,
+        )
+        ContenutoRisultati(
+            titolo = "Pavia → Milano",
+            sottotitolo = "Domani entro le 9:30 · Solo andata",
+            aggiornato = "Tempo reale · aggiornati alle 21:28",
+            filtro = FiltroSoluzioni.TUTTI,
+            schede = listOf(
+                scheda("1", "Regionale veloce 3020", "8:47", "9:25", 8, EtichettaEntro(Comodita.AL_LIMITE, Testi.t(Chiave.ENTRO_AL_LIMITE), "di solito arriva alle 9:33")),
+                scheda("2", "Intercity 653", "8:26", "9:01", 3, EtichettaEntro(Comodita.ULTIMO, Testi.t(Chiave.ENTRO_ULTIMO), "arrivi 29 min prima")),
+                scheda("3", "Frecciarossa 9710", "8:06", "8:36", 0, EtichettaEntro(Comodita.PRIMA, Testi.t(Chiave.ENTRO_QUELLO_PRIMA), "arrivi 54 min prima")),
+            ),
+            caricamento = false, errore = false, avviso = null, nota = null, azioni = AzioniRisultati(),
+        )
+    }
+
+    @Test
+    fun sceltaEntro() = foto("M3-SceltaEntro", null) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.padding(16.dp)) { SceltaEntro(true) {} }
+            ContenutoPianifica(da = "Pavia", a = "Milano Centrale", data = "Domani", ora = "Entro le 9:30", tratte = emptyList(), avvisiNuovi = false, azioni = AzioniPianifica())
+        }
+    }
+
+    @Test
+    fun suCheTreno() = foto("M3-SuCheTreno", null) {
+        ContenutoCercaTreno(
+            "", {}, remember { FocusRequester() }, false,
+            EsitoSuCheTreno(
+                Testi.t(Chiave.SU_CHE_TRENO_QUESTO),
+                listOf(
+                    TrenoPossibile(2357, "Regionale veloce 2357", "per Milano Centrale", "fra Pavia e Milano Rogoredo · prossima fermata 8:17", 3),
+                    TrenoPossibile(10454, "Regionale 10454", "per Milano Greco Pirelli", "fra Pavia e Milano Rogoredo · prossima fermata 8:26", null),
+                ),
+                null,
+            ),
+        )
+    }
+
+    @Test
+    fun binarioSolitoELinea() = foto("M3-BinarioSolito", 1) {
+        ContenutoPartenze(
+            da = "Roma Termini",
+            a = "Orte",
+            aggiornato = "Dati in tempo reale · aggiornati alle 17:28",
+            prossima = CorsaPartenza("p", "18:42", "Regionale 3274", "Orte", null, ritardo = 3, storico = true, binarioSolito = BinarioSolito("8", 28, 30)),
+            altre = listOf(
+                CorsaPartenza("1", "19:12", "Regionale 3276", "Orte", null, ritardo = 2, storico = true, binarioSolito = BinarioSolito("5", 21, 30)),
+                CorsaPartenza("2", "19:42", "Regionale 3278", "Orte", "7", ritardo = 0),
+            ),
+            caricamento = false,
+            errore = false,
+            avvisiNuovi = false,
+            azioni = AzioniPartenze(),
+            linea = StatoLinea("Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo", LivelloLinea.IN_RITARDO),
         )
     }
 

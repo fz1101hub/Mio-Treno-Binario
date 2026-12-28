@@ -21,6 +21,8 @@ struct ContenutoPartenze: View {
     var pianoB: String?
     /// «Treni | Bus e metro», se «Indirizzi e mezzi pubblici» è accesa.
     var bus: Binding<Bool>?
+    /// «Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo».
+    var linea: StatoLinea?
     var onPianoB: () -> Void = {}
     var onCorsa: (String) -> Void = { _ in }
     var onPreferito: (String) -> Void = { _ in }
@@ -39,6 +41,7 @@ struct ContenutoPartenze: View {
                     if let aggiornato { Text(aggiornato).font(.footnote).foregroundStyle(Binario.testo2) }
                 }
                 .padding(.horizontal, 4)
+                if let linea { rigaLinea(linea) }
                 if let prossima {
                     schedaProssima(prossima)
                 } else if caricamento {
@@ -72,6 +75,15 @@ struct ContenutoPartenze: View {
         }
     }
 
+    /// Com'è la linea adesso: un pallino del colore giusto e una frase.
+    private func rigaLinea(_ l: StatoLinea) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(l.livello == .regolare ? Binario.ok : l.livello == .rallentata ? Binario.avviso : Binario.errore).frame(width: 8, height: 8).accessibilityHidden(true)
+            Text(l.testo).font(.footnote).foregroundStyle(Binario.testo)
+        }
+        .padding(.horizontal, 4)
+    }
+
     private func azionePreferito(_ c: CorsaPartenza) -> some View {
         Button { onPreferito(c.chiave) } label: {
             Label(t(c.preferito ? .togliPreferiti : .aggiungiPreferiti), systemImage: c.preferito ? "heart.slash" : "heart")
@@ -87,6 +99,10 @@ struct ContenutoPartenze: View {
                         .foregroundStyle(Binario.testo).minimumScaleFactor(0.7).lineLimit(1)
                     Text(c.treno).font(.subheadline).foregroundStyle(Binario.testo)
                     Text(t(.perLuogo, c.destinazione)).font(.footnote).foregroundStyle(Binario.testo2)
+                    // Non è confermato: in piccolo, con quante volte su quante.
+                    if let solito = c.binarioSolito {
+                        Text(solito.breve.prefix(1).uppercased() + solito.breve.dropFirst() + ", " + solito.conteggio).font(.footnote).foregroundStyle(Binario.testo2)
+                    }
                 }
                 Spacer(minLength: 4)
                 if let binario = c.binario {
@@ -144,6 +160,8 @@ struct ContenutoPartenze: View {
                     } else {
                         Text(t(.binario, binario)).font(.footnote).foregroundStyle(Binario.testo2)
                     }
+                } else if let solito = c.binarioSolito {
+                    Text(solito.breve.prefix(1).uppercased() + solito.breve.dropFirst()).font(.footnote).foregroundStyle(Binario.testo2)
                 }
                 if c.ultimo { Text(t(.ultimoDiOggi).prefix(1) + t(.ultimoDiOggi).dropFirst().lowercased()).font(.footnote.weight(.semibold)).foregroundStyle(Binario.testo2) }
             }
@@ -181,13 +199,15 @@ struct VistaPartenze: View {
     @State private var quanti = 4
     @State private var giro = 0
     @State private var treni: [ProssimoTreno] = []
-    @State private var diSolito: [KotlinInt: KotlinInt] = [:]
+    @State private var diSolito: [KotlinInt: PuntualitaFermata] = [:]
+    @State private var linea: StatoLinea?
     @State private var quando: Int64?
     @State private var caricamento = true
     @State private var errore = false
     @State private var messaggio: String?
     /// La tratta dei treni che si vedono, e il numero dell'ultimo caricamento: uno vecchio che finisce tardi non conta.
     @State private var caricata: String?
+    @State private var caricataLinea: String?
     @State private var turno = 0
 
     private var tratte: [Tratta] { ambiente.dati.tratteDa(stato: ambiente.stato) }
@@ -252,6 +272,8 @@ struct VistaPartenze: View {
         }
         .avvisino($messaggio)
         .mentreSiVede("\(mostrata?.id ?? "")-\(quanti)-\(giro)-\(conBus && bus)", ogni: 60) { if !(conBus && bus) { await carica() } }
+        // La linea cambia più piano del prossimo treno: ogni quattro minuti.
+        .mentreSiVede("linea-\(mostrata?.id ?? "")-\(giro)-\(conBus && bus)", ogni: 240) { if !(conBus && bus) { await caricaLinea() } }
     }
 
     private var treniDellaTratta: some View {
@@ -265,6 +287,7 @@ struct VistaPartenze: View {
             caricamento: caricamento, errore: errore,
             pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treni: treni) : nil,
             bus: conBus ? $bus : nil,
+            linea: caricataLinea == mostrata?.id ? linea : nil,
             onPianoB: { if mostrata != nil { percorso.append(.pianoB) } },
             onCorsa: { c in aperta = visti.first { LeTuePartenze.shared.chiave(t: $0) == c }?.soluzione },
             onPreferito: { c in if let p = visti.first(where: { LeTuePartenze.shared.chiave(t: $0) == c }) { commuta(p) } },
@@ -300,6 +323,14 @@ struct VistaPartenze: View {
     private func commuta(_ p: ProssimoTreno) {
         guard let tr = mostrata else { return }
         if !SceltaSoluzioni.shared.commutaPrimo(s: p.soluzione, dati: ambiente.dati, da: tr.da, a: tr.a) { messaggio = t(.preferitiPieni) }
+    }
+
+    private func caricaLinea() async {
+        guard let tr = mostrata else { return }
+        let nuova = try? await LineaAdesso.shared.stato(viaggiaTreno: ambiente.viaggiaTreno, da: tr.da, a: tr.a, adessoMs: adesso())
+        if Task.isCancelled { return }
+        linea = nuova
+        caricataLinea = tr.id
     }
 
     private func carica() async {

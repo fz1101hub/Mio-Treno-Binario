@@ -10,6 +10,7 @@ import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
 import it.miotreno.core.regole.Indennizzo
 import it.miotreno.core.regole.IndennizzoTreno
+import it.miotreno.core.puntualita.PuntualitaFermata
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
@@ -79,14 +80,15 @@ object Mattino {
     }
 
     /** Il treno da prendere è il primo che si fa ancora in tempo a prendere uscendo adesso. */
-    fun vista(tratta: Tratta?, treni: List<ProssimoTreno>, diSolito: Map<Int, Int>, piedi: Int?, adessoMs: Long): VistaDelMattino {
+    fun vista(tratta: Tratta?, treni: List<ProssimoTreno>, diSolito: Map<Int, PuntualitaFermata>, piedi: Int?, adessoMs: Long): VistaDelMattino {
         if (tratta == null) return VistaDelMattino(null, null, null)
         val camminata = piedi ?: 0
         val validi = treni.filter { !it.soppresso }
         val iPrimo = validi.indexOfFirst { partenza(it) - camminata * MINUTO >= adessoMs - MINUTO }
         val primo = validi.getOrNull(iPrimo)
         val dopo = if (iPrimo < 0) null else validi.getOrNull(iPrimo + 1)
-        fun solito(t: ProssimoTreno) = t.soluzione.tratte.firstOrNull()?.numero?.let { diSolito[it] }
+        fun giorni(t: ProssimoTreno) = t.soluzione.tratte.firstOrNull()?.numero?.let { diSolito[it] }
+        fun solito(t: ProssimoTreno) = giorni(t)?.ritardoSolito
 
         val uscita = primo?.let { t ->
             val parte = partenza(t)
@@ -104,7 +106,9 @@ object Mattino {
                 } else {
                     Testi.t(Chiave.SENZA_POSIZIONE_USCIRE, OraRoma.oraMinuti(parte))
                 },
-                treno = Testi.t(Chiave.TRENO_DELLE, nomeTreno(t), t.soluzione.partenza),
+                treno = listOfNotNull(
+                    Testi.t(Chiave.TRENO_DELLE, nomeTreno(t), t.soluzione.partenza), giorni(t)?.diSolitoAlBinario?.breve.takeIf { t.binario == null },
+                ).joinToString(" · "),
                 binario = t.binario,
                 binarioPrima = t.binarioPrima,
                 statoBinario = statoBinario(t),

@@ -46,6 +46,8 @@ data class RigaTabellone(
     val impresa: String? = null,
     /** Le fermate successive dal monitor di RFI: «FERMA A: MANTA (09:38) - VERZUOLO (09:42)». */
     val fermate: String? = null,
+    /** ViaggiaTreno dice che il treno non è ancora partito dalla sua origine: il ritardo zero non vuol dire «in orario». */
+    val nonPartito: Boolean = false,
 ) {
     val luogoBello: String get() = NomiStazioni.bello(luogo)
 

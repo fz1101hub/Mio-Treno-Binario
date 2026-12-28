@@ -2,7 +2,9 @@ package it.miotreno.core.gita
 
 import it.miotreno.core.citta.Punto
 import it.miotreno.core.citta.ReteUrbana
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.preferenze.PreferenzeViaggio
@@ -38,6 +40,14 @@ data class Meta(
 ) {
     /** I minuti che restano là. */
     val permanenza: Int get() = ((ritorno.parteMs - andata.arrivaMs) / 60_000L).toInt()
+}
+
+/** Un posto a metà strada: [mia] è il viaggio di chi usa l'app, [altra] quello dell'altra persona. */
+data class Incontro(val mia: Meta, val altra: Meta) {
+    /** I minuti in cui ci sono tutti e due. */
+    val insieme: Int get() = ((minOf(mia.ritorno.parteMs, altra.ritorno.parteMs) - maxOf(mia.andata.arrivaMs, altra.andata.arrivaMs)) / 60_000L).toInt()
+    val piuLungo: Int get() = maxOf(mia.minuti, altra.minuti)
+    val differenza: Int get() = kotlin.math.abs(mia.minuti - altra.minuti)
 }
 
 /**
@@ -107,6 +117,50 @@ object Gite {
             Meta(Stazione(nodo.codice, nodo.nome), r.minuti, treno(andata), treno(ritorno), pesi[n], metri)
         }.sortedWith(compareByDescending<Meta> { it.peso }.thenByDescending { it.metri })
     }
+
+    /**
+     * «A metà strada»: le stazioni che due persone, da due città, raggiungono con un treno diretto mettendoci più o meno lo stesso, e
+     * da cui tornano tutte e due in giornata. Prima quelle dove il viaggio più lungo è corto e i due si somigliano. Chi
+     * arriverebbe molto prima prende il treno che arriva più vicino all'altro.
+     */
+    fun aMetaStrada(o: Orario, s: SceltaGita, altra: Stazione): List<Incontro> {
+        val loro = cerca(o, s.copy(da = altra)).associateBy { it.stazione.codice }
+        return cerca(o, s).mapNotNull { mia ->
+            val sua = loro[mia.stazione.codice] ?: return@mapNotNull null
+            Incontro(mia, sua).takeIf { it.insieme >= PERMANENZA_MINUTI && it.differenza <= maxOf(DIFFERENZA_MASSIMA, it.piuLungo / 2) }
+        }.sortedWith(compareBy<Incontro> { it.piuLungo + it.differenza / 2 - it.mia.peso * 12 }.thenBy { it.mia.stazione.nome })
+            .let { unaPerCitta(o, it) }.take(MASSIMO_INCONTRI).map { i ->
+                val quando = maxOf(i.mia.andata.arrivaMs, i.altra.andata.arrivaMs)
+                Incontro(piuTardi(o, s, s.da, i.mia, quando), piuTardi(o, s, altra, i.altra, quando))
+            }
+    }
+
+    /** Milano Centrale, Lambrate e Greco sono lo stesso posto: resta la stazione che conviene di più. */
+    private fun unaPerCitta(o: Orario, incontri: List<Incontro>): List<Incontro> {
+        val tenuti = ArrayList<Triple<String, Punto, Incontro>>()
+        for (i in incontri) {
+            val nodo = o.nodo(i.mia.stazione.codice)?.let { o.nodi[it] } ?: continue
+            val punto = Punto(nodo.latitudine, nodo.longitudine)
+            val citta = NomiStazioni.citta(i.mia.stazione.nomeBello)
+            if (tenuti.none { (c, p, _) -> c == citta && ReteUrbana.metri(p, punto) < VICINO_METRI }) tenuti += Triple(citta, punto, i)
+        }
+        return tenuti.map { it.third }
+    }
+
+    /** Lo stesso viaggio con l'ultimo treno che arriva entro [quando]: non si aspetta l'altro per ore. */
+    private fun piuTardi(o: Orario, s: SceltaGita, da: Stazione, m: Meta, quando: Long): Meta {
+        if (m.andata.arrivaMs == quando) return m
+        val treno = o.diretti(da.codice, m.stazione.codice, m.andata.parteMs, quando).filter { d ->
+            val t = d.tratte.first()
+            d.arrivoMs <= quando && d.durataMinuti <= s.massimoMinuti && PreferenzeViaggio.tipoDi(t).let { it != TipoPreferenza.BUS && it !in s.evitati }
+        }.maxWithOrNull(compareBy<Soluzione> { it.arrivoMs }.thenBy { it.partenzaMs }) ?: return m
+        val t = treno.tratte.first()
+        return m.copy(andata = TrenoGita(listOfNotNull(t.categoria.ifEmpty { t.sigla }, t.numero?.toString()).joinToString(" "), treno.partenzaMs, treno.arrivoMs))
+    }
+
+    /** Fino a tre quarti d'ora di differenza va sempre bene; per i viaggi lunghi, fino a metà di quello più lungo. */
+    private const val DIFFERENZA_MASSIMA = 45
+    private const val MASSIMO_INCONTRI = 14
 
     /** I posti dove fermano i treni a lunga percorrenza vengono prima; poi, a parità, i più lontani: le fermate dei pendolari per ultime. */
     private fun peso(t: TipoPreferenza): Int = when (t) {

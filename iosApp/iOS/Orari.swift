@@ -141,7 +141,7 @@ struct VistaOrarioSalvato: View {
         case .tabellone:
             GruppoRighe {
                 ForEach(o.righe, id: \.idCorsa) { r in
-                    Button { corsa = r } label: { RigaTabelloneVista(r: SchedaStazioneKt.rigaStazione(r: r, diSolito: nil)) }.buttonStyle(.plain)
+                    Button { corsa = r } label: { RigaTabelloneVista(r: SchedaStazioneKt.rigaStazione(r: r, giorni: nil)) }.buttonStyle(.plain)
                 }
             }
         default:

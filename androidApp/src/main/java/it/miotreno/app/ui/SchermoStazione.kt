@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.puntualita.PuntualitaFermata
 import it.miotreno.core.schermate.TipoTreno
 import it.miotreno.core.schermate.fermateMonitor
 import it.miotreno.core.schermate.impresaBella
@@ -186,7 +187,7 @@ internal fun RigaTabelloneVista(r: RigaStazione, onClick: (() -> Unit)?) {
                     Text(r.luogo, style = stile(15, FontWeight.Medium, p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     if (binarioOra != null) RiquadroBinarioPiccolo(binarioOra, r.statoBinario, binarioPrimaOra)
                 }
-                Text(r.treno, style = stile(13, colore = p.testo2), maxLines = 1)
+                Text(r.treno, style = stile(13, colore = p.testo2), maxLines = righe(1), overflow = TextOverflow.Ellipsis)
                 if (notaOra != null) Text(notaOra, style = stile(12, colore = if (r.soppresso) p.errore else p.avviso))
             }
         }
@@ -218,7 +219,7 @@ fun SchermataStazione(
     var tipo by rememberSaveable { mutableIntStateOf(0) }
     var filtro by rememberSaveable { mutableStateOf(TipoTreno.TUTTI) }
     var righe by remember(stazione.codice, tipo) { mutableStateOf<List<RigaTabellone>>(emptyList()) }
-    var diSolito by remember(stazione.codice, tipo) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+    var diSolito by remember(stazione.codice, tipo) { mutableStateOf<Map<Int, PuntualitaFermata>>(emptyMap()) }
     // Passando agli arrivi si aspetta la loro risposta: «nessun treno» prima sarebbe falso.
     var quando by remember(stazione.codice, tipo) { mutableStateOf<Long?>(null) }
     var errore by remember(stazione.codice, tipo) { mutableStateOf(false) }
@@ -234,7 +235,7 @@ fun SchermataStazione(
                 errore = false
                 val statistiche = app.puntualita()
                 if (statistiche != null) {
-                    diSolito = righe.mapNotNull { r -> statistiche.fermata(r.numero, stazione.codice)?.let { r.numero to it.second.ritardoSolito } }.toMap()
+                    diSolito = righe.mapNotNull { r -> statistiche.fermata(r.numero, stazione.codice)?.let { r.numero to it.second } }.toMap()
                 }
             } catch (e: CancellationException) {
                 throw e

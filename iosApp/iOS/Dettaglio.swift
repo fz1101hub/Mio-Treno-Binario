@@ -107,9 +107,9 @@ struct ContenutoDettaglio: View {
                 }
                 .buttonStyle(.plain)
             }
-            if d.affidabilita != nil || d.co2 != nil {
+            if d.affidabilita != nil || d.co2 != nil || d.binarioSolito != nil {
                 Nota(testo: [
-                    d.affidabilita.map { t(.affidabilitaEtichetta) + " " + $0 }, d.co2.map { t(.co2Etichetta) + " " + $0 },
+                    d.binarioSolito.map { t(.binarioParola) + ": " + $0 }, d.affidabilita.map { t(.affidabilitaEtichetta) + " " + $0 }, d.co2.map { t(.co2Etichetta) + " " + $0 },
                 ].compactMap { $0 }.map { $0 + "." }.joined(separator: " "))
             }
             PulsantePrimario(testo: t(d.seguito ? .smettiDiSeguire : futuro ? .agendaMetti : .seguiViaggio), azione: onSegui)
@@ -167,7 +167,8 @@ struct VistaDettaglio: View {
             let seguito = !futuro && Seguiti.questo(a, ambiente)
             ContenutoDettaglio(
                 d: SchedaDettaglioKt.datiDettaglio(
-                    tappa: tappa, andamento: a, quandoMs: dati?.quandoMs ?? adesso(), affidabilita: dati?.affidabilita, co2: dati?.co2, seguito: seguito
+                    tappa: tappa, andamento: a, quandoMs: dati?.quandoMs ?? adesso(), affidabilita: dati?.affidabilita, co2: dati?.co2, seguito: seguito,
+                    solito: dati?.binarioSolito
                 ),
                 tappa: tappa, scheda: $scheda, futuro: futuro,
                 onMappe: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: tappa.origine)) },

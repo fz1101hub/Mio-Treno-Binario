@@ -59,7 +59,11 @@ import it.miotreno.core.testi.Testi
 import kotlinx.coroutines.delay
 
 /** Le scelte in cima a «Dove vado in giornata». */
-class ScelteGita(val da: String?, val giorni: List<SceltaPillola>, val giorno: Int, val durata: Int, val entro: Int)
+class ScelteGita(
+    val da: String?, val giorni: List<SceltaPillola>, val giorno: Int, val durata: Int, val entro: Int,
+    /** «A metà strada»: da dove parte l'altra persona; null da soli. */
+    val altra: String? = null,
+)
 
 class AzioniGita(
     val onIndietro: () -> Unit = {},
@@ -68,6 +72,8 @@ class AzioniGita(
     val onDurata: (Int) -> Unit = {},
     val onEntro: (Int) -> Unit = {},
     val onMeta: (RigaMeta) -> Unit = {},
+    val onAltra: () -> Unit = {},
+    val onTogliAltra: () -> Unit = {},
 )
 
 /** «Dove vado in giornata»: le stazioni con un treno diretto da cui si riesce a tornare, come nella tavola M3-Giornata. */
@@ -80,7 +86,9 @@ fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita) {
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            CampoPartenza(scelte.da, azioni.onDa)
+            CampoPartenza(Testi.t(Chiave.GITA_PARTO_DA), scelte.da, azioni.onDa)
+            if (scelte.altra != null) CampoPartenza(Testi.t(Chiave.META_ALTRA_PERSONA), scelte.altra, azioni.onAltra, azioni.onTogliAltra)
+            else if (scelte.da != null) AggiungiAltra(azioni.onAltra)
             FilaPillole(Testi.t(Chiave.GITA_GIORNO), scelte.giorni, scelte.giorno, azioni.onGiorno)
             FilaPillole(Testi.t(Chiave.GITA_IN_TRENO), SchedaGite.durate(), scelte.durata, azioni.onDurata)
             FilaPillole(Testi.t(Chiave.GITA_TORNO_ENTRO), SchedaGite.rientri(), scelte.entro, azioni.onEntro)
@@ -91,7 +99,7 @@ fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita) {
             }
             if (pagina.gruppi.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(pagina.quante, style = stile(13, colore = p.testo2), modifier = Modifier.weight(1f))
-                Text(Testi.t(Chiave.GITA_ULTIMO_RITORNO), style = stile(13, colore = p.testo2))
+                Text(pagina.colonna, style = stile(13, colore = p.testo2))
             }
             for (g in pagina.gruppi) GruppoGite(g, azioni.onMeta)
             pagina.messaggio?.let { Messaggio(it) }
@@ -101,20 +109,35 @@ fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita) {
 }
 
 @Composable
-private fun CampoPartenza(da: String?, onClick: () -> Unit) {
+private fun CampoPartenza(etichetta: String, da: String?, onClick: () -> Unit, onTogli: (() -> Unit)? = null) {
     val p = colori
     val forma = RoundedCornerShape(12.dp)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(forma).background(p.superficie).border(BorderStroke(1.dp, p.bordo), forma)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
+            .clickable(role = Role.Button, onClick = onClick).padding(start = 14.dp, end = if (onTogli == null) 14.dp else 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(Icone.Treno, contentDescription = null, tint = p.testo, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(Testi.t(Chiave.GITA_PARTO_DA), style = stile(12, colore = p.testo2))
+            Text(etichetta, style = stile(12, colore = p.testo2))
             Text(da ?: Testi.t(Chiave.GITA_SCEGLI_STAZIONE), style = stile(16, colore = p.testo), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        if (onTogli != null) PulsanteIcona(Icone.Chiudi, Testi.t(Chiave.META_TOGLI), onTogli, tinta = p.testo2)
+    }
+}
+
+/** «Vi incontrate in due?»: aggiunge la stazione dell'altra persona. */
+@Composable
+private fun AggiungiAltra(onClick: () -> Unit) {
+    val p = colori
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(Icone.Piu, contentDescription = null, tint = p.primario, modifier = Modifier.size(20.dp))
+        Text(Testi.t(Chiave.META_AGGIUNGI), style = stile(14, FontWeight.Medium, p.primario))
     }
 }
 
@@ -176,26 +199,32 @@ private fun RigaGita(m: RigaMeta, onClick: () -> Unit) {
 
 /** La pagina collegata all'orario sul telefono: [da] si sceglie con la ricerca delle stazioni, il resto con le pillole. */
 @Composable
-fun SchermataGite(app: MioTrenoApp, da: Stazione?, onDa: () -> Unit, onApri: (ApriGita) -> Unit, onIndietro: () -> Unit) {
+fun SchermataGite(
+    app: MioTrenoApp, da: Stazione?, onDa: () -> Unit, onApri: (ApriGita) -> Unit, onIndietro: () -> Unit,
+    /** «A metà strada»: la stazione dell'altra persona. */
+    altra: Stazione? = null, onAltra: () -> Unit = {}, onTogliAltra: () -> Unit = {},
+) {
     val giorni = SchedaGite.giorni(adessoMs())
     var giorno by rememberSaveable { mutableIntStateOf(SchedaGite.giornoProposto(adessoMs())) }
     var durata by rememberSaveable { mutableIntStateOf(SchedaGite.DURATA) }
     var entro by rememberSaveable { mutableIntStateOf(SchedaGite.ENTRO) }
     val scelto = giorno.coerceIn(giorni.first().valore, giorni.last().valore)
-    var pagina by remember(da) { mutableStateOf<PaginaGite?>(null) }
-    LaunchedEffect(da, scelto, durata, entro) {
+    // In due si guarda più lontano: 90 minuti da Roma e da Milano non si toccano.
+    LaunchedEffect(altra != null) { if (altra != null && durata < SchedaGite.DURATA_INSIEME) durata = SchedaGite.DURATA_INSIEME }
+    var pagina by remember(da, altra) { mutableStateOf<PaginaGite?>(null) }
+    LaunchedEffect(da, altra, scelto, durata, entro) {
         if (da == null) return@LaunchedEffect
         do {
-            val nuova = SchedaGite.pagina(da, scelto, durata, entro, app.dati.preferenzeViaggio, adessoMs())
+            val nuova = SchedaGite.pagina(da, altra, scelto, durata, entro, app.dati.preferenzeViaggio, adessoMs())
             pagina = nuova
             if (nuova.riprova) delay(2_000)
         } while (nuova.riprova)
     }
     ContenutoGite(
-        ScelteGita(da?.nomeBello, giorni, scelto, durata, entro), pagina,
+        ScelteGita(da?.nomeBello, giorni, scelto, durata, entro, altra?.nomeBello), pagina,
         AzioniGita(
             onIndietro = onIndietro, onDa = onDa, onGiorno = { giorno = it }, onDurata = { durata = it }, onEntro = { entro = it },
-            onMeta = { m -> if (da != null) onApri(SchedaGite.apri(da, scelto, m.meta)) },
+            onMeta = { m -> if (da != null) onApri(SchedaGite.apri(da, scelto, m.meta)) }, onAltra = onAltra, onTogliAltra = onTogliAltra,
         ),
     )
 }

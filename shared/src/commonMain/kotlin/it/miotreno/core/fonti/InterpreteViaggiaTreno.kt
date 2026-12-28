@@ -65,6 +65,7 @@ object InterpreteViaggiaTreno {
                 inStazione = o.vero("inStazione"),
                 codiceOrigine = o.testo("codOrigine") ?: "",
                 dataPartenzaMs = o.lungo("dataPartenzaTreno") ?: 0L,
+                nonPartito = o.vero("nonPartito"),
             )
         }
     }

@@ -70,11 +70,25 @@ object SchedaPianifica {
     private const val ORA_RITORNO = 18
     private const val ANDATA_FINO_A = 15
 
-    /** «Oggi · Solo andata»; per il ritorno «Domani 18:00 · Andata e ritorno», con l'ora se è stata scelta. */
-    fun sottoRisultati(giorno: Int, ora: Int?, minuto: Int?, andataRitorno: Boolean, adessoMs: Long): String {
-        val quando = testoGiorno(giorno, adessoMs) + if (ora == null) "" else " " + testoOra(ora, minuto)
+    /**
+     * «Arrivo entro»: il giorno da cercare. Un'ora di oggi già passata è di domani: chi alle 22 deve essere a Milano entro
+     * le 9:30 parla di domani mattina.
+     */
+    fun giornoEntro(giorno: Int, ora: Int, minuto: Int, adessoMs: Long): Int =
+        if (giorno == 0 && quandoMs(0, ora, minuto, adessoMs) <= adessoMs) 1 else giorno
+
+    /**
+     * «Oggi · Solo andata»; per il ritorno «Domani 18:00 · Andata e ritorno», con l'ora se è stata scelta; con [entro]
+     * «Domani entro le 9:30 · Solo andata».
+     */
+    fun sottoRisultati(giorno: Int, ora: Int?, minuto: Int?, entro: Boolean, andataRitorno: Boolean, adessoMs: Long): String {
+        val quando = testoGiorno(giorno, adessoMs) + if (ora == null) "" else " " + if (entro) Testi.t(Chiave.ENTRO_LE, testoOra(ora, minuto)) else testoOra(ora, minuto)
         return quando + " · " + Testi.t(if (andataRitorno) Chiave.ANDATA_RITORNO else Chiave.SOLO_ANDATA)
     }
+
+    /** Il campo dell'ora: «Adesso», «8:30» o «Entro le 9:30». */
+    fun campoOra(ora: Int?, minuto: Int?, entro: Boolean): String =
+        if (ora == null || !entro) testoOra(ora, minuto) else Testi.t(Chiave.ENTRO_LE, testoOra(ora, minuto)).replaceFirstChar { it.uppercase() }
 
     /** Mezzogiorno del giorno: così il cambio dell'ora legale non sposta la data. */
     fun giornoMs(giorno: Int, adessoMs: Long): Long {

@@ -6,6 +6,7 @@ import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
+import it.miotreno.core.puntualita.BinarioSolito
 import it.miotreno.core.puntualita.StatistichePuntualita
 import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
@@ -61,6 +62,8 @@ data class DatiDettaglio(
     val co2: String?,
     val stazionePartenza: String,
     val seguito: Boolean,
+    /** «di solito bin. 8, 28 volte su 30», finché il binario vero non si sa. */
+    val binarioSolito: String? = null,
 )
 
 fun trovaFermata(fermate: List<Fermata>, nome: String): Int =
@@ -75,6 +78,7 @@ fun datiDettaglio(
     affidabilita: String?,
     co2: String?,
     seguito: Boolean,
+    solito: BinarioSolito?,
 ): DatiDettaglio {
     val fermate = andamento?.fermate.orEmpty()
     val iDa = trovaFermata(fermate, tappa.origine)
@@ -142,6 +146,7 @@ fun datiDettaglio(
         co2 = co2,
         stazionePartenza = da,
         seguito = seguito,
+        binarioSolito = solito?.takeIf { binario == null }?.let { it.breve + ", " + it.conteggio },
     )
 }
 
@@ -151,6 +156,7 @@ data class DettaglioScaricato(
     val quandoMs: Long,
     val affidabilita: String?,
     val co2: String?,
+    val binarioSolito: BinarioSolito? = null,
 )
 
 object DettaglioCorsa {
@@ -181,7 +187,7 @@ object DettaglioCorsa {
                 Testi.t(Chiave.CO2_TESTO, (km * CO2_TRENO_KM).roundToInt().toString(), (km * CO2_AUTO_KM).roundToInt().toString())
             }
         }
-        return DettaglioScaricato(a, quando, affidabilita, co2)
+        return DettaglioScaricato(a, quando, affidabilita, co2, da?.let { statistiche?.fermata(numero, it.codice) }?.second?.diSolitoAlBinario)
     }
 
     /** «FR 9524 arriva alle 20:15 a Torino…»: solo testo, senza link. */

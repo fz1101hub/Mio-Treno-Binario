@@ -29,8 +29,8 @@ class AndataRitornoTest {
     @Test
     fun ilSottotitoloDeiRisultati() {
         Testi.lingua = Lingua.IT
-        assertEquals("Oggi · Solo andata", SchedaPianifica.sottoRisultati(0, null, null, false, ms(17, 28)))
-        assertEquals("Domani 18:00 · Andata e ritorno", SchedaPianifica.sottoRisultati(1, 18, 0, true, ms(17, 28)))
+        assertEquals("Oggi · Solo andata", SchedaPianifica.sottoRisultati(0, null, null, false, false, ms(17, 28)))
+        assertEquals("Domani 18:00 · Andata e ritorno", SchedaPianifica.sottoRisultati(1, 18, 0, false, true, ms(17, 28)))
     }
 
     @Test

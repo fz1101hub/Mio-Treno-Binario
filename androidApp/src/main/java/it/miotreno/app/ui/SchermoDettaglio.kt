@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.segui.ServizioSegui
+import it.miotreno.core.puntualita.BinarioSolito
 import it.miotreno.core.agenda.Agenda
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Andamento
@@ -163,11 +164,13 @@ fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, a
                         }
                     }
                 }
-                if (affidabilitaOra != null || co2Ora != null) {
+                val solitoOra = d.binarioSolito
+                if (affidabilitaOra != null || co2Ora != null || solitoOra != null) {
                     Column(
                         Modifier.fillMaxWidth().background(p.barra, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        if (solitoOra != null) RigaInGrassetto(Testi.t(Chiave.BINARIO_PAROLA) + ":", solitoOra)
                         if (affidabilitaOra != null) RigaInGrassetto(Testi.t(Chiave.AFFIDABILITA_ETICHETTA), affidabilitaOra)
                         if (co2Ora != null) RigaInGrassetto(Testi.t(Chiave.CO2_ETICHETTA), co2Ora)
                     }
@@ -291,6 +294,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     var quando by remember { mutableStateOf(adessoMs()) }
     var affidabilita by remember { mutableStateOf<String?>(null) }
     var co2 by remember { mutableStateOf<String?>(null) }
+    var solito by remember { mutableStateOf<BinarioSolito?>(null) }
     var scheda by rememberSaveable { mutableIntStateOf(0) }
     val stato by app.stato.collectAsStateWithLifecycle()
     val seguito = remember(stato) { app.dati.trenoSeguito(adessoMs()) }
@@ -305,6 +309,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
             }
             affidabilita = d.affidabilita ?: affidabilita
             co2 = d.co2 ?: co2
+            solito = d.binarioSolito ?: solito
             if (Agenda.futuro(tappa.partenzaMs, adessoMs())) break
             delay(60_000)
         }
@@ -322,7 +327,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     }
 
     ContenutoDettaglio(
-        d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo && !futuro),
+        d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo && !futuro, solito),
         futuro = futuro,
         scheda = scheda,
         onScheda = { scheda = it },

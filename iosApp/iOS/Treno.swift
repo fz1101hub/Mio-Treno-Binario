@@ -1,11 +1,47 @@
 import SwiftUI
 import Shared
 
-/// Cerca un treno per numero. Si apre da Pianifica e da Per te.
+/// Cerca un treno per numero, o lo riconosce da dove si è. Si apre da Pianifica e da Per te.
 struct VistaTreno: View {
+    @EnvironmentObject private var ambiente: Ambiente
     @State private var testo = ""
     @State private var cercato: Int32?
+    @State private var cerco = false
+    @State private var esito: EsitoSuCheTreno?
     @FocusState private var attivo: Bool
+
+    var body: some View {
+        ContenutoCercaTreno(
+            testo: $testo, attivo: $attivo, cerco: cerco, esito: esito,
+            onCerca: { attivo = false; cercato = Int32(testo) }, onSuCheTreno: { Task { await riconosci() } }, onTreno: { cercato = $0 }
+        )
+        .navigationTitle(t(.cercaTrenoNumero))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $cercato) { n in VistaTrenoNumero(numero: n) }
+        .onAppear { attivo = cercato == nil && esito == nil }
+    }
+
+    private func riconosci() async {
+        attivo = false
+        cerco = true
+        defer { cerco = false }
+        guard let r = await PosizioneTelefono.shared.rilevamento() else {
+            esito = EsitoSuCheTreno(titolo: "", treni: [], messaggio: t(.stimaNoPosizione))
+            return
+        }
+        esito = (try? await SuCheTreno.shared.riconosci(viaggiaTreno: ambiente.viaggiaTreno, r: r)) ?? EsitoSuCheTreno(titolo: "", treni: [], messaggio: t(.erroreRete))
+    }
+}
+
+/// La ricerca per numero e «Su che treno sono?», senza dati né posizione.
+struct ContenutoCercaTreno: View {
+    @Binding var testo: String
+    var attivo: FocusState<Bool>.Binding
+    var cerco = false
+    var esito: EsitoSuCheTreno?
+    var onCerca: () -> Void = {}
+    var onSuCheTreno: () -> Void = {}
+    var onTreno: (Int32) -> Void = { _ in }
 
     var body: some View {
         Schermata(spazio: 12) {
@@ -14,7 +50,7 @@ struct VistaTreno: View {
                     Image(systemName: "tram").foregroundStyle(Binario.testo2).accessibilityHidden(true)
                     TextField(t(.cercaTreno), text: $testo)
                         .keyboardType(.numberPad)
-                        .focused($attivo)
+                        .focused(attivo)
                         .onChange(of: testo) { _, nuovo in
                             let cifre = String(nuovo.filter(\.isNumber).prefix(6))
                             if cifre != nuovo { testo = cifre }
@@ -22,15 +58,46 @@ struct VistaTreno: View {
                 }
                 .padding(.horizontal, 16).frame(minHeight: 56)
             }
-            PulsantePrimario(testo: t(.cerca), abilitato: Int32(testo) != nil) {
-                attivo = false
-                cercato = Int32(testo)
+            PulsantePrimario(testo: t(.cerca), abilitato: Int32(testo) != nil, azione: onCerca)
+            GruppoRighe {
+                Button(action: onSuCheTreno) {
+                    RigaMenu(titolo: t(.suCheTreno), sotto: t(cerco ? .suCheTrenoCerco : .suCheTrenoSotto), icona: ("location.fill", Binario.verde), freccia: esito == nil)
+                }
+                .buttonStyle(.plain)
+                .disabled(cerco)
+            }
+            .padding(.top, 6)
+            if cerco {
+                StatoVuoto(caso: .attesa)
+            } else if let messaggio = esito?.messaggio {
+                Nota(testo: messaggio)
+            } else if let esito {
+                TitoloSezione(testo: esito.titolo)
+                GruppoRighe {
+                    ForEach(esito.treni, id: \.numero) { x in
+                        Button { onTreno(x.numero) } label: { riga(x) }.buttonStyle(.plain)
+                    }
+                }
+                Nota(testo: t(.suCheTrenoTocca))
             }
         }
-        .navigationTitle(t(.cercaTrenoNumero))
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $cercato) { n in VistaTrenoNumero(numero: n) }
-        .onAppear { attivo = cercato == nil }
+    }
+
+    private func riga(_ x: TrenoPossibile) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(x.nome).font(.body.weight(.semibold)).foregroundStyle(Binario.testo)
+                Text(x.verso.prefix(1).uppercased() + x.verso.dropFirst()).font(.subheadline).foregroundStyle(Binario.testo)
+                Text(x.dove.prefix(1).uppercased() + x.dove.dropFirst()).font(.footnote).monospacedDigit().foregroundStyle(Binario.testo2)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let ritardo = x.ritardo?.int32Value { EtichettaMinuti.ritardo(ritardo) }
+            Freccia()
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -103,7 +103,7 @@ final class SchermateTest: XCTestCase {
                         TappaDettaglio(ora: "22:05", nome: "Torino Porta Nuova", nota: "", avviso: false, estremo: true),
                     ],
                     durata: "4h 25m", binario: "12", servizi: [.wifi, .bar, .sedia, .prese], affidabilita: "in orario 24 volte su 30 nell'ultimo mese, ritardo medio 4 min (statistiche non ufficiali)", co2: t(.co2Testo, "20", "107"),
-                    stazionePartenza: "Roma Termini", seguito: false
+                    stazionePartenza: "Roma Termini", seguito: false, binarioSolito: nil
                 ),
                 tappa: Tappa(
                     origine: "Roma Termini", destinazione: "Torino Porta Nuova", partenzaMs: 1_796_143_200_000, arrivoMs: 1_796_159_100_000, partenza: "17:40", arrivo: "22:05",
@@ -159,12 +159,12 @@ final class SchermateTest: XCTestCase {
                 da: "Roma Ostiense", a: "Roma Tiburtina", aggiornato: "Tempo reale · 17:28",
                 prossima: CorsaPartenza(
                     chiave: "1", ora: "17:42", treno: "Regionale 3274", destinazione: "Fara Sabina", binario: "9", binarioPrima: nil, ritardo: self.k(3),
-                    storico: false, soppresso: false, parteAlle: "parte 17:45", ultimo: false, preferito: true
+                    storico: false, soppresso: false, parteAlle: "parte 17:45", ultimo: false, preferito: true, binarioSolito: nil
                 ),
                 altre: [
-                    CorsaPartenza(chiave: "2", ora: "17:57", treno: "Regionale 3276", destinazione: "Orte", binario: "9", binarioPrima: nil, ritardo: self.k(-2), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false),
-                    CorsaPartenza(chiave: "3", ora: "18:12", treno: "Regionale 3278", destinazione: "Fara Sabina", binario: "7", binarioPrima: "9", ritardo: self.k(12), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false),
-                    CorsaPartenza(chiave: "4", ora: "18:27", treno: "Regionale 3280", destinazione: "Orte", binario: nil, binarioPrima: nil, ritardo: nil, storico: false, soppresso: true, parteAlle: nil, ultimo: true, preferito: false),
+                    CorsaPartenza(chiave: "2", ora: "17:57", treno: "Regionale 3276", destinazione: "Orte", binario: "9", binarioPrima: nil, ritardo: self.k(-2), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false, binarioSolito: nil),
+                    CorsaPartenza(chiave: "3", ora: "18:12", treno: "Regionale 3278", destinazione: "Fara Sabina", binario: "7", binarioPrima: "9", ritardo: self.k(12), storico: false, soppresso: false, parteAlle: nil, ultimo: false, preferito: false, binarioSolito: nil),
+                    CorsaPartenza(chiave: "4", ora: "18:27", treno: "Regionale 3280", destinazione: "Orte", binario: nil, binarioPrima: nil, ritardo: nil, storico: false, soppresso: true, parteAlle: nil, ultimo: true, preferito: false, binarioSolito: nil),
                 ]
             )
         }
@@ -799,11 +799,87 @@ final class SchermateTest: XCTestCase {
                     meta("Anzio", "1h 5m · primo treno 7:42", "20:12", "21:25"),
                 ]),
             ],
-            messaggio: nil, nota: nil, riprova: false
+            messaggio: nil, nota: nil, riprova: false, colonna: t(.gitaUltimoRitorno)
         )
         let giorni = ["Oggi", "Domani", "mar 29", "mer 30", "gio 31"].enumerated().map { SceltaPillola(valore: Int32($0.offset), nome: $0.element) }
         dentro("iOS-Giornata", t(.gitaTitolo)) {
             ContenutoGite(da: "Roma Termini", giorni: giorni, giorno: .constant(2), durata: .constant(90), entro: .constant(22), pagina: pagina)
+        }
+    }
+
+    func testMetaStrada() {
+        func posto(_ nome: String, _ io: String, _ altra: String, _ insieme: String) -> RigaMeta {
+            let treno = TrenoGita(nome: "", parteMs: 0, arrivaMs: 0)
+            return RigaMeta(
+                meta: Meta(stazione: Stazione(codice: nome, nome: nome), minuti: 0, andata: treno, ritorno: treno, peso: 0, metri: 0),
+                nome: nome, sotto: io + "\n" + altra, ritorno: insieme, arrivo: "insieme", voce: nome
+            )
+        }
+        let pagina = PaginaGite(
+            quante: "2 posti per incontrarvi",
+            gruppi: [
+                GruppoMete(titolo: "A metà strada", mete: [
+                    posto("Firenze S. M. Novella", "Tu 1h 35m · parti alle 7:21", "Da Milano 1h 51m · parte alle 7:09", "10h 51m"),
+                    posto("Bologna Centrale", "Tu 2h 3m · parti alle 7:00", "Da Milano 1h 5m · parte alle 7:59", "10h 29m"),
+                ]),
+            ],
+            messaggio: nil, nota: t(.metaNota), riprova: false, colonna: "tempo insieme"
+        )
+        let giorni = ["Oggi", "Domani", "mar 29", "mer 30", "gio 31"].enumerated().map { SceltaPillola(valore: Int32($0.offset), nome: $0.element) }
+        dentro("iOS-MetaStrada", t(.gitaTitolo)) {
+            ContenutoGite(da: "Roma Termini", altra: "Milano Centrale", giorni: giorni, giorno: .constant(2), durata: .constant(180), entro: .constant(22), pagina: pagina)
+        }
+    }
+
+    func testArrivoEntro() {
+        func riga(_ chiave: String, _ parte: String, _ arriva: String, _ treni: String, _ c: Comodita, _ titolo: String, _ testo: String, _ ritardo: Int, _ storico: Bool) -> RigaRisultato {
+            let r = RigaRisultato(
+                chiave: chiave, parte: parte, arriva: arriva, treni: treni, binario: nil, statoBinario: .previsto, binarioPrima: nil,
+                ritardo: self.k(ritardo), storico: storico, soppresso: false, durata: "30 min", cambi: "diretto", statoCambi: nil, nota: nil,
+                prezzo: "da 4,60 €", preferita: false, avviso: nil, prima: nil, dopo: nil
+            )
+            r.entro = EtichettaEntro(comodita: c, titolo: titolo, testo: testo)
+            return r
+        }
+        dentro("iOS-ArrivoEntro", "Pavia → Milano") {
+            ContenutoRisultati(aggiornato: "Tempo reale · 21:28", filtro: .constant(.tutti), righe: [
+                riga("1", "8:47", "9:25", "Regionale veloce 3020", .alLimite, t(.entroAlLimite), "di solito arriva alle 9:33", 8, true),
+                riga("2", "8:26", "9:01", "Intercity 653", .ultimo, t(.entroUltimo), "arrivi 29 min prima", 3, true),
+                riga("3", "8:06", "8:36", "Frecciarossa 9710", .prima, t(.entroQuelloPrima), "arrivi 54 min prima", 0, true),
+            ])
+        }
+        Fotografo.foto("iOS-SceltaEntro", caso: self) {
+            VStack(spacing: 12) {
+                SceltaEntro(entro: .constant(true))
+                ContenutoPianifica(da: "Pavia", a: "Milano Centrale", giorno: "Domani", ora: "Entro le 9:30", tratte: self.tratte)
+            }
+            .padding(.top, 60)
+        }
+    }
+
+    func testSuCheTreno() {
+        dentro("iOS-SuCheTreno", t(.cercaTrenoNumero)) {
+            ProvaCercaTreno(esito: EsitoSuCheTreno(titolo: t(.suCheTrenoQuesto), treni: [
+                TrenoPossibile(numero: 2357, nome: "Regionale veloce 2357", verso: "per Milano Centrale", dove: "fra Pavia e Milano Rogoredo · prossima fermata 8:17", ritardo: self.k(3)),
+                TrenoPossibile(numero: 10454, nome: "Regionale 10454", verso: "per Milano Greco Pirelli", dove: "fra Pavia e Milano Rogoredo · prossima fermata 8:26", ritardo: nil),
+            ], messaggio: nil))
+        }
+    }
+
+    func testBinarioSolitoELinea() {
+        let solito = BinarioSolito(binario: "8", volte: 28, su: 30)
+        scheda("iOS-BinarioSolito", .partenze, t(.schedaPartenze)) {
+            ContenutoPartenze(
+                da: "Roma Termini", a: "Orte", aggiornato: "Tempo reale · 17:28",
+                prossima: CorsaPartenza(
+                    chiave: "1", ora: "18:42", treno: "Regionale 3274", destinazione: "Orte", binario: nil, binarioPrima: nil, ritardo: self.k(3),
+                    storico: true, soppresso: false, parteAlle: nil, ultimo: false, preferito: false, binarioSolito: solito
+                ),
+                altre: [
+                    CorsaPartenza(chiave: "2", ora: "19:12", treno: "Regionale 3276", destinazione: "Orte", binario: nil, binarioPrima: nil, ritardo: self.k(2), storico: true, soppresso: false, parteAlle: nil, ultimo: false, preferito: false, binarioSolito: BinarioSolito(binario: "5", volte: 21, su: 30)),
+                ],
+                linea: StatoLinea(testo: "Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo", livello: .inRitardo)
+            )
         }
     }
 
@@ -821,4 +897,13 @@ final class SchermateTest: XCTestCase {
             )
         }
     }
+}
+
+/// La ricerca del treno ha bisogno di un suo stato per la tastiera.
+private struct ProvaCercaTreno: View {
+    let esito: EsitoSuCheTreno
+    @State private var testo = ""
+    @FocusState private var attivo: Bool
+
+    var body: some View { ContenutoCercaTreno(testo: $testo, attivo: $attivo, esito: esito) }
 }

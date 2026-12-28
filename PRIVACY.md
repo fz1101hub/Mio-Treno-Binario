@@ -43,7 +43,7 @@ Le richieste vanno direttamente a chi pubblica i dati. Come ogni sito, chi rispo
 Si chiedono solo quando accendi la funzione che li usa, e l'app funziona anche senza.
 
 - **Posizione** (solo con l'app aperta): stazione e fermate più vicine, minuti a piedi e «quando uscire», viaggio da dove sei, arrivo in stazione,
-  stima del ritardo, sveglia di fermata, stazioni vicine su Android Auto. Resta sul telefono: esce solo il punto di partenza, se apri tu le mappe.
+  «Su che treno sono?» (letta una volta, quando tocchi), stima del ritardo, sveglia di fermata, stazioni vicine su Android Auto. Resta sul telefono: esce solo il punto di partenza, se apri tu le mappe.
 - **Notifiche e sveglie**: avvisi, promemoria e sveglia.
 - **Calendario** (sola lettura): il treno per i tuoi appuntamenti. Gli appuntamenti non escono dal telefono; a lefrecce.it va solo la tratta.
 - **Fotocamera**: per inquadrare il codice QR di «Allinea». Nessuna immagine viene salvata.
