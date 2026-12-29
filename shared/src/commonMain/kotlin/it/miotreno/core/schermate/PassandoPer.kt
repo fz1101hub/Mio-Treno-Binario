@@ -105,7 +105,11 @@ object PassandoPer {
         c.stato, Testi.t(Chiave.TAPPA_TITOLO, stazione, Formati.durataCorta(c.restano)), Testi.t(Chiave.TAPPA_SOTTO, c.arriviAlle ?: "", c.parteAlle), null,
     )
 
-    /** «3h 10m a Bologna Centrale», dove la scheda è una sola riga. */
-    internal fun nota(v: SoluzioneViva): String? =
-        v.coincidenze.firstOrNull { it.sosta && it.stato != StatoCoincidenza.PERSA }?.let { Testi.t(Chiave.TAPPA_NOTA, Formati.durataCorta(it.restano), NomiStazioni.bello(it.stazione)) }
+    /** «3h 10m a Bologna», dove la scheda è una sola riga; la stazione intera se la città è la stessa da cui si parte o si arriva. */
+    internal fun nota(v: SoluzioneViva): String? {
+        val c = v.coincidenze.firstOrNull { it.sosta && it.stato != StatoCoincidenza.PERSA } ?: return null
+        fun citta(nome: String) = NomiStazioni.citta(NomiStazioni.bello(nome))
+        val dove = citta(c.stazione).takeIf { it != citta(v.soluzione.origine) && it != citta(v.soluzione.destinazione) } ?: NomiStazioni.bello(c.stazione)
+        return Testi.t(Chiave.TAPPA_NOTA, Formati.durataCorta(c.restano), dove)
+    }
 }

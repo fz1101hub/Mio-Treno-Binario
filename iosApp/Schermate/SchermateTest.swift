@@ -865,7 +865,7 @@ final class SchermateTest: XCTestCase {
             ContenutoRisultati(aggiornato: "Tempo reale · 17:28", filtro: .constant(.tutti), righe: [
                 RigaRisultato(
                     chiave: "1", parte: "8:45", arriva: "15:01", treni: "Frecciarossa 9618 + Frecciarossa 9630", binario: "12", statoBinario: .previsto, binarioPrima: nil,
-                    ritardo: self.k(3), storico: true, soppresso: false, durata: "6h 16m", cambi: t(.unaTappa), statoCambi: nil, nota: t(.tappaNota, "3h 3m", "Bologna Centrale"),
+                    ritardo: self.k(3), storico: true, soppresso: false, durata: "6h 16m", cambi: t(.unaTappa), statoCambi: nil, nota: t(.tappaNota, "3h 3m", "Bologna"),
                     prezzo: "da 71,80 €", preferita: false, avviso: nil, prima: nil, dopo: nil
                 ),
             ])

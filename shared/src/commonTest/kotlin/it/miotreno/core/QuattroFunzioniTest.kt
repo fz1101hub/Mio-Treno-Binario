@@ -175,7 +175,7 @@ class QuattroFunzioniTest {
         val righe = righeSalvate(s)
         assertEquals("1 tappa", righe[0].cambi)
         assertEquals("1 tappa · 1 cambio", righe[1].cambi)
-        assertEquals("1h 30m a Bologna Centrale", righe[0].nota)
+        assertEquals("1h 30m a Bologna", righe[0].nota)
         assertNull(righe[0].avviso)
     }
 
