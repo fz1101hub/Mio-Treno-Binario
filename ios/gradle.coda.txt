@@ -34,7 +34,6 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: The number of threads 4 is more than the number of processors 3
 
 > Task :shared:assembleDebugIosFatFrameworkForSharedXCFramework SKIPPED
-
 > Task :shared:compileKotlinIosSimulatorArm64
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:420:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
@@ -66,7 +65,6 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/sempre/TrenoDiSempre.kt:48:75 Redundant creation of Json format. Creating instances for each use can be slow.
 
 > Task :shared:linkDebugFrameworkWatchosArm64
-
 > Task :shared:compileKotlinWatchosDeviceArm64
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:420:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
@@ -80,7 +78,6 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 
 > Task :shared:linkDebugFrameworkWatchosDeviceArm64
 > Task :shared:assembleDebugWatchosFatFrameworkForSharedXCFramework
-
 > Task :shared:compileKotlinWatchosSimulatorArm64
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/dati/DatiUtente.kt:420:35 Redundant creation of Json format. Creating instances for each use can be slow.
 w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/fonti/Svizzera.kt:88:74 Cast is redundant.
@@ -98,7 +95,7 @@ w: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/comm
 
 > Task :shared:assembleSharedDebugXCFramework
 xcframework successfully written out to: /Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/XCFrameworks/debug/Shared.xcframework
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1798570271703.json
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/kmp-1798572094542.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/build/reports/problems/problems-report.html
 
@@ -108,6 +105,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 8m 4s
+BUILD SUCCESSFUL in 11m
 19 actionable tasks: 18 executed, 1 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
