@@ -35,8 +35,27 @@ def chiedi(q):
     raise SystemExit("Wikidata non risponde")
 
 
+# Città e borghi in alto, che dal treno si vedono interi: si prendono dai Comuni di Wikidata per nome.
+ALTURE = """Orvieto Assisi Cortona Spello Trevi Narni Todi Spoleto Montefalco Gubbio Orte Amelia Fiesole Certaldo Montepulciano Chiusi Volterra
+Loreto Recanati Osimo Fermo Atri Vasto Ortona Ostuni Matera Erice Taormina Enna Calascibetta Cefalù Modica Ragusa Tropea Scilla Pizzo Amantea Maratea Pisciotta
+Ravello Anagni Alatri Veroli Segni Cori Sermoneta Sezze Norma Priverno Fondi Sperlonga Gaeta Tivoli Frascati Bergamo Mondovì Saluzzo Bard Brunico Vipiteno Chiusa
+Manarola Vernazza Corniglia Cervo Montecatini-Terme Pitigliano Bracciano Soriano Celano Pacentro Popoli Castel_Gandolfo Rocca_di_Papa Civita_Castellana Magliano_Sabina
+Città_della_Pieve Panicale Passignano_sul_Trasimeno Castiglione_del_Lago Castiglion_Fiorentino Bertinoro San_Marino Verucchio Gradara Castelfidardo Potenza_Picena Grottammare
+Sant'Angelo_Lodigiano Monselice Este Montagnana Soave Conegliano Asolo Feltre Gemona_del_Friuli Venzone Duino-Aurisina Chieti Benevento Ariano_Irpino Rocca_Imperiale
+Bova Gerace Stilo Squillace Badolato Santa_Severina Calatabiano Forza_d'Agrò Savoca Castelmola Gangi Caccamo Termini_Imerese Agrigento Caltabellotta Bosa Castelsardo Oristano""".split()
+
+
 def main():
     fuori = {}
+    nomi = " ".join(json.dumps(n.replace("_", " "), ensure_ascii=False) + "@it" for n in ALTURE)
+    for r in chiedi(f"""SELECT ?i ?nome ?coord ?voci (MAX(?q) AS ?quota) WHERE {{ VALUES ?nome {{ {nomi} }} ?i rdfs:label ?nome; wdt:P31/wdt:P279* wd:Q747074; wdt:P625 ?coord;
+          wikibase:sitelinks ?voci. OPTIONAL {{ ?i wdt:P2044 ?q }} }} GROUP BY ?i ?nome ?coord ?voci"""):
+        lon, lat = (float(x) for x in r["coord"]["value"][6:-1].split())
+        qid = r["i"]["value"].rsplit("/", 1)[1]
+        fuori[qid] = {"id": qid, "nome": r["nome"]["value"], "genere": "borgo", "lon": round(lon, 5), "lat": round(lat, 5), "voci": int(r["voci"]["value"]),
+                      **({"quota": round(float(r["quota"]["value"]))} if "quota" in r else {})}
+    print("borghi:", len(fuori), "di", len(ALTURE), "| mancano:", [n for n in ALTURE if n.replace("_", " ") not in {x["nome"] for x in fuori.values()}], flush=True)
+    time.sleep(2)
     for genere, (classi, minimo) in GENERI.items():
         prima = len(fuori)
         for c in classi:

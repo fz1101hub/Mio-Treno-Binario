@@ -43,10 +43,26 @@ jobs:
         with:
           path: ${{ runner.temp }}/estratti
           key: linee-estratti-${{ hashFiles('tools/linee/estrai.sh', 'tools/linee/leggi_osm.py', 'tools/linee/luoghi_wikidata.py') }}
+      - name: Terreno già scaricato
+        id: terreno
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/terreno
+          key: linee-terreno-${{ hashFiles('tools/linee/terreno.sh') }}
+      - name: Scarica il terreno
+        if: ${{ steps.terreno.outputs.cache-hit != 'true' }}
+        run: bash tools/linee/terreno.sh "$RUNNER_TEMP/terreno"
+      - name: Tieni il terreno
+        if: ${{ steps.terreno.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/terreno
+          key: linee-terreno-${{ hashFiles('tools/linee/terreno.sh') }}
       - name: Sul ramo di prova
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.solo_dati }}
         run: |
           # Un ramo a parte, riscritto ogni volta e tolto alla fine: sono file grandi.
+          cp -R "$RUNNER_TEMP/terreno" "$RUNNER_TEMP/estratti/terreno"
           ls -la "$RUNNER_TEMP/estratti"
           URL="$(git config --get remote.origin.url)"
           HEADER="$(git config --get-all http.https://github.com/.extraheader || true)"
