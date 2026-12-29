@@ -7,6 +7,7 @@ import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.orario.Pianificatore
+import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SostaViaggio
 import it.miotreno.core.schermate.rigaDa
@@ -22,6 +23,9 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 
 /** I viaggi con una tappa e «Il treno di sempre» con i dati veri di adesso, quando le fonti rispondono. */
@@ -70,6 +74,33 @@ class QuattroVeroTest {
                 assertTrue(ferma >= minuti, "solo $ferma minuti")
             }
         }
+    }
+
+    /** Quanto ci mettono i pezzi di una ricerca: per capire dove va il tempo di un viaggio con una tappa. */
+    @Test
+    fun quantoCiMette() = runBlocking {
+        val leFrecce = LeFrecce()
+        val vt = ViaggiaTreno()
+        val roma = Stazione("S08409", "ROMA TERMINI")
+        val bologna = Stazione("S05043", "BOLOGNA CENTRALE")
+        val milano = Stazione("S01700", "MILANO CENTRALE")
+        val domani = OraRoma.daEpoch(adessoMs() + 86_400_000L)
+        val quando = OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, 9, 0)
+        suspend fun <T> tempo(nome: String, fai: suspend () -> T): T? {
+            val inizio = System.nanoTime()
+            val esito = runCatching { fai() }
+            println("$nome: ${"%.1f".format((System.nanoTime() - inizio) / 1e9)} s${esito.exceptionOrNull()?.let { " (${it.message})" } ?: ""}")
+            return esito.getOrNull()
+        }
+        val ids = tempo("tre stazioni") { listOf(roma, bologna, milano).map { leFrecce.idDi(it)!! } } ?: return@runBlocking
+        val prime = tempo("lefrecce Roma-Bologna") { leFrecce.soluzioni(ids[0], ids[1], quando) }.orEmpty()
+        tempo("lefrecce Bologna-Milano, due pagine insieme") {
+            coroutineScope { listOf(4, 5).map { h -> async { leFrecce.soluzioni(ids[1], ids[2], quando + h * 3_600_000L) } }.awaitAll() }
+        }
+        tempo("telefono") { ProssimiTreni.calcolo?.soluzioni(roma.codice, bologna.codice, quando) }
+        tempo("ritardi di ${prime.size} viaggi") { Risultati.arricchisci(vt, null, prime) }
+        tempo("ricerca normale Roma-Milano") { RicercaSoluzioni(leFrecce, vt).cerca(roma, milano, quando, ProssimiTreni.calcolo?.soluzioni(roma.codice, milano.codice, quando).orEmpty(), null) }
+        Unit
     }
 
     /** I treni che partono fra poco, come se fossero tutti preferiti: chi è in ritardo si dice, chi è a posto no. */
