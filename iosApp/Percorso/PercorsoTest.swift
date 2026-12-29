@@ -309,13 +309,16 @@ final class PercorsoTest: XCTestCase {
         tocca("A:", inizio: true)
         scegliStazione("Roma Termini", "Roma Termini")
         tocca("Solo andata")
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
         foto("scelta-tappa")
         tocca("Con una tappa")
         tocca("Tappa a", inizio: true)
         scegliStazione("Bologna Centrale", "Bologna Centrale")
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
         foto("con-una-tappa")
         tocca("Cerca soluzioni")
-        let tappa = contiene("a Bologna", secondi: 60)
+        // «tappa a Bologna» è già nel titolo: i viaggi sono quelli con «1 tappa».
+        let tappa = contiene("1 tappa", secondi: 60)
         foto("risultati-tappa")
         guard let tappa else { return XCTFail("nessun viaggio con la tappa a Bologna") }
         viva("viaggio con una tappa")

@@ -30,6 +30,7 @@ import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.ProssimiTreni
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -448,26 +449,39 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     private suspend fun conTappa(da: Stazione, sosta: SostaViaggio, a: Stazione, partenzaMs: Long): Pair<List<Soluzione>, Boolean> = coroutineScope {
         // Di passaggio serve anche il viaggio intero, per il prezzo; in ogni caso intanto si trova il codice dell'arrivo.
         val interi = async { if (sosta.minuti == 0) pezzo(da, a, partenzaMs).first else emptyList<Soluzione>().also { protetta { if (!Luogo.vale(a.codice)) leFrecce.idDi(a) } } }
-        val (prime, risposta) = pezzo(da, sosta.dove, partenzaMs)
-        if (prime.isEmpty()) return@coroutineScope emptyList<Soluzione>() to risposta
-        val seconde = mutableListOf<Soluzione>()
-        var dal = prime.minOf { it.arrivoMs } + sosta.minuti * 60_000L
-        val al = prime.maxOf { it.arrivoMs } + sosta.minuti * 60_000L
-        // I treni dopo la tappa sono di più ore: due pagine insieme, poi quello che manca fra l'una e l'altra e in fondo.
-        val meta = (dal + (al - dal) / 2).takeIf { al - dal > 90 * 60_000L }
-        val seconda = async { meta?.let { pezzo(sosta.dove, a, it) } }
-        var dopo = false
-        for (giro in 1..3) {
-            val (pagina, letta) = pezzo(sosta.dove, a, dal)
-            dopo = dopo || letta
-            seconde += pagina
-            dal = (pagina.maxOfOrNull { it.partenzaMs } ?: break) + 60_000L
-            if (meta != null && dal >= meta) seconda.await()?.let { (altra, _) ->
-                seconde += altra
-                dal = maxOf(dal, (altra.maxOfOrNull { it.partenzaMs } ?: 0L) + 60_000L)
-            }
-            if (dal > al) break
+        // Da quando servono i treni dopo la tappa lo dice intanto l'orario sul telefono: così si chiedono insieme ai primi.
+        val chieste = mutableListOf<Pair<Long, Deferred<Pair<List<Soluzione>, Boolean>>>>()
+        fun chiedi(ms: Long) = async { pezzo(sosta.dove, a, ms) }.also { chieste += ms to it }
+        fun arrivi(s: List<Soluzione>) = (s.minOf { it.arrivoMs } + sosta.minuti * 60_000L)..(s.maxOf { it.arrivoMs } + sosta.minuti * 60_000L)
+        fun chiediFra(quando: LongRange) {
+            chiedi(quando.first)
+            // Di più ore serve più di una pagina.
+            if (quando.last - quando.first > 90 * 60_000L) chiedi(quando.first + (quando.last - quando.first) / 2)
         }
+        val previste = if (Luogo.vale(da.codice)) null else withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(da.codice, sosta.dove.codice, partenzaMs) }
+        if (!previste.isNullOrEmpty()) chiediFra(arrivi(previste))
+        val (prime, risposta) = pezzo(da, sosta.dove, partenzaMs)
+        if (prime.isEmpty()) {
+            chieste.forEach { it.second.cancel() }
+            return@coroutineScope emptyList<Soluzione>() to risposta
+        }
+        val servono = arrivi(prime)
+        if (chieste.isEmpty()) chiediFra(servono)
+        val seconde = mutableListOf<Soluzione>()
+        var dopo = false
+        var dal = servono.first
+        while (dal <= servono.last) {
+            // La prima pagina non ancora letta che comincia prima di [dal]; se non c'è si chiede, senza esagerare.
+            val pagina = chieste.filter { it.first <= dal }.minByOrNull { it.first } ?: if (seconde.size > 60) break else dal to chiedi(dal)
+            chieste.removeAll { it.second === pagina.second }
+            val (treni, letta) = pagina.second.await()
+            dopo = dopo || letta
+            seconde += treni
+            val fine = treni.maxOfOrNull { it.partenzaMs } ?: if (pagina.first == dal) break else continue
+            // Una pagina chiesta molto prima può finire prima di [dal].
+            if (fine >= dal) dal = fine + 60_000L
+        }
+        chieste.forEach { it.second.cancel() }
         val viaggi = PassandoPer.combina(prime, seconde.distinctBy(::chiaveSoluzione), sosta.minuti)
         PassandoPer.conPrezzi(viaggi, interi.await()) to dopo
     }

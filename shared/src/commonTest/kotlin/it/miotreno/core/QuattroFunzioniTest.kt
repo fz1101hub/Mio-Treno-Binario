@@ -1,9 +1,15 @@
 package it.miotreno.core
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondError
+import io.ktor.http.HttpStatusCode
 import it.miotreno.core.citta.PortaAPorta
 import it.miotreno.core.dati.TrenoPreferito
+import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.Stazione
@@ -14,6 +20,8 @@ import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.core.risultati.TempoCambio
 import it.miotreno.core.schermate.PassandoPer
+import it.miotreno.core.schermate.RicercaSoluzioni
+import it.miotreno.core.schermate.SostaViaggio
 import it.miotreno.core.schermate.righeSalvate
 import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.sempre.SceltaSempre
@@ -21,6 +29,11 @@ import it.miotreno.core.sempre.TrenoDiSempre
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.CalcoloSulTelefono
+import it.miotreno.core.tratte.ProssimiTreni
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,6 +46,7 @@ class QuattroFunzioniTest {
     @AfterTest
     fun comePrima() {
         PortaAPorta.preferenze = null
+        ProssimiTreni.calcolo = null
         Testi.lingua = Lingua.IT
     }
 
@@ -210,6 +224,44 @@ class QuattroFunzioniTest {
         assertTrue(PassandoPer.combina(tardi, domani, 60).none { it.tratte[0].numero == 13 })
         // Se non c'è altro si mostra comunque.
         assertEquals(1, PassandoPer.combina(tardi.takeLast(1), domani, 60).size)
+    }
+
+    /** Un treno ogni venti minuti fino a Bologna (due ore) e ogni quarto d'ora da Bologna a Milano (un'ora): otto per volta, dal telefono. */
+    @Test
+    fun laRicercaTrovaTuttiETiraAvanti() = runTest {
+        withContext(Dispatchers.Default) {
+            val inizio = ms(8, 0, 30)
+            var chieste = 0
+            ProssimiTreni.calcolo = object : CalcoloSulTelefono {
+                override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> {
+                    chieste++
+                    val prima = a == "S05043"
+                    val (ogni, dura) = if (prima) 20 to 120 else 15 to 60
+                    return (0 until 60).map { i -> inizio + i * ogni * 60_000L }.filter { it >= partenzaMs }.take(8).map { parte ->
+                        val i = ((parte - inizio) / 60_000L / ogni).toInt()
+                        if (prima) viaggio(tappa(100 + i, "Roma Termini", "Bologna Centrale", parte, parte + dura * 60_000L))
+                        else viaggio(tappa(200 + i, "Bologna Centrale", "Milano Centrale", parte, parte + dura * 60_000L))
+                    }
+                }
+            }
+            val giu = MockEngine { respondError(HttpStatusCode.InternalServerError) }
+            val r = RicercaSoluzioni(LeFrecce(HttpClient(giu)), ViaggiaTreno(HttpClient(giu)))
+            val bologna = SostaViaggio(Stazione("S05043", "BOLOGNA CENTRALE"), 60)
+            val milano = Stazione("S01700", "MILANO CENTRALE")
+            assertTrue(r.cercaVia(roma, bologna, milano, inizio, null))
+            // Arrivi alle 10:00, 10:20 … 12:20: un'ora dopo c'è sempre un treno entro un quarto d'ora.
+            assertEquals((0 until 8).map { inizio + it * 20 * 60_000L }, r.soluzioni.map { it.soluzione.partenzaMs })
+            assertTrue(r.soluzioni.all { v -> (v.soluzione.tratte[1].partenzaMs - v.soluzione.tratte[0].arrivoMs) / 60_000L in 60..74 && v.soluzione.sosta == 1 })
+            assertTrue(chieste <= 6, "$chieste ricerche")
+            assertNull(r.entroMs)
+            r.altre(emptyList(), null)
+            assertEquals((0 until 16).map { inizio + it * 20 * 60_000L }, r.soluzioni.map { it.soluzione.partenzaMs })
+            // Cercando senza tappa si torna ai viaggi normali.
+            r.cerca(roma, milano, inizio, listOf(viaggio(tappa(1, "Roma Termini", "Milano Centrale", inizio, inizio + 3_600_000L))), null)
+            assertEquals(1, r.soluzioni.size)
+            r.altre(emptyList(), null)
+            assertEquals(1, r.soluzioni.size)
+        }
     }
 
     @Test
