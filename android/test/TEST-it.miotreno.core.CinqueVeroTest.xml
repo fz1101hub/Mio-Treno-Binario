@@ -1,85 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:01:58.153Z" hostname="runnervmee2he" time="151.194">
+<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:14:37.930Z" hostname="runnervmee2he" time="176.557">
   <properties/>
-  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="110.285"/>
-  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="29.121"/>
-  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="11.788"/>
-  <system-out><![CDATA[IC 588 fra Prato Centrale e Bologna Centrale, ritardo 29: NON TROVATO in 4505 ms, «Sei su questo treno» Regionale 17830 per Bologna Centrale 2 // Frecciarossa 9636 per Milano Centrale 10 // Frecciarossa 9633 per Napoli Centrale -10 // Frecciarossa 9420 per Venezia S. Lucia 0
- 9421 fra Rovigo e Bologna C.Le/Av, ritardo 15: posto 1 in 2720 ms, «Sei su questo treno» Frecciarossa 9421 per Napoli Centrale 15
-REG 17415 fra Anzola Dell'Emilia e Bologna Centrale, ritardo -1: posto 1 in 1702 ms, «Potresti essere su uno di questi» Regionale 17415 per Bologna Centrale -1 // Frecciarossa 9637 per Napoli Centrale 2 // Frecciarossa 9634 per Milano Centrale -2 // Frecciarossa 9633 per Napoli Centrale -10
-REG 17688 fra Casteldebole e Bologna Borgo Panigale, ritardo 0: posto 1 in 1624 ms, «Sei su questo treno» Regionale 17688 per Bologna Centrale 0 // Regionale 17415 per Bologna Centrale -1 // Frecciarossa 9637 per Napoli Centrale 2 // Frecciarossa 9634 per Milano Centrale -2
-EC 9281 fra Torino Porta Susa e Milano Centrale, ritardo 60: posto 1 in 2459 ms, «Potresti essere su uno di questi» Frecciarossa 9281 per Milano Centrale 60 // Suburbano 24651 per Pioltello-Limito 9 // Italo 9924 per Torino Porta Nuova 2 // Frecciarossa 9635 per Torino Porta Nuova 14
-REG 2951 fra Milano Porta Garibaldi e Milano Centrale, ritardo 3: posto 1 in 2542 ms, «Potresti essere su uno di questi» RegioExpress 2951 per Milano Centrale 3 // Suburbano 24548 per Varese -1 // Frecciarossa 9641 per Paola 4 // Intercity 613 per Pescara Centrale null
-REG 25523 fra Como Camerlata e Seregno, ritardo 5: posto 1 in 2331 ms, «Sei su questo treno» RegioExpress 25523 per Milano Centrale 5 // RegioExpress 25522 per Locarno 7
- 9732 fra Brescia e Milano Centrale, ritardo 6: posto 1 in 2506 ms, «Potresti essere su uno di questi» Frecciarossa 9732 per Milano Centrale 6 // Frecciarossa 9735 per Venezia S. Lucia -2 // RegioExpress 2629 per Verona Porta Nuova 2 // RegioExpress 2632 per Milano Centrale 0
-REG 20078 fra Capannelle e Roma Termini, ritardo 1: posto 1 in 2254 ms, «Potresti essere su uno di questi» Regionale 20078 per Roma Termini 1 // Frecciarossa 9320 per Torino Porta Nuova 3 // Regionale 20081 per Frascati 0 // Frecciarossa 9544 per Milano Centrale 3
-REG 4627 fra Fiumicino Aeroporto e Roma Termini, ritardo 4: posto 1 in 2206 ms, «Potresti essere su uno di questi» Regionale veloce 4627 per Roma Termini 4 // Regionale veloce 4634 per Fiumicino Aeroporto -1 // Regionale veloce 4632 per Fiumicino Aeroporto 1
- 9627 fra Bologna C.Le/Av e Roma Termini, ritardo -10: posto 3 in 2595 ms, «Potresti essere su uno di questi» Frecciarossa 9415 per Roma Termini -3 // Frecciarossa 9642 per Torino Porta Nuova 8 // Frecciarossa 9627 per Napoli Centrale -10 // Frecciarossa 9424 per Venezia S. Lucia -6
- 9426 fra Napoli Centrale e Roma Termini, ritardo 0: posto 2 in 2453 ms, «Potresti essere su uno di questi» Frecciarossa 9413 per Napoli Centrale 6 // Frecciarossa 9426 per Venezia S. Lucia 0 // Frecciarossa 9320 per Torino Porta Nuova 3 // Frecciarossa 8315 per Lecce 2
-REG 18958 fra Firenze Campo Di Marte e Firenze S. M. Novella, ritardo 4: posto 1 in 2589 ms, «Potresti essere su uno di questi» Regionale 18958 per Firenze S. M. Novella 4 // Regionale 18959 per Borgo S. Lorenzo-Rimorelli 3 // Frecciarossa 9584 per Torino Porta Nuova 8 // Regionale 4037 per Livorno Centrale 1
-REG 18413 fra Signa e Firenze Rifredi, ritardo 5: posto 2 in 2308 ms, «Potresti essere su uno di questi» Regionale 18377 per La Spezia Centrale 1 // Regionale 18413 per Firenze S. M. Novella 5 // Regionale 4037 per Livorno Centrale 1 // Frecciarossa 9636 per Milano Centrale 10
- 9422 fra Roma Termini e Firenze S. M. Novella, ritardo -3: posto 2 in 2048 ms, «Potresti essere su uno di questi» Frecciarossa 8419 per Reggio di Calabria Centrale 5 // Frecciarossa 9422 per Venezia S. Lucia -3 // Frecciarossa 9631 per Napoli Centrale -3 // Frecciarossa 9584 per Torino Porta Nuova 8
-REG 18491 fra Prato Porta Al Serraglio e Prato Centrale, ritardo 5: posto 2 in 1535 ms, «Potresti essere su uno di questi» Regionale 18472 per Montecatini Terme-Monsummano 1 // Regionale 18491 per Firenze S. M. Novella 5 // Frecciarossa 9584 per Torino Porta Nuova 8 // Frecciarossa 9636 per Milano Centrale 10
- 9311 fra Napoli Afragola e Napoli Centrale, ritardo 7: posto 1 in 2679 ms, «Potresti essere su uno di questi» Frecciarossa 9311 per Napoli Centrale 7 // Frecciarossa 9588 per Torino Porta Nuova 4 // Frecciarossa 9428 per Venezia S. Lucia null // Frecciarossa 9648 per Milano Centrale 5
-IC 556 fra Salerno e Napoli Centrale, ritardo -11: posto 3 in 1648 ms, «Sei su questo treno» Metropolitano 21327 per Salerno 1 // Intercity 553 per Reggio di Calabria Centrale 8 // Intercity 556 per Roma Termini -11 // Metropolitano 21332 per Napoli Campi Flegrei 2
-REG 21423 fra Aversa e S. Antimo-S. Arpino, ritardo 4: posto 1 in 1561 ms, «Potresti essere su uno di questi» Regionale 21423 per Napoli Centrale 4 // Regionale 21430 per Villa Literno 3 // Frecciarossa 9588 per Torino Porta Nuova 4 // Frecciarossa 9527 per Salerno 7
- 9552 fra Salerno e Napoli Centrale, ritardo -5: posto 1 in 1593 ms, «Potresti essere su uno di questi» Frecciarossa 9552 per Torino Porta Nuova -5 // EAV 4142 per Napoli Porta Nolana null // Intercity 553 per Reggio di Calabria Centrale 6 // EAV 4141 per Poggiomarino null
-REG 2026 fra Torino Porta Susa e Torino Porta Nuova, ritardo 1: posto 3 in 2328 ms, «Potresti essere su uno di questi» Metropolitano 26718 per Ciriè 4 // Metropolitano 26220 per Chivasso -2 // Regionale veloce 2026 per Torino Porta Nuova 1 // Frecciarossa 9645 per Roma Termini 1
- 9635 fra Milano Centrale e Torino Porta Susa, ritardo 14: posto 2 in 2350 ms, «Potresti essere su uno di questi» Frecciarossa 9310 per Torino Porta Nuova 0 // Frecciarossa 9635 per Torino Porta Nuova 14 // Frecciarossa 9645 per Roma Termini 1 // Frecciarossa 9323 per Roma Termini -1
-REG 26373 fra Collegno e Grugliasco, ritardo 1: posto 1 in 2603 ms, «Sei su questo treno» Metropolitano 26373 per Torino Porta Nuova 1 // Metropolitano 26718 per Ciriè 4
- 9310 fra Rho-Fiera Milano e Torino Porta Susa, ritardo 0: posto 2 in 1317 ms, «Potresti essere su uno di questi» Frecciarossa 9635 per Torino Porta Nuova 14 // Frecciarossa 9310 per Torino Porta Nuova 0 // Frecciarossa 9323 per Roma Termini -1 // Italo 9947 per Salerno null
-REG 17202 fra Mestrino e Grisignano Di Zocco, ritardo 2: posto 1 in 2461 ms, «Potresti essere su uno di questi» Regionale 17202 per Verona Porta Nuova 2 // Regionale 17209 per Venezia S. Lucia 7 // Italo 8984 per Milano Centrale null // Italo 8983 per Venezia S. Lucia null
- 8418 fra Ferrara e Padova, ritardo 2: posto 1 in 2324 ms, «Potresti essere su uno di questi» Frecciarossa 8418 per Venezia S. Lucia 2 // Frecciarossa 9425 per Napoli Centrale 6 // Italo 8915 per Napoli Centrale null // Italo 8910 per Venezia S. Lucia null
-REG 17209 fra Grisignano Di Zocco e Mestrino, ritardo 7: posto 1 in 1719 ms, «Potresti essere su uno di questi» Regionale 17209 per Venezia S. Lucia 7 // Regionale 17202 per Verona Porta Nuova 2 // Italo 8984 per Milano Centrale null // Italo 8983 per Venezia S. Lucia null
- 8815 fra Venezia S. Lucia e Venezia Mestre, ritardo 1: posto 1 in 2503 ms, «Potresti essere su uno di questi» Frecciarossa 8815 per Lecce 1 // Frecciarossa 9740 per Milano Centrale 4 // Frecciarossa 9727 per Venezia S. Lucia 5 // Regionale 16354 per Bassano del Grappa 3
-IC 584 fra Terontola-Cortona e Chiusi-Chianciano Terme, ritardo 87: NON TROVATO in 2198 ms, «Potresti essere su uno di questi» Frecciarossa 9535 per Napoli Centrale 13 // Frecciarossa 9640 per Milano Centrale -4 // Frecciarossa 9638 per Milano Centrale -2 // Italo 9928 per Monfalcone 2
-REG 4531 fra Viterbo Porta Fiorentina e Montefiascone, ritardo 5: posto 1 in 1386 ms, «Sei su questo treno» Regionale 4531 per Orte 5 // Frecciarossa 9415 per Roma Termini -3 // Frecciarossa 9640 per Milano Centrale -4 // Frecciarossa 9540 per Milano Centrale -2
-REG 4731 fra Spoleto e Baiano Di Spoleto, ritardo 1: posto 1 in 810 ms, «Sei su questo treno» Regionale veloce 4731 per Roma Termini 1
- 8820 fra Pesaro e Rimini, ritardo 6: posto 1 in 2231 ms, «Potresti essere su uno di questi» Frecciarossa 8820 per Milano Centrale 6 // Frecciarossa 8809 per Lecce 6
- 8809 fra Rimini e Pesaro, ritardo 6: posto 1 in 1857 ms, «Potresti essere su uno di questi» Frecciarossa 8809 per Lecce 6 // Frecciarossa 8820 per Milano Centrale 6
-REG 4240 fra Marotta-Mondolfo e Fano, ritardo 10: posto 1 in 2121 ms, «Sei su questo treno» Regionale 4240 per Rimini 10 // Intercity 610 per Bolzano Bozen 6
-IC 610 fra Senigallia e Fano, ritardo 6: posto 1 in 1942 ms, «Sei su questo treno» Intercity 610 per Bolzano Bozen 6
-REG 23532 fra Bari Parco Sud e Marconi, ritardo 21: posto 1 in 2279 ms, «Sei su questo treno» Regionale 23532 per Barletta 21 // Regionale veloce 4415 per Lecce 1 // Regionale veloce 19842 per Bari Centrale 1 // Frecciarossa 8828 per Venezia S. Lucia 10
-IC 603 fra Molfetta e Bari Centrale, ritardo 1: posto 1 in 1334 ms, «Potresti essere su uno di questi» Intercity 603 per Lecce 1 // Ferrotramviaria 91201 per Fesca San Girolamo null // Ferrotramviaria 91024 per Andria Sud null // Frecciarossa 9832 per Torino Porta Nuova 6
-REG 23608 fra Modugno e Bari Villaggio Del Lavoratore, ritardo -1: posto 1 in 1818 ms, «Sei su questo treno» Regionale 23608 per Bari Centrale -1 // Intercity 603 per Lecce 1 // Ferrovie Appulo Lucane 122 per Bari Centrale Fal null // Frecciarossa 9832 per Torino Porta Nuova 6
- 8803 fra Barletta e Bari Centrale, ritardo 6: posto 1 in 2103 ms, «Potresti essere su uno di questi» Frecciarossa 8803 per Bari Centrale 6 // Regionale 23530 per Barletta 8 // Frecciarossa 8828 per Venezia S. Lucia 10 // Frecciarossa 9832 per Torino Porta Nuova 6
-   peso 0.0: 26 primi, 9 sicuri e giusti, 0 sicuri e sbagliati
-   peso 0.4: 28 primi, 10 sicuri e giusti, 2 sicuri e sbagliati
-   peso 0.7: 26 primi, 11 sicuri e giusti, 2 sicuri e sbagliati
-   peso 1.0: 24 primi, 12 sicuri e giusti, 2 sicuri e sbagliati
-   peso 1.4: 21 primi, 11 sicuri e giusti, 6 sicuri e sbagliati
-Su che treno sono: 28 primi e 37 mostrati su 39
-PAVIA → MILANO CENTRALE entro le 9:30 in 4.9 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
-ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 4.0 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
-RIMINI → BOLOGNA CENTRALE entro le 9:30 in 4.1 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
-ORTE → ROMA TERMINI entro le 13:0 in 2.9 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
+  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="134.418"/>
+  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="27.799"/>
+  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="14.34"/>
+  <system-out><![CDATA[REG 17768 fra Bologna San Vitale e Bologna Centrale, ritardo 6: posto 1 in 4310 ms, «Potresti essere su uno di questi» Regionale 17768 per Sasso Marconi 6 // Frecciarossa 9421 per Napoli Centrale 12 // Regionale 17557 per Rimini 5 // Frecciarossa 8818 per Milano Centrale -3
+REG 17507 fra Bologna Corticella e Bologna Centrale, ritardo 8: posto 1 in 2717 ms, «Potresti essere su uno di questi» Regionale 17507 per Imola 8 // Regionale veloce 3982 per Venezia S. Lucia 1 // Intercity 588 per Monfalcone 24 // Frecciarossa 9421 per Napoli Centrale 12
+ 9543 fra Reggio Emilia AV e Bologna C.Le/Av, ritardo 1: posto 1 in 2892 ms, «Potresti essere su uno di questi» Frecciarossa 9543 per Salerno 1 // Frecciarossa 9636 per Milano Centrale 11 // Frecciarossa 9634 per Milano Centrale -3 // Regionale 16612 per Bolzano Bozen 3
+REG 3927 fra Castelfranco Emilia e Bologna Centrale, ritardo -1: posto 2 in 2564 ms, «Potresti essere su uno di questi» Intercity 608 per Milano Centrale 1 // Regionale 3927 per Pesaro -1 // Frecciarossa 9543 per Salerno 1 // Frecciarossa 9636 per Milano Centrale 11
+REG 25523 fra Monza e Milano Centrale, ritardo 8: posto 2 in 3463 ms, «Potresti essere su uno di questi» Regionale 25854 per Milano Porta Garibaldi 2 // RegioExpress 25523 per Milano Centrale 8 // Suburbano 24955 per Albairate 7
+ 9732 fra Brescia e Milano Centrale, ritardo 5: posto 3 in 3999 ms, «Potresti essere su uno di questi» RegioExpress 2632 per Milano Centrale -3 // Regionale 10931 per Brescia -1 // Frecciarossa 9732 per Milano Centrale 5 // Frecciarossa 9641 per Paola 8
+ 9632 fra Bologna C.Le/Av e Milano Centrale, ritardo -2: posto 2 in 2531 ms, «Potresti essere su uno di questi» Frecciarossa 8813 per Lecce 25 // Frecciarossa 9632 per Milano Centrale -2 // Frecciarossa 9321 per Roma Termini 2 // Frecciarossa 9641 per Paola 8
+REG 2632 fra Treviglio e Pioltello-Limito, ritardo -3: posto 2 in 3074 ms, «Potresti essere su uno di questi» Frecciarossa 9732 per Milano Centrale 5 // RegioExpress 2632 per Milano Centrale -3 // Italo 9980 per Milano Centrale null // Italo 9985 per Roma Termini null
+REG 12549 fra Roma Ostiense e Roma Tuscolana, ritardo 5: posto 1 in 3326 ms, «Potresti essere su uno di questi» Regionale 12549 per Roma Termini 5 // Regionale 23266 per Bracciano -3 // Frecciarossa 9426 per Venezia S. Lucia -1 // Frecciarossa 9587 per Reggio di Calabria Centrale 2
+REG 20246 fra Torricola e Roma Termini, ritardo 2: posto 1 in 3308 ms, «Potresti essere su uno di questi» Regionale 20246 per Roma Termini 2 // Frecciarossa 9587 per Reggio di Calabria Centrale 2 // Regionale 12679 per Latina 0 // Frecciarossa 9426 per Venezia S. Lucia -1
+REG 4629 fra Fiumicino Aeroporto e Roma Termini, ritardo 1: posto 2 in 3615 ms, «Potresti essere su uno di questi» Regionale veloce 4636 per Fiumicino Aeroporto 2 // Regionale veloce 4629 per Roma Termini 1 // Regionale veloce 4634 per Fiumicino Aeroporto 2 // Regionale 20675 per Fara Sabina-Montelibretti 6
+REG 21076 fra Pomezia-S. Palomba e Roma Termini, ritardo 1: posto 1 in 3541 ms, «Potresti essere su uno di questi» Regionale 21076 per Roma Termini 1 // Frecciarossa 9587 per Reggio di Calabria Centrale 2 // Regionale 12679 per Latina 0 // Frecciarossa 9426 per Venezia S. Lucia -1
+REG 18491 fra Sesto Fiorentino e Firenze Rifredi, ritardo 3: posto 1 in 2857 ms, «Potresti essere su uno di questi» Regionale 18491 per Firenze S. M. Novella 3 // Regionale 18520 per Viareggio 1 // Regionale 18219 per Siena 1 // Frecciarossa 9584 per Torino Porta Nuova 9
+REG 18304 fra Le Piagge e Firenze Rifredi, ritardo 4: posto 1 in 3226 ms, «Sei su questo treno» Regionale 18304 per Firenze S. M. Novella 4 // Regionale 18219 per Siena 1 // Frecciarossa 9636 per Milano Centrale 11 // Italo 9983 per Roma Termini null
+ 9540 fra Roma Tiburtina e Firenze S. M. Novella, ritardo -1: posto 1 in 2904 ms, «Potresti essere su uno di questi» Frecciarossa 9540 per Milano Centrale -1 // Frecciarossa 9535 per Napoli Centrale 13 // Frecciarossa 9631 per Napoli Centrale -3 // Italo 9928 per Monfalcone 2
+REG 18226 fra Castelfiorentino e Empoli, ritardo 4: posto 1 in 2266 ms, «Potresti essere su uno di questi» Regionale 18226 per Firenze S. M. Novella 4 // Frecciarossa 9633 per Napoli Centrale -10 // Frecciarossa 9636 per Milano Centrale 11 // Italo 9983 per Roma Termini null
+ 9527 fra Napoli Afragola e Napoli Centrale, ritardo 5: posto 3 in 2960 ms, «Potresti essere su uno di questi» Frecciarossa 9648 per Milano Centrale 3 // Regionale 21423 per Napoli Centrale 3 // Frecciarossa 9527 per Salerno 5 // Frecciarossa 9588 per Torino Porta Nuova 7
+IC 556 fra Salerno e Napoli Centrale, ritardo 3: posto 1 in 2857 ms, «Potresti essere su uno di questi» Intercity 556 per Roma Termini 3 // Metropolitano 21332 per Napoli Campi Flegrei 3 // Frecciarossa 9552 per Torino Porta Nuova 2 // Metropolitano 21329 per Salerno 1
+REG 21423 fra Casoria-Afragola e Napoli Centrale, ritardo 3: posto 1 in 2527 ms, «Potresti essere su uno di questi» Regionale 21423 per Napoli Centrale 3 // Frecciarossa 9648 per Milano Centrale 3 // Frecciarossa 9527 per Salerno 5 // Frecciarossa 9588 per Torino Porta Nuova 7
+ 9552 fra Salerno e Napoli Centrale, ritardo 2: posto 1 in 2199 ms, «Sei su questo treno» Frecciarossa 9552 per Torino Porta Nuova 2 // Italo 9977 per Salerno null
+ 9310 fra Torino Porta Susa e Torino Porta Nuova, ritardo -4: posto 4 in 3322 ms, «Potresti essere su uno di questi» Metropolitano 26920 per Bardonecchia null // Metropolitano 26138 per Chieri 1 // Regionale 2728 per Torino Porta Nuova 1 // Frecciarossa 9310 per Torino Porta Nuova -4
+REG 2130 fra Asti e Torino Lingotto, ritardo -3: posto 1 in 3247 ms, «Sei su questo treno» Regionale veloce 2130 per Torino Porta Nuova -3 // Metropolitano 26460 per Alba 2 // Metropolitano 26718 per Ciriè 2
+REG 3128 fra Cavallermaggiore e Carmagnola, ritardo 10: posto 1 in 2686 ms, «Potresti essere su uno di questi» Regionale veloce 3128 per Torino Porta Nuova 10 // Metropolitano 26460 per Alba 2 // Metropolitano 26718 per Ciriè 2 // Metropolitano 26720 per Ciriè 7
+ICN 884 fra Asti e Torino Lingotto, ritardo 5: posto 1 in 2245 ms, «Sei su questo treno» Intercity Notte 884 per Torino Porta Nuova 5 // Regionale veloce 2130 per Torino Porta Nuova -3
+REG 3979 fra Padova e Terme Euganee-Abano-Montegrotto, ritardo 6: posto 1 in 3009 ms, «Sei su questo treno» Regionale veloce 3979 per Bologna Centrale 6 // Frecciarossa 9740 per Milano Centrale 3 // Frecciarossa 8418 per Venezia S. Lucia 3 // Frecciarossa 9425 per Napoli Centrale 5
+REG 17209 fra Padova e Busa Di Vigonza, ritardo 4: posto 1 in 2591 ms, «Potresti essere su uno di questi» Regionale 17209 per Venezia S. Lucia 4 // Frecciarossa 9740 per Milano Centrale 3 // Regionale veloce 3979 per Bologna Centrale 6 // Frecciarossa 8418 per Venezia S. Lucia 3
+ 9740 fra Venezia Mestre e Padova, ritardo 3: posto 1 in 2515 ms, «Potresti essere su uno di questi» Frecciarossa 9740 per Milano Centrale 3 // Frecciarossa 8418 per Venezia S. Lucia 3 // Regionale 17209 per Venezia S. Lucia 4 // Frecciarossa 8815 per Lecce 6
+ 8815 fra Venezia Mestre e Padova, ritardo 6: posto 1 in 3267 ms, «Potresti essere su uno di questi» Frecciarossa 8815 per Lecce 6 // Frecciarossa 8418 per Venezia S. Lucia 3 // Italo 8986 per Milano Centrale null // Regionale 17093 per Rovigo -1
+IC 584 fra Chiusi-Chianciano Terme e Orvieto, ritardo 84: NON TROVATO in 2253 ms, «Potresti essere su uno di questi» Frecciarossa 9535 per Napoli Centrale 13 // Frecciarossa 9540 per Milano Centrale -1 // Frecciarossa 9640 per Milano Centrale -3 // Italo 8929 per Napoli Centrale null
+REG 4531 fra Montefiascone e Grotte S. Stefano, ritardo 5: posto 1 in 2199 ms, «Potresti essere su uno di questi» Regionale 4531 per Orte 5 // Frecciarossa 9642 per Torino Porta Nuova 5 // Frecciarossa 9424 per Venezia S. Lucia -8 // Frecciarossa 9535 per Napoli Centrale 13
+REG 4731 fra Baiano Di Spoleto e Terni, ritardo 1: posto 1 in 762 ms, «Sei su questo treno» Regionale veloce 4731 per Roma Termini 1
+ 8809 fra Pesaro e Ancona, ritardo 5: posto 1 in 2579 ms, «Sei su questo treno» Frecciarossa 8809 per Lecce 5 // Regionale 4247 per Ancona 5 // Regionale 3922 per Piacenza 10
+REG 4240 fra Pesaro e Cattolica-S. Giovanni-Gabicce, ritardo 7: posto 1 in 2081 ms, «Sei su questo treno» Regionale 4240 per Rimini 7 // Intercity 610 per Bolzano Bozen 4 // Frecciarossa 8809 per Lecce 5
+IC 610 fra Fano e Pesaro, ritardo 4: posto 1 in 2424 ms, «Sei su questo treno» Intercity 610 per Bolzano Bozen 4 // Regionale 4247 per Ancona 5 // Frecciarossa 8809 per Lecce 5
+REG 3922 fra Senigallia e Marotta-Mondolfo, ritardo 10: posto 1 in 2301 ms, «Potresti essere su uno di questi» Regionale 3922 per Piacenza 10 // Frecciarossa 8809 per Lecce 5
+IC 603 fra Bari Centrale e Monopoli, ritardo 0: posto 1 in 3289 ms, «Potresti essere su uno di questi» Intercity 603 per Lecce 0 // Regionale veloce 4414 per Bari Centrale 2 // Regionale veloce 4415 per Lecce 1 // Regionale 23536 per Barletta -1
+REG 23541 fra Bari Zona Industriale e Bari Centrale, ritardo 3: posto 2 in 2377 ms, «Potresti essere su uno di questi» Regionale 23532 per Barletta 24 // Regionale 23541 per Fasano 3 // Regionale veloce 19839 per Taranto 2 // Ferrotramviaria 91424 per Ruvo di Puglia null
+ 8803 fra Barletta e Bari Centrale, ritardo 3: posto 1 in 3093 ms, «Potresti essere su uno di questi» Frecciarossa 8803 per Bari Centrale 3 // Regionale 4330 per San Severo 52 // Frecciarossa 9832 per Torino Porta Nuova 8
+REG 4414 fra Monopoli e Bari Torre A Mare, ritardo 2: posto 2 in 3217 ms, «Potresti essere su uno di questi» Regionale veloce 4415 per Lecce 1 // Regionale veloce 4414 per Bari Centrale 2 // Frecciarossa 8801 per Lecce -4
+   primi, per peso: {0.0=26, 0.4=28, 0.7=27, 1.0=28, 1.4=22}; «Sei su questo treno» 9 volte giusto e 0 sbagliato
+Su che treno sono: 28 primi e 38 mostrati su 39
+PAVIA → MILANO CENTRALE entro le 9:30 in 4.6 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
+ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 5.1 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
+RIMINI → BOLOGNA CENTRALE entro le 9:30 in 3.3 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
+ORTE → ROMA TERMINI entro le 13:0 in 3.1 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
 Arrivo entro: 4 giusti su 4
-ROMA TERMINI → ORTE: non si sa
-      RV 4730 14:15–15:07: ritardo -12, soppresso false, variato false, non partito false, visto a ORTE; lì: arrivo reale 14:55, soppressa false
-MILANO CENTRALE → PAVIA: 2 soppressi (IN_RITARDO)
+ROMA TERMINI → ORTE: Linea regolare: 2 treni, nessuno oltre 10 minuti di ritardo (REGOLARE)
+      RV 4730 14:15–15:07: ritardo 1, soppresso false, variato false, non partito false, visto a ORTE; lì: arrivo reale 14:55, soppressa false
+      IC 540 15:08–15:55: ritardo -2, soppresso false, variato false, non partito false, visto a ROMA TIBURTINA; lì: arrivo reale null, soppressa false
+MILANO CENTRALE → PAVIA: 3 soppressi (IN_RITARDO)
       IC 669 14:04–14:34: ritardo 0, soppresso false, variato true, non partito true, visto a null; lì: arrivo reale null, soppressa true
       RV 3029 14:24–14:59: ritardo 0, soppresso false, variato true, non partito true, visto a null; lì: arrivo reale null, soppressa true
-BOLOGNA CENTRALE → RIMINI: Linea regolare: 8 treni, nessuno oltre 10 minuti di ritardo (REGOLARE)
-      FR 8809 13:45–14:41: ritardo 6, soppresso false, variato false, non partito false, visto a CATTOLICA S.GIOVANNI GABICCE; lì: arrivo reale 14:46, soppressa false
-      IC 609 14:00–15:13: ritardo -1, soppresso false, variato false, non partito false, visto a SANTARCANGELO DI ROMAGNA; lì: arrivo reale null, soppressa false
-      Regionale 17555 14:05–16:19: ritardo 5, soppresso false, variato false, non partito false, visto a RUSSI; lì: arrivo reale null, soppressa false
-      Regionale 3925 14:34–16:01: ritardo 2, soppresso false, variato false, non partito false, visto a CASTELBOLOGNESE-RIOLO TERME; lì: arrivo reale null, soppressa false
-      FR 8811 14:45–15:41: ritardo 7, soppresso false, variato false, non partito false, visto a VARIGNANA; lì: arrivo reale null, soppressa false
-ROMA TERMINI → MILANO CENTRALE: Linea regolare: 9 treni, nessuno oltre 10 minuti di ritardo (REGOLARE)
-      FR 9540 14:05–17:51: ritardo -2, soppresso false, variato false, non partito false, visto a 1`BIVIO CHIUSI SUD; lì: arrivo reale null, soppressa false
-      FR 9640 14:15–17:31: ritardo -4, soppresso false, variato false, non partito false, visto a 1`BIVIO CHIUSI SUD; lì: arrivo reale null, soppressa false
+      IC 641 15:09–15:34: ritardo 0, soppresso true, variato false, non partito true, visto a null; lì: arrivo reale null, soppressa false
+BOLOGNA CENTRALE → RIMINI: Sulla linea 1 treno su 9 con oltre 10 minuti di ritardo (RALLENTATA)
+      IC 609 14:00–15:13: ritardo 2, soppresso false, variato false, non partito false, visto a RIMINI; lì: arrivo reale 15:10, soppressa false
+      Regionale 17555 14:05–16:19: ritardo -4, soppresso false, variato false, non partito false, visto a RAVENNA; lì: arrivo reale null, soppressa false
+      Regionale 3925 14:34–16:01: ritardo -4, soppresso false, variato false, non partito false, visto a FAENZA; lì: arrivo reale null, soppressa false
+      FR 8811 14:45–15:41: ritardo 11, soppresso false, variato false, non partito false, visto a CASTELBOLOGNESE-RIOLO TERME; lì: arrivo reale null, soppressa false
+      Regionale 17557 15:05–17:19: ritardo 4, soppresso false, variato false, non partito false, visto a POSTO MOV. MIRANDOLA OZZANO; lì: arrivo reale null, soppressa false
+ROMA TERMINI → MILANO CENTRALE: Sulla linea 1 treno su 8 con oltre 10 minuti di ritardo (RALLENTATA)
       ITA 9940 14:38–18:21: ritardo null, soppresso null, variato null, non partito null, visto a null; lì: arrivo reale null, soppressa null
-      FR 9642 14:46–18:01: ritardo 8, soppresso false, variato false, non partito false, visto a ROMA TIBURTINA; lì: arrivo reale null, soppressa false
+      FR 9642 14:46–18:01: ritardo 5, soppresso false, variato false, non partito false, visto a PC CAPENA; lì: arrivo reale null, soppressa false
       ITA 9986 15:00–18:16: ritardo null, soppresso null, variato null, non partito null, visto a null; lì: arrivo reale null, soppressa null
-NAPOLI CENTRALE → SALERNO: Linea regolare: 5 treni, nessuno oltre 10 minuti di ritardo (REGOLARE)
-      FR 9519 13:25–14:06: ritardo -7, soppresso false, variato false, non partito false, visto a SALERNO; lì: arrivo reale 13:59, soppressa false
-      IC 727 13:45–14:21: ritardo -6, soppresso false, variato false, non partito false, visto a VALLO DELLA LUCANIA-CASTELNUOVO; lì: arrivo reale 14:13, soppressa false
-      Regionale 5233 13:50–14:30: ritardo -1, soppresso false, variato false, non partito false, visto a SAN NICOLA VARCO DI EBOLI; lì: arrivo reale 14:28, soppressa false
-      FR 9583 14:30–15:08: ritardo -9, soppresso false, variato false, non partito false, visto a SALERNO; lì: arrivo reale 14:59, soppressa false
-      IC 553 14:45–15:24: ritardo 6, soppresso false, variato false, non partito false, visto a DEV.DIR.PM CASO.; lì: arrivo reale null, soppressa false
+      FR 9544 15:05–18:51: ritardo 7, soppresso false, variato false, non partito false, visto a ROMA TIBURTINA; lì: arrivo reale null, soppressa false
+      FR 9644 15:15–18:31: ritardo 0, soppresso false, variato false, non partito true, visto a null; lì: arrivo reale null, soppressa false
+NAPOLI CENTRALE → SALERNO: Linea regolare: 4 treni, nessuno oltre 10 minuti di ritardo (REGOLARE)
+      IC 727 13:45–14:21: ritardo -6, soppresso false, variato false, non partito false, visto a PM S.MAURO LA BRUCA; lì: arrivo reale 14:13, soppressa false
+      Regionale 5233 13:50–14:30: ritardo 1, soppresso false, variato false, non partito false, visto a CAPACCIO ROCCADASPIDE; lì: arrivo reale 14:28, soppressa false
+      FR 9583 14:30–15:08: ritardo 1, soppresso false, variato false, non partito false, visto a SALERNO; lì: arrivo reale 14:59, soppressa false
+      IC 553 14:45–15:24: ritardo -2, soppresso false, variato false, non partito false, visto a BIVIO S.LUCIA (NA); lì: arrivo reale null, soppressa false
+      ITA 9977 15:05–15:52: ritardo null, soppresso null, variato null, non partito null, visto a null; lì: arrivo reale null, soppressa null
 TORINO PORTA NUOVA → ASTI: Linea regolare: 2 treni, nessuno oltre 10 minuti di ritardo (REGOLARE)
-      RV 2129 13:30–14:05: ritardo -1, soppresso false, variato false, non partito false, visto a BIVIO PC SCAVALCAMENTO; lì: arrivo reale 14:02, soppressa false
-      RV 2131 14:30–15:05: ritardo -3, soppresso false, variato false, non partito false, visto a S.DAMIANO D'ASTI; lì: arrivo reale null, soppressa false
+      RV 2131 14:30–15:05: ritardo -2, soppresso false, variato false, non partito false, visto a FELIZZANO; lì: arrivo reale 15:03, soppressa false
+      FR 8623 15:10–15:43: ritardo -1, soppresso false, variato false, non partito false, visto a TORINO LINGOTTO; lì: arrivo reale null, soppressa false
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
