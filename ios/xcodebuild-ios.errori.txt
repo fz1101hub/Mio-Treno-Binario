@@ -1,6 +1,0 @@
-1926:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift:30:45: error: type 'Passo' has no member 'lento'
-1929:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift:30:86: error: type 'Passo' has no member 'normale'
-1932:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift:30:131: error: type 'Passo' has no member 'veloce'
-1935:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift:31:79: error: cannot convert value of type 'Passo_' to expected argument type 'Passo'
-1938:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/iOS/Preferenze.swift:94:53: error: cannot convert value of type 'Passo?' to expected argument type 'Passo_?'
-2127:** BUILD FAILED **
