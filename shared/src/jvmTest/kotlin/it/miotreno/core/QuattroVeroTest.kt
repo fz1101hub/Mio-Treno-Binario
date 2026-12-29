@@ -1,8 +1,11 @@
 package it.miotreno.core
 
+import io.ktor.client.plugins.HttpSend
+import io.ktor.client.plugins.plugin
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.fonti.creaClientHttp
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.orario.Orario
@@ -100,6 +103,18 @@ class QuattroVeroTest {
         tempo("telefono") { ProssimiTreni.calcolo?.soluzioni(roma.codice, bologna.codice, quando) }
         tempo("ritardi di ${prime.size} viaggi") { Risultati.arricchisci(vt, null, prime) }
         tempo("ricerca normale Roma-Milano") { RicercaSoluzioni(leFrecce, vt).cerca(roma, milano, quando, ProssimiTreni.calcolo?.soluzioni(roma.codice, milano.codice, quando).orEmpty(), null) }
+        // Le richieste di un viaggio con una tappa, una per una: quando partono e quando arriva la risposta.
+        var zero = System.nanoTime()
+        fun adesso() = "%.1f".format((System.nanoTime() - zero) / 1e9)
+        fun spiato(nome: String) = creaClientHttp().also { c ->
+            c.plugin(HttpSend).intercept { r ->
+                val parte = adesso()
+                execute(r).also { println("   $nome $parte → ${adesso()} ${it.response.status.value} ${r.url.encodedPath.takeLast(50)}") }
+            }
+        }
+        val r = RicercaSoluzioni(LeFrecce(spiato("lefrecce")), ViaggiaTreno(spiato("viaggiatreno")))
+        zero = System.nanoTime()
+        tempo("con una tappa") { r.cercaVia(roma, SostaViaggio(bologna, 180), milano, quando, null) }
         Unit
     }
 
