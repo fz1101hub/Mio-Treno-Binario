@@ -1,0 +1,120 @@
+    t =    65.53s     Wait for it.miotreno.app to idle
+    t =    65.53s     Find the "Cerca una stazione" SearchField
+    t =    65.80s     Check for interrupting elements affecting "Cerca una stazione" SearchField
+    t =    65.89s     Synthesize event
+    t =    66.37s     Wait for it.miotreno.app to idle
+    t =    66.37s Checking existence of `Button (First Match)`
+    t =    66.68s Checking existence of `StaticText (First Match)`
+    t =    67.51s Checking existence of `Button (First Match)`
+    t =    67.71s Find the Button (First Match)
+    t =    67.94s Tap "Bologna Centrale" Button
+    t =    67.94s     Wait for it.miotreno.app to idle
+    t =    67.94s     Find the "Bologna Centrale" Button
+    t =    68.16s     Check for interrupting elements affecting "Bologna Centrale" Button
+    t =    68.30s     Synthesize event
+    t =    68.63s     Wait for it.miotreno.app to idle
+    t =    69.88s Checking existence of `Button (First Match)`
+    t =    70.72s Find the Button (First Match)
+    t =    71.37s Tap "Cerca soluzioni" Button
+    t =    71.37s     Wait for it.miotreno.app to idle
+    t =    71.37s     Find the "Cerca soluzioni" Button
+    t =    72.01s     Check for interrupting elements affecting "Cerca soluzioni" Button
+    t =    72.14s     Synthesize event
+    t =    72.49s     Wait for it.miotreno.app to idle
+    t =    72.72s Checking existence of `Button (First Match)`
+    t =    78.59s Checking existence of `StaticText (First Match)`
+    t =    79.26s Checking existence of `Button (First Match)`
+    t =    79.42s Checking existence of `StaticText (First Match)`
+    t =    80.04s Checking existence of `Button (First Match)`
+    t =    80.21s Checking existence of `StaticText (First Match)`
+    t =    80.86s Checking existence of `Button (First Match)`
+    t =    81.17s Find the Button (First Match)
+    t =    81.57s Press "5:19 → 10:05, di solito 1 minuto di ritardo, Frecciarossa 9601 + Italo 9969, Binario 10, 4 h 46 min · 1 tappa · 1h 18m a Bologna" Button for 1.5 seconds
+    t =    81.57s     Wait for it.miotreno.app to idle
+    t =    81.57s     Find the "5:19 → 10:05, di solito 1 minuto di ritardo, Frecciarossa 9601 + Italo 9969, Binario 10, 4 h 46 min · 1 tappa · 1h 18m a Bologna" Button
+    t =    81.76s     Check for interrupting elements affecting "5:19 → 10:05, di solito 1 minuto di ritardo, Frecciarossa 9601 + Italo 9969, Binario 10, 4 h 46 min · 1 tappa · 1h 18m a Bologna" Button
+    t =    81.89s     Synthesize event
+    t =    83.66s     Wait for it.miotreno.app to idle
+    t =    84.17s Checking existence of `Button (First Match)`
+    t =    84.58s Find the Button (First Match)
+    t =    84.83s Tap "heart" Button
+    t =    84.83s     Wait for it.miotreno.app to idle
+    t =    84.84s     Find the "heart" Button
+    t =    84.95s     Check for interrupting elements affecting "heart" Button
+    t =    85.04s     Synthesize event
+    t =    85.58s     Wait for it.miotreno.app to idle
+    t =    86.29s Tap "Per te" Button
+    t =    86.29s     Wait for it.miotreno.app to idle
+    t =    86.30s     Find the "Per te" Button
+    t =    86.48s     Check for interrupting elements affecting "person" Button
+    t =    86.59s     Synthesize event
+    t =    86.89s     Wait for it.miotreno.app to idle
+    t =    88.80s Checking existence of `Button (First Match)`
+    t =    88.93s Find the Button (First Match)
+    t =    89.03s Tap "Treni preferiti, 2 di 6 · si aggiornano da soli" Button
+    t =    89.03s     Wait for it.miotreno.app to idle
+    t =    89.04s     Find the "Treni preferiti, 2 di 6 · si aggiornano da soli" Button
+    t =    89.15s     Check for interrupting elements affecting "Treni preferiti, 2 di 6 · si aggiornano da soli" Button
+    t =    89.22s     Synthesize event
+    t =    89.53s     Wait for it.miotreno.app to idle
+    t =    90.56s Checking existence of `Switch (First Match)`
+    t =    90.97s Find the Switch (First Match)
+    t =    91.24s Checking existence of `"5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    91.40s Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    91.56s Checking existence of `"5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    91.64s Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    91.80s Checking existence of `"5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    91.95s Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    92.14s Checking existence of `"5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    92.25s Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    92.43s Checking existence of `"5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    92.54s Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    92.74s Waiting 5.0s for "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch to exist
+    t =    93.78s     Checking `Expect predicate `existsNoRetry == 1` for object "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    93.79s         Checking existence of `"5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch`
+    t =    93.94s Tap "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch[0.93, 0.50]
+    t =    93.94s     Wait for it.miotreno.app to idle
+    t =    93.95s     Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    94.05s     Check for interrupting elements affecting "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    94.12s     Synthesize event
+    t =    94.12s         Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    94.24s         Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    94.36s         Find the "5:19 · FR 9601, Milano Centrale → Bologna Centrale" Switch
+    t =    94.77s     Wait for it.miotreno.app to idle
+    t =    96.08s Waiting 1.5s for "Consenti" Button to exist
+    t =    97.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Consenti" Button`
+    t =    97.15s         Checking existence of `"Consenti" Button`
+    t =    97.22s         Capturing element debug description
+    t =    97.59s     Checking existence of `"Consenti" Button`
+    t =    97.64s Collecting debug information to assist test failure triage
+    t =    97.65s     Requesting snapshot of accessibility hierarchy for app with pid 22080
+    t =    97.74s Waiting 1.5s for "Allow" Button to exist
+    t =    98.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    98.76s         Checking existence of `"Allow" Button`
+    t =    98.81s Tap "Allow" Button
+    t =    98.81s     Wait for com.apple.springboard to idle
+    t =    98.81s     Find the "Allow" Button
+    t =    98.86s     Check for interrupting elements affecting "Allow" Button
+    t =    98.92s     Synthesize event
+    t =    99.34s     Wait for com.apple.springboard to idle
+    t =    99.55s Checking existence of `Button (First Match)`
+    t =    99.98s Checking existence of `StaticText (First Match)`
+    t =   100.10s Find the StaticText (First Match)
+    t =   100.41s Tear Down
+Test Case '-[MioTrenoPercorso.PercorsoTest test8_tappaETrenoDiSempre]' passed (100.721 seconds).
+Test Suite 'PercorsoTest' passed at 2026-12-29 04:13:34.536.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 585.952 (585.965) seconds
+Test Suite 'MioTrenoPercorso.xctest' passed at 2026-12-29 04:13:34.537.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 585.952 (585.966) seconds
+Test Suite 'All tests' passed at 2026-12-29 04:13:34.537.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 585.952 (585.979) seconds
+2026-12-29 04:13:36.231 xcodebuild[21423:64243] [MT] IDETestOperationsObserverDebug: 816.271 elapsed -- Testing started completed.
+2026-12-29 04:13:36.231 xcodebuild[21423:64243] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 04:13:36.231 xcodebuild[21423:64243] [MT] IDETestOperationsObserverDebug: 816.271 sec, +816.271 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTrenoPercorso-2026.12.29_03-59-47-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
