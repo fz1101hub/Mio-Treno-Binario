@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="QuattroFunzioniTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:56:54.326Z" hostname="runnervmee2he" time="0.055">
+<testsuite name="QuattroFunzioniTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:22:35.261Z" hostname="runnervmee2he" time="0.062">
   <properties/>
-  <testcase name="chiVuolePiuTempoVedeARischioIlCambioStretto[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.002"/>
-  <testcase name="unItaloNonAncoraPartitoNonENonCircola[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.003"/>
-  <testcase name="laTappaSiPuoDire[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.002"/>
-  <testcase name="seIlTuoNonCESiProponeIlPrimoCheCEDavvero[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.015"/>
-  <testcase name="laSceltaSiSalvaESiRilegge[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.002"/>
-  <testcase name="conDieciMinutiValeAncheIlCambioStrettoDellOrario[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.0"/>
+  <testcase name="chiVuolePiuTempoVedeARischioIlCambioStretto[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
+  <testcase name="unItaloNonAncoraPartitoNonENonCircola[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.002"/>
+  <testcase name="laTappaSiPuoDire[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.004"/>
+  <testcase name="seIlTuoNonCESiProponeIlPrimoCheCEDavvero[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.018"/>
+  <testcase name="laSceltaSiSalvaESiRilegge[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.004"/>
+  <testcase name="conDieciMinutiValeAncheIlCambioStrettoDellOrario[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
   <testcase name="unViaggioPiuLentoEPiuScomodoNonServe[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
   <testcase name="unaSostaCheDiventaUnaNotteNonEQuelloCheHaiChiesto[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.0"/>
   <testcase name="unOraABolognaEPoiMilano[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
