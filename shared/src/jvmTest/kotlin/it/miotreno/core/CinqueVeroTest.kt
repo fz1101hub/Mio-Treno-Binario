@@ -5,6 +5,7 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.modello.TipoTabellone
+import it.miotreno.core.orario.NodoOrario
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.schermate.ArrivoEntro
@@ -14,6 +15,7 @@ import it.miotreno.core.schermate.chiaveSoluzione
 import it.miotreno.core.stima.Posizione
 import it.miotreno.core.stima.Rilevamento
 import it.miotreno.core.stima.SuCheTreno
+import it.miotreno.core.stima.Tracciati
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tratte.CalcoloSulTelefono
@@ -97,7 +99,17 @@ class CinqueVeroTest {
         for ((nomi, codici) in listOf(
             ("ROMA TERMINI" to "ORTE") to ("S08409" to "S08209"), ("MILANO CENTRALE" to "PAVIA") to ("S01700" to "S01860"), ("BOLOGNA CENTRALE" to "RIMINI") to ("S05043" to "S05071"),
             ("ROMA TERMINI" to "MILANO CENTRALE") to ("S08409" to "S01700"), ("NAPOLI CENTRALE" to "SALERNO") to ("S09218" to "S09818"), ("TORINO PORTA NUOVA" to "ASTI") to ("S00219" to "S00462"),
-        )) println("${nomi.first} → ${nomi.second}: " + (LineaAdesso.stato(viaggiaTreno, Stazione(codici.first, nomi.first), Stazione(codici.second, nomi.second), adessoMs())?.let { "${it.testo} (${it.livello})" } ?: "non si sa"))
+        )) {
+            println("${nomi.first} → ${nomi.second}: " + (LineaAdesso.stato(viaggiaTreno, Stazione(codici.first, nomi.first), Stazione(codici.second, nomi.second), adessoMs())?.let { "${it.testo} (${it.livello})" } ?: "non si sa"))
+            // I treni uno per uno, per controllare quello che dice.
+            val adesso = adessoMs()
+            for (s in orario?.diretti(codici.first, codici.second, adesso - 12 * 3_600_000L, adesso).orEmpty().filter { it.arrivoMs >= adesso - 3_600_000L }.takeLast(5)) {
+                val t = s.tratte.first()
+                val a = runCatching { ViaggiaTreno.scegli(viaggiaTreno.andamentiPerSigla(t.sigla, t.numero ?: 0), t) }.getOrElse { println("      ${t.nomeTreno}: ${it.message}"); null }
+                val f = a?.fermate?.firstOrNull { it.codice == codici.second }
+                println("      ${t.nomeTreno} ${s.partenza}–${s.arrivo}: ritardo ${a?.ritardo}, soppresso ${a?.soppresso}, variato ${a?.variato}, non partito ${a?.nonPartito}, visto a ${a?.ultimoRilevamentoLuogo}; lì: arrivo reale ${f?.arrivoRealeMs?.let { OraRoma.oraMinuti(it) }}, soppressa ${f?.soppressa}")
+            }
+        }
     }
 
     /** I treni in viaggio adesso secondo ViaggiaTreno: messi dove dovrebbero essere, l'app li riconosce? */
@@ -125,7 +137,9 @@ class CinqueVeroTest {
                 if (dura <= 0 || f !in 0.1..0.9) continue
                 val da = o.nodo(prima.codice)?.let { o.nodi[it] } ?: continue
                 val verso = o.nodo(prossima.codice)?.let { o.nodi[it] } ?: continue
-                val dove = Posizione(da.latitudine + f * (verso.latitudine - da.latitudine), da.longitudine + f * (verso.longitudine - da.longitudine))
+                // Dove le fermate sono lontane la linea non è dritta: il punto si prende lungo le stazioni in mezzo (l'alta velocità invece taglia).
+                val linea = if (a.categoria.isBlank()) null else Tracciati(o).percorsi(o.nodo(prima.codice)!!, o.nodo(prossima.codice)!!).firstOrNull()?.map { o.nodi[it] }?.takeIf { it.size > 2 }
+                val dove = lungo(linea ?: listOf(da, verso), f)
                 val inizio = System.nanoTime()
                 val r = Rilevamento(dove, adesso, 80.0, null, null)
                 val e = SuCheTreno.riconosci(viaggiaTreno, r)
@@ -154,6 +168,17 @@ class CinqueVeroTest {
         conti.forEach { (peso, c) -> println("   peso $peso: ${c[0]} primi, ${c[1]} sicuri e giusti, ${c[2]} sicuri e sbagliati") }
         println("Su che treno sono: $primi primi e $mostrati mostrati su $provati")
         assertTrue(provati < 10 || mostrati * 10 >= provati * 8, "riconosciuti $mostrati treni su $provati")
+    }
+
+    private fun lungo(linea: List<NodoOrario>, f: Double): Posizione {
+        fun km(x: NodoOrario, y: NodoOrario) = Math.hypot((x.latitudine - y.latitudine) * 110.6, (x.longitudine - y.longitudine) * 82.0)
+        var restano = f * linea.zipWithNext { x, y -> km(x, y) }.sum()
+        for ((x, y) in linea.zipWithNext()) {
+            val pezzo = km(x, y)
+            if (restano <= pezzo) return (if (pezzo == 0.0) 0.0 else restano / pezzo).let { Posizione(x.latitudine + it * (y.latitudine - x.latitudine), x.longitudine + it * (y.longitudine - x.longitudine)) }
+            restano -= pezzo
+        }
+        return Posizione(linea.last().latitudine, linea.last().longitudine)
     }
 
     private companion object {

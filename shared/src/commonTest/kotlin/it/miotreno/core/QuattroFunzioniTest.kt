@@ -136,6 +136,10 @@ class QuattroFunzioniTest {
         assertEquals("Il tuo treno delle 17:40 da Roma Termini oggi è soppresso.", p(andamento(0, soppresso = true))?.testo)
         assertEquals("Il tuo treno delle 17:40 da Roma Termini oggi non ferma alla tua stazione.", p(andamento(0, saltata = true))?.testo)
         assertEquals("Il tuo treno delle 17:40 da Roma Termini oggi non risulta in viaggio.", p(null)?.testo)
+        // L'alta velocità a Bologna ferma in una stazione con un altro codice: non vuol dire che è già partita.
+        fun av(da: Stazione) = andamento(14, partito = true).copy(fermate = listOf(fermata(Stazione("S02593", "VENEZIA S.LUCIA"), ms(15, 40), passata = true), fermata(da, ms(17, 40)), fermata(latina, ms(18, 20))))
+        assertEquals("Il tuo treno delle 17:40 da Roma Termini parte alle 17:54.", p(av(Stazione("S99999", "ROMA AV")))?.testo)
+        assertEquals("Il tuo treno delle 17:40 da Roma Termini parte alle 17:54.", p(av(Stazione("S99999", "ROMA AV")).let { x -> x.copy(fermate = x.fermate.filter { it.codice != "S99999" }) })?.testo)
         // Già partito: non serve più.
         assertNull(p(andamento(18, partito = true)))
     }

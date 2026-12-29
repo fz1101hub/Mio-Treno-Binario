@@ -53,7 +53,7 @@ object LineaAdesso {
                 diretti.filter { riga(it, righe) == null }.takeLast(DA_CHIEDERE).map { s ->
                     async {
                         try {
-                            s.tratte.first().let { t -> viaggiaTreno.andamentoDellaTappa(t)?.let { s to it } }
+                            s.tratte.first().let { t -> t.numero?.let { n -> ViaggiaTreno.scegli(viaggiaTreno.andamentiPerSigla(t.sigla, n), t) }?.let { s to it } }
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {

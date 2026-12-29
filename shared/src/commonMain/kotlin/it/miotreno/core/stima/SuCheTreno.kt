@@ -125,7 +125,7 @@ object SuCheTreno {
                 async {
                     val a = withTimeoutOrNull(8_000L) {
                         try {
-                            viaggiaTreno.andamentoDellaTappa(tappa(o, c))
+                            tappa(o, c).let { t -> t.numero?.let { n -> ViaggiaTreno.scegli(viaggiaTreno.andamentiPerSigla(t.sigla, n), t) } }
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -138,7 +138,7 @@ object SuCheTreno {
         }.filterNotNull()
     }
 
-    private const val PESO_TOLLERANZA = 0.7
+    private const val PESO_TOLLERANZA = 0.4
     private const val TOLLERANZA_MINIMA = 3.0
 
     private fun tolleranza(o: Orario, c: Candidato): Double = TOLLERANZA_MINIMA + 0.2 * (o.fermataArrivo[c.fermata + 1] - o.fermataPartenza[c.fermata])

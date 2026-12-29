@@ -133,7 +133,7 @@ object TrenoDiSempre {
         // Italo e i treni francesi su quel tabellone non ci sono.
         if (t.sigla == Italo.SIGLA || t.sigla in Francia.SIGLE) return false
         val da = t.da ?: return false
-        val parte = partenza(t, SceltaSempre(giorni = (1..7).toSet()), adessoMs, 0) ?: return false
+        val parte = partenza(t, OGNI_GIORNO, adessoMs, 0) ?: return false
         val righe = viaggiaTreno.tabellone(TipoTabellone.PARTENZE, da.codice, parte - 10 * MINUTO)
         return righe.isNotEmpty() && righe.none { it.numero == t.numero }
     }
@@ -144,6 +144,7 @@ object TrenoDiSempre {
     }
 
     private const val FERMO = "x"
+    private val OGNI_GIORNO = SceltaSempre(giorni = (1..7).toSet())
 
     /** [ritardo] null: il treno non si può prendere. */
     internal class Problema(val ritardo: Int?, val titolo: String, val testo: String, val arrivoMs: Long?)
@@ -156,13 +157,15 @@ object TrenoDiSempre {
         if (a == null) return Problema(null, "$nome · ${Testi.t(Chiave.OGGI_NON_CIRCOLA)}", "$dove ${Testi.t(Chiave.SEMPRE_NON_CIRCOLA)}", null)
         fun ferma(codice: String?, nomeLoro: String?): Fermata? = a.fermate.firstOrNull { codice != null && it.codice == codice }
             ?: nomeLoro?.let { n -> a.fermate.firstOrNull { LeFrecce.somiglianza(it.nome, n) > 0.85 } }
-        val sale = ferma(da?.codice, da?.nome) ?: a.fermate.firstOrNull()
+        // L'alta velocità a Bologna ferma in una stazione con un altro codice: è quella da cui il treno parte alla stessa ora. Se non si
+        // trova non è il capolinea: da lì il treno è già partito, e sembrerebbe che non ci sia più niente da dire.
+        val sale = ferma(da?.codice, da?.nome) ?: a.fermate.firstOrNull { f -> f.partenzaProgrammataMs?.let { OraRoma.oraMinuti(it) } == t.partenza } ?: if (da == null) a.fermate.firstOrNull() else null
         if (sale?.partenzaRealeMs != null) return null
         if (a.soppresso || sale?.soppressa == true) {
             return Problema(null, "$nome · ${Testi.t(Chiave.SOPPRESSO)}", "$dove ${Testi.t(if (a.soppresso) Chiave.SEMPRE_SOPPRESSO else Chiave.SEMPRE_NON_FERMA)}", null)
         }
         if (!a.ritardoNoto || a.ritardo < SOGLIA) return null
-        val parte = sale?.partenzaProgrammataMs?.let { OraRoma.oraMinuti(partenzaPrevista(it, a.ritardo)) }
+        val parte = (sale?.partenzaProgrammataMs ?: partenza(t, OGNI_GIORNO, adessoMs, 0))?.let { OraRoma.oraMinuti(partenzaPrevista(it, a.ritardo)) }
         val scende = ferma(t.a?.codice, t.a?.nome)
         return Problema(
             a.ritardo, "$nome · ${TestoRitardo.breve(a.ritardo)}",
