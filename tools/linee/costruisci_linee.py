@@ -18,6 +18,7 @@ import datetime
 import json
 import math
 import os
+import re
 import struct
 import sys
 import time
@@ -62,6 +63,7 @@ def percorsi(orario, binari, dici):
     nodi, coppie, _ = leggi(orario)
     usate = {x for a, b, _ in coppie for x in (a, b)}
     r = Rete(binari)
+    dici(f"pezzi mancanti cuciti: {r.cuci()}")
     r.aggancia([(p[2], p[3]) if i in usate else (0.0, 0.0) for i, p in enumerate(nodi)])
     r.contrai()
     r.prepara()
@@ -225,16 +227,16 @@ def main():
                     else:
                         if w not in dove_lago:
                             nome, area = nomi_laghi[w]
-                            if area < 0.4:
+                            if area < 0.4 or re.match(r"(?i)(cassa|vasca|bacino di (laminazione|espansione)|depurator)", nome):
                                 continue
                             dove_lago[w] = len(luoghi)
-                            luoghi.append({"genere": "laguna" if "lagun" in nome.lower() else "lago", "importanza": min(240, int(90 + 22 * math.log2(1 + area))), "lat": 0.0, "lon": 0.0, "nomi": {"it": nome}})
+                            luoghi.append({"genere": "laguna" if "lagun" in nome.lower() else "lago", "importanza": min(240, int(90 + 22 * math.log2(1 + area))), "lat": 0.0, "lon": 0.0, "nomi": {"it": nome[:1].upper() + nome[1:]}})
                         k = dove_lago[w]
                     viste[i].append((x, y - x + 1, k, lato))
 
     trovati = 0
-    for l in json.load(open(os.path.join(estratti, "luoghi.json"), encoding="utf-8")):
-        c = vista.luogo_va_bene(l, q)
+    for l in vista.scegli(json.load(open(os.path.join(estratti, "luoghi.json"), encoding="utf-8"))):
+        c = vista.luogo_va_bene(l, q, acqua)
         if c is None:
             continue
         dx = (lon - l["lon"]) * 111320 * math.cos(math.radians(l["lat"]))
@@ -249,7 +251,7 @@ def main():
         idx, verso = idx[di_lato], verso[di_lato]
         if "base" in c:
             # Un edificio si riconosce se è in alto o vicino.
-            alto = (c["quota"] - quota[idx] > 22 + d[idx] * 0.012) | (d[idx] < 700)
+            alto = (c["base"] - quota[idx] > c["sporge"] + d[idx] * 0.012) | (d[idx] < c["vicino"])
             idx, verso = idx[alto], verso[alto]
         si = np.zeros((len(lon), 2), bool)
         for j, v in zip(idx, verso):
@@ -262,7 +264,7 @@ def main():
                 for x, y in vista.intervalli(si[inizio[i]:inizio[i + 1], lato], 4, 4):
                     if k is None:
                         k = len(luoghi)
-                        luoghi.append({"genere": l["genere"], "importanza": importanza(l), "lat": l["lat"], "lon": l["lon"], "nomi": {"it": l["nome"], **l.get("nomi", {})}, "id": l["id"]})
+                        luoghi.append({"genere": l["genere"], "importanza": importanza(l), "lat": l["lat"], "lon": l["lon"], "nomi": {k: v[:1].upper() + v[1:] for k, v in ({"it": l["nome"]} | l.get("nomi", {})).items() if "(" not in v and "," not in v}, "id": l["id"]})
                         trovati += 1
                     viste[i].append((x, y - x + 1, k, lato))
     dici(f"luoghi che si vedono: {trovati} più {len(dove_lago)} laghi, in {time.time() - t0:.0f} s")

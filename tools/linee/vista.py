@@ -179,7 +179,57 @@ def intervalli(si, buco, minimo):
     return [(a, b) for a, b in fuori if b - a + 1 >= minimo]
 
 
-def luogo_va_bene(l, z):
+@njit
+def isola(z, acqua, r0, c0, massimo):
+    """(caselle, quota più alta) della terra intorno, fermandosi all'acqua; più di [massimo] caselle: non è un'isola (o l'acqua non si vede)."""
+    trovata = False
+    for q in range(12):
+        for r in range(r0 - q, r0 + q + 1):
+            for c in range(c0 - q, c0 + q + 1):
+                if not trovata and acqua[r, c] == 0:
+                    r0, c0, trovata = r, c, True
+    if not trovata:
+        return 0, 0.0
+    visti = {(r0, c0)}
+    pila = [(r0, c0)]
+    alto = z[r0, c0]
+    while pila and len(visti) <= massimo:
+        r, c = pila.pop()
+        alto = max(alto, z[r, c])
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (r + dr, c + dc)
+            if n not in visti and acqua[n[0], n[1]] == 0:
+                visti.add(n)
+                pila.append(n)
+    return len(visti), float(alto)
+
+
+def scegli(luoghi):
+    """Un luogo solo dove ce ne sono tanti insieme: Assisi e non le sue chiese, Pompei e non le sue case, il Vesuvio e non il monte Somma."""
+    tenuti = []
+    for l in sorted(luoghi, key=lambda l: (l["genere"] != "borgo", -l["voci"])):
+        if "(" in l["nome"]:
+            continue
+        vicino = 6000 if l["genere"] == "montagna" else 550
+        copre = False
+        for t in tenuti:
+            if abs(t["lat"] - l["lat"]) > 0.06:
+                continue
+            d = math.hypot((t["lon"] - l["lon"]) * 111320 * math.cos(math.radians(l["lat"])), (t["lat"] - l["lat"]) * 110574)
+            if l["genere"] == "montagna":
+                copre = t["genere"] == "montagna" and d < vicino
+            elif t["genere"] == "borgo":
+                copre = d < 1300 and l["voci"] < 40
+            else:
+                copre = t["genere"] != "montagna" and d < vicino
+            if copre:
+                break
+        if not copre:
+            tenuti.append(l)
+    return tenuti
+
+
+def luogo_va_bene(l, z, acqua):
     """Quanto lontano si cerca un luogo, quanto è alto e quanto deve sporgere; None se dal treno non è mai riconoscibile."""
     g, voci, nome = l["genere"], l["voci"], l["nome"]
     if g == "montagna":
@@ -191,7 +241,7 @@ def luogo_va_bene(l, z):
         if re.match(r"(?i)(alpi|appennin|dolomiti|prealpi|colli |massiccio|gruppo|catena|monti |sibillini|apuane|madonie|nebrodi|carso)", nome) or cima < 400:
             return None
         return {"raggio": min(70000.0, 18000.0 + voci * 900.0), "quota": cima - 5, "resto": 500.0}
-    if re.match(r"(?i)(mura |centro storico|provincia|diocesi|via |piazza|museo|galleria|battaglia|necropoli|catacomb|ipogeo|grotta|teatro|terme|foro |circo|villa romana|domus)", nome):
+    if re.match(r"(?i)(mura |centro storico|provincia|diocesi|via |piazza|museo|galleria|battaglia|necropoli|catacomb|ipogeo|grotta|teatro|terme|foro |circo|villa romana|domus|aqua |acquedotto|aquedotto|porta |batteria |complesso |parco |secche )", nome):
         return None
     raggio, alto = {"castello": (3500.0, 12.0), "abbazia": (3000.0, 14.0), "santuario": (3500.0, 20.0), "archeologia": (1200.0, 8.0), "villa": (900.0, 10.0),
                     "faro": (4000.0, 20.0), "torre": (4000.0, 25.0), "ponte": (1200.0, 5.0), "isola": (45000.0, 0.0), "borgo": (6000.0, 8.0)}[g]
@@ -203,6 +253,12 @@ def luogo_va_bene(l, z):
     if not (2 <= r < z.shape[0] - 2 and 2 <= c < z.shape[1] - 2):
         return None
     if g == "isola":
-        k = 40 if voci > 30 else 15
-        return {"raggio": raggio, "quota": float(z[r - k:r + k + 1, c - k:c + k + 1].max()) * 0.7, "resto": 4000.0}
-    return {"raggio": raggio, "quota": float(z[r - 1:r + 2, c - 1:c + 2].max()) + alto * 0.5, "resto": 200.0, "base": float(z[r, c])}
+        caselle, cima = isola(z, acqua, r, c, 45000)
+        if not 2 <= caselle <= 45000:
+            return None
+        # Un'isola piatta si riconosce solo da vicino; Capri da quaranta chilometri.
+        return {"raggio": min(raggio, 5000.0 + max(0.0, cima - 15) * 130), "quota": max(cima * 0.6, 3.0), "resto": 150.0 + 45.0 * math.sqrt(caselle)}
+    # Le chiese e le ville di città sono coperte dalle case: contano solo quelle in alto, o famose e accanto ai binari.
+    sporge = 35.0 if g in ("santuario", "abbazia", "villa") else 22.0
+    return {"raggio": raggio, "quota": float(z[r - 1:r + 2, c - 1:c + 2].max()) + alto * 0.5, "resto": 200.0, "base": float(np.median(z[r - 1:r + 2, c - 1:c + 2])), "sporge": sporge,
+            "vicino": 700.0 if g in ("castello", "faro", "torre", "ponte") else 500.0 if voci >= 20 else 0.0}

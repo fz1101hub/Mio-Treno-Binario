@@ -1,0 +1,7 @@
+# Per costruisci_linee.py, sul Python 3.12 di ubuntu-24.04. Versioni e impronte fissate.
+llvmlite==0.50.0 \
+    --hash=sha256:d501e5103076b9a14be885d2574dc2f6793171aa54a853d1244e011d476f1399
+numba==0.68.1 \
+    --hash=sha256:8b33fee239194b9b6cb9b176f3c2563b94e5882fd846748ad0cf960daeee5406
+numpy==2.5.3 \
+    --hash=sha256:b7e18c623bb5c95acb3b3328861272816ba199fb531921c5d6d0b675f1fde9e3

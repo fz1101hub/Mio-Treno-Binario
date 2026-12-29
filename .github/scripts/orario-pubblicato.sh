@@ -22,3 +22,15 @@ else
   rm -f "$DEST.tmp" "$DEST"
   manca "Orario sul telefono non disponibile nel formato $ATTESO: lancia il workflow «Orari ufficiali»"
 fi
+
+# Accanto all'orario, le linee vere con le gallerie e i panorami (workflow «Linee e panorami»). Senza, «Dal finestrino» non si vede: un avviso basta.
+LINEE="$(dirname "$DEST")/linee.bin"
+LINEE_ATTESE="$(grep -o 'FORMATO = "MTL[0-9]*"' shared/src/commonMain/kotlin/it/miotreno/core/linee/Linee.kt | grep -o 'MTL[0-9]*')"
+if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/linee/linee.bin?ref=ci-risultati" > "$LINEE.tmp" 2>/dev/null \
+   && [ "$(head -c 4 "$LINEE.tmp")" = "$LINEE_ATTESE" ]; then
+  mv "$LINEE.tmp" "$LINEE"
+  echo "Linee e panorami: $(wc -c < "$LINEE" | tr -d ' ') byte, formato $LINEE_ATTESE"
+else
+  rm -f "$LINEE.tmp" "$LINEE"
+  echo "::warning::Linee e panorami non disponibili nel formato $LINEE_ATTESE: lancia il workflow «Linee e panorami»"
+fi

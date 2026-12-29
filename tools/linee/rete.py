@@ -48,12 +48,62 @@ class Rete:
         k = 111320 * math.cos(math.radians((self.lat[a] + self.lat[b]) / 2))
         return math.hypot((self.lon[a] - self.lon[b]) * k, (self.lat[a] - self.lat[b]) * 1000 * KM_LAT)
 
+    def cuci(self, massimo=900.0):
+        """Dove a un binario manca un pezzo (una stazione in rifacimento, un tratto non disegnato) unisce i due capi, se si guardano."""
+        lati_di = {}
+        for i, (a, b, _) in enumerate(self.lati):
+            lati_di.setdefault(a, []).append(i)
+            lati_di.setdefault(b, []).append(i)
+        capi = []
+        for n, v in lati_di.items():
+            if len(v) != 1 or velocita(self.vie[self.lati[v[0]][2]][0], False) < 40:
+                continue
+            # Da che parte va il binario arrivando al capo: si torna indietro di una sessantina di metri.
+            qui, lato, fatto = n, v[0], 0.0
+            while True:
+                a, b, _ = self.lati[lato]
+                altro = b if a == qui else a
+                fatto += self.metri(qui, altro)
+                qui = altro
+                dopo = [j for j in lati_di[qui] if j != lato]
+                if fatto > 60 or len(dopo) != 1:
+                    break
+                lato = dopo[0]
+            k = math.cos(math.radians(self.lat[n]))
+            capi.append((n, qui, math.atan2(self.lat[n] - self.lat[qui], (self.lon[n] - self.lon[qui]) * k)))
+        coppie = []
+        for i, (n, _, d1) in enumerate(capi):
+            k = math.cos(math.radians(self.lat[n]))
+            for m, _, d2 in capi[i + 1:]:
+                if abs(self.lat[n] - self.lat[m]) > 0.01 or abs(self.lon[n] - self.lon[m]) > 0.014:
+                    continue
+                q = self.metri(n, m)
+                if not 1 < q < massimo:
+                    continue
+                v = math.atan2(self.lat[m] - self.lat[n], (self.lon[m] - self.lon[n]) * k)
+                def scarto(a, b):
+                    g = abs(a - b) % (2 * math.pi)
+                    return min(g, 2 * math.pi - g)
+                if scarto(v, d1) < 0.45 and scarto(v + math.pi, d2) < 0.45:
+                    coppie.append((q, n, m))
+        fatti, quanti = set(), 0
+        self.vie.append(({"railway": "rail", "usage": "tourism", "name": "cucito"}, []))
+        for q, n, m in sorted(coppie):
+            if n in fatti or m in fatti:
+                continue
+            fatti |= {n, m}
+            self.lati.append((n, m, len(self.vie) - 1))
+            quanti += 1
+        return quanti
+
     def aggancia(self, stazioni, vicino=120.0, lontano=2500.0):
         """Divide i binari nel punto più vicino a ogni stazione: [(lat, lon)] → per ogni stazione i nodi del grafo con la loro distanza."""
         la = np.array([self.lati[i][0] for i in range(len(self.lati))])
         lb = np.array([self.lati[i][1] for i in range(len(self.lati))])
         lon, lat = np.array(self.lon), np.array(self.lat)
         buono = np.array([velocita(self.vie[k][0], False) >= 25.0 for _, _, k in self.lati])
+        stretto = np.array([str(t.get("gauge", "1435")).split(";")[0] in ("950", "1000", "1200") or t.get("railway") == "narrow_gauge" for t, _ in self.vie])
+        scarto = stretto[np.array([k for _, _, k in self.lati])]
         tagli = {}
         for s, (sla, slo) in enumerate(stazioni):
             kx = 111320 * math.cos(math.radians(sla))
@@ -67,15 +117,21 @@ class Rete:
             dx, dy = bx - ax, by - ay
             t = np.clip(-(ax * dx + ay * dy) / np.maximum(dx * dx + dy * dy, 1e-9), 0, 1)
             d = np.hypot(ax + t * dx, ay + t * dy)
-            m = d.min()
-            if m > lontano:
-                continue
-            # Tutti i binari della stazione, uno per via; se la stazione è un punto lontano dai binari, quelli intorno al più vicino.
+            lungo = np.hypot(dx, dy)
             presi = {}
-            for j in np.nonzero(d <= m + vicino)[0]:
-                k = self.lati[idx[j]][2]
-                if k not in presi or d[j] < presi[k][0]:
-                    presi[k] = (float(d[j]), int(idx[j]), float(t[j]))
+            # Tutti i binari della stazione, uno per via; se la stazione è un punto lontano dai binari, quelli intorno al più vicino. A Nola o a Torre
+            # del Greco la stazione della Circumvesuviana, a scartamento ridotto, è un'altra, e nell'orario ha lo stesso nome.
+            for g in np.unique(scarto[idx]):
+                suo = scarto[idx] == g
+                m = d[suo].min()
+                if m > (lontano if suo[d.argmin()] else 1800.0):
+                    continue
+                for j in np.nonzero(suo & (d <= m + vicino))[0]:
+                    k = self.lati[idx[j]][2]
+                    if k not in presi or d[j] < presi[k][0]:
+                        # Un taglio a pochi metri da un nodo che c'è già è quel nodo.
+                        dove = 0.0 if t[j] * lungo[j] < 8 else 1.0 if (1 - t[j]) * lungo[j] < 8 else float(t[j])
+                        presi[k] = (float(d[j]), int(idx[j]), dove)
             for dist, lato, dove in presi.values():
                 tagli.setdefault(lato, []).append((dove, s, dist))
         nuovi = []

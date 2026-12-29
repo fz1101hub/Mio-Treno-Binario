@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   estrai:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -89,3 +89,19 @@ jobs:
           git add -A && git commit -q -m "Dati estratti per provare gli script delle linee"
           git push -q -f "$URL" HEAD:prova-linee
           rm -rf .git
+      - name: Costruisci linee.bin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/orari/orario.bin?ref=ci-risultati" > "$RUNNER_TEMP/orario.bin"
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q --disable-pip-version-check --require-hashes --only-binary :all: -r tools/linee/requisiti.txt
+          "$RUNNER_TEMP/python/bin/python3" -I tools/linee/costruisci_linee.py "$RUNNER_TEMP/orario.bin" "$RUNNER_TEMP/estratti" "$RUNNER_TEMP/terreno" out/linee.bin out/rapporto.txt
+      - name: Non peggio di prima
+        run: |
+          # Un file molto più piccolo, o con meno di 2.400 stazioni, non si pubblica: qualcosa in OpenStreetMap o nell'orario è andato storto.
+          test "$(stat -c %s out/linee.bin)" -gt 200000
+          grep -oE '[0-9]+ stazioni' out/rapporto.txt | tail -1 | awk '{ exit !($1 > 2400) }'
+      - name: Pubblica
+        run: bash .github/scripts/pubblica-esito.sh out linee
