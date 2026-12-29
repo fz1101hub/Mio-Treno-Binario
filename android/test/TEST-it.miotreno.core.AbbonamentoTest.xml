@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AbbonamentoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:15:35.937Z" hostname="runnervmee2he" time="0.226">
+<testsuite name="AbbonamentoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:43:18.226Z" hostname="runnervmee2he" time="0.146">
   <properties/>
-  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.155"/>
+  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.096"/>
   <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.0"/>
-  <testcase name="promemoriaDiIndennizzoE730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.025"/>
-  <testcase name="iViaggiDelMeseVengonoDalDiario[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.012"/>
-  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.006"/>
-  <testcase name="bonusSulPeriodo[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.01"/>
+  <testcase name="promemoriaDiIndennizzoE730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.018"/>
+  <testcase name="iViaggiDelMeseVengonoDalDiario[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.009"/>
+  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.004"/>
+  <testcase name="bonusSulPeriodo[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.006"/>
   <testcase name="valeFinoAMezzanotteAncheColCambioDellOra[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.0"/>
-  <testcase name="tiConviene[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.009"/>
-  <testcase name="contanoSoloITreniDellAbbonamento[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.002"/>
+  <testcase name="tiConviene[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.007"/>
+  <testcase name="contanoSoloITreniDellAbbonamento[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
