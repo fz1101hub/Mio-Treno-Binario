@@ -1,0 +1,2 @@
+148:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonTest/kotlin/it/miotreno/core/AbbonamentoTest.kt:154:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+149:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonTest/kotlin/it/miotreno/core/FermateTest.kt:350:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RischioStrada'.
