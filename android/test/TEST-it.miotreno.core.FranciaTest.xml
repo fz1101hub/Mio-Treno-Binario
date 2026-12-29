@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="FranciaTest[jvm]" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:17:34.618Z" hostname="runnervmee2he" time="0.035">
+<testsuite name="FranciaTest[jvm]" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:56:52.760Z" hostname="runnervmee2he" time="0.043">
   <properties/>
-  <testcase name="ilBinarioDaVentimigliaVieneDalMonitor[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
+  <testcase name="ilBinarioDaVentimigliaVieneDalMonitor[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
   <testcase name="gliAvvisiCheCambianoIlViaggio[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
-  <testcase name="quandoLOrologioChiedeAlTelefono[jvm]" classname="it.miotreno.core.FranciaTest" time="0.008"/>
+  <testcase name="quandoLOrologioChiedeAlTelefono[jvm]" classname="it.miotreno.core.FranciaTest" time="0.013"/>
   <testcase name="iViaggiDaPortareVia[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
   <testcase name="leStazioniFrancesiConIlNomeItaliano[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
-  <testcase name="ilRitardoSenzaLOrarioIntero[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
+  <testcase name="ilRitardoSenzaLOrarioIntero[jvm]" classname="it.miotreno.core.FranciaTest" time="0.007"/>
   <testcase name="ilFrecciarossaDaParigiSiTrovaDagliOrari[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
   <testcase name="iTreniCheAttraversanoIlConfine[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
   <testcase name="iRitardiDiSncfSulTrenoDellOrario[jvm]" classname="it.miotreno.core.FranciaTest" time="0.001"/>
   <testcase name="ilNumeroDiRfiPuoEssereUnAltro[jvm]" classname="it.miotreno.core.FranciaTest" time="0.0"/>
-  <testcase name="leSchedeDellaTavola[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
+  <testcase name="leSchedeDellaTavola[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
