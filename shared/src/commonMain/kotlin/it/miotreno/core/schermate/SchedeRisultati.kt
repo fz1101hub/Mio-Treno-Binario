@@ -445,21 +445,31 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         return true
     }
 
-    private suspend fun conTappa(da: Stazione, sosta: SostaViaggio, a: Stazione, partenzaMs: Long): Pair<List<Soluzione>, Boolean> {
+    private suspend fun conTappa(da: Stazione, sosta: SostaViaggio, a: Stazione, partenzaMs: Long): Pair<List<Soluzione>, Boolean> = coroutineScope {
+        // Di passaggio serve anche il viaggio intero, per il prezzo; in ogni caso intanto si trova il codice dell'arrivo.
+        val interi = async { if (sosta.minuti == 0) pezzo(da, a, partenzaMs).first else emptyList<Soluzione>().also { protetta { if (!Luogo.vale(a.codice)) leFrecce.idDi(a) } } }
         val (prime, risposta) = pezzo(da, sosta.dove, partenzaMs)
-        if (prime.isEmpty()) return emptyList<Soluzione>() to risposta
+        if (prime.isEmpty()) return@coroutineScope emptyList<Soluzione>() to risposta
         val seconde = mutableListOf<Soluzione>()
         var dal = prime.minOf { it.arrivoMs } + sosta.minuti * 60_000L
         val al = prime.maxOf { it.arrivoMs } + sosta.minuti * 60_000L
+        // I treni dopo la tappa sono di più ore: due pagine insieme, poi quello che manca fra l'una e l'altra e in fondo.
+        val meta = (dal + (al - dal) / 2).takeIf { al - dal > 90 * 60_000L }
+        val seconda = async { meta?.let { pezzo(sosta.dove, a, it) } }
         var dopo = false
         for (giro in 1..3) {
             val (pagina, letta) = pezzo(sosta.dove, a, dal)
             dopo = dopo || letta
             seconde += pagina
             dal = (pagina.maxOfOrNull { it.partenzaMs } ?: break) + 60_000L
+            if (meta != null && dal >= meta) seconda.await()?.let { (altra, _) ->
+                seconde += altra
+                dal = maxOf(dal, (altra.maxOfOrNull { it.partenzaMs } ?: 0L) + 60_000L)
+            }
             if (dal > al) break
         }
-        return PassandoPer.combina(prime, seconde.distinctBy(::chiaveSoluzione), sosta.minuti) to dopo
+        val viaggi = PassandoPer.combina(prime, seconde.distinctBy(::chiaveSoluzione), sosta.minuti)
+        PassandoPer.conPrezzi(viaggi, interi.await()) to dopo
     }
 
     /** Un pezzo del viaggio con la tappa: lefrecce.it e l'orario sul telefono; da un indirizzo, con la strada fino alla stazione. */

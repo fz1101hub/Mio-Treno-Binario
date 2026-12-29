@@ -190,6 +190,17 @@ class QuattroFunzioniTest {
         // Cinque minuti a Bologna non bastano per il 20: il 10 aspetta quello delle 10:33.
         assertTrue(s.none { v -> v.tratte.any { it.numero == 20 } })
         assertNull(diretto.sosta)
+        // Il biglietto è uno: il prezzo è quello del viaggio intero, se si vende.
+        assertNull(diretto.prezzoCentesimi)
+        val intero = viaggio(tappa(11, "Roma Termini", "Milano Centrale", ms(8, 30), ms(11, 40)), prezzo = 4900)
+        assertEquals(4900, PassandoPer.conPrezzi(s, listOf(intero)).first { it.tratte.first().numero == 11 }.prezzoCentesimi)
+    }
+
+    @Test
+    fun unViaggioPiuLentoEPiuScomodoNonServe() {
+        val lento = viaggio(tappa(14, "Roma Termini", "Orte", ms(8, 20), ms(9, 0)), tappa(15, "Orte", "Bologna Centrale", ms(9, 20), ms(13, 0)))
+        val dopo = seconde + viaggio(tappa(25, "Bologna Centrale", "Milano Centrale", ms(14, 0), ms(15, 0)))
+        assertTrue(PassandoPer.combina(prime + lento, dopo, 60).none { it.tratte[0].numero == 14 })
     }
 
     @Test

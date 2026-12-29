@@ -346,7 +346,7 @@ fun ContenutoPianifica(
             }
             if (tappa != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CampoTendina(Testi.t(Chiave.TAPPA_DOVE), tappa.first ?: Testi.t(Chiave.SCEGLI_STAZIONE), azioni.onTappa, Modifier.weight(1f))
+                    CampoTendina(Testi.t(Chiave.TAPPA_DOVE), tappa.first ?: Testi.t(Chiave.SCEGLI_STAZIONE), azioni.onTappa, Modifier.weight(1.2f))
                     Tendina(PassandoPer.SOSTE, { PassandoPer.testoSosta(it) }, azioni.onSosta, Modifier.weight(1f)) { apri ->
                         CampoTendina(Testi.t(Chiave.TAPPA_QUANTO), PassandoPer.testoSosta(tappa.second), apri, Modifier.fillMaxWidth())
                     }

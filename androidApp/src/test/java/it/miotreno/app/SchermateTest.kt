@@ -910,7 +910,7 @@ class SchermateTest {
     @Test
     fun risultatiTappa() = foto("M3-RisultatiTappa", 0) {
         ContenutoRisultati(
-            titolo = "Roma → Milano", sottotitolo = "Domani 8:30 · tappa a Bologna Centrale", aggiornato = "Tempo reale · aggiornati alle 17:28", filtro = FiltroSoluzioni.TUTTI,
+            titolo = "Roma → Milano", sottotitolo = "Domani 8:30 · tappa a Bologna", aggiornato = "Tempo reale · aggiornati alle 17:28", filtro = FiltroSoluzioni.TUTTI,
             schede = listOf(
                 SchedaRisultato(
                     "1",

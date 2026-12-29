@@ -33,7 +33,7 @@ object PassandoPer {
     private const val MINUTO = 60_000L
 
     /** Più di tanto oltre la sosta chiesta è un altro viaggio: di solito vuol dire che si riparte il giorno dopo. */
-    private const val ATTESA_MASSIMA = 5 * 60
+    private const val ATTESA_MASSIMA = 3 * 60
 
     /** Uno stesso treno sta fermo in una stazione al massimo così. */
     private const val FERMATA_MASSIMA = 40
@@ -41,9 +41,9 @@ object PassandoPer {
     /** «Solo di passaggio», «1h», «3h». */
     fun testoSosta(minuti: Int): String = if (minuti == 0) Testi.t(Chiave.SOLO_PASSAGGIO) else Formati.durataCorta(minuti)
 
-    /** «Oggi 8:30 · tappa a Bologna Centrale», sotto il titolo dei risultati. */
+    /** «Oggi 8:30 · tappa a Bologna», sotto il titolo dei risultati: la stazione è scritta nelle schede. */
     fun sotto(giorno: Int, ora: Int?, minuto: Int?, dove: Stazione, adessoMs: Long): String =
-        SchedaPianifica.testoGiorno(giorno, adessoMs) + (if (ora == null) "" else " " + SchedaPianifica.testoOra(ora, minuto)) + " · " + Testi.t(Chiave.TAPPA_A, dove.nomeBello)
+        SchedaPianifica.testoGiorno(giorno, adessoMs) + (if (ora == null) "" else " " + SchedaPianifica.testoOra(ora, minuto)) + " · " + Testi.t(Chiave.TAPPA_A, NomiStazioni.citta(dove.nomeBello))
 
     /**
      * Ogni viaggio fino alla tappa con il primo che da lì arriva a destinazione, dopo la sosta. Se più treni portano allo stesso, vale
@@ -60,7 +60,14 @@ object PassandoPer {
         val vicine = coppie.filter { (x, y) -> y.partenzaMs - x.arrivoMs <= (pausa + ATTESA_MASSIMA) * MINUTO }.ifEmpty { coppie }
         return vicine.groupBy { chiaveSoluzione(it.second) }.values
             .map { stessi -> stessi.maxWith(compareBy({ it.first.partenzaMs }, { -it.first.tratte.size })) }
-            .map { (x, y) -> unisci(x, y, minuti) }.sortedBy { it.partenzaMs }
+            .map { (x, y) -> unisci(x, y, minuti) }.sortedBy { it.partenzaMs }.let(ArrivoEntro::utili)
+    }
+
+    /** Di passaggio, un viaggio che si vende intero ([interi]: la ricerca senza tappa) ha il suo prezzo, non la somma dei due pezzi. */
+    fun conPrezzi(viaggi: List<Soluzione>, interi: List<Soluzione>): List<Soluzione> {
+        fun treni(s: Soluzione) = s.tratte.map { it.numero } to s.partenzaMs
+        val venduti = interi.filter { it.prezzoCentesimi != null }.associateBy(::treni)
+        return viaggi.map { v -> venduti[treni(v)]?.let { v.copy(prezzoCentesimi = it.prezzoCentesimi, stato = it.stato) } ?: v }
     }
 
     /** Il treno che passa dalla tappa e va avanti: non si scende neanche. */
