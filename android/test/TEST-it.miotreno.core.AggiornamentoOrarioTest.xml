@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AggiornamentoOrarioTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T23:40:37.599Z" hostname="runnervmee2he" time="0.465">
+<testsuite name="AggiornamentoOrarioTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-29T00:05:45.527Z" hostname="runnervmee2he" time="0.588">
   <properties/>
-  <testcase name="rifiutatoOAltroFormato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.421"/>
-  <testcase name="nuovoSeVaBene[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.038"/>
-  <testcase name="fileRovinato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.001"/>
+  <testcase name="rifiutatoOAltroFormato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.555"/>
+  <testcase name="nuovoSeVaBene[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.031"/>
+  <testcase name="fileRovinato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.0"/>
   <testcase name="gliIndirizziDeiDatiSonoQuelliDelFormatoCheSiLegge[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.001"/>
   <testcase name="impronte[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
