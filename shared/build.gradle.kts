@@ -81,3 +81,9 @@ kotlin {
         }
     }
 }
+
+// Fra le prove ce ne sono di fatte con le fonti vere (ViaggiaTreno, lefrecce.it): il risultato di stamattina non vale per adesso, quindi si rifanno sempre.
+tasks.matching { it.name == "jvmTest" }.configureEach {
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf("prova anche le fonti dal vivo") { true }
+}
