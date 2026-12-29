@@ -15,7 +15,7 @@ TMP="$(mktemp -d)"
 mkdir -p "$DEST"
 if git fetch -q --depth 1 origin orari-citta && git archive FETCH_HEAD | tar x -C "$TMP" \
    && [ "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["formato"])' "$TMP/indice.json")" = "$ATTESO" ]; then
-  rm -f "$DEST"/*.bin
+  # Qui non si cancella niente: su iPhone la cartella è la stessa di orario.bin e linee.bin.
   cp "$TMP/indice.json" "$DEST"/
   if [ -n "${2:-}" ]; then mkdir -p "$2" && cp "$TMP"/*.bin "$2"/; fi
   echo "Elenco delle città: $(ls "$TMP"/*.bin | wc -l | tr -d ' ') pacchetti da scaricare, formato $ATTESO"

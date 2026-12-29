@@ -26,6 +26,18 @@ La parte SNCF di `orario.bin` è una banca dati derivata sotto [Open Database Li
 riusa deve citare SNCF e condividere allo stesso modo quella parte. Lo script che la ricava è
 [tools/orari/costruisci_orari.py](tools/orari/costruisci_orari.py).
 
+## Linee, gallerie e panorami (`linee.bin`)
+
+| Fonte | Licenza |
+|---|---|
+| Binari, stazioni, gallerie, laghi e coste: © i contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (estratti di Geofabrik) | **ODbL 1.0** |
+| Castelli, borghi, monti e gli altri luoghi da vedere: Wikidata | CC0 |
+| Forma del terreno: Copernicus GLO-90. *Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved* | licenza Copernicus, uso libero citando la fonte |
+
+`linee.bin` (ramo `ci-risultati`, cartella `linee/`) è una banca dati derivata da OpenStreetMap: vale la stessa Open Database License, e chi la riusa deve
+citare OpenStreetMap e condividerla allo stesso modo. Gli script che la ricavano sono in [tools/linee](tools/linee/costruisci_linee.py). Che cosa si vede da ogni
+lato lo calcolano loro sulla forma del terreno: case, alberi e barriere non ci sono.
+
 ## Metro, tram e bus (`dati-citta`)
 
 | Fonte | Licenza |

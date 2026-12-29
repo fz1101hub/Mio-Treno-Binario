@@ -63,6 +63,7 @@ jobs:
           fi
           bash .github/scripts/orario-pubblicato.sh iosApp/iOS/Risorse/orario.bin
           bash .github/scripts/citta-pubblicate.sh iosApp/iOS/Risorse
+          ls -la iosApp/iOS/Risorse
       - name: Progetto Xcode (XcodeGen)
         id: gen
         run: |

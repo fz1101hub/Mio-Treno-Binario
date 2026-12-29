@@ -167,6 +167,7 @@ object Fonti {
         "Open-Meteo" to "https://open-meteo.com",
         "transport.opendata.ch" to "https://transport.opendata.ch",
         "SNCF, Trenitalia France" to "https://transport.data.gouv.fr",
+        "OpenStreetMap, Wikidata, Copernicus" to "https://www.openstreetmap.org/copyright",
     )
 
     /** Come finisce in citta.json l'attribuzione di un'azienda presa dal National Access Point. */
@@ -187,6 +188,7 @@ object Fonti {
         "Open-Meteo" to Chiave.FONTE_METEO,
         "transport.opendata.ch" to Chiave.FONTE_SVIZZERA,
         "SNCF, Trenitalia France" to Chiave.FONTE_FRANCIA,
+        "OpenStreetMap, Wikidata, Copernicus" to Chiave.FONTE_FINESTRINO,
     ).map { (nome, nota) ->
         val aggiornato = dataOrario?.takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE }?.let { " · " + Testi.t(Chiave.ORARIO_AGGIORNATO_IL, it) }
         val manca = Testi.t(Chiave.ORARIO_SENZA_TPER).takeIf { nota == Chiave.FONTE_ORARIO_UFFICIALE && ProssimiTreni.calcolo?.orario?.incompleto == true }

@@ -102,6 +102,23 @@ final class PercorsoTest: XCTestCase {
         riga.tap()
         RunLoop.current.run(until: Date().addingTimeInterval(4))
         foto("dettaglio")
+        // Dove sedersi: la sera è «Viaggi con il buio», ma la pagina si apre lo stesso.
+        let posti = ["Siediti a", "Un lato vale l'altro", "Viaggi con il buio"]
+        var posto = unoDi(posti, secondi: 12)
+        if posto == nil {
+            app.swipeUp()
+            posto = unoDi(posti, secondi: 5)
+        }
+        if let posto, let e = contiene(posto, secondi: 2) {
+            e.tap()
+            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            foto("dal-finestrino")
+            XCTAssertTrue(app.navigationBars["Dal finestrino"].exists || contiene("Destra e sinistra guardando avanti", secondi: 3) != nil, "non si apre «Dal finestrino»")
+            app.navigationBars.buttons.firstMatch.tap()
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        } else {
+            XCTFail("nel dettaglio manca il posto dove sedersi")
+        }
         // La sera il primo treno è di domani: al posto di «Segui» c'è «Aggiungi ai viaggi in programma».
         XCTAssertTrue(trova("Segui il viaggio", secondi: 10) != nil || trova("Aggiungi ai viaggi", inizio: true, secondi: 1) != nil || scorriFinoASegui(), "nel dettaglio manca «Segui»")
         viva("dettaglio")
@@ -299,6 +316,14 @@ final class PercorsoTest: XCTestCase {
         foto("a-meta-strada")
         XCTAssertNotNil(posto, "nessun posto a metà strada")
         viva("a metà strada")
+        // Da Roma e da Pisa a Genova: gli Intercity della Tirrenica passano da tutte e due.
+        tocca("Stesso treno")
+        tocca("Dove andate", inizio: true)
+        scegliStazione("Genova Piazza Principe", "Genova Piazza Principe")
+        let insieme = unoDi(["treni insieme", "Un treno insieme"], secondi: 30)
+        foto("stesso-treno")
+        XCTAssertNotNil(insieme, "nessun treno da prendere insieme")
+        viva("stesso treno")
     }
 
     func test8_tappaETrenoDiSempre() {

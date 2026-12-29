@@ -1,6 +1,6 @@
 # Informativa sulla privacy di Mio Treno
 
-*Ultimo aggiornamento: 27 dicembre 2026 · [English version below](#mio-treno-privacy-policy)*
+*Ultimo aggiornamento: 29 dicembre 2026 · [English version below](#mio-treno-privacy-policy)*
 
 Mio Treno è un'app gratuita e open source, senza pubblicità, senza account e senza server propri. Chi la sviluppa **non riceve
 nessun dato** su di te: non ci sono statistiche d'uso, identificativi pubblicitari o rapporti di errore.
@@ -8,13 +8,15 @@ nessun dato** su di te: non ci sono statistiche d'uso, identificativi pubblicita
 ## Che cosa resta sul telefono
 
 Tratte, stazioni e treni preferiti, viaggi fatti e in programma, orari salvati, abbonamenti, fermate preferite, l'indirizzo di casa,
-indirizzi cercati di recente e impostazioni stanno solo sul tuo dispositivo. Escono solo se lo decidi tu:
+indirizzi cercati di recente, dov'è l'uscita nelle stazioni che hai segnato e impostazioni stanno solo sul tuo dispositivo. Escono solo se lo decidi tu:
 
 - con il **backup di Android** o di **iCloud** del telefono, se lo usi;
 - con **iCloud**, se accendi la sincronizzazione su iPhone (indirizzo di casa e indirizzi recenti esclusi);
 - verso il tuo **orologio**, tramite Google Play Services (Wear OS) o WatchConnectivity (Apple Watch);
 - con un **codice QR** o un **file**, se li mandi tu da «Allinea» o «Esporta tutti i dati» (senza l'indirizzo di casa);
 - con un **messaggio**, se tocchi «Avvisa chi ti aspetta»: il testo è pronto, ma lo mandi tu a chi vuoi, con l'app che scegli.
+
+«Dal finestrino», «La tua Italia in treno» e i consigli su dove sederti si calcolano sul telefono: non chiedono niente a nessuno, e nemmeno la tua posizione.
 
 Puoi cancellare tutto da Per te › Impostazioni › Informazioni › Privacy e dati › **Cancella tutto**, e gli indirizzi recenti anche da soli,
 dalla ricerca.
@@ -59,17 +61,19 @@ Per domande: [apri una segnalazione](https://github.com/fz1101hub/Mio-Treno-Bina
 
 # Mio Treno privacy policy
 
-*Last updated: 27 December 2026*
+*Last updated: 29 December 2026*
 
 Mio Treno is a free, open-source app with no ads, no account and no servers of its own. Its developer **receives no data** about you: there
 are no usage statistics, advertising identifiers or crash reports.
 
 ## What stays on your phone
 
-Routes, favourite stations and trains, past and planned trips, saved timetables, season tickets, favourite stops, your home address, recent addresses and settings are stored only
+Routes, favourite stations and trains, past and planned trips, saved timetables, season tickets, favourite stops, your home address, recent addresses, where the exit is at stations you marked and settings are stored only
 on your device. They leave it only if you choose so: with your phone's **Android or iCloud backup**; with **iCloud**, if you turn on sync on
 iPhone (home and recent addresses excluded); to your own **watch**; with a **QR code** or **file** that you send yourself (without your home
 address); or with a **message** you send yourself from “Tell whoever is waiting for you”.
+
+“From the window”, “Your Italy by train” and the advice on where to sit are worked out on your phone: they ask nobody anything, not even your location.
 
 You can delete everything from For you › Settings › About › Privacy and data › **Delete everything**, and recent addresses on their own from the search.
 

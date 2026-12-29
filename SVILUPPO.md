@@ -345,6 +345,33 @@ Altre quattro dello stesso giorno («Sviluppa tutto»), anche queste dentro pagi
   ora (Bologna alta velocità ha un altro codice), il voto che conta anche la tolleranza, `sicuro` più severo, e in «Com'è la linea» i treni già
   arrivati chiesti uno per uno, perché dal tabellone spariscono.
 
+Altre nove la sera del 29 dicembre («Ok sviluppa tutto e di anche qual'é il lato migliore dove sedersi a livello turistico e di vista»), sempre dentro pagine che
+c'erano già:
+
+- **Le linee vere** (`linee.bin`, 270 KB nell'app, formato «MTL1» descritto in `tools/linee/costruisci_linee.py`): il tracciato fra una fermata e l'altra, le
+  gallerie, e per ogni tratto che cosa si vede da ogni lato. Lo costruisce il workflow «Linee e panorami» (`linee.yml`) da OpenStreetMap, Wikidata e dal modello
+  del terreno Copernicus, tirando una linea dal treno a ogni luogo per vedere se un monte lo copre. Cambia di rado: si lancia a mano o quando cambiano gli
+  script. `core/linee`: `Linee` (lettura e strada più veloce), `Finestrino` (treno per treno: quando passa, dove cambia verso, il sole), `Sole`.
+- **Siediti a destra** (`SchedaFinestrino`): nel dettaglio e in ogni treno di un viaggio con cambio il lato migliore per la vista, e quello all'ombra. A Roma
+  Termini, Firenze e Milano il treno cambia verso: destra e sinistra si contano dalla partenza. **Dal finestrino**: che cosa si vede, a che ora, e le gallerie.
+- **In viaggio**: «Fra 3 min a destra: Lago Trasimeno» e la prossima galleria, con i minuti che scendono anche senza rete. A scelta, un avviso per i posti più
+  belli (`OpzioniSegui.finestrino`, spento all'inizio; su iPhone sono notifiche programmate, `AvvisiProgrammati.VISTE`).
+- **La carrozza giusta** (`Uscite`): appena scesi l'app chiede dov'era l'uscita; la volta dopo dice «Sali in testa», girando testa e coda se il treno arriva
+  dall'altra parte. Per questo il viaggio finito resta in «In viaggio» per un'ora (`DatiUtente.appenaFinito`).
+- **Stesso treno** (`Insieme`): in «Dove vado in giornata», in due, i treni su cui viaggiare insieme verso la stessa città, anche se uno dei due deve
+  raggiungerlo con un regionale.
+- **La tua Italia in treno** (`SchedaItalia`): in «Il tuo anno in treno» la mappa con le linee percorse e i chilometri veri. `Viaggio.fermate` serve a questo; i
+  viaggi di prima si riconoscono dai nomi delle stazioni.
+- **Il tuo biglietto** (`Biglietto`, `Tariffa`): seguendo un treno si può dire che tariffa si ha; Piano B, avvisi e treno di sempre propongono un altro treno solo se
+  il biglietto lo permette (`AltroTreno.soglia`), e il digitale regionale ha il promemoria per cambiare l'ora in tempo. Regole lette il 29 dicembre 2026 su
+  trenitalia.com e italotreno.com: vanno ricontrollate quando cambiano le offerte.
+- **I tuoi diritti** nel Piano B e nella notifica, da un'ora di ritardo o se il treno è soppresso (Reg. UE 2021/782).
+- `LineeVereTest` (con i file della CI) controlla sulla carta geografica: Adriatico, Tirreno e Ionio dal lato giusto, il Trasimeno a destra e Assisi a sinistra.
+  `NomiPerSwiftTest` ferma due classi pubbliche con lo stesso nome in pacchetti diversi: su iPhone una diventa «Nome_» e l'app non si compila.
+- Trovato così: dal 26 dicembre `citta-pubblicate.sh` cancellava `orario.bin` dall'app per iPhone (su iPhone i dati stanno tutti nella stessa cartella). L'app
+  lo riscaricava al primo avvio con la rete. Ora non cancella niente, e `testDatiDentroLApp` si ferma se manca uno dei file.
+- Non si sanno: le linee all'estero, la Faentina a Vaglia, Bergamo–Seriate, Apricena–San Nicandro e il traghetto dello Stretto. Lì il consiglio non compare.
+
 Idee sconsigliate e lasciate fuori: treni affollati, avvisi sui prezzi, mappa dei treni in movimento.
 
 ## Prossimi passi

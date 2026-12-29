@@ -273,6 +273,18 @@ def main():
             if not t.trova(re.compile(re.escape(T["seguiViaggio"]) + "|" + re.escape(T["agendaMetti"])), 3):
                 raise Problema("nel dettaglio manca «Segui il viaggio»")
 
+    def dal_finestrino():
+        """Dal dettaglio: dove sedersi e che cosa si vede. La sera c'è «Viaggi con il buio», ma la pagina si apre lo stesso."""
+        posto = re.compile("|".join(re.escape(T[k]) for k in ("siediDestra", "siediSinistra", "siediUguale", "siediBuio")))
+        if not t.trova(posto, 15):
+            t.scorri()
+        t.tocca(posto, 5, scorri=2)
+        if not t.trova(T["finestrinoTitolo"], 8):
+            raise Problema("non si apre «Dal finestrino»")
+        time.sleep(1)
+        t.foto("dal-finestrino")
+        t.indietro()
+
     def segui():
         t.tocca(re.compile(re.escape(T["seguiViaggio"]) + "|" + re.escape(T["agendaMetti"])), 5, scorri=3)
         t.consenti()
@@ -437,9 +449,18 @@ def main():
             t.tocca(T["gitaTitolo"], 3, scorri=6)
         t.tocca(T["metaAggiungi"], 15)
         t.scegli_stazione("pisa centrale", "Pisa Centrale")
-        if not t.trova(T["metaTitolo"], 30):
+        if not t.trova(re.compile(r"\d+ post[oi] per incontrarvi"), 30):
             visti = [v for x in t.schermo() for v in x[:2] if v]
             raise Problema("nessun posto a metà strada; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
+
+    def stesso_treno():
+        """Da Roma e da Pisa a Genova: gli Intercity della Tirrenica passano da tutte e due."""
+        t.tocca(T["insiemeStesso"], 5, scorri=2)
+        t.tocca(re.compile("^" + re.escape(T["insiemeDove"])), 5)
+        t.scegli_stazione("genova piazza principe", "Genova Piazza Principe")
+        if not t.trova(re.compile(r"\d+ treni insieme|" + re.escape(T["insiemeUnTreno"])), 30):
+            visti = [v for x in t.schermo() for v in x[:2] if v]
+            raise Problema("nessun treno da prendere insieme; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
 
     def sveglia():
         t.apri("sveglia")
@@ -558,6 +579,7 @@ def main():
     t.passo("primo avvio", primo_avvio)
     t.passo("cerca Milano Roma", cerca)
     t.passo("dettaglio", dettaglio)
+    t.passo("dal finestrino", dal_finestrino)
     t.passo("segui", segui)
     t.passo("arrivo entro", arrivo_entro)
     t.passo("con una tappa", con_una_tappa)
@@ -570,6 +592,7 @@ def main():
     t.passo("bus e metro", bus_e_metro)
     t.passo("dove vado in giornata", giornata)
     t.passo("a meta strada", meta_strada)
+    t.passo("stesso treno", stesso_treno)
     t.passo("sveglia", sveglia)
     t.passo("senza rete", senza_rete)
     if quanto == "completa":

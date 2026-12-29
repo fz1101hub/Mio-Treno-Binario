@@ -1,6 +1,7 @@
 package it.miotreno.core.linee
 
 import it.miotreno.core.testi.Lingua
+import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.math.cos
 
@@ -61,7 +62,9 @@ class Linee private constructor(
         }
         fuori
     }
-    private val fatti = HashMap<Triple<String, String, Boolean>, PercorsoLinea?>()
+    /** Le strade già cercate. Si chiede da più thread insieme: la mappa non cambia mai, se ne fa una nuova. */
+    @Volatile
+    private var fatti: Map<Triple<String, String, Boolean>, PercorsoLinea?> = emptyMap()
 
     val metriTotali: Long = tratti.sumOf { it.metri.toLong() }
 
@@ -75,7 +78,11 @@ class Linee private constructor(
      * La strada fra due fermate una dopo l'altra (codici come in [it.miotreno.core.orario.Orario]), senza inversioni in mezzo: per i treni [veloce] conta
      * l'alta velocità, per gli altri la linea normale. null se una delle due non è su una linea conosciuta.
      */
-    fun percorso(da: String, a: String, veloce: Boolean): PercorsoLinea? = fatti.getOrPut(Triple(da, a, veloce)) { cerca(da, a, veloce) }
+    fun percorso(da: String, a: String, veloce: Boolean): PercorsoLinea? {
+        val quale = Triple(da, a, veloce)
+        if (quale in fatti) return fatti[quale]
+        return cerca(da, a, veloce).also { fatti = fatti + (quale to it) }
+    }
 
     private fun cerca(da: String, a: String, veloce: Boolean): PercorsoLinea? {
         val partenze = stazioni[da] ?: return null

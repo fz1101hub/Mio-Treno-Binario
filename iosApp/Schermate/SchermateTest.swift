@@ -194,6 +194,13 @@ final class SchermateTest: XCTestCase {
         }
     }
 
+    /// L'orario, le linee e l'elenco delle città devono stare dentro l'app: senza, si scoprirebbe solo al primo viaggio senza rete.
+    func testDatiDentroLApp() {
+        for (nome, tipo) in [("orario", "bin"), ("linee", "bin"), ("indice", "json"), ("puntualita", "tsv")] {
+            XCTAssertNotNil(Bundle.main.path(forResource: nome, ofType: tipo), "nell'app manca \(nome).\(tipo)")
+        }
+    }
+
     /// La mappa vera, con le linee dell'app e qualche viaggio finto.
     func testItalia() async throws {
         let parte: Int64 = 1_777_874_400_000
@@ -207,7 +214,7 @@ final class SchermateTest: XCTestCase {
             viaggio("1", "FR", ["S08409", "S06421", "S05043", "S01700"]), viaggio("2", "RV", ["S01700", "S00219"]), viaggio("3", "FR", ["S08409", "S09218"]),
             viaggio("4", "IC", ["S05043", "S07113"]), viaggio("5", "REG", ["S08409", "S08217", "S08209"]),
         ]
-        guard let italia = try await SchedaItalia.shared.pagina(viaggi: viaggi, anno: 2026) else { return }
+        guard let italia = try await SchedaItalia.shared.pagina(viaggi: viaggi, anno: 2026) else { return XCTFail("le linee non si leggono") }
         dentro("iOS-Italia", "Il tuo 2026") {
             ContenutoAnno(
                 p: PaginaAnno(
