@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LineeTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:43:41.360Z" hostname="runnervmee2he" time="0.025">
+  <properties/>
+  <testcase name="laStradaDipendeDalTreno[jvm]" classname="it.miotreno.core.LineeTest" time="0.004"/>
+  <testcase name="duranteIlViaggio[jvm]" classname="it.miotreno.core.LineeTest" time="0.009"/>
+  <testcase name="lUscitaSiRicordaAncheAlContrario[jvm]" classname="it.miotreno.core.LineeTest" time="0.003"/>
+  <testcase name="diNotteNonSiVede[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
+  <testcase name="laPaginaDelFinestrino[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
+  <testcase name="lItaliaInTreno[jvm]" classname="it.miotreno.core.LineeTest" time="0.002"/>
+  <testcase name="ilLagoADestraEAlRitornoASinistra[jvm]" classname="it.miotreno.core.LineeTest" time="0.002"/>
+  <testcase name="unFileRovinatoNonSiLegge[jvm]" classname="it.miotreno.core.LineeTest" time="0.0"/>
+  <testcase name="ripartendoAlContrarioILatiSiScambiano[jvm]" classname="it.miotreno.core.LineeTest" time="0.002"/>
+  <testcase name="ilSoleDoveDeveEssere[jvm]" classname="it.miotreno.core.LineeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

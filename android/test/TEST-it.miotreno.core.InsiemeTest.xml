@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="InsiemeTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:43:41.314Z" hostname="runnervmee2he" time="0.011">
+  <properties/>
+  <testcase name="iDirittiDaUnOraInSu[jvm]" classname="it.miotreno.core.InsiemeTest" time="0.004"/>
+  <testcase name="loStessoTrenoPassaDaTutteEDue[jvm]" classname="it.miotreno.core.InsiemeTest" time="0.003"/>
+  <testcase name="unaRaggiungeIlTrenoDellAltra[jvm]" classname="it.miotreno.core.InsiemeTest" time="0.001"/>
+  <testcase name="leRegoleDelBiglietto[jvm]" classname="it.miotreno.core.InsiemeTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
