@@ -2,6 +2,7 @@ package it.miotreno.core
 
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.plugin
+import io.ktor.http.encodedPath
 import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.ViaggiaTreno
