@@ -252,7 +252,7 @@ class QuattroFunzioniTest {
             // Arrivi alle 10:00, 10:20 … 12:20: un'ora dopo c'è sempre un treno entro un quarto d'ora.
             assertEquals((0 until 8).map { inizio + it * 20 * 60_000L }, r.soluzioni.map { it.soluzione.partenzaMs })
             assertTrue(r.soluzioni.all { v -> (v.soluzione.tratte[1].partenzaMs - v.soluzione.tratte[0].arrivoMs) / 60_000L in 60..74 && v.soluzione.sosta == 1 })
-            assertTrue(chieste <= 6, "$chieste ricerche")
+            assertTrue(chieste <= 10, "$chieste ricerche")
             assertNull(r.entroMs)
             r.altre(emptyList(), null)
             assertEquals((0 until 16).map { inizio + it * 20 * 60_000L }, r.soluzioni.map { it.soluzione.partenzaMs })

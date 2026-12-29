@@ -453,12 +453,19 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val chieste = mutableListOf<Pair<Long, Deferred<Pair<List<Soluzione>, Boolean>>>>()
         fun chiedi(ms: Long) = async { pezzo(sosta.dove, a, ms) }.also { chieste += ms to it }
         fun arrivi(s: List<Soluzione>) = (s.minOf { it.arrivoMs } + sosta.minuti * 60_000L)..(s.maxOf { it.arrivoMs } + sosta.minuti * 60_000L)
-        fun chiediFra(quando: LongRange) {
-            chiedi(quando.first)
-            // Di più ore serve più di una pagina.
-            if (quando.last - quando.first > 90 * 60_000L) chiedi(quando.first + (quando.last - quando.first) / 2)
+        suspend fun telefono(x: Stazione, y: Stazione, ms: Long) =
+            if (Luogo.vale(x.codice) || Luogo.vale(y.codice)) null else withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(x.codice, y.codice, ms) }
+
+        /** Su una linea fitta una pagina è un'ora di treni: quante ne servono lo dice l'orario sul telefono, e si chiedono insieme. */
+        suspend fun chiediFra(quando: LongRange) {
+            var dal = quando.first
+            for (pagina in 1..PAGINE_DOPO_TAPPA) {
+                chiedi(dal)
+                dal = (telefono(sosta.dove, a, dal)?.maxOfOrNull { it.partenzaMs } ?: break) + 60_000L
+                if (dal > quando.last) break
+            }
         }
-        val previste = if (Luogo.vale(da.codice)) null else withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(da.codice, sosta.dove.codice, partenzaMs) }
+        val previste = telefono(da, sosta.dove, partenzaMs)
         if (!previste.isNullOrEmpty()) chiediFra(arrivi(previste))
         val (prime, risposta) = pezzo(da, sosta.dove, partenzaMs)
         if (prime.isEmpty()) {
@@ -571,6 +578,9 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     }
 
     companion object {
+        /** I treni dopo la tappa: al massimo quattro pagine per volta. */
+        private const val PAGINE_DOPO_TAPPA = 4
+
         /** Quante volte al massimo si caricano altre soluzioni scorrendo. */
         const val MASSIMO_PAGINE = 4
 
