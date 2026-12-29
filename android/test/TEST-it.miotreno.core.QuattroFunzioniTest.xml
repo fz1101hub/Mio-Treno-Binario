@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="QuattroFunzioniTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:54:32.520Z" hostname="runnervmee2he" time="0.074">
+<testsuite name="QuattroFunzioniTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:26:05.088Z" hostname="ip-10-0-143-133" time="0.057">
   <properties/>
   <testcase name="chiVuolePiuTempoVedeARischioIlCambioStretto[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.002"/>
-  <testcase name="unItaloNonAncoraPartitoNonENonCircola[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.004"/>
-  <testcase name="laTappaSiPuoDire[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.003"/>
-  <testcase name="seIlTuoNonCESiProponeIlPrimoCheCEDavvero[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.02"/>
+  <testcase name="unItaloNonAncoraPartitoNonENonCircola[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.003"/>
+  <testcase name="laTappaSiPuoDire[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.002"/>
+  <testcase name="seIlTuoNonCESiProponeIlPrimoCheCEDavvero[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.014"/>
   <testcase name="laSceltaSiSalvaESiRilegge[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.003"/>
   <testcase name="conDieciMinutiValeAncheIlCambioStrettoDellOrario[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.0"/>
   <testcase name="unViaggioPiuLentoEPiuScomodoNonServe[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
-  <testcase name="unaSostaCheDiventaUnaNotteNonEQuelloCheHaiChiesto[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
+  <testcase name="unaSostaCheDiventaUnaNotteNonEQuelloCheHaiChiesto[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.0"/>
   <testcase name="unOraABolognaEPoiMilano[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
   <testcase name="soloDiPassaggioLoStessoTrenoVaAvanti[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.0"/>
   <testcase name="laTappaNonEUnaCoincidenza[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
   <testcase name="siScriveSoloSeCEUnProblema[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
-  <testcase name="siGuardaMezzOraPrimaEPoiDodiciMinutiPrima[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.001"/>
-  <testcase name="laRicercaTrovaTuttiETiraAvanti[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.036"/>
+  <testcase name="siGuardaMezzOraPrimaEPoiDodiciMinutiPrima[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.0"/>
+  <testcase name="laRicercaTrovaTuttiETiraAvanti[jvm]" classname="it.miotreno.core.QuattroFunzioniTest" time="0.028"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

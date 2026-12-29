@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="RegoleTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:56:05.316Z" hostname="runnervmee2he" time="0.0">
+<testsuite name="RegoleTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:27:51.328Z" hostname="ip-10-0-143-133" time="0.0">
   <properties/>
   <testcase name="puntualita[jvm]" classname="it.miotreno.core.RegoleTest" time="0.0"/>
   <testcase name="indennizzo[jvm]" classname="it.miotreno.core.RegoleTest" time="0.0"/>
