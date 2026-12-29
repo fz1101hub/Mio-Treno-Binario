@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T01:50:10.590Z" hostname="runnervmee2he" time="31.37">
+  <properties/>
+  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="5.056"/>
+  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="26.279"/>
+  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="0.035"/>
+  <system-out><![CDATA[ICN 774 fra Roma Termini e Bologna Centrale, ritardo -70: NON TROVATO in 248 ms, «» Da qui adesso non passa nessun treno che conosciamo. Riprova quando il treno si muove, o cerca il numero.
+ICN 754 fra Pescara Centrale e Ancona, ritardo -17: NON TROVATO in 21 ms, «» Da qui adesso non passa nessun treno che conosciamo. Riprova quando il treno si muove, o cerca il numero.
+Su che treno sono: 0 primi e 0 mostrati su 2
+PAVIA → MILANO CENTRALE entro le 9:30 in 4.4 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
+ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 4.1 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
+RIMINI → BOLOGNA CENTRALE entro le 9:30 in 3.2 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
+ORTE → ROMA TERMINI entro le 13:0 in 2.4 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
+Arrivo entro: 4 giusti su 4
+ROMA TERMINI → ORTE: non si sa
+MILANO CENTRALE → PAVIA: non si sa
+BOLOGNA CENTRALE → RIMINI: non si sa
+ROMA TERMINI → MILANO CENTRALE: non si sa
+NAPOLI CENTRALE → SALERNO: non si sa
+TORINO PORTA NUOVA → ASTI: non si sa
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
