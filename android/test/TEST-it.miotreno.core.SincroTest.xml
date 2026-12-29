@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SincroTest[jvm]" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:06:34.292Z" hostname="runnervmee2he" time="0.071">
+<testsuite name="SincroTest[jvm]" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:17:03.479Z" hostname="ip-10-0-139-195" time="0.056">
   <properties/>
-  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
+  <testcase name="orologioNonTornaIndietro[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
   <testcase name="chiNonHaSaputoDelCancellaTuttoNonRimandaIDati[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
   <testcase name="cancellareTuttoNonLasciaTracce[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <testcase name="fileTraTelefoni[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <testcase name="vinceLaPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
   <testcase name="salvaERicarica[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <testcase name="leFunzioniSoloDiQuestoTelefonoNonPassano[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
-  <testcase name="laSvegliaRestaAChiCeLHa[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
-  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.053"/>
-  <testcase name="siRispondeSoloSeManca[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="laSvegliaRestaAChiCeLHa[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
+  <testcase name="treDispositiviConvergono[jvm]" classname="it.miotreno.core.SincroTest" time="0.041"/>
+  <testcase name="siRispondeSoloSeManca[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <testcase name="proprietaDellUnione[jvm]" classname="it.miotreno.core.SincroTest" time="0.005"/>
-  <testcase name="dopoCancellaTuttoIlFileSalvatoRiportaIDati[jvm]" classname="it.miotreno.core.SincroTest" time="0.002"/>
+  <testcase name="dopoCancellaTuttoIlFileSalvatoRiportaIDati[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
   <testcase name="avvisaGliAscoltatori[jvm]" classname="it.miotreno.core.SincroTest" time="0.001"/>
   <testcase name="cancellazioneVinceSeEPiuRecente[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
   <testcase name="leMarcheSenzaSensoSiIgnorano[jvm]" classname="it.miotreno.core.SincroTest" time="0.0"/>
