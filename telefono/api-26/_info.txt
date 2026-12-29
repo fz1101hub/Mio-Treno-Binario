@@ -1,4 +1,4 @@
-commit: eded049f1a637a61f70867262f0dbb0d92996f8e
+commit: e72feda3436a122c3944a6af9a6b23677ee1d9b5
 workflow: Telefono virtuale / job: prova
-run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/52589697240
-data: 2026-12-29 19:06:18 UTC
+run: https://github.com/fz1101hub/Mio-Treno-Binario/actions/runs/52595238390
+data: 2026-12-29 19:36:36 UTC
