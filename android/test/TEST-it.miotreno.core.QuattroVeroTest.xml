@@ -1,57 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="QuattroVeroTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-29T02:31:43.876Z" hostname="runnervmee2he" time="58.519">
+<testsuite name="QuattroVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:02:30.030Z" hostname="ip-10-0-136-240" time="10.766">
   <properties/>
-  <testcase name="conUnaTappa[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="51.899"/>
-  <testcase name="trenoDiSempre[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="6.62"/>
-  <system-out><![CDATA[ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 180 min, in 13.0 s:
+  <testcase name="quantoCiMette[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="3.178"/>
+  <testcase name="conUnaTappa[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="6.991"/>
+  <testcase name="trenoDiSempre[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="0.597"/>
+  <system-out><![CDATA[tre stazioni: 0.4 s
+lefrecce Roma-Bologna: 0.1 s (lefrecce risponde 403 a /ticket/solutions)
+lefrecce Bologna-Milano, due pagine insieme: 0.2 s (lefrecce risponde 403 a /ticket/solutions)
+telefono: 0.0 s
+ritardi di 0 viaggi: 0.0 s
+ricerca normale Roma-Milano: 2.4 s
+ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 180 min, in 2.6 s:
    6 viaggi, 11 con quelli dopo
    9:01–15:31 Italo 9974 + Frecciarossa 9632 · 6 h 30 min · 1 tappa · 3h 18m a Bologna · null
-   9:08–15:51 Frecciarossa 9520 + Frecciarossa 9532 · 6 h 43 min · 1 tappa · 3h 3m a Bologna · da 119,00 €
-   9:45–16:01 Frecciarossa 9622 + Frecciarossa 9634 · 6 h 16 min · 1 tappa · 3h 3m a Bologna · da 119,00 €
+   9:08–15:51 Frecciarossa 9520 + Frecciarossa 9532 · 6 h 43 min · 1 tappa · 3h 3m a Bologna · null
+   9:45–16:01 Frecciarossa 9622 + Frecciarossa 9634 · 6 h 16 min · 1 tappa · 3h 3m a Bologna · null
    10:00–16:16 Italo 9976 + Italo 9982 · 6 h 16 min · 1 tappa · 3h 3m a Bologna · null
-   10:15–16:51 Frecciarossa 9624 + Frecciarossa 9584 · 6 h 36 min · 1 tappa · 3h 13m a Bologna · da 125,00 €
-   10:15–19:01 Intercity 588 + Frecciarossa 9646 · 8 h 46 min · 1 tappa · 3h 9m a Bologna · null
-   10:30–17:21 Frecciarossa 9416 + Italo 8134 · 6 h 51 min · 1 tappa · 3h 8m a Bologna · null
-   10:46–17:01 Frecciarossa 9635 + Frecciarossa 9638 · 6 h 15 min · 1 tappa · 3h 3m a Bologna · da 119,00 €
-   11:10–17:51 Frecciarossa 9628 + Frecciarossa 9540 · 6 h 41 min · 1 tappa · 3h 13m a Bologna · da 132,00 €
-   11:32–18:16 Frecciarossa 8418 + Italo 9986 · 6 h 44 min · 1 tappa · 3h 13m a Bologna · null
-   11:45–18:01 Frecciarossa 9630 + Frecciarossa 9642 · 6 h 16 min · 1 tappa · 3h 3m a Bologna · da 119,00 €
-ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 0 min, in 10.8 s:
-   6 viaggi, 11 con quelli dopo
+   10:15–16:51 Frecciarossa 9624 + Frecciarossa 9584 · 6 h 36 min · 1 tappa · 3h 13m a Bologna · null
+   10:46–17:01 Frecciarossa 9635 + Frecciarossa 9638 · 6 h 15 min · 1 tappa · 3h 3m a Bologna · null
+   11:10–17:51 Frecciarossa 9628 + Frecciarossa 9540 · 6 h 41 min · 1 tappa · 3h 13m a Bologna · null
+   11:45–18:01 Frecciarossa 9630 + Frecciarossa 9642 · 6 h 16 min · 1 tappa · 3h 3m a Bologna · null
+   12:15–18:51 Frecciarossa 9632 + Frecciarossa 9544 · 6 h 36 min · 1 tappa · 3h 13m a Bologna · null
+   12:50–19:01 Frecciarossa 9634 + Frecciarossa 9646 · 6 h 11 min · 1 tappa · 3h 3m a Bologna · null
+   12:55–19:51 Italo 9982 + Frecciarossa 9588 · 6 h 56 min · 1 tappa · 3h 28m a Bologna · null
+ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 0 min, in 1.2 s:
+   6 viaggi, 12 con quelli dopo
    9:01–12:16 Italo 9974 · 3 h 15 min · Diretto · null · null
-   9:08–12:51 Frecciarossa 9520 · 3 h 43 min · Diretto · null · da 102,00 €
-   9:45–13:01 Frecciarossa 9622 · 3 h 16 min · Diretto · null · da 102,00 €
+   9:08–12:51 Frecciarossa 9520 · 3 h 43 min · Diretto · null · null
+   9:45–13:01 Frecciarossa 9622 · 3 h 16 min · Diretto · null · null
    10:00–13:16 Italo 9976 · 3 h 16 min · Diretto · null · null
-   10:05–13:51 Frecciarossa 9524 · 3 h 46 min · Diretto · null · da 102,00 €
-   10:15–13:31 Frecciarossa 9624 · 3 h 16 min · Diretto · null · da 102,00 €
-   10:46–14:01 Frecciarossa 9635 · 3 h 15 min · Diretto · null · da 102,00 €
+   10:15–13:31 Frecciarossa 9624 · 3 h 16 min · Diretto · null · null
+   10:46–14:01 Frecciarossa 9635 · 3 h 15 min · Diretto · null · null
    11:00–14:16 Italo 9978 · 3 h 16 min · Diretto · null · null
-   11:05–14:51 Frecciarossa 9514 · 3 h 46 min · Diretto · null · da 295,00 €
-   11:10–14:31 Frecciarossa 9628 · 3 h 21 min · Diretto · null · da 119,00 €
-   11:45–15:01 Frecciarossa 9630 · 3 h 16 min · Diretto · null · da 102,00 €
-NAPOLI CENTRALE → FORMIA-GAETA → ROMA TERMINI, 120 min, in 5.7 s:
-   7 viaggi, 16 con quelli dopo
-   10:26–14:34 Intercity 590 + Intercity 700 · 4 h 8 min · 1 tappa · 2h 2m a Formia-Gaeta · da 29,50 €
-   11:15–16:09 Regionale 21072 + Regionale 21080 · 4 h 54 min · 1 tappa · 2h 2m a Formia-Gaeta · da 14,95 €
-   11:27–15:34 Intercity 550 + Intercity 552 · 4 h 7 min · 1 tappa · 2h a Formia-Gaeta · da 29,50 €
-   12:28–17:17 Intercity 700 + Regionale 21088 · 4 h 49 min · 1 tappa · 2h 20m a Formia-Gaeta · da 19,90 €
-   13:21–17:34 Intercity 552 + Intercity 556 · 4 h 13 min · 1 tappa · 2h 4m a Formia-Gaeta · da 29,50 €
-   13:31–18:09 Intercity 596 + Regionale 21090 · 4 h 38 min · 1 tappa · 2h 10m a Formia-Gaeta · da 19,90 €
-   14:20–19:14 Regionale 21088 + Regionale 21096 · 4 h 54 min · 1 tappa · 2h a Formia-Gaeta · da 14,95 €
-   15:15–20:29 Regionale 21090 + Regionale 21098 · 5 h 14 min · 1 tappa · 2h 2m a Formia-Gaeta · da 14,95 €
-   15:28–19:59 Intercity 556 + Intercity 822 + Regionale 12686 · 4 h 31 min · 1 tappa · 1 cambio · 2h 2m a Formia-Gaeta · da 25,60 €
-   16:15–21:17 Regionale 21096 + Regionale 21036 · 5 h 2 min · 1 tappa · 2h 2m a Formia-Gaeta · da 14,95 €
-   16:27–20:34 Intercity 734 + Intercity 702 · 4 h 7 min · 1 tappa · 2h 2m a Formia-Gaeta · da 29,50 €
-   17:15–22:29 Regionale 21098 + Regionale 12746 · 5 h 14 min · 1 tappa · 2h 12m a Formia-Gaeta · da 14,95 €
-   17:26–21:34 Intercity 822 + Intercity 724 · 4 h 8 min · 1 tappa · 2h 2m a Formia-Gaeta · da 29,50 €
-   18:15–23:45 Regionale 21036 + Regionale 21038 · 5 h 30 min · 1 tappa · 2h 33m a Formia-Gaeta · da 14,95 €
-   18:27–22:34 Intercity 702 + Intercity 560 · 4 h 7 min · 1 tappa · 2h 2m a Formia-Gaeta · da 33,50 €
-   19:28–0:39 Intercity 724 + InterCityNotte 796 + Mezzi urbani · 5 h 11 min · 1 tappa · 1 cambio · 2h 19m a Formia-Gaeta · arrivo domani · da 29,50 €
-NAPOLI CENTRALE: 3 treni in 5105 ms, 0 avvisi
-   REG 21404 03:55 per Roma Tiburtina: ritardo 0 (non partito) → niente
-   REG 21052 04:00 per Roma Termini: ritardo 0 (non partito) → niente
-   REG 5840 04:05 per Roma Tiburtina: ritardo 0 (non partito) → niente
-Il treno di sempre: 0 falsi allarmi su 3 treni
+   11:10–14:31 Frecciarossa 9628 · 3 h 21 min · Diretto · null · null
+   11:45–15:01 Frecciarossa 9630 · 3 h 16 min · Diretto · null · null
+   12:15–15:31 Frecciarossa 9632 · 3 h 16 min · Diretto · null · null
+   12:50–16:01 Frecciarossa 9634 · 3 h 11 min · Diretto · null · null
+   12:55–16:16 Italo 9982 · 3 h 21 min · Diretto · null · null
+ROMA TERMINI: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a partenze/S08409/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
+MILANO CENTRALE: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a partenze/S01700/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
+BOLOGNA CENTRALE: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a partenze/S05043/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
+NAPOLI CENTRALE: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a partenze/S09218/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
+Il treno di sempre: 0 falsi allarmi su 0 treni
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
