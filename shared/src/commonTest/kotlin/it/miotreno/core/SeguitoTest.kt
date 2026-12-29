@@ -48,7 +48,14 @@ class SeguitoTest {
         dati.segui(t)
         assertEquals(3214, dati.trenoSeguito(1796230000000)?.numero)
         assertNull(dati.trenoSeguito(t.fineMs + 1))
+        // Arrivato: per un'ora «In viaggio» lo mostra ancora, poi no; «Fatto» lo toglie subito.
+        val ora = 1796233440000L
+        dati.viaggioFinito(t, ora)
+        assertNull(dati.trenoSeguito(ora))
+        assertEquals(t, dati.appenaFinito(ora + 59 * 60_000L))
+        assertNull(dati.appenaFinito(ora + 61 * 60_000L))
         dati.smettiDiSeguire()
+        assertNull(dati.appenaFinito(ora + 60_000L))
         assertNull(dati.trenoSeguito(1796230000000))
     }
 

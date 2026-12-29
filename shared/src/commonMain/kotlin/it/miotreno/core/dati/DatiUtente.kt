@@ -375,7 +375,24 @@ class DatiUtente(val registro: Registro) {
 
     fun segui(treno: TrenoSeguito) = registro.imposta(SEGUITO, json.encodeToString(treno))
 
-    fun smettiDiSeguire() = registro.cancella(SEGUITO)
+    fun smettiDiSeguire() {
+        registro.cancella(SEGUITO)
+        if (registro.valore(FINITO) != null) registro.cancella(FINITO)
+    }
+
+    /** Arrivato: non si segue più, ma per un'ora «In viaggio» lo mostra ancora, con l'arrivo e la domanda sull'uscita. */
+    fun viaggioFinito(treno: TrenoSeguito, adessoMs: Long) {
+        smettiDiSeguire()
+        registro.imposta(FINITO, "$adessoMs|" + json.encodeToString(treno))
+    }
+
+    /** Il viaggio appena finito, se non se ne segue un altro. */
+    fun appenaFinito(adessoMs: Long): TrenoSeguito? {
+        val testo = registro.valore(FINITO) ?: return null
+        val quando = testo.substringBefore('|').toLongOrNull() ?: return null
+        if (adessoMs - quando !in 0..ANCORA_IN_VISTA || trenoSeguito(adessoMs) != null) return null
+        return runCatching { json.decodeFromString<TrenoSeguito>(testo.substringAfter('|')) }.getOrNull()
+    }
 
     // --- Tema -------------------------------------------------------------------------------
 
@@ -394,6 +411,8 @@ class DatiUtente(val registro: Registro) {
         private const val MASSIMO_LUOGHI = 5
         const val TEMA = "app/tema"
         const val SEGUITO = "seguito/treno"
+        const val FINITO = "seguito/finito"
+        private const val ANCORA_IN_VISTA = 3_600_000L
 
         /** Il treno seguito dal valore salvato, se non è scaduto: lo legge anche il widget di iPhone, che ha solo quello. */
         fun seguitoDa(testo: String?, adessoMs: Long): TrenoSeguito? {

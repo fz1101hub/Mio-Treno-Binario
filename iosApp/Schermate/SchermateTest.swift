@@ -109,7 +109,112 @@ final class SchermateTest: XCTestCase {
                     origine: "Roma Termini", destinazione: "Torino Porta Nuova", partenzaMs: 1_796_143_200_000, arrivoMs: 1_796_159_100_000, partenza: "17:40", arrivo: "22:05",
                     sigla: "FR", categoria: "Frecciarossa", numero: self.k(9518), piediPrimaMinuti: nil, piediDopoMinuti: nil, indicativo: false, suLefrecce: false
                 ),
-                scheda: .constant(0)
+                scheda: .constant(0),
+                posto: ConsiglioPosto(destra: KotlinBoolean(bool: true), titolo: "Siediti a destra", sotto: "Fiesole, Città della Pieve, Lago di Alviano", ombra: ""),
+                uscita: ConsiglioUscita(titolo: "Sali in testa", sotto: "A Torino Porta Nuova ti trovi davanti all'uscita, come hai segnato tu")
+            )
+        }
+    }
+
+    // MARK: - Dal finestrino, l'uscita, stesso treno, la tua Italia
+
+    private var posto: ConsiglioPosto {
+        ConsiglioPosto(
+            destra: KotlinBoolean(bool: true), titolo: "Siediti a destra", sotto: "Lago Trasimeno, Monte Amiata. Da quella parte però batte il sole.",
+            ombra: "A sinistra: il sole sta a destra per 45 min"
+        )
+    }
+
+    func testFinestrino() {
+        func riga(_ ora: String, _ titolo: String, _ sotto: String, _ tipo: TipoRigaFinestrino, _ spicca: Bool = false) -> RigaFinestrino {
+            RigaFinestrino(ora: ora, titolo: titolo, sotto: sotto, tipo: tipo, spicca: spicca, inizioMs: 0, fineMs: 0)
+        }
+        let pagina = PaginaFinestrino(
+            treno: "Regionale 7513", tratta: "Terontola-Cortona → Foligno", posto: posto,
+            righe: [
+                riga("11:46", "Lago Trasimeno", "a destra, per 5 min", .acqua, true), riga("11:58", "Galleria di 1,2 km", "1 min al buio", .galleria),
+                riga("12:14", "Cattedrale di San Lorenzo", "chiesa · a destra, per 4 min", .luogo), riga("12:31", "Assisi", "borgo in alto · a sinistra, per 4 min", .luogo, true),
+                riga("12:33", "Monte Subasio", "montagna · a sinistra, per 3 min", .monte), riga("12:47", "Spello", "borgo in alto · a sinistra, per 1 min", .luogo),
+            ],
+            note: [t(.versoDiMarcia), t(.finestrinoFonti)], uscita: ConsiglioUscita(titolo: "Sali in testa", sotto: "A Foligno ti trovi davanti all'uscita, come hai segnato tu")
+        )
+        dentro("iOS-Finestrino", t(.finestrinoTitolo)) { ContenutoFinestrino(p: pagina) }
+    }
+
+    private func regionale(_ titolo: String, concluso: Bool) -> StatoViaggio {
+        StatoViaggio(
+            treno: "Regionale 7513 · per Foligno", titolo: titolo, arrivo: "Arrivo previsto 13:02", prossima: concluso ? nil : "Tuoro sul Trasimeno",
+            prossimaPrevista: "11:47", prossimaProgrammata: "11:47", ritardo: 0, soppresso: false, concluso: concluso, scendi: "Foligno",
+            fermate: concluso ? [] : [FermataViaggio(ora: "11:47", nome: "Tuoro sul Trasimeno", tipo: .prossima), FermataViaggio(ora: "13:02", nome: "Foligno", tipo: .tua)],
+            notificaTitolo: "", notificaTesto: ""
+        )
+    }
+
+    func testInViaggioFuori() {
+        dentro("iOS-InViaggioFuori", t(.inViaggio)) {
+            ContenutoInViaggio(
+                v: self.regionale("Scendi tra 9 fermate", concluso: false), stima: TestoStima(titolo: t(.stimaTitolo), sotto: t(.stimaSpentaSotto)), stimaAccesa: .constant(false),
+                sveglia: .constant(true), fuori: AdessoFinestrino(vista: "Fra 3 min a destra: Lago Trasimeno", galleria: "Prossima galleria fra 14 min")
+            )
+        }
+    }
+
+    func testUscita() {
+        dentro("iOS-Uscita", t(.inViaggio)) {
+            ContenutoInViaggio(
+                v: self.regionale("Arrivato a Foligno", concluso: true), stima: TestoStima(titolo: t(.stimaTitolo), sotto: t(.stimaSpentaSotto)), stimaAccesa: .constant(false),
+                sveglia: .constant(false), chiediUscita: "Foligno", uscitaSegnata: .testa, finito: true
+            )
+        }
+    }
+
+    func testStessoTreno() {
+        let vuota = Soluzione(origine: "", destinazione: "", partenzaMs: 0, arrivoMs: 0, partenza: "", arrivo: "", durata: "", tratte: [], prezzoCentesimi: nil, stato: "", prima: [], dopo: [], sosta: nil)
+        func riga(_ nome: String, _ mia: String, _ altra: String, _ arrivo: String, _ quanto: String) -> RigaInsieme {
+            RigaInsieme(
+                treno: TrenoInsieme(nome: nome, mio: vuota, suo: vuota, ioRaggiungo: nil, altraRaggiunge: nil, insiemeDalMs: 0, arrivaMs: 0),
+                nome: nome, mia: mia, altra: altra, arrivo: arrivo, insieme: "insieme " + quanto, voce: nome
+            )
+        }
+        let insieme = PaginaInsieme(
+            quanti: "3 treni insieme", colonna: "arrivo",
+            righe: [
+                riga("Regionale veloce 4096", "Tu: 8:02 da Roma Termini", "Orvieto: sale alle 9:18", "11:43", "2h 25m"),
+                riga("Frecciarossa 9416", "Tu: 9:50 da Roma Termini", "Orvieto: Regionale 18752 alle 9:21, sale a Arezzo", "11:41", "36 min"),
+                riga("Intercity 586", "Tu: 11:26 da Roma Termini", "Orvieto: sale alle 12:24", "14:20", "1h 56m"),
+            ],
+            messaggio: nil, nota: t(.insiemeNota), riprova: false
+        )
+        let giorni = ["Oggi", "Domani", "gio 31", "ven 1", "sab 2"].enumerated().map { SceltaPillola(valore: Int32($0.offset), nome: $0.element) }
+        dentro("iOS-StessoTreno", t(.gitaTitolo)) {
+            ContenutoGite(
+                da: "Roma Termini", altra: "Orvieto", giorni: giorni, giorno: .constant(2), durata: .constant(180), entro: .constant(22), pagina: nil,
+                modo: .constant(SchedaGite.shared.STESSO_TRENO), dove: "Firenze S. M. Novella", insieme: insieme
+            )
+        }
+    }
+
+    /// La mappa vera, con le linee dell'app e qualche viaggio finto.
+    func testItalia() async throws {
+        let parte: Int64 = 1_777_874_400_000
+        func viaggio(_ id: String, _ sigla: String, _ fermate: [String]) -> Viaggio {
+            Viaggio(
+                id: id, sigla: sigla + " 1", categoria: sigla, da: "", a: "", partenzaMs: parte, ritardo: 0, soppresso: false, lavoro: false, prezzoCentesimi: nil,
+                arrivoMs: KotlinLong(value: parte + 5_400_000), arrivoRealeMs: nil, fermate: fermate
+            )
+        }
+        let viaggi = [
+            viaggio("1", "FR", ["S08409", "S06421", "S05043", "S01700"]), viaggio("2", "RV", ["S01700", "S00219"]), viaggio("3", "FR", ["S08409", "S09218"]),
+            viaggio("4", "IC", ["S05043", "S07113"]), viaggio("5", "REG", ["S08409", "S08217", "S08209"]),
+        ]
+        guard let italia = try await SchedaItalia.shared.pagina(viaggi: viaggi, anno: 2026) else { return }
+        dentro("iOS-Italia", "Il tuo 2026") {
+            ContenutoAnno(
+                p: PaginaAnno(
+                    titolo: "Il tuo 2026", sottotitolo: "Dal 1° gennaio al 29 dicembre", viaggi: "5 viaggi", km: "1.402 km", paragone: "Più della distanza in volo tra Roma e Parigi",
+                    caselle: [], mesi: [], iniziali: [], notaMesi: nil, record: [], vuoto: false, anno: 2026, nota: t(.statNotaAnnoVeri)
+                ),
+                italia: italia
             )
         }
     }
@@ -127,8 +232,10 @@ final class SchermateTest: XCTestCase {
                     OpzioneVista(titolo: "Se la coincidenza è a rischio", sotto: "Solo nei viaggi con cambio", acceso: false),
                     OpzioneVista(titolo: "Sveglia prima di scendere", sotto: "5 minuti prima di Torino P. Nuova, anche se dormi", acceso: true),
                     OpzioneVista(titolo: "Live Activity durante il viaggio", sotto: "Ritardo e fermate su schermata di blocco e Dynamic Island", acceso: true),
+                    OpzioneVista(titolo: t(.opzFinestrino), sotto: t(.opzFinestrinoSotto), acceso: false),
                 ],
-                anticipo: .constant(10)
+                anticipo: .constant(10),
+                biglietto: BigliettoVista(scelte: Biglietto.shared.scelte(sigla: "FR"), scelta: 1, regola: Biglietto.shared.regola(t: .base, partenzaMs: 1_777_909_200_000) ?? "")
             )
         }
     }
@@ -341,7 +448,7 @@ final class SchermateTest: XCTestCase {
                     CasellaNumeri(valore: "~950 kg", nome: "di CO₂ in meno", nota: "rispetto all'auto, stima", colore: .testo), CasellaNumeri(valore: "6", nome: "soppressi", nota: "treni che non hai potuto prendere", colore: .testo),
                 ],
                 mesi: [97, 156, 121, 88, 103, 132, 142, 61, 128, 111, 142].map(self.k), iniziali: "GFMAMGLASON".map(String.init), notaMesi: "Il mese peggiore è stato febbraio: 156 minuti",
-                record: [RigaRecord(titolo: "Il treno che hai preso di più", nome: "Regionale 3214 delle 8:12", valore: "163 volte", colore: .testo)], vuoto: false, anno: 2026
+                record: [RigaRecord(titolo: "Il treno che hai preso di più", nome: "Regionale 3214 delle 8:12", valore: "163 volte", colore: .testo)], vuoto: false, anno: 2026, nota: t(.statNotaAnno)
             ))
         }
     }
@@ -471,7 +578,7 @@ final class SchermateTest: XCTestCase {
                         OpzionePianoB(chiave: "3", orari: "8:15 → 8:33", sulPrevisto: "+4 min sul previsto", mezzo: "Metro B da Piramide · 4 min a piedi", valido: "Serve un biglietto ATAC", vale: false, ritardo: nil, inCitta: true),
                         OpzionePianoB(chiave: "2", orari: "8:42 → 8:59", sulPrevisto: "+30 min sul previsto", mezzo: "Regionale 3220 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0), inCitta: false),
                     ],
-                    messaggio: "", nota: nil
+                    messaggio: "", nota: nil, diritti: []
                 ),
                 scelta: "1", segui: "Segui il Regionale 3216"
             )
@@ -488,7 +595,7 @@ final class SchermateTest: XCTestCase {
                         OpzionePianoB(chiave: "1", orari: "16:25 → 17:38", sulPrevisto: "+20 min sul previsto", mezzo: "Frecciarossa 9425 · binario 7 · in orario", valido: nil, vale: true, ritardo: self.k(0), inCitta: false),
                         OpzionePianoB(chiave: "2", orari: "16:26 → 18:31", sulPrevisto: "+1h 13m sul previsto", mezzo: "Intercity 591 · binario 11 · in orario", valido: nil, vale: true, ritardo: self.k(0), inCitta: false),
                     ],
-                    messaggio: "", nota: t(.altroTrenoChiedi)
+                    messaggio: "", nota: nil, diritti: [t(.dirittoRimborso), t(.dirittoAltroTreno), t(.dirittoChi)]
                 ),
                 scelta: "1", segui: "Segui il Frecciarossa 9425"
             )

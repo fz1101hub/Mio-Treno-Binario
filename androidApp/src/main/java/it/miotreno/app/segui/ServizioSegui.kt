@@ -145,7 +145,7 @@ class ServizioSegui : Service() {
     /** L'ultima notifica resta (arrivato o soppresso) per 30 minuti, ma non è più fissa. */
     private fun concludi(app: MioTrenoApp, treno: TrenoSeguito, a: Andamento) {
         app.diario.registra(a, treno.sigla, treno.sali, treno.scendi)
-        app.dati.smettiDiSeguire()
+        app.dati.viaggioFinito(treno, adessoMs())
         memoria.edit().remove(MEMORIA).apply()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
         mostra(notifica(treno, Seguito.statoViaggio(treno, a), Seguito.avanzamento(treno, a)))

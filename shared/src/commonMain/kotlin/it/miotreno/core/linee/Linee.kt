@@ -34,10 +34,10 @@ internal class TrattoLinea(
 )
 
 /** Un tratto percorso, dritto o al contrario. */
-data class Passo(val tratto: Int, val alContrario: Boolean)
+data class TrattoPercorso(val tratto: Int, val alContrario: Boolean)
 
 /** La strada di un treno fra due fermate. */
-class PercorsoLinea internal constructor(val passi: List<Passo>, val metri: Int, val secondi: Double)
+class PercorsoLinea internal constructor(val passi: List<TrattoPercorso>, val metri: Int, val secondi: Double)
 
 /**
  * Le linee vere: dove passano i binari, le gallerie e quello che si vede, da che lato. Costruito in CI da tools/linee/costruisci_linee.py con i dati di
@@ -96,9 +96,9 @@ class Linee private constructor(
             chiuso[s] = true
             val n = arrivo(s)
             if (n in arrivi) {
-                val giro = ArrayList<Passo>()
+                val giro = ArrayList<TrattoPercorso>()
                 var x = s
-                while (x >= 0) { giro += Passo(x shr 1, x and 1 == 1); x = prima[x] }
+                while (x >= 0) { giro += TrattoPercorso(x shr 1, x and 1 == 1); x = prima[x] }
                 giro.reverse()
                 return PercorsoLinea(giro, giro.sumOf { tratti[it.tratto].metri }, costo[s])
             }
@@ -113,7 +113,7 @@ class Linee private constructor(
         }
     }
 
-    internal fun rottaFinale(p: Passo): Int = direzioneFine(p.tratto * 2 + if (p.alContrario) 1 else 0).toInt()
+    internal fun rottaFinale(p: TrattoPercorso): Int = direzioneFine(p.tratto * 2 + if (p.alContrario) 1 else 0).toInt()
 
     /** Fra due percorsi uno dopo l'altro il treno riparte da dove è arrivato: a Milano Centrale, a Firenze, a Roma Termini. */
     internal fun inverte(prima: PercorsoLinea, dopo: PercorsoLinea): Boolean {

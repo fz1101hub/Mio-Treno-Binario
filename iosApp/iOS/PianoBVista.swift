@@ -31,6 +31,7 @@ struct ContenutoPianoB: View {
                     if let nota = p.nota { Text(nota).font(.subheadline).foregroundStyle(Binario.testo).padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading) }
                     if let segui { PulsantePrimario(testo: segui, azione: onSegui).padding(.top, 8) }
                 }
+                if !p.diritti.isEmpty { diritti(p.diritti) }
                 GruppoRighe {
                     Button(action: onMappe) { RigaMenu(titolo: t(.pianoMappe), sotto: t(.pianoMappeNota), esterno: true) }.buttonStyle(.plain)
                 }
@@ -43,6 +44,23 @@ struct ContenutoPianoB: View {
                 StatoVuoto(caso: errore ? .errore(onRiprova) : caricamento ? .attesa : .testo(t(.pianoRegolare)))
             }
         }
+    }
+
+    /// «I tuoi diritti»: rimborso, un altro treno, indennizzo, e a chi chiedere.
+    @ViewBuilder
+    private func diritti(_ righe: [String]) -> some View {
+        TitoloGruppo(testo: t(.dirittiTitolo))
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(righe.enumerated()), id: \.offset) { i, r in
+                Label { Text(r).font(.subheadline).foregroundStyle(Binario.testo) } icon: {
+                    Image(systemName: i == righe.count - 1 ? "info.circle" : "checkmark.circle.fill").foregroundStyle(Binario.verdeTesto)
+                }
+            }
+            Text(t(.indennizzoRegola)).font(.footnote).foregroundStyle(Binario.testo2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .scheda()
     }
 
     private func problema(_ p: PaginaPianoB) -> some View {

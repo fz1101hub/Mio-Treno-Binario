@@ -9,6 +9,9 @@ struct ContenutoSegui: View {
     let sottotitolo: String
     let opzioni: [OpzioneVista]
     @Binding var anticipo: Int32
+    /// «Il tuo biglietto»; nil dove le regole non si conoscono.
+    var biglietto: BigliettoVista?
+    var onTariffa: (Tariffa?) -> Void = { _ in }
     var onCambia: (Int, Bool) -> Void = { _, _ in }
     var onAnteprima: () -> Void = {}
     var onFatto: () -> Void = {}
@@ -45,11 +48,26 @@ struct ContenutoSegui: View {
                         }
                     }
                 }
+                if let biglietto { sceltaBiglietto(biglietto) }
                 Nota(testo: t(.seguiNotaIphone))
                 PulsanteSecondario(testo: t(.anteprimaViaggio), azione: onAnteprima)
             }
         }
         .sfondoBinario()
+    }
+
+    /// Il tipo di biglietto, e che cosa permette quello scelto.
+    private func sceltaBiglietto(_ b: BigliettoVista) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(t(.tariffaTitolo)).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+            Flusso {
+                ForEach(Array(b.scelte.enumerated()), id: \.offset) { i, s in PillolaScelta(nome: s.nome, scelta: i == Int(b.scelta)) { onTariffa(s.tariffa) } }
+            }
+            Text(b.regola).font(.footnote).foregroundStyle(Binario.testo2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .scheda()
     }
 }
 
@@ -61,19 +79,21 @@ struct FoglioSegui: View {
     @State private var anticipo: Int32 = 10
     @State private var piedi: Int32?
     @State private var anteprima = false
+    @State private var tariffa: Tariffa?
 
     init(richiesta: RichiestaSegui) {
         self.richiesta = richiesta
         _opzioni = State(initialValue: richiesta.opzioniIniziali())
     }
 
-    private static let scelte: [Opzione] = [.partenza, .arrivo, .uscire, .binario, .ritardo, .coincidenza, .sveglia, .evidenza]
+    private static let scelte: [Opzione] = [.partenza, .arrivo, .uscire, .binario, .ritardo, .coincidenza, .sveglia, .evidenza, .finestrino]
 
     var body: some View {
         let minuti = piedi.map { KotlinInt(int: $0) }
         ContenutoSegui(
             titolo: richiesta.titolo, sottotitolo: richiesta.sottotitolo,
             opzioni: SchedaSeguiKt.opzioniVista(r: richiesta, o: opzioni, minutiAPiedi: minuti, iphone: true), anticipo: $anticipo,
+            biglietto: SchedaSeguiKt.bigliettoVista(r: richiesta, tariffa: tariffa), onTariffa: { tariffa = $0 },
             onCambia: { i, acceso in
                 opzioni = opzioni.con(quale: Self.scelte[i], acceso: acceso)
                 if Self.scelte[i] == .uscire, acceso, piedi == nil { Task { await contaPiedi(chiedi: true) } }
@@ -93,7 +113,7 @@ struct FoglioSegui: View {
         .task { await contaPiedi(chiedi: false) }
     }
 
-    private var treno: TrenoSeguito { richiesta.treno(opzioni: opzioni, anticipo: anticipo, piedi: piedi.map { KotlinInt(int: $0) }) }
+    private var treno: TrenoSeguito { richiesta.treno(opzioni: opzioni, anticipo: anticipo, piedi: piedi.map { KotlinInt(int: $0) }).conTariffa(tariffa: tariffa) }
 
     /// I minuti a piedi fino a dove sali; il permesso si chiede solo quando accendi «Quando devo uscire».
     private func contaPiedi(chiedi: Bool) async {
@@ -126,6 +146,17 @@ struct ContenutoInViaggio: View {
     var onPianoB: () -> Void = {}
     /// Il treno è in ritardo: il messaggio già pronto per chi aspetta.
     var messaggio: String?
+    /// Quello che si vede fra poco e la prossima galleria; nil se non si sa dove passa il treno.
+    var fuori: AdessoFinestrino?
+    var onFinestrino: () -> Void = {}
+    /// Prima di salire: «Sali in testa».
+    var uscita: ConsiglioUscita?
+    /// Appena scesi: la stazione di cui chiedere l'uscita, e la risposta già data.
+    var chiediUscita: String?
+    var uscitaSegnata: Uscita?
+    var onUscita: (Uscita) -> Void = { _ in }
+    /// Arrivato: non si segue più, resta in vista per un'ora.
+    var finito = false
 
     var body: some View {
         Schermata(spazio: 12) {
@@ -145,6 +176,9 @@ struct ContenutoInViaggio: View {
                 }
             }
             if let pianoB { InvitoPianoB(testo: pianoB, azione: onPianoB) }
+            if let chiediUscita { DomandaUscita(stazione: chiediUscita, segnata: uscitaSegnata, onScegli: onUscita) }
+            if let uscita { SchedaUscita(consiglio: uscita) }
+            if let fuori { SchedaAdesso(a: fuori, azione: onFinestrino) }
             if let messaggio {
                 ShareLink(item: messaggio) {
                     Label(t(.avvisaChiAspetta), systemImage: "paperplane").font(.body.weight(.semibold)).foregroundStyle(Binario.verdeTesto)
@@ -170,13 +204,15 @@ struct ContenutoInViaggio: View {
                 .padding(16)
                 .scheda()
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(t(.liveActivity)).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
-                Text(t(.liveActivityNota)).font(.footnote).foregroundStyle(Binario.testo2)
+            if !finito {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t(.liveActivity)).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+                    Text(t(.liveActivityNota)).font(.footnote).foregroundStyle(Binario.testo2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .scheda()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .scheda()
         }
     }
 
@@ -221,22 +257,42 @@ struct VistaInViaggio: View {
     @State private var errore = false
     @State private var minuti: Int32?
     @State private var alternative: String?
+    @State private var finestrino: FinestrinoPronto?
+    @State private var alFinestrino = false
+    @State private var adessoFuori: AdessoFinestrino?
+    /// Appena scesi si chiede dov'era l'uscita; la risposta resta in vista finché non si chiude la pagina.
+    @State private var segnata: (stazione: String, dove: Uscita)?
 
-    private var treno: TrenoSeguito? { locale ?? anteprima ?? ambiente.dati.trenoSeguito(adessoMs: adesso()) }
+    /// Appena arrivati il treno resta in vista: com'è andata, e dov'era l'uscita.
+    private var finito: TrenoSeguito? { locale == nil && anteprima == nil ? ambiente.dati.appenaFinito(adessoMs: adesso()) : nil }
+    private var treno: TrenoSeguito? { locale ?? anteprima ?? ambiente.dati.trenoSeguito(adessoMs: adesso()) ?? finito }
 
     var body: some View {
         let _ = ambiente.stato
         Group {
             if let treno, let a = andamento {
+                let v = Seguito.shared.statoViaggio(treno: treno, a: a)
+                let stazione = segnata?.stazione ?? daChiedere(treno, a)
                 ContenutoInViaggio(
-                    v: Seguito.shared.statoViaggio(treno: treno, a: a),
+                    v: v,
                     stima: SchedaSeguiKt.testoStima(treno: treno, a: a, minuti: minuti.map { KotlinInt(int: $0) }),
                     stimaAccesa: Binding(get: { treno.opzioni.stima }, set: { cambia(treno.opzioni.conStima(accesa: $0), treno) }),
                     sveglia: Binding(get: { treno.opzioni.sveglia }, set: { cambia(treno.opzioni.con(quale: .sveglia, acceso: $0), treno) }),
                     pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treno: treno, a: a) : nil,
                     onPianoB: { alternative = SchedaPianoB.shared.indirizzo(treno: treno, a: a) },
-                    messaggio: Seguito.shared.messaggio(treno: treno, a: a)
+                    messaggio: Seguito.shared.messaggio(treno: treno, a: a),
+                    fuori: v.concluso ? nil : adessoFuori, onFinestrino: { alFinestrino = true },
+                    uscita: doveSalire(treno, a, v), chiediUscita: stazione, uscitaSegnata: segnata?.dove,
+                    onUscita: { dove in
+                        SchedaFinestrino.shared.segnaUscita(f: finestrino, treno: treno, a: a, dati: ambiente.dati, dove: dove)
+                        withAnimation(.snappy) { segnata = (stazione ?? "", dove) }
+                    },
+                    finito: finito != nil
                 )
+                .navigationDestination(isPresented: $alFinestrino) {
+                    if let f = finestrino { VistaFinestrino(p: SchedaFinestrino.shared.pagina(f: f, treno: treno, a: a, dati: ambiente.dati)) }
+                }
+                .task(id: "\(treno.sigla)-\(treno.scendi ?? "")-\(a.ritardo)-\(a.ultimoRilevamentoMs?.int64Value ?? 0)") { await guardaFuori(treno, a) }
             } else {
                 StatoVuoto(caso: treno == nil ? .testo(t(.nessunTrenoSeguito)) : errore ? .errore { Task { await carica() } } : .attesa)
                     .frame(maxHeight: .infinity)
@@ -251,11 +307,11 @@ struct VistaInViaggio: View {
         .toolbar {
             if anteprima == nil, treno != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(t(.interrompi)) {
+                    Button(t(finito != nil ? .fatto : .interrompi)) {
                         GestoreSegui.shared.smetti(ambiente: ambiente)
                         chiudi()
                     }
-                    .tint(Binario.errore)
+                    .tint(finito != nil ? Binario.verdeTesto : Binario.errore)
                 }
             }
         }
@@ -278,6 +334,26 @@ struct VistaInViaggio: View {
             errore = false
         } catch {
             if !Task.isCancelled { errore = true }
+        }
+    }
+
+    /// La stazione di cui chiedere dov'era l'uscita, appena scesi.
+    private func daChiedere(_ treno: TrenoSeguito, _ a: Andamento) -> String? {
+        anteprima == nil ? SchedaFinestrino.shared.chiediUscita(treno: treno, a: a, dati: ambiente.dati) : nil
+    }
+
+    /// Prima di salire: «Sali in testa».
+    private func doveSalire(_ treno: TrenoSeguito, _ a: Andamento, _ v: StatoViaggio) -> ConsiglioUscita? {
+        if v.concluso || Seguito.shared.salito(a: a, treno: treno) { return nil }
+        return SchedaFinestrino.shared.consiglio(f: finestrino, treno: treno, a: a, dati: ambiente.dati)
+    }
+
+    /// Quello che passa fuori: i minuti che mancano si contano anche fra un aggiornamento e l'altro, e senza rete.
+    private func guardaFuori(_ treno: TrenoSeguito, _ a: Andamento) async {
+        if let f = try? await SchedaFinestrino.shared.perSeguito(treno: treno, a: a) { finestrino = f }
+        while !Task.isCancelled, let f = finestrino {
+            adessoFuori = SchedaFinestrino.shared.adesso(f: f, adessoMs: adesso())
+            try? await Task.sleep(for: .seconds(15))
         }
     }
 

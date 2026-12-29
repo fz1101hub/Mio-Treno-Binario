@@ -613,7 +613,7 @@ class SchermateTest {
     fun dovEraLUscita() = foto("M3-Uscita", null) {
         ContenutoInViaggio(
             v = viaggioRegionale("Arrivato a Foligno", true), stimaAccesa = false, stimaTitolo = Testi.t(Chiave.STIMA_TITOLO), stimaSotto = Testi.t(Chiave.STIMA_SPENTA_SOTTO), sveglia = false,
-            azioni = AzioniInViaggio(), chiediUscita = "Foligno", uscitaSegnata = Uscita.TESTA,
+            azioni = AzioniInViaggio(), chiediUscita = "Foligno", uscitaSegnata = Uscita.TESTA, finito = true,
         )
     }
 

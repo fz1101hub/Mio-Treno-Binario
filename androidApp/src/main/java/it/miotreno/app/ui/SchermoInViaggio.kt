@@ -102,6 +102,8 @@ fun ContenutoInViaggio(
     /** Appena scesi: la stazione di cui chiedere l'uscita, e la risposta già data. */
     chiediUscita: String? = null,
     uscitaSegnata: Uscita? = null,
+    /** Arrivato: non si segue più, resta in vista per un'ora. */
+    finito: Boolean = false,
     /** Sotto la sveglia: le notifiche sono spente, quindi non suonerebbe. */
     avviso: @Composable () -> Unit = {},
 ) {
@@ -119,7 +121,7 @@ fun ContenutoInViaggio(
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(Testi.t(Chiave.INTERROMPI), style = stile(14, FontWeight.Medium, p.errore))
+                Text(Testi.t(if (finito) Chiave.FATTO else Chiave.INTERROMPI), style = stile(14, FontWeight.Medium, if (finito) p.primario else p.errore))
             }
         }
         Column(
@@ -168,18 +170,20 @@ fun ContenutoInViaggio(
             if (uscita != null) SchedaUscita(uscita)
             if (fuori != null) SchedaAdesso(fuori, azioni.onFinestrino)
             if (avvisa) PulsanteContorno(Testi.t(Chiave.AVVISA_CHI_ASPETTA), Icone.Condividi, azioni.onAvvisa, Modifier.fillMaxWidth())
-            RigaScelta(Icone.Segnaposto, stimaTitolo, stimaSotto, stimaAccesa, Testi.t(Chiave.STIMA_TITOLO), tonale = true, onCambia = azioni.onStima)
-            RigaScelta(
-                Icone.Sveglia, Testi.t(Chiave.SVEGLIA_PRIMA_DI, v.scendi), Testi.t(Chiave.SVEGLIA_PRIMA_SOTTO), sveglia,
-                Testi.t(Chiave.OPZ_SVEGLIA), tonale = false, onCambia = azioni.onSveglia,
-            )
-            if (sveglia) avviso()
+            if (!v.concluso) {
+                RigaScelta(Icone.Segnaposto, stimaTitolo, stimaSotto, stimaAccesa, Testi.t(Chiave.STIMA_TITOLO), tonale = true, onCambia = azioni.onStima)
+                RigaScelta(
+                    Icone.Sveglia, Testi.t(Chiave.SVEGLIA_PRIMA_DI, v.scendi), Testi.t(Chiave.SVEGLIA_PRIMA_SOTTO), sveglia,
+                    Testi.t(Chiave.OPZ_SVEGLIA), tonale = false, onCambia = azioni.onSveglia,
+                )
+                if (sveglia) avviso()
+            }
             if (v.fermate.isNotEmpty()) {
                 Column(Modifier.padding(top = 4.dp)) {
                     v.fermate.forEachIndexed { i, f -> RigaFermataViaggio(f, ultima = i == v.fermate.lastIndex) }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!finito) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(Testi.t(Chiave.SCHERMATA_BLOCCO), style = stile(12, colore = p.testo2))
                 Row(
                     Modifier.fillMaxWidth().scheda(p, 20.dp).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp),
@@ -281,7 +285,9 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     val statoApp by app.stato.collectAsStateWithLifecycle()
     var locale by remember { mutableStateOf(anteprima) }
     val seguito = remember(statoApp) { app.dati.trenoSeguito(adessoMs()) }
-    val treno = locale ?: seguito
+    // Appena arrivati resta in vista: com'è andata, e dov'era l'uscita.
+    val finito = remember(statoApp) { if (seguito == null) app.dati.appenaFinito(adessoMs()) else null }
+    val treno = locale ?: seguito ?: finito
     // In galleria: l'ultimo dato letto da chi segue il treno.
     var andamento by remember(treno?.numero, treno?.dataPartenzaMs) { mutableStateOf(treno?.let(app::ultimoDi)) }
     var errore by remember { mutableStateOf(false) }
@@ -410,6 +416,7 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         uscita = if (salito || v.concluso) null else SchedaFinestrino.consiglio(f, treno, a, app.dati),
         chiediUscita = chiesta,
         uscitaSegnata = segnata,
+        finito = locale == null && finito != null,
         pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
         avviso = { RiquadroNotificheSpente() },
     )

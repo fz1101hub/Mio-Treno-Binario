@@ -65,6 +65,10 @@ struct ContenutoDettaglio: View {
     @Binding var scheda: Int
     /// Un treno di un altro giorno: non si segue ancora, va nei viaggi in programma.
     var futuro = false
+    /// «Siediti a destra», se si sa dove passa il treno, e dove salire per l'uscita.
+    var posto: ConsiglioPosto?
+    var uscita: ConsiglioUscita?
+    var onFinestrino: () -> Void = {}
     var onMappe: () -> Void = {}
     var onSegui: () -> Void = {}
     var onSalva: () -> Void = {}
@@ -98,6 +102,8 @@ struct ContenutoDettaglio: View {
             case 2: servizi
             default: LineaFermate(fermate: d.panoramica)
             }
+            if let posto { SchedaPosto(posto: posto, azione: onFinestrino) }
+            if let uscita { SchedaUscita(consiglio: uscita) }
             GruppoRighe {
                 Button(action: onMappe) {
                     RigaMenu(
@@ -159,18 +165,21 @@ struct VistaDettaglio: View {
     @State private var richiesta: RichiestaSegui?
     @State private var messaggio: String?
     @State private var evento = false
+    @State private var finestrino: FinestrinoPronto?
+    @State private var alFinestrino = false
 
     var body: some View {
         if let tappa = soluzione.tratte.first {
             let a = dati?.andamento
             let futuro = Agenda.shared.futuro(partenzaMs: tappa.partenzaMs, adessoMs: adesso())
             let seguito = !futuro && Seguiti.questo(a, ambiente)
+            let vista = finestrino.map { SchedaFinestrino.shared.pagina(f: $0, t: tappa, dati: ambiente.dati) }
             ContenutoDettaglio(
                 d: SchedaDettaglioKt.datiDettaglio(
                     tappa: tappa, andamento: a, quandoMs: dati?.quandoMs ?? adesso(), affidabilita: dati?.affidabilita, co2: dati?.co2, seguito: seguito,
                     solito: dati?.binarioSolito
                 ),
-                tappa: tappa, scheda: $scheda, futuro: futuro,
+                tappa: tappa, scheda: $scheda, futuro: futuro, posto: vista?.posto, uscita: vista?.uscita, onFinestrino: { alFinestrino = true },
                 onMappe: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: tappa.origine)) },
                 onSegui: {
                     if futuro {
@@ -212,6 +221,10 @@ struct VistaDettaglio: View {
             }
             .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
             .sheet(isPresented: $evento) { NuovoEvento(tappa: tappa).ignoresSafeArea() }
+            .navigationDestination(isPresented: $alFinestrino) { if let vista { VistaFinestrino(p: vista) } }
+            .task(id: "\(a?.ritardo ?? 0)-\(a?.fermate.count ?? 0)") {
+                if let f = try? await SchedaFinestrino.shared.perTappa(t: tappa, a: a) { finestrino = f }
+            }
             .avvisino($messaggio)
             .mentreSiVede(soluzione.partenzaMs, ogni: futuro ? nil : 60) { await carica(tappa) }
         }
@@ -274,6 +287,9 @@ struct ContenutoViaggio: View {
     var onCambiaStrada: () -> Void = {}
     var onAspetta: () -> Void = {}
     var onSeLaPerdi: (Int) -> Void = { _ in }
+    /// Dove sedersi in ogni treno; nil dove non si sa.
+    var posti: [ConsiglioPosto?] = []
+    var onFinestrino: (Int) -> Void = { _ in }
     var onPoi: () -> Void = {}
     var onSegui: () -> Void = {}
     var onSalva: () -> Void = {}
@@ -319,6 +335,7 @@ struct ContenutoViaggio: View {
         ForEach(Array(scheda.tratti.enumerated()), id: \.offset) { i, tratto in
             if i > 0, i - 1 < scheda.cambi.count { cambio(i - 1, scheda.cambi[i - 1]) }
             TrattoVista(tratto: tratto)
+            if i < posti.count, let posto = posti[i] { SchedaPosto(posto: posto) { onFinestrino(i) } }
         }
     }
 
@@ -387,6 +404,8 @@ struct VistaViaggio: View {
     @State private var richiesta: RichiestaSegui?
     @State private var alternativa: Soluzione?
     @State private var messaggio: String?
+    @State private var viste: [PaginaFinestrino?] = []
+    @State private var finestrino: Int?
 
     private var viaggio: Soluzione { cambiata ?? soluzione }
 
@@ -406,6 +425,7 @@ struct VistaViaggio: View {
             },
             onAspetta: { aspettata = dati?.rischio?.mezzo.corsa?.partenza },
             onSeLaPerdi: { i in alternativa = dati?.alternative[KotlinInt(int: Int32(i))] },
+            posti: viste.map { $0?.posto }, onFinestrino: { finestrino = $0 },
             onPoi: { Apri.percorso(verso: NomiStazioni.shared.bello(nome: viaggio.destinazione), partendo: true) },
             onSegui: {
                 if futuro {
@@ -434,9 +454,23 @@ struct VistaViaggio: View {
         .navigationDestination(item: $alternativa) { s in
             if s.aTratti { VistaViaggio(soluzione: s, da: da, a: a) } else { VistaDettaglio(soluzione: s) }
         }
+        .navigationDestination(item: $finestrino) { i in if i < viste.count, let p = viste[i] { VistaFinestrino(p: p) } }
+        .task(id: "\(viaggio.partenzaMs)-\(dati?.andamenti.map { ($0 as? Andamento)?.ritardo ?? -99 } ?? [])") { await guardaFuori() }
         .sheet(item: $richiesta) { r in FoglioSegui(richiesta: r) }
         .avvisino($messaggio)
         .mentreSiVede("\(viaggio.partenzaMs)-\(cambiata != nil)", ogni: futuro ? nil : 60) { await carica() }
+    }
+
+    /// Dove sedersi in ogni treno, con i ritardi di adesso.
+    private func guardaFuori() async {
+        let treni = viaggio.tratte
+        let andamenti = dati?.andamenti.map { $0 as? Andamento } ?? []
+        var nuove: [PaginaFinestrino?] = []
+        for (i, tappa) in treni.enumerated() {
+            let f = try? await SchedaFinestrino.shared.perTappa(t: tappa, a: i < andamenti.count ? andamenti[i] : nil)
+            nuove.append(f.map { SchedaFinestrino.shared.pagina(f: $0, t: tappa, dati: ambiente.dati) })
+        }
+        if !Task.isCancelled { viste = nuove }
     }
 
     private func carica() async {

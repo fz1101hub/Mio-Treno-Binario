@@ -39,7 +39,7 @@ class ViaggioVisto internal constructor(
     /** Tutte le fermate sono su linee conosciute. */
     val completo: Boolean,
     /** I tratti percorsi, con il verso: per la mappa delle linee fatte. */
-    val passi: List<Passo>,
+    val passi: List<TrattoPercorso>,
     /** La direzione con cui il treno arriva all'ultima fermata, in duecentocinquantaseiesimi di giro. */
     val rottaArrivo: Int = 0,
     /** Dalla partenza all'arrivo il treno è ripartito al contrario un numero dispari di volte: chi era in testa è in coda. */
@@ -89,7 +89,7 @@ object Finestrino {
         val cose = ArrayList<CosaVista>()
         val gallerie = ArrayList<GalleriaVista>()
         val inversioni = ArrayList<InversioneVista>()
-        val passi = ArrayList<Passo>()
+        val passi = ArrayList<TrattoPercorso>()
         val punti = DoubleArray(2)
         val sole = DoubleArray(2)
         var minuti = 0.0

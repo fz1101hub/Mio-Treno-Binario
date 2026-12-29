@@ -213,9 +213,13 @@ final class OrarioSulTelefono: @unchecked Sendable {
     }
 }
 
+/// I tracciati veri delle linee, con gallerie e panorami: dentro l'app, costruiti in CI. Letti una volta, la prima che servono.
+private let lineeVere: Linee? = Bundle.main.path(forResource: "linee", ofType: "bin").flatMap { FileLinee.shared.leggi(percorso: $0) }
+
 /// Dà ai «prossimi treni» del core i viaggi che lefrecce.it non vende (Italo, ferrovie regionali), come su Android.
 final class CalcoloIphone: NSObject, CalcoloSulTelefono {
     var orario: Orario? { OrarioSulTelefono.shared.orarioAspettando() }
+    var linee: Linee? { lineeVere }
 
     func soluzioni(da: String, a: String, partenzaMs: Int64) -> [Soluzione] {
         OrarioSulTelefono.shared.soluzioniAspettando(da: da, a: a, partenzaMs: partenzaMs)

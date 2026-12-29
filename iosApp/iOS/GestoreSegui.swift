@@ -169,7 +169,7 @@ final class GestoreSegui {
             // Prima di toglierlo dai dati: la Live Activity resta mezz'ora con l'arrivo.
             inCorso = nil
             dimenticaMemoria()
-            ambiente.dati.smettiDiSeguire()
+            ambiente.dati.viaggioFinito(treno: treno, adessoMs: adesso())
             return false
         }
         if let piu = Seguito.shared.prolunga(treno: treno, a: a) { ambiente.dati.segui(treno: piu) }
@@ -195,7 +195,8 @@ final class GestoreSegui {
         let centro = UNUserNotificationCenter.current()
         // «Avvisi su questo iPhone» spento: qui non arriva niente, tranne la sveglia di fermata, che è una scelta fatta per
         // questo treno.
-        let avvisi = AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()).filter { Locali.avvisi || $0.tipo == .sveglia }
+        let panorami = treno.opzioni.finestrino ? (try? await SchedaFinestrino.shared.programmati(treno: treno, a: a, adessoMs: adesso())) ?? [] : []
+        let avvisi = (AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()) + panorami).filter { Locali.avvisi || $0.tipo == .sveglia }
         // La sveglia di fermata: di sistema se iOS lo permette, altrimenti notifiche ripetute.
         let sveglia = avvisi.first { $0.tipo == .sveglia }
         let chi = "\(Self.nome(treno))-\(Seguito.shared.doveScendi(a: a, codice: treno.scendi)?.codice ?? "")"

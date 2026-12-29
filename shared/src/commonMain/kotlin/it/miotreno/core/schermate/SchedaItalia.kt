@@ -3,7 +3,7 @@ package it.miotreno.core.schermate
 import it.miotreno.core.linee.FermataLinea
 import it.miotreno.core.linee.Finestrino
 import it.miotreno.core.linee.Linee
-import it.miotreno.core.linee.Passo
+import it.miotreno.core.linee.TrattoPercorso
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.testi.Chiave
@@ -37,7 +37,7 @@ data class PaginaItalia(
 
 object SchedaItalia {
     /** La strada di un viaggio registrato, o null se le sue stazioni non sono su linee conosciute. */
-    internal fun strada(l: Linee, o: Orario?, v: Viaggio): List<Passo>? {
+    internal fun strada(l: Linee, o: Orario?, v: Viaggio): List<TrattoPercorso>? {
         val codici = v.fermate.ifEmpty {
             // I viaggi di prima hanno solo i nomi.
             val da = codice(o, v.da) ?: return null

@@ -145,6 +145,8 @@ struct ContenutoMese: View {
 struct ContenutoAnno: View {
     let p: PaginaAnno
     var immagine: Image?
+    /// «La tua Italia in treno»; nil se nell'app non ci sono le linee.
+    var italia: PaginaItalia?
 
     var body: some View {
         Schermata {
@@ -165,6 +167,7 @@ struct ContenutoAnno: View {
                     in: RoundedRectangle(cornerRadius: 24, style: .continuous)
                 )
                 .accessibilityElement(children: .combine)
+                if let italia { SchedaItaliaInTreno(p: italia) }
                 CaselleNumeri(caselle: p.caselle)
                 BarreNumeri(titolo: t(.statPerMese), valori: p.mesi.map(\.int32Value), etichette: p.iniziali, conNumeri: false, nota: p.notaMesi)
                 if !p.record.isEmpty {
@@ -181,8 +184,54 @@ struct ContenutoAnno: View {
                     Text(t(.condividiAnnoNota)).font(.footnote).foregroundStyle(Binario.testo2).frame(maxWidth: .infinity)
                 }
             }
-            Nota(testo: t(.statNotaAnno)).padding(.horizontal, 12)
+            Nota(testo: p.nota).padding(.horizontal, 12)
         }
+    }
+}
+
+/// La mappa delle linee d'Italia, con quelle percorse in verde.
+struct SchedaItaliaInTreno: View {
+    let p: PaginaItalia
+    private let spente: Path
+    private let accese: Path
+
+    init(p: PaginaItalia) {
+        self.p = p
+        var spente = Path(), accese = Path()
+        for linea in p.mappa.linee {
+            let quanti = linea.punti.size / 2
+            guard quanti > 1 else { continue }
+            var strada = Path()
+            for i in 0 ..< quanti {
+                let punto = CGPoint(x: CGFloat(linea.punti.get(index: 2 * i)), y: CGFloat(linea.punti.get(index: 2 * i + 1)))
+                if i == 0 { strada.move(to: punto) } else { strada.addLine(to: punto) }
+            }
+            if linea.fatta { accese.addPath(strada) } else { spente.addPath(strada) }
+        }
+        self.spente = spente
+        self.accese = accese
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t(.italiaTitolo)).font(.callout.weight(.semibold)).foregroundStyle(Binario.testo)
+                if let percento = p.percento { Text(percento).font(.title2.weight(.bold)).foregroundStyle(Binario.ok) }
+                if let km = p.km { Text(km).font(.footnote).foregroundStyle(Binario.testo2) }
+            }
+            GeometryReader { g in
+                let scala = CGAffineTransform(scaleX: g.size.width, y: g.size.width)
+                spente.applying(scala).stroke(Color(light: 0xC3CFC9, dark: 0x48504C), style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round))
+                accese.applying(scala).stroke(Binario.verdeTesto, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            }
+            .aspectRatio(1 / CGFloat(p.mappa.alta), contentMode: .fit)
+            Text(p.nota).font(.footnote).foregroundStyle(Binario.testo2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .scheda()
+        .accessibilityElement()
+        .accessibilityLabel(p.voce + ". " + p.nota)
     }
 }
 
@@ -220,16 +269,20 @@ struct VistaRiepilogoViaggi: View {
     @Environment(\.displayScale) private var scala
     let annuale: Bool
     @State private var immagine: Image?
+    @State private var italia: PaginaItalia?
     @State private var ritardo: String?
 
     var body: some View {
         let ora = adesso()
         Group {
             if annuale {
-                let p = Numeri.shared.anno(viaggi: ambiente.viaggi, adessoMs: ora)
-                ContenutoAnno(p: p, immagine: immagine)
+                let p = Numeri.shared.anno(viaggi: ambiente.viaggi, adessoMs: ora, kmVeri: italia?.kmAnno)
+                ContenutoAnno(p: p, immagine: immagine, italia: italia)
                     .navigationTitle(p.titolo)
-                    .task(id: ambiente.viaggi.count) { immagine = disegna(p) }
+                    .task(id: ambiente.viaggi.count) {
+                        italia = try? await SchedaItalia.shared.pagina(viaggi: ambiente.viaggi, anno: p.anno)
+                        immagine = disegna(Numeri.shared.anno(viaggi: ambiente.viaggi, adessoMs: adesso(), kmVeri: italia?.kmAnno))
+                    }
             } else {
                 let p = Numeri.shared.mese(viaggi: ambiente.viaggi, tratta: ambiente.dati.tratteDa(stato: ambiente.stato).first, adessoMs: ora)
                 ContenutoMese(p: p, onRitardo: { ritardo = $0 }).navigationTitle(p.titolo)
