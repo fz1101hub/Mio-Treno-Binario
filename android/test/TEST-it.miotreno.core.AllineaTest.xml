@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AllineaTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:40:58.983Z" hostname="runnervmee2he" time="1.108">
+<testsuite name="AllineaTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T18:51:51.452Z" hostname="runnervmee2he" time="0.855">
   <properties/>
-  <testcase name="troppiDatiVannoColFile[jvm]" classname="it.miotreno.core.AllineaTest" time="0.404"/>
-  <testcase name="unaCopiaPrimaDiImportare[jvm]" classname="it.miotreno.core.AllineaTest" time="0.05"/>
-  <testcase name="laCompressioneÈDeflateStandard[jvm]" classname="it.miotreno.core.AllineaTest" time="0.284"/>
-  <testcase name="setteGiorniDiCopie[jvm]" classname="it.miotreno.core.AllineaTest" time="0.026"/>
-  <testcase name="ripristinoEDispositivi[jvm]" classname="it.miotreno.core.AllineaTest" time="0.028"/>
-  <testcase name="ilCodicePassaIDati[jvm]" classname="it.miotreno.core.AllineaTest" time="0.016"/>
-  <testcase name="quantoÈGrande[jvm]" classname="it.miotreno.core.AllineaTest" time="0.016"/>
-  <testcase name="apreIDatiDiAltri[jvm]" classname="it.miotreno.core.AllineaTest" time="0.044"/>
-  <testcase name="base45DelloStandard[jvm]" classname="it.miotreno.core.AllineaTest" time="0.234"/>
+  <testcase name="troppiDatiVannoColFile[jvm]" classname="it.miotreno.core.AllineaTest" time="0.4"/>
+  <testcase name="unaCopiaPrimaDiImportare[jvm]" classname="it.miotreno.core.AllineaTest" time="0.043"/>
+  <testcase name="laCompressioneÈDeflateStandard[jvm]" classname="it.miotreno.core.AllineaTest" time="0.193"/>
+  <testcase name="setteGiorniDiCopie[jvm]" classname="it.miotreno.core.AllineaTest" time="0.01"/>
+  <testcase name="ripristinoEDispositivi[jvm]" classname="it.miotreno.core.AllineaTest" time="0.023"/>
+  <testcase name="ilCodicePassaIDati[jvm]" classname="it.miotreno.core.AllineaTest" time="0.009"/>
+  <testcase name="quantoÈGrande[jvm]" classname="it.miotreno.core.AllineaTest" time="0.003"/>
+  <testcase name="apreIDatiDiAltri[jvm]" classname="it.miotreno.core.AllineaTest" time="0.025"/>
+  <testcase name="base45DelloStandard[jvm]" classname="it.miotreno.core.AllineaTest" time="0.142"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
