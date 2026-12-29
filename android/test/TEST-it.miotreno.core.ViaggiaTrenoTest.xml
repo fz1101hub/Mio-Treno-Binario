@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiaTrenoTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T13:55:27.073Z" hostname="runnervmee2he" time="0.006">
+<testsuite name="ViaggiaTrenoTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:08:52.288Z" hostname="runnervmee2he" time="0.007">
   <properties/>
   <testcase name="maiInChiaro[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.002"/>
   <testcase name="codificaComePython[jvm]" classname="it.miotreno.core.ViaggiaTrenoTest" time="0.0"/>
