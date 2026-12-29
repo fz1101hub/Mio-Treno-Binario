@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="FermateTest[jvm]" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T16:56:52.813Z" hostname="runnervmee2he" time="0.134">
+<testsuite name="FermateTest[jvm]" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:07:47.766Z" hostname="runnervmee2he" time="0.14">
   <properties/>
-  <testcase name="doveNonCiSonoFermate[jvm]" classname="it.miotreno.core.FermateTest" time="0.032"/>
-  <testcase name="laPaginaDellaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.023"/>
+  <testcase name="doveNonCiSonoFermate[jvm]" classname="it.miotreno.core.FermateTest" time="0.03"/>
+  <testcase name="laPaginaDellaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.024"/>
   <testcase name="laRicercaContaIRitardi[jvm]" classname="it.miotreno.core.FermateTest" time="0.006"/>
-  <testcase name="riprovaChiedeSubito[jvm]" classname="it.miotreno.core.FermateTest" time="0.009"/>
-  <testcase name="chiPassaEQuando[jvm]" classname="it.miotreno.core.FermateTest" time="0.002"/>
+  <testcase name="riprovaChiedeSubito[jvm]" classname="it.miotreno.core.FermateTest" time="0.01"/>
+  <testcase name="chiPassaEQuando[jvm]" classname="it.miotreno.core.FermateTest" time="0.001"/>
   <testcase name="iRitardiVeri[jvm]" classname="it.miotreno.core.FermateTest" time="0.004"/>
-  <testcase name="unMinutoDiRitardoNonSpaventa[jvm]" classname="it.miotreno.core.FermateTest" time="0.027"/>
-  <testcase name="leCorseSoppresse[jvm]" classname="it.miotreno.core.FermateTest" time="0.002"/>
+  <testcase name="unMinutoDiRitardoNonSpaventa[jvm]" classname="it.miotreno.core.FermateTest" time="0.025"/>
+  <testcase name="leCorseSoppresse[jvm]" classname="it.miotreno.core.FermateTest" time="0.004"/>
   <testcase name="lePalineConLoStessoNomeSonoUnaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.0"/>
   <testcase name="iNomiScrittiInDueModi[jvm]" classname="it.miotreno.core.FermateTest" time="0.001"/>
-  <testcase name="siCercanoPerNome[jvm]" classname="it.miotreno.core.FermateTest" time="0.001"/>
-  <testcase name="senzaLineaESenzaNomeDellaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.006"/>
-  <testcase name="ilFlussoNonSiRiscaricaSeNonECambiato[jvm]" classname="it.miotreno.core.FermateTest" time="0.004"/>
-  <testcase name="allAlbaNonSiDiceLaNotteDopo[jvm]" classname="it.miotreno.core.FermateTest" time="0.001"/>
-  <testcase name="ilBusInRitardoFaRischiareIlTreno[jvm]" classname="it.miotreno.core.FermateTest" time="0.015"/>
+  <testcase name="siCercanoPerNome[jvm]" classname="it.miotreno.core.FermateTest" time="0.0"/>
+  <testcase name="senzaLineaESenzaNomeDellaFermata[jvm]" classname="it.miotreno.core.FermateTest" time="0.007"/>
+  <testcase name="ilFlussoNonSiRiscaricaSeNonECambiato[jvm]" classname="it.miotreno.core.FermateTest" time="0.005"/>
+  <testcase name="allAlbaNonSiDiceLaNotteDopo[jvm]" classname="it.miotreno.core.FermateTest" time="0.003"/>
+  <testcase name="ilBusInRitardoFaRischiareIlTreno[jvm]" classname="it.miotreno.core.FermateTest" time="0.019"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

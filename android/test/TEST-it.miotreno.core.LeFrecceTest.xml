@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LeFrecceTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-29T16:56:53.078Z" hostname="runnervmee2he" time="0.013">
+<testsuite name="LeFrecceTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:07:48.031Z" hostname="runnervmee2he" time="0.009">
   <properties/>
   <testcase name="soluzioni[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
   <testcase name="formati[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
-  <testcase name="gliAccentiNonContano[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
+  <testcase name="gliAccentiNonContano[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
   <testcase name="iRegionaliHannoIlLoroNomeEIMezziUrbaniDaSoliNonSonoPartenze[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.001"/>
   <testcase name="idDaCodiceEVerifica[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.007"/>
   <testcase name="localita[jvm]" classname="it.miotreno.core.LeFrecceTest" time="0.0"/>
