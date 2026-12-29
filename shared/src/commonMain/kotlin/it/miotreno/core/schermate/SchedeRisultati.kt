@@ -466,8 +466,9 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
             for (i in 0 until PAGINE_DOPO_TAPPA) (quando.first + i * passo).takeIf { i == 0 || it <= quando.last }?.let { chiedi(it) }
         }
         val previste = telefono(da, sosta.dove, partenzaMs)
-        if (!previste.isNullOrEmpty()) chiediFra(arrivi(previste))
-        val (prime, risposta) = pezzo(da, sosta.dove, partenzaMs)
+        if (!previste.isNullOrEmpty()) chiediFra(arrivi(ArrivoEntro.utili(previste)))
+        // Un regionale con due cambi che arriva cinque ore dopo gli altri allungherebbe la ricerca fino a sera, per niente.
+        val (prime, risposta) = pezzo(da, sosta.dove, partenzaMs).let { (s, letta) -> ArrivoEntro.utili(s) to letta }
         if (prime.isEmpty()) {
             chieste.forEach { it.second.cancel() }
             return@coroutineScope emptyList<Soluzione>() to risposta
@@ -477,9 +478,10 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         val seconde = mutableListOf<Soluzione>()
         var dopo = false
         var dal = servono.first
+        var inPiu = 0
         while (dal <= servono.last) {
             // La prima pagina non ancora letta che comincia prima di [dal]; se non c'è si chiede, senza esagerare.
-            val pagina = chieste.filter { it.first <= dal }.minByOrNull { it.first } ?: if (seconde.size > 60) break else dal to chiedi(dal)
+            val pagina = chieste.filter { it.first <= dal }.minByOrNull { it.first } ?: if (inPiu++ == 2) break else dal to chiedi(dal)
             chieste.removeAll { it.second === pagina.second }
             val (treni, letta) = pagina.second.await()
             dopo = dopo || letta
