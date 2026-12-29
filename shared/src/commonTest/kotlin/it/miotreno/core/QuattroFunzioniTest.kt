@@ -31,6 +31,7 @@ import it.miotreno.core.schermate.schedaDa
 import it.miotreno.core.sempre.SceltaSempre
 import it.miotreno.core.sempre.TrenoDiSempre
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.CalcoloSulTelefono
@@ -152,6 +153,44 @@ class QuattroFunzioniTest {
             val vt = ViaggiaTreno(vuoto, Italo(vuoto))
             val italo = TrenoPreferito(9969, "ITA 9969", "7:52", roma, latina)
             assertTrue(runCatching { Preferiti.andamento(vt, italo) }.exceptionOrNull() is ErroreFonte)
+        }
+    }
+
+    /** Il treno di sempre è soppresso, e anche quello dopo: si propone il terzo, che ViaggiaTreno dà in viaggio. */
+    @Test
+    fun seIlTuoNonCESiProponeIlPrimoCheCEDavvero() = runTest {
+        withContext(Dispatchers.Default) {
+            val adesso = adessoMs() / 60_000L * 60_000L
+            // A cavallo di mezzanotte «oggi» cambia durante la prova.
+            if (OraRoma.daEpoch(adesso).ora !in 2..20) return@withContext
+            val mezzanotte = OraRoma.mezzanotte(adesso)
+            fun parte(n: Int) = adesso + when (n) { 100 -> 30; 101 -> 20; 102 -> 40; else -> 55 } * 60_000L
+            // 100 il mio, soppresso; 101 non ferma dove si sale; 102 soppresso; 103 circola con sette minuti di ritardo.
+            fun treno(n: Int) = """{"numeroTreno":$n,"categoria":"REG","tipoTreno":"${if (n == 100 || n == 102) "ST" else "PG"}","ritardo":${if (n == 103) 7 else 0},"nonPartito":${n != 103},
+                "idOrigine":"S00001","dataPartenzaTreno":$mezzanotte,"fermate":[
+                {"id":"S08409","stazione":"ROMA TERMINI","tipoFermata":"P","partenza_teorica":${parte(n)},"actualFermataType":${if (n == 101) 3 else 1}},
+                {"id":"S08500","stazione":"LATINA","tipoFermata":"A","arrivo_teorico":${parte(n) + 40 * 60_000L},"actualFermataType":1}]}"""
+            val vt = ViaggiaTreno(HttpClient(MockEngine { r ->
+                val pezzi = r.url.encodedPath.split('/')
+                when {
+                    "cercaNumeroTreno" in r.url.encodedPath -> respond("${pezzi.last()} - ROMA|${pezzi.last()}-S00001-$mezzanotte")
+                    "andamentoTreno" in r.url.encodedPath -> respond(treno(pezzi[pezzi.size - 2].toInt()))
+                    else -> respondError(HttpStatusCode.NotFound)
+                }
+            }))
+            ProssimiTreni.calcolo = object : CalcoloSulTelefono {
+                override fun soluzioni(da: String, a: String, partenzaMs: Long) = listOf(101, 100, 102, 103).map { viaggio(tappa(it, "Roma Termini", "Latina", parte(it), parte(it) + 40 * 60_000L)) }
+            }
+            val t = TrenoPreferito(100, "REG 100", OraRoma.oraMinuti(parte(100)), roma, latina)
+            val scelta = SceltaSempre(setOf(100), (1..7).toSet())
+            suspend fun guarda(detti: String?) = TrenoDiSempre.controlla(vt, LeFrecce(HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) })), listOf(t), scelta, null, detti, adesso)
+            val esito = guarda(null)
+            assertEquals(
+                "Il tuo treno delle ${OraRoma.oraMinuti(parte(100))} da Roma Termini oggi è soppresso. Puoi prendere quello delle ${OraRoma.oraMinuti(parte(103))}, Regionale 103.",
+                esito.avvisi.single().testo,
+            )
+            // Detto una volta, basta.
+            assertTrue(guarda(esito.detti).avvisi.isEmpty())
         }
     }
 

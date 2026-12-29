@@ -333,7 +333,12 @@ Altre quattro dello stesso giorno («Sviluppa tutto»), anche queste dentro pagi
   I due pezzi si chiedono insieme (`RicercaSoluzioni.conTappa`): quando si arriva alla tappa e quanto è fitta la linea dopo lo dice intanto l'orario sul
   telefono. In fila, le richieste a lefrecce.it facevano aspettare dieci secondi; così due o tre più di una ricerca normale.
 - **Treni preferiti, Italo**: il servizio di Italo conosce solo i treni già in viaggio. Prima della partenza è «non si sa»; «Non circola» lo dice solo l'orario.
-- `QuattroVeroTest` (solo in CI) prova viaggi con una tappa e treno di sempre con le fonti vere.
+- `QuattroVeroTest` e `CinqueVeroTest` (solo in CI) provano le funzioni nuove con le fonti vere. `jvmTest` non usa mai i risultati salvati da Gradle: con
+  la stessa versione dava per buone le prove di ore prima. Per rifarle: `gh workflow run android.yml --ref main`.
+- Provate il pomeriggio del 29 dicembre, con i treni in viaggio: «Il treno di sempre» 0 falsi allarmi su 124 treni e, corretta Bologna, tutti i ritardi detti (7 su 81 treni); «Su che treno
+  sono» il treno vero primo in 28 casi su 39 e fra i quattro mostrati in 38, «Sei su questo treno» 9 volte su 9 giusto. Da lì vengono: la fermata trovata anche per
+  ora (Bologna alta velocità ha un altro codice), il voto che conta anche la tolleranza, `sicuro` più severo, e in «Com'è la linea» i treni già
+  arrivati chiesti uno per uno, perché dal tabellone spariscono.
 
 Idee sconsigliate e lasciate fuori: treni affollati, avvisi sui prezzi, mappa dei treni in movimento.
 
