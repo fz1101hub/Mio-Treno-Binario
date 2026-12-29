@@ -18,6 +18,8 @@ import it.miotreno.core.stima.SuCheTreno
 import it.miotreno.core.stima.Tracciati
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.CalcoloSulTelefono
 import it.miotreno.core.tratte.ProssimiTreni
 import java.io.File
@@ -120,7 +122,9 @@ class CinqueVeroTest {
         var provati = 0
         var primi = 0
         var mostrati = 0
-        val conti = sortedMapOf<Double, IntArray>()
+        val conti = sortedMapOf<Double, Int>()
+        var sicuri = 0
+        var sbagliati = 0
         for (stazione in listOf("S05043", "S01700", "S08409", "S06421", "S09218", "S00219", "S02581", "S08209", "S07104", "S11119")) {
             val arrivi = runCatching { viaggiaTreno.tabellone(TipoTabellone.ARRIVI, stazione, adessoMs()) }.getOrElse { println("$stazione: ${it.message}"); emptyList() }
             var qui = 0
@@ -145,15 +149,8 @@ class CinqueVeroTest {
                 val e = SuCheTreno.riconosci(viaggiaTreno, r)
                 // Quanto conta sapere dov'è un treno al minuto: gli stessi treni ordinati con pesi diversi.
                 val valutati = SuCheTreno.valuta(viaggiaTreno, o, r)
-                for (peso in PESI) {
-                    val ordinati = valutati.sortedBy { it.voto(peso) }
-                    if (ordinati.isEmpty()) continue
-                    val giusto = o.numero(ordinati[0].candidato.corsa) == a.numero
-                    conti.getOrPut(peso) { IntArray(3) }.let {
-                        if (giusto) it[0]++
-                        if (SuCheTreno.sicuro(ordinati, peso)) if (giusto) it[1]++ else it[2]++
-                    }
-                }
+                for (peso in PESI) if (valutati.minByOrNull { it.voto(peso) }?.let { o.numero(it.candidato.corsa) } == a.numero) conti[peso] = (conti[peso] ?: 0) + 1
+                if (e.titolo == Testi.t(Chiave.SU_CHE_TRENO_QUESTO)) if (e.treni.first().numero == a.numero) sicuri++ else sbagliati++
                 val posto = e.treni.indexOfFirst { it.numero == a.numero }
                 provati++
                 qui++
@@ -165,7 +162,7 @@ class CinqueVeroTest {
                 )
             }
         }
-        conti.forEach { (peso, c) -> println("   peso $peso: ${c[0]} primi, ${c[1]} sicuri e giusti, ${c[2]} sicuri e sbagliati") }
+        println("   primi, per peso: $conti; «Sei su questo treno» $sicuri volte giusto e $sbagliati sbagliato")
         println("Su che treno sono: $primi primi e $mostrati mostrati su $provati")
         assertTrue(provati < 10 || mostrati * 10 >= provati * 8, "riconosciuti $mostrati treni su $provati")
     }

@@ -78,7 +78,7 @@ object SuCheTreno {
     }
 
     /** Quanti si controllano con ViaggiaTreno. */
-    private const val DA_CONTROLLARE = 14
+    private const val DA_CONTROLLARE = 22
     private const val MASSIMO = 4
 
     /** Più di così un treno in ritardo non lo si cerca. */
@@ -114,9 +114,14 @@ object SuCheTreno {
         fun voto(peso: Double = PESO_TOLLERANZA): Double = scarto + peso * ln(tolleranza / TOLLERANZA_MINIMA)
     }
 
-    /** Il primo di [ordinati] è lui, senza dubbi. */
-    internal fun sicuro(ordinati: List<Valutato>, peso: Double = PESO_TOLLERANZA): Boolean =
-        ordinati[0].scarto < SICURO && (ordinati.size == 1 || ordinati[1].voto(peso) - ordinati[0].voto(peso) > DISTACCO)
+    /**
+     * Il primo di [ordinati] è lui, senza dubbi: è proprio dove deve essere, e gli altri no, sia contando quanto si sa dove sono sia senza.
+     * Dirlo quando non è vero è peggio che mostrarne quattro.
+     */
+    internal fun sicuro(ordinati: List<Valutato>): Boolean {
+        val primo = ordinati.first()
+        return primo.scarto < SICURO && listOf(0.0, PESO_TOLLERANZA).all { peso -> ordinati.drop(1).all { it.voto(peso) - primo.voto(peso) > DISTACCO } }
+    }
 
     internal suspend fun valuta(viaggiaTreno: ViaggiaTreno, o: Orario, r: Rilevamento): List<Valutato> {
         val possibili = withContext(Dispatchers.Default) { candidati(o, r) }

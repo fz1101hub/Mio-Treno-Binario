@@ -4,6 +4,8 @@ import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Soluzione
+import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
@@ -18,9 +20,11 @@ import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -102,7 +106,7 @@ object TrenoDiSempre {
         // Quello che si è detto oggi, «3214:18» o «3214:x»: domani si ricomincia.
         val prima = detti?.takeIf { it.startsWith("$oggi ") }?.substringAfter(' ')?.split(',').orEmpty().mapNotNull { v -> v.split(':').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
         val dopo = prima.toMutableMap()
-        val avvisi = coroutineScope {
+        val nuovi = coroutineScope {
             daGuardare(preferiti, scelta, adessoMs).filter { it.numero != seguito }.map { t ->
                 async {
                     try {
@@ -115,12 +119,13 @@ object TrenoDiSempre {
                     }
                 }
             }.awaitAll()
-        }.filterNotNull().mapNotNull { (t, p) ->
+        }.filterNotNull().filterNot { (t, p) ->
             val detto = prima[t.numero.toString()]
-            val ripetuto = detto == FERMO || detto != null && p.ritardo != null && p.ritardo < (detto.toIntOrNull() ?: 0) + CRESCE
-            if (ripetuto) return@mapNotNull null
-            dopo[t.numero.toString()] = p.ritardo?.toString() ?: FERMO
-            AvvisoSempre(t.numero, p.titolo, listOfNotNull(p.testo, alternativa(viaggiaTreno, leFrecce, t, p, adessoMs)).joinToString(" "))
+            detto == FERMO || detto != null && p.ritardo != null && p.ritardo < (detto.toIntOrNull() ?: 0) + CRESCE
+        }
+        nuovi.forEach { (t, p) -> dopo[t.numero.toString()] = p.ritardo?.toString() ?: FERMO }
+        val avvisi = coroutineScope {
+            nuovi.map { (t, p) -> async { AvvisoSempre(t.numero, p.titolo, listOfNotNull(p.testo, alternativa(viaggiaTreno, leFrecce, t, p, adessoMs)).joinToString(" ")) } }.awaitAll()
         }
         return EsitoSempre(avvisi, "$oggi " + dopo.entries.joinToString(",") { "${it.key}:${it.value}" })
     }
@@ -178,19 +183,34 @@ object TrenoDiSempre {
     private suspend fun alternativa(viaggiaTreno: ViaggiaTreno, leFrecce: LeFrecce, t: TrenoPreferito, p: Problema, adessoMs: Long): String? {
         val da = t.da ?: return null
         val a = t.a ?: return null
-        val treni = withTimeoutOrNull(4_000L) {
+        fun va(s: Soluzione, ritardo: Int) = s.tratte.isNotEmpty() && s.tratte.none { it.numero == t.numero } && partenzaPrevista(s.partenzaMs, ritardo) > adessoMs + 3 * MINUTO &&
+            (p.ritardo == null || p.arrivoMs != null && s.arrivoMs + ritardo * MINUTO < p.arrivoMs)
+        return withTimeoutOrNull(5_000L) {
             try {
-                ProssimiTreni.cerca(leFrecce, viaggiaTreno, Tratta("sempre", da, a), 4)
+                // Che treni ci sono lo dice subito l'orario sul telefono; che ci siano davvero, ViaggiaTreno. Senza orario si cerca su lefrecce.it.
+                val telefono = withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(da.codice, a.codice, adessoMs) }.orEmpty().filter { it.cambi <= 1 && va(it, 0) }.take(4)
+                if (telefono.isNotEmpty()) coroutineScope {
+                    telefono.map { s -> async { s to s.tratte.map { vivo(viaggiaTreno, it) } } }.awaitAll()
+                        .firstOrNull { (s, pezzi) -> pezzi.all { it != null } && va(s, pezzi.first()?.ritardo ?: 0) }?.first
+                } else ProssimiTreni.cerca(leFrecce, viaggiaTreno, Tratta("sempre", da, a), 4).firstOrNull { !it.soppresso && va(it.soluzione, it.ritardo ?: 0) }?.soluzione
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 null
             }
+        }?.let { s -> Testi.t(Chiave.SEMPRE_ALTERNATIVA, s.partenza, s.tratte.first().nomeTreno) }
+    }
+
+    /** Il treno di [tappa], se ViaggiaTreno lo conosce e ferma davvero dove si sale e dove si scende. */
+    private suspend fun vivo(viaggiaTreno: ViaggiaTreno, tappa: Tappa): Andamento? {
+        val a = try {
+            ViaggiaTreno.scegli(viaggiaTreno.andamentiPerSigla(tappa.sigla, tappa.numero ?: return null), tappa)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
         } ?: return null
-        val altro = treni.firstOrNull { x ->
-            x.soluzione.tratte.firstOrNull()?.numero != t.numero && !x.soppresso && partenzaPrevista(x.soluzione.partenzaMs, x.ritardo) > adessoMs + 3 * MINUTO &&
-                (p.ritardo == null || p.arrivoMs != null && x.soluzione.arrivoMs + (x.ritardo ?: 0) * MINUTO < p.arrivoMs)
-        } ?: return null
-        return Testi.t(Chiave.SEMPRE_ALTERNATIVA, altro.soluzione.partenza, altro.soluzione.tratte.firstOrNull()?.nomeTreno ?: "")
+        val saltata = a.fermate.any { f -> f.soppressa && (f.partenzaProgrammataMs == tappa.partenzaMs || f.arrivoProgrammatoMs == tappa.arrivoMs) }
+        return a.takeIf { !a.soppresso && !saltata }
     }
 }
