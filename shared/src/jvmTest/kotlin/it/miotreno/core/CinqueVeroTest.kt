@@ -96,7 +96,7 @@ class CinqueVeroTest {
         val viaggiaTreno = ViaggiaTreno()
         for ((nomi, codici) in listOf(
             ("ROMA TERMINI" to "ORTE") to ("S08409" to "S08209"), ("MILANO CENTRALE" to "PAVIA") to ("S01700" to "S01860"), ("BOLOGNA CENTRALE" to "RIMINI") to ("S05043" to "S05071"),
-            ("ROMA TERMINI" to "MILANO CENTRALE") to ("S08409" to "S01700"), ("NAPOLI CENTRALE" to "SALERNO") to ("S09218" to "S09818"), ("TORINO PORTA NUOVA" to "ASTI") to ("S00219" to "S00858"),
+            ("ROMA TERMINI" to "MILANO CENTRALE") to ("S08409" to "S01700"), ("NAPOLI CENTRALE" to "SALERNO") to ("S09218" to "S09818"), ("TORINO PORTA NUOVA" to "ASTI") to ("S00219" to "S00462"),
         )) println("${nomi.first} → ${nomi.second}: " + (LineaAdesso.stato(viaggiaTreno, Stazione(codici.first, nomi.first), Stazione(codici.second, nomi.second), adessoMs())?.let { "${it.testo} (${it.livello})" } ?: "non si sa"))
     }
 
@@ -108,6 +108,7 @@ class CinqueVeroTest {
         var provati = 0
         var primi = 0
         var mostrati = 0
+        val conti = sortedMapOf<Double, IntArray>()
         for (stazione in listOf("S05043", "S01700", "S08409", "S06421", "S09218", "S00219", "S02581", "S08209", "S07104", "S11119")) {
             val arrivi = runCatching { viaggiaTreno.tabellone(TipoTabellone.ARRIVI, stazione, adessoMs()) }.getOrElse { println("$stazione: ${it.message}"); emptyList() }
             var qui = 0
@@ -126,7 +127,19 @@ class CinqueVeroTest {
                 val verso = o.nodo(prossima.codice)?.let { o.nodi[it] } ?: continue
                 val dove = Posizione(da.latitudine + f * (verso.latitudine - da.latitudine), da.longitudine + f * (verso.longitudine - da.longitudine))
                 val inizio = System.nanoTime()
-                val e = SuCheTreno.riconosci(viaggiaTreno, Rilevamento(dove, adesso, 80.0, null, null))
+                val r = Rilevamento(dove, adesso, 80.0, null, null)
+                val e = SuCheTreno.riconosci(viaggiaTreno, r)
+                // Quanto conta sapere dov'è un treno al minuto: gli stessi treni ordinati con pesi diversi.
+                val valutati = SuCheTreno.valuta(viaggiaTreno, o, r)
+                for (peso in PESI) {
+                    val ordinati = valutati.sortedBy { it.voto(peso) }
+                    if (ordinati.isEmpty()) continue
+                    val giusto = o.numero(ordinati[0].candidato.corsa) == a.numero
+                    conti.getOrPut(peso) { IntArray(3) }.let {
+                        if (giusto) it[0]++
+                        if (SuCheTreno.sicuro(ordinati, peso)) if (giusto) it[1]++ else it[2]++
+                    }
+                }
                 val posto = e.treni.indexOfFirst { it.numero == a.numero }
                 provati++
                 qui++
@@ -138,7 +151,12 @@ class CinqueVeroTest {
                 )
             }
         }
+        conti.forEach { (peso, c) -> println("   peso $peso: ${c[0]} primi, ${c[1]} sicuri e giusti, ${c[2]} sicuri e sbagliati") }
         println("Su che treno sono: $primi primi e $mostrati mostrati su $provati")
         assertTrue(provati < 10 || mostrati * 10 >= provati * 8, "riconosciuti $mostrati treni su $provati")
+    }
+
+    private companion object {
+        val PESI = listOf(0.0, 0.4, 0.7, 1.0, 1.4)
     }
 }

@@ -24,6 +24,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -91,8 +92,35 @@ object SuCheTreno {
     @Throws(Exception::class)
     suspend fun riconosci(viaggiaTreno: ViaggiaTreno, r: Rilevamento): EsitoSuCheTreno {
         val o = withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.orario } ?: return EsitoSuCheTreno("", emptyList(), Testi.t(Chiave.GITA_SENZA_ORARIO))
+        val controllati = valuta(viaggiaTreno, o, r).sortedBy { it.voto() }
+        if (controllati.isEmpty()) return EsitoSuCheTreno("", emptyList(), Testi.t(Chiave.SU_CHE_TRENO_NESSUNO))
+        val sicuro = sicuro(controllati)
+        val mostrati = if (sicuro) controllati.take(1) + controllati.drop(1).filter { it.scarto < 2 * SICURO } else controllati
+        return EsitoSuCheTreno(
+            Testi.t(if (sicuro) Chiave.SU_CHE_TRENO_QUESTO else if (mostrati.size == 1) Chiave.SU_CHE_TRENO_FORSE else Chiave.SU_CHE_TRENO_UNO_DI),
+            mostrati.take(MASSIMO).map { treno(o, it.candidato, it.andamento) }, null,
+        )
+    }
+
+    /**
+     * Un treno controllato: [scarto] dice quanto è lontano da dove dovrebbe essere, in rapporto a quello che si può pretendere ([tolleranza], in
+     * minuti): fra due fermate a un'ora l'una dall'altra non si sa bene dov'è.
+     */
+    internal class Valutato(val candidato: Candidato, val andamento: Andamento?, val scarto: Double, val tolleranza: Double) {
+        /**
+         * Più basso, più probabile. Un treno di cui si sa dov'è al minuto, e che è proprio qui, è più probabile di uno che potrebbe essere
+         * qui come venti chilometri più in là: per questo conta anche la tolleranza.
+         */
+        fun voto(peso: Double = PESO_TOLLERANZA): Double = scarto + peso * ln(tolleranza / TOLLERANZA_MINIMA)
+    }
+
+    /** Il primo di [ordinati] è lui, senza dubbi. */
+    internal fun sicuro(ordinati: List<Valutato>, peso: Double = PESO_TOLLERANZA): Boolean =
+        ordinati[0].scarto < SICURO && (ordinati.size == 1 || ordinati[1].voto(peso) - ordinati[0].voto(peso) > DISTACCO)
+
+    internal suspend fun valuta(viaggiaTreno: ViaggiaTreno, o: Orario, r: Rilevamento): List<Valutato> {
         val possibili = withContext(Dispatchers.Default) { candidati(o, r) }
-        val controllati = coroutineScope {
+        return coroutineScope {
             possibili.take(DA_CONTROLLARE).map { c ->
                 async {
                     val a = withTimeoutOrNull(8_000L) {
@@ -104,19 +132,16 @@ object SuCheTreno {
                             null
                         }
                     }
-                    voto(o, c, a, r)?.let { Triple(c, a, it) }
+                    scarto(o, c, a, r)?.let { Valutato(c, a, it, tolleranza(o, c)) }
                 }
             }.awaitAll()
-        }.filterNotNull().sortedBy { it.third }
-        if (controllati.isEmpty()) return EsitoSuCheTreno("", emptyList(), Testi.t(Chiave.SU_CHE_TRENO_NESSUNO))
-        val primo = controllati[0]
-        val sicuro = primo.third < SICURO && (controllati.size == 1 || controllati[1].third - primo.third > DISTACCO)
-        val mostrati = if (sicuro) controllati.take(1) + controllati.drop(1).filter { it.third < 2 * SICURO } else controllati
-        return EsitoSuCheTreno(
-            Testi.t(if (sicuro) Chiave.SU_CHE_TRENO_QUESTO else if (mostrati.size == 1) Chiave.SU_CHE_TRENO_FORSE else Chiave.SU_CHE_TRENO_UNO_DI),
-            mostrati.take(MASSIMO).map { (c, a, _) -> treno(o, c, a) }, null,
-        )
+        }.filterNotNull()
     }
+
+    private const val PESO_TOLLERANZA = 0.7
+    private const val TOLLERANZA_MINIMA = 3.0
+
+    private fun tolleranza(o: Orario, c: Candidato): Double = TOLLERANZA_MINIMA + 0.2 * (o.fermataArrivo[c.fermata + 1] - o.fermataPartenza[c.fermata])
 
     private const val SICURO = 1.3
     private const val IN_STAZIONE_KM = 0.7
@@ -244,8 +269,7 @@ object SuCheTreno {
     }
 
     /** Quanto è improbabile che sia lui (0 = è lui); null se non può essere: soppresso, già arrivato, non partito o da un'altra parte. */
-    private fun voto(o: Orario, c: Candidato, a: Andamento?, r: Rilevamento): Double? {
-        val tratto = o.fermataArrivo[c.fermata + 1] - o.fermataPartenza[c.fermata]
+    private fun scarto(o: Orario, c: Candidato, a: Andamento?, r: Rilevamento): Double? {
         val vivo = a?.takeIf { ViaggiaTreno.diQuestaCorsa(it, tappa(o, c)) }
         // Senza notizie resta l'orario: un treno puntuale è più probabile di uno in ritardo.
         if (vivo == null) return if (c.ritardo > 60) null else c.peso + 0.7
@@ -259,7 +283,7 @@ object SuCheTreno {
         val prossima = vivo.fermate.firstOrNull { it.codice == dopo }
         if (prossima != null && c.punto < 0.85 && vivo.superata(prossima)) return null
         val errore = abs(c.ritardo - vivo.ritardo)
-        val tolleranza = 3 + 0.2 * tratto
+        val tolleranza = tolleranza(o, c)
         return if (errore > 2 * tolleranza + 5) null else c.lontano * 0.6 + errore / tolleranza
     }
 

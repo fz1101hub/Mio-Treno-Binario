@@ -12,6 +12,7 @@ import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.orario.Orario
 import it.miotreno.core.orario.Pianificatore
 import it.miotreno.core.risultati.Risultati
+import it.miotreno.core.schermate.Preferiti
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SostaViaggio
 import it.miotreno.core.schermate.rigaDa
@@ -142,6 +143,18 @@ class QuattroVeroTest {
                 val a = esito.avvisi.firstOrNull { it.numero == r.numero }
                 println("   ${r.sigla} ${r.orario} per ${r.luogoBello}: ritardo ${r.ritardo}${if (r.soppresso) " SOPPRESSO" else ""}${if (r.nonPartito) " (non partito)" else ""} → ${a?.let { "«${it.titolo}» ${it.testo}" } ?: "niente"}")
                 guardati++
+                val male = r.ritardo >= 5 || r.soppresso
+                if (male && a == null) {
+                    // Il tabellone lo dà in ritardo e l'avviso non c'è: che cosa sa ViaggiaTreno del treno?
+                    val t = preferiti.first { it.numero == r.numero }
+                    println("      ritardo non detto: " + runCatching { Preferiti.andamento(viaggiaTreno, t) }.fold({ x -> "andamento ${x?.ritardo}, non partito ${x?.nonPartito}, visto a ${x?.ultimoRilevamentoLuogo}, da qui ${x?.fermate?.firstOrNull { f -> f.codice == codice }}" }, { e -> "errore ${e.message}" }))
+                }
+                if (male && a != null) {
+                    // Come lo vede chi ha salvato anche dove scende: c'è un treno che arriva prima?
+                    val fine = runCatching { Preferiti.andamento(viaggiaTreno, preferiti.first { it.numero == r.numero }) }.getOrNull()?.fermate?.last() ?: continue
+                    val t = preferiti.first { it.numero == r.numero }.copy(a = Stazione(fine.codice, fine.nome))
+                    TrenoDiSempre.controlla(viaggiaTreno, leFrecce, listOf(t), scelta, null, null, adesso).avvisi.forEach { println("      fino a ${fine.nomeBello}: ${it.testo}") }
+                }
                 if (a != null && !r.soppresso && r.ritardo < 3) falsi++
             }
             assertTrue(TrenoDiSempre.controlla(viaggiaTreno, leFrecce, preferiti, scelta, null, esito.detti, adesso).avvisi.size <= 1, "si ripete")
