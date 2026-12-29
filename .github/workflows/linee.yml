@@ -1,0 +1,58 @@
+name: Linee e panorami
+# Costruisce linee.bin: il tracciato vero delle linee fra una fermata e l'altra, le gallerie e quello che si vede dal finestrino, da che lato. Dati di
+# OpenStreetMap (ODbL), Wikidata (CC0) e del modello del terreno Copernicus. Cambia di rado: si lancia a mano, o quando cambiano gli script. Il risultato va
+# sul ramo ci-risultati, cartella linee/; le app lo prendono da lì insieme all'orario.
+on:
+  workflow_dispatch:
+    inputs:
+      solo_dati:
+        description: 'Solo i dati estratti, sul ramo prova-linee, per provare gli script'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['tools/linee/**', '.github/workflows/linee.yml']
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: linee
+  cancel-in-progress: true
+jobs:
+  estrai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Dati già estratti
+        id: cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/estratti
+          key: linee-estratti-${{ hashFiles('tools/linee/estrai.sh', 'tools/linee/leggi_osm.py', 'tools/linee/luoghi_wikidata.py') }}
+      - name: Strumenti
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool gdal-bin python3-numpy > /dev/null
+      - name: Estrai da OpenStreetMap e Wikidata
+        if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+        run: bash tools/linee/estrai.sh "$RUNNER_TEMP/lavoro-osm" "$RUNNER_TEMP/estratti"
+      - name: Tieni i dati estratti
+        if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/estratti
+          key: linee-estratti-${{ hashFiles('tools/linee/estrai.sh', 'tools/linee/leggi_osm.py', 'tools/linee/luoghi_wikidata.py') }}
+      - name: Sul ramo di prova
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.solo_dati }}
+        run: |
+          # Un ramo a parte, riscritto ogni volta e tolto alla fine: sono file grandi.
+          ls -la "$RUNNER_TEMP/estratti"
+          URL="$(git config --get remote.origin.url)"
+          HEADER="$(git config --get-all http.https://github.com/.extraheader || true)"
+          cd "$RUNNER_TEMP/estratti" && git init -q && git checkout -q --orphan prova-linee
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -n "$HEADER" ] && git config http.https://github.com/.extraheader "$HEADER"
+          git add -A && git commit -q -m "Dati estratti per provare gli script delle linee"
+          git push -q -f "$URL" HEAD:prova-linee
+          rm -rf .git
