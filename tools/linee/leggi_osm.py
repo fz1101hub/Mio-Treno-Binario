@@ -6,7 +6,7 @@ import math
 import re
 import sys
 
-ETICHETTE = {"railway", "usage", "service", "tunnel", "highspeed", "maxspeed", "gauge", "name", "bridge", "layer", "electrified"}
+ETICHETTE = {"railway", "construction", "usage", "service", "tunnel", "highspeed", "maxspeed", "gauge", "name", "bridge", "layer", "electrified"}
 
 
 def testo(v):
@@ -38,7 +38,11 @@ def binari(ingresso, uscita):
                                 tag[k] = testo(v)
                     elif c[:1] == "N" and len(c) > 1:
                         rif = [int(p.split("x")[0][1:]) for p in c[1:].split(",")]
-                if tag.get("railway") in ("rail", "narrow_gauge", "light_rail") and len(rif) > 1:
+                if tag.get("railway") in ("construction", "disused") and tag.get("construction", "rail") in ("rail", "narrow_gauge", "light_rail") and len(rif) > 1:
+                    # Un pezzo segnato chiuso o in costruzione, dove però i treni dell'orario passano: si usa solo se non c'è altro.
+                    tag["service"] = "chiuso"
+                    vie.append((tag, rif))
+                elif tag.get("railway") in ("rail", "narrow_gauge", "light_rail", "subway") and len(rif) > 1:
                     vie.append((tag, rif))
     usati = sorted({n for _, r in vie for n in r if n in nodi})
     posto = {n: i for i, n in enumerate(usati)}

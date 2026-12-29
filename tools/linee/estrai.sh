@@ -11,7 +11,7 @@ mkdir -p "$LAVORO" "$USCITA"
 curl -fsSL --retry 3 --max-time 1500 -A "$AGENTE" -o "$LAVORO/italia.osm.pbf" https://download.geofabrik.de/europe/italy-latest.osm.pbf
 osmium fileinfo "$LAVORO/italia.osm.pbf" | grep -E 'timestamp|Size' || true
 
-osmium tags-filter --overwrite -o "$LAVORO/binari.osm.pbf" "$LAVORO/italia.osm.pbf" w/railway=rail,narrow_gauge,light_rail
+osmium tags-filter --overwrite -o "$LAVORO/binari.osm.pbf" "$LAVORO/italia.osm.pbf" w/railway=rail,narrow_gauge,light_rail,subway,construction,disused
 osmium cat --overwrite -f opl -o "$LAVORO/binari.opl" "$LAVORO/binari.osm.pbf"
 python3 -I "$QUI/leggi_osm.py" binari "$LAVORO/binari.opl" "$USCITA/binari.json.gz"
 
