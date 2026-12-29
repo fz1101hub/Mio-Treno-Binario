@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ProssimiTreniTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:07:49.584Z" hostname="runnervmee2he" time="0.033">
+<testsuite name="ProssimiTreniTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:18:38.377Z" hostname="runnervmee2he" time="0.021">
   <properties/>
-  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.016"/>
-  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.014"/>
+  <testcase name="senzaSitoESenzaOrarioRestaLErrore[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.01"/>
+  <testcase name="seIlSitoNonRispondeValeLOrarioSulTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.006"/>
   <testcase name="unTrenoInRitardoSullaTratta[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
   <testcase name="aQuelleDelSitoSiAggiungonoIDirettiCheNonVende[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <testcase name="iViaggiLasciatiAiWidget[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
   <testcase name="ilTempoRealeVinceSullOrarioSalvato[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
-  <testcase name="senzaIlSitoBastanoQuelleDelTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
+  <testcase name="senzaOrarioSulTelefonoNonSiDiceNessunTreno[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.002"/>
+  <testcase name="senzaIlSitoBastanoQuelleDelTelefono[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.001"/>
   <testcase name="ilTrenoInRitardoSiPrendeAncora[jvm]" classname="it.miotreno.core.ProssimiTreniTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

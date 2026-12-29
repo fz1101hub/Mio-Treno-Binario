@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AltroTrenoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:05:02.841Z" hostname="runnervmee2he" time="0.016">
+<testsuite name="AltroTrenoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:15:36.709Z" hostname="runnervmee2he" time="0.014">
   <properties/>
-  <testcase name="unFrecciarossaInRitardoSiAspettaFinoAUnOra[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.01"/>
+  <testcase name="unFrecciarossaInRitardoSiAspettaFinoAUnOra[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.009"/>
   <testcase name="ognunoSuiTreniDellaSuaImpresa[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.001"/>
   <testcase name="valeAncheperItalo[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.0"/>
   <testcase name="laSiglaDelleFrecceSiTrovaAncheSeLaCategoriaEVuota[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.003"/>

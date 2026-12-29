@@ -1,55 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="QuattroVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:07:49.700Z" hostname="runnervmee2he" time="85.461">
+<testsuite name="QuattroVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T17:18:38.477Z" hostname="runnervmee2he" time="136.926">
   <properties/>
-  <testcase name="quantoCiMette[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="19.284"/>
-  <testcase name="conUnaTappa[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="31.867"/>
-  <testcase name="trenoDiSempre[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="34.31"/>
-  <system-out><![CDATA[tre stazioni: 0.8 s
-lefrecce Roma-Bologna: 2.1 s
-lefrecce Bologna-Milano, due pagine insieme: 2.4 s
+  <testcase name="quantoCiMette[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="19.981"/>
+  <testcase name="conUnaTappa[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="34.33"/>
+  <testcase name="trenoDiSempre[jvm]" classname="it.miotreno.core.QuattroVeroTest" time="82.615"/>
+  <system-out><![CDATA[tre stazioni: 0.7 s
+lefrecce Roma-Bologna: 2.8 s
+lefrecce Bologna-Milano, due pagine insieme: 2.1 s
 telefono: 0.1 s
-ritardi di 10 viaggi: 2.4 s
-ricerca normale Roma-Milano: 4.1 s
-   lefrecce 0.0 → 0.4 200 /Channels.Website.BFF.WEB/website/locations/search
-   lefrecce 0.0 → 0.4 200 /Channels.Website.BFF.WEB/website/locations/search
-   lefrecce 0.0 → 0.4 200 /Channels.Website.BFF.WEB/website/locations/search
-   lefrecce 0.0 → 0.4 200 /Channels.Website.BFF.WEB/website/locations/search
-   lefrecce 0.0 → 0.5 200 /Channels.Website.BFF.WEB/website/locations/search
-   lefrecce 0.4 → 2.7 200 /Channels.Website.BFF.WEB/website/ticket/solutions
-   lefrecce 0.5 → 2.8 200 /Channels.Website.BFF.WEB/website/ticket/solutions
-   lefrecce 0.4 → 2.8 200 /Channels.Website.BFF.WEB/website/ticket/solutions
-   lefrecce 0.4 → 3.0 200 /Channels.Website.BFF.WEB/website/ticket/solutions
-   lefrecce 3.0 → 6.2 200 /Channels.Website.BFF.WEB/website/ticket/solutions
-   viaggiatreno 6.2 → 6.6 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9622
-   viaggiatreno 6.2 → 6.6 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9634
-   viaggiatreno 6.2 → 6.6 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9532
-   viaggiatreno 6.2 → 6.6 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9520
-   viaggiatreno 6.2 → 6.6 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9632
-   viaggiatreno 6.6 → 6.8 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9622
-   viaggiatreno 6.2 → 6.8 301 viaggiatreno/cercaNumeroTrenoTrenoAutocomplete/588
-   viaggiatreno 6.2 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9624
-   viaggiatreno 6.2 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9584
-   viaggiatreno 6.6 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9646
-   viaggiatreno 6.8 → 6.9 301 ggiatreno/andamentoTreno/S09218/9622/1798498800000
-   viaggiatreno 6.6 → 6.9 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9520
-   viaggiatreno 6.6 → 6.9 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9532
-   viaggiatreno 6.6 → 6.9 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9634
-   viaggiatreno 6.8 → 7.0 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9632
-   viaggiatreno 6.9 → 7.1 200 ggiatreno/andamentoTreno/S09218/9622/1798498800000
-   viaggiatreno 6.8 → 7.1 200 viaggiatreno/cercaNumeroTrenoTrenoAutocomplete/588
-   viaggiatreno 6.8 → 7.1 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9584
-   viaggiatreno 6.9 → 7.1 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9646
-   viaggiatreno 6.9 → 7.2 200 ggiatreno/andamentoTreno/S09218/9520/1798498800000
-   viaggiatreno 6.8 → 7.2 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9624
-   viaggiatreno 7.0 → 7.3 200 ggiatreno/andamentoTreno/S09218/9634/1798498800000
-   viaggiatreno 6.9 → 7.3 200 ggiatreno/andamentoTreno/S09218/9532/1798498800000
-   viaggiatreno 7.1 → 7.3 200 aggiatreno/andamentoTreno/S08409/588/1798498800000
-   viaggiatreno 7.1 → 7.3 200 ggiatreno/andamentoTreno/S09218/9632/1798498800000
-   viaggiatreno 7.1 → 7.3 200 ggiatreno/andamentoTreno/S11781/9584/1798498800000
-   viaggiatreno 7.2 → 7.4 200 ggiatreno/andamentoTreno/S08409/9624/1798498800000
-   viaggiatreno 7.1 → 7.5 200 ggiatreno/andamentoTreno/S09218/9646/1798498800000
-con una tappa: 7.5 s
-ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 180 min, in 6.5 s:
+ritardi di 10 viaggi: 2.2 s
+ricerca normale Roma-Milano: 4.3 s
+   lefrecce 0.0 → 0.3 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.0 → 0.3 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.0 → 0.3 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.0 → 0.3 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.0 → 0.3 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.3 → 0.5 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.3 → 0.5 200 /Channels.Website.BFF.WEB/website/locations/search
+   lefrecce 0.3 → 2.3 200 /Channels.Website.BFF.WEB/website/ticket/solutions
+   lefrecce 0.3 → 2.7 200 /Channels.Website.BFF.WEB/website/ticket/solutions
+   lefrecce 0.5 → 3.3 200 /Channels.Website.BFF.WEB/website/ticket/solutions
+   lefrecce 0.5 → 4.1 200 /Channels.Website.BFF.WEB/website/ticket/solutions
+   lefrecce 4.1 → 6.4 200 /Channels.Website.BFF.WEB/website/ticket/solutions
+   viaggiatreno 6.4 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9632
+   viaggiatreno 6.4 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9520
+   viaggiatreno 6.4 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9634
+   viaggiatreno 6.4 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9532
+   viaggiatreno 6.4 → 6.8 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9622
+   viaggiatreno 6.8 → 6.9 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9632
+   viaggiatreno 6.4 → 7.0 301 viaggiatreno/cercaNumeroTrenoTrenoAutocomplete/588
+   viaggiatreno 6.4 → 7.0 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9624
+   viaggiatreno 6.8 → 7.0 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9646
+   viaggiatreno 6.4 → 7.0 301 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9584
+   viaggiatreno 6.8 → 7.0 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9520
+   viaggiatreno 7.0 → 7.1 301 ggiatreno/andamentoTreno/S09218/9632/1798498800000
+   viaggiatreno 6.8 → 7.1 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9634
+   viaggiatreno 6.9 → 7.2 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9622
+   viaggiatreno 7.0 → 7.2 200 viaggiatreno/cercaNumeroTrenoTrenoAutocomplete/588
+   viaggiatreno 6.8 → 7.2 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9532
+   viaggiatreno 7.0 → 7.3 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9646
+   viaggiatreno 7.1 → 7.3 301 ggiatreno/andamentoTreno/S09218/9520/1798498800000
+   viaggiatreno 7.0 → 7.3 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9624
+   viaggiatreno 7.1 → 7.4 200 ggiatreno/andamentoTreno/S09218/9632/1798498800000
+   viaggiatreno 7.2 → 7.4 200 ggiatreno/andamentoTreno/S09218/9622/1798498800000
+   viaggiatreno 7.2 → 7.4 200 aggiatreno/andamentoTreno/S08409/588/1798498800000
+   viaggiatreno 7.2 → 7.4 200 ggiatreno/andamentoTreno/S09218/9634/1798498800000
+   viaggiatreno 7.0 → 7.4 200 iaggiatreno/cercaNumeroTrenoTrenoAutocomplete/9584
+   viaggiatreno 7.3 → 7.5 200 ggiatreno/andamentoTreno/S09218/9520/1798498800000
+   viaggiatreno 7.4 → 7.5 200 ggiatreno/andamentoTreno/S08409/9624/1798498800000
+   viaggiatreno 7.3 → 7.5 200 ggiatreno/andamentoTreno/S09218/9532/1798498800000
+   viaggiatreno 7.3 → 7.5 200 ggiatreno/andamentoTreno/S09218/9646/1798498800000
+   viaggiatreno 7.4 → 7.8 200 ggiatreno/andamentoTreno/S11781/9584/1798498800000
+con una tappa: 7.8 s
+ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 180 min, in 8.1 s:
    6 viaggi, 10 con quelli dopo
    9:01–15:31 Italo 9974 + Frecciarossa 9632 · 6 h 30 min · 1 tappa · 3h 18m a Bologna · null
    9:08–15:51 Frecciarossa 9520 + Frecciarossa 9532 · 6 h 43 min · 1 tappa · 3h 3m a Bologna · da 153,00 €
@@ -61,7 +64,7 @@ ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 180 min, in 6.5 s:
    10:46–17:01 Frecciarossa 9635 + Frecciarossa 9638 · 6 h 15 min · 1 tappa · 3h 3m a Bologna · da 119,00 €
    11:10–17:51 Frecciarossa 9628 + Frecciarossa 9540 · 6 h 41 min · 1 tappa · 3h 13m a Bologna · da 125,00 €
    11:45–18:01 Frecciarossa 9630 + Frecciarossa 9642 · 6 h 16 min · 1 tappa · 3h 3m a Bologna · da 119,00 €
-ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 0 min, in 7.5 s:
+ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 0 min, in 8.5 s:
    6 viaggi, 11 con quelli dopo
    9:01–12:16 Italo 9974 · 3 h 15 min · Diretto · null · null
    9:08–12:51 Frecciarossa 9520 · 3 h 43 min · Diretto · null · da 102,00 €
@@ -74,7 +77,7 @@ ROMA TERMINI → BOLOGNA CENTRALE → MILANO CENTRALE, 0 min, in 7.5 s:
    11:05–14:51 Frecciarossa 9514 · 3 h 46 min · Diretto · null · da 295,00 €
    11:10–14:31 Frecciarossa 9628 · 3 h 21 min · Diretto · null · da 102,00 €
    11:45–15:01 Frecciarossa 9630 · 3 h 16 min · Diretto · null · da 102,00 €
-NAPOLI CENTRALE → FORMIA-GAETA → ROMA TERMINI, 120 min, in 6.3 s:
+NAPOLI CENTRALE → FORMIA-GAETA → ROMA TERMINI, 120 min, in 5.8 s:
    7 viaggi, 16 con quelli dopo
    10:26–14:34 Intercity 590 + Intercity 700 · 4 h 8 min · 1 tappa · 2h 2m a Formia-Gaeta · da 29,50 €
    11:15–16:09 Regionale 21072 + Regionale 21080 · 4 h 54 min · 1 tappa · 2h 2m a Formia-Gaeta · da 14,95 €
@@ -90,63 +93,61 @@ NAPOLI CENTRALE → FORMIA-GAETA → ROMA TERMINI, 120 min, in 6.3 s:
    17:15–22:29 Regionale 21098 + Regionale 12746 · 5 h 14 min · 1 tappa · 2h 12m a Formia-Gaeta · da 14,95 €
    17:26–21:34 Intercity 822 + Intercity 724 · 4 h 8 min · 1 tappa · 2h 2m a Formia-Gaeta · da 29,50 €
    18:15–23:45 Regionale 21036 + Regionale 21038 · 5 h 30 min · 1 tappa · 2h 33m a Formia-Gaeta · da 14,95 €
-   18:27–22:34 Intercity 702 + Intercity 560 · 4 h 7 min · 1 tappa · 2h 2m a Formia-Gaeta · da 33,50 €
+   18:27–22:34 Intercity 702 + Intercity 560 · 4 h 7 min · 1 tappa · 2h 2m a Formia-Gaeta · da 29,50 €
    19:28–0:39 Intercity 724 + InterCityNotte 796 + Mezzi urbani · 5 h 11 min · 1 tappa · 1 cambio · 2h 19m a Formia-Gaeta · arrivo domani · da 29,50 €
-ROMA TERMINI, sigle: [REG 4138 = «REG», REG 20265 = «REG», IC 598 = «IC», REG 12635 = «REG», FR 9660 = «FR», REG 4662 = «REG»]
-ROMA TERMINI: 12 treni in 6873 ms, 1 avvisi
-   REG 4138 18:12 per Pisa Centrale: ritardo 0 (non partito) → niente
-   REG 20265 18:12 per Nettuno: ritardo 0 (non partito) → niente
-   IC 598 18:14 per Firenze Santa Maria Novella: ritardo 0 (non partito) → niente
-   REG 12635 18:14 per Cassino: ritardo 0 (non partito) → niente
-   FR 9660 18:16 per Brescia: ritardo 2 → niente
-   REG 4662 18:20 per Fiumicino Aeroporto: ritardo 0 (non partito) → niente
-   FR 9326 18:20 per Torino Porta Nuova: ritardo 0 (non partito) → niente
-   REG 20039 18:21 per Albano Laziale: ritardo 0 (non partito) → niente
-   FR 9641 18:22 per Paola: ritardo 5 → «Frecciarossa 9641 · +5′» Il tuo treno delle 18:22 da Roma Termini parte alle 18:27.
-      fino a Paola: Il tuo treno delle 18:22 da Roma Termini parte alle 18:27.
+ROMA TERMINI, sigle: [IC 511 = «IC», FB 8630 = «FB», REG 4158 = «REG», REG 20167 = «REG», FR 9432 = «FR», REG 4664 = «REG»]
+ROMA TERMINI: 12 treni in 6977 ms, 0 avvisi
    IC 511 18:26 per Salerno: ritardo 2 → niente
    FB 8630 18:27 per Genova Piazza Principe: ritardo 0 (non partito) → niente
    REG 4158 18:28 per Ancona: ritardo 0 (non partito) → niente
-MILANO CENTRALE, sigle: [REG 2477 = «REG», REG 2036 = «REG», REG 2177 = «REG», REG 2836 = «REG», REG 2436 = «REG», REG 2637 = «REG»]
-MILANO CENTRALE: 11 treni in 4909 ms, 1 avvisi
-   REG 2477 18:14 per Rimini: ritardo 0 (non partito) → niente
-   REG 2036 18:14 per Torino Porta Nuova: ritardo 0 (non partito) → niente
-   REG 2177 18:19 per Bozzolo: ritardo 0 (non partito) → niente
-   REG 2836 18:19 per Tirano: ritardo 0 (non partito) → niente
+   REG 20167 18:28 per Velletri: ritardo 0 (non partito) → niente
+   FR 9432 18:30 per Venezia S.Lucia: ritardo 4 → niente
+   REG 4664 18:35 per Fiumicino Aeroporto: ritardo 0 (non partito) → niente
+   REG 12743 18:36 per Minturno-Scauri: ritardo 0 (non partito) → niente
+   FR 9425 18:37 per Napoli Centrale: ritardo -12 → niente
+   REG 12637 18:42 per Cassino: ritardo 0 (non partito) → niente
+   REG 12666 18:42 per Civitavecchia: ritardo 0 (non partito) → niente
+   REG 20267 18:42 per Nettuno: ritardo 0 (non partito) → niente
+   FR 9662 18:46 per Milano Centrale: ritardo -4 → niente
+MILANO CENTRALE, sigle: [REG 2436 = «REG», REG 2637 = «REG», REG 2968 = «REG», FR 9744 = «FR», REG 3037 = «REG», FR 9657 = «FR»]
+MILANO CENTRALE: 9 treni in 7599 ms, 0 avvisi
    REG 2436 18:24 per Domodossola: ritardo 0 (non partito) → niente
    REG 2637 18:24 per Verona Porta Nuova: ritardo 0 (non partito) → niente
    REG 2968 18:24 per Gallarate: ritardo 0 (non partito) → niente
-   FR 9744 18:24 per Genova Brignole: ritardo 5 → «Frecciarossa 9744 · +5′» Il tuo treno delle 18:24 da Milano Centrale parte alle 18:29.
-      fino a Genova Brignole: Il tuo treno delle 18:24 da Milano Centrale parte alle 18:29.
+   FR 9744 18:24 per Genova Brignole: ritardo 4 → niente
    REG 3037 18:24 per Genova Brignole: ritardo 0 (non partito) → niente
    FR 9657 18:29 per Napoli Centrale: ritardo 0 (non partito) → niente
    FR 8825 18:34 per Ancona: ritardo 0 (non partito) → niente
-BOLOGNA CENTRALE, sigle: [REG 3941 = «REG», FR 9325 = «FR», REG 17426 = «REG», REG 17780 = «REG», REG 17523 = «REG», REG 19618 = «REG»]
-BOLOGNA CENTRALE: 12 treni in 6155 ms, 1 avvisi
-   REG 3941 18:12 per Cattolica S.Giovanni Gabicce: ritardo 0 (non partito) → niente
-   FR 9325 18:12 per Napoli Centrale: ritardo -2 → niente
-   REG 17426 18:15 per Piacenza: ritardo 0 (non partito) → niente
-   REG 17780 18:17 per Porretta Terme: ritardo 2 → niente
-   REG 17523 18:18 per Imola: ritardo 0 (non partito) → niente
+   REG 25530 18:44 per Chiasso: ritardo 0 (non partito) → niente
+   FR 9755 18:44 per Udine: ritardo 0 (non partito) → niente
+BOLOGNA CENTRALE, sigle: [REG 19618 = «REG», REG 17966 = «REG», FR 9555 = «FR», REG 90029 = «REG», REG 3924 = «REG», REG 3935 = «REG»]
+BOLOGNA CENTRALE: 12 treni in 7648 ms, 4 avvisi
    REG 19618 18:23 per Modena: ritardo 0 (non partito) → niente
    REG 17966 18:24 per Rovigo: ritardo 0 (non partito) → niente
-   FR 9555 18:27 per Battipaglia: ritardo -2 → niente
+   FR 9555 18:27 per Battipaglia: ritardo -5 → niente
    REG 90029 18:32 per Vignola: ritardo 0 (non partito) → niente
-   REG 3924 18:33 per Milano Porta Garibaldi: ritardo 1 → niente
-   REG 3935 18:34 per Ancona: ritardo 6 → «Regionale 3935 · +6′» Il tuo treno delle 18:34 da Bologna Centrale parte alle 18:40.
-      fino a Ancona: Il tuo treno delle 18:34 da Bologna Centrale parte alle 18:40.
+   REG 3924 18:33 per Milano Porta Garibaldi: ritardo 3 → niente
+   REG 3935 18:34 per Ancona: ritardo 9 → «Regionale 3935 · +9′» Il tuo treno delle 18:34 da Bologna Centrale parte alle 18:43.
+      fino a Ancona: Il tuo treno delle 18:34 da Bologna Centrale parte alle 18:43.
    REG 17845 18:35 per Prato Centrale: ritardo 0 (non partito) → niente
-NAPOLI CENTRALE, sigle: [REG 5796 = «REG», REG 21036 = «REG», REG 5341 = «REG», FR 9668 = «FR», IC 702 = «IC», MET 21341 = «MET»]
-NAPOLI CENTRALE: 8 treni in 5556 ms, 0 avvisi
-   REG 5796 18:14 per Caserta: ritardo 0 (non partito) → niente
-   REG 21036 18:15 per Roma Termini: ritardo 0 (non partito) → niente
-   REG 5341 18:20 per Salerno: ritardo 0 (non partito) → niente
+   REG 17914 18:36 per Poggio Rusco: ritardo 0 (non partito) → niente
+   FR 9588 18:36 per Torino Porta Nuova: ritardo 10 → «Frecciarossa 9588 · +10′» Il tuo treno delle 18:36 da Bologna Centrale parte alle 18:46.
+      fino a Torino Porta Nuova: Il tuo treno delle 18:36 da Bologna Centrale parte alle 18:45.
+   REG 22454 18:40 per Mantova: ritardo 0 (non partito) → niente
+   FR 9480 18:41 per Venezia S.Lucia: ritardo 8 → «Frecciarossa 9480 · +8′» Il tuo treno delle 18:41 da Bologna Centrale parte alle 18:49.
+      fino a Venezia S.Lucia: Il tuo treno delle 18:41 da Bologna Centrale parte alle 18:49.
+   FR 9811 18:45 per Pescara: ritardo 6 → «Frecciarossa 9811 · +5′» Il tuo treno delle 18:45 da Bologna Centrale parte alle 18:50.
+      fino a Pescara: Il tuo treno delle 18:45 da Bologna Centrale parte alle 18:51.
+NAPOLI CENTRALE, sigle: [FR 9668 = «FR», IC 702 = «IC», MET 21341 = «MET», FR 9592 = «FR», REG 21438 = «REG», IC 579 = «IC»]
+NAPOLI CENTRALE: 7 treni in 7188 ms, 0 avvisi
    FR 9668 18:25 per Milano Centrale: ritardo 0 (non partito) → niente
-   IC 702 18:27 per Roma Termini: ritardo 1 → niente
+   IC 702 18:27 per Roma Termini: ritardo 4 → niente
    MET 21341 18:27 per Salerno: ritardo 0 (non partito) → niente
-   FR 9592 18:40 per Milano Centrale: ritardo 1 → niente
+   FR 9592 18:40 per Milano Centrale: ritardo -3 → niente
    REG 21438 18:42 per Villa Literno: ritardo 0 (non partito) → niente
-Il treno di sempre: 0 falsi allarmi su 43 treni
+   IC 579 18:45 per Reggio di Calabria Centrale: ritardo 4 → niente
+   IC 715 18:54 per Bari Centrale: ritardo 0 (non partito) → niente
+Il treno di sempre: 0 falsi allarmi su 40 treni
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
