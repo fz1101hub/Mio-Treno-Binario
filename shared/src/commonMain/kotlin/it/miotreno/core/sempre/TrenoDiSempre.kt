@@ -90,15 +90,20 @@ object TrenoDiSempre {
         return ms.takeIf { scelta.giorno(if (OraRoma.festivo(ms)) 7 else d.giornoSettimana) }
     }
 
-    /** Guarda i treni che stanno per partire; [detti] è quello che ha restituito la volta prima. Una fonte che non risponde non è una notizia. */
+    /**
+     * Guarda i treni che stanno per partire; [detti] è quello che ha restituito la volta prima. Una fonte che non risponde non è una
+     * notizia. Il treno che si sta già seguendo ([seguito]) ha i suoi avvisi.
+     */
     @Throws(Exception::class)
-    suspend fun controlla(viaggiaTreno: ViaggiaTreno, leFrecce: LeFrecce, preferiti: List<TrenoPreferito>, scelta: SceltaSempre, detti: String?, adessoMs: Long): EsitoSempre {
+    suspend fun controlla(
+        viaggiaTreno: ViaggiaTreno, leFrecce: LeFrecce, preferiti: List<TrenoPreferito>, scelta: SceltaSempre, seguito: Int?, detti: String?, adessoMs: Long,
+    ): EsitoSempre {
         val oggi = OraRoma.daEpoch(adessoMs).let { "${it.anno}-${it.mese}-${it.giorno}" }
         // Quello che si è detto oggi, «3214:18» o «3214:x»: domani si ricomincia.
         val prima = detti?.takeIf { it.startsWith("$oggi ") }?.substringAfter(' ')?.split(',').orEmpty().mapNotNull { v -> v.split(':').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
         val dopo = prima.toMutableMap()
         val avvisi = coroutineScope {
-            daGuardare(preferiti, scelta, adessoMs).map { t ->
+            daGuardare(preferiti, scelta, adessoMs).filter { it.numero != seguito }.map { t ->
                 async {
                     try {
                         val a = Preferiti.andamento(viaggiaTreno, t)

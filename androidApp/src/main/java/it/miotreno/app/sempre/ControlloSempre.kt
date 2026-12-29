@@ -55,7 +55,10 @@ object ControlloSempre {
         val esito = withTimeoutOrNull(9_000) {
             try {
                 withContext(Dispatchers.IO) {
-                    TrenoDiSempre.controlla(app.viaggiaTreno, app.leFrecce, app.dati.treniPreferiti(), app.locali.sempre, app.locali.sempreDetti, adessoMs())
+                    val adesso = adessoMs()
+                    TrenoDiSempre.controlla(
+                        app.viaggiaTreno, app.leFrecce, app.dati.treniPreferiti(), app.locali.sempre, app.dati.trenoSeguito(adesso)?.numero, app.locali.sempreDetti, adesso,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e

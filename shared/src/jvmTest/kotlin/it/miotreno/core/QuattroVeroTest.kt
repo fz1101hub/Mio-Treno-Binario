@@ -89,7 +89,7 @@ class QuattroVeroTest {
             val preferiti = righe.map { TrenoPreferito(it.numero, it.sigla.replace(Regex("\\s+"), " "), OraRoma.oraMinuti(it.orarioMs), da, null) }
             val scelta = tutti.copy(treni = preferiti.map { it.numero }.toSet())
             val inizio = System.nanoTime()
-            val esito = TrenoDiSempre.controlla(viaggiaTreno, leFrecce, preferiti, scelta, null, adesso)
+            val esito = TrenoDiSempre.controlla(viaggiaTreno, leFrecce, preferiti, scelta, null, null, adesso)
             println("$nome: ${righe.size} treni in ${(System.nanoTime() - inizio) / 1_000_000} ms, ${esito.avvisi.size} avvisi")
             for (r in righe) {
                 val a = esito.avvisi.firstOrNull { it.numero == r.numero }
@@ -97,7 +97,7 @@ class QuattroVeroTest {
                 guardati++
                 if (a != null && !r.soppresso && r.ritardo < 3) falsi++
             }
-            assertTrue(TrenoDiSempre.controlla(viaggiaTreno, leFrecce, preferiti, scelta, esito.detti, adesso).avvisi.size <= 1, "si ripete")
+            assertTrue(TrenoDiSempre.controlla(viaggiaTreno, leFrecce, preferiti, scelta, null, esito.detti, adesso).avvisi.size <= 1, "si ripete")
         }
         println("Il treno di sempre: $falsi falsi allarmi su $guardati treni")
         assertTrue(falsi * 10 <= guardati, "$falsi falsi allarmi su $guardati treni")

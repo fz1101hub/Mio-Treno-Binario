@@ -41,7 +41,7 @@ final class GestoreSempre {
         let ora = adesso()
         guard let esito = try? await TrenoDiSempre.shared.controlla(
             viaggiaTreno: ambiente.viaggiaTreno, leFrecce: ambiente.leFrecce, preferiti: ambiente.dati.treniPreferiti(), scelta: scelta,
-            detti: UserDefaults.standard.string(forKey: Self.chiaveDetti), adessoMs: ora
+            seguito: ambiente.dati.trenoSeguito(adessoMs: ora).map { KotlinInt(int: $0.numero) }, detti: UserDefaults.standard.string(forKey: Self.chiaveDetti), adessoMs: ora
         ) else { return }
         UserDefaults.standard.set(esito.detti, forKey: Self.chiaveDetti)
         for a in esito.avvisi {
