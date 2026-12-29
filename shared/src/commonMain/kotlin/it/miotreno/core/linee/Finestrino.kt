@@ -13,7 +13,8 @@ data class FermataLinea(val codice: String, val nome: String, val arrivoMs: Long
 /** Una cosa che si vede: da quando a quando, da che lato nel verso in cui va il treno in quel momento. [luogo] null è un'inversione. */
 data class CosaVista(val luogo: LuogoVisto, val inizioMs: Long, val fineMs: Long, val destra: Boolean, /** Il lato rispetto a com'era il treno alla partenza. */ val destraAllaPartenza: Boolean, val alBuio: Boolean)
 
-data class GalleriaVista(val inizioMs: Long, val fineMs: Long, val metri: Int)
+/** Una galleria, o [quante] una dopo l'altra con pochi secondi di luce in mezzo: allora [metri] è la somma. */
+data class GalleriaVista(val inizioMs: Long, val fineMs: Long, val metri: Int, val quante: Int = 1)
 
 /** Il treno riparte al contrario da [stazione]: destra e sinistra si scambiano. */
 data class InversioneVista(val stazione: String, val quandoMs: Long)
@@ -207,7 +208,13 @@ object Finestrino {
         val fuori = ArrayList<GalleriaVista>()
         for (x in g.sortedBy { it.inizioMs }) {
             val u = fuori.lastOrNull()
-            if (u != null && x.inizioMs - u.fineMs < 8_000) fuori[fuori.size - 1] = GalleriaVista(u.inizioMs, maxOf(u.fineMs, x.fineMs), u.metri + x.metri) else fuori += x
+            if (u != null && x.inizioMs - u.fineMs < 8_000) {
+                // Attaccate: la stessa galleria, divisa fra due tratti della linea.
+                val stessa = x.inizioMs - u.fineMs < 700
+                fuori[fuori.size - 1] = GalleriaVista(u.inizioMs, maxOf(u.fineMs, x.fineMs), u.metri + x.metri, u.quante + if (stessa) 0 else 1)
+            } else {
+                fuori += x
+            }
         }
         return fuori
     }

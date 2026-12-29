@@ -73,6 +73,9 @@ class LineeVereTest {
         val v = viaggio("Roma Termini", "Milano Centrale", "FR") ?: return
         println("Roma → Milano: inversioni ${v.inversioni.map { it.stazione }}, gallerie ${v.gallerie.size} per ${v.gallerie.sumOf { it.metri } / 1000} km")
         assertTrue(v.gallerie.sumOf { it.metri } > 60_000, "fra Firenze e Bologna sono quasi tutte gallerie")
+        println("  le più lunghe: " + v.gallerie.sortedByDescending { it.metri }.take(5).joinToString { "${it.metri / 100 / 10.0} km (${it.quante})" })
+        // La più lunga d'Italia è quella di Vaglia, 18,7 km: oltre, sono più gallerie di seguito, e va detto.
+        assertTrue(v.gallerie.none { it.quante == 1 && it.metri > 19_500 }, "${v.gallerie.filter { it.quante == 1 }.maxOf { it.metri }} metri in una galleria sola")
     }
 
     @Test

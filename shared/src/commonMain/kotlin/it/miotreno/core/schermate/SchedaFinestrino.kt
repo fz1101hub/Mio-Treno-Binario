@@ -293,7 +293,7 @@ object SchedaFinestrino {
         val belle = cose.sortedByDescending(::valore).take(3).filter { it.c.luogo.importanza >= SPICCA }
         val gallerie = v.gallerie.filter { it.fineMs - it.inizioMs >= MINUTO }.sortedByDescending { it.fineMs - it.inizioMs }.take(MASSIMO_GALLERIE).map { g ->
             RigaFinestrino(
-                OraRoma.oraMinuti(g.inizioMs), Testi.t(Chiave.GALLERIA_DI, metri(g.metri)), Testi.t(Chiave.GALLERIA_DURA, Formati.durataCorta(((g.fineMs - g.inizioMs).toDouble() / MINUTO).roundToInt())),
+                OraRoma.oraMinuti(g.inizioMs), if (g.quante > 1) Testi.t(Chiave.GALLERIE_DI_SEGUITO, g.quante.toString(), metri(g.metri)) else Testi.t(Chiave.GALLERIA_DI, metri(g.metri)), Testi.t(Chiave.GALLERIA_DURA, Formati.durataCorta(((g.fineMs - g.inizioMs).toDouble() / MINUTO).roundToInt())),
                 TipoRigaFinestrino.GALLERIA, false, g.inizioMs, g.fineMs,
             )
         }
