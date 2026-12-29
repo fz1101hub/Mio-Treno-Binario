@@ -456,14 +456,14 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
         suspend fun telefono(x: Stazione, y: Stazione, ms: Long) =
             if (Luogo.vale(x.codice) || Luogo.vale(y.codice)) null else withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(x.codice, y.codice, ms) }
 
-        /** Su una linea fitta una pagina è un'ora di treni: quante ne servono lo dice l'orario sul telefono, e si chiedono insieme. */
+        /**
+         * Su una linea fitta (Bologna–Milano) una pagina di lefrecce.it è mezz'ora di viaggi, su una con pochi treni mezza giornata: quanto
+         * è fitta lo dice l'orario sul telefono, e le pagine si chiedono insieme. Una per volta, ognuna aspetterebbe due secondi.
+         */
         suspend fun chiediFra(quando: LongRange) {
-            var dal = quando.first
-            for (pagina in 1..PAGINE_DOPO_TAPPA) {
-                chiedi(dal)
-                dal = (telefono(sosta.dove, a, dal)?.maxOfOrNull { it.partenzaMs } ?: break) + 60_000L
-                if (dal > quando.last) break
-            }
+            val otto = telefono(sosta.dove, a, quando.first)?.maxOfOrNull { it.partenzaMs }?.let { it - quando.first } ?: (3 * ORA_MS)
+            val passo = if (otto < 3 * ORA_MS) maxOf(otto / 4, ORA_MS / 2) else otto / 2
+            for (i in 0 until PAGINE_DOPO_TAPPA) (quando.first + i * passo).takeIf { i == 0 || it <= quando.last }?.let { chiedi(it) }
         }
         val previste = telefono(da, sosta.dove, partenzaMs)
         if (!previste.isNullOrEmpty()) chiediFra(arrivi(previste))
@@ -578,8 +578,8 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
     }
 
     companion object {
-        /** I treni dopo la tappa: al massimo quattro pagine per volta. */
-        private const val PAGINE_DOPO_TAPPA = 4
+        /** I treni dopo la tappa: al massimo cinque pagine insieme. */
+        private const val PAGINE_DOPO_TAPPA = 5
 
         /** Quante volte al massimo si caricano altre soluzioni scorrendo. */
         const val MASSIMO_PAGINE = 4
