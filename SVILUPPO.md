@@ -304,7 +304,9 @@ Cinque funzioni chieste da Francesca («Ok sviluppale tutte»), tutte dentro pag
   ritorno di un'andata e ritorno si cerca sempre per ora di partenza.
 - **Su che treno sono?**: nella ricerca per numero. `SuCheTreno.candidati` cerca nell'orario i tratti fra due fermate che passano da qui a quest'ora
   (con la direzione e la velocità, se il GPS le dà), `riconosci` ne controlla quattordici con ViaggiaTreno: quello vero è dove dovrebbe essere col suo
-  ritardo. Provato su 600 corse dell'orario con ritardi inventati: è il primo nel 93% dei casi e fra i quattro mostrati nel 97%.
+  ritardo. Fra due fermate lontane `Tracciati` ricostruisce la linea dalle stazioni in mezzo, dove fermano gli altri treni (Roma–Napoli da Formia o da
+  Cassino): la retta sbaglia anche di trenta chilometri. Accanto a una stazione la tolleranza è di due o tre chilometri. Provato su 600 corse
+  dell'orario con ritardi inventati: è il primo nel 90% dei casi e fra i quattro mostrati nel 97%.
 - **Binario di solito**: `PuntualitaFermata.diSolitoAlBinario` (almeno cinque volte e sei su dieci), in Partenze, tabellone, dettaglio, viaggio con cambio
   e Il mio mattino, solo se il binario non c'è ancora. Nei risultati no: lì si sceglie il treno, non il binario.
 - **Com'è la linea adesso**: `LineaAdesso`, in Partenze. Quali treni sono per strada lo dice l'orario, come stanno il tabellone degli arrivi (due

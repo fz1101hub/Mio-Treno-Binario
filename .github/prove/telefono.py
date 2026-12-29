@@ -374,22 +374,25 @@ def main():
         t.tocca(T["adesso"], 5)
 
     def su_che_treno():
-        """La posizione è Roma Termini: a seconda dell'ora c'è un treno, più d'uno o nessuno, ma una risposta sì."""
+        """La posizione è vicino a Roma Ostiense, la stessa di «bus e metro»: a seconda dell'ora c'è un treno, più d'uno o nessuno, ma una risposta sì."""
         scheda("schedaPianifica")()
         t.tocca(T["segTreno"], 5)
         time.sleep(1.5)
-        adb("emu", "geo", "fix", "12.5018", "41.9010")
+        adb("emu", "geo", "fix", "12.4823", "41.8766")
         t.tocca(re.compile(re.escape(T["suCheTreno"])), 5)
         t.consenti()
-        adb("emu", "geo", "fix", "12.5018", "41.9010")
-        risposta = re.compile("|".join(re.escape(T[k]) for k in ("suCheTrenoQuesto", "suCheTrenoUnoDi", "suCheTrenoNessuno")))
+        adb("emu", "geo", "fix", "12.4823", "41.8766")
+        risposta = re.compile("|".join(re.escape(T[k]) for k in ("suCheTrenoQuesto", "suCheTrenoForse", "suCheTrenoUnoDi", "suCheTrenoNessuno")))
         if not t.trova(risposta, 60):
             visti = [v for x in t.schermo() for v in x[:2] if v]
             raise Problema("nessuna risposta; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
 
     def meta_strada():
-        scheda("schedaPerTe")()
-        t.tocca(T["gitaTitolo"], 3, scorri=6)
+        # Il passo prima è finito sui treni di una meta: un passo indietro e si è di nuovo in «Dove vado in giornata».
+        t.indietro()
+        if not t.trova(T["metaAggiungi"], 5):
+            scheda("schedaPerTe")()
+            t.tocca(T["gitaTitolo"], 3, scorri=6)
         t.tocca(T["metaAggiungi"], 15)
         t.scegli_stazione("pisa centrale", "Pisa Centrale")
         if not t.trova(T["metaTitolo"], 30):

@@ -28,6 +28,7 @@ import it.miotreno.core.schermate.rigaStazione
 import it.miotreno.core.stima.Posizione
 import it.miotreno.core.stima.Rilevamento
 import it.miotreno.core.stima.SuCheTreno
+import it.miotreno.core.stima.Tracciati
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Lingua
@@ -265,6 +266,26 @@ class CinqueFunzioniTest {
         // Lontano dai binari, o di notte, niente.
         assertEquals(emptyList(), numeri(Rilevamento(Posizione(42.0, 14.0), 0L, 50.0, null, null), ms(8, 55)))
         assertEquals(emptyList(), numeri(Rilevamento(meta, 0L, 50.0, null, null), ms(3, 0)))
+    }
+
+    /** Un Frecciarossa Termini–Napoli non ferma mai: si riconosce lungo la linea vera, che passa da Cassino a trenta chilometri dalla retta. */
+    @Test
+    fun laLineaVeraFraDueFermateLontane() {
+        val o = treniDiProva(
+            giorno, listOf(
+                StazioneDiProva("S09218", "Napoli Centrale", 40.8530, 14.2724, 10), StazioneDiProva("S08810", "Valmontone", 41.7770, 12.9180, 5), StazioneDiProva("S08816", "Frosinone", 41.6290, 13.3300, 5),
+                StazioneDiProva("S08822", "Ceprano", 41.5400, 13.5400, 5), StazioneDiProva("S08828", "Cassino", 41.4840, 13.8330, 5), StazioneDiProva("S08834", "Vairano", 41.3300, 14.1300, 5), StazioneDiProva("S09100", "Caserta", 41.0690, 14.3270, 5),
+            ),
+            listOf(CorsaDiProva("FR", 9405, listOf(0 to 480, 5 to 550)), CorsaDiProva("REG", 12, listOf(0 to 900, 6 to 940, 7 to 960, 8 to 975, 9 to 995, 10 to 1015, 11 to 1040, 5 to 1070))),
+        )
+        fun numeri(lat: Double, lon: Double, h: Int, m: Int) = SuCheTreno.candidati(o, Rilevamento(Posizione(lat, lon), ms(h, m), 50.0, null, null)).map { o.numero(it.corsa) }
+        assertEquals(listOf<Int?>(9405), numeri(41.4840, 13.8330, 8, 43))
+        // A Ostiense, tre chilometri e mezzo da Termini, non si è sul treno che parte da Termini.
+        assertEquals(emptyList(), numeri(41.8722, 12.4840, 8, 1))
+        assertEquals(listOf<Int?>(9405), numeri(41.9010, 12.5018, 8, 1))
+        // La linea, stazione per stazione.
+        val linea = Tracciati(o).percorsi(o.nodo("S08409")!!, o.nodo("S09218")!!).single().map { o.nodi[it].nome }
+        assertEquals(listOf("Roma Termini", "Valmontone", "Frosinone", "Ceprano", "Cassino", "Vairano", "Caserta", "Napoli Centrale"), linea)
     }
 
     @Test

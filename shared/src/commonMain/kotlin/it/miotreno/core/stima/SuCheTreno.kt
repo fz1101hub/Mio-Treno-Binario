@@ -69,6 +69,9 @@ object SuCheTreno {
         val ritardo: Double,
         /** La distanza dalla linea, rispetto a quella accettabile: da 0 a 1. */
         val lontano: Double,
+        /** I chilometri fatti dalla fermata prima e quelli che mancano alla prossima. */
+        val fatti: Double,
+        val mancano: Double,
     ) {
         val peso: Double get() = lontano * 0.6 + if (ritardo < 0) -ritardo / 3 else ritardo / 15
     }
@@ -110,12 +113,13 @@ object SuCheTreno {
         val sicuro = primo.third < SICURO && (controllati.size == 1 || controllati[1].third - primo.third > DISTACCO)
         val mostrati = if (sicuro) controllati.take(1) + controllati.drop(1).filter { it.third < 2 * SICURO } else controllati
         return EsitoSuCheTreno(
-            Testi.t(if (sicuro) Chiave.SU_CHE_TRENO_QUESTO else Chiave.SU_CHE_TRENO_UNO_DI),
+            Testi.t(if (sicuro) Chiave.SU_CHE_TRENO_QUESTO else if (mostrati.size == 1) Chiave.SU_CHE_TRENO_FORSE else Chiave.SU_CHE_TRENO_UNO_DI),
             mostrati.take(MASSIMO).map { (c, a, _) -> treno(o, c, a) }, null,
         )
     }
 
     private const val SICURO = 1.3
+    private const val IN_STAZIONE_KM = 0.7
     private const val DISTACCO = 0.6
 
     /** I treni dell'orario che adesso possono passare da qui, dal più probabile; uno solo per numero. */
@@ -126,6 +130,8 @@ object SuCheTreno {
         val nodi = o.nodi.size
         val x = DoubleArray(nodi) { (o.nodi[it].longitudine - r.dove.lon) * kx }
         val y = DoubleArray(nodi) { (o.nodi[it].latitudine - r.dove.lat) * ky }
+        val tracciati = tracciati(o)
+        val precisione = (r.precisioneMetri / 1000).coerceIn(0.0, 3.0)
         val inMoto = r.velocita != null && r.velocita > IN_MOTO_MS
         val fuori = HashMap<Int, Candidato>()
         // Dopo mezzanotte girano ancora i treni di ieri.
@@ -147,18 +153,23 @@ object SuCheTreno {
                     val dx = x[b] - x[a]
                     val dy = y[b] - y[a]
                     val lungo = sqrt(dx * dx + dy * dy)
-                    // I binari non vanno dritti: più lontane sono le fermate, più la linea si può allontanare dalla retta.
-                    val accettabile = 1.0 + (r.precisioneMetri / 1000).coerceIn(0.0, 3.0) + (lungo * 0.12).coerceAtMost(20.0)
-                    if (minOf(x[a], x[b]) > accettabile || maxOf(x[a], x[b]) < -accettabile || minOf(y[a], y[b]) > accettabile || maxOf(y[a], y[b]) < -accettabile) continue
-                    val f = if (lungo < 0.05) 0.0 else ((-x[a] * dx - y[a] * dy) / (lungo * lungo)).coerceIn(0.0, 1.0)
-                    val px = x[a] + f * dx
-                    val py = y[a] + f * dy
-                    val distanza = sqrt(px * px + py * py)
-                    if (distanza > accettabile) continue
+                    // Da lontano si guarda in fretta; poi, se le fermate sono distanti, dove passano davvero i binari.
+                    val largo = 1.5 + precisione + (lungo * 0.25).coerceAtMost(45.0)
+                    if (minOf(x[a], x[b]) > largo || maxOf(x[a], x[b]) < -largo || minOf(y[a], y[b]) > largo || maxOf(y[a], y[b]) < -largo) continue
+                    val dritto = punto(x[a], y[a], x[b], y[b], precisione)
+                    val p = if (lungo <= DRITTO_FINO_A) dritto else {
+                        val linee = tracciati.percorsi(a, b)
+                        // Le linee veloci corrono accanto a quella di sempre, qualche chilometro più in là, o tagliano dritto.
+                        val veloce = veloce(o.sigla(k))
+                        val sulla = linee.map { lungo(it, x, y, precisione, if (veloce) 7.0 else 1.0) }.minByOrNull { it.lontano }
+                        if (sulla != null && (sulla.lontano <= 1 || !veloce)) sulla else dritto
+                    }
+                    if (p.lontano > 1) continue
+                    val f = if (p.tutti < 0.05) 0.0 else p.fatti / p.tutti
                     val ritardo = minuto - (parte + f * (arriva - parte))
                     if (ritardo < -ANTICIPO_MASSIMO || ritardo > RITARDO_MASSIMO) continue
-                    if (inMoto && r.direzione != null && lungo > 0.5 && angolo(atan2(dx, dy) * 180 / PI, r.direzione) > 100) continue
-                    val c = Candidato(k, giorno, i, f, ritardo, distanza / accettabile)
+                    if (inMoto && r.direzione != null && p.tutti > 0.5 && angolo(atan2(p.dx, p.dy) * 180 / PI, r.direzione) > 100) continue
+                    val c = Candidato(k, giorno, i, f, ritardo, p.lontano, p.fatti, p.tutti - p.fatti)
                     if (migliore == null || c.peso < migliore.peso) migliore = c
                 }
                 val c = migliore ?: continue
@@ -169,10 +180,58 @@ object SuCheTreno {
         return fuori.values.sortedBy { it.peso }
     }
 
+    /** Fin qui fra una fermata e l'altra la linea si può pensare dritta. */
+    private const val DRITTO_FINO_A = 25.0
+
+    /** L'ultimo orario usato, con le strade già cercate. */
+    private var ultimi: Pair<Orario, Tracciati>? = null
+    private fun tracciati(o: Orario): Tracciati = ultimi?.takeIf { it.first === o }?.second ?: Tracciati(o).also { ultimi = o to it }
+
+    /** Dove si è lungo un tratto: i chilometri fatti su [tutti], verso dove va lì ([dx], [dy]) e quanto si è [lontano], da 0 a 1. */
+    private class Posto(val fatti: Double, val tutti: Double, val dx: Double, val dy: Double, val lontano: Double)
+
+    /**
+     * Il punto più vicino a qui (0, 0) sulla retta fra due fermate. Più ci si allontana dalle fermate, più la linea può allontanarsi dalla retta;
+     * accanto a una stazione si deve essere davvero lì, non in quella dall'altra parte della città. Se è un pezzo di una linea più lunga ([prima] e
+     * [dopo] sono gli altri chilometri), lontano dagli estremi se ne accettano [largo] in più.
+     */
+    private fun punto(ax: Double, ay: Double, bx: Double, by: Double, precisione: Double, prima: Double = 0.0, dopo: Double = 0.0, largo: Double = 0.0): Posto {
+        val dx = bx - ax
+        val dy = by - ay
+        val lungo = sqrt(dx * dx + dy * dy)
+        val f = if (lungo < 0.05) 0.0 else ((-ax * dx - ay * dy) / (lungo * lungo)).coerceIn(0.0, 1.0)
+        val px = ax + f * dx
+        val py = ay + f * dy
+        val dalle = minOf(f, 1 - f) * lungo
+        val accettabile = 1.0 + precisione + (lungo * 0.05).coerceAtMost(1.5) + minOf((lungo * 0.12).coerceAtMost(20.0), dalle * 0.6) +
+            minOf(largo, minOf(prima + f * lungo, dopo + (1 - f) * lungo) * 0.3)
+        return Posto(f * lungo, lungo, dx, dy, sqrt(px * px + py * py) / accettabile)
+    }
+
+    /** Come [punto], lungo le stazioni di una [linea]. */
+    private fun lungo(linea: IntArray, x: DoubleArray, y: DoubleArray, precisione: Double, largo: Double): Posto {
+        val tutti = (1 until linea.size).sumOf { i -> hypot(x[linea[i]] - x[linea[i - 1]], y[linea[i]] - y[linea[i - 1]]) }
+        var fatti = 0.0
+        var migliore: Posto? = null
+        for (i in 1 until linea.size) {
+            val a = linea[i - 1]
+            val b = linea[i]
+            val pezzo = hypot(x[b] - x[a], y[b] - y[a])
+            val p = punto(x[a], y[a], x[b], y[b], precisione, fatti, tutti - fatti - pezzo, largo)
+            if (migliore == null || p.lontano < migliore.lontano) migliore = Posto(fatti + p.fatti, tutti, p.dx, p.dy, p.lontano)
+            fatti += pezzo
+        }
+        return migliore!!
+    }
+
+    private fun hypot(a: Double, b: Double) = sqrt(a * a + b * b)
+
+    private fun tipo(sigla: String): TipoPreferenza = PreferenzeViaggio.tipoDi(Tappa("", "", 0L, 0L, "", "", sigla, NomiTreni.lungo(sigla), null))
+    private fun veloce(sigla: String): Boolean = tipo(sigla).let { it == TipoPreferenza.FRECCE || it == TipoPreferenza.ITALO }
+
     private fun angolo(a: Double, b: Double): Double = abs(((a - b) % 360 + 540) % 360 - 180)
 
-    private fun regionale(sigla: String): Boolean =
-        PreferenzeViaggio.tipoDi(Tappa("", "", 0L, 0L, "", "", sigla, NomiTreni.lungo(sigla), null)) == TipoPreferenza.REGIONALI
+    private fun regionale(sigla: String): Boolean = tipo(sigla) == TipoPreferenza.REGIONALI
 
     private fun tappa(o: Orario, c: Candidato): Tappa {
         val parte = Orario.istante(c.giorno, o.fermataPartenza[c.fermata])
@@ -210,13 +269,13 @@ object SuCheTreno {
         val da = NomiStazioni.bello(t.origine)
         val verso = NomiStazioni.bello(t.destinazione)
         val dove = when {
-            c.punto < 0.03 -> Testi.t(Chiave.SU_CHE_TRENO_A, da)
-            c.punto > 0.97 -> Testi.t(Chiave.SU_CHE_TRENO_A, verso)
+            c.fatti < IN_STAZIONE_KM -> Testi.t(Chiave.SU_CHE_TRENO_A, da)
+            c.mancano < IN_STAZIONE_KM -> Testi.t(Chiave.SU_CHE_TRENO_A, verso)
             else -> Testi.t(Chiave.SU_CHE_TRENO_FRA, da, verso)
         }
         // La prossima fermata, con il ritardo che si sa o quello che si vede da dove si è.
         val minuti = ritardo ?: c.ritardo.roundToInt().coerceAtLeast(0)
-        val alle = if (c.punto > 0.97) null else Testi.t(Chiave.SU_CHE_TRENO_PROSSIMA, OraRoma.oraMinuti(t.arrivoMs + minuti * 60_000L))
+        val alle = if (c.mancano < IN_STAZIONE_KM && c.fatti >= IN_STAZIONE_KM) null else Testi.t(Chiave.SU_CHE_TRENO_PROSSIMA, OraRoma.oraMinuti(t.arrivoMs + minuti * 60_000L))
         return TrenoPossibile(
             numero = o.numero(c.corsa) ?: 0, nome = "${t.categoria} ${t.numero}".trim(),
             verso = Testi.t(Chiave.PER_LUOGO, NomiStazioni.bello(o.nodi[o.fermataNodo[o.corsaPrima[c.corsa] + o.corsaFermate[c.corsa] - 1]].nome)),

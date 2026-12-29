@@ -286,7 +286,7 @@ final class PercorsoTest: XCTestCase {
         tocca("Cerca un treno per numero")
         tocca("Su che treno sono?", inizio: true)
         consenti()
-        let risposta = unoDi(["Sei su questo treno", "Potresti essere su uno", "Da qui adesso non passa"], secondi: 60)
+        let risposta = unoDi(["Sei su questo treno", "Potresti essere su", "Da qui adesso non passa"], secondi: 60)
         foto("su-che-treno-sono")
         XCTAssertNotNil(risposta, "nessuna risposta a «Su che treno sono?»")
         viva("su che treno sono")
