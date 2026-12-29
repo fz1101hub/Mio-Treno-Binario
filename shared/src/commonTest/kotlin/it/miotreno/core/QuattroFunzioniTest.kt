@@ -2,10 +2,13 @@ package it.miotreno.core
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
 import it.miotreno.core.citta.PortaAPorta
 import it.miotreno.core.dati.TrenoPreferito
+import it.miotreno.core.fonti.ErroreFonte
+import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.LeFrecce
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
@@ -20,6 +23,7 @@ import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
 import it.miotreno.core.risultati.TempoCambio
 import it.miotreno.core.schermate.PassandoPer
+import it.miotreno.core.schermate.Preferiti
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SostaViaggio
 import it.miotreno.core.schermate.righeSalvate
@@ -134,6 +138,17 @@ class QuattroFunzioniTest {
         assertEquals("Il tuo treno delle 17:40 da Roma Termini oggi non risulta in viaggio.", p(null)?.testo)
         // Già partito: non serve più.
         assertNull(p(andamento(18, partito = true)))
+    }
+
+    /** Italo risponde «vuoto» anche per un treno che parte fra due ore: non vuol dire che oggi non circola. */
+    @Test
+    fun unItaloNonAncoraPartitoNonENonCircola() = runTest {
+        withContext(Dispatchers.Default) {
+            val vuoto = HttpClient(MockEngine { respond("""{"IsEmpty":true}""") })
+            val vt = ViaggiaTreno(vuoto, Italo(vuoto))
+            val italo = TrenoPreferito(9969, "ITA 9969", "7:52", roma, latina)
+            assertTrue(runCatching { Preferiti.andamento(vt, italo) }.exceptionOrNull() is ErroreFonte)
+        }
     }
 
     @Test
