@@ -1,5 +1,1 @@
-156:TempoRealeVeroTest[jvm] > viaggiaTrenoRisponde[jvm] FAILED
-161:> Task :shared:jvmTest FAILED
-168:* What went wrong:
-205:Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/build/reports/tests/jvmTest/index.html
-322:BUILD FAILED in 1m 7s
+160:BUILD SUCCESSFUL in 3m 2s

@@ -1,25 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:02:16.652Z" hostname="ip-10-0-136-240" time="11.626">
+<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:04:48.143Z" hostname="runnervmee2he" time="38.577">
   <properties/>
-  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="2.56"/>
-  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="9.031"/>
+  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="12.875"/>
+  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="25.668"/>
   <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="0.034"/>
-  <system-out><![CDATA[S05043: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S05043/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S01700: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S01700/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S08409: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S08409/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S06421: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S06421/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S09218: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S09218/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S00219: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S00219/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S02581: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S02581/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S08209: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S08209/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S07104: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S07104/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-S11119: ViaggiaTreno non raggiungibile: ViaggiaTreno risponde 403 a arrivi/S11119/Tue%20Dec%2029%202026%2004%3A02%3A00%20GMT%2B0100
-Su che treno sono: 0 primi e 0 mostrati su 0
-PAVIA → MILANO CENTRALE entro le 9:30 in 3.1 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710 // 7:53–8:26 IC 652
-ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 2.2 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
-RIMINI → BOLOGNA CENTRALE entro le 9:30 in 0.9 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804 // 7:03–8:10 FR 9802 // 6:38–7:46 Regionale 3936 // 6:15–7:33 Regionale 17438
-ORTE → ROMA TERMINI entro le 13:0 in 1.0 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:48 Regionale 4099+Regionale 23258+Regionale 12589 [L'ultimo comodo, arrivi 1h 12m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima] // 9:00–9:55 IC 533 // 8:18–9:00 IC 531 // 8:05–8:57 RV 4721
-Arrivo entro: 0 giusti su 0
+  <system-out><![CDATA[ICN 754 fra Pesaro e Rimini, ritardo 3: posto 1 in 5541 ms, «Sei su questo treno» Intercity Notte 754 per Torino Porta Nuova 3
+ICN 754 fra Pesaro e Rimini, ritardo 3: posto 1 in 546 ms, «Sei su questo treno» Intercity Notte 754 per Torino Porta Nuova 3
+REG 23572 fra Brindisi e Ostuni, ritardo 2: posto 1 in 2520 ms, «Sei su questo treno» Regionale 23572 per Bari Centrale 2
+Su che treno sono: 3 primi e 3 mostrati su 3
+PAVIA → MILANO CENTRALE entro le 9:30 in 4.1 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
+ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 4.1 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
+RIMINI → BOLOGNA CENTRALE entro le 9:30 in 2.8 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
+ORTE → ROMA TERMINI entro le 13:0 in 2.7 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
+Arrivo entro: 4 giusti su 4
 ROMA TERMINI → ORTE: non si sa
 MILANO CENTRALE → PAVIA: non si sa
 BOLOGNA CENTRALE → RIMINI: non si sa

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="GiteTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:02:28.471Z" hostname="ip-10-0-136-240" time="0.003">
+<testsuite name="GiteTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:05:26.950Z" hostname="runnervmee2he" time="0.003">
   <properties/>
   <testcase name="iGiorniDaScegliere[jvm]" classname="it.miotreno.core.GiteTest" time="0.001"/>
   <testcase name="andataERitornoDiretti[jvm]" classname="it.miotreno.core.GiteTest" time="0.001"/>
