@@ -330,6 +330,9 @@ Altre quattro dello stesso giorno («Sviluppa tutto»), anche queste dentro pagi
   `RicercaSoluzioni.cercaVia` cerca i due pezzi e `PassandoPer.combina` li mette insieme, con l'ultimo treno utile per arrivare alla tappa e il primo che
   arriva dopo la sosta. «Di passaggio» un treno che prosegue resta uno solo. `Soluzione.sosta` dice dove ci si ferma: non è un cambio e non è mai «a rischio».
   Non si combina con «Arrivo entro».
+  I due pezzi si chiedono insieme (`RicercaSoluzioni.conTappa`): quando si arriva alla tappa e quanto è fitta la linea dopo lo dice intanto l'orario sul
+  telefono. In fila, le richieste a lefrecce.it facevano aspettare dieci secondi; così due o tre più di una ricerca normale.
+- **Treni preferiti, Italo**: il servizio di Italo conosce solo i treni già in viaggio. Prima della partenza è «non si sa»; «Non circola» lo dice solo l'orario.
 - `QuattroVeroTest` (solo in CI) prova viaggi con una tappa e treno di sempre con le fonti vere.
 
 Idee sconsigliate e lasciate fuori: treni affollati, avvisi sui prezzi, mappa dei treni in movimento.
