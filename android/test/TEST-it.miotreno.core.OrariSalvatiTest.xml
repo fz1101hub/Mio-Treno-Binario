@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="OrariSalvatiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:29:28.054Z" hostname="ip-10-0-141-117" time="0.009">
+<testsuite name="OrariSalvatiTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:37:46.706Z" hostname="runnervmee2he" time="0.011">
   <properties/>
-  <testcase name="salvaRiapriERinomina[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.005"/>
+  <testcase name="salvaRiapriERinomina[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.007"/>
   <testcase name="massimo[jvm]" classname="it.miotreno.core.OrariSalvatiTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

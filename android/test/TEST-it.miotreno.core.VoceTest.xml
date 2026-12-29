@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="VoceTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:32:18.150Z" hostname="ip-10-0-141-117" time="0.003">
+<testsuite name="VoceTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:40:21.609Z" hostname="runnervmee2he" time="0.003">
   <properties/>
-  <testcase name="allUna[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
-  <testcase name="quandoUscire[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
+  <testcase name="allUna[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
+  <testcase name="quandoUscire[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
   <testcase name="comeNellaTavola[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
   <testcase name="versi[jvm]" classname="it.miotreno.core.VoceTest" time="0.0"/>
   <testcase name="soppressoProponeQuelloDopo[jvm]" classname="it.miotreno.core.VoceTest" time="0.001"/>
