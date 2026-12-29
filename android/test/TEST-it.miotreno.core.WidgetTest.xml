@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="WidgetTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:25:22.241Z" hostname="runnervmee2he" time="0.002">
+<testsuite name="WidgetTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T16:59:51.858Z" hostname="runnervmee2he" time="0.002">
   <properties/>
   <testcase name="leScelteRestano[jvm]" classname="it.miotreno.core.WidgetTest" time="0.001"/>
   <testcase name="siAggiornaNelleOreDeiPendolari[jvm]" classname="it.miotreno.core.WidgetTest" time="0.001"/>
