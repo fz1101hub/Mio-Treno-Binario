@@ -1204,6 +1204,22 @@ class SchermateTest {
         )
     }
 
+    /** Un Frecciarossa soppresso: le alternative sono solo di Trenitalia, e si passa dal personale. */
+    @Test
+    fun pianoBPrenotato() = foto("M3-PianoB-Freccia", null) {
+        ContenutoPianoB(
+            PaginaPianoB(
+                "Frecciarossa 9535 soppresso", "Partenza delle 16:05 · martedì 29 dicembre", true, "Per arrivare a Napoli Centrale",
+                listOf(
+                    OpzionePianoB("1", "16:25 → 17:38", "+20 min sul previsto", "Frecciarossa 9425 · binario 7 · in orario", null, true, 0),
+                    OpzionePianoB("2", "16:26 → 18:31", "+1h 13m sul previsto", "Intercity 591 · binario 11 · in orario", null, true, 0),
+                ),
+                "", Testi.t(Chiave.ALTRO_TRENO_CHIEDI),
+            ),
+            scelta = "1", caricamento = false, errore = false, segui = "Segui il Frecciarossa 9425", azioni = AzioniPianoB(),
+        )
+    }
+
     @Test
     fun pianoB() = foto("M3-PianoB", null) {
         ContenutoPianoB(

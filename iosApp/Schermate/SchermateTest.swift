@@ -471,9 +471,26 @@ final class SchermateTest: XCTestCase {
                         OpzionePianoB(chiave: "3", orari: "8:15 → 8:33", sulPrevisto: "+4 min sul previsto", mezzo: "Metro B da Piramide · 4 min a piedi", valido: "Serve un biglietto ATAC", vale: false, ritardo: nil, inCitta: true),
                         OpzionePianoB(chiave: "2", orari: "8:42 → 8:59", sulPrevisto: "+30 min sul previsto", mezzo: "Regionale 3220 · binario 5 · in orario", valido: "Vale il tuo abbonamento", vale: true, ritardo: self.k(0), inCitta: false),
                     ],
-                    messaggio: ""
+                    messaggio: "", nota: nil
                 ),
                 scelta: "1", segui: "Segui il Regionale 3216"
+            )
+        }
+    }
+
+    /// Un Frecciarossa soppresso: le alternative sono solo di Trenitalia, e si passa dal personale.
+    func testPianoBPrenotato() {
+        dentro("iOS-PianoB-Freccia", t(.pianoTitolo)) {
+            ContenutoPianoB(
+                p: PaginaPianoB(
+                    titolo: "Frecciarossa 9535 soppresso", sotto: "Partenza delle 16:05 · martedì 29 dicembre", soppresso: true, verso: "Per arrivare a Napoli Centrale",
+                    opzioni: [
+                        OpzionePianoB(chiave: "1", orari: "16:25 → 17:38", sulPrevisto: "+20 min sul previsto", mezzo: "Frecciarossa 9425 · binario 7 · in orario", valido: nil, vale: true, ritardo: self.k(0), inCitta: false),
+                        OpzionePianoB(chiave: "2", orari: "16:26 → 18:31", sulPrevisto: "+1h 13m sul previsto", mezzo: "Intercity 591 · binario 11 · in orario", valido: nil, vale: true, ritardo: self.k(0), inCitta: false),
+                    ],
+                    messaggio: "", nota: t(.altroTrenoChiedi)
+                ),
+                scelta: "1", segui: "Segui il Frecciarossa 9425"
             )
         }
     }

@@ -102,6 +102,7 @@ fun ContenutoPianoB(v: PaginaPianoB?, scelta: String?, caricamento: Boolean, err
                 )
             } else {
                 for (o in v.opzioni) SchedaOpzione(o, o.chiave == scelta) { azioni.onScegli(o.chiave) }
+                v.nota?.let { Text(it, style = stile(14, colore = p.testo), modifier = Modifier.padding(horizontal = 2.dp)) }
                 if (segui != null) PulsantePienoLargo(segui, azioni.onSegui)
             }
             GruppoRighe { RigaVoce(Testi.t(Chiave.PIANO_MAPPE), Testi.t(Chiave.PIANO_MAPPE_NOTA), true, onClick = azioni.onMappe) }

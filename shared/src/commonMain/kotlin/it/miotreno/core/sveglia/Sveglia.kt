@@ -12,6 +12,7 @@ import it.miotreno.core.schermate.Avvisi
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.AltroTreno
 import it.miotreno.core.tratte.OrarioTratta
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
@@ -182,11 +183,13 @@ object Sveglia {
             } else {
                 emptyList()
             }
-            // Uno prima che non si può prendere nemmeno anticipando al massimo non serve; uno soppresso anche lui, nemmeno.
-            val prima = soluzioni
+            // Uno prima che non si può prendere nemmeno anticipando al massimo non serve; uno soppresso anche lui, nemmeno; e nemmeno uno su cui il
+            // biglietto non vale. Se il treno c'è ma è prenotato, non si può prendere quello prima.
+            val mio = listOf(AltroTreno.tappa(imp.sigla.ifBlank { imp.treno.orEmpty() }))
+            val prima = if (!soppresso && AltroTreno.prenotato(mio)) null else soluzioni
                 .filter { it.partenzaMs in partenza - imp.anticipoSciopero * 60_000L until partenza && it.tratte.firstOrNull()?.numero != numero }
                 .sortedByDescending { it.partenzaMs }
-                .firstOrNull { s -> circola(viaggiaTreno, s) }
+                .firstOrNull { s -> AltroTreno.vale(mio, s.tratte) && circola(viaggiaTreno, s) }
             val persa = !soppresso && soluzioni
                 .firstOrNull { it.tratte.size > 1 && it.tratte.first().numero == numero }
                 ?.let { s ->
@@ -197,7 +200,8 @@ object Sveglia {
             if (soppresso || persa) {
                 if (prima != null) {
                     saltaDi = ((partenza - prima.partenzaMs) / 60_000L).toInt()
-                    motivo = Testi.t(if (persa) Chiave.SVEGLIA_COINCIDENZA else Chiave.SVEGLIA_SOPPRESSO, imp.treno ?: imp.sigla, prima.partenza)
+                    motivo = Testi.t(if (persa) Chiave.SVEGLIA_COINCIDENZA else Chiave.SVEGLIA_SOPPRESSO, imp.treno ?: imp.sigla, prima.partenza) +
+                        if (AltroTreno.prenotato(mio)) " " + Testi.t(Chiave.ALTRO_TRENO_CHIEDI) else ""
                 } else if (soppresso) {
                     motivo = Testi.t(Chiave.SVEGLIA_SOPPRESSO_SENZA, imp.treno ?: imp.sigla)
                 }

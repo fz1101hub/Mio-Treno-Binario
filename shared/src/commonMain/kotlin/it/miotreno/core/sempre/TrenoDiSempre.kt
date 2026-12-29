@@ -17,6 +17,7 @@ import it.miotreno.core.tempo.partenzaPrevista
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.testi.TestoRitardo
+import it.miotreno.core.tratte.AltroTreno
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
@@ -183,12 +184,16 @@ object TrenoDiSempre {
     private suspend fun alternativa(viaggiaTreno: ViaggiaTreno, leFrecce: LeFrecce, t: TrenoPreferito, p: Problema, adessoMs: Long): String? {
         val da = t.da ?: return null
         val a = t.a ?: return null
-        fun va(s: Soluzione, ritardo: Int) = s.tratte.isNotEmpty() && s.tratte.none { it.numero == t.numero } && partenzaPrevista(s.partenzaMs, ritardo) > adessoMs + 3 * MINUTO &&
+        // Su un altro treno si deve poter salire: con una Freccia o un Italo in ritardo di venti minuti no.
+        val mio = listOf(AltroTreno.tappa(t.sigla))
+        if (p.ritardo != null && p.ritardo < AltroTreno.soglia(mio, 0)) return null
+        val parte = partenza(t, OGNI_GIORNO, adessoMs, 0) ?: adessoMs
+        fun va(s: Soluzione, ritardo: Int) = AltroTreno.vale(mio, s.tratte) && s.tratte.none { it.numero == t.numero } && partenzaPrevista(s.partenzaMs, ritardo) > adessoMs + 3 * MINUTO &&
             (p.ritardo == null || p.arrivoMs != null && s.arrivoMs + ritardo * MINUTO < p.arrivoMs)
         return withTimeoutOrNull(5_000L) {
             try {
                 // Che treni ci sono lo dice subito l'orario sul telefono; che ci siano davvero, ViaggiaTreno. Senza orario si cerca su lefrecce.it.
-                val telefono = withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(da.codice, a.codice, adessoMs) }.orEmpty().filter { it.cambi <= 1 && va(it, 0) }.take(4)
+                val telefono = withContext(Dispatchers.Default) { ProssimiTreni.calcolo?.soluzioni(da.codice, a.codice, adessoMs) }.orEmpty().filter { it.cambi <= 1 && va(it, 0) }.take(5)
                 if (telefono.isNotEmpty()) coroutineScope {
                     telefono.map { s -> async { s to s.tratte.map { vivo(viaggiaTreno, it) } } }.awaitAll()
                         .firstOrNull { (s, pezzi) -> pezzi.all { it != null } && va(s, pezzi.first()?.ritardo ?: 0) }?.first
@@ -198,7 +203,9 @@ object TrenoDiSempre {
             } catch (e: Exception) {
                 null
             }
-        }?.let { s -> Testi.t(Chiave.SEMPRE_ALTERNATIVA, s.partenza, s.tratte.first().nomeTreno) }
+        }?.let { s ->
+            Testi.t(if (AltroTreno.prenotato(mio)) Chiave.SEMPRE_CHIEDI else Chiave.SEMPRE_ALTERNATIVA, s.partenza, s.tratte.first().nomeTreno) + " " + AltroTreno.nota(mio, parte, adessoMs)
+        }
     }
 
     /** Il treno di [tappa], se ViaggiaTreno lo conosce e ferma davvero dove si sale e dove si scende. */

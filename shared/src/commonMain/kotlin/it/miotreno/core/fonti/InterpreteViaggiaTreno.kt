@@ -108,7 +108,9 @@ object InterpreteViaggiaTreno {
         val tipoTreno = o.testo("tipoTreno")
         return Andamento(
             numero = numero,
-            categoria = (o.testo("categoria") ?: o.testo("categoriaDescrizione") ?: "").trim(),
+            // Per le Frecce «categoria» è vuota: la sigla è nella descrizione, o davanti al numero («FR 9539»).
+            categoria = listOf(o.testo("categoria"), o.testo("categoriaDescrizione"), o.testo("compNumeroTreno")?.takeWhile { !it.isDigit() })
+                .firstOrNull { !it.isNullOrBlank() }.orEmpty().trim(),
             origine = o.testo("origine") ?: fermate.firstOrNull()?.nome ?: "",
             destinazione = o.testo("destinazione") ?: fermate.lastOrNull()?.nome ?: "",
             ritardo = o.intero("ritardo") ?: 0,

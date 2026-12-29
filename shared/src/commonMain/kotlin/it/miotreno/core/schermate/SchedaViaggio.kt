@@ -19,6 +19,7 @@ import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.AltroTreno
 import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
 
@@ -71,7 +72,7 @@ object ViaggioConCambio {
                 Testi.t(Chiave.CO2_BREVE, (km * CO2_TRENO_KM).roundToInt().toString(), (km * CO2_AUTO_KM).roundToInt().toString())
             }
         }
-        // «Se la perdi»: il primo treno dopo quello del cambio, dalla stazione del cambio alla destinazione.
+        // «Se la perdi»: il primo treno su cui si può salire dopo quello del cambio, dalla stazione del cambio alla destinazione.
         val alternative = mutableMapOf<Int, Soluzione>()
         v.coincidenze.forEachIndexed { i, c ->
             if (c.stato == StatoCoincidenza.RISCHIO || c.stato == StatoCoincidenza.PERSA) {
@@ -80,7 +81,7 @@ object ViaggioConCambio {
                     val idDa = leFrecce.cercaLocalita(c.stazione).firstOrNull()?.id
                     val idA = leFrecce.cercaLocalita(s.tratte.last().destinazione).firstOrNull()?.id
                     if (idDa == null || idA == null) null
-                    else leFrecce.soluzioni(idDa, idA, dopo + 60_000L).firstOrNull { it.partenzaMs > dopo }
+                    else leFrecce.soluzioni(idDa, idA, dopo + 60_000L).firstOrNull { it.partenzaMs > dopo && AltroTreno.vale(listOf(s.tratte[i + 1]), it.tratte) }
                 }?.let { alternative[i] = it }
             }
         }
@@ -105,7 +106,7 @@ object ViaggioConCambio {
             cambi = tratti.drop(1).mapIndexed { i, t ->
                 CambioViaggio(
                     t.cambio ?: FasciaCambio(StatoCoincidenza.ORARIO, Testi.t(Chiave.CAMBIO_A, NomiStazioni.bello(s.tratte[i].destinazione)), "", null),
-                    alternative[i]?.let { alt -> Testi.t(Chiave.SE_LA_PERDI, nomeTreno(alt), alt.partenza) },
+                    alternative[i]?.let { alt -> AltroTreno.seLaPerdi(s.tratte[i], s.tratte[i + 1], s.sosta == i + 1, alt) },
                 )
             },
         )

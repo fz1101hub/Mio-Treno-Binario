@@ -138,6 +138,8 @@ class QuattroVeroTest {
             val scelta = tutti.copy(treni = preferiti.map { it.numero }.toSet())
             val inizio = System.nanoTime()
             val esito = TrenoDiSempre.controlla(viaggiaTreno, leFrecce, preferiti, scelta, null, null, adesso)
+            // Le Frecce hanno la loro sigla anche nell'andamento.
+            println("$nome, sigle: " + righe.take(6).map { r -> "${r.sigla} = «${runCatching { viaggiaTreno.andamento(r.codiceOrigine, r.numero, r.dataPartenzaMs).categoria }.getOrNull()}»" })
             println("$nome: ${righe.size} treni in ${(System.nanoTime() - inizio) / 1_000_000} ms, ${esito.avvisi.size} avvisi")
             for (r in righe) {
                 val a = esito.avvisi.firstOrNull { it.numero == r.numero }

@@ -142,7 +142,7 @@ class CinqueVeroTest {
                 val da = o.nodo(prima.codice)?.let { o.nodi[it] } ?: continue
                 val verso = o.nodo(prossima.codice)?.let { o.nodi[it] } ?: continue
                 // Dove le fermate sono lontane la linea non è dritta: il punto si prende lungo le stazioni in mezzo (l'alta velocità invece taglia).
-                val linea = if (a.categoria.isBlank()) null else Tracciati(o).percorsi(o.nodo(prima.codice)!!, o.nodo(prossima.codice)!!).firstOrNull()?.map { o.nodi[it] }?.takeIf { it.size > 2 }
+                val linea = if (a.categoria.startsWith("F")) null else Tracciati(o).percorsi(o.nodo(prima.codice)!!, o.nodo(prossima.codice)!!).firstOrNull()?.map { o.nodi[it] }?.takeIf { it.size > 2 }
                 val dove = lungo(linea ?: listOf(da, verso), f)
                 val inizio = System.nanoTime()
                 val r = Rilevamento(dove, adesso, 80.0, null, null)

@@ -333,6 +333,11 @@ Altre quattro dello stesso giorno («Sviluppa tutto»), anche queste dentro pagi
   I due pezzi si chiedono insieme (`RicercaSoluzioni.conTappa`): quando si arriva alla tappa e quanto è fitta la linea dopo lo dice intanto l'orario sul
   telefono. In fila, le richieste a lefrecce.it facevano aspettare dieci secondi; così due o tre più di una ricerca normale.
 - **Treni preferiti, Italo**: il servizio di Italo conosce solo i treni già in viaggio. Prima della partenza è «non si sa»; «Non circola» lo dice solo l'orario.
+- **Su quale altro treno si può salire** (`AltroTreno`, segnalato da Francesca il 29 dicembre): su Frecce, Intercity e Italo il biglietto vale solo per il
+  treno prenotato. Un altro treno si propone solo se il proprio è soppresso o ha almeno un'ora di ritardo, solo della stessa impresa, e dicendo di
+  chiederlo al personale. Per un regionale, solo altri regionali, con il promemoria del biglietto digitale (l'ora si cambia fino alla partenza). Vale per
+  Piano B, treno di sempre, riepilogo, voce, sveglia e «Se la perdi». Fonti: offerte commerciali, assistenza e «Viaggiare con il Regionale» su trenitalia.com.
+- ViaggiaTreno lascia vuota la categoria delle Frecce nell'andamento: la sigla si prende dalla descrizione o dal numero composto.
 - `QuattroVeroTest` e `CinqueVeroTest` (solo in CI) provano le funzioni nuove con le fonti vere. `jvmTest` non usa mai i risultati salvati da Gradle: con
   la stessa versione dava per buone le prove di ore prima. Per rifarle: `gh workflow run android.yml --ref main`.
 - Provate il pomeriggio del 29 dicembre, con i treni in viaggio: «Il treno di sempre» 0 falsi allarmi su 124 treni e, corretta Bologna, tutti i ritardi detti (7 su 81 treni); «Su che treno

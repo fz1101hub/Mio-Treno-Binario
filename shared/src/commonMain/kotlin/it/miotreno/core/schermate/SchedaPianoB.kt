@@ -18,6 +18,7 @@ import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.testi.TestoRitardo
+import it.miotreno.core.tratte.AltroTreno
 import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
@@ -51,6 +52,8 @@ data class PaginaPianoB(
     val opzioni: List<OpzionePianoB>,
     /** Il testo di «Avvisa che tardi», con la prima alternativa. */
     val messaggio: String,
+    /** Che cosa fare del biglietto prima di salire su un altro treno; null se non serve. */
+    val nota: String? = null,
 )
 
 /** Il Piano B aperto da una notifica: la tratta e il treno che seguivi. */
@@ -61,13 +64,13 @@ object SchedaPianoB {
     const val QUANTE = 3
 
     /**
-     * Dove porta l'avviso di un treno seguito soppresso o con almeno mezz'ora di ritardo: «codice|nome|codice|nome|numero»,
+     * Dove porta l'avviso di un treno seguito soppresso o molto in ritardo ([PianoB.serve]): «codice|nome|codice|nome|numero»,
      * da dove sali a dove scendi. null se il Piano B non serve.
      */
     fun indirizzo(treno: TrenoSeguito, a: Andamento): String? {
         val da = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
         val fine = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull() ?: return null
-        if (!a.soppresso && !da.soppressa && !fine.soppressa && a.ritardo < PianoB.SOGLIA_MINUTI) return null
+        if (!a.soppresso && !da.soppressa && !fine.soppressa && a.ritardo < AltroTreno.soglia(listOf(AltroTreno.tappa(a.categoria.ifBlank { treno.sigla })), PianoB.SOGLIA_MINUTI)) return null
         return listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()).joinToString("|")
     }
 
@@ -75,7 +78,7 @@ object SchedaPianoB {
     fun invito(treno: TrenoSeguito, a: Andamento): String? {
         if (indirizzo(treno, a) == null) return null
         val nome = "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()
-        return if (a.ritardo >= PianoB.SOGLIA_MINUTI && !a.soppresso) Testi.t(Chiave.PIANO_RITARDO, nome, a.ritardo.toString()) else Testi.t(Chiave.PIANO_SOPPRESSO, nome)
+        return if (a.ritardo >= PianoB.SOGLIA_MINUTI && !a.soppresso && Seguito.fermata(a, treno.sali)?.soppressa != true && Seguito.fermata(a, treno.scendi)?.soppressa != true) Testi.t(Chiave.PIANO_RITARDO, nome, a.ritardo.toString()) else Testi.t(Chiave.PIANO_SOPPRESSO, nome)
     }
 
     fun daIndirizzo(testo: String): ApriPianoB? {
@@ -110,8 +113,8 @@ object SchedaPianoB {
         return ProssimiTreni.fra(a, da, fine)
     }
 
-    /** Serve un Piano B: il primo treno è soppresso o ha almeno mezz'ora di ritardo. */
-    fun serve(treni: List<ProssimoTreno>): Boolean = treni.firstOrNull()?.let { it.soppresso || (it.ritardo ?: 0) >= PianoB.SOGLIA_MINUTI } == true
+    /** Serve un Piano B: il primo treno è soppresso, o così in ritardo che si può prenderne un altro. */
+    fun serve(treni: List<ProssimoTreno>): Boolean = treni.firstOrNull()?.let(PianoB::serve) == true
 
     /** «Il treno delle 8:12 è soppresso», per la scheda in Partenze; null se non serve. */
     fun invito(treni: List<ProssimoTreno>): String? {
@@ -119,10 +122,10 @@ object SchedaPianoB {
         return if (primo.soppresso) Testi.t(Chiave.PIANO_SOPPRESSO, nome(primo)) else Testi.t(Chiave.PIANO_RITARDO, nome(primo), (primo.ritardo ?: 0).toString())
     }
 
-    /** Le alternative utili: regolari e, se il primo treno prima o poi parte, solo quelle che arrivano prima di lui. */
+    /** Le alternative utili: su cui si può salire, regolari e, se il primo treno prima o poi parte, solo quelle che arrivano prima di lui. */
     fun alternative(treni: List<ProssimoTreno>): List<ProssimoTreno> {
         val primo = treni.firstOrNull() ?: return emptyList()
-        return treni.drop(1).filter { !it.soppresso && (primo.soppresso || arrivo(it) < arrivo(primo)) }.take(QUANTE)
+        return treni.drop(1).filter { !it.soppresso && PianoB.vale(primo, it) && (primo.soppresso || arrivo(it) < arrivo(primo)) }.take(QUANTE)
     }
 
     /**
@@ -181,6 +184,9 @@ object SchedaPianoB {
             messaggio = if (arrivoScelta == null) Testi.t(Chiave.PIANO_MESSAGGIO_SOLO, invito) else {
                 Testi.t(Chiave.PIANO_MESSAGGIO, invito, OraRoma.oraMinuti(arrivoScelta))
             },
+            // Con l'abbonamento regionale si sale e basta.
+            nota = if (alternative.isEmpty() || abbonamento != null && !AltroTreno.prenotato(primo.soluzione.tratte)) null
+            else AltroTreno.nota(primo.soluzione.tratte, primo.soluzione.partenzaMs, adessoMs),
         )
     }
 }

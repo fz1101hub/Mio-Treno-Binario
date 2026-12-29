@@ -186,7 +186,7 @@ class QuattroFunzioniTest {
             suspend fun guarda(detti: String?) = TrenoDiSempre.controlla(vt, LeFrecce(HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) })), listOf(t), scelta, null, detti, adesso)
             val esito = guarda(null)
             assertEquals(
-                "Il tuo treno delle ${OraRoma.oraMinuti(parte(100))} da Roma Termini oggi è soppresso. Puoi prendere quello delle ${OraRoma.oraMinuti(parte(103))}, Regionale 103.",
+                "Il tuo treno delle ${OraRoma.oraMinuti(parte(100))} da Roma Termini oggi è soppresso. Puoi prendere quello delle ${OraRoma.oraMinuti(parte(103))}, Regionale 103. Con il biglietto digitale cambia prima l'orario, entro le ${OraRoma.oraMinuti(parte(100))}.",
                 esito.avvisi.single().testo,
             )
             // Detto una volta, basta.

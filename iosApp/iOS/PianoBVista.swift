@@ -28,6 +28,7 @@ struct ContenutoPianoB: View {
                             Button { onScegli(o.chiave) } label: { riga(o, o.chiave == scelta) }.buttonStyle(.plain)
                         }
                     }
+                    if let nota = p.nota { Text(nota).font(.subheadline).foregroundStyle(Binario.testo).padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading) }
                     if let segui { PulsantePrimario(testo: segui, azione: onSegui).padding(.top, 8) }
                 }
                 GruppoRighe {
