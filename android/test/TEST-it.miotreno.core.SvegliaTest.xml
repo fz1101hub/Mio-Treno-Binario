@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SvegliaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:46:53.247Z" hostname="runnervmee2he" time="0.012">
+<testsuite name="SvegliaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T04:22:35.922Z" hostname="runnervmee2he" time="0.013">
   <properties/>
   <testcase name="loScioperoToccaSoloIlMattinoGiusto[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.004"/>
-  <testcase name="fasciaGarantita[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
+  <testcase name="fasciaGarantita[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.0"/>
   <testcase name="impostazioni[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.0"/>
   <testcase name="anticipoESciopero[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
   <testcase name="prossimaSveglia[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.0"/>

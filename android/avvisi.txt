@@ -16,3 +16,5 @@
 128:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaDettaglio.kt:132:38 Unnecessary safe call on a non-null receiver of type 'Andamento'.
 129:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/schermate/SchedaSveglia.kt:73:39 Condition is always 'true'.
 130:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonMain/kotlin/it/miotreno/core/sempre/TrenoDiSempre.kt:43:75 Redundant creation of Json format. Creating instances for each use can be slow.
+145:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonTest/kotlin/it/miotreno/core/AbbonamentoTest.kt:154:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+146:w: file:///home/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/shared/src/commonTest/kotlin/it/miotreno/core/FermateTest.kt:350:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RischioStrada'.

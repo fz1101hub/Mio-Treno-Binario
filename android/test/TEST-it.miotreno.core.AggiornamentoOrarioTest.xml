@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AggiornamentoOrarioTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:44:54.312Z" hostname="runnervmee2he" time="0.182">
+<testsuite name="AggiornamentoOrarioTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-29T04:19:30.229Z" hostname="runnervmee2he" time="0.555">
   <properties/>
-  <testcase name="rifiutatoOAltroFormato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.169"/>
-  <testcase name="nuovoSeVaBene[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.011"/>
-  <testcase name="fileRovinato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.001"/>
-  <testcase name="gliIndirizziDeiDatiSonoQuelliDelFormatoCheSiLegge[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.0"/>
-  <testcase name="impronte[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.001"/>
+  <testcase name="rifiutatoOAltroFormato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.514"/>
+  <testcase name="nuovoSeVaBene[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.036"/>
+  <testcase name="fileRovinato[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.003"/>
+  <testcase name="gliIndirizziDeiDatiSonoQuelliDelFormatoCheSiLegge[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.002"/>
+  <testcase name="impronte[jvm]" classname="it.miotreno.core.AggiornamentoOrarioTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="InterpreteTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:45:44.148Z" hostname="runnervmee2he" time="0.003">
+<testsuite name="InterpreteTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T04:21:14.480Z" hostname="runnervmee2he" time="0.006">
   <properties/>
   <testcase name="tabellonePartenze[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
   <testcase name="tabelloneVuotoOStorto[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
-  <testcase name="elencoStazioniConCoordinate[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
+  <testcase name="elencoStazioniConCoordinate[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.004"/>
   <testcase name="nomiBelli[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
   <testcase name="corseTrovate[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
   <testcase name="andamento[jvm]" classname="it.miotreno.core.InterpreteTest" time="0.0"/>
