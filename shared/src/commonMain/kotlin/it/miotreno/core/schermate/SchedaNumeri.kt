@@ -52,6 +52,7 @@ data class PaginaAnno(
     val record: List<RigaRecord>,
     val vuoto: Boolean,
     val anno: Int,
+    val nota: String,
 )
 
 object Numeri {
@@ -77,8 +78,8 @@ object Numeri {
         Testi.t(Chiave.STAT_IN_ORARIO_NOTA, (r.percentualeInOrario ?: 0).toString()), ColoreNumeri.BUONO,
     )
 
-    private fun co2(r: RiepilogoViaggi) = CasellaNumeri(
-        "~${(r.viaggi * KM_A_VIAGGIO * CO2_RISPARMIO_KM).roundToInt()} kg", Testi.t(Chiave.STAT_CO2_NOME), Testi.t(Chiave.STAT_CO2_NOTA), ColoreNumeri.TESTO,
+    private fun co2(r: RiepilogoViaggi, km: Int = r.viaggi * KM_A_VIAGGIO) = CasellaNumeri(
+        "~${(km * CO2_RISPARMIO_KM).roundToInt()} kg", Testi.t(Chiave.STAT_CO2_NOME), Testi.t(Chiave.STAT_CO2_NOTA), ColoreNumeri.TESTO,
     )
 
     /** Nei primi giorni del mese si racconta quello appena finito. */
@@ -143,11 +144,14 @@ object Numeri {
     }
 
     /** «Il tuo anno in treno»: l'anno in corso fino a oggi, a gennaio quello appena finito. */
-    fun anno(viaggi: List<Viaggio>, adessoMs: Long): PaginaAnno {
+    fun anno(viaggi: List<Viaggio>, adessoMs: Long): PaginaAnno = anno(viaggi, adessoMs, null)
+
+    /** Con [kmVeri] quelli misurati sulle linee ([SchedaItalia]), se no una stima. */
+    fun anno(viaggi: List<Viaggio>, adessoMs: Long, kmVeri: Int?): PaginaAnno {
         val oggi = OraRoma.daEpoch(adessoMs)
         val anno = annoDaRaccontare(viaggi, adessoMs)
         val r = Statistiche.anno(viaggi, anno)
-        val km = r.viaggi * KM_A_VIAGGIO
+        val km = kmVeri ?: (r.viaggi * KM_A_VIAGGIO)
         val mesi = if (anno == oggi.anno) r.perPeriodo.take(oggi.mese) else r.perPeriodo
         val peggiore = mesi.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
         val ore = r.minutiPersi / 60
@@ -156,7 +160,7 @@ object Numeri {
             titolo = Testi.t(Chiave.ANNO_IN_TRENO, anno.toString()),
             sottotitolo = if (finito) null else Testi.t(Chiave.ANNO_DAL, Formati.giornoBreve(adessoMs)),
             viaggi = Testi.t(Chiave.ANNO_VIAGGI, Formati.migliaia(r.viaggi)),
-            km = Testi.t(Chiave.ANNO_KM, Formati.migliaia(km)),
+            km = Testi.t(if (kmVeri == null) Chiave.ANNO_KM else Chiave.ANNO_KM_VERI, Formati.migliaia(km)),
             paragone = when {
                 km > 6900 -> Testi.t(Chiave.KM_NEW_YORK)
                 km > 2400 -> Testi.t(Chiave.KM_MOSCA)
@@ -173,7 +177,7 @@ object Numeri {
                     if (ore >= 1) Testi.t(Chiave.STAT_ORE_PERSE, ore.toString()) else "${r.minutiPersi}′", Testi.t(Chiave.STAT_PERSI_NOME),
                     Testi.t(Chiave.STAT_MINUTI_PER_VIAGGIO, Formati.migliaia(r.minutiPersi), Formati.decimi(r.minutiAViaggioPer10)), ColoreNumeri.AVVISO,
                 ),
-                co2(r),
+                co2(r, km),
                 CasellaNumeri(r.soppressi.toString(), Testi.t(Chiave.STAT_SOPPRESSI_NOME), Testi.t(Chiave.STAT_SOPPRESSI_NOTA), ColoreNumeri.TESTO),
             ),
             mesi = mesi,
@@ -194,6 +198,7 @@ object Numeri {
             ),
             vuoto = r.viaggi == 0,
             anno = anno,
+            nota = Testi.t(if (kmVeri == null) Chiave.STAT_NOTA_ANNO else Chiave.STAT_NOTA_ANNO_VERI),
         )
     }
 }

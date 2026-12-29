@@ -50,7 +50,12 @@ import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
 import it.miotreno.core.funzioni.Funzione
+import it.miotreno.core.linee.Uscita
+import it.miotreno.core.schermate.AdessoFinestrino
 import it.miotreno.core.schermate.ApriPianoB
+import it.miotreno.core.schermate.ConsiglioUscita
+import it.miotreno.core.schermate.FinestrinoPronto
+import it.miotreno.core.schermate.SchedaFinestrino
 import it.miotreno.core.schermate.SchedaPianoB
 import it.miotreno.core.schermate.testoStima
 import it.miotreno.core.seguito.FermataViaggio
@@ -73,6 +78,8 @@ class AzioniInViaggio(
     val onSveglia: (Boolean) -> Unit = {},
     val onPianoB: () -> Unit = {},
     val onAvvisa: () -> Unit = {},
+    val onFinestrino: () -> Unit = {},
+    val onUscita: (Uscita) -> Unit = {},
 )
 
 /** «In viaggio» come nella tavola M3-InViaggio. */
@@ -88,6 +95,13 @@ fun ContenutoInViaggio(
     pianoB: String? = null,
     /** Il treno è in ritardo: il pulsante per avvisare chi aspetta. */
     avvisa: Boolean = false,
+    /** Quello che si vede fra poco e la prossima galleria; null se non si sa dove passa il treno. */
+    fuori: AdessoFinestrino? = null,
+    /** Prima di salire: «Sali in testa». */
+    uscita: ConsiglioUscita? = null,
+    /** Appena scesi: la stazione di cui chiedere l'uscita, e la risposta già data. */
+    chiediUscita: String? = null,
+    uscitaSegnata: Uscita? = null,
     /** Sotto la sveglia: le notifiche sono spente, quindi non suonerebbe. */
     avviso: @Composable () -> Unit = {},
 ) {
@@ -150,6 +164,9 @@ fun ContenutoInViaggio(
                 }
             }
             if (pianoB != null) InvitoPianoB(pianoB, azioni.onPianoB)
+            if (chiediUscita != null) DomandaUscita(chiediUscita, uscitaSegnata, azioni.onUscita)
+            if (uscita != null) SchedaUscita(uscita)
+            if (fuori != null) SchedaAdesso(fuori, azioni.onFinestrino)
             if (avvisa) PulsanteContorno(Testi.t(Chiave.AVVISA_CHI_ASPETTA), Icone.Condividi, azioni.onAvvisa, Modifier.fillMaxWidth())
             RigaScelta(Icone.Segnaposto, stimaTitolo, stimaSotto, stimaAccesa, Testi.t(Chiave.STIMA_TITOLO), tonale = true, onCambia = azioni.onStima)
             RigaScelta(
@@ -328,7 +345,28 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         }
         return
     }
+    var finestrino by remember(treno.numero, treno.dataPartenzaMs) { mutableStateOf<FinestrinoPronto?>(null) }
+    var alFinestrino by remember { mutableStateOf(false) }
+    var minuto by remember { mutableIntStateOf(0) }
+    LaunchedEffect(a, treno.sali, treno.scendi) { finestrino = SchedaFinestrino.perSeguito(treno, a) ?: finestrino }
+    // I minuti che mancano si contano anche fra un aggiornamento e l'altro, e senza rete.
+    MentreSiVede(treno.numero) {
+        while (true) {
+            delay(15_000)
+            minuto++
+        }
+    }
+    // Appena scesi si chiede dov'era l'uscita; la risposta resta in vista finché non si chiude la pagina.
+    var chiesta by remember(treno.numero, treno.dataPartenzaMs) { mutableStateOf<String?>(null) }
+    var segnata by remember(treno.numero, treno.dataPartenzaMs) { mutableStateOf<Uscita?>(null) }
+    if (segnata == null && locale == null) chiesta = SchedaFinestrino.chiediUscita(treno, a, app.dati)
+    val f = finestrino
+    if (alFinestrino && f != null) {
+        SopraFinestrino(remember(f) { SchedaFinestrino.pagina(f, treno, a, app.dati) }) { alFinestrino = false }
+        return
+    }
     val v = Seguito.statoViaggio(treno, a)
+    val salito = Seguito.salito(a, treno)
     val minuti = stima
     val stimaScritta = testoStima(treno, a, minuti)
     // «Avvisa chi ti aspetta»: il messaggio pronto, quando il treno è in ritardo o soppresso.
@@ -341,6 +379,11 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         sveglia = treno.opzioni.sveglia,
         azioni = AzioniInViaggio(
             onIndietro = onIndietro,
+            onFinestrino = { alFinestrino = true },
+            onUscita = { dove ->
+                segnata = dove
+                SchedaFinestrino.segnaUscita(f, treno, a, app.dati, dove)
+            },
             onInterrompi = interrompi,
             onAggiorna = { giro++ },
             onStima = { acceso ->
@@ -363,6 +406,10 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
             },
         ),
         avvisa = messaggio != null,
+        fuori = if (f == null || v.concluso) null else remember(f, minuto) { SchedaFinestrino.adesso(f, adessoMs()) },
+        uscita = if (salito || v.concluso) null else SchedaFinestrino.consiglio(f, treno, a, app.dati),
+        chiediUscita = chiesta,
+        uscitaSegnata = segnata,
         pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
         avviso = { RiquadroNotificheSpente() },
     )

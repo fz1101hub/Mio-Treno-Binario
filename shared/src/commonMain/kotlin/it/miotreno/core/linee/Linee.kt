@@ -113,6 +113,8 @@ class Linee private constructor(
         }
     }
 
+    internal fun rottaFinale(p: Passo): Int = direzioneFine(p.tratto * 2 + if (p.alContrario) 1 else 0).toInt()
+
     /** Fra due percorsi uno dopo l'altro il treno riparte da dove è arrivato: a Milano Centrale, a Firenze, a Roma Termini. */
     internal fun inverte(prima: PercorsoLinea, dopo: PercorsoLinea): Boolean {
         val s = prima.passi.last().let { it.tratto * 2 + if (it.alContrario) 1 else 0 }

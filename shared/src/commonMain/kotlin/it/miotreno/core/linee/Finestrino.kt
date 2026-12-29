@@ -40,6 +40,10 @@ class ViaggioVisto internal constructor(
     val completo: Boolean,
     /** I tratti percorsi, con il verso: per la mappa delle linee fatte. */
     val passi: List<Passo>,
+    /** La direzione con cui il treno arriva all'ultima fermata, in duecentocinquantaseiesimi di giro. */
+    val rottaArrivo: Int = 0,
+    /** Dalla partenza all'arrivo il treno è ripartito al contrario un numero dispari di volte: chi era in testa è in coda. */
+    val girato: Boolean = false,
 ) {
     /** Per la vista conviene la destra (true), la sinistra (false), o è uguale (null). */
     val latoVista: Boolean? get() {
@@ -169,6 +173,7 @@ object Finestrino {
         }
         return ViaggioVisto(
             unite, unisciGallerie(gallerie), inversioni, lato(false), lato(true), sole[0].toInt(), sole[1].toInt(), minuti.toInt(), buio.toInt(), metri, completo, passi,
+            linee.rottaFinale(passi.last()), girato,
         )
     }
 

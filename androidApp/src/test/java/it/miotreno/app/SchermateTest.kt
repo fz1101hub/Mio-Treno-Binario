@@ -198,7 +198,14 @@ import it.miotreno.app.ui.ColonnaEstremo
 import it.miotreno.app.ui.ContenutoPrimoUltimo
 import it.miotreno.app.ui.SchedaEstremo
 import it.miotreno.app.ui.AzioniInViaggio
+import it.miotreno.app.ui.ContenutoFinestrino
 import it.miotreno.app.ui.ContenutoInViaggio
+import it.miotreno.core.linee.Uscita
+import it.miotreno.core.schermate.AdessoFinestrino
+import it.miotreno.core.schermate.BigliettoVista
+import it.miotreno.core.schermate.ConsiglioPosto
+import it.miotreno.core.tratte.Biglietto
+import it.miotreno.core.tratte.Tariffa
 import it.miotreno.core.seguito.FermataViaggio
 import it.miotreno.core.seguito.StatoViaggio
 import it.miotreno.core.seguito.TipoFermataViaggio
@@ -537,8 +544,12 @@ class SchermateTest {
                     OpzioneVista("Se la coincidenza è a rischio", "Solo nei viaggi con cambio", false),
                     OpzioneVista("Sveglia prima di scendere", "5 minuti prima di Torino P. Nuova, anche se dormi", true),
                     OpzioneVista("In evidenza durante il viaggio", "Live Update con ritardo e prossima fermata, anche nella barra di stato", true),
+                    OpzioneVista("I posti più belli", "Un avviso poco prima, con il lato da cui guardare", false),
                 ),
                 anticipo = 10,
+                biglietto = BigliettoVista(
+                    Biglietto.scelte("FR"), 1, Biglietto.regola(Tariffa.BASE, it.miotreno.core.tempo.OraRoma.aEpoch(2026, 12, 1, 17, 40)).orEmpty(),
+                ),
                 onCambia = { _, _ -> },
                 onAnticipo = {},
                 onAnteprima = {},
@@ -578,6 +589,55 @@ class SchermateTest {
             sveglia = true,
             azioni = AzioniInViaggio(),
         )
+    }
+
+    @Test
+    fun dalFinestrino() = foto("M3-Finestrino", null) { ContenutoFinestrino(CampioniFinestrino.pagina, onIndietro = {}) }
+
+    private fun viaggioRegionale(titolo: String, concluso: Boolean) = StatoViaggio(
+        treno = "Regionale 7513 · per Foligno", titolo = titolo, arrivo = "Arrivo previsto 13:02", prossima = if (concluso) null else "Tuoro sul Trasimeno", prossimaPrevista = "11:47",
+        prossimaProgrammata = "11:47", ritardo = 0, soppresso = false, concluso = concluso, scendi = "Foligno",
+        fermate = if (concluso) emptyList() else listOf(FermataViaggio("11:47", "Tuoro sul Trasimeno", TipoFermataViaggio.PROSSIMA), FermataViaggio("13:02", "Foligno", TipoFermataViaggio.TUA)),
+        notificaTitolo = "REG 7513 · in orario", notificaTesto = "Prossima: Tuoro 11:47 · arrivo 13:02",
+    )
+
+    @Test
+    fun inViaggioFuori() = foto("M3-InViaggioFuori", null) {
+        ContenutoInViaggio(
+            v = viaggioRegionale("Scendi tra 9 fermate", false), stimaAccesa = false, stimaTitolo = Testi.t(Chiave.STIMA_TITOLO), stimaSotto = Testi.t(Chiave.STIMA_SPENTA_SOTTO), sveglia = true,
+            azioni = AzioniInViaggio(), fuori = AdessoFinestrino("Fra 3 min a destra: Lago Trasimeno", "Prossima galleria fra 14 min"),
+        )
+    }
+
+    @Test
+    fun dovEraLUscita() = foto("M3-Uscita", null) {
+        ContenutoInViaggio(
+            v = viaggioRegionale("Arrivato a Foligno", true), stimaAccesa = false, stimaTitolo = Testi.t(Chiave.STIMA_TITOLO), stimaSotto = Testi.t(Chiave.STIMA_SPENTA_SOTTO), sveglia = false,
+            azioni = AzioniInViaggio(), chiediUscita = "Foligno", uscitaSegnata = Uscita.TESTA,
+        )
+    }
+
+    @Test
+    fun stessoTreno() = foto("M3-StessoTreno", null) {
+        ContenutoGite(
+            ScelteGita(
+                "Roma Termini", listOf("Oggi", "Domani", "gio 31", "ven 1", "sab 2").mapIndexed { i, n -> SceltaPillola(i, n) }, 2, 180, 22, "Orvieto",
+                it.miotreno.core.schermate.SchedaGite.STESSO_TRENO, "Firenze S. M. Novella",
+            ),
+            null, AzioniGita(), CampioniFinestrino.stessoTreno,
+        )
+    }
+
+    @Test
+    fun italiaInTreno() {
+        val italia = CampioniFinestrino.italia() ?: return
+        foto("M3-Italia", null) {
+            ContenutoAnno(
+                titolo = "Il tuo 2026 in treno", sottotitolo = "Dal 1° gennaio al 29 dicembre", viaggi = "5 viaggi", km = "1.402 km", paragone = "Più della distanza in volo tra Roma e Parigi",
+                caselle = emptyList(), mesi = emptyList(), notaMesi = null, record = emptyList(), vuoto = false, condivisa = false, onCondividi = {}, onIndietro = {}, italia = italia,
+                nota = Testi.t(Chiave.STAT_NOTA_ANNO_VERI),
+            )
+        }
     }
 
     @Test
@@ -1214,7 +1274,8 @@ class SchermateTest {
                     OpzionePianoB("1", "16:25 → 17:38", "+20 min sul previsto", "Frecciarossa 9425 · binario 7 · in orario", null, true, 0),
                     OpzionePianoB("2", "16:26 → 18:31", "+1h 13m sul previsto", "Intercity 591 · binario 11 · in orario", null, true, 0),
                 ),
-                "", Testi.t(Chiave.ALTRO_TRENO_CHIEDI),
+                "",
+                diritti = listOf(Testi.t(Chiave.DIRITTO_RIMBORSO), Testi.t(Chiave.DIRITTO_ALTRO_TRENO), Testi.t(Chiave.DIRITTO_CHI)),
             ),
             scelta = "1", caricamento = false, errore = false, segui = "Segui il Frecciarossa 9425", azioni = AzioniPianoB(),
         )
@@ -1353,6 +1414,8 @@ class SchermateTest {
             scheda = 0,
             onScheda = {},
             azioni = AzioniDettaglio(),
+            posto = ConsiglioPosto(true, "Siediti a destra", "Fiesole, Città della Pieve, Lago di Alviano", ""),
+            uscita = CampioniFinestrino.uscita.copy(sotto = "A Torino Porta Nuova ti trovi davanti all'uscita, come hai segnato tu"),
         )
     }
 

@@ -57,6 +57,11 @@ object Icone {
     val Avviso: ImageVector by lazy { icona("Avviso", "M12 3l9 16H3z", "M12 10v4M12 17h.01") }
     val Orologio: ImageVector by lazy { icona("Orologio", "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z", "M12 7.5V12l3 2") }
     val Mondo: ImageVector by lazy { icona("Mondo", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z", "M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18") }
+    val Finestrino: ImageVector by lazy { icona("Finestrino", "M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3H6a3 3 0 0 1 -3 -3V7a3 3 0 0 1 3 -3z", "M3 15l5-5 4 4 3-3 6 5") }
+    val Galleria: ImageVector by lazy { icona("Galleria", "M4 20v-8a8 8 0 0 1 16 0v8", "M8.5 20v-7.5a3.5 3.500 0 0 1 7 0V20", "M2 20h20") }
+    val Acqua: ImageVector by lazy { icona("Acqua", "M3 9c3-3 6-3 9 0s6 3 9 0", "M3 16c3-3 6-3 9 0s6 3 9 0") }
+    val Monte: ImageVector by lazy { icona("Monte", "M2 19l7-13 4 7 2-3 7 9z") }
+    val Castello: ImageVector by lazy { icona("Castello", "M4 20V6h3v2h3V6h4v2h3V6h3v14z", "M10 20v-4a2 2 0 0 1 4 0v4") }
     val Chiudi: ImageVector by lazy { icona("Chiudi", "M6 6l12 12M18 6L6 18") }
     val Scudo: ImageVector by lazy { icona("Scudo", "M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z", "M9 12l2 2 4-4") }
     val Ombrello: ImageVector by lazy { icona("Ombrello", "M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 1-4 0") }

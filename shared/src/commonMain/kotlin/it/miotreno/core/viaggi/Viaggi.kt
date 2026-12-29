@@ -35,6 +35,8 @@ data class Viaggio(
     /** Arrivo programmato e reale dove scendi, per il riepilogo del ritardo e l'indennizzo. */
     val arrivoMs: Long? = null,
     val arrivoRealeMs: Long? = null,
+    /** I codici delle stazioni dove il treno si è fermato, da dove sali a dove scendi: per «La tua Italia in treno». */
+    val fermate: List<String> = emptyList(),
 ) {
     val inOrario: Boolean get() = !soppresso && Puntualita.inOrario(ritardo, categoria)
 
@@ -60,6 +62,11 @@ data class Viaggio(
                 soppresso = a.soppresso || fine?.soppressa == true,
                 arrivoMs = ultima?.arrivoProgrammatoMs,
                 arrivoRealeMs = ultima?.arrivoRealeMs,
+                fermate = a.fermate.filter { !it.soppressa }.let { f ->
+                    val i = f.indexOfFirst { it.codice == inizio?.codice }.coerceAtLeast(0)
+                    val j = f.indexOfLast { it.codice == ultima?.codice }
+                    if (j > i) f.subList(i, j + 1).map { it.codice } else emptyList()
+                },
             )
         }
     }

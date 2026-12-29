@@ -4,6 +4,7 @@ import it.miotreno.core.schermate.con
 import it.miotreno.core.schermate.opzioniVista
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,11 +44,15 @@ import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.PosizioneTelefono
 import it.miotreno.app.segui.ServizioSegui
+import it.miotreno.core.schermate.BigliettoVista
+import it.miotreno.core.schermate.bigliettoVista
+import it.miotreno.core.schermate.conTariffa
 import it.miotreno.core.seguito.OpzioniSegui
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Tariffa
 import it.miotreno.core.voce.Assistente
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -66,6 +71,9 @@ fun ContenutoAvvisami(
     modifier: Modifier = Modifier,
     /** I permessi che mancano, sopra i pulsanti. */
     avvisi: @Composable () -> Unit = {},
+    /** «Il tuo biglietto»; null dove le regole non si conoscono. */
+    biglietto: BigliettoVista? = null,
+    onTariffa: (Tariffa?) -> Unit = {},
 ) {
     val p = colori
     Column(
@@ -113,6 +121,7 @@ fun ContenutoAvvisami(
                 Box(Modifier.fillMaxWidth().height(1.dp).background(p.divisore))
             }
         }
+        if (biglietto != null) SceltaBiglietto(biglietto, onTariffa)
         avvisi()
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PulsanteContorno(Testi.t(Chiave.ANTEPRIMA), null, onAnteprima, Modifier.weight(1f))
@@ -125,6 +134,20 @@ fun ContenutoAvvisami(
                 Text(Testi.t(Chiave.FATTO), style = stile(15, FontWeight.Medium, p.suPrimario))
             }
         }
+    }
+}
+
+/** Il tipo di biglietto, e che cosa permette quello scelto. */
+@Composable
+private fun SceltaBiglietto(b: BigliettoVista, onTariffa: (Tariffa?) -> Unit) {
+    val p = colori
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(Testi.t(Chiave.TARIFFA_TITOLO), style = stile(15, FontWeight.Medium, p.testo))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().semantics { contentDescription = Testi.t(Chiave.TARIFFA_TITOLO) },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) { b.scelte.forEachIndexed { i, s -> ChipScelta(s.nome, i == b.scelta) { onTariffa(s.tariffa) } } }
+        Text(b.regola, style = stile(13, colore = p.testo2))
     }
 }
 
@@ -141,6 +164,7 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
     var opzioni by remember { mutableStateOf(OpzioniSegui(coincidenza = richiesta.seguenti.isNotEmpty())) }
     var anticipo by remember { mutableIntStateOf(10) }
     var piedi by remember { mutableStateOf<Int?>(null) }
+    var tariffa by remember { mutableStateOf<Tariffa?>(null) }
     var conta by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(conta) {
@@ -159,7 +183,7 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
     val posizione = rememberPermesso(*PERMESSI_POSIZIONE) { conta++ }
     val esatte = alRitorno { sveglieEsatte(contesto) }
     val lontano = (richiesta.partenzaMs ?: 0L) - adessoMs() > 60 * 60_000L
-    val treno: () -> TrenoSeguito = { richiesta.treno(opzioni, anticipo, piedi) }
+    val treno: () -> TrenoSeguito = { richiesta.treno(opzioni, anticipo, piedi).conTariffa(tariffa) }
     val avvia: () -> Unit = {
         val t = treno()
         app.dati.segui(t)
@@ -188,6 +212,8 @@ fun FoglioAvvisami(app: MioTrenoApp, richiesta: RichiestaSegui, onChiudi: () -> 
                 }
             },
             onAnticipo = { anticipo = it },
+            biglietto = bigliettoVista(richiesta, tariffa),
+            onTariffa = { tariffa = it },
             onAnteprima = { onAnteprima(treno()) },
             onFatto = {
                 conNotifiche(avvia)

@@ -14,11 +14,14 @@ import it.miotreno.core.preferenze.TipoPreferenza
 import it.miotreno.core.seguito.Seguito
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.testi.TestoRitardo
 import it.miotreno.core.tratte.AltroTreno
+import it.miotreno.core.tratte.Biglietto
+import it.miotreno.core.tratte.Tariffa
 import it.miotreno.core.tratte.PianoB
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.tratte.ProssimoTreno
@@ -54,6 +57,8 @@ data class PaginaPianoB(
     val messaggio: String,
     /** Che cosa fare del biglietto prima di salire su un altro treno; null se non serve. */
     val nota: String? = null,
+    /** «I tuoi diritti»: rimborso, altro treno, indennizzo. Vuoto sotto l'ora di ritardo. */
+    val diritti: List<String> = emptyList(),
 )
 
 /** Il Piano B aperto da una notifica: la tratta e il treno che seguivi. */
@@ -70,7 +75,10 @@ object SchedaPianoB {
     fun indirizzo(treno: TrenoSeguito, a: Andamento): String? {
         val da = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
         val fine = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull() ?: return null
-        if (!a.soppresso && !da.soppressa && !fine.soppressa && a.ritardo < AltroTreno.soglia(listOf(AltroTreno.tappa(a.categoria.ifBlank { treno.sigla })), PianoB.SOGLIA_MINUTI)) return null
+        val soglia = AltroTreno.soglia(
+            listOf(AltroTreno.tappa(a.categoria.ifBlank { treno.sigla })), PianoB.SOGLIA_MINUTI, Tariffa.da(treno.tariffa), da.partenzaProgrammataMs ?: 0L, adessoMs(),
+        )
+        if (!a.soppresso && !da.soppressa && !fine.soppressa && a.ritardo < soglia) return null
         return listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()).joinToString("|")
     }
 
@@ -117,8 +125,14 @@ object SchedaPianoB {
     fun serve(treni: List<ProssimoTreno>): Boolean = treni.firstOrNull()?.let(PianoB::serve) == true
 
     /** «Il treno delle 8:12 è soppresso», per la scheda in Partenze; null se non serve. */
-    fun invito(treni: List<ProssimoTreno>): String? {
-        val primo = treni.firstOrNull()?.takeIf { serve(treni) } ?: return null
+    fun invito(treni: List<ProssimoTreno>): String? = invito(treni, null)
+
+    private fun serve(treni: List<ProssimoTreno>, tariffa: Tariffa?): Boolean = serve(treni) || tariffa != null && treni.firstOrNull()?.let { p ->
+        (p.ritardo ?: 0) >= AltroTreno.soglia(p.soluzione.tratte, PianoB.SOGLIA_MINUTI, tariffa, p.soluzione.partenzaMs, adessoMs())
+    } == true
+
+    private fun invito(treni: List<ProssimoTreno>, tariffa: Tariffa?): String? {
+        val primo = treni.firstOrNull()?.takeIf { serve(treni, tariffa) } ?: return null
         return if (primo.soppresso) Testi.t(Chiave.PIANO_SOPPRESSO, nome(primo)) else Testi.t(Chiave.PIANO_RITARDO, nome(primo), (primo.ritardo ?: 0).toString())
     }
 
@@ -140,8 +154,12 @@ object SchedaPianoB {
     }
 
     fun pagina(treni: List<ProssimoTreno>, tratta: Tratta, dati: DatiUtente, adessoMs: Long, inCitta: List<Soluzione> = emptyList()): PaginaPianoB? {
-        val invito = invito(treni) ?: return null
-        val primo = treni.first()
+        val primo = treni.firstOrNull() ?: return null
+        // Il biglietto detto quando si è cominciato a seguire proprio questo treno.
+        val tariffa = dati.trenoSeguito(adessoMs)?.takeIf { it.numero == primo.soluzione.tratte.firstOrNull()?.numero }?.let { Tariffa.da(it.tariffa) }
+        val invito = invito(treni, tariffa) ?: return null
+        val prenotato = AltroTreno.prenotato(primo.soluzione.tratte)
+        val diritti = Biglietto.diritti(primo.soluzione.tratte, primo.soppresso, primo.ritardo ?: 0, inViaggio = false)
         val abbonamento = dati.abbonamentoAttuale(adessoMs)?.takeIf {
             setOf(it.da.codice, it.a.codice) == setOf(tratta.da.codice, tratta.a.codice)
         }
@@ -185,8 +203,15 @@ object SchedaPianoB {
                 Testi.t(Chiave.PIANO_MESSAGGIO, invito, OraRoma.oraMinuti(arrivoScelta))
             },
             // Con l'abbonamento regionale si sale e basta.
-            nota = if (alternative.isEmpty() || abbonamento != null && !AltroTreno.prenotato(primo.soluzione.tratte)) null
-            else AltroTreno.nota(primo.soluzione.tratte, primo.soluzione.partenzaMs, adessoMs),
+            nota = when {
+                abbonamento != null && !prenotato || tariffa == Tariffa.ABBONAMENTO || tariffa == Tariffa.CARTA -> null
+                // I diritti dicono già a chi chiedere.
+                prenotato && diritti.isNotEmpty() -> null
+                tariffa != null && prenotato -> Biglietto.regola(tariffa, primo.soluzione.partenzaMs)
+                alternative.isEmpty() -> null
+                else -> AltroTreno.nota(primo.soluzione.tratte, primo.soluzione.partenzaMs, adessoMs)
+            },
+            diritti = diritti,
         )
     }
 }

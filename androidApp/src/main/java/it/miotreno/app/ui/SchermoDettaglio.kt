@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +64,11 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.schermate.ConsiglioPosto
+import it.miotreno.core.schermate.ConsiglioUscita
 import it.miotreno.core.schermate.DettaglioCorsa
+import it.miotreno.core.schermate.FinestrinoPronto
+import it.miotreno.core.schermate.SchedaFinestrino
 import it.miotreno.core.schermate.datiDettaglio
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
@@ -77,6 +82,7 @@ class AzioniDettaglio(
     val onSegui: () -> Unit = {},
     val onSalva: () -> Unit = {},
     val onCondividi: () -> Unit = {},
+    val onFinestrino: () -> Unit = {},
 )
 
 /** Il dettaglio di una corsa come nella tavola M3-Dettaglio. */
@@ -90,7 +96,11 @@ val Servizio.icona: ImageVector?
     }
 
 @Composable
-fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, azioni: AzioniDettaglio, futuro: Boolean = false) {
+fun ContenutoDettaglio(
+    d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, azioni: AzioniDettaglio, futuro: Boolean = false,
+    /** «Siediti a destra», se si sa dove passa il treno, e dove salire per l'uscita. */
+    posto: ConsiglioPosto? = null, uscita: ConsiglioUscita? = null,
+) {
     val ritardoOra = d.ritardo
     val sottoRitardoOra = d.sottoRitardo
     val affidabilitaOra = d.affidabilita
@@ -164,6 +174,8 @@ fun ContenutoDettaglio(d: DatiDettaglio, scheda: Int, onScheda: (Int) -> Unit, a
                         }
                     }
                 }
+                if (posto != null) SchedaPosto(posto, azioni.onFinestrino)
+                if (uscita != null) SchedaUscita(uscita)
                 val solitoOra = d.binarioSolito
                 if (affidabilitaOra != null || co2Ora != null || solitoOra != null) {
                     Column(
@@ -316,6 +328,14 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     }
 
     val a = andamento
+    var finestrino by remember { mutableStateOf<FinestrinoPronto?>(null) }
+    var alFinestrino by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(tappa, a?.ritardo, a?.fermate?.size) { finestrino = SchedaFinestrino.perTappa(tappa, a) ?: finestrino }
+    val vista = finestrino?.let { f -> remember(f) { SchedaFinestrino.pagina(f, tappa, app.dati) } }
+    if (alFinestrino && vista != null) {
+        SopraFinestrino(vista) { alFinestrino = false }
+        return
+    }
     val futuro = Agenda.futuro(tappa.partenzaMs, adessoMs())
     val questo = seguito != null && a != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
@@ -329,10 +349,13 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     ContenutoDettaglio(
         d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo && !futuro, solito),
         futuro = futuro,
+        posto = vista?.posto,
+        uscita = vista?.uscita,
         scheda = scheda,
         onScheda = { scheda = it },
         azioni = AzioniDettaglio(
             onIndietro = onIndietro,
+            onFinestrino = { alFinestrino = true },
             onCalendario = {
                 val intent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
                     .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, tappa.partenzaMs)

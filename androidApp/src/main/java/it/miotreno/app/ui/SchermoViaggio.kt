@@ -1,8 +1,11 @@
 package it.miotreno.app.ui
 
 import it.miotreno.core.citta.RischioStrada
+import it.miotreno.core.schermate.ConsiglioPosto
+import it.miotreno.core.schermate.FinestrinoPronto
 import it.miotreno.core.schermate.RigaUrbana
 import it.miotreno.core.schermate.RischioVista
+import it.miotreno.core.schermate.SchedaFinestrino
 import it.miotreno.core.schermate.SchedaUrbana
 import it.miotreno.core.schermate.StradaUrbana
 import it.miotreno.core.schermate.ViaggioConCambio
@@ -25,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +70,8 @@ class AzioniViaggio(
     /** Il mezzo in ritardo fa rischiare il treno: si prende l'altra strada, o lo si aspetta lo stesso. */
     val onCambiaStrada: () -> Unit = {},
     val onAspetta: () -> Unit = {},
+    /** «Dal finestrino» del treno i. */
+    val onFinestrino: (Int) -> Unit = {},
 )
 
 /** «Viaggio con cambio» come nella tavola M3-Viaggio; con [urbano] anche la strada fino alla stazione e quella dopo. */
@@ -79,6 +85,8 @@ fun ContenutoViaggio(
     futuro: Boolean = false,
     urbano: StradaUrbana? = null,
     rischio: RischioVista? = null,
+    /** Dove sedersi in ogni treno; null dove non si sa. */
+    posti: List<ConsiglioPosto?> = emptyList(),
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -97,6 +105,7 @@ fun ContenutoViaggio(
                 tratti.forEachIndexed { i, t ->
                     if (i > 0) cambi.getOrNull(i - 1)?.let { RiquadroCambio(it) { azioni.onSeLaPerdi(i - 1) } }
                     Column(Modifier.fillMaxWidth().scheda(p, 20.dp)) { RigaTrattoScheda(t, conLinea = false) }
+                    posti.getOrNull(i)?.let { SchedaPosto(it) { azioni.onFinestrino(i) } }
                 }
             }
             // Con un'altra strada da scegliere il resto non serve: si rivede dopo la scelta.
@@ -207,6 +216,20 @@ fun SchermataViaggio(
         }
     }
 
+    var finestrini by remember { mutableStateOf<List<FinestrinoPronto?>>(emptyList()) }
+    var alFinestrino by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(soluzione, andamenti) { finestrini = soluzione.tratte.mapIndexed { i, t -> SchedaFinestrino.perTappa(t, andamenti.getOrNull(i)) } }
+    val viste = remember(finestrini) {
+        finestrini.mapIndexed { i, f ->
+            val t = soluzione.tratte.getOrNull(i)
+            if (f == null || t == null) null
+            else SchedaFinestrino.pagina(f, t, app.dati)
+        }
+    }
+    alFinestrino?.let { viste.getOrNull(it) }?.let { pagina ->
+        SopraFinestrino(pagina) { alFinestrino = null }
+        return
+    }
     val v = viva ?: SoluzioneViva(
         soluzione,
         soluzione.tratte.map { Risultati.tratto(it, null, false, null) },
@@ -229,10 +252,12 @@ fun SchermataViaggio(
         tratti = scheda.tratti,
         cambi = scheda.cambi,
         futuro = futuro,
+        posti = viste.map { it?.posto },
         urbano = scheda.urbano,
         rischio = rischio?.takeIf { it.mezzo.corsa?.partenza != aspettata }?.let { SchedaUrbana.rischio(it) },
         azioni = AzioniViaggio(
             onIndietro = onIndietro,
+            onFinestrino = { alFinestrino = it },
             onCondividi = {
                 val testo = ViaggioConCambio.testoCondivisione(soluzione)
                 val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)

@@ -43,6 +43,10 @@ object AltroTreno {
     /** Da quanti minuti di ritardo si può proporre un altro treno: [regionali] se il biglietto lo permette, un'ora se no. */
     fun soglia(mie: List<Tappa>, regionali: Int): Int = if (prenotato(mie)) maxOf(RITARDO_PRENOTATI, regionali) else regionali
 
+    /** Come [soglia], ma con una Base o una Flex si cambia treno da soli: non serve aspettare l'ora di ritardo. */
+    fun soglia(mie: List<Tappa>, regionali: Int, tariffa: Tariffa?, partenzaMs: Long, adessoMs: Long): Int =
+        if (prenotato(mie) && Biglietto.cambiaDaSolo(tariffa, partenzaMs, adessoMs)) regionali else soglia(mie, regionali)
+
     /** Chi viaggia sui treni [mie] può salire su [altre]: la stessa impresa, e mai un treno più caro del suo. */
     fun vale(mie: List<Tappa>, altre: List<Tappa>): Boolean {
         val imprese = mie.map { impresa(it) }.toSet()

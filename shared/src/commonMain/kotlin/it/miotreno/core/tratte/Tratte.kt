@@ -1,5 +1,6 @@
 package it.miotreno.core.tratte
 
+import it.miotreno.core.linee.Linee
 import it.miotreno.core.fonti.colTreno
 import it.miotreno.core.tempo.partenzaPrevista
 import kotlinx.coroutines.withContext
@@ -104,6 +105,9 @@ interface CalcoloSulTelefono {
 
     /** L'orario intero, per i treni di cui la fonte dà solo i ritardi (quelli francesi); null se non c'è. Può leggere un file: mai dal main. */
     val orario: Orario? get() = null
+
+    /** I tracciati veri delle linee, con gallerie e panorami; null se non ci sono. Come [orario]: mai dal main. */
+    val linee: Linee? get() = null
 
     /** «Porta a porta»: i treni da più stazioni a più stazioni (vedi Pianificatore.soluzioniPorta). */
     fun soluzioniPorta(da: List<AccessoStazione>, a: List<AccessoStazione>, partenzaMs: Long, quante: Int): List<SoluzionePorta> = emptyList()

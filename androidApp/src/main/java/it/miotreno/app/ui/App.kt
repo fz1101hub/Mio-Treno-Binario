@@ -98,6 +98,8 @@ fun AppMioTreno(app: MioTrenoApp) {
     var gitaDa by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     // «A metà strada»: da dove parte l'altra persona.
     var gitaAltra by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
+    // «Stesso treno»: dove si va insieme.
+    var gitaDove by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var luogoFermate by rememberSaveable(stateSaver = ricordo(Stazione.serializer())) { mutableStateOf<Stazione?>(null) }
     var fermataAperta by rememberSaveable(stateSaver = ricordo(FermataSalvata.serializer())) { mutableStateOf<FermataSalvata?>(null) }
     // Primo avvio: Casa e Lavoro, che diventano la prima tratta.
@@ -277,6 +279,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             "indirizzoCasa" -> Chiave.ULTIMO_INDIRIZZO_CASA
                             "gita" -> Chiave.GITA_PARTO_DA
                             "gitaAltra" -> Chiave.META_ALTRA_PERSONA
+                            "gitaDove" -> Chiave.INSIEME_DOVE
                             else -> Chiave.PARTENZA_DA
                         },
                     ),
@@ -300,6 +303,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                             "indirizzoCasa" -> dati.indirizzoCasa = TornoACasa.indirizzo(s)
                             "gita" -> gitaDa = s
                             "gitaAltra" -> gitaAltra = s
+                            "gitaDove" -> gitaDove = s
                             else -> piano.da = s
                         }
                         if (campo == "nuovaDa") {
@@ -518,6 +522,9 @@ fun AppMioTreno(app: MioTrenoApp) {
                     altra = gitaAltra,
                     onAltra = { nav.vai("scegli/gitaAltra") },
                     onTogliAltra = { gitaAltra = null },
+                    dove = gitaDove,
+                    onDove = { nav.vai("scegli/gitaDove") },
+                    onViaggio = apriDettaglio,
                     onApri = { g ->
                         if (nav.currentDestination?.route != "gita") return@SchermataGite
                         piano.apri(g)

@@ -1,5 +1,13 @@
 package it.miotreno.app.ui
 
+import it.miotreno.core.schermate.SchedaItalia
+import it.miotreno.core.schermate.PaginaItalia
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.aspectRatio
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -216,6 +224,9 @@ fun ContenutoAnno(
     condivisa: Boolean,
     onCondividi: () -> Unit,
     onIndietro: () -> Unit,
+    /** «La tua Italia in treno»; null se nell'app non ci sono le linee. */
+    italia: PaginaItalia? = null,
+    nota: String = Testi.t(Chiave.STAT_NOTA_ANNO),
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -237,6 +248,7 @@ fun ContenutoAnno(
                     Text(km, style = stile(18, FontWeight.Medium, Color(0xFF7FDBB5)))
                     if (paragone != null) Text(paragone, style = stile(14, colore = Color(0xFFC9F2E1)))
                 }
+                if (italia != null) SchedaItaliaInTreno(italia)
                 Caselle(caselle, 26)
                 val iniziali = Testi.t(Chiave.INIZI_MESI).split(',')
                 Barre(
@@ -261,8 +273,39 @@ fun ContenutoAnno(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Text(Testi.t(Chiave.STAT_NOTA_ANNO), style = stile(12, colore = p.testo2).copy(lineHeight = 17.4.sp), modifier = Modifier.padding(horizontal = 2.dp))
+            Text(nota, style = stile(12, colore = p.testo2).copy(lineHeight = 17.4.sp), modifier = Modifier.padding(horizontal = 2.dp))
         }
+    }
+}
+
+/** La mappa delle linee d'Italia, con quelle percorse in verde. */
+@Composable
+fun SchedaItaliaInTreno(v: PaginaItalia) {
+    val p = colori
+    val percento = v.percento
+    Column(
+        Modifier.fillMaxWidth().scheda(p, 20.dp).padding(16.dp).semantics(mergeDescendants = true) { contentDescription = v.voce },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(Testi.t(Chiave.ITALIA_TITOLO), style = stile(15, FontWeight.Medium, p.testo))
+            if (percento != null) Text(percento, style = stile(24, FontWeight.Bold, p.ok))
+            v.km?.let { Text(it, style = stile(13, colore = p.testo2)) }
+        }
+        val spenta = p.trattino
+        val accesa = p.linea
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().aspectRatio(1f / v.mappa.alta)) {
+            for (l in v.mappa.linee) {
+                val strada = Path()
+                for (i in l.punti.indices step 2) {
+                    val x = l.punti[i] * size.width
+                    val y = l.punti[i + 1] * size.width
+                    if (i == 0) strada.moveTo(x, y) else strada.lineTo(x, y)
+                }
+                drawPath(strada, if (l.fatta) accesa else spenta, style = Stroke((if (l.fatta) 3.dp else 1.dp).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+        Text(v.nota, style = stile(12, colore = p.testo2))
     }
 }
 
@@ -290,7 +333,9 @@ fun SchermataMese(app: MioTrenoApp, onIndietro: () -> Unit, onRitardo: (String) 
 fun SchermataAnno(app: MioTrenoApp, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
-    val v = remember(viaggi) { Numeri.anno(viaggi, adessoMs()) }
+    var italia by remember { mutableStateOf<PaginaItalia?>(null) }
+    val v = remember(viaggi, italia) { Numeri.anno(viaggi, adessoMs(), italia?.kmAnno) }
+    LaunchedEffect(viaggi) { italia = SchedaItalia.pagina(viaggi, v.anno) }
     var condivisa by remember { mutableStateOf(false) }
     ContenutoAnno(
         titolo = v.titolo,
@@ -306,6 +351,8 @@ fun SchermataAnno(app: MioTrenoApp, onIndietro: () -> Unit) {
         condivisa = condivisa,
         onCondividi = { condivisa = condividiImmagineAnno(contesto, v) },
         onIndietro = onIndietro,
+        italia = italia,
+        nota = v.nota,
     )
 }
 

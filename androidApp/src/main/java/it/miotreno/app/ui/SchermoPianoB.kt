@@ -105,6 +105,7 @@ fun ContenutoPianoB(v: PaginaPianoB?, scelta: String?, caricamento: Boolean, err
                 v.nota?.let { Text(it, style = stile(14, colore = p.testo), modifier = Modifier.padding(horizontal = 2.dp)) }
                 if (segui != null) PulsantePienoLargo(segui, azioni.onSegui)
             }
+            if (v.diritti.isNotEmpty()) Diritti(v.diritti)
             GruppoRighe { RigaVoce(Testi.t(Chiave.PIANO_MAPPE), Testi.t(Chiave.PIANO_MAPPE_NOTA), true, onClick = azioni.onMappe) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PulsanteContorno(Testi.t(Chiave.PIANO_AVVISA), null, azioni.onAvvisa, Modifier.weight(1f))
@@ -112,6 +113,22 @@ fun ContenutoPianoB(v: PaginaPianoB?, scelta: String?, caricamento: Boolean, err
             }
             Text(Testi.t(Chiave.PIANO_PIEDE), style = stile(12, colore = p.testo2).copy(lineHeight = 17.4.sp), modifier = Modifier.padding(horizontal = 2.dp))
         }
+    }
+}
+
+/** «I tuoi diritti»: rimborso, un altro treno, indennizzo, e a chi chiedere. */
+@Composable
+private fun Diritti(righe: List<String>) {
+    val p = colori
+    TitoloGruppo(Testi.t(Chiave.DIRITTI_TITOLO), sopra = 4)
+    Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        righe.forEachIndexed { i, r ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(if (i == righe.lastIndex) Icone.Info else Icone.Spunta, contentDescription = null, tint = p.primario, modifier = Modifier.size(20.dp))
+                Text(r, style = stile(14, colore = p.testo), modifier = Modifier.weight(1f))
+            }
+        }
+        Text(Testi.t(Chiave.INDENNIZZO_REGOLA), style = stile(12, colore = p.testo2))
     }
 }
 

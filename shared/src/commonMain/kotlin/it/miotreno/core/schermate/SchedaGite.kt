@@ -4,8 +4,10 @@ import it.miotreno.core.citta.Punto
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.gita.Gite
 import it.miotreno.core.gita.Incontro
+import it.miotreno.core.gita.Insieme
 import it.miotreno.core.gita.Meta
 import it.miotreno.core.gita.SceltaGita
+import it.miotreno.core.gita.TrenoInsieme
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.preferenze.PreferenzeViaggio
@@ -40,6 +42,12 @@ data class PaginaGite(
     /** Che cos'è il numero a destra: «ultimo ritorno», o «insieme» quando ci si incontra in due. */
     val colonna: String = Testi.t(Chiave.GITA_ULTIMO_RITORNO),
 )
+
+/** Un treno su cui viaggiare insieme: chi sale dove, quando si arriva, quanto si sta insieme. */
+data class RigaInsieme(val treno: TrenoInsieme, val nome: String, val mia: String, val altra: String, val arrivo: String, val insieme: String, val voce: String)
+
+/** «Stesso treno»: con [scegli] manca ancora dove andare. */
+data class PaginaInsieme(val quanti: String, val colonna: String, val righe: List<RigaInsieme>, val messaggio: String?, val nota: String?, val riprova: Boolean = false)
 
 /** Che cosa chiedere a Pianifica: da dove, per dove, il giorno, l'ora dell'andata e il ritorno. */
 data class ApriGita(val da: Stazione, val a: Stazione, val giorno: Int, val ora: Int, val minuto: Int, val ritorno: QuandoTorno)
@@ -124,6 +132,42 @@ object SchedaGite {
             messaggio = if (righe.isEmpty()) Testi.t(Chiave.META_NESSUNA) else null,
             nota = listOfNotNull(Chiave.META_NOTA, Chiave.GITA_SENZA_EVITATI.takeIf { evitati }).joinToString(" ", transform = Testi::t),
             colonna = Testi.t(Chiave.META_COLONNA),
+        )
+    }
+
+    /** «A metà strada» o «Stesso treno», quando si è in due. */
+    fun modi(): List<SceltaPillola> = listOf(SceltaPillola(META_STRADA, Testi.t(Chiave.META_TITOLO)), SceltaPillola(STESSO_TRENO, Testi.t(Chiave.INSIEME_STESSO)))
+
+    const val META_STRADA = 0
+    const val STESSO_TRENO = 1
+
+    /** I treni da prendere insieme: tu da [da], l'altra persona da [altra], tutti e due fino a [dove] (null: non ancora scelto). */
+    @Throws(Exception::class)
+    suspend fun stessoTreno(da: Stazione, altra: Stazione, dove: Stazione?, giorno: Int, preferenze: PreferenzeViaggio, adessoMs: Long): PaginaInsieme = withContext(Dispatchers.Default) {
+        fun vuota(messaggio: Chiave, riprova: Boolean = false) = PaginaInsieme("", "", emptyList(), Testi.t(messaggio), null, riprova)
+        if (dove == null) return@withContext vuota(Chiave.INSIEME_SCEGLI)
+        val o = ProssimiTreni.calcolo?.orario ?: return@withContext vuota(Chiave.GITA_SENZA_ORARIO, riprova = true)
+        if (listOf(da, altra, dove).any { o.nodo(it.codice) == null }) return@withContext vuota(Chiave.GITA_STAZIONE_IGNOTA)
+        val oggi = OraRoma.daEpoch(adessoMs)
+        val dalle = if (giorno == 0) oggi.ora * 60 + oggi.minuto + PRIMA_DI_PARTIRE else 0
+        val evitati = TipoPreferenza.entries.filterTo(HashSet()) { preferenze.stato(it) == PreferenzeViaggio.EVITATO }
+        val treni = Insieme.cerca(o, OraRoma.giorniDaData(oggi.anno, oggi.mese, oggi.giorno).toInt() + giorno, dalle, da, altra, dove, evitati)
+        if (treni.isEmpty()) return@withContext vuota(Chiave.INSIEME_NIENTE)
+        val sua = NomiStazioni.citta(altra.nomeBello)
+        PaginaInsieme(
+            if (treni.size == 1) Testi.t(Chiave.INSIEME_UN_TRENO) else Testi.t(Chiave.INSIEME_TRENO, treni.size.toString()), Testi.t(Chiave.INSIEME_COLONNA),
+            treni.map { t ->
+                val io = t.ioRaggiungo
+                val lei = t.altraRaggiunge
+                val mia = if (io == null) Testi.t(Chiave.INSIEME_TU, OraRoma.oraMinuti(t.mio.partenzaMs), da.nomeBello)
+                else Testi.t(Chiave.INSIEME_TU_CAMBIO, io.treno.nome, OraRoma.oraMinuti(io.treno.parteMs), NomiStazioni.bello(io.dove))
+                val altraRiga = if (lei == null) Testi.t(Chiave.INSIEME_ALTRA, sua, OraRoma.oraMinuti(t.suo.partenzaMs))
+                else Testi.t(Chiave.INSIEME_ALTRA_CAMBIO, sua, lei.treno.nome, OraRoma.oraMinuti(lei.treno.parteMs), NomiStazioni.bello(lei.dove))
+                val arrivo = OraRoma.oraMinuti(t.arrivaMs)
+                val insieme = Testi.t(Chiave.INSIEME_PER, Formati.durataCorta(t.minutiInsieme))
+                RigaInsieme(t, t.nome, mia, altraRiga, arrivo, insieme, listOf(t.nome, mia, altraRiga, Testi.t(Chiave.INSIEME_COLONNA) + " " + arrivo, insieme).joinToString(", "))
+            },
+            null, Testi.t(Chiave.INSIEME_NOTA),
         )
     }
 

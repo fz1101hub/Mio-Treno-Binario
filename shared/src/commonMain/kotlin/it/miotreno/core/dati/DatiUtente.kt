@@ -99,6 +99,13 @@ class DatiUtente(val registro: Registro) {
         stato.valore(PREFERENZE_VIAGGIO)?.let { runCatching { json.decodeFromString<PreferenzeViaggio>(it) }.getOrNull() }
             ?: PreferenzeViaggio()
 
+    // --- La carrozza giusta ------------------------------------------------------------------
+
+    /** Dov'era l'uscita in una stazione, come la scrive [it.miotreno.core.linee.Uscite]. */
+    internal fun uscita(codice: String): String? = registro.valore(USCITA + codice)
+
+    internal fun segnaUscita(codice: String, testo: String) = registro.imposta(USCITA + codice, testo)
+
     // --- Avvisi e scioperi -------------------------------------------------------------------
 
     /** «Ricordami gli scioperi»: alle 18 del giorno prima, se tocca i tuoi treni. */
@@ -411,6 +418,7 @@ class DatiUtente(val registro: Registro) {
         const val AGENDA = "agenda/"
         const val PROMEMORIA_SCIOPERI = "avvisi/promemoriaScioperi"
         const val PREFERENZE_VIAGGIO = "preferenze/viaggio"
+        const val USCITA = "uscite/"
         const val RITORNO = "impostazioni/ritornoDalle13"
         const val CONTO_ABBONAMENTO = "abbonamento/conto"
         const val PARTI_DA_ABBONAMENTO = "abbonamento/partiDaTratta"

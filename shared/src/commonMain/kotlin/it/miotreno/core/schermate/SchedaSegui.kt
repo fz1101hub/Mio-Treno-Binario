@@ -12,6 +12,9 @@ import it.miotreno.core.stima.Stima
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
+import it.miotreno.core.tratte.Biglietto
+import it.miotreno.core.tratte.SceltaTariffa
+import it.miotreno.core.tratte.Tariffa
 
 // Il foglio «Segui il treno», uguale su Android e iPhone.
 
@@ -19,7 +22,7 @@ import it.miotreno.core.testi.Testi
 data class OpzioneVista(val titolo: String, val sotto: String, val acceso: Boolean)
 
 /** Le scelte possibili, nell'ordine della tavola. */
-enum class Opzione { PARTENZA, ARRIVO, USCIRE, BINARIO, RITARDO, COINCIDENZA, SVEGLIA, EVIDENZA }
+enum class Opzione { PARTENZA, ARRIVO, USCIRE, BINARIO, RITARDO, COINCIDENZA, SVEGLIA, EVIDENZA, FINESTRINO }
 
 /** Cosa seguire: il primo treno (già trovato su ViaggiaTreno), dove sali e scendi, i treni dopo. */
 data class RichiestaSegui(
@@ -100,6 +103,7 @@ fun opzioniVista(r: RichiestaSegui, o: OpzioniSegui, minutiAPiedi: Int?, iphone:
         OpzioneVista(Testi.t(Chiave.OPZ_SVEGLIA), Testi.t(Chiave.OPZ_SVEGLIA_SOTTO, scendi), o.sveglia),
         if (iphone) OpzioneVista(Testi.t(Chiave.OPZ_EVIDENZA_IPHONE), Testi.t(Chiave.OPZ_EVIDENZA_IPHONE_SOTTO), o.inEvidenza)
         else OpzioneVista(Testi.t(Chiave.OPZ_EVIDENZA), Testi.t(Chiave.OPZ_EVIDENZA_SOTTO), o.inEvidenza),
+        OpzioneVista(Testi.t(Chiave.OPZ_FINESTRINO), Testi.t(Chiave.OPZ_FINESTRINO_SOTTO), o.finestrino),
     )
 }
 
@@ -112,12 +116,25 @@ fun OpzioniSegui.con(quale: Opzione, acceso: Boolean): OpzioniSegui = when (qual
     Opzione.COINCIDENZA -> copy(coincidenza = acceso)
     Opzione.SVEGLIA -> copy(sveglia = acceso)
     Opzione.EVIDENZA -> copy(inEvidenza = acceso)
+    Opzione.FINESTRINO -> copy(finestrino = acceso)
 }
 
 /** Per Swift, dove `copy` vuole tutti i campi. */
 fun OpzioniSegui.conStima(accesa: Boolean): OpzioniSegui = copy(stima = accesa)
 
 fun TrenoSeguito.conOpzioni(opzioni: OpzioniSegui): TrenoSeguito = copy(opzioni = opzioni)
+
+fun TrenoSeguito.conTariffa(tariffa: Tariffa?): TrenoSeguito = copy(tariffa = tariffa?.name)
+
+/** «Il tuo biglietto» nel foglio «Segui il treno»: le scelte, e che cosa permette quella fatta. */
+data class BigliettoVista(val scelte: List<SceltaTariffa>, val scelta: Int, val regola: String)
+
+/** Null dove le regole non si conoscono. */
+fun bigliettoVista(r: RichiestaSegui, tariffa: Tariffa?): BigliettoVista? {
+    val scelte = Biglietto.scelte("${r.andamento.categoria} ${r.andamento.numero}").ifEmpty { return null }
+    val scelta = scelte.indexOfFirst { it.tariffa == tariffa }.coerceAtLeast(0)
+    return BigliettoVista(scelte, scelta, r.partenzaMs?.let { Biglietto.regola(scelte[scelta].tariffa, it) } ?: Testi.t(Chiave.TARIFFA_SOTTO))
+}
 
 /** Le scelte di partenza: nei viaggi con cambio anche «Se la coincidenza è a rischio». */
 fun RichiestaSegui.opzioniIniziali(): OpzioniSegui = OpzioniSegui(coincidenza = seguenti.isNotEmpty())

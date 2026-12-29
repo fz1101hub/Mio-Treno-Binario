@@ -46,10 +46,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.miotreno.app.MioTrenoApp
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.schermate.ApriGita
 import it.miotreno.core.schermate.GruppoMete
 import it.miotreno.core.schermate.PaginaGite
+import it.miotreno.core.schermate.PaginaInsieme
+import it.miotreno.core.schermate.RigaInsieme
 import it.miotreno.core.schermate.RigaMeta
 import it.miotreno.core.schermate.SceltaPillola
 import it.miotreno.core.schermate.SchedaGite
@@ -63,6 +66,9 @@ class ScelteGita(
     val da: String?, val giorni: List<SceltaPillola>, val giorno: Int, val durata: Int, val entro: Int,
     /** «A metà strada»: da dove parte l'altra persona; null da soli. */
     val altra: String? = null,
+    /** In due: [SchedaGite.META_STRADA] o [SchedaGite.STESSO_TRENO], e dove si va con lo stesso treno. */
+    val modo: Int = SchedaGite.META_STRADA,
+    val dove: String? = null,
 )
 
 class AzioniGita(
@@ -74,11 +80,14 @@ class AzioniGita(
     val onMeta: (RigaMeta) -> Unit = {},
     val onAltra: () -> Unit = {},
     val onTogliAltra: () -> Unit = {},
+    val onModo: (Int) -> Unit = {},
+    val onDove: () -> Unit = {},
+    val onInsieme: (RigaInsieme) -> Unit = {},
 )
 
 /** «Dove vado in giornata»: le stazioni con un treno diretto da cui si riesce a tornare, come nella tavola M3-Giornata. */
 @Composable
-fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita) {
+fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita, insieme: PaginaInsieme? = null) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataIndietro(Testi.t(Chiave.GITA_TITOLO), azioni.onIndietro)
@@ -89,7 +98,14 @@ fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita) {
             CampoPartenza(Testi.t(Chiave.GITA_PARTO_DA), scelte.da, azioni.onDa)
             if (scelte.altra != null) CampoPartenza(Testi.t(Chiave.META_ALTRA_PERSONA), scelte.altra, azioni.onAltra, azioni.onTogliAltra)
             else if (scelte.da != null) AggiungiAltra(azioni.onAltra)
+            val stesso = scelte.altra != null && scelte.modo == SchedaGite.STESSO_TRENO
+            if (scelte.altra != null) FilaPillole(Testi.t(Chiave.INSIEME_MODO), SchedaGite.modi(), scelte.modo, azioni.onModo)
+            if (stesso) CampoPartenza(Testi.t(Chiave.INSIEME_DOVE), scelte.dove, azioni.onDove)
             FilaPillole(Testi.t(Chiave.GITA_GIORNO), scelte.giorni, scelte.giorno, azioni.onGiorno)
+            if (stesso) {
+                TreniInsieme(insieme, azioni.onInsieme)
+                return@Column
+            }
             FilaPillole(Testi.t(Chiave.GITA_IN_TRENO), SchedaGite.durate(), scelte.durata, azioni.onDurata)
             FilaPillole(Testi.t(Chiave.GITA_TORNO_ENTRO), SchedaGite.rientri(), scelte.entro, azioni.onEntro)
             if (scelte.da == null) return@Column
@@ -106,6 +122,20 @@ fun ContenutoGite(scelte: ScelteGita, pagina: PaginaGite?, azioni: AzioniGita) {
             pagina.nota?.let { Text(it, style = stile(13, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp)) }
         }
     }
+}
+
+/** «Stesso treno»: chi sale dove, e a che ora si arriva insieme. */
+@Composable
+private fun TreniInsieme(v: PaginaInsieme?, onTreno: (RigaInsieme) -> Unit) {
+    val p = colori
+    if (v == null) return Attesa()
+    if (v.righe.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(v.quanti, style = stile(13, colore = p.testo2), modifier = Modifier.weight(1f))
+        Text(v.colonna, style = stile(13, colore = p.testo2))
+    }
+    for (r in v.righe) RigaDivisa(r.nome, r.mia + "\n" + r.altra, r.arrivo, r.insieme, r.voce) { onTreno(r) }
+    v.messaggio?.let { Messaggio(it) }
+    v.nota?.let { Text(it, style = stile(13, colore = p.testo2), modifier = Modifier.padding(horizontal = 2.dp)) }
 }
 
 @Composable
@@ -172,27 +202,30 @@ private fun GruppoGite(g: GruppoMete, onMeta: (RigaMeta) -> Unit) {
 
 /** Una meta: quanto ci si mette e il primo treno, e dopo la linea tratteggiata l'ultimo per tornare. */
 @Composable
-private fun RigaGita(m: RigaMeta, onClick: () -> Unit) {
+private fun RigaGita(m: RigaMeta, onClick: () -> Unit) = RigaDivisa(m.nome, m.sotto, m.ritorno, m.arrivo, m.voce, onClick)
+
+@Composable
+private fun RigaDivisa(nome: String, sotto: String, numero: String, nota: String, voce: String, onClick: () -> Unit) {
     val p = colori
     val linea = p.divisore
     val scala = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 58.dp).height(IntrinsicSize.Min)
             .drawBehind { drawLine(linea, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), strokeWidth = 1.dp.toPx()) }
-            .clickable(role = Role.Button, onClick = onClick).clearAndSetSemantics { contentDescription = m.voce },
+            .clickable(role = Role.Button, onClick = onClick).clearAndSetSemantics { contentDescription = voce },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(m.nome, style = stile(16, FontWeight.Medium, p.testo), maxLines = righe(1), overflow = TextOverflow.Ellipsis)
-            Text(m.sotto, style = stile(13, colore = p.testo2, cifreUguali = true))
+            Text(nome, style = stile(16, FontWeight.Medium, p.testo), maxLines = righe(1), overflow = TextOverflow.Ellipsis)
+            Text(sotto, style = stile(13, colore = p.testo2, cifreUguali = true))
         }
         DivisoreTratteggiato(9.dp)
         Column(
             Modifier.width(92.dp * scala).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
         ) {
-            Text(m.ritorno, style = stile(20, FontWeight.Bold, p.testo, cifreUguali = true), maxLines = 1)
-            Text(m.arrivo, style = stile(12, colore = p.testo2, cifreUguali = true), maxLines = 1)
+            Text(numero, style = stile(20, FontWeight.Bold, p.testo, cifreUguali = true), maxLines = 1)
+            Text(nota, style = stile(12, colore = p.testo2, cifreUguali = true), maxLines = 1)
         }
     }
 }
@@ -203,6 +236,8 @@ fun SchermataGite(
     app: MioTrenoApp, da: Stazione?, onDa: () -> Unit, onApri: (ApriGita) -> Unit, onIndietro: () -> Unit,
     /** «A metà strada»: la stazione dell'altra persona. */
     altra: Stazione? = null, onAltra: () -> Unit = {}, onTogliAltra: () -> Unit = {},
+    /** «Stesso treno»: dove si va, e il viaggio da aprire. */
+    dove: Stazione? = null, onDove: () -> Unit = {}, onViaggio: (Soluzione) -> Unit = {},
 ) {
     val giorni = SchedaGite.giorni(adessoMs())
     var giorno by rememberSaveable { mutableIntStateOf(SchedaGite.giornoProposto(adessoMs())) }
@@ -211,9 +246,20 @@ fun SchermataGite(
     val scelto = giorno.coerceIn(giorni.first().valore, giorni.last().valore)
     // In due si guarda più lontano: 90 minuti da Roma e da Milano non si toccano.
     LaunchedEffect(altra != null) { if (altra != null && durata < SchedaGite.DURATA_INSIEME) durata = SchedaGite.DURATA_INSIEME }
+    var modo by rememberSaveable { mutableIntStateOf(SchedaGite.META_STRADA) }
+    val stesso = altra != null && modo == SchedaGite.STESSO_TRENO
     var pagina by remember(da, altra) { mutableStateOf<PaginaGite?>(null) }
-    LaunchedEffect(da, altra, scelto, durata, entro) {
-        if (da == null) return@LaunchedEffect
+    var insieme by remember(da, altra, dove, scelto) { mutableStateOf<PaginaInsieme?>(null) }
+    LaunchedEffect(da, altra, dove, scelto, stesso) {
+        if (da == null || altra == null || !stesso) return@LaunchedEffect
+        do {
+            val nuova = SchedaGite.stessoTreno(da, altra, dove, scelto, app.dati.preferenzeViaggio, adessoMs())
+            insieme = nuova
+            if (nuova.riprova) delay(2_000)
+        } while (nuova.riprova)
+    }
+    LaunchedEffect(da, altra, scelto, durata, entro, stesso) {
+        if (da == null || stesso) return@LaunchedEffect
         do {
             val nuova = SchedaGite.pagina(da, altra, scelto, durata, entro, app.dati.preferenzeViaggio, adessoMs())
             pagina = nuova
@@ -221,10 +267,12 @@ fun SchermataGite(
         } while (nuova.riprova)
     }
     ContenutoGite(
-        ScelteGita(da?.nomeBello, giorni, scelto, durata, entro, altra?.nomeBello), pagina,
+        ScelteGita(da?.nomeBello, giorni, scelto, durata, entro, altra?.nomeBello, modo, dove?.nomeBello), pagina,
         AzioniGita(
             onIndietro = onIndietro, onDa = onDa, onGiorno = { giorno = it }, onDurata = { durata = it }, onEntro = { entro = it },
             onMeta = { m -> if (da != null) onApri(SchedaGite.apri(da, scelto, m.meta)) }, onAltra = onAltra, onTogliAltra = onTogliAltra,
+            onModo = { modo = it }, onDove = onDove, onInsieme = { onViaggio(it.treno.mio) },
         ),
+        insieme,
     )
 }

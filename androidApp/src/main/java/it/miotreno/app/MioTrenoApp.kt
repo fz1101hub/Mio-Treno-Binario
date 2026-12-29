@@ -41,6 +41,7 @@ import it.miotreno.core.viaggi.DiarioViaggi
 import it.miotreno.core.viaggi.Viaggio
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tratte.CalcoloSalvato
+import it.miotreno.core.linee.Linee
 import it.miotreno.core.tratte.CalcoloSulTelefono
 import it.miotreno.core.tratte.ProssimiTreni
 import it.miotreno.core.schermate.Polso
@@ -124,6 +125,9 @@ class MioTrenoApp : Application() {
             }
         }
 
+    /** I tracciati veri delle linee, con gallerie e panorami: dentro l'app, costruiti in CI. Null se mancano. */
+    private val lineeVere: Linee? by lazy { runCatching { assets.open("orario/linee.bin").use { it.readBytes() } }.getOrNull()?.let { Linee.leggi(it) } }
+
     val pianificatore: Pianificatore?
         get() = pianificatoreInUso ?: orario?.let { o ->
             synchronized(bloccoOrario) { pianificatoreInUso?.takeIf { orarioInUso === o } ?: Pianificatore(o).also { pianificatoreInUso = it } }
@@ -188,6 +192,7 @@ class MioTrenoApp : Application() {
     /** Il calcolo dei viaggi, uno alla volta: blocca chi lo chiama, quindi mai dal main. */
     private val calcolo = object : CalcoloSulTelefono {
         override val orario: Orario? get() = this@MioTrenoApp.orario
+        override val linee: Linee? get() = lineeVere
 
         override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> {
             val p = pianificatore ?: return emptyList()
