@@ -79,6 +79,26 @@ class SeguitoTest {
     }
 
     @Test
+    fun chiVuoleVentiMinutiLoSaPrimaSeIlCambioSiAccorcia() {
+        val f = arrayOf(fermata("A", 0), fermata("B", 30))
+        fun quanti(cambio: Int, dopoMinuti: Int, ritardo: Int): Int {
+            it.miotreno.core.citta.PortaAPorta.preferenze = { it.miotreno.core.preferenze.PreferenzeViaggio(cambio = cambio) }
+            try {
+                val dopo = it.miotreno.core.seguito.TrattoSeguente(2027, "REG 2027", BASE + (30 + dopoMinuti) * 60_000L, "S-B", null)
+                val t = Seguito.daAndamento(treno(0, *f)).copy(opzioni = soloCambiamenti.copy(ritardo = false, coincidenza = true), seguenti = listOf(dopo))
+                return ControlloAvvisi(t).controlla(treno(ritardo, *f), t, BASE - 60_000L, 0).size
+            } finally {
+                it.miotreno.core.citta.PortaAPorta.preferenze = null
+            }
+        }
+        assertEquals(0, quanti(10, 30, 15))
+        assertEquals(1, quanti(20, 30, 15))
+        // Dodici minuti nell'orario: si sapeva già, senza ritardo non si dice niente.
+        assertEquals(0, quanti(20, 12, 0))
+        assertEquals(1, quanti(20, 12, 2))
+    }
+
+    @Test
     fun ilRitardoAvvisaDaCinqueMinutiEPoiOgniCinque() {
         val f = arrayOf(fermata("A", 0), fermata("B", 30), fermata("C", 60))
         val t = Seguito.daAndamento(treno(3, *f)).copy(opzioni = soloCambiamenti)

@@ -447,7 +447,9 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val arrivo = Seguito.arrivoStimato(a, treno.scendi) ?: return null
         val programmato = scendi.arrivoProgrammatoMs ?: scendi.orarioProgrammatoMs ?: arrivo
         val previsti = ((prossimo.partenzaMs - programmato) / 60_000L).toInt()
-        return ((prossimo.partenzaMs - arrivo) / 60_000L).toInt() + ritardoDopo to TempoCambio.servono(previsti)
+        return ((prossimo.partenzaMs - arrivo) / 60_000L).toInt() + ritardoDopo to
+            // Che il cambio è stretto già nell'orario si sapeva prima di partire: l'avviso è per un ritardo.
+            minOf(TempoCambio.servono(previsti), previsti.coerceAtLeast(0))
     }
 
     fun controlla(a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoSeguito> = controlla(a, treno, adessoMs, 0)
