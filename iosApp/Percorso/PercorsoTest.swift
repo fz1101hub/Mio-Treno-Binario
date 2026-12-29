@@ -300,4 +300,38 @@ final class PercorsoTest: XCTestCase {
         XCTAssertNotNil(posto, "nessun posto a metà strada")
         viva("a metà strada")
     }
+
+    func test8_tappaETrenoDiSempre() {
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Pianifica"].waitForExistence(timeout: 20))
+        tocca("Da:", inizio: true)
+        scegliStazione("Milano Centrale", "Milano Centrale")
+        tocca("A:", inizio: true)
+        scegliStazione("Roma Termini", "Roma Termini")
+        tocca("Solo andata")
+        foto("scelta-tappa")
+        tocca("Con una tappa")
+        tocca("Tappa a", inizio: true)
+        scegliStazione("Bologna Centrale", "Bologna Centrale")
+        foto("con-una-tappa")
+        tocca("Cerca soluzioni")
+        let tappa = contiene("a Bologna", secondi: 60)
+        foto("risultati-tappa")
+        guard let tappa else { return XCTFail("nessun viaggio con la tappa a Bologna") }
+        viva("viaggio con una tappa")
+        // Il primo treno fra i preferiti, poi «Il treno di sempre».
+        tappa.press(forDuration: 1.5)
+        tocca("Aggiungi ai preferiti")
+        app.tabBars.buttons["Per te"].tap()
+        tocca("Treni preferiti", inizio: true, scorri: 5)
+        let interruttore = app.switches.matching(NSPredicate(format: "label MATCHES %@", "(?s)\\d{1,2}:\\d\\d · .*")).firstMatch
+        for _ in 0..<6 where !(interruttore.exists && interruttore.isHittable) { app.swipeUp() }
+        guard interruttore.waitForExistence(timeout: 5) else { foto("manca"); return XCTFail("manca l'interruttore del treno di sempre") }
+        interruttore.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        consenti()
+        let giorni = trova("Giorni", secondi: 5)
+        foto("treno-di-sempre")
+        XCTAssertNotNil(giorni, "acceso un treno non escono i giorni")
+        viva("il treno di sempre")
+    }
 }

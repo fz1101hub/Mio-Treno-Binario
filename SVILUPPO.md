@@ -315,6 +315,23 @@ Cinque funzioni chieste da Francesca («Ok sviluppale tutte»), tutte dentro pag
   una stazione per città, almeno due ore e mezza insieme.
 - `CinqueVeroTest` (solo in CI) prova arrivo entro, treno riconosciuto e linea con le fonti vere.
 
+Altre quattro dello stesso giorno («Sviluppa tutto»), anche queste dentro pagine che c'erano già:
+
+- **Avviso quando esce il binario**: seguendo un treno, `ControlloAvvisi.controllaBinario` avvisa anche la prima volta che il binario si sa (prima solo se
+  cambiava), dove si sale. A bordo no: lo dice l'arrivo. Vale lo stesso interruttore, «Quando esce o cambia il binario».
+- **Il treno di sempre**: in fondo a «Treni preferiti», un interruttore per treno e i giorni (`TrenoDiSempre`, `SceltaSempre`: resta sul telefono). Mezz'ora
+  prima e dodici minuti prima guarda il treno e scrive solo per un ritardo da cinque minuti in su, una soppressione, una fermata saltata, o se oggi non
+  c'è — e quest'ultima solo se manca anche dal tabellone della stazione, perché ViaggiaTreno a volte risponde vuoto. Propone un altro treno se arriva
+  prima. Le feste valgono come la domenica. Android: `ControlloSempre` con `SveglieInesatte`; iPhone: `GestoreSempre` dentro `Sfondo`, quando iOS lo concede.
+- **Quanto ti serve per cambiare treno**: 5, 10, 15 o 20 minuti in Preferenze di viaggio (`PreferenzeViaggio.cambio`, `TempoCambio`). Fino a dieci basta quello che
+  prevede l'orario anche se è meno; chi ne chiede di più ne ha bisogno comunque, e un cambio stretto è «a rischio» anche senza ritardi.
+- **Con una tappa**: la pillola «Solo andata» di Pianifica apre un menu (solo andata, andata e ritorno, con una tappa); a voce «passando per Bologna»,
+  «fermandomi tre ore a Bologna» (`Dettato.via`; «via Bologna» solo fuori dall'italiano, dove è una strada). Nessuna fonte cerca così:
+  `RicercaSoluzioni.cercaVia` cerca i due pezzi e `PassandoPer.combina` li mette insieme, con l'ultimo treno utile per arrivare alla tappa e il primo che
+  arriva dopo la sosta. «Di passaggio» un treno che prosegue resta uno solo. `Soluzione.sosta` dice dove ci si ferma: non è un cambio e non è mai «a rischio».
+  Non si combina con «Arrivo entro».
+- `QuattroVeroTest` (solo in CI) prova viaggi con una tappa e treno di sempre con le fonti vere.
+
 Idee sconsigliate e lasciate fuori: treni affollati, avvisi sui prezzi, mappa dei treni in movimento.
 
 ## Prossimi passi

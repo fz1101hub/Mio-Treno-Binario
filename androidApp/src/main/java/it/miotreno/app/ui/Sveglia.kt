@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -41,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +59,7 @@ import it.miotreno.core.sincro.StatoSincronizzato
 import it.miotreno.core.sveglia.ImpostazioniSveglia
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
+import it.miotreno.core.testi.Formati
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Tratta
 import kotlinx.coroutines.CancellationException
@@ -240,7 +244,6 @@ fun SchermataSveglia(app: MioTrenoApp, stato: StatoSincronizzato, onIndietro: ()
 @Composable
 private fun SceltaTrenoMattina(app: MioTrenoApp, imp: ImpostazioniSveglia, tratta: Tratta?, onScelta: (Soluzione) -> Unit) {
     val p = colori
-    val iniziali = Testi.t(Chiave.GIORNI_BREVI).split(',')
     val minuti = imp.ora * 60 + imp.minuto
     var treni by remember(tratta?.id, minuti) { mutableStateOf<List<Soluzione>?>(null) }
     var errore by remember { mutableStateOf(false) }
@@ -256,20 +259,7 @@ private fun SceltaTrenoMattina(app: MioTrenoApp, imp: ImpostazioniSveglia, tratt
     }
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TitoloGruppo(Testi.t(Chiave.SVEGLIA_GIORNI))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (g in 1..7) {
-                val scelto = imp.giorno(g)
-                Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(if (scelto) p.selezione else p.chip)
-                        .toggleable(value = scelto, role = Role.Checkbox) {
-                            app.dati.sveglia = SchedaSveglia.conGiorno(imp, g)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(iniziali.getOrElse(g - 1) { g.toString() }, style = stile(14, FontWeight.Medium, if (scelto) p.suSelezione else p.suChip))
-                }
-            }
-        }
+        Giorni((1..7).filter { imp.giorno(it) }.toSet()) { app.dati.sveglia = SchedaSveglia.conGiorno(imp, it) }
         TitoloGruppo(Testi.t(Chiave.TRENI_MATTINA), sopra = 6)
         val elenco = treni
         when {
@@ -297,6 +287,27 @@ private fun SceltaTrenoMattina(app: MioTrenoApp, imp: ImpostazioniSveglia, tratt
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** I sette giorni da accendere, da lunedì. */
+@Composable
+internal fun Giorni(scelti: Set<Int>, onTocca: (Int) -> Unit) {
+    val p = colori
+    val iniziali = Testi.t(Chiave.GIORNI_BREVI).split(',')
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (g in 1..7) {
+            val scelto = g in scelti
+            Box(
+                Modifier.weight(1f, fill = false).widthIn(max = 40.dp).aspectRatio(1f).clip(CircleShape).background(if (scelto) p.selezione else p.chip)
+                    .toggleable(value = scelto, role = Role.Checkbox) { onTocca(g) }
+                    .semantics { contentDescription = Formati.nomeGiorno(g) },
+                contentAlignment = Alignment.Center,
+            ) {
+                // Due giorni hanno la stessa iniziale: a voce si dice il nome intero.
+                Text(iniziali.getOrElse(g - 1) { g.toString() }, style = stile(14, FontWeight.Medium, if (scelto) p.suSelezione else p.suChip), modifier = Modifier.clearAndSetSemantics { })
             }
         }
     }

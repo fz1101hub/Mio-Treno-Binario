@@ -139,24 +139,10 @@ private struct SceltaTrenoMattina: View {
 
     var body: some View {
         let imp = ambiente.dati.svegliaDa(stato: ambiente.stato)
-        let iniziali = t(.giorniBrevi).components(separatedBy: ",")
         NavigationStack {
             Schermata {
                 TitoloGruppo(testo: t(.svegliaGiorni))
-                HStack(spacing: 6) {
-                    ForEach(1...7, id: \.self) { g in
-                        let scelto = imp.giorno(n: Int32(g))
-                        Button { ambiente.dati.sveglia = SchedaSveglia.shared.conGiorno(imp: imp, giorno: Int32(g)) } label: {
-                            Text(g <= iniziali.count ? iniziali[g - 1] : String(g)).font(.callout.weight(.semibold))
-                                .foregroundStyle(scelto ? .white : Binario.testo)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(scelto ? Binario.verde : Binario.scheda, in: Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Formati.shared.nomeGiorno(giorno: Int32(g)))
-                        .accessibilityAddTraits(scelto ? .isSelected : [])
-                    }
-                }
+                SceltaGiorni(scelti: { imp.giorno(n: $0) }) { ambiente.dati.sveglia = SchedaSveglia.shared.conGiorno(imp: imp, giorno: $0) }
                 TitoloGruppo(testo: t(.treniMattina))
                 if let tratta {
                     Nota(testo: tratta.nome).padding(.horizontal, 12)

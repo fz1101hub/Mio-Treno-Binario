@@ -1,6 +1,7 @@
 package it.miotreno.app
 
 import android.content.Context
+import it.miotreno.core.sempre.SceltaSempre
 import it.miotreno.core.tempo.OraRoma
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +44,16 @@ class ImpostazioniLocali(context: Context) {
     var statisticheBinario: Boolean
         get() = preferenze.getBoolean("statistiche_binario", true)
         set(valore) = preferenze.edit().putBoolean("statistiche_binario", valore).apply()
+
+    /** «Il treno di sempre»: i treni preferiti da guardare prima che partano, e in quali giorni. Nessuno al primo avvio. */
+    var sempre: SceltaSempre
+        get() = SceltaSempre.da(preferenze.getString("sempre", null))
+        set(valore) = preferenze.edit().putString("sempre", valore.testo()).apply()
+
+    /** Quello che «Il treno di sempre» ha già detto oggi. */
+    var sempreDetti: String?
+        get() = preferenze.getString("sempre_detti", null)
+        set(valore) = preferenze.edit().putString("sempre_detti", valore).apply()
 
     /** «Avvisi su questo dispositivo». */
     var avvisi: Boolean

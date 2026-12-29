@@ -238,7 +238,8 @@ struct VistaRisultati: View {
     private var chiave: String {
         let v = piano.verso
         let quando = "\(v.giorno) \(v.ora.map { "\($0.ora):\($0.minuto)" } ?? "")\(v.entro ? " entro" : "")"
-        return "\(v.da?.codice ?? "")-\(v.a?.codice ?? "")-\(quando)-\(questa.giro)-\(piano.andataRitorno && piano.alRitorno)"
+        let via = v.via.map { " via \($0.dove.codice) \($0.minuti)" } ?? ""
+        return "\(v.da?.codice ?? "")-\(v.a?.codice ?? "")-\(quando)\(via)-\(questa.giro)-\(piano.andataRitorno && piano.alRitorno)"
     }
 
     private var titolo: String {
@@ -304,7 +305,9 @@ struct VistaRisultati: View {
         q.errore = false
         let partenza = verso.quandoMs()
         let riuscita: KotlinBoolean?
-        if verso.entro {
+        if let via = verso.via {
+            riuscita = try? await r.cercaVia(da: da, sosta: via, a: a, partenzaMs: partenza, statistiche: await ArchivioPuntualita.shared.carica())
+        } else if verso.entro {
             riuscita = try? await r.cercaEntro(da: da, a: a, entroMs: partenza, statistiche: await ArchivioPuntualita.shared.carica())
         } else {
             let telefono = await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: partenza)
@@ -327,7 +330,7 @@ struct VistaRisultati: View {
         guard let r = q.ricerca, let da = verso.da, let a = verso.a, let dopo = r.prossimaPartenzaMs, !q.finite, !q.caricamento else { return }
         q.caricamento = true
         defer { q.caricamento = false }
-        let telefono = await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: dopo.int64Value)
+        let telefono = verso.via != nil ? [] : await OrarioSulTelefono.shared.soluzioni(da: da.codice, a: a.codice, partenzaMs: dopo.int64Value)
         try? await r.altre(dalTelefono: telefono, statistiche: await ArchivioPuntualita.shared.carica())
         q.soluzioni = r.soluzioni
         q.finite = r.fine

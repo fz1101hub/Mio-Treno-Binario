@@ -60,7 +60,7 @@ object ViaggioConCambio {
         val andamenti = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
         val oggi = adessoMs()
         val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, andamenti[i], andamenti[i]?.let { ViaggiaTreno.diQuestaCorsa(it, t) } == true, statistiche) }
-        val senzaMezzi = Risultati.conRitardo(SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) }))
+        val senzaMezzi = Risultati.conRitardo(SoluzioneViva(s, tratti, Risultati.coincidenze(s, tratti)))
         val strada = provaONull { PortaAPorta.viva(senzaMezzi.soluzione, oggi) }
         val v = if (strada == null) senzaMezzi else senzaMezzi.copy(soluzione = strada.soluzione)
         val co2 = if (tratti.isEmpty()) null else provaONull {
@@ -94,7 +94,7 @@ object ViaggioConCambio {
         return SchedaViaggio(
             titolo = "${nomePorta(s.origine, s.prima)} → ${nomePorta(s.destinazione, s.dopo.ifEmpty { if (s.tratte.isEmpty()) s.prima else emptyList() })}",
             sottotitolo = listOfNotNull(
-                giorno, Formati.durata(s.durataMinuti), if (s.tratte.isEmpty()) cambiInCitta(s) else Formati.cambi(s.cambi), co2,
+                giorno, Formati.durata(s.durataMinuti), if (s.tratte.isEmpty()) cambiInCitta(s) else PassandoPer.cambi(s, Formati.cambi(s.cambi)), co2,
                 if ((s.prima + s.dopo).any { it.fonte != null }) Testi.t(Chiave.AGGIORNATO_ALLE, OraRoma.oraMinuti(adessoMs)) else null,
             ).joinToString(" · "),
             tratti = tratti.mapIndexed { i, t ->

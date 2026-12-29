@@ -144,17 +144,69 @@ struct Pillola: View {
     let azione: () -> Void
 
     var body: some View {
-        Button(action: azione) {
-            HStack(spacing: 6) {
-                if let icona { Image(systemName: icona).font(.subheadline) }
-                Text(testo).font(.subheadline).lineLimit(1)
+        Button(action: azione) { FormaPillola(testo: testo, icona: icona, scelta: scelta) }.buttonStyle(.plain)
+    }
+}
+
+/// I sette giorni da accendere, da lunedì.
+struct SceltaGiorni: View {
+    let scelti: (Int32) -> Bool
+    var sfondo = Binario.scheda
+    let onTocca: (Int32) -> Void
+
+    var body: some View {
+        let iniziali = t(.giorniBrevi).components(separatedBy: ",")
+        HStack(spacing: 6) {
+            ForEach(1...7, id: \.self) { g in
+                let scelto = scelti(Int32(g))
+                Button { onTocca(Int32(g)) } label: {
+                    Text(g <= iniziali.count ? iniziali[g - 1] : String(g)).font(.callout.weight(.semibold))
+                        .foregroundStyle(scelto ? .white : Binario.testo)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(scelto ? Binario.verde : sfondo, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Formati.shared.nomeGiorno(giorno: Int32(g)))
+                .accessibilityAddTraits(scelto ? .isSelected : [])
             }
-            .foregroundStyle(scelta ? Binario.verdeTesto : Binario.testo)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 34)
-            .background(scelta ? Binario.tonale : Binario.riempimento, in: Capsule())
         }
+    }
+}
+
+/// Una pillola che apre un menu con una scelta sola.
+struct PillolaMenu<Valore: Hashable>: View {
+    let testo: String
+    var scelta = false
+    let titolo: String
+    let voci: [(valore: Valore, nome: String)]
+    let valore: Valore
+    let azione: (Valore) -> Void
+
+    var body: some View {
+        Menu {
+            Picker(titolo, selection: Binding(get: { valore }, set: { azione($0) })) {
+                ForEach(voci, id: \.valore) { Text($0.nome).tag($0.valore) }
+            }
+        } label: { FormaPillola(testo: testo, scelta: scelta) }
         .buttonStyle(.plain)
+    }
+}
+
+/// Il disegno della pillola, alta 34 punti.
+private struct FormaPillola: View {
+    let testo: String
+    var icona: String?
+    let scelta: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let icona { Image(systemName: icona).font(.subheadline) }
+            Text(testo).font(.subheadline).lineLimit(1)
+        }
+        .foregroundStyle(scelta ? Binario.verdeTesto : Binario.testo)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 34)
+        .background(scelta ? Binario.tonale : Binario.riempimento, in: Capsule())
     }
 }
 

@@ -106,12 +106,14 @@ data class Soluzione(
     /** «Porta a porta»: la strada fino alla stazione e quella dopo. Senza treni, tutto il viaggio in città è in [prima]. */
     val prima: List<TrattoUrbano> = emptyList(),
     val dopo: List<TrattoUrbano> = emptyList(),
+    /** «Passando per»: ci si ferma dopo questi treni (1 = dopo il primo). */
+    val sosta: Int? = null,
 ) {
-    /** I cambi fra un treno e l'altro; senza treni, fra un mezzo della città e l'altro. */
-    val cambi: Int get() = ((if (tratte.isEmpty()) prima.count { it.tipo == TipoTratto.MEZZO } else tratte.size) - 1).coerceAtLeast(0)
+    /** I cambi fra un treno e l'altro (la tappa scelta non è un cambio); senza treni, fra un mezzo della città e l'altro. */
+    val cambi: Int get() = ((if (tratte.isEmpty()) prima.count { it.tipo == TipoTratto.MEZZO } else tratte.size) - if (sosta == null) 1 else 2).coerceAtLeast(0)
 
     /** Si apre come viaggio a più tratti, non come la corsa di un treno solo. */
-    val aTratti: Boolean get() = cambi > 0 || prima.isNotEmpty() || dopo.isNotEmpty()
+    val aTratti: Boolean get() = tratte.size > 1 || prima.isNotEmpty() || dopo.isNotEmpty()
     val durataMinuti: Int get() = ((arrivoMs - partenzaMs) / 60_000L).toInt()
 
     /** Con un pezzo da fare con le mappe [durataMinuti] è solo quella del treno: per dire qual è il più veloce si stima anche la strada. */

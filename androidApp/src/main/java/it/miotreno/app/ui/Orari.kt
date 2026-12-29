@@ -206,7 +206,7 @@ fun SchermataOrarioSalvato(
             when (o.tipo) {
                 TipoOrario.SOLUZIONI -> items(o.soluzioni) { s ->
                     val tratti = s.tratte.map { Risultati.tratto(it, null, false, null) }
-                    val viva = SoluzioneViva(s, tratti, tratti.zipWithNext { x, y -> Risultati.coincidenza(x, y) })
+                    val viva = SoluzioneViva(s, tratti, Risultati.coincidenze(s, tratti))
                     SchedaSoluzioneTavola(schedaDa(viva, false), onDettagli = { onSoluzione(s) }, onPreferita = null)
                 }
                 TipoOrario.TABELLONE -> item {

@@ -7,6 +7,10 @@ struct ContenutoPreferiti: View {
     let treni: [SchedaPreferito]
     var onTreno: (Int32) -> Void = { _ in }
     var onTogli: (Int32) -> Void = { _ in }
+    /// «Il treno di sempre»: la scelta, i treni che si possono guardare e che cosa fare quando cambia.
+    var sempre = SceltaSempre.companion.da(testo: nil)
+    var righeSempre: [RigaSempre] = []
+    var onSempre: (SceltaSempre) -> Void = { _ in }
 
     var body: some View {
         Schermata(spazio: 10) {
@@ -23,7 +27,29 @@ struct ContenutoPreferiti: View {
                 }
             }
             Nota(testo: t(.puoiSalvarneIphone)).padding(.horizontal, 12)
+            if !righeSempre.isEmpty { sezioneSempre }
         }
+    }
+
+    /// Un interruttore per treno e, se ce n'è uno acceso, i giorni.
+    @ViewBuilder
+    private var sezioneSempre: some View {
+        let acceso = righeSempre.contains { $0.acceso }
+        TitoloGruppo(testo: t(.sempreTitolo))
+        GruppoRighe {
+            ForEach(righeSempre, id: \.numero) { r in
+                RigaInterruttore(titolo: r.titolo, sotto: r.sotto, acceso: Binding(get: { r.acceso }, set: { onSempre(sempre.conTreno(numero: r.numero, acceso: $0)) }))
+            }
+            if acceso {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(t(.svegliaGiorni)).font(.footnote).foregroundStyle(Binario.testo2)
+                    SceltaGiorni(scelti: { sempre.giorno(n: $0) }, sfondo: Binario.riempimento) { onSempre(sempre.commutaGiorno(giorno: $0)) }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+        }
+        if acceso { RiquadroNotificheSpente() }
+        Nota(testo: t(.sempreNotaIphone)).padding(.horizontal, 12)
     }
 
     private func riga(_ s: SchedaPreferito) -> some View {
@@ -76,6 +102,7 @@ struct VistaPreferiti: View {
     @State private var andamenti: [Int32: Andamento?] = [:]
     @State private var quando = adesso()
     @State private var aperto: Int32?
+    @State private var sempre = GestoreSempre.shared.scelta
 
     var body: some View {
         let preferiti = ambiente.dati.treniPreferitiDa(stato: ambiente.stato)
@@ -86,7 +113,15 @@ struct VistaPreferiti: View {
                 return SchedaPreferitiKt.schedaPreferito(t: x, andamento: a)
             },
             onTreno: { aperto = $0 },
-            onTogli: { ambiente.dati.togliTrenoPreferito(numero: $0) }
+            onTogli: { ambiente.dati.togliTrenoPreferito(numero: $0) },
+            sempre: sempre, righeSempre: TrenoDiSempre.shared.righe(preferiti: preferiti, scelta: sempre),
+            onSempre: { nuova in
+                // Il permesso delle notifiche si chiede quando si accende un treno.
+                if nuova.treni.count > sempre.treni.count { GestoreSempre.shared.chiediNotifiche() }
+                withAnimation(.snappy) { sempre = nuova }
+                GestoreSempre.shared.scelta = nuova
+                GestoreSempre.shared.aggiorna(ambiente: ambiente)
+            }
         )
         .navigationTitle(t(.treniPreferiti))
         .navigationBarTitleDisplayMode(.inline)

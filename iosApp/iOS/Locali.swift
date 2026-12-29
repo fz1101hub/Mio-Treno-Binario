@@ -15,7 +15,7 @@ enum Locali {
     static func azzera() {
         for chiave in [
             chiaveAvvisi, chiaveSilenzio, "aspetto", "mappe.google", "ferrovie.linea", "ferrovie.svizzera", "puntualita.binario", "segui.avvisi",
-            "lavori.giorni", "lavori.visti", "registro.preferiti", "sincroUltima",
+            "lavori.giorni", "lavori.visti", "registro.preferiti", "sincroUltima", "sempre.scelta", "sempre.detti",
         ] {
             UserDefaults.standard.removeObject(forKey: chiave)
         }

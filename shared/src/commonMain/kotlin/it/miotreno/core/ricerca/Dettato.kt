@@ -2,6 +2,8 @@ package it.miotreno.core.ricerca
 
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
+import it.miotreno.core.testi.Lingua
+import it.miotreno.core.testi.Testi
 
 /**
  * Una ricerca detta in una frase («Detta» in Pianifica): partenza, arrivo, giorno e ora.
@@ -16,6 +18,10 @@ data class RicercaDettata(
     val ora: Pair<Int, Int>?,
     /** «Devo essere a Milano entro le 9:30»: l'ora è quella di arrivo. */
     val entro: Boolean = false,
+    /** «Passando per Bologna», «con una tappa a Bologna». */
+    val via: String? = null,
+    /** I minuti da passare lì: «fermandomi tre ore a Bologna»; zero = solo di passaggio. */
+    val sosta: Int = 0,
 )
 
 object Dettato {
@@ -96,6 +102,30 @@ object Dettato {
         Regex("(?<=\\s)(?:(?:di|il|la|on|next|le|el|este|am|nächsten|na|no|próxima|próximo)\\s+)?(?<!santa\\s)(?:$it)(?:\\s+(?:prossimo|prossima|prochain|próximo|próxima|que viene))?(?=\\s)", RegexOption.IGNORE_CASE)
     }
 
+    /** Quanto ci si ferma: «tre ore», «per un'ora», «for 2 hours», «2 Stunden». */
+    private val NUMERI = listOf(
+        "un|un'|una|uno|one|an|une|ein|eine|einer|um|uma" to 1, "due|two|deux|dos|zwei|duas" to 2, "tre|three|trois|tres|drei|três" to 3, "quattro|four|quatre|cuatro|vier|quatro" to 4,
+        "cinque|five|cinq|cinco|fünf" to 5, "sei|six|seis|sechs" to 6,
+    )
+    private val QUANTO = "(?:(?:per|for|pendant|durante|por|für)\\s+)?(\\d{1,2}|" + NUMERI.joinToString("|") { it.first } + ")\\s*(?:ore|ora|hours?|heures?|horas?|stunden?)(?:\\s+lang)?"
+    private val DURATA = Regex("(?<=\\s)$QUANTO(?=\\s)", RegexOption.IGNORE_CASE)
+
+    /** Chi dice solo dove passa non si ferma. */
+    private val PASSANDO = Regex("(?<=\\s)(?:passando (?:per|da|dalla|dal|por|em)|passing through|en passant par|pasando por|über)\\s+", RegexOption.IGNORE_CASE)
+    private val FERMANDOSI = Regex(
+        "(?<=\\s)(?:(?:con|with|avec|mit|com)\\s+(?:(?:una|un|a|une|einem|uma)\\s+)?(?:tappa|sosta|fermata|stopover|stop|étape|arrêt|escale|parada|paragem|zwischenstopp|stopp|halt|aufenthalt)|" +
+            "fermando(?:mi|ci)|e mi fermo|stopping(?: over)?|en m'arrêtant|parando|quedándome|ficando)(?:\\s+(?:di\\s+|of\\s+|de\\s+)?$QUANTO)?\\s+(?:a|ad|in|at|à|en|em)\\s+",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** «Via Bologna»: in italiano è il nome di una strada. */
+    private val VIA = Regex("(?<=\\s)via\\s+(?=[^\\d\\s])", RegexOption.IGNORE_CASE)
+
+    private fun minuti(m: MatchResult?): Int? {
+        val detto = m?.groupValues?.getOrNull(1)?.lowercase()?.ifEmpty { null } ?: return null
+        return (detto.toIntOrNull() ?: NUMERI.firstOrNull { (parole, _) -> detto in parole.split('|') }?.second)?.times(60)
+    }
+
     fun interpreta(frase: String): RicercaDettata = OraRoma.daEpoch(adessoMs()).let { interpreta(frase, it.giornoSettimana, it.ora) }
 
     /** [oggi] è il giorno della settimana (1 lunedì … 7 domenica): serve per «lunedì»; [oraAdesso] per «stanotte». */
@@ -162,6 +192,23 @@ object Dettato {
         } else if (detta != null && (p == Parte.SERA || p == Parte.POMERIGGIO || p == Parte.NOTTE) && detta.first in 1..11) ora = detta.first + 12 to detta.second
         else if (detta != null && detta.first == 12 && inglese != null && p == Parte.MATTINA) ora = 0 to detta.second
         else if (detta == null && p != null && (giorno ?: 0) > 0) ora = p.ora to 0
+        // La tappa: dalle sue parole fino al prossimo «da» o «a».
+        var via: String? = null
+        var sosta = 0
+        val passando = PASSANDO.find(testo) ?: VIA.find(testo)?.takeIf { v ->
+            Testi.lingua != Lingua.IT && testo.substring(0, v.range.first).trim().substringAfterLast(' ').lowercase().let { it.isNotEmpty() && it !in PAROLE_DA && it !in PAROLE_A }
+        }
+        val fermandosi = FERMANDOSI.find(testo)
+        (fermandosi ?: passando)?.let { m ->
+            var resto = " " + testo.substring(m.range.last + 1) + " "
+            val quanto = if (fermandosi != null) minuti(m) else null
+            val dopo = if (quanto == null) DURATA.find(resto)?.also { resto = resto.replaceRange(it.range, " ") } else null
+            sosta = (quanto ?: minuti(dopo) ?: if (fermandosi != null) 60 else 0).coerceAtMost(12 * 60)
+            val nomi = resto.split(' ').filter { it.isNotEmpty() }
+            val fine = nomi.indices.firstOrNull { i -> i > 0 && (nomi[i].lowercase() in PAROLE_DA || nomi[i].lowercase() in PAROLE_A && !nelNome(nomi, i)) } ?: nomi.size
+            via = pulisci(nomi.take(fine).joinToString(" "))
+            testo = testo.substring(0, m.range.first) + " " + nomi.drop(fine).joinToString(" ") + " "
+        }
         testo = testo.replace(Regex("\\s+"), " ").trim()
 
         val parole = testo.split(' ').filter { it.isNotEmpty() }
@@ -200,7 +247,7 @@ object Dettato {
                 a = null
             }
         }
-        return RicercaDettata(pulisci(da), pulisci(a), giorno, ora, entro && ora != null)
+        return RicercaDettata(pulisci(da), pulisci(a), giorno, ora, entro && ora != null, via, sosta)
     }
 
     /** Toglie le parole di contorno rimaste attaccate ai nomi: «treno», «stazione di». */

@@ -28,6 +28,7 @@ import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.miotreno.core.calendario.Proposta
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.dati.TrenoPreferito
 import it.miotreno.core.fonti.AvvisiRfi
 import it.miotreno.core.fonti.AvvisoRfi
 import it.miotreno.core.fonti.LeFrecce
@@ -57,6 +58,7 @@ import it.miotreno.app.sveglia.SvegliaAndroid
 import it.miotreno.app.sveglia.SvegliaAvvio
 import it.miotreno.app.scorciatoie.Scorciatoie
 import it.miotreno.app.riepilogo.RiepilogoMattino
+import it.miotreno.app.sempre.ControlloSempre
 import it.miotreno.app.widget.WidgetPartenze
 import it.miotreno.app.widget.WidgetTratta
 import it.miotreno.core.funzioni.Funzione
@@ -369,6 +371,12 @@ class MioTrenoApp : Application() {
                 ultimePerScorciatoie = perScorciatoie
                 Scorciatoie.aggiorna(this)
             }
+            // «Il treno di sempre»: il prossimo controllo segue i treni preferiti (anche tolti da un altro dispositivo).
+            val preferiti = dati.treniPreferitiDa(it)
+            if (preferiti != ultimiPreferiti) {
+                ultimiPreferiti = preferiti
+                if (locali.sempre.attiva) ControlloSempre.programma(this)
+            }
             // Riepilogo del mattino: sveglia programmata solo se la funzione è accesa.
             val riepilogo = dati.attiva(Funzione.RIEPILOGO)
             if (riepilogo != riepilogoAcceso) {
@@ -435,6 +443,7 @@ class MioTrenoApp : Application() {
         orariSalvati.value.forEach { orari.togli(it.id) }
         viaggi.value.forEach { diario.togli(it.id) }
         ControlloRegistro.annulla(this)
+        ControlloSempre.annulla(this)
         ControlloRegistro.cancellaTutto(this)
         Promemoria.annullaTutti(this)
         locali.azzera()
@@ -454,6 +463,7 @@ class MioTrenoApp : Application() {
         else runCatching { File("/proc/self/cmdline").readText().trim('\u0000', ' ') }.getOrDefault(packageName)
 
     private var riepilogoAcceso: Boolean? = null
+    private var ultimiPreferiti: List<TrenoPreferito>? = null
     private var cambioAcceso: Boolean? = null
     private var ultimiAbbonamenti: String? = null
     private var viaggiInAgenda: List<ViaggioInProgramma>? = null

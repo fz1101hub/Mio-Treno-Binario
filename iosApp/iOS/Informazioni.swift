@@ -205,6 +205,7 @@ struct VistaPrivacy: View {
         GestoreRegistro.shared.cancellaTutto()
         SincroICloud.shared.svuota()
         Locali.azzera()
+        GestoreSempre.shared.aggiorna(ambiente: ambiente)
         OrarioSulTelefono.shared.dimenticaCitta()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

@@ -59,6 +59,7 @@ import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.risultati.FiltroSoluzioni
+import it.miotreno.core.schermate.PassandoPer
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SchedaPianifica
 import it.miotreno.core.schermate.SceltaSoluzioni
@@ -425,7 +426,7 @@ fun SchermataRisultati(
     val verso = piano.verso
     val da = verso.da
     val a = verso.a
-    val ricerca = remember(da?.codice, a?.codice, verso.giorno, verso.ora, verso.entro) { piano.ricerca(verso) { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
+    val ricerca = remember(da?.codice, a?.codice, verso.giorno, verso.ora, verso.entro, verso.via) { piano.ricerca(verso) { RicercaSoluzioni(app.leFrecce, app.viaggiaTreno) } }
     var soluzioni by remember(ricerca) { mutableStateOf(ricerca.soluzioni) }
     var caricamento by remember(ricerca) { mutableStateOf(ricerca.soluzioni.isEmpty()) }
     var errore by remember { mutableStateOf(false) }
@@ -449,7 +450,9 @@ fun SchermataRisultati(
         if (!chiesto && alle != null && ricerca.soluzioni.isNotEmpty() && adessoMs() - alle < 2 * 60_000L) return@LaunchedEffect
         caricamento = true
         val partenza = verso.quandoMs()
-        val riuscita = if (verso.entro) ricerca.cercaEntro(da, a, partenza, app.puntualita())
+        val via = verso.via
+        val riuscita = if (via != null) ricerca.cercaVia(da, via, a, partenza, app.puntualita())
+        else if (verso.entro) ricerca.cercaEntro(da, a, partenza, app.puntualita())
         else ricerca.cerca(da, a, partenza, app.soluzioniDalTelefono(da.codice, a.codice, partenza), app.puntualita())
         errore = !riuscita
         if (riuscita) {
@@ -461,7 +464,7 @@ fun SchermataRisultati(
     LaunchedEffect(ancora) {
         val dopo = ricerca.prossimaPartenzaMs
         if (ancora == 0 || dopo == null || da == null || a == null) return@LaunchedEffect
-        ricerca.altre(app.soluzioniDalTelefono(da.codice, a.codice, dopo), app.puntualita())
+        ricerca.altre(if (verso.via != null) emptyList() else app.soluzioniDalTelefono(da.codice, a.codice, dopo), app.puntualita())
         soluzioni = ricerca.soluzioni
     }
 
@@ -474,7 +477,7 @@ fun SchermataRisultati(
 
     ContenutoRisultati(
         titolo = if (da != null && a != null) Luogo.titolo(da, a) else "",
-        sottotitolo = SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, verso.entro, piano.andataRitorno, adessoMs()),
+        sottotitolo = verso.via?.let { PassandoPer.sotto(verso.giorno, verso.ora?.first, verso.ora?.second, it.dove, adessoMs()) } ?: SchedaPianifica.sottoRisultati(verso.giorno, verso.ora?.first, verso.ora?.second, verso.entro, piano.andataRitorno, adessoMs()),
         aggiornato = quando?.let { ricerca.aggiornati },
         vivo = ricerca.vivi,
         filtro = filtro,

@@ -373,6 +373,48 @@ def main():
         t.tocca(ora, 5, scorri=2)
         t.tocca(T["adesso"], 5)
 
+    def con_una_tappa():
+        """Un viaggio che si ferma a Bologna; il primo treno va fra i preferiti, per il passo dopo."""
+        scheda("schedaPianifica")()
+        t.tocca(T["soloAndata"], 5, scorri=2)
+        t.foto("scelta-tappa")
+        t.tocca(T["conTappa"], 5)
+        t.tocca(T["tappaDove"], 5)
+        t.scegli_stazione("bologna centrale", "Bologna Centrale")
+        t.foto("con-una-tappa")
+        t.tocca(T["cercaSoluzioni"], 5, scorri=2)
+        titolo = re.compile(re.escape(T["tappaTitolo"].split("{")[0]) + "Bologna")
+        if not t.trova(titolo, 60):
+            t.scorri()
+            if not t.trova(titolo, 3):
+                visti = [v for x in t.schermo() for v in x[:2] if v]
+                raise Problema("nessun viaggio con la tappa a Bologna; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
+        t.foto("risultati-tappa")
+        t.tocca(re.compile("^" + re.escape(T["aggiungiSoluzionePreferiti"].split("{")[0])), 5, scorri=2)
+        t.indietro()
+        t.tocca(T["conTappa"], 5, scorri=2)
+        t.tocca(T["soloAndata"], 5)
+
+    def treno_di_sempre():
+        scheda("schedaPerTe")()
+        t.tocca(T["treniPreferiti"], 3, scorri=6)
+        for _ in range(8):
+            tutti = t.schermo()
+            riga = t.trova(re.compile(r"^\d{1,2}:\d\d · "), schermo=tutti)
+            tasto = riga and next((x for x in tutti if x[7] and x[4][1] - 30 <= riga[3][1] <= x[4][3] + 30), None)
+            if tasto and tasto[3][1] < t.misure()[1] * 0.8:
+                break
+            t.scorri()
+        else:
+            raise Problema("non trovo l'interruttore del treno di sempre")
+        shell(f"input tap {tasto[3][0]} {tasto[3][1]}")
+        t.consenti()
+        if not t.trova(T["svegliaGiorni"], 5):
+            raise Problema("acceso un treno non escono i giorni")
+        # Il controllo è nella sveglia di sistema, per quando parte.
+        if "sempre.RicevitoreSempre" not in shell("dumpsys alarm"):
+            raise Problema("la sveglia del controllo non è stata messa")
+
     def su_che_treno():
         """La posizione è vicino a Roma Ostiense, la stessa di «bus e metro»: a seconda dell'ora c'è un treno, più d'uno o nessuno, ma una risposta sì."""
         scheda("schedaPianifica")()
@@ -518,6 +560,8 @@ def main():
     t.passo("dettaglio", dettaglio)
     t.passo("segui", segui)
     t.passo("arrivo entro", arrivo_entro)
+    t.passo("con una tappa", con_una_tappa)
+    t.passo("il treno di sempre", treno_di_sempre)
     t.passo("su che treno sono", su_che_treno)
     t.passo("Partenze", scheda("schedaPartenze"))
     t.passo("Per te", scheda("schedaPerTe"))

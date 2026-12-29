@@ -25,6 +25,8 @@ data class PreferenzeViaggio(
     val tipi: Map<TipoPreferenza, Int> = emptyMap(),
     val sedia: Boolean = false,
     val bici: Boolean = false,
+    /** I minuti che servono per cambiare treno (5, 10, 15, 20). */
+    val cambio: Int = 10,
 ) {
     fun stato(tipo: TipoPreferenza): Int = tipi[tipo] ?: INDIFFERENTE
 

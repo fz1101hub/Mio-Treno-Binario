@@ -49,6 +49,7 @@ import it.miotreno.core.preferenze.Ordine
 import it.miotreno.core.preferenze.Passo
 import it.miotreno.core.preferenze.PreferenzeViaggio
 import it.miotreno.core.preferenze.TipoPreferenza
+import it.miotreno.core.risultati.TempoCambio
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Testi
 
@@ -103,19 +104,12 @@ fun ContenutoPreferenze(
                 ) { onCambia(p.copy(passo = Passo.entries[it])) }
             }
             SezionePref(Testi.t(Chiave.MASSIMO_PIEDI)) {
-                Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (m in listOf(5, 10, 15, 20)) {
-                        val scelto = m == p.piedi
-                        Box(
-                            Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (scelto) c.selezione else c.chip)
-                                .selectable(scelto, role = Role.RadioButton) { onCambia(p.copy(piedi = m)) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(Testi.t(Chiave.MINUTI_BREVI, m.toString()), style = stile(14, FontWeight.Medium, if (scelto) c.suSelezione else c.suChip))
-                        }
-                    }
-                }
+                Minuti(listOf(5, 10, 15, 20), p.piedi) { onCambia(p.copy(piedi = it)) }
                 Text(Testi.t(Chiave.PIEDI_NOTA, p.piedi.toString(), p.metriAPiedi.toString()), style = stile(12, colore = c.testo2))
+            }
+            SezionePref(Testi.t(Chiave.CAMBIO_TEMPO)) {
+                Minuti(TempoCambio.SCELTE, p.cambio) { onCambia(p.copy(cambio = it)) }
+                Text(Testi.t(Chiave.CAMBIO_TEMPO_NOTA, p.cambio.toString()), style = stile(12, colore = c.testo2))
             }
             SezionePref(Testi.t(Chiave.TIPI_TRENO)) {
                 Text(Testi.t(Chiave.TIPI_TRENO_NOTA), style = stile(12, colore = c.testo2))
@@ -197,6 +191,24 @@ private fun SezionePref(titolo: String, contenuto: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(titolo, style = stile(14, FontWeight.Bold, colori.testo), modifier = Modifier.semantics { heading() })
         contenuto()
+    }
+}
+
+/** Una pillola per ogni scelta: «5 min», «10 min»… */
+@Composable
+private fun Minuti(scelte: List<Int>, scelti: Int, onScegli: (Int) -> Unit) {
+    val c = colori
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (m in scelte) {
+            val scelto = m == scelti
+            Box(
+                Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (scelto) c.selezione else c.chip)
+                    .selectable(scelto, role = Role.RadioButton) { onScegli(m) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(Testi.t(Chiave.MINUTI_BREVI, m.toString()), style = stile(14, FontWeight.Medium, if (scelto) c.suSelezione else c.suChip))
+            }
+        }
     }
 }
 

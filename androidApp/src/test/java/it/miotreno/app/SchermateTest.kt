@@ -61,6 +61,9 @@ import it.miotreno.app.ui.AzioniFermata
 import it.miotreno.app.ui.AzioniDettaglio
 import it.miotreno.app.ui.AzioniPartenze
 import it.miotreno.app.ui.ContenutoPreferenze
+import it.miotreno.app.ui.StatoPreferito
+import it.miotreno.app.ui.SchedaPreferito
+import it.miotreno.app.ui.ContenutoPreferiti
 import it.miotreno.app.ui.SezioneFrancia
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.preferenze.PreferenzeViaggio
@@ -213,6 +216,8 @@ import it.miotreno.app.ui.Icone
 import it.miotreno.app.ui.RigaTrattaBreve
 import it.miotreno.app.ui.TemaMioTreno
 import it.miotreno.app.ui.VoceSezione
+import it.miotreno.core.sempre.RigaSempre
+import it.miotreno.core.sempre.SceltaSempre
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
@@ -891,6 +896,50 @@ class SchermateTest {
             Box(Modifier.padding(16.dp)) { SceltaEntro(true) {} }
             ContenutoPianifica(da = "Pavia", a = "Milano Centrale", data = "Domani", ora = "Entro le 9:30", tratte = emptyList(), avvisiNuovi = false, azioni = AzioniPianifica())
         }
+    }
+
+    @Test
+    fun conUnaTappa() = foto("M3-Tappa", 0) {
+        ContenutoPianifica(
+            da = "Roma Termini", a = "Milano Centrale", data = "Domani", ora = "8:30",
+            tratte = listOf(RigaTrattaBreve("1", "Roma → Torino", "Prossimo 17:40 · bin. 12", 5, preferita = true)),
+            avvisiNuovi = false, azioni = AzioniPianifica(), tappa = "Bologna Centrale" to 180,
+        )
+    }
+
+    @Test
+    fun risultatiTappa() = foto("M3-RisultatiTappa", 0) {
+        ContenutoRisultati(
+            titolo = "Roma → Milano", sottotitolo = "Domani 8:30 · tappa a Bologna Centrale", aggiornato = "Tempo reale · aggiornati alle 17:28", filtro = FiltroSoluzioni.TUTTI,
+            schede = listOf(
+                SchedaRisultato(
+                    "1",
+                    listOf(
+                        TrattoScheda("Frecciarossa 9618", "8:45", "Roma Termini", "12", StatoBinario.PREVISTO, null, "10:52", "Bologna Centrale", "17", 3, true, false, "26/30 in orario"),
+                        TrattoScheda("Frecciarossa 9630", "13:55", "Bologna Centrale", "18", StatoBinario.PREVISTO, null, "15:01", "Milano Centrale", null, 2, true, false, "27/30 in orario",
+                            FasciaCambio(StatoCoincidenza.ORARIO, Testi.t(Chiave.TAPPA_TITOLO, "Bologna Centrale", "3h 3m"), Testi.t(Chiave.TAPPA_SOTTO, "10:52", "13:55"), null)),
+                    ),
+                    "6h 16m", Testi.t(Chiave.UNA_TAPPA), null, "da 71,80 €",
+                ),
+            ),
+            caricamento = false, errore = false, avviso = null, nota = null, azioni = AzioniRisultati(),
+        )
+    }
+
+    @Test
+    fun trenoDiSempre() = foto("M3-TrenoDiSempre", null) {
+        ContenutoPreferiti(
+            aggiornato = "2 di 6 · si aggiornano da soli · 7:30",
+            treni = listOf(
+                SchedaPreferito(3214, "8:12", "Regionale 3214", "Roma Ostiense → Roma Tiburtina", "7", StatoBinario.CONFERMATO, null, StatoPreferito.RITARDO, 3, "parte 8:15", null, null),
+            ),
+            onIndietro = {}, onAggiungi = {}, onTreno = {},
+            sempre = SceltaSempre(setOf(3214)),
+            righeSempre = listOf(
+                RigaSempre(3214, "8:12 · REG 3214", "Roma Ostiense → Roma Tiburtina", true),
+                RigaSempre(3274, "17:42 · REG 3274", "Roma Tiburtina → Roma Ostiense", false),
+            ),
+        )
     }
 
     @Test

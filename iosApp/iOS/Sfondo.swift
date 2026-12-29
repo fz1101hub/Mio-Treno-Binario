@@ -12,7 +12,7 @@ enum Sfondo {
 
     /// In ordine di importanza: il tempo che iOS concede è poco.
     enum Controllo: String, CaseIterable {
-        case segui, sveglia, riepilogo, scioperi, lavori, registro, viaggi
+        case segui, sempre, sveglia, riepilogo, scioperi, lavori, registro, viaggi
     }
 
     private static var scadenze: [String: Double] {
@@ -57,6 +57,7 @@ enum Sfondo {
             scadenze[c.rawValue] = nil
             switch c {
             case .segui: await GestoreSegui.shared.controlla(ambiente: ambiente)
+            case .sempre: await GestoreSempre.shared.controlla(ambiente: ambiente)
             case .sveglia: await GestoreSveglia.shared.controlla(ambiente: ambiente)
             case .riepilogo: await GestoreRiepilogo.shared.aggiornaConTreni(ambiente: ambiente)
             case .scioperi: await GestoreScioperi.shared.controlla(ambiente: ambiente)

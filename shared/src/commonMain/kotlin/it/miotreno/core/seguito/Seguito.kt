@@ -5,6 +5,7 @@ import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
+import it.miotreno.core.risultati.TempoCambio
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.tempo.partenzaPrevista
@@ -334,7 +335,7 @@ private data class MemoriaAvvisi(
 
 /**
  * Decide quando avvisare mentre si segue un treno, una volta sola per ogni cosa:
- * - binario cambiato dove sali (e, a bordo, dove scendi);
+ * - binario uscito o cambiato dove sali (e, a bordo, cambiato dove scendi);
  * - ritardo arrivato a 5 minuti, e poi ogni 5 in più;
  * - treno soppresso, o che non ferma più alla tua stazione;
  * - gli avvisi che dipendono dall'ora (partenza, uscita, arrivo, coincidenza, sveglia prima di scendere).
@@ -371,16 +372,25 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         )
     }
 
-    private fun controllaBinario(sigla: String, f: Fermata?): AvvisoSeguito? {
+    private fun controllaBinario(sigla: String, f: Fermata?, salito: Boolean): AvvisoSeguito? {
         val prima = memoria.binario
         val adesso = f?.binario
         val stessa = f != null && f.codice == memoria.fermata
         // Alla stessa fermata un binario che sparisce per un momento non si dimentica.
         memoria = memoria.copy(fermata = f?.codice, binario = if (stessa) adesso ?: prima else adesso)
-        if (!stessa || adesso == null || prima == null || adesso == prima) return null
+        if (!stessa || adesso == null || adesso == prima) return null
+        if (prima == null) {
+            // Nelle grandi stazioni il binario esce all'ultimo: a chi deve salire si dice appena c'è. A bordo si dice con l'arrivo.
+            if (salito) return null
+            return AvvisoSeguito(
+                "$sigla · ${Testi.t(Chiave.BINARIO_NUMERO, adesso)}",
+                Testi.t(if (f.binarioEffettivo != null) Chiave.AVVISO_BINARIO_ESCE else Chiave.AVVISO_BINARIO_PREVISTO, f.nomeBello, adesso),
+                TipoAvvisoSeguito.BINARIO,
+            )
+        }
         return AvvisoSeguito(
             "$sigla · ${Testi.t(Chiave.BINARIO_CAMBIATO)}",
-            Testi.t(Chiave.AVVISO_BINARIO_PRIMA, f?.nomeBello ?: "", adesso, prima),
+            Testi.t(Chiave.AVVISO_BINARIO_PRIMA, f.nomeBello, adesso, prima),
             TipoAvvisoSeguito.BINARIO,
         )
     }
@@ -402,7 +412,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
                 Testi.t(Chiave.AVVISO_NON_FERMA, treno.sigla, saltata.nomeBello), Testi.t(Chiave.AVVISO_NON_FERMA_TESTO), TipoAvvisoSeguito.FERMATA,
             )
         }
-        val binario = controllaBinario(treno.sigla, if (salito) Seguito.doveScendi(a, treno.scendi) else Seguito.doveSali(a, treno))
+        val binario = controllaBinario(treno.sigla, if (salito) Seguito.doveScendi(a, treno.scendi) else Seguito.doveSali(a, treno), salito)
         val ritardo = if (primo) null else controllaRitardo(a, treno)
         if (treno.opzioni.binario && !primo) binario?.let { avvisi += it }
         if (treno.opzioni.ritardo) ritardo?.let { avvisi += it }
@@ -437,7 +447,7 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
         val arrivo = Seguito.arrivoStimato(a, treno.scendi) ?: return null
         val programmato = scendi.arrivoProgrammatoMs ?: scendi.orarioProgrammatoMs ?: arrivo
         val previsti = ((prossimo.partenzaMs - programmato) / 60_000L).toInt()
-        return ((prossimo.partenzaMs - arrivo) / 60_000L).toInt() + ritardoDopo to minOf(TEMPO_CAMBIO, previsti)
+        return ((prossimo.partenzaMs - arrivo) / 60_000L).toInt() + ritardoDopo to TempoCambio.servono(previsti)
     }
 
     fun controlla(a: Andamento, treno: TrenoSeguito, adessoMs: Long): List<AvvisoSeguito> = controlla(a, treno, adessoMs, 0)
@@ -537,9 +547,6 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
 
         /** Minuti in più per uscire di casa (porta, scale, biglietto). */
         const val MARGINE_USCITA = 2
-
-        /** Minuti che servono per cambiare treno (come nei risultati). */
-        const val TEMPO_CAMBIO = 10
     }
 }
 

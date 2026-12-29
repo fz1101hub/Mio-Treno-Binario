@@ -117,6 +117,29 @@ class SeguitoTest {
     }
 
     @Test
+    fun quandoEsceIlBinarioSiDiceUnaVoltaSola() {
+        val t = Seguito.daAndamento(treno(0, fermata("A", 0), fermata("B", 30))).copy(sali = "S-A", scendi = "S-B", opzioni = soloCambiamenti)
+        val c = ControlloAvvisi(t)
+        fun avvisi(previsto: String?, effettivo: String?, passata: Boolean = false) =
+            c.controlla(treno(0, fermata("A", 0, passata, previsto, effettivo), fermata("B", 30)), t, BASE - 600_000L)
+        assertTrue(avvisi(null, null).isEmpty())
+        val esce = avvisi(null, "8")
+        assertEquals(listOf(TipoAvvisoSeguito.BINARIO), esce.map { it.tipo })
+        assertTrue(esce[0].titolo.endsWith("· binario 8"), esce[0].titolo)
+        assertEquals("Da A il tuo treno parte dal binario 8", esce[0].testo)
+        assertTrue(avvisi(null, "8").isEmpty())
+        // Una lettura senza binario non lo fa uscire due volte.
+        assertTrue(avvisi(null, null).isEmpty())
+        assertTrue(avvisi(null, "8").isEmpty())
+        val cambia = avvisi(null, "9")
+        assertTrue(cambia.single().testo.contains("9") && cambia.single().testo.contains("8"))
+        // Da un treno che aveva già il binario non arriva niente: lo si vede nella schermata.
+        val gia = ControlloAvvisi(t)
+        assertTrue(gia.controlla(treno(0, fermata("A", 0, false, "3", null), fermata("B", 30)), t, BASE - 600_000L).isEmpty())
+        assertTrue(gia.controlla(treno(0, fermata("A", 0, false, "3", "3"), fermata("B", 30)), t, BASE - 600_000L).isEmpty())
+    }
+
+    @Test
     fun unBinarioChePrimaMancavaNonEUnCambio() {
         val t = Seguito.daAndamento(treno(0, fermata("A", 0), fermata("B", 30))).copy(sali = "S-A", scendi = "S-B", opzioni = soloCambiamenti)
         val c = ControlloAvvisi(t)

@@ -31,6 +31,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -61,14 +63,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.app.posizione.Indirizzi
 import it.miotreno.app.posizione.PosizioneTelefono
+import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.ErroreFonte
 import it.miotreno.core.funzioni.Funzione
 import it.miotreno.core.modello.Stazione
 import it.miotreno.core.ricerca.Dettato
 import it.miotreno.core.schermate.ApriGita
+import it.miotreno.core.schermate.PassandoPer
 import it.miotreno.core.schermate.QuandoTorno
 import it.miotreno.core.schermate.RicercaSoluzioni
 import it.miotreno.core.schermate.SchedaPianifica
+import it.miotreno.core.schermate.SostaViaggio
+import it.miotreno.core.schermate.TipoViaggio
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -81,7 +87,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Un verso del viaggio: da dove, per dove, il giorno (da oggi) e l'ora scelta (null = adesso); con [entro] è l'ora di arrivo. */
-class VersoViaggio(val da: Stazione?, val a: Stazione?, val giorno: Int, val ora: Pair<Int, Int>?, val entro: Boolean = false) {
+class VersoViaggio(val da: Stazione?, val a: Stazione?, val giorno: Int, val ora: Pair<Int, Int>?, val entro: Boolean = false, val via: SostaViaggio? = null) {
     /** L'istante da cercare. */
     fun quandoMs(): Long = SchedaPianifica.quandoMs(giorno, ora?.first, ora?.second, adessoMs())
 }
@@ -117,6 +123,26 @@ class PianoViaggio {
     /** «Andata e ritorno» invece di «Solo andata». */
     var andataRitorno by mutableStateOf(false)
 
+    /** «Con una tappa»: dove ci si ferma (null = ancora da scegliere) e per quanti minuti. */
+    private var conTappa by mutableStateOf(false)
+    var tappa by mutableStateOf<Stazione?>(null)
+    var sosta by mutableStateOf(SostaViaggio.PREDEFINITI)
+
+    /** La pillola: una sola scelta. Con una tappa si cerca per ora di partenza. */
+    var tipo: TipoViaggio
+        get() = if (conTappa) TipoViaggio.CON_TAPPA else if (andataRitorno) TipoViaggio.ANDATA_RITORNO else TipoViaggio.SOLO_ANDATA
+        set(valore) {
+            andataRitorno = valore == TipoViaggio.ANDATA_RITORNO
+            conTappa = valore == TipoViaggio.CON_TAPPA
+            if (conTappa && entro) scegliOra(null, false)
+        }
+
+    /** Si può cercare: ci sono le stazioni che servono. */
+    val completo: Boolean get() = da != null && a != null && (!conTappa || tappa != null)
+
+    /** La tappa è una stazione da cui già si parte o si arriva. */
+    val tappaUguale: Boolean get() = conTappa && tappa?.codice.let { it != null && (it == da?.codice || it == a?.codice) }
+
     /** Il giorno e l'ora scelti per il ritorno; null = quelli proposti. */
     var tornaScelto: QuandoTorno?
         get() = torna?.let { (data, q) -> q.copy(giorno = (data - oggi()).coerceAtLeast(0)) }
@@ -135,7 +161,8 @@ class PianoViaggio {
     val verso: VersoViaggio
         get() {
             val r = ritorno
-            return if (r != null && alRitorno) VersoViaggio(a, da, r.giorno, r.ora to r.minuto) else VersoViaggio(da, a, giorno, ora, entro)
+            return if (r != null && alRitorno) VersoViaggio(a, da, r.giorno, r.ora to r.minuto)
+            else VersoViaggio(da, a, giorno, ora, entro, tappa?.takeIf { conTappa }?.let { SostaViaggio(it, sosta) })
         }
 
     fun scambia() {
@@ -151,7 +178,7 @@ class PianoViaggio {
         giorno = g.giorno
         ora = g.ora to g.minuto
         entro = false
-        andataRitorno = true
+        tipo = TipoViaggio.ANDATA_RITORNO
         alRitorno = false
         tornaScelto = g.ritorno
     }
@@ -161,7 +188,7 @@ class PianoViaggio {
         giorno = 0
         ora = null
         entro = false
-        andataRitorno = false
+        tipo = TipoViaggio.SOLO_ANDATA
         alRitorno = false
     }
 
@@ -173,7 +200,7 @@ class PianoViaggio {
 
     /** La ricerca del [verso]: tornando dal dettaglio o passando al ritorno i risultati (e quelli dopo) ci sono ancora. */
     fun ricerca(verso: VersoViaggio, nuova: () -> RicercaSoluzioni): RicercaSoluzioni {
-        val chiave = listOf(verso.da?.codice, verso.a?.codice, oggi() + verso.giorno, verso.ora, verso.entro).joinToString("|")
+        val chiave = listOf(verso.da?.codice, verso.a?.codice, oggi() + verso.giorno, verso.ora, verso.entro, verso.via?.dove?.codice, verso.via?.minuti).joinToString("|")
         val questa = ricerche.remove(chiave) ?: nuova()
         ricerche[chiave] = questa
         while (ricerche.size > 2) ricerche.remove(ricerche.keys.first())
@@ -193,7 +220,7 @@ class PianoViaggio {
                 listOf(
                     p.da?.codice.orEmpty(), p.da?.nome.orEmpty(), p.a?.codice.orEmpty(), p.a?.nome.orEmpty(), p.data ?: -1, p.ora?.first ?: -1, p.ora?.second ?: -1,
                     p.andataRitorno, p.alRitorno, p.torna?.first ?: -1, p.torna?.second?.ora ?: 0, p.torna?.second?.minuto ?: 0,
-                    p.entro,
+                    p.entro, p.conTappa, p.sosta, p.tappa?.codice.orEmpty(), p.tappa?.nome.orEmpty(),
                 )
             },
             restore = { v ->
@@ -207,6 +234,9 @@ class PianoViaggio {
                     alRitorno = v[8] as Boolean
                     torna = (v[9] as Int).takeIf { it >= 0 }?.let { it to QuandoTorno(0, v[10] as Int, v[11] as Int) }
                     entro = v[12] as Boolean
+                    conTappa = v[13] as Boolean
+                    sosta = v[14] as Int
+                    tappa = stazione(15)
                 }
             },
         )
@@ -224,7 +254,9 @@ class AzioniPianifica(
     val onVicina: () -> Unit = {},
     val onData: () -> Unit = {},
     val onOra: () -> Unit = {},
-    val onAndataRitorno: () -> Unit = {},
+    val onTipo: (TipoViaggio) -> Unit = {},
+    val onTappa: () -> Unit = {},
+    val onSosta: (Int) -> Unit = {},
     val onDataRitorno: () -> Unit = {},
     val onOraRitorno: () -> Unit = {},
     val onPreferenze: () -> Unit = {},
@@ -246,8 +278,11 @@ fun ContenutoPianifica(
     scioperi: Int = 0,
     /** Il giorno e l'ora del ritorno; null = «Solo andata». */
     ritorno: Pair<String, String>? = null,
+    /** «Con una tappa»: la stazione (null = da scegliere) e i minuti; null = senza. */
+    tappa: Pair<String?, Int>? = null,
 ) {
     val p = colori
+    val tipo = if (tappa != null) TipoViaggio.CON_TAPPA else if (ritorno != null) TipoViaggio.ANDATA_RITORNO else TipoViaggio.SOLO_ANDATA
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
         TestataMarchio(avvisiNuovi, azioni.onAvvisi, scioperi)
         Column(
@@ -309,17 +344,27 @@ fun ContenutoPianifica(
                     CampoTendina(Testi.t(Chiave.RITORNO_ORA), ritorno.second, azioni.onOraRitorno, Modifier.weight(1f))
                 }
             }
+            if (tappa != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CampoTendina(Testi.t(Chiave.TAPPA_DOVE), tappa.first ?: Testi.t(Chiave.SCEGLI_STAZIONE), azioni.onTappa, Modifier.weight(1f))
+                    Tendina(PassandoPer.SOSTE, { PassandoPer.testoSosta(it) }, azioni.onSosta, Modifier.weight(1f)) { apri ->
+                        CampoTendina(Testi.t(Chiave.TAPPA_QUANTO), PassandoPer.testoSosta(tappa.second), apri, Modifier.fillMaxWidth())
+                    }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillolaContorno(Modifier.weight(1f), onClick = azioni.onAndataRitorno) {
-                    Pallino(scelto = true)
-                    Text(Testi.t(if (ritorno == null) Chiave.SOLO_ANDATA else Chiave.ANDATA_RITORNO), style = stile(14, colore = p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Tendina(TipoViaggio.entries, { it.nome }, azioni.onTipo, Modifier.weight(1f)) { apri ->
+                    PillolaContorno(Modifier.fillMaxWidth(), onClick = apri) {
+                        Pallino(scelto = true)
+                        Text(tipo.nome, style = stile(14, colore = p.testo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 PillolaContorno(Modifier.weight(1f), onClick = azioni.onPreferenze) {
                     Icon(Icone.Filtri, contentDescription = null, tint = p.testo, modifier = Modifier.size(18.dp))
                     Text(Testi.t(Chiave.PREFERENZE), style = stile(14, colore = p.testo), maxLines = 1)
                 }
             }
-            PulsantePieno(Testi.t(Chiave.CERCA_SOLUZIONI), azioni.onCerca, abilitato = da != null && a != null)
+            PulsantePieno(Testi.t(Chiave.CERCA_SOLUZIONI), azioni.onCerca, abilitato = da != null && a != null && (tappa == null || tappa.first != null))
             if (tratte.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TitoloSezioneLink(Testi.t(Chiave.LE_TUE_TRATTE), Testi.t(Chiave.VEDI_TUTTE), azioni.onVediTutte)
@@ -328,6 +373,19 @@ fun ContenutoPianifica(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Un campo o una pillola che apre un menu con [voci]. */
+@Composable
+private fun <T> Tendina(voci: List<T>, nome: (T) -> String, onScegli: (T) -> Unit, modifier: Modifier, contenuto: @Composable (apri: () -> Unit) -> Unit) {
+    val p = colori
+    var aperta by remember { mutableStateOf(false) }
+    Box(modifier) {
+        contenuto { aperta = true }
+        DropdownMenu(expanded = aperta, onDismissRequest = { aperta = false }, containerColor = p.superficie) {
+            for (v in voci) DropdownMenuItem(text = { Text(nome(v), style = stile(15, colore = p.testo)) }, onClick = { aperta = false; onScegli(v) })
         }
     }
 }
@@ -401,6 +459,7 @@ fun SchermataPianifica(
     piano: PianoViaggio,
     onScegliDa: () -> Unit,
     onScegliA: () -> Unit,
+    onScegliTappa: () -> Unit,
     onCerca: () -> Unit,
     onCercaTreno: () -> Unit,
     onStazione: () -> Unit,
@@ -460,12 +519,23 @@ fun SchermataPianifica(
         val r = Dettato.interpreta(frase)
         r.giorno?.let { piano.giorno = it }
         r.ora?.let { piano.scegliOra(it, r.entro) }
+        // Un viaggio detto per intero, senza tappa, non tiene quella di prima.
+        if (r.da != null && r.a != null && r.via == null && piano.tipo == TipoViaggio.CON_TAPPA) piano.tipo = TipoViaggio.SOLO_ANDATA
         ambito.launch {
             try {
                 fun nonCapita(nome: String) = Toast.makeText(contesto, Testi.t(Chiave.DETTA_NON_CAPITA, nome), Toast.LENGTH_LONG).show()
-                if (r.da == null && r.a == null && r.giorno == null && r.ora == null) nonCapita(frase)
+                if (r.da == null && r.a == null && r.giorno == null && r.ora == null && r.via == null) nonCapita(frase)
                 r.da?.let { nome -> cercaDettata(nome)?.let { piano.da = it } ?: nonCapita(nome) }
                 r.a?.let { nome -> cercaDettata(nome)?.let { piano.a = it } ?: nonCapita(nome) }
+                // Ci si ferma in una stazione, non a un indirizzo; e «entro le 9» con una tappa non si sa cercare.
+                r.via?.let { nome ->
+                    val dove = if (r.entro) null else cercaDettata(nome)?.takeIf { !Luogo.vale(it.codice) }
+                    if (dove == null) nonCapita(nome) else {
+                        piano.tipo = TipoViaggio.CON_TAPPA
+                        piano.tappa = dove
+                        piano.sosta = r.sosta
+                    }
+                }
             } catch (e: ErroreFonte) {
                 Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
             }
@@ -497,6 +567,7 @@ fun SchermataPianifica(
         tratte = righe,
         avvisiNuovi = scioperi > 0,
         scioperi = scioperi,
+        tappa = if (piano.tipo == TipoViaggio.CON_TAPPA) piano.tappa?.nomeBello to piano.sosta else null,
         ritorno = piano.ritorno?.let { SchedaPianifica.testoGiorno(it.giorno, adessoMs()) to SchedaPianifica.testoOra(it.ora, it.minuto) },
         azioni = AzioniPianifica(
             onAvvisi = onAvvisi,
@@ -517,13 +588,15 @@ fun SchermataPianifica(
             },
             onData = { mostraData = Campo.ANDATA },
             onOra = { mostraOra = Campo.ANDATA },
-            onAndataRitorno = { piano.andataRitorno = !piano.andataRitorno },
+            onTipo = { piano.tipo = it },
+            onTappa = onScegliTappa,
+            onSosta = { piano.sosta = it },
             onDataRitorno = { mostraData = Campo.RITORNO },
             onOraRitorno = { mostraOra = Campo.RITORNO },
             onPreferenze = onPreferenze,
             onCerca = {
                 piano.alRitorno = false
-                onCerca()
+                if (piano.tappaUguale) Toast.makeText(contesto, Testi.t(Chiave.TAPPA_UGUALE), Toast.LENGTH_LONG).show() else onCerca()
             },
             onVediTutte = onVediTutte,
             onTratta = onTratta,
@@ -567,8 +640,8 @@ fun SchermataPianifica(
             title = { Text(Testi.t(if (torna == null) Chiave.SCEGLI_ORA else Chiave.RITORNO_ORA)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    // Il ritorno si cerca per ora di partenza.
-                    if (torna == null) SceltaEntro(entro) { entro = it }
+                    // Il ritorno, e un viaggio con una tappa, si cercano per ora di partenza.
+                    if (torna == null && piano.tipo != TipoViaggio.CON_TAPPA) SceltaEntro(entro) { entro = it }
                     TimePicker(state = statoOra)
                 }
             },

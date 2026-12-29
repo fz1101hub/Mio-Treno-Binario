@@ -577,7 +577,7 @@ final class SchermateTest: XCTestCase {
 
     private var treniFrancesi: [RigaFrancia] {
         func soluzione(_ da: String, _ a: String) -> Soluzione {
-            Soluzione(origine: da, destinazione: a, partenzaMs: 0, arrivoMs: 0, partenza: "", arrivo: "", durata: "", tratte: [], prezzoCentesimi: nil, stato: "", prima: [], dopo: [])
+            Soluzione(origine: da, destinazione: a, partenzaMs: 0, arrivoMs: 0, partenza: "", arrivo: "", durata: "", tratte: [], prezzoCentesimi: nil, stato: "", prima: [], dopo: [], sosta: nil)
         }
         return [
             RigaFrancia(
@@ -854,6 +854,37 @@ final class SchermateTest: XCTestCase {
                 ContenutoPianifica(da: "Pavia", a: "Milano Centrale", giorno: "Domani", ora: "Entro le 9:30", tratte: self.tratte)
             }
             .padding(.top, 60)
+        }
+    }
+
+    func testConUnaTappa() {
+        scheda("iOS-Tappa", .pianifica, t(.schedaPianifica)) {
+            ContenutoPianifica(da: "Roma Termini", a: "Milano Centrale", giorno: "Domani", ora: "8:30", tratte: self.tratte, tappa: ("Bologna Centrale", 180))
+        }
+        dentro("iOS-RisultatiTappa", "Roma → Milano") {
+            ContenutoRisultati(aggiornato: "Tempo reale · 17:28", filtro: .constant(.tutti), righe: [
+                RigaRisultato(
+                    chiave: "1", parte: "8:45", arriva: "15:01", treni: "Frecciarossa 9618 + Frecciarossa 9630", binario: "12", statoBinario: .previsto, binarioPrima: nil,
+                    ritardo: self.k(3), storico: true, soppresso: false, durata: "6h 16m", cambi: t(.unaTappa), statoCambi: nil, nota: t(.tappaNota, "3h 3m", "Bologna Centrale"),
+                    prezzo: "da 71,80 €", preferita: false, avviso: nil, prima: nil, dopo: nil
+                ),
+            ])
+        }
+    }
+
+    func testTrenoDiSempre() {
+        dentro("iOS-TrenoDiSempre", t(.treniPreferiti)) {
+            ContenutoPreferiti(
+                aggiornato: "2 di 6 · si aggiornano da soli · ultimo controllo 7:30",
+                treni: [
+                    SchedaPreferito(numero: 3214, ora: "8:12", treno: "Regionale 3214", tratta: "Roma Ostiense → Roma Tiburtina", binario: "7", statoBinario: .confermato, binarioPrima: nil, stato: .ritardo, ritardo: 3, sotto: "parte 8:15", nota: nil, partitoAlle: nil),
+                ],
+                sempre: SceltaSempre.companion.da(testo: nil).conTreno(numero: 3214, acceso: true),
+                righeSempre: [
+                    RigaSempre(numero: 3214, titolo: "8:12 · REG 3214", sotto: "Roma Ostiense → Roma Tiburtina", acceso: true),
+                    RigaSempre(numero: 3274, titolo: "17:42 · REG 3274", sotto: "Roma Tiburtina → Roma Ostiense", acceso: false),
+                ]
+            )
         }
     }
 

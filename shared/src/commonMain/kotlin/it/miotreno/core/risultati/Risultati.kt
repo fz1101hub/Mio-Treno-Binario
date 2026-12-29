@@ -61,6 +61,8 @@ data class Coincidenza(
     val riesce: Pair<Int, Int>?,
     /** Orario di partenza del treno dopo, per la coincidenza persa. */
     val parteAlle: String,
+    /** Non è un cambio: è la tappa scelta con «Passando per». */
+    val sosta: Boolean = false,
 )
 
 data class SoluzioneViva(
@@ -99,9 +101,6 @@ data class SoluzioneViva(
 enum class FiltroSoluzioni { TUTTI, DIRETTI, PIU_VELOCI, MENO_CAMBI, PIU_AFFIDABILI }
 
 object Risultati {
-    /** Minuti che servono per cambiare treno, se l'orario ne lascia almeno tanti. */
-    const val TEMPO_CAMBIO = 10
-
     /** Sotto questi minuti la coincidenza è persa. */
     const val MINIMO_PER_CAMBIARE = 2
 
@@ -143,7 +142,7 @@ object Risultati {
                     ?: righe[t]?.takeIf { muto(t) }?.let { InterpreteMonitor.andamento(it, t) }
                 tratto(t, andamento, andamento != null && ViaggiaTreno.diQuestaCorsa(andamento, t), statistiche)
             }
-            SoluzioneViva(s, tratti, tratti.zipWithNext { a, b -> coincidenza(a, b) })
+            SoluzioneViva(s, tratti, coincidenze(s, tratti))
         }
     }
 
@@ -186,24 +185,34 @@ object Risultati {
         )
     }
 
+    /** I cambi di [s]; dove ci si ferma apposta non è un cambio, e si perde solo se il treno arriva dopo che l'altro è partito. */
+    fun coincidenze(s: Soluzione, tratti: List<TrattoVivo>): List<Coincidenza> = tratti.zipWithNext { x, y -> coincidenza(x, y) }.mapIndexed { i, c ->
+        if (i + 1 != s.sosta) c
+        else c.copy(
+            stato = if (c.stato == StatoCoincidenza.PERSA) c.stato else StatoCoincidenza.ORARIO, riesce = null, sosta = true,
+            arriviAlle = c.arriviAlle ?: tratti[i].tappa.arrivo,
+        )
+    }
+
     fun coincidenza(arrivo: TrattoVivo, partenza: TrattoVivo): Coincidenza {
         // Con un tratto a piedi fra le due stazioni, i minuti per camminare non sono tempo per cambiare.
         val previsti = ((partenza.tappa.partenzaMs - arrivo.tappa.arrivoMs) / 60_000L).toInt() - (partenza.tappa.piediPrimaMinuti ?: 0)
-        val servono = minOf(TEMPO_CAMBIO, previsti.coerceAtLeast(0))
+        val servono = TempoCambio.servono(previsti)
         val ritArrivo = arrivo.ritardoArrivo
         val restano = previsti + (partenza.ritardoPartenza ?: 0) - (ritArrivo ?: 0)
         val stato = when {
             partenza.soppresso -> StatoCoincidenza.PERSA
-            ritArrivo == null -> StatoCoincidenza.ORARIO
+            // Senza ritardi da guardare, è stretta solo per chi ha chiesto più tempo di quello che c'è.
+            ritArrivo == null -> if (previsti < servono) StatoCoincidenza.RISCHIO else StatoCoincidenza.ORARIO
             restano < MINIMO_PER_CAMBIARE -> StatoCoincidenza.PERSA
             restano < servono -> StatoCoincidenza.RISCHIO
             else -> StatoCoincidenza.REGGE
         }
-        val riesce = arrivo.statisticheArrivo?.let { it.entro(previsti - servono) to it.campioni }
+        val riesce = arrivo.statisticheArrivo?.takeIf { previsti >= servono }?.let { it.entro(previsti - servono) to it.campioni }
         return Coincidenza(
             stato = stato,
             stazione = arrivo.tappa.destinazione,
-            arriviAlle = ritArrivo?.let { OraRoma.oraMinuti(arrivo.tappa.arrivoMs + it * 60_000L) },
+            arriviAlle = (ritArrivo ?: 0.takeIf { stato == StatoCoincidenza.RISCHIO })?.let { OraRoma.oraMinuti(arrivo.tappa.arrivoMs + it * 60_000L) },
             restano = restano,
             servono = servono,
             riesce = riesce,

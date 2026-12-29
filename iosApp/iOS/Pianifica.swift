@@ -37,6 +37,30 @@ final class PianoViaggio: ObservableObject {
     }
     /// «Andata e ritorno» invece di «Solo andata».
     @Published var andataRitorno = false
+    /// «Con una tappa»: dove ci si ferma (nil = ancora da scegliere) e per quanti minuti.
+    @Published private var conTappa = false
+    @Published var tappa: Stazione?
+    @Published var sosta: Int32 = SostaViaggio.companion.PREDEFINITI
+
+    /// La pillola: una sola scelta. Con una tappa si cerca per ora di partenza.
+    var tipo: TipoViaggio {
+        get { conTappa ? .conTappa : andataRitorno ? .andataRitorno : .soloAndata }
+        set {
+            andataRitorno = newValue == .andataRitorno
+            conTappa = newValue == .conTappa
+            if conTappa, entro { scegli(ora: nil, entro: false) }
+        }
+    }
+
+    /// Si può cercare: ci sono le stazioni che servono.
+    var completo: Bool { da != nil && a != nil && (!conTappa || tappa != nil) }
+
+    /// La tappa è una stazione da cui già si parte o si arriva.
+    var tappaUguale: Bool {
+        guard conTappa, let codice = tappa?.codice else { return false }
+        return codice == da?.codice || codice == a?.codice
+    }
+
     /// Nei risultati di un'andata e ritorno si guarda il ritorno.
     @Published var alRitorno = false
     /// Il giorno e l'ora scelti per il ritorno; nil = quelli proposti.
@@ -53,17 +77,21 @@ final class PianoViaggio: ObservableObject {
         let giorno: Int32
         let ora: (ora: Int32, minuto: Int32)?
         var entro = false
+        var via: SostaViaggio?
 
         fileprivate var h: KotlinInt? { ora.map { KotlinInt(int: $0.ora) } }
         fileprivate var m: KotlinInt? { ora.map { KotlinInt(int: $0.minuto) } }
 
         func quandoMs() -> Int64 { SchedaPianifica.shared.quandoMs(giorno: giorno, ora: h, minuto: m, adessoMs: adesso()) }
         func sotto(andataRitorno: Bool) -> String {
-            SchedaPianifica.shared.sottoRisultati(giorno: giorno, ora: h, minuto: m, entro: entro, andataRitorno: andataRitorno, adessoMs: adesso())
+            if let via { return PassandoPer.shared.sotto(giorno: giorno, ora: h, minuto: m, dove: via.dove, adessoMs: adesso()) }
+            return SchedaPianifica.shared.sottoRisultati(giorno: giorno, ora: h, minuto: m, entro: entro, andataRitorno: andataRitorno, adessoMs: adesso())
         }
     }
 
-    private var andata: Verso { Verso(da: da, a: a, giorno: giorno, ora: ora, entro: entro) }
+    private var andata: Verso {
+        Verso(da: da, a: a, giorno: giorno, ora: ora, entro: entro, via: conTappa ? tappa.map { SostaViaggio(dove: $0, minuti: sosta) } : nil)
+    }
 
     /// Quando si torna, mai prima dell'andata; nil con «Solo andata».
     var ritorno: QuandoTorno? {
@@ -97,7 +125,7 @@ final class PianoViaggio: ObservableObject {
         giorno = g.giorno
         ora = (g.ora, g.minuto)
         entro = false
-        andataRitorno = true
+        tipo = .andataRitorno
         alRitorno = false
         tornaScelto = g.ritorno
     }
@@ -106,7 +134,7 @@ final class PianoViaggio: ObservableObject {
         giorno = 0
         ora = nil
         entro = false
-        andataRitorno = false
+        tipo = .soloAndata
         alRitorno = false
     }
 
@@ -122,7 +150,7 @@ enum DestinazionePianifica: Hashable {
 }
 
 private enum Foglio: String, Identifiable {
-    case da, a, stazione, giorno, ora, giornoRitorno, oraRitorno
+    case da, a, tappa, stazione, giorno, ora, giornoRitorno, oraRitorno
     var id: String { rawValue }
 }
 
@@ -135,12 +163,16 @@ struct ContenutoPianifica: View {
     let tratte: [RigaTrattaBreve]
     /// Il giorno e l'ora del ritorno; nil = «Solo andata».
     var ritorno: (giorno: String, ora: String)?
+    /// «Con una tappa»: la stazione (nil = da scegliere) e i minuti; nil = senza.
+    var tappa: (nome: String?, minuti: Int32)?
     var onDa: () -> Void = {}
     var onA: () -> Void = {}
     var onScambia: () -> Void = {}
     var onGiorno: () -> Void = {}
     var onOra: () -> Void = {}
-    var onAndataRitorno: () -> Void = {}
+    var onTipo: (TipoViaggio) -> Void = { _ in }
+    var onTappa: () -> Void = {}
+    var onSosta: (Int32) -> Void = { _ in }
     var onGiornoRitorno: () -> Void = {}
     var onOraRitorno: () -> Void = {}
     var onPreferenze: () -> Void = {}
@@ -170,7 +202,17 @@ struct ContenutoPianifica: View {
                 Flusso {
                     Pillola(testo: giorno, azione: onGiorno)
                     Pillola(testo: ora, azione: onOra)
-                    Pillola(testo: t(ritorno == nil ? .soloAndata : .andataRitorno), scelta: ritorno != nil, azione: onAndataRitorno)
+                    PillolaMenu(
+                        testo: tipo.nome, scelta: tipo != .soloAndata, titolo: t(.comeViaggi),
+                        voci: [TipoViaggio.soloAndata, .andataRitorno, .conTappa].map { ($0, $0.nome) }, valore: tipo, azione: onTipo
+                    )
+                    if let tappa {
+                        Pillola(testo: t(.tappaDove) + ": " + (tappa.nome ?? t(.scegliStazione)), azione: onTappa)
+                        PillolaMenu(
+                            testo: tappa.minuti == 0 ? quanto(0) : t(.tappaQuanto) + " " + quanto(tappa.minuti), titolo: t(.tappaQuanto),
+                            voci: PassandoPer.shared.SOSTE.map { ($0.int32Value, quanto($0.int32Value)) }, valore: tappa.minuti, azione: onSosta
+                        )
+                    }
                     if let ritorno {
                         Pillola(testo: t(.ritorno) + ": " + ritorno.giorno, azione: onGiornoRitorno)
                         Pillola(testo: ritorno.ora, azione: onOraRitorno).accessibilityLabel(t(.ritornoOra) + ": " + ritorno.ora)
@@ -183,7 +225,7 @@ struct ContenutoPianifica: View {
             .scheda()
             HStack(spacing: 10) {
                 BottoneVetro(icona: "mic", descrizione: t(.dettaDescrizione), dimensione: 52, tinta: Binario.verdeTesto, azione: onDetta)
-                PulsantePrimario(testo: t(.cercaSoluzioni), abilitato: da != nil && a != nil, azione: onCerca)
+                PulsantePrimario(testo: t(.cercaSoluzioni), abilitato: da != nil && a != nil && (tappa == nil || tappa?.nome != nil), azione: onCerca)
             }
             if da == nil || a == nil { Nota(testo: t(.scegliPartenzaArrivo)) }
             if !tratte.isEmpty {
@@ -196,6 +238,10 @@ struct ContenutoPianifica: View {
             }
         }
     }
+
+    private var tipo: TipoViaggio { tappa != nil ? .conTappa : ritorno != nil ? .andataRitorno : .soloAndata }
+
+    private func quanto(_ minuti: Int32) -> String { PassandoPer.shared.testoSosta(minuti: minuti) }
 
     private func campo(_ etichetta: String, _ nome: String?, _ azione: @escaping () -> Void) -> some View {
         Button(action: azione) {
@@ -254,12 +300,12 @@ struct VistaPianifica: View {
         NavigationStack(path: $percorso) {
             ContenutoPianifica(
                 da: piano.da?.nomeBello, a: piano.a?.nomeBello, giorno: piano.testoGiorno, ora: piano.testoOra, tratte: righe,
-                ritorno: ritorno,
+                ritorno: ritorno, tappa: piano.tipo == .conTappa ? (piano.tappa?.nomeBello, piano.sosta) : nil,
                 onDa: { foglio = .da }, onA: { foglio = .a }, onScambia: { withAnimation(.snappy) { piano.scambia() } },
                 onGiorno: { foglio = .giorno }, onOra: { foglio = .ora },
-                onAndataRitorno: { withAnimation(.snappy) { piano.andataRitorno.toggle() } }, onGiornoRitorno: { foglio = .giornoRitorno }, onOraRitorno: { foglio = .oraRitorno },
+                onTipo: { x in withAnimation(.snappy) { piano.tipo = x } }, onTappa: { foglio = .tappa }, onSosta: { piano.sosta = $0 }, onGiornoRitorno: { foglio = .giornoRitorno }, onOraRitorno: { foglio = .oraRitorno },
                 onPreferenze: { percorso.append(.preferenze) },
-                onDetta: detta, onCerca: { piano.alRitorno = false; percorso.append(.risultati) }, onTratta: onTratta
+                onDetta: detta, onCerca: cerca, onTratta: onTratta
             )
             .navigationTitle(t(.schedaPianifica))
             .toolbar {
@@ -283,19 +329,20 @@ struct VistaPianifica: View {
                 case .treno: VistaTreno()
                 case .stazione: if let stazione { VistaTabellone(stazione: stazione) }
                 case .avvisi: VistaAvvisi()
-                case .preferenze: VistaPreferenze { percorso.removeAll(); if piano.da != nil && piano.a != nil { percorso = [.risultati] } }
+                case .preferenze: VistaPreferenze { percorso.removeAll(); if piano.completo { cerca() } }
                 }
             }
         }
         .sheet(item: $foglio) { f in
             switch f {
-            case .da, .a, .stazione:
+            case .da, .a, .tappa, .stazione:
                 NavigationStack {
-                    RicercaStazione(titolo: t(f == .da ? .partenzaDa : f == .a ? .arrivoA : .cercaStazione), ancheOrario: f != .stazione, indirizzi: f != .stazione && ambiente.dati.attiva(funzione: .porta)) { s in
+                    RicercaStazione(titolo: t(f == .da ? .partenzaDa : f == .a ? .arrivoA : f == .tappa ? .tappaDove : .cercaStazione), ancheOrario: f != .stazione, indirizzi: (f == .da || f == .a) && ambiente.dati.attiva(funzione: .porta)) { s in
                         foglio = nil
                         switch f {
                         case .da: piano.da = s
                         case .a: piano.a = s
+                        case .tappa: piano.tappa = s
                         default:
                             stazione = s
                             ambiente.dati.ultimaStazione = s
@@ -305,7 +352,7 @@ struct VistaPianifica: View {
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t(.annulla)) { foglio = nil } } }
                 }
             case .giorno: FoglioGiorno(giorno: $piano.giorno)
-            case .ora: FoglioOra(ora: piano.ora, entro: piano.entro) { piano.scegli(ora: $0, entro: $1) }
+            case .ora: FoglioOra(ora: piano.ora, entro: piano.entro, conEntro: piano.tipo != .conTappa) { piano.scegli(ora: $0, entro: $1) }
             case .giornoRitorno:
                 FoglioGiorno(giorno: Binding(get: { piano.ritorno?.giorno ?? 0 }, set: { piano.torna(giorno: $0) }), ritornoDal: piano.giorno)
             case .oraRitorno:
@@ -330,6 +377,12 @@ struct VistaPianifica: View {
         guard let r = piano.ritorno else { return nil }
         let p = SchedaPianifica.shared
         return (p.testoGiorno(giorno: r.giorno, adessoMs: adesso()), p.testoOra(ora: KotlinInt(int: r.ora), minuto: KotlinInt(int: r.minuto)))
+    }
+
+    private func cerca() {
+        guard !piano.tappaUguale else { return messaggio = t(.tappaUguale) }
+        piano.alRitorno = false
+        percorso.append(.risultati)
     }
 
     private var scioperi: Int32 { Avvisi.shared.scioperiInArrivo(scioperi: ambiente.scioperi, adessoMs: adesso()) }
@@ -369,12 +422,22 @@ struct VistaPianifica: View {
         if let g = r.giorno { piano.giorno = g.int32Value }
         if let o = r.ora, let h = o.first, let m = o.second { piano.scegli(ora: (h.int32Value, m.int32Value), entro: r.entro) }
         do {
-            if r.da == nil, r.a == nil, r.giorno == nil, r.ora == nil { messaggio = t(.dettaNonCapita, frase) }
+            // Un viaggio detto per intero, senza tappa, non tiene quella di prima.
+            if r.da != nil, r.a != nil, r.via == nil, piano.tipo == .conTappa { piano.tipo = .soloAndata }
+            if r.da == nil, r.a == nil, r.giorno == nil, r.ora == nil, r.via == nil { messaggio = t(.dettaNonCapita, frase) }
             if let nome = r.da {
                 if let s = try await trova(nome) { piano.da = s } else { messaggio = t(.dettaNonCapita, nome) }
             }
             if let nome = r.a {
                 if let s = try await trova(nome) { piano.a = s } else { messaggio = t(.dettaNonCapita, nome) }
+            }
+            // Ci si ferma in una stazione, non a un indirizzo; e «entro le 9» con una tappa non si sa cercare.
+            if let nome = r.via {
+                if !r.entro, let s = try await trova(nome), !Luogo.shared.vale(codice: s.codice) {
+                    piano.tipo = .conTappa
+                    piano.tappa = s
+                    piano.sosta = r.sosta
+                } else { messaggio = t(.dettaNonCapita, nome) }
             }
         } catch {
             messaggio = t(.erroreRete)
@@ -433,14 +496,17 @@ private struct FoglioOra: View {
     let ora: (ora: Int32, minuto: Int32)?
     /// Il ritorno ha sempre un'ora, di partenza: «Adesso» e «Arrivo entro» sono solo per l'andata.
     var ritorno = false
+    /// Con una tappa si cerca solo per ora di partenza.
+    var conEntro = true
     let onScelta: ((ora: Int32, minuto: Int32)?, Bool) -> Void
     @Environment(\.dismiss) private var chiudi
     @State private var scelta = Date()
     @State private var entro: Bool
 
-    init(ora: (ora: Int32, minuto: Int32)?, entro: Bool = false, ritorno: Bool = false, onScelta: @escaping ((ora: Int32, minuto: Int32)?, Bool) -> Void) {
+    init(ora: (ora: Int32, minuto: Int32)?, entro: Bool = false, ritorno: Bool = false, conEntro: Bool = true, onScelta: @escaping ((ora: Int32, minuto: Int32)?, Bool) -> Void) {
         self.ora = ora
         self.ritorno = ritorno
+        self.conEntro = conEntro && !ritorno
         self.onScelta = onScelta
         _entro = State(initialValue: entro)
     }
@@ -448,7 +514,7 @@ private struct FoglioOra: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 8) {
-                if !ritorno { SceltaEntro(entro: $entro).padding(.horizontal, 16) }
+                if conEntro { SceltaEntro(entro: $entro).padding(.horizontal, 16) }
                 DatePicker("", selection: $scelta, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
                     .labelsHidden()
@@ -469,7 +535,7 @@ private struct FoglioOra: View {
                     }
                 }
         }
-        .presentationDetents([.height(ritorno ? 320 : 370)])
+        .presentationDetents([.height(conEntro ? 370 : 320)])
         .onAppear {
             if let ora { scelta = Calendar.current.date(bySettingHour: Int(ora.ora), minute: Int(ora.minuto), second: 0, of: Date()) ?? Date() }
         }

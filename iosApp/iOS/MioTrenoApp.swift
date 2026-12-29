@@ -29,7 +29,7 @@ struct MioTrenoApp: App {
                 .preferredColorScheme(aspetto == "chiaro" ? .light : aspetto == "scuro" ? .dark : nil)
                 .task { OrarioSulTelefono.shared.aggiornaSeServe() }
         }
-        // Ad app chiusa, quando iOS lo concede: treno seguito, sveglia, riepilogo, scioperi, lavori, registro.
+        // Ad app chiusa, quando iOS lo concede: treno seguito, treno di sempre, sveglia, riepilogo, scioperi, lavori, registro.
         .backgroundTask(.appRefresh(Sfondo.id)) { await Sfondo.esegui() }
     }
 }

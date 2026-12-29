@@ -38,6 +38,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.miotreno.app.MioTrenoApp
 import it.miotreno.core.modello.Andamento
+import it.miotreno.app.sempre.ControlloSempre
+import it.miotreno.core.sempre.RigaSempre
+import it.miotreno.core.sempre.SceltaSempre
+import it.miotreno.core.sempre.TrenoDiSempre
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
@@ -56,6 +60,10 @@ fun ContenutoPreferiti(
     onIndietro: () -> Unit,
     onAggiungi: () -> Unit,
     onTreno: (Int) -> Unit,
+    /** «Il treno di sempre»: la scelta, i treni che si possono guardare e che cosa fare quando cambia. */
+    sempre: SceltaSempre = SceltaSempre(),
+    righeSempre: List<RigaSempre> = emptyList(),
+    onSempre: (SceltaSempre) -> Unit = {},
 ) {
     val p = colori
     Column(Modifier.fillMaxSize().background(p.sfondo)) {
@@ -77,7 +85,31 @@ fun ContenutoPreferiti(
             if (treni.isEmpty()) Text(Testi.t(Chiave.NESSUN_TRENO_PREFERITO), style = stile(15, colore = p.testo2))
             for (t in treni) SchedaTrenoPreferito(t) { onTreno(t.numero) }
             Text(Testi.t(Chiave.PUOI_SALVARNE), style = stile(13, colore = p.testo2))
+            if (righeSempre.isNotEmpty()) SezioneSempre(sempre, righeSempre, onSempre)
         }
+    }
+}
+
+/** «Il treno di sempre»: un interruttore per treno e, se ce n'è uno acceso, i giorni. */
+@Composable
+private fun SezioneSempre(scelta: SceltaSempre, righe: List<RigaSempre>, onCambia: (SceltaSempre) -> Unit) {
+    val p = colori
+    Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TitoloGruppo(Testi.t(Chiave.SEMPRE_TITOLO))
+        GruppoRighe {
+            righe.forEachIndexed { i, r ->
+                RigaInterruttoreImpostazioni(r.titolo, r.sotto, r.acceso, primo = i == 0) { onCambia(scelta.conTreno(r.numero, it)) }
+            }
+            if (righe.any { it.acceso }) {
+                Separatore(false)
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(Testi.t(Chiave.SVEGLIA_GIORNI), style = stile(12, colore = p.testo2))
+                    Giorni(scelta.giorni) { onCambia(scelta.commutaGiorno(it)) }
+                }
+            }
+        }
+        if (righe.any { it.acceso }) RiquadroNotificheSpente()
+        Text(Testi.t(Chiave.SEMPRE_NOTA), style = stile(13, colore = p.testo2))
     }
 }
 
@@ -158,6 +190,8 @@ fun SchermataPreferiti(app: MioTrenoApp, onIndietro: () -> Unit, onAggiungi: () 
     val preferiti = remember(stato) { app.dati.treniPreferitiDa(stato) }
     var andamenti by remember { mutableStateOf<Map<Int, Andamento?>>(emptyMap()) }
     var quando by remember { mutableStateOf(adessoMs()) }
+    var sempre by remember { mutableStateOf(app.locali.sempre) }
+    val conNotifiche = rememberConNotifiche()
     MentreSiVede(preferiti.map { it.numero }) {
         while (true) {
             andamenti = coroutineScope {
@@ -187,6 +221,17 @@ fun SchermataPreferiti(app: MioTrenoApp, onIndietro: () -> Unit, onAggiungi: () 
         onIndietro = onIndietro,
         onAggiungi = onAggiungi,
         onTreno = onTreno,
+        sempre = sempre,
+        righeSempre = TrenoDiSempre.righe(preferiti, sempre),
+        onSempre = { nuova ->
+            fun salva() {
+                sempre = nuova
+                app.locali.sempre = nuova
+                ControlloSempre.programma(app)
+            }
+            // Il permesso delle notifiche si chiede quando si accende un treno.
+            if (nuova.treni.size > sempre.treni.size) conNotifiche { salva() } else salva()
+        },
     )
 }
 

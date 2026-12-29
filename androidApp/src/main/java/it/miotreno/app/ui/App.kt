@@ -248,6 +248,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     piano = piano,
                     onScegliDa = { nav.vai("scegli/da") },
                     onScegliA = { nav.vai("scegli/a") },
+                    onScegliTappa = { nav.vai("scegli/tappa") },
                     onCerca = { nav.vai("risultati") },
                     onCercaTreno = { nav.vai("treno") },
                     onStazione = { nav.vai("scegli/stazione") },
@@ -269,6 +270,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                     titolo = Testi.t(
                         when (campo) {
                             "a", "nuovaA" -> Chiave.ARRIVO_A
+                            "tappa" -> Chiave.TAPPA_DOVE
                             "casa" -> Chiave.CASA
                             "lavoro" -> Chiave.LAVORO
                             "stazione" -> Chiave.SEG_STAZIONE
@@ -287,6 +289,7 @@ fun AppMioTreno(app: MioTrenoApp) {
                         if (!nav.ferma() || nav.currentBackStackEntry?.id != voceScelta.id) return@scelta
                         when (campo) {
                             "a" -> piano.a = s
+                            "tappa" -> piano.tappa = s
                             "casa" -> casaPrimoAvvio = s
                             "lavoro" -> lavoroPrimoAvvio = s
                             "nuovaDa" -> nuovaDa = s

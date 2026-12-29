@@ -36,6 +36,12 @@ struct ContenutoPreferenze: View {
                     scelta: Binding(get: { p.piedi }, set: { p = copia(piedi: $0) })
                 )
                 Nota(testo: t(.piediNota, String(p.piedi), String(p.metriAPiedi))).padding(.horizontal, 12)
+                TitoloGruppo(testo: t(.cambioTempo))
+                Selettore(
+                    voci: TempoCambio.shared.SCELTE.map { VoceScelta($0.int32Value, t(.minutiBrevi, String($0.int32Value))) },
+                    scelta: Binding(get: { p.cambio }, set: { p = copia(cambio: $0) })
+                )
+                Nota(testo: t(.cambioTempoNota, String(p.cambio))).padding(.horizontal, 12)
                 TitoloGruppo(testo: t(.tipiTreno))
                 VStack(alignment: .leading, spacing: 10) {
                     Text(t(.tipiTrenoNota)).font(.footnote).foregroundStyle(Binario.testo2)
@@ -83,9 +89,9 @@ struct ContenutoPreferenze: View {
     }
 
     private func copia(
-        ordine: Ordine? = nil, passo: Passo? = nil, piedi: Int32? = nil, sedia: Bool? = nil, bici: Bool? = nil
+        ordine: Ordine? = nil, passo: Passo? = nil, piedi: Int32? = nil, sedia: Bool? = nil, bici: Bool? = nil, cambio: Int32? = nil
     ) -> PreferenzeViaggio {
-        p.doCopy(ordine: ordine ?? p.ordine, passo: passo ?? p.passo, piedi: piedi ?? p.piedi, tipi: p.tipi, sedia: sedia ?? p.sedia, bici: bici ?? p.bici)
+        p.doCopy(ordine: ordine ?? p.ordine, passo: passo ?? p.passo, piedi: piedi ?? p.piedi, tipi: p.tipi, sedia: sedia ?? p.sedia, bici: bici ?? p.bici, cambio: cambio ?? p.cambio)
     }
 }
 
