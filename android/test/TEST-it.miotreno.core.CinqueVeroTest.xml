@@ -1,29 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:36:48.281Z" hostname="runnervmee2he" time="58.205">
+<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:44:54.870Z" hostname="runnervmee2he" time="49.035">
   <properties/>
-  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="31.899"/>
-  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="26.287"/>
-  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="0.019"/>
-  <system-out><![CDATA[ICN 758 fra Rimini e Bologna Centrale, ritardo -2: posto 1 in 5915 ms, «Sei su questo treno» Intercity Notte 758 per Milano Centrale -2
-ICN 752 fra Rimini e Bologna Centrale, ritardo -2: posto 1 in 508 ms, «Sei su questo treno» Intercity Notte 752 per Milano Centrale -2 // Intercity Notte 758 per Milano Centrale -2
-REG 17401 fra S. Ilario D'Enza e Reggio Emilia, ritardo 3: posto 1 in 2775 ms, «Sei su questo treno» Regionale 17401 per Bologna Centrale 3
-REG 12501 fra Civitavecchia e Santa Marinella, ritardo 3: posto 1 in 2150 ms, «Sei su questo treno» Regionale 12501 per Roma Termini 3 // Intercity Notte 1962 per Milano Centrale -22 // Intercity Notte 1963 per Palermo Centrale 6
-REG 12590 fra Frosinone e Ferentino-Supino, ritardo 8: posto 1 in 1523 ms, «Potresti essere su uno di questi» Regionale 12590 per Roma Termini 8 // Intercity Notte 1963 per Palermo Centrale 6
-REG 21132 fra Monte S. Biagio e Priverno-Fossanova, ritardo 2: posto 1 in 300 ms, «Potresti essere su uno di questi» Regionale 21132 per Roma Termini 2 // Intercity Notte 1963 per Palermo Centrale 6
-REG 18250 fra Pontedera-Casciana Terme e S. Romano-Montopoli-S. Croce, ritardo 1: posto 1 in 2344 ms, «Sei su questo treno» Regionale 18250 per Firenze S. M. Novella 1
-REG 18730 fra Arezzo e Ponticino, ritardo 2: posto 1 in 2356 ms, «Sei su questo treno» Regionale 18730 per Firenze S. M. Novella 2 // Intercity Notte 770 per Roma Termini 0 // Intercity Notte 797 per Salerno 2
-REG 26351 fra Condove-Chiusa S. Michele e S. Ambrogio, ritardo 1: posto 1 in 953 ms, «Sei su questo treno» Metropolitano 26351 per Torino Porta Nuova 1
-REG 3204 fra Centallo e Fossano, ritardo 1: posto 1 in 2149 ms, «Potresti essere su uno di questi» Regionale veloce 3204 per Torino Porta Nuova 1 // Metropolitano 26499 per Germagnano 1
-REG 2110 fra Alessandria e Asti, ritardo -2: posto 1 in 1720 ms, «Sei su questo treno» Regionale veloce 2110 per Torino Porta Nuova -2
-ICN 774 fra Bologna Centrale e Ferrara, ritardo -4: NON TROVATO in 3 ms, «» Da qui adesso non passa nessun treno che conosciamo. Riprova quando il treno si muove, o cerca il numero.
-REG 4093 fra Fabro-Ficulle e Allerona-Castel Viscardo, ritardo 1: posto 1 in 743 ms, «Potresti essere su uno di questi» Regionale veloce 4093 per Roma Termini 1 // Intercity Notte 797 per Salerno 2
-REG 23572 fra Fasano e Monopoli, ritardo 2: posto 1 in 1065 ms, «Sei su questo treno» Regionale 23572 per Bari Centrale 2
-REG 19826 fra Taranto e Massafra, ritardo 1: posto 1 in 912 ms, «Sei su questo treno» Regionale 19826 per Bari Centrale 1
-Su che treno sono: 14 primi e 14 mostrati su 15
-PAVIA → MILANO CENTRALE entro le 9:30 in 4.2 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
+  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="24.305"/>
+  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="24.697"/>
+  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="0.033"/>
+  <system-out><![CDATA[ICN 758 fra Rimini e Bologna Centrale, ritardo -3: posto 1 in 3079 ms, «Sei su questo treno» Intercity Notte 758 per Milano Centrale -3
+ICN 752 fra Rimini e Bologna Centrale, ritardo -2: posto 1 in 493 ms, «Sei su questo treno» Intercity Notte 752 per Milano Centrale -2 // Intercity Notte 758 per Milano Centrale -3
+ICN 754 fra Cesena e Forli, ritardo 2: posto 1 in 2492 ms, «Sei su questo treno» Intercity Notte 754 per Torino Porta Nuova 2 // Intercity Notte 752 per Milano Centrale -2
+REG 25503 fra Como Camerlata e Seregno, ritardo -1: posto 1 in 2500 ms, «Sei su questo treno» RegioExpress 25503 per Milano Centrale -1
+REG 12501 fra Santa Marinella e Santa Severa, ritardo 4: posto 1 in 1818 ms, «Sei su questo treno» Regionale 12501 per Roma Termini 4 // Intercity Notte 1962 per Milano Centrale -22 // Intercity Notte 1963 per Palermo Centrale 4
+REG 21132 fra Priverno-Fossanova e Sezze Romano, ritardo 3: posto 1 in 1546 ms, «Potresti essere su uno di questi» Regionale 21132 per Roma Termini 3 // Intercity Notte 1963 per Palermo Centrale 4
+REG 18730 fra Ponticino e Laterina, ritardo 4: posto 1 in 2183 ms, «Sei su questo treno» Regionale 18730 per Firenze S. M. Novella 4 // Intercity Notte 770 per Roma Termini 2 // Intercity Notte 797 per Salerno 2 // Intercity Notte 798 per Torino Porta Nuova 3
+ICN 774 fra Bologna Centrale e Ferrara, ritardo -4: NON TROVATO in 1 ms, «» Da qui adesso non passa nessun treno che conosciamo. Riprova quando il treno si muove, o cerca il numero.
+REG 4151 fra Fabriano-Ca' Maiano e Fossato Di Vico-Gubbio, ritardo -1: posto 1 in 1396 ms, «Sei su questo treno» Regionale veloce 4151 per Roma Termini -1
+REG 23572 fra Monopoli e Polignano A Mare, ritardo 3: posto 1 in 1914 ms, «Sei su questo treno» Regionale 23572 per Bari Centrale 3
+Su che treno sono: 9 primi e 9 mostrati su 10
+PAVIA → MILANO CENTRALE entro le 9:30 in 4.4 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
 ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 3.5 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
-RIMINI → BOLOGNA CENTRALE entro le 9:30 in 3.2 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
-ORTE → ROMA TERMINI entro le 13:0 in 3.0 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
+RIMINI → BOLOGNA CENTRALE entro le 9:30 in 2.7 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
+ORTE → ROMA TERMINI entro le 13:0 in 2.8 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
 Arrivo entro: 4 giusti su 4
 ROMA TERMINI → ORTE: non si sa
 MILANO CENTRALE → PAVIA: non si sa
