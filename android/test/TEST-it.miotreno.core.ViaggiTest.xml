@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ViaggiTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-29T13:39:32.443Z" hostname="runnervmee2he" time="0.008">
+<testsuite name="ViaggiTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-29T13:55:27.065Z" hostname="runnervmee2he" time="0.007">
   <properties/>
   <testcase name="diario[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
-  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.003"/>
-  <testcase name="aGennaioSiRaccontaLAnnoFinito[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
-  <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
+  <testcase name="settimaneDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.002"/>
+  <testcase name="aGennaioSiRaccontaLAnnoFinito[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.003"/>
+  <testcase name="anno[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
   <testcase name="riepilogoDelMese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
   <testcase name="ilMeseAppenaFinitoRestaPerUnaSettimana[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.0"/>
   <testcase name="notaSpese[jvm]" classname="it.miotreno.core.ViaggiTest" time="0.001"/>
