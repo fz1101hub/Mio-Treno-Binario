@@ -1,119 +1,119 @@
-    t =    29.78s Checking existence of `"Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch`
-    t =    29.95s Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    30.12s Checking existence of `"Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch`
-    t =    30.25s Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    30.46s Checking existence of `"Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch`
-    t =    30.57s Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    30.70s Checking existence of `"Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch`
-    t =    30.82s Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    30.98s Checking existence of `"Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch`
-    t =    31.11s Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    31.26s Tap "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch[0.93, 0.50]
-    t =    31.26s     Wait for it.miotreno.app to idle
-    t =    31.27s     Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    31.40s     Check for interrupting elements affecting "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    31.48s     Synthesize event
-    t =    31.48s         Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    31.59s         Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    31.74s         Find the "Indirizzi e mezzi pubblici, In Pianifica puoi scrivere un indirizzo invece di una stazione. L'itinerario comprende i tratti a piedi, bus, tram e metro, prima e dopo il treno., Su tutti i tuoi dispositivi" Switch
-    t =    32.42s     Wait for it.miotreno.app to idle
-    t =    34.98s Tap "Partenze" Button
-    t =    34.98s     Wait for it.miotreno.app to idle
-    t =    34.99s     Find the "Partenze" Button
-    t =    35.10s     Check for interrupting elements affecting "clock" Button
-    t =    35.18s     Synthesize event
-    t =    35.51s     Wait for it.miotreno.app to idle
-    t =    37.36s Checking existence of `Button (First Match)`
-    t =    37.55s Find the Button (First Match)
-    t =    37.98s Tap "Bus e metro" Button
-    t =    37.98s     Wait for it.miotreno.app to idle
-    t =    37.98s     Find the "Bus e metro" Button
-    t =    38.20s     Check for interrupting elements affecting "Bus e metro" Button
-    t =    38.29s     Synthesize event
-    t =    38.62s     Wait for it.miotreno.app to idle
-    t =    39.35s Checking existence of `Button (First Match)`
-    t =    39.60s Find the Button (First Match)
-    t =    39.74s Tap "Usa la mia posizione" Button
-    t =    39.74s     Wait for it.miotreno.app to idle
-    t =    39.74s     Find the "Usa la mia posizione" Button
-    t =    39.86s     Check for interrupting elements affecting "Usa la mia posizione" Button
-    t =    39.91s     Synthesize event
-    t =    40.24s     Wait for it.miotreno.app to idle
-    t =    40.71s Waiting 1.5s for "Consenti" Button to exist
-    t =    41.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Consenti" Button`
-    t =    41.76s         Checking existence of `"Consenti" Button`
-    t =    41.83s         Capturing element debug description
-    t =    42.22s     Checking existence of `"Consenti" Button`
-    t =    42.28s Collecting debug information to assist test failure triage
-    t =    42.28s     Requesting snapshot of accessibility hierarchy for app with pid 21049
-    t =    42.44s Waiting 1.5s for "Allow" Button to exist
-    t =    43.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    43.46s         Checking existence of `"Allow" Button`
-    t =    43.51s         Capturing element debug description
-    t =    43.94s     Checking existence of `"Allow" Button`
-    t =    43.98s Collecting debug information to assist test failure triage
-    t =    43.98s     Requesting snapshot of accessibility hierarchy for app with pid 21049
-    t =    44.06s Waiting 1.5s for "Consenti durante l’uso dell’app" Button to exist
-    t =    45.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Consenti durante l’uso dell’app" Button`
-    t =    45.07s         Checking existence of `"Consenti durante l’uso dell’app" Button`
-    t =    45.11s         Capturing element debug description
-    t =    45.57s     Checking existence of `"Consenti durante l’uso dell’app" Button`
-    t =    45.63s Collecting debug information to assist test failure triage
-    t =    45.63s     Requesting snapshot of accessibility hierarchy for app with pid 21049
-    t =    45.75s Waiting 1.5s for "Allow While Using App" Button to exist
-    t =    46.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow While Using App" Button`
-    t =    46.78s         Checking existence of `"Allow While Using App" Button`
-    t =    46.90s Tap "Allow While Using App" Button
-    t =    46.90s     Wait for com.apple.springboard to idle
-    t =    46.95s     Find the "Allow While Using App" Button
-    t =    47.09s     Check for interrupting elements affecting "Allow While Using App" Button
-    t =    47.28s     Synthesize event
-    t =    47.91s     Wait for com.apple.springboard to idle
-    t =    48.72s Checking existence of `Button (First Match)`
-    t =    49.14s Checking existence of `StaticText (First Match)`
-    t =    49.86s Checking existence of `Button (First Match)`
-    t =    49.96s Checking existence of `StaticText (First Match)`
-    t =    50.61s Checking existence of `Button (First Match)`
-    t =    50.75s Checking existence of `StaticText (First Match)`
-    t =    51.36s Checking existence of `Button (First Match)`
-    t =    51.57s Find the Button (First Match)
-    t =    56.50s Tap "P.le Ostiense-Piramide, Bus · 2 min a piedi" Button
-    t =    56.50s     Wait for it.miotreno.app to idle
-    t =    56.50s     Find the "P.le Ostiense-Piramide, Bus · 2 min a piedi" Button
-    t =    56.68s     Check for interrupting elements affecting "P.le Ostiense-Piramide, Bus · 2 min a piedi" Button
-    t =    56.86s     Synthesize event
-    t =    57.19s     Wait for it.miotreno.app to idle
-    t =    58.22s Checking existence of `Button (First Match)`
-    t =    58.86s Find the Button (First Match)
-    t =    59.19s Checking existence of `StaticText (First Match)`
-    t =    59.94s Checking existence of `Button (First Match)`
-    t =    61.50s Find the Button (First Match)
-    t =    63.09s Checking existence of `StaticText (First Match)`
-    t =    64.63s Checking existence of `Button (First Match)`
-    t =    65.72s Find the Button (First Match)
-    t =    66.77s Checking existence of `StaticText (First Match)`
-    t =    72.64s Swipe up Target Application 'it.miotreno.app'
-    t =    72.65s     Wait for it.miotreno.app to idle
-    t =    72.65s     Find the Target Application 'it.miotreno.app'
-    t =    73.18s     Check for interrupting elements affecting "Mio Treno" Application
-    t =    73.55s     Synthesize event
-    t =    74.09s     Wait for it.miotreno.app to idle
-    t =    74.88s Checking existence of `Button (First Match)`
-    t =    78.39s Find the Button (First Match)
-    t =    78.72s Tear Down
-Test Case '-[MioTrenoPercorso.PercorsoTest test6_busEMetro]' passed (79.124 seconds).
-Test Suite 'PercorsoTest' passed at 2026-12-29 00:02:20.239.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 322.824 (322.829) seconds
-Test Suite 'MioTrenoPercorso.xctest' passed at 2026-12-29 00:02:20.241.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 322.824 (322.832) seconds
-Test Suite 'All tests' passed at 2026-12-29 00:02:20.241.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 322.824 (322.834) seconds
-2026-12-29 00:02:22.128 xcodebuild[20566:62216] [MT] IDETestOperationsObserverDebug: 441.440 elapsed -- Testing started completed.
-2026-12-29 00:02:22.128 xcodebuild[20566:62216] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-29 00:02:22.128 xcodebuild[20566:62216] [MT] IDETestOperationsObserverDebug: 441.440 sec, +441.440 sec -- end
+    t =    47.30s     Check for interrupting elements affecting "Altro" Button
+    t =    47.35s     Synthesize event
+    t =    47.68s     Wait for it.miotreno.app to idle
+    t =    49.15s Checking existence of `Button (First Match)`
+    t =    49.32s Find the Button (First Match)
+    t =    49.38s Tap "number" Button
+    t =    49.38s     Wait for it.miotreno.app to idle
+    t =    49.39s     Find the "number" Button
+    t =    49.49s     Check for interrupting elements affecting "number" Button
+    t =    49.55s     Synthesize event
+    t =    49.85s     Wait for it.miotreno.app to idle
+    t =    51.26s Checking existence of `Button (First Match)`
+    t =    51.74s Find the Button (First Match)
+    t =    51.88s Tap "Su che treno sono?, Sei già a bordo? Lo riconosce da dove sei e dall'ora. La posizione resta sul telefono." Button
+    t =    51.88s     Wait for it.miotreno.app to idle
+    t =    51.89s     Find the "Su che treno sono?, Sei già a bordo? Lo riconosce da dove sei e dall'ora. La posizione resta sul telefono." Button
+    t =    51.99s     Check for interrupting elements affecting "Su che treno sono?, Sei già a bordo? Lo riconosce da dove sei e dall'ora. La posizione resta sul telefono." Button
+    t =    52.04s     Synthesize event
+    t =    52.37s     Wait for it.miotreno.app to idle
+    t =    52.65s Waiting 1.5s for "Consenti" Button to exist
+    t =    53.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Consenti" Button`
+    t =    53.71s         Checking existence of `"Consenti" Button`
+    t =    53.76s         Capturing element debug description
+    t =    54.16s     Checking existence of `"Consenti" Button`
+    t =    54.21s Collecting debug information to assist test failure triage
+    t =    54.21s     Requesting snapshot of accessibility hierarchy for app with pid 27947
+    t =    54.27s Waiting 1.5s for "Allow" Button to exist
+    t =    55.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    55.32s         Checking existence of `"Allow" Button`
+    t =    55.35s         Capturing element debug description
+    t =    55.77s     Checking existence of `"Allow" Button`
+    t =    55.81s Collecting debug information to assist test failure triage
+    t =    55.81s     Requesting snapshot of accessibility hierarchy for app with pid 27947
+    t =    55.87s Waiting 1.5s for "Consenti durante l’uso dell’app" Button to exist
+    t =    56.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Consenti durante l’uso dell’app" Button`
+    t =    56.91s         Checking existence of `"Consenti durante l’uso dell’app" Button`
+    t =    56.94s         Capturing element debug description
+    t =    57.38s     Checking existence of `"Consenti durante l’uso dell’app" Button`
+    t =    57.41s Collecting debug information to assist test failure triage
+    t =    57.41s     Requesting snapshot of accessibility hierarchy for app with pid 27947
+    t =    57.46s Waiting 1.5s for "Allow While Using App" Button to exist
+    t =    58.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow While Using App" Button`
+    t =    58.49s         Checking existence of `"Allow While Using App" Button`
+    t =    58.52s         Capturing element debug description
+    t =    58.96s     Checking existence of `"Allow While Using App" Button`
+    t =    58.99s Collecting debug information to assist test failure triage
+    t =    58.99s     Requesting snapshot of accessibility hierarchy for app with pid 27947
+    t =    59.06s Checking existence of `Button (First Match)`
+    t =    59.17s Checking existence of `StaticText (First Match)`
+    t =    59.77s Checking existence of `Button (First Match)`
+    t =    59.90s Checking existence of `StaticText (First Match)`
+    t =    59.98s Find the StaticText (First Match)
+    t =    60.22s Tap "Per te" Button
+    t =    60.22s     Wait for it.miotreno.app to idle
+    t =    60.22s     Find the "Per te" Button
+    t =    60.28s     Check for interrupting elements affecting "person" Button
+    t =    60.32s     Synthesize event
+    t =    60.64s     Wait for it.miotreno.app to idle
+    t =    62.19s Checking existence of `Button (First Match)`
+    t =    62.33s Find the Button (First Match)
+    t =    62.51s Tap "Dove vado in giornata, Mete con treno diretto, andata e ritorno" Button
+    t =    62.51s     Wait for it.miotreno.app to idle
+    t =    62.53s     Find the "Dove vado in giornata, Mete con treno diretto, andata e ritorno" Button
+    t =    62.64s     Check for interrupting elements affecting "Dove vado in giornata, Mete con treno diretto, andata e ritorno" Button
+    t =    62.70s     Synthesize event
+    t =    63.03s     Wait for it.miotreno.app to idle
+    t =    63.92s Checking existence of `Button (First Match)`
+    t =    64.53s Find the Button (First Match)
+    t =    64.77s Tap "Vi incontrate in due? Aggiungi da dove parte l'altra persona" Button
+    t =    64.77s     Wait for it.miotreno.app to idle
+    t =    64.78s     Find the "Vi incontrate in due? Aggiungi da dove parte l'altra persona" Button
+    t =    64.92s     Check for interrupting elements affecting "Vi incontrate in due? Aggiungi da dove parte l'altra persona" Button
+    t =    65.05s     Synthesize event
+    t =    65.37s     Wait for it.miotreno.app to idle
+    t =    65.45s Waiting 10.0s for SearchField (First Match) to exist
+    t =    66.51s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    66.52s         Checking existence of `SearchField (First Match)`
+    t =    66.59s Tap SearchField (First Match)
+    t =    66.59s     Wait for it.miotreno.app to idle
+    t =    66.60s     Find the SearchField (First Match)
+    t =    66.67s     Check for interrupting elements affecting "Cerca una stazione" SearchField
+    t =    66.81s     Synthesize event
+    t =    67.25s     Wait for it.miotreno.app to idle
+    t =    67.77s Type 'Pisa Centrale' into "Cerca una stazione" SearchField
+    t =    67.78s     Wait for it.miotreno.app to idle
+    t =    67.80s     Find the "Cerca una stazione" SearchField
+    t =    68.07s     Check for interrupting elements affecting "Cerca una stazione" SearchField
+    t =    68.22s     Synthesize event
+    t =    68.65s     Wait for it.miotreno.app to idle
+    t =    68.66s Checking existence of `Button (First Match)`
+    t =    69.30s Checking existence of `StaticText (First Match)`
+    t =    70.66s Checking existence of `Button (First Match)`
+    t =    71.09s Find the Button (First Match)
+    t =    71.47s Tap "Pisa Centrale" Button
+    t =    71.47s     Wait for it.miotreno.app to idle
+    t =    71.47s     Find the "Pisa Centrale" Button
+    t =    71.78s     Check for interrupting elements affecting "Pisa Centrale" Button
+    t =    71.96s     Synthesize event
+    t =    72.38s     Wait for it.miotreno.app to idle
+    t =    72.57s Checking existence of `Button (First Match)`
+    t =    73.70s Checking existence of `StaticText (First Match)`
+    t =    73.90s Find the StaticText (First Match)
+    t =    74.74s Tear Down
+Test Case '-[MioTrenoPercorso.PercorsoTest test7_arrivoEntroTrenoEMetaStrada]' passed (75.028 seconds).
+Test Suite 'PercorsoTest' passed at 2026-12-29 00:34:52.002.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 447.020 (447.030) seconds
+Test Suite 'MioTrenoPercorso.xctest' passed at 2026-12-29 00:34:52.003.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 447.020 (447.031) seconds
+Test Suite 'All tests' passed at 2026-12-29 00:34:52.003.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 447.020 (447.036) seconds
+2026-12-29 00:34:53.945 xcodebuild[27233:77724] [MT] IDETestOperationsObserverDebug: 668.283 elapsed -- Testing started completed.
+2026-12-29 00:34:53.945 xcodebuild[27233:77724] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 00:34:53.945 xcodebuild[27233:77724] [MT] IDETestOperationsObserverDebug: 668.283 sec, +668.283 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTrenoPercorso-2026.12.28_23-54-50-+0000.xcresult
+	/Users/runner/Library/Developer/Xcode/DerivedData/MioTreno-cmejnasctckvoaetlafvwxezeucw/Logs/Test/Test-MioTrenoPercorso-2026.12.29_00-23-31-+0000.xcresult
 
 ** TEST SUCCEEDED **
 
