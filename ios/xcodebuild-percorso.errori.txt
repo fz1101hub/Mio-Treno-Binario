@@ -1,0 +1,2 @@
+1479:/Users/runner/work/Mio-Treno-Binario/Mio-Treno-Binario/iosApp/Percorso/PercorsoTest.swift:337: error: -[MioTrenoPercorso.PercorsoTest test8_tappaETrenoDiSempre] : XCTAssertNotNil failed - acceso un treno non escono i giorni
+1498:** TEST FAILED **
