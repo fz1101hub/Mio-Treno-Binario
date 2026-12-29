@@ -21,7 +21,7 @@ struct ContenutoPartenze: View {
     var pianoB: String?
     /// «Treni | Bus e metro», se «Indirizzi e mezzi pubblici» è accesa.
     var bus: Binding<Bool>?
-    /// «Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo».
+    /// «Sulla linea 4 treni su 7 con oltre 10 minuti di ritardo».
     var linea: StatoLinea?
     var onPianoB: () -> Void = {}
     var onCorsa: (String) -> Void = { _ in }

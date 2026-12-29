@@ -923,7 +923,7 @@ class SchermateTest {
             errore = false,
             avvisiNuovi = false,
             azioni = AzioniPartenze(),
-            linea = StatoLinea("Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo", LivelloLinea.IN_RITARDO),
+            linea = StatoLinea("Sulla linea 4 treni su 7 con oltre 10 minuti di ritardo", LivelloLinea.IN_RITARDO),
         )
     }
 

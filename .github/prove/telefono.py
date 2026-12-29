@@ -354,6 +354,48 @@ def main():
             raise Problema("dalla meta non si arriva ai treni")
         time.sleep(3)
 
+    def arrivo_entro():
+        """«Devo essere là entro quest'ora», domani: il primo dell'elenco è l'ultimo treno comodo."""
+        scheda("schedaPianifica")()
+        ora = re.compile("^" + re.escape(T["campoOra"]) + "($|[ :,])")
+        t.tocca(ora, 5, scorri=2)
+        t.tocca(T["arrivoEntro"], 5)
+        t.foto("scelta-arrivo-entro")
+        t.tocca(T["ok"], 5)
+        t.tocca(T["cercaSoluzioni"], 5, scorri=2)
+        etichetta = re.compile("|".join(re.escape(T[k]) for k in ("entroUltimo", "entroAlLimite")))
+        if not t.trova(etichetta, 60):
+            visti = [v for x in t.schermo() for v in x[:2] if v]
+            raise Problema("nessun treno che arriva in tempo; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
+        t.foto("arrivo-entro")
+        # Si torna a «Adesso»: le ricerche dopo sono per ora di partenza.
+        t.indietro()
+        t.tocca(ora, 5, scorri=2)
+        t.tocca(T["adesso"], 5)
+
+    def su_che_treno():
+        """La posizione è Roma Termini: a seconda dell'ora c'è un treno, più d'uno o nessuno, ma una risposta sì."""
+        scheda("schedaPianifica")()
+        t.tocca(T["segTreno"], 5)
+        time.sleep(1.5)
+        adb("emu", "geo", "fix", "12.5018", "41.9010")
+        t.tocca(re.compile(re.escape(T["suCheTreno"])), 5)
+        t.consenti()
+        adb("emu", "geo", "fix", "12.5018", "41.9010")
+        risposta = re.compile("|".join(re.escape(T[k]) for k in ("suCheTrenoQuesto", "suCheTrenoUnoDi", "suCheTrenoNessuno")))
+        if not t.trova(risposta, 60):
+            visti = [v for x in t.schermo() for v in x[:2] if v]
+            raise Problema("nessuna risposta; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
+
+    def meta_strada():
+        scheda("schedaPerTe")()
+        t.tocca(T["gitaTitolo"], 3, scorri=6)
+        t.tocca(T["metaAggiungi"], 15)
+        t.scegli_stazione("pisa centrale", "Pisa Centrale")
+        if not t.trova(T["metaTitolo"], 30):
+            visti = [v for x in t.schermo() for v in x[:2] if v]
+            raise Problema("nessun posto a metà strada; sullo schermo: " + " · ".join(dict.fromkeys(visti))[:300])
+
     def sveglia():
         t.apri("sveglia")
         if not t.trova(re.compile(re.escape(T["funzioneSveglia"])), 10):
@@ -472,12 +514,15 @@ def main():
     t.passo("cerca Milano Roma", cerca)
     t.passo("dettaglio", dettaglio)
     t.passo("segui", segui)
+    t.passo("arrivo entro", arrivo_entro)
+    t.passo("su che treno sono", su_che_treno)
     t.passo("Partenze", scheda("schedaPartenze"))
     t.passo("Per te", scheda("schedaPerTe"))
     if int(android or 0) < 33:
         t.passo("lingua dentro l'app", lingua)
     t.passo("bus e metro", bus_e_metro)
     t.passo("dove vado in giornata", giornata)
+    t.passo("a meta strada", meta_strada)
     t.passo("sveglia", sveglia)
     t.passo("senza rete", senza_rete)
     if quanto == "completa":

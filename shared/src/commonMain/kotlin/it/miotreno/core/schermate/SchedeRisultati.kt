@@ -386,7 +386,7 @@ class RicercaSoluzioni(private val leFrecce: LeFrecce, private val viaggiaTreno:
                 pagina.orEmpty()
             }.takeIf { primaRisposta != null }
         }
-        val unite = UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono, Long.MAX_VALUE)
+        val unite = ArrivoEntro.utili(UnisciSoluzioni.unisci(dalSito.orEmpty(), dalTelefono, Long.MAX_VALUE))
         if (unite.isEmpty() && dalSito == null && durata == null) return false
         return mostraEntro(da, a, unite, protetta { Risultati.arricchisci(viaggiaTreno, statistiche, unite.takeLast(ArrivoEntro.QUANTE)) })
     }

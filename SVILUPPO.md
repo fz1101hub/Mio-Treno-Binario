@@ -293,6 +293,28 @@ Chieste da Francesca, dentro alle funzioni che c'erano già (l'elenco resta di 1
 - **Dove vado in giornata**: `Gite` (core/gita) e `SchedaGite`, un giro solo dell'orario sul telefono. In Per te. Niente mete con cambi.
 - **Avvisa chi ti aspetta**: `Seguito.messaggio` prepara il testo; lo manda chi usa l'app, dal foglio di condivisione.
 
+### Funzioni aggiunte il 29 dicembre 2026
+
+Cinque funzioni chieste da Francesca («Ok sviluppale tutte»), tutte dentro pagine che c'erano già: l'elenco delle funzioni resta di diciannove.
+
+- **Arrivo entro**: in Pianifica l'orologio ha «Parto alle | Arrivo entro» (`PianoViaggio.entro`); a voce, «devo essere a Milano entro le 9:30» (`Dettato`).
+  Nessuna fonte cerca per ora di arrivo: `RicercaSoluzioni.cercaEntro` chiede da un po' prima, quanto lo dice l'orario sul telefono
+  (`ArrivoEntro.ultime`), e lefrecce.it resta quella che decide i suoi treni. `ArrivoEntro.etichette`: comodo è un treno che, col ritardo di adesso o
+  con quello solito, arriva almeno cinque minuti prima; «quello prima» deve anche arrivare prima; gli altri che arrivano a pelo sono «Al limite». Il
+  ritorno di un'andata e ritorno si cerca sempre per ora di partenza.
+- **Su che treno sono?**: nella ricerca per numero. `SuCheTreno.candidati` cerca nell'orario i tratti fra due fermate che passano da qui a quest'ora
+  (con la direzione e la velocità, se il GPS le dà), `riconosci` ne controlla quattordici con ViaggiaTreno: quello vero è dove dovrebbe essere col suo
+  ritardo. Provato su 600 corse dell'orario con ritardi inventati: è il primo nel 93% dei casi e fra i quattro mostrati nel 97%.
+- **Binario di solito**: `PuntualitaFermata.diSolitoAlBinario` (almeno cinque volte e sei su dieci), in Partenze, tabellone, dettaglio, viaggio con cambio
+  e Il mio mattino, solo se il binario non c'è ancora. Nei risultati no: lì si sceglie il treno, non il binario.
+- **Com'è la linea adesso**: `LineaAdesso`, in Partenze. Quali treni sono per strada lo dice l'orario, come stanno il tabellone degli arrivi (due
+  richieste ogni quattro minuti). Un treno che doveva partire da più di dieci minuti e che ViaggiaTreno non ha ancora visto conta come in ritardo.
+- **A metà strada**: in «Dove vado in giornata» si aggiunge la stazione dell'altra persona (`Gite.aMetaStrada`): solo treni diretti per tutti e due,
+  una stazione per città, almeno due ore e mezza insieme.
+- `CinqueVeroTest` (solo in CI) prova arrivo entro, treno riconosciuto e linea con le fonti vere.
+
+Idee sconsigliate e lasciate fuori: treni affollati, avvisi sui prezzi, mappa dei treni in movimento.
+
 ## Prossimi passi
 
 1. Aspettano Francesca:

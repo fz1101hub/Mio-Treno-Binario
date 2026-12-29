@@ -53,10 +53,12 @@ class CinqueVeroTest {
         val domani = OraRoma.daEpoch(adessoMs() + 86_400_000L)
         var confronti = 0
         var giusti = 0
-        for ((nomi, codici) in listOf(
-            ("PAVIA" to "MILANO CENTRALE") to ("S01860" to "S01700"), ("ROMA TERMINI" to "MILANO CENTRALE") to ("S08409" to "S01700"),
-            ("RIMINI" to "BOLOGNA CENTRALE") to ("S05071" to "S05043"), ("ORTE" to "ROMA TERMINI") to ("S08209" to "S08409"),
-        )) for ((h, m) in listOf(9 to 30, 13 to 0)) {
+        // Un'ora sola per tratta: sono già una trentina di richieste a lefrecce.it.
+        for ((nomi, codici, ora) in listOf(
+            Triple("PAVIA" to "MILANO CENTRALE", "S01860" to "S01700", 9 to 30), Triple("ROMA TERMINI" to "MILANO CENTRALE", "S08409" to "S01700", 13 to 0),
+            Triple("RIMINI" to "BOLOGNA CENTRALE", "S05071" to "S05043", 9 to 30), Triple("ORTE" to "ROMA TERMINI", "S08209" to "S08409", 13 to 0),
+        )) {
+            val (h, m) = ora
             val entro = OraRoma.aEpoch(domani.anno, domani.mese, domani.giorno, h, m)
             val da = Stazione(codici.first, nomi.first)
             val a = Stazione(codici.second, nomi.second)

@@ -878,7 +878,7 @@ final class SchermateTest: XCTestCase {
                 altre: [
                     CorsaPartenza(chiave: "2", ora: "19:12", treno: "Regionale 3276", destinazione: "Orte", binario: nil, binarioPrima: nil, ritardo: self.k(2), storico: true, soppresso: false, parteAlle: nil, ultimo: false, preferito: false, binarioSolito: BinarioSolito(binario: "5", volte: 21, su: 30)),
                 ],
-                linea: StatoLinea(testo: "Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo", livello: .inRitardo)
+                linea: StatoLinea(testo: "Sulla linea 4 treni su 7 con oltre 10 minuti di ritardo", livello: .inRitardo)
             )
         }
     }

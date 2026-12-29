@@ -49,6 +49,16 @@ object ArrivoEntro {
         return trovate.values.sortedBy { it.partenzaMs }
     }
 
+    /**
+     * Senza i viaggi con cambi che non servono: partono prima di un altro, arrivano dopo e non hanno meno cambi. I treni diretti restano
+     * tutti: il regionale più lento è quello che costa meno, o quello dell'abbonamento.
+     */
+    internal fun utili(soluzioni: List<Soluzione>): List<Soluzione> = soluzioni.filter { s ->
+        s.cambi == 0 || soluzioni.none { a ->
+            a !== s && a.partenzaMs >= s.partenzaMs && a.arrivoMs <= s.arrivoMs && a.cambi <= s.cambi && (a.partenzaMs > s.partenzaMs || a.arrivoMs < s.arrivoMs || a.cambi < s.cambi)
+        }
+    }
+
     private const val TENTATIVI = 3
     private const val PAGINE = 4
 
@@ -62,9 +72,16 @@ object ArrivoEntro {
     private fun sicura(v: SoluzioneViva): Boolean =
         v.tratti.none { it.soppresso } && v.coincidenze.none { it.stato == StatoCoincidenza.PERSA || it.stato == StatoCoincidenza.RISCHIO }
 
-    /** Le etichette da mettere sopra le schede, per chiave: niente su quelle in più. */
+    /** Un treno è comodo se avanzano almeno questi minuti: scendere e uscire dalla stazione non è immediato. */
+    private const val MARGINE_MS = 5 * 60_000L
+
+    /**
+     * Le etichette da mettere sopra le schede, per chiave: niente su quelle in più. «Quello prima» deve anche arrivare prima, se no non
+     * dà nessuna sicurezza.
+     */
     fun etichette(soluzioni: List<SoluzioneViva>, entroMs: Long): Map<String, EtichettaEntro> {
         val fuori = HashMap<String, EtichettaEntro>()
+        var ultimoArrivoMs = 0L
         var comode = 0
         for (v in soluzioni.sortedWith(compareByDescending<SoluzioneViva> { it.soluzione.partenzaMs }.thenBy { it.soluzione.arrivoMs })) {
             val s = v.soluzione
@@ -78,13 +95,19 @@ object ArrivoEntro {
                 continue
             }
             if (!sicura(v)) continue
-            // Con il ritardo di adesso conta quello; senza, l'orario: il ritardo solito serve solo a scegliere.
+            // Con il ritardo di adesso conta quello; senza, l'orario: il ritardo solito serve a scegliere.
             val vero = if (v.tratti.lastOrNull()?.ritardoArrivo != null) arrivo else s.arrivoMs
             val prima = ((entroMs - vero) / 60_000L).toInt()
             val testo = if (prima <= 0) Testi.t(Chiave.ENTRO_IN_PUNTO) else Testi.t(Chiave.ENTRO_PRIMA, Formati.durataCorta(prima))
-            when (comode++) {
-                0 -> fuori[chiave] = EtichettaEntro(Comodita.ULTIMO, Testi.t(Chiave.ENTRO_ULTIMO), testo)
-                1 -> fuori[chiave] = EtichettaEntro(Comodita.PRIMA, Testi.t(Chiave.ENTRO_QUELLO_PRIMA), testo)
+            if (arrivo > entroMs - MARGINE_MS) {
+                fuori[chiave] = EtichettaEntro(Comodita.AL_LIMITE, Testi.t(Chiave.ENTRO_AL_LIMITE), testo)
+            } else if (comode == 0) {
+                comode = 1
+                ultimoArrivoMs = arrivo
+                fuori[chiave] = EtichettaEntro(Comodita.ULTIMO, Testi.t(Chiave.ENTRO_ULTIMO), testo)
+            } else if (comode == 1 && arrivo <= ultimoArrivoMs - MARGINE_MS) {
+                comode = 2
+                fuori[chiave] = EtichettaEntro(Comodita.PRIMA, Testi.t(Chiave.ENTRO_QUELLO_PRIMA), testo)
             }
         }
         return fuori

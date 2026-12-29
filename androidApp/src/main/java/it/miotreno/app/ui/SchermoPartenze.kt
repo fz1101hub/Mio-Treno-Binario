@@ -98,7 +98,7 @@ fun ContenutoPartenze(
     scelta: (@Composable () -> Unit)? = null,
     /** I ritardi sono arrivati insieme agli orari. */
     vivo: Boolean = true,
-    /** «Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo». */
+    /** «Sulla linea 4 treni su 7 con oltre 10 minuti di ritardo». */
     linea: StatoLinea? = null,
 ) {
     val p = colori
@@ -271,14 +271,13 @@ private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: (
                                 } else {
                                     append(testo)
                                 }
-                            } else {
-                                c.binarioSolito?.let { append(" · " + it.breve) }
                             }
                         },
                         style = stile(13, colore = p.testo2),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    c.binarioSolito?.let { Text(it.breve.replaceFirstChar { x -> x.uppercase() }, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     if (c.ultimo) {
                         Box(
                             Modifier.height(20.dp).background(p.erroreSfondo, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),

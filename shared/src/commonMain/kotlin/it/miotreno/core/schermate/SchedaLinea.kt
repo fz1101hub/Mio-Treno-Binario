@@ -19,7 +19,7 @@ import kotlin.math.abs
 
 enum class LivelloLinea { REGOLARE, RALLENTATA, IN_RITARDO }
 
-/** «Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo». */
+/** «Sulla linea 4 treni su 7 con oltre 10 minuti di ritardo». */
 data class StatoLinea(val testo: String, val livello: LivelloLinea)
 
 object LineaAdesso {

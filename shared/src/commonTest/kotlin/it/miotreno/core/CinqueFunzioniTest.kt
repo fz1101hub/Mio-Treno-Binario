@@ -120,10 +120,24 @@ class CinqueFunzioniTest {
         assertNull(di(rischio))
         assertEquals(Comodita.PRIMA to "arrivi 50 min prima", di(prima))
         assertNull(di(altra))
+        // Quattro minuti non sono comodi, e chi parte prima ma arriva dopo non dà nessuna sicurezza.
+        val giusto = viaggio(ms(8, 56), 30, 6)
+        val lento = viaggio(ms(8, 20), 60, 7)
+        val g = ArrivoEntro.etichette(listOf(giusto, comodo, lento, prima).map { viva(it) }, ms(9, 30))
+        assertEquals(listOf(Comodita.AL_LIMITE to "arrivi 4 min prima", Comodita.ULTIMO to "arrivi 20 min prima", null, Comodita.PRIMA to "arrivi 50 min prima"), listOf(giusto, comodo, lento, prima).map { s -> g[chiaveSoluzione(s)]?.let { it.comodita to it.testo } })
         // Con il ritardo di adesso conta quello.
         val adesso = ArrivoEntro.etichette(listOf(viva(comodo, ritardo = 25, solito = 0.0), viva(prima, ritardo = 5)), ms(9, 30))
         assertEquals("con il ritardo di adesso arriva alle 9:35", adesso[chiaveSoluzione(comodo)]?.testo)
         assertEquals(Comodita.ULTIMO to "arrivi 45 min prima", adesso[chiaveSoluzione(prima)]?.let { it.comodita to it.testo })
+    }
+
+    @Test
+    fun iViaggiConCambiCheNonServonoSiTolgono() {
+        val diretto = viaggio(ms(9, 0), 60, 1)
+        val lento = viaggio(ms(8, 50), 120, 2) // regionale diretto, più lento: resta
+        val conCambio = viaggio(ms(8, 40), 100, 3).let { it.copy(tratte = it.tratte + it.tratte) }
+        val prima = viaggio(ms(8, 0), 90, 4).let { it.copy(tratte = it.tratte + it.tratte) } // arriva prima di tutti: serve
+        assertEquals(listOf(diretto, lento, prima), ArrivoEntro.utili(listOf(diretto, lento, conCambio, prima)))
     }
 
     @Test
@@ -205,20 +219,20 @@ class CinqueFunzioniTest {
         )
         fun stato(vararg r: RigaTabellone) = LineaAdesso.conta(diretti, r.toList(), adesso)
         assertEquals(
-            "Adesso sulla linea 4 treni su 7 hanno più di 10 minuti di ritardo" to LivelloLinea.IN_RITARDO,
+            "Sulla linea 4 treni su 7 con oltre 10 minuti di ritardo" to LivelloLinea.IN_RITARDO,
             stato(riga(1, 12), riga(2, 25), riga(3, 11), riga(4, 40), riga(5, 10), riga(6, 0), riga(7, -1))?.let { it.testo to it.livello },
         )
         assertEquals(
-            "Linea regolare: 3 treni, nessuno con più di 10 minuti di ritardo" to LivelloLinea.REGOLARE, stato(riga(1, 2), riga(2, 0), riga(3, 10))?.let { it.testo to it.livello },
+            "Linea regolare: 3 treni, nessuno oltre 10 minuti di ritardo" to LivelloLinea.REGOLARE, stato(riga(1, 2), riga(2, 0), riga(3, 10))?.let { it.testo to it.livello },
         )
         assertEquals(
-            "Adesso sulla linea 1 treno su 4 ha più di 10 minuti di ritardo · 1 soppresso",
+            "Sulla linea 1 treno su 4 con oltre 10 minuti di ritardo · 1 soppresso",
             stato(riga(1, 15), riga(2, 0), riga(3, 0), riga(4, 0), riga(5, 0, soppresso = true))?.testo,
         )
         // Doveva partire un'ora e venti fa e nessuno l'ha visto: è in ritardo anche se ViaggiaTreno scrive zero.
-        assertEquals("Adesso sulla linea 1 treno su 2 ha più di 10 minuti di ritardo", stato(riga(1, 0, nonPartito = true), riga(2, 0))?.testo)
+        assertEquals("Sulla linea 1 treno su 2 con oltre 10 minuti di ritardo", stato(riga(1, 0, nonPartito = true), riga(2, 0))?.testo)
         // Quello che doveva partire da poco non si sa: non conta.
-        assertEquals("Linea regolare: 2 treni, nessuno con più di 10 minuti di ritardo", LineaAdesso.conta(diretti, listOf(riga(1, 0), riga(2, 0), riga(7, 0, nonPartito = true)), ms(7, 45))?.testo)
+        assertEquals("Linea regolare: 2 treni, nessuno oltre 10 minuti di ritardo", LineaAdesso.conta(diretti, listOf(riga(1, 0), riga(2, 0), riga(7, 0, nonPartito = true)), ms(7, 45))?.testo)
         // Un treno solo non dice com'è la linea, e un altro treno con lo stesso numero a un'altra ora non è lui.
         assertNull(stato(riga(1, 20)))
         assertNull(stato(riga(1, 20), riga(2, 20).copy(orarioMs = ms(12, 0))))

@@ -250,4 +250,54 @@ final class PercorsoTest: XCTestCase {
         XCTAssertNotNil(aperta, "non si apre la fermata")
         viva("Bus e metro")
     }
+
+    /// Il primo dei pezzi che compare.
+    private func unoDi(_ pezzi: [String], secondi: TimeInterval) -> String? {
+        let fine = Date().addingTimeInterval(secondi)
+        repeat {
+            for p in pezzi where contiene(p, secondi: 0) != nil { return p }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        } while Date() < fine
+        return nil
+    }
+
+    func test7_arrivoEntroTrenoEMetaStrada() {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 41.9010, longitude: 12.5018))
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Pianifica"].waitForExistence(timeout: 20))
+        // «Devo essere a Roma entro quest'ora», domani.
+        tocca("Da:", inizio: true)
+        scegliStazione("Milano Centrale", "Milano Centrale")
+        tocca("A:", inizio: true)
+        scegliStazione("Roma Termini", "Roma Termini")
+        tocca("Adesso")
+        tocca("Arrivo entro")
+        foto("scelta-arrivo-entro")
+        tocca("Fatto")
+        tocca("Cerca soluzioni")
+        let etichetta = unoDi(["L'ultimo comodo", "Al limite"], secondi: 60)
+        foto("arrivo-entro")
+        XCTAssertNotNil(etichetta, "nessun treno che arriva in tempo")
+        viva("arrivo entro")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // A Termini: secondo l'ora c'è un treno, più d'uno o nessuno, ma una risposta sì.
+        tocca("Altro", inizio: true)
+        tocca("Cerca un treno per numero")
+        tocca("Su che treno sono?", inizio: true)
+        consenti()
+        let risposta = unoDi(["Sei su questo treno", "Potresti essere su uno", "Da qui adesso non passa"], secondi: 60)
+        foto("su-che-treno-sono")
+        XCTAssertNotNil(risposta, "nessuna risposta a «Su che treno sono?»")
+        viva("su che treno sono")
+
+        app.tabBars.buttons["Per te"].tap()
+        tocca("Dove vado in giornata", inizio: true, scorri: 5)
+        tocca("Vi incontrate in due?", inizio: true)
+        scegliStazione("Pisa Centrale", "Pisa Centrale")
+        let posto = contiene("insieme", secondi: 30)
+        foto("a-meta-strada")
+        XCTAssertNotNil(posto, "nessun posto a metà strada")
+        viva("a metà strada")
+    }
 }
