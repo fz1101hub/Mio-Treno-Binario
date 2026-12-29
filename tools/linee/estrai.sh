@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Prende da chi li pubblica i dati per linee.bin e ne tiene solo quello che serve: i binari e i laghi di OpenStreetMap (estratto di Geofabrik), i
-# luoghi da vedere di Wikidata. Uso: estrai.sh <cartella-di-lavoro> <cartella-di-uscita>
+# Prende i binari e i laghi di OpenStreetMap (estratto di Geofabrik) e ne tiene solo quello che serve a linee.bin. Uso: estrai.sh <cartella-di-lavoro> <cartella-di-uscita>
 set -euo pipefail
 LAVORO="$1"
 USCITA="$2"
@@ -20,5 +19,4 @@ osmium export --overwrite --geometry-types=polygon -f geojsonseq -x print_record
 python3 -I "$QUI/leggi_osm.py" laghi "$LAVORO/acqua.geojsonl" "$USCITA/laghi.json.gz"
 rm -f "$LAVORO/italia.osm.pbf"
 
-python3 -I "$QUI/luoghi_wikidata.py" "$USCITA/luoghi.json"
 ls -la "$USCITA"

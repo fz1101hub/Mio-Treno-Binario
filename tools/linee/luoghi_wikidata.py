@@ -23,24 +23,26 @@ GENERI = {
 }
 
 
-def chiedi(q):
+def chiedi(q, prove=6, ferma=True):
     url = "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q)
-    for prova in range(4):
+    for prova in range(prove):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "application/sparql-results+json"}), timeout=120) as r:
                 return json.load(r)["results"]["bindings"]
         except Exception as e:  # noqa: BLE001 - si riprova, poi si ferma il lavoro
             print("  ", e, flush=True)
             time.sleep(15 * (prova + 1))
-    raise SystemExit("Wikidata non risponde")
+    if ferma:
+        raise SystemExit("Wikidata non risponde")
+    return None
 
 
 # Città e borghi in alto, che dal treno si vedono interi: si prendono dai Comuni di Wikidata per nome.
-ALTURE = """Orvieto Assisi Cortona Spello Trevi Narni Todi Spoleto Montefalco Gubbio Orte Amelia Fiesole Certaldo Montepulciano Chiusi Volterra
+ALTURE = """Orvieto Assisi Cortona Spello Narni Todi Spoleto Montefalco Gubbio Orte Amelia Fiesole Certaldo Montepulciano Chiusi Volterra
 Loreto Recanati Osimo Fermo Atri Vasto Ortona Ostuni Matera Erice Taormina Enna Calascibetta Cefalù Modica Ragusa Tropea Scilla Pizzo Amantea Maratea Pisciotta
 Ravello Anagni Alatri Veroli Segni Cori Sermoneta Sezze Norma Priverno Fondi Sperlonga Gaeta Tivoli Frascati Bergamo Mondovì Saluzzo Bard Brunico Vipiteno Chiusa
-Manarola Vernazza Corniglia Cervo Montecatini-Terme Pitigliano Bracciano Soriano Celano Pacentro Popoli Castel_Gandolfo Rocca_di_Papa Civita_Castellana Magliano_Sabina
-Città_della_Pieve Panicale Passignano_sul_Trasimeno Castiglione_del_Lago Castiglion_Fiorentino Bertinoro San_Marino Verucchio Gradara Castelfidardo Potenza_Picena Grottammare
+Vernazza Cervo Pitigliano Bracciano Celano Pacentro Castel_Gandolfo Rocca_di_Papa Civita_Castellana Magliano_Sabina
+Città_della_Pieve Panicale Passignano_sul_Trasimeno Castiglione_del_Lago Castiglion_Fiorentino Bertinoro Verucchio Gradara Castelfidardo Potenza_Picena Grottammare
 Sant'Angelo_Lodigiano Monselice Este Montagnana Soave Conegliano Asolo Feltre Gemona_del_Friuli Venzone Duino-Aurisina Chieti Benevento Ariano_Irpino Rocca_Imperiale
 Bova Gerace Stilo Squillace Badolato Santa_Severina Calatabiano Forza_d'Agrò Savoca Castelmola Gangi Caccamo Termini_Imerese Agrigento Caltabellotta Bosa Castelsardo Oristano""".split()
 
@@ -60,10 +62,12 @@ def main():
         prima = len(fuori)
         for c in classi:
             q = f"""SELECT ?i ?nome ?coord ?voci (MAX(?q) AS ?quota) WHERE {{
-              ?i wdt:P31/wdt:P279* wd:{c}; wdt:P17 wd:Q38; wdt:P625 ?coord; wikibase:sitelinks ?voci. FILTER(?voci >= {minimo})
+              ?i wdt:P31@CAMMINO@ wd:{c}; wdt:P17 wd:Q38; wdt:P625 ?coord; wikibase:sitelinks ?voci. FILTER(?voci >= {minimo})
               ?i rdfs:label ?nome. FILTER(LANG(?nome) = "it") OPTIONAL {{ ?i wdt:P2044 ?q }}
               FILTER NOT EXISTS {{ ?i wdt:P576 [] }} }} GROUP BY ?i ?nome ?coord ?voci"""
-            for r in chiedi(q):
+            # Con le sottoclassi qualche volta è troppo per il servizio: allora quelle di primo livello.
+            righe = chiedi(q.replace("@CAMMINO@", "/wdt:P279*"), 3, False) or chiedi(q.replace("@CAMMINO@", "/wdt:P279?"))
+            for r in righe:
                 p = r["coord"]["value"]
                 if not p.startswith("Point("):
                     continue
@@ -74,6 +78,14 @@ def main():
                                   **({"quota": round(float(r["quota"]["value"]))} if "quota" in r else {})}
             time.sleep(2)
         print(f"{genere}: {len(fuori) - prima}", flush=True)
+    # I nomi nelle altre lingue dell'app, per i luoghi conosciuti anche all'estero.
+    famosi = [x for x in fuori.values() if x["voci"] >= 10]
+    for i in range(0, len(famosi), 250):
+        ids = " ".join("wd:" + x["id"] for x in famosi[i:i + 250])
+        for r in chiedi(f"""SELECT ?i ?n WHERE {{ VALUES ?i {{ {ids} }} ?i rdfs:label ?n. FILTER(LANG(?n) IN ("en", "fr", "es", "de", "pt")) }}"""):
+            x = fuori[r["i"]["value"].rsplit("/", 1)[1]]
+            x.setdefault("nomi", {})[r["n"]["xml:lang"]] = r["n"]["value"]
+        time.sleep(2)
     with open(sys.argv[1], "w", encoding="utf-8") as f:
         json.dump(sorted(fuori.values(), key=lambda x: -x["voci"]), f, ensure_ascii=False, separators=(",", ":"))
     print(len(fuori), "luoghi")
