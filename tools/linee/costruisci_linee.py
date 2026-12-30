@@ -28,8 +28,11 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vista  # noqa: E402
 from orario_bin import leggi  # noqa: E402
-from rete import Rete  # noqa: E402
+from rete import Rete, angolo  # noqa: E402
 
+# Le stesse di Linee.kt e Finestrino.kt: oltre quest'angolo il treno riparte al contrario, e di quanto può essere più lunga la strada che tira dritto.
+INVERSIONE = 72 / 256 * 2 * math.pi
+GIRO_MASSIMO = 8000.0
 GENERI = ["mare", "laguna", "lago", "montagna", "castello", "abbazia", "santuario", "archeologia", "villa", "faro", "torre", "ponte", "isola", "borgo"]
 LINGUE = ["it", "en", "fr", "es", "de", "pt"]
 
@@ -60,7 +63,7 @@ def km(p, q):
 
 
 def percorsi(orario, binari, dici):
-    nodi, coppie, _ = leggi(orario)
+    nodi, coppie, terne = leggi(orario)
     usate = {x for a, b, _ in coppie for x in (a, b)}
     r = Rete(binari)
     dici(f"pezzi mancanti cuciti: {r.cuci()}")
@@ -77,8 +80,9 @@ def percorsi(orario, binari, dici):
             senza.append((nodi[a][1], nodi[b][1], round(d)))
             continue
         lungo = float(r.lungo[p >> 1].sum()) / 1000
-        # Un giro assurdo vuol dire che in OpenStreetMap manca un pezzo: meglio non sapere.
-        if lungo > d * 2.6 + 8 or minuti >= 4 and lungo / minuti * 60 > (310 if v else 185):
+        # Un giro assurdo vuol dire che in OpenStreetMap manca un pezzo: meglio non sapere. Ma se il treno ci mette il tempo di quel giro è quello vero: da
+        # Trieste a Villa Opicina, quattro chilometri più in alto, si passa da Aurisina.
+        if lungo > d * 2.6 + 8 and lungo > minuti * 1.25 or minuti >= 4 and lungo / minuti * 60 > (310 if v else 185):
             strani.append((nodi[a][1], nodi[b][1], round(d), round(lungo), minuti))
             continue
         r.usato[p >> 1] = True
@@ -88,8 +92,40 @@ def percorsi(orario, binari, dici):
         buoni += 1
     dici(f"coppie di fermate: {buoni} sui binari, {len(senza)} fuori (estero, metropolitane, traghetti), {len(strani)} scartate")
     dici("  fuori: " + "; ".join(f"{a}–{b}" for a, b, d in senza if d < 60)[:3000])
+    raccordi(nodi, terne, r, capi, dici)
     dici("  scartate: " + "; ".join(f"{a}–{b} {d} km → {l} km in {m} min" for a, b, d, l, m in strani))
     return nodi, coppie, r, capi
+
+
+def raccordi(nodi, terne, r, capi, dici):
+    """Dove le due strade più corte farebbero invertire un treno che si ferma due minuti, si aggiunge quella che tira dritto, se c'è: a Pisa chi va da Genova
+    a Livorno esce dall'altra parte della stazione e torna indietro con un raccordo. Nell'app la sceglie Finestrino.strade."""
+    def strada(a, b, v):
+        p = r.fatti.get((min(a, b), max(a, b), v))
+        return p if p is None or a < b else p[::-1] ^ 1
+
+    def lungo(p):
+        return float(r.lungo[p >> 1].sum())
+
+    trovati = {}
+    for a, b, c, v in sorted(terne):
+        p, q = strada(a, b, v), strada(b, c, v)
+        if p is None or q is None or angolo(r.dir_da[q[0]], r.dir_a[p[-1]]) <= INVERSIONE:
+            continue
+        prove = []
+        x = r.percorso(b, c, v, r.dir_a[p[-1]])
+        if x is not None and lungo(x) <= lungo(q) + GIRO_MASSIMO:
+            prove.append((lungo(x) - lungo(q), 1, x))
+        x = r.percorso(b, a, v, r.dir_da[q[0]] + math.pi)
+        if x is not None and lungo(x) <= lungo(p) + GIRO_MASSIMO:
+            prove.append((lungo(x) - lungo(p), 0, x))
+        if not prove:
+            continue
+        piu, _, x = min(prove, key=lambda k: k[:2])
+        r.usato[x >> 1] = True
+        capi.setdefault(b, set()).add(int(r.da[x[0]]))
+        trovati.setdefault(b, []).append((nodi[a][1], nodi[c][1], round(piu / 1000, 1)))
+    dici("  tirano dritto: " + "; ".join(f"{nodi[b][1]} ({len(l)}: {l[0][0]} → {l[0][1]}, {l[0][2]} km in più)" for b, l in sorted(trovati.items())))
 
 
 def unisci(r, capi):

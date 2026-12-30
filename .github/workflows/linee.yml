@@ -78,7 +78,7 @@ jobs:
       - name: Sul ramo di prova
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.solo_dati }}
         run: |
-          # Un ramo a parte, riscritto ogni volta e tolto alla fine: sono file grandi.
+          # Un ramo a parte, riscritto ogni volta: sono file grandi. Finite le prove si toglie a mano.
           cp -R "$RUNNER_TEMP/terreno" "$RUNNER_TEMP/estratti/terreno"
           ls -la "$RUNNER_TEMP/estratti"
           URL="$(git config --get remote.origin.url)"
@@ -90,6 +90,7 @@ jobs:
           git push -q -f "$URL" HEAD:prova-linee
           rm -rf .git
       - name: Costruisci linee.bin
+        if: ${{ !inputs.solo_dati }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -99,9 +100,11 @@ jobs:
           "$RUNNER_TEMP/python/bin/pip" install -q --disable-pip-version-check --require-hashes --only-binary :all: -r tools/linee/requisiti.txt
           "$RUNNER_TEMP/python/bin/python3" -I tools/linee/costruisci_linee.py "$RUNNER_TEMP/orario.bin" "$RUNNER_TEMP/estratti" "$RUNNER_TEMP/terreno" out/linee.bin out/rapporto.txt
       - name: Non peggio di prima
+        if: ${{ !inputs.solo_dati }}
         run: |
           # Un file molto più piccolo, o con meno di 2.400 stazioni, non si pubblica: qualcosa in OpenStreetMap o nell'orario è andato storto.
           test "$(stat -c %s out/linee.bin)" -gt 200000
           grep -oE '[0-9]+ stazioni' out/rapporto.txt | tail -1 | awk '{ exit !($1 > 2400) }'
       - name: Pubblica
+        if: ${{ !inputs.solo_dati }}
         run: bash .github/scripts/pubblica-esito.sh out linee

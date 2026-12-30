@@ -17,6 +17,10 @@ def xy(lon, lat):
 def velocita(t, veloce):
     """Chilometri all'ora con cui un treno di linea passa su un binario con queste etichette: serve a scegliere la strada, non a fare l'orario."""
     servizio, uso = t.get("service"), t.get("usage")
+    if t.get("railway") == "subway":
+        # Un treno non passa dalle gallerie della metropolitana, che sono sempre la strada più corta: valgono solo dove non c'è altro, sulle ferrovie
+        # che OpenStreetMap segna così (Roma–Lido, Aversa–Piscinola). A Milano il treno per Garibaldi passava da Loreto, a Torino sotto la linea 1.
+        return 6.0 if servizio else 12.0
     if servizio:
         return {"crossover": 45.0, "siding": 25.0, "yard": 12.0, "chiuso": 9.0, "spur": 8.0}.get(servizio, 8.0)
     if uso in ("industrial", "military", "test", "freight", "leisure"):
@@ -101,8 +105,9 @@ class Rete:
         la = np.array([self.lati[i][0] for i in range(len(self.lati))])
         lb = np.array([self.lati[i][1] for i in range(len(self.lati))])
         lon, lat = np.array(self.lon), np.array(self.lat)
-        buono = np.array([velocita(self.vie[k][0], False) >= 25.0 for _, _, k in self.lati])
-        stretto = np.array([str(t.get("gauge", "1435")).split(";")[0] in ("950", "1000", "1200") or t.get("railway") == "narrow_gauge" for t, _ in self.vie])
+        buono = np.array([velocita(self.vie[k][0], False) >= 25.0 or self.vie[k][0].get("railway") == "subway" and not self.vie[k][0].get("service") for _, _, k in self.lati])
+        # 0 i binari normali, 1 quelli a scartamento ridotto, 2 la metropolitana: ognuno si cerca per conto suo.
+        stretto = np.array([2 if t.get("railway") == "subway" else 1 if str(t.get("gauge", "1435")).split(";")[0] in ("950", "1000", "1200") or t.get("railway") == "narrow_gauge" else 0 for t, _ in self.vie])
         scarto = stretto[np.array([k for _, _, k in self.lati])]
         tagli = {}
         for s, (sla, slo) in enumerate(stazioni):
@@ -124,7 +129,7 @@ class Rete:
             for g in np.unique(scarto[idx]):
                 suo = scarto[idx] == g
                 m = d[suo].min()
-                if m > (lontano if suo[d.argmin()] else 1800.0):
+                if m > (lontano if suo[d.argmin()] else 400.0 if g == 2 else 1800.0):
                     continue
                 for j in np.nonzero(suo & (d <= m + vicino))[0]:
                     k = self.lati[idx[j]][2]
@@ -236,8 +241,8 @@ class Rete:
         self.py = np.array(self.lat)
         self.usato = np.zeros(n, np.bool_)
 
-    def percorso(self, s, t, veloce):
-        """Gli stati (tratto * 2 + verso) dalla stazione s alla t, o None."""
+    def percorso(self, s, t, veloce, verso=None):
+        """Gli stati (tratto * 2 + verso) dalla stazione s alla t, o None. Con [verso] (radianti) si parte solo in quella direzione."""
         da, a = self.stazione_nodi.get(s), self.stazione_nodi.get(t)
         if not da or not a:
             return None
@@ -245,12 +250,17 @@ class Rete:
         nt, dt = np.array(list(a), np.int32), np.array([a[x] for x in a])
         # Un binario più lontano dal punto della stazione costa un po': fino a dieci secondi.
         r = cerca(self.inizio, self.uscite, self.a, self.dir_da, self.dir_a, self.costo[1 if veloce else 0], self.usato, self.px, self.py,
-                  ns, ds * 0.08, nt, dt * 0.08, 230.0 if veloce else 130.0)
+                  ns, ds * 0.08, nt, dt * 0.08, 230.0 if veloce else 130.0, 9.0 if verso is None else verso % (2 * math.pi))
         return None if len(r) == 0 else r
 
 
+def angolo(a, b):
+    g = abs(a - b) % (2 * math.pi)
+    return min(g, 2 * math.pi - g)
+
+
 @njit(cache=False)
-def cerca(inizio, uscite, arriva, dir_da, dir_a, costo, usato, px, py, ns, cs, nt, ct, vmax):
+def cerca(inizio, uscite, arriva, dir_da, dir_a, costo, usato, px, py, ns, cs, nt, ct, vmax, verso):
     quanti = len(arriva)
     migliore = np.full(quanti, np.inf)
     prima = np.full(quanti, -1, np.int32)
@@ -268,6 +278,10 @@ def cerca(inizio, uscite, arriva, dir_da, dir_a, costo, usato, px, py, ns, cs, n
     for i in range(len(ns)):
         for j in range(inizio[ns[i]], inizio[ns[i] + 1]):
             e = uscite[j]
+            if verso < 8.0:
+                g = (dir_da[e] - verso) % (2 * np.pi)
+                if min(g, 2 * np.pi - g) > 0.9:
+                    continue
             c = cs[i] + costo[e >> 1] * (0.93 if usato[e >> 1] else 1.0)
             if c < migliore[e]:
                 migliore[e] = c
