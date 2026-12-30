@@ -393,8 +393,11 @@ stato verificato prima di correggerlo; i casi del core sono in `AuditTest`, quel
   `controlla_indice.py` avvisa se una stazione non ha posto o un treno dovrebbe volare.
 - **Testa o coda** (`Uscite`): se di una delle due volte non si sa da che parte arriva il treno non si dice niente, e si richiede.
 - **I dati pubblicati** (`ramo-di-prima.sh`): se il ramo di prima c'è ma non si legge, il lavoro si ferma. Una città che perde più di metà della rete tiene il pacchetto di prima.
-- **iPhone**: un avviso a orario suona una volta sola anche se il ritardo cresce (`segui.suonati`); «oggi» è sempre quello italiano (`Calendar.italiano`).
+- **iPhone**: un avviso a orario suona una volta sola anche se il ritardo cresce (`segui.suonati`), tranne la sveglia di fermata suonata più di un quarto d'ora troppo presto; «oggi» è sempre quello italiano (`Calendar.italiano`).
 - **Android**: se il sistema non lascia ripartire il servizio di «Segui», lo fa una sveglia esatta, tre volte al massimo; poi si chiede.
+
+Una sesta revisione ha guardato solo le correzioni: undici punti, corretti. Un viaggio con cambio mai chiuso ora finisce tutto nel diario (`SeguitoScaduto.iSeguenti`), e il
+Piano B a bordo cerca dai treni che partono dopo l'arrivo.
 
 Da decidere con Francesca, perché toccano il workflow «Rilascio»: controllare che nell'app finale ci siano gli orari e le linee, far girare i test prima di firmare, e
 fissare le azioni esterne al loro commit.

@@ -130,8 +130,10 @@ object ProssimiTreni {
         viaggiaTreno: ViaggiaTreno,
         tratta: Tratta,
         quanti: Int,
-    ): List<ProssimoTreno> = coroutineScope {
-        val adesso = adessoMs()
+    ): List<ProssimoTreno> = cercaDalle(leFrecce, viaggiaTreno, tratta, quanti, adessoMs())
+
+    /** Lo stesso, dai treni che si possono prendere da [adesso] in poi: chi deve ancora arrivare alla stazione non prende quelli di prima. */
+    internal suspend fun cercaDalle(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta, quanti: Int, adesso: Long): List<ProssimoTreno> = coroutineScope {
         val calcolate = async(Dispatchers.Default) {
             calcolo?.soluzioni(tratta.da.codice, tratta.a.codice, adesso).orEmpty()
         }

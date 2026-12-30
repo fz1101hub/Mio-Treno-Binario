@@ -217,7 +217,7 @@ object Sveglia {
     private suspend fun circola(viaggiaTreno: ViaggiaTreno, s: Soluzione): Boolean {
         val tappa = s.tratte.firstOrNull() ?: return false
         val a = seRisponde { viaggiaTreno.andamentoDellaTappa(tappa) } ?: return true
-        return !a.soppresso && a.fermate.none { it.soppressa && LeFrecce.somiglianza(it.nome, tappa.origine) > 0.85 }
+        return !a.soppresso && !ViaggiaTreno.salta(a, tappa)
     }
 
     private suspend fun <T> seRisponde(blocco: suspend () -> T): T? = try {

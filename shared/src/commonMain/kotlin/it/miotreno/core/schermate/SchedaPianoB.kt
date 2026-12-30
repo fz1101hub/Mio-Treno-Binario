@@ -106,6 +106,7 @@ object SchedaPianoB {
 
     /** La tratta di chi è già sul treno che si ferma prima: per i diritti è un viaggio interrotto, non uno mai cominciato. */
     private const val A_BORDO = "aBordo"
+    private const val CAMBIO_A_BORDO = 5
 
     private fun nome(t: ProssimoTreno): String {
         val tappa = t.soluzione.tratte.firstOrNull() ?: return ""
@@ -120,6 +121,17 @@ object SchedaPianoB {
      */
     @Throws(Exception::class)
     suspend fun carica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, tratta: Tratta, numero: Int?): List<ProssimoTreno> {
+        if (numero != null && tratta.id == A_BORDO) {
+            // Si è ancora sul treno: valgono solo quelli che partono dopo che si è arrivati dove si ferma, con il tempo per cambiare.
+            val a = ViaggiaTreno.scegli(viaggiaTreno.andamentiDiOggi(numero), tratta.da, null)
+            val problema = a?.let { daAndamento(it, tratta) }
+            val arrivo = a?.let { Seguito.arrivoStimato(it, tratta.da.codice) }
+            if (problema != null && arrivo != null) {
+                val dalle = maxOf(adessoMs(), arrivo + CAMBIO_A_BORDO * MINUTO)
+                return listOf(problema) + ProssimiTreni.cercaDalle(leFrecce, viaggiaTreno, tratta, 6, dalle)
+                    .filter { it.soluzione.tratte.firstOrNull()?.numero != numero && it.soluzione.partenzaMs + maxOf(it.ritardo ?: 0, 0) * MINUTO >= dalle }
+            }
+        }
         val treni = ProssimiTreni.cerca(leFrecce, viaggiaTreno, tratta, 6)
         if (numero == null) return treni
         val problema = treni.firstOrNull { it.soluzione.tratte.firstOrNull()?.numero == numero }
@@ -161,7 +173,8 @@ object SchedaPianoB {
     @Throws(Exception::class)
     suspend fun inCitta(treni: List<ProssimoTreno>, tratta: Tratta, dati: DatiUtente, adessoMs: Long): List<Soluzione> {
         val primo = treni.firstOrNull()?.takeIf { serve(treni) && dati.attiva(Funzione.PORTA) } ?: return emptyList()
-        return PortaAPorta.inCitta(tratta.da, tratta.a, maxOf(adessoMs, primo.soluzione.partenzaMs), 1)
+        val parte = primo.soluzione.partenzaMs + if (tratta.id == A_BORDO) maxOf(primo.ritardo ?: 0, 0) * MINUTO else 0L
+        return PortaAPorta.inCitta(tratta.da, tratta.a, maxOf(adessoMs, parte), 1)
             .filter { primo.soppresso || it.arrivoMs < arrivo(primo) }
     }
 

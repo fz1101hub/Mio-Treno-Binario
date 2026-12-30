@@ -188,6 +188,8 @@ object Seguito {
             sali = prossimo.sali,
             scendi = prossimo.scendi,
             seguenti = treno.seguenti.drop(1),
+            // Senza, un treno che parte fra ore sembrerebbe già partito: notifica fissa e una richiesta ogni cinque minuti.
+            partenzaMs = prossimo.partenzaMs,
             opzioni = treno.opzioni,
             // Il biglietto di prima vale per il treno dopo solo se è dello stesso tipo.
             tariffa = treno.tariffa?.takeIf { t -> Biglietto.scelte("${a.categoria} ${a.numero}").any { it.tariffa?.name == t } },

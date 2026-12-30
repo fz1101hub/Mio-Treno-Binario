@@ -115,7 +115,9 @@ class ServizioSegui : Service() {
         while (true) {
             val treno = app.dati.trenoSeguito(adessoMs()) ?: break
             // Passati a un treno che parte fra ore: la notifica fissa non serve, ci pensa la sveglia di «programma».
-            if ((treno.partenzaMs ?: 0L) - adessoMs() > LONTANO_MS && esatte(getSystemService(AlarmManager::class.java))) {
+            // Mai se «programma» farebbe ripartire subito il servizio: con un'ora e mezza a piedi si comincia due ore prima.
+            val inizio = inizioMs(treno)
+            if (inizio != null && treno.partenzaMs!! - adessoMs() > LONTANO_MS && inizio - adessoMs() > 5 * 60_000L && esatte(getSystemService(AlarmManager::class.java))) {
                 programma(this, treno)
                 break
             }
@@ -439,6 +441,12 @@ class ServizioSegui : Service() {
         /** Quanto prima della partenza compare la notifica. */
         private const val PRIMA_MS = 30 * 60_000L
 
+        /** Quando comincia il servizio: mezz'ora prima della partenza, più il tempo a piedi. Null se non si sa quando parte. */
+        private fun inizioMs(treno: TrenoSeguito): Long? {
+            val piedi = if (treno.opzioni.uscire) (treno.minutiAPiedi ?: 0) + ControlloAvvisi.MARGINE_USCITA else 0
+            return treno.partenzaMs?.let { it - PRIMA_MS - piedi * 60_000L }
+        }
+
         /**
          * Inizia a seguire: subito se manca poco alla partenza, altrimenti una sveglia esatta fa partire il servizio
          * 30 minuti prima (più il tempo a piedi se c'è «Quando devo uscire»). Senza il permesso delle sveglie esatte parte
@@ -448,9 +456,7 @@ class ServizioSegui : Service() {
             val am = context.getSystemService(AlarmManager::class.java)
             val intento = intentoInizio(context)
             am?.cancel(intento)
-            val partenza = treno.partenzaMs
-            val piedi = if (treno.opzioni.uscire) (treno.minutiAPiedi ?: 0) + ControlloAvvisi.MARGINE_USCITA else 0
-            val inizio = partenza?.let { it - PRIMA_MS - piedi * 60_000L }
+            val inizio = inizioMs(treno)
             if (inizio == null || inizio <= adessoMs() + 60_000L || am == null) {
                 avvia(context)
                 return

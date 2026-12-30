@@ -99,8 +99,9 @@ def stranezze(percorso):
             elif (0, 0) not in (nodi[x][2:4], nodi[y][2:4]):
                 d = km(x, y)
                 # Le ore sono al minuto: un minuto di scarto ci sta. In linea d'aria nessun treno in Italia va oltre i 300.
-                if d > 3 and d / (arrivo[i + 1] - partenza[i] + 1) * 60 > 300 or d > 1.5 and arrivo[i + 1] <= partenza[i]:
-                    veloci.setdefault((pack[quale], x, y), f"{stringhe[sigla]} {numero}: {nome(x)} – {nome(y)}, {d:.1f} km in {arrivo[i + 1] - partenza[i]} minuti")
+                minuti = arrivo[i + 1] - partenza[i]
+                if d > 1.5 and minuti <= 0 or d > 3 and minuti >= 0 and d / (minuti + 1) * 60 > 300:
+                    veloci.setdefault((pack[quale], x, y), f"{stringhe[sigla]} {numero}: {nome(x)} – {nome(y)}, {d:.1f} km in {minuti} minuti")
     avvisi = []
     if senza:
         avvisi.append("stazioni senza posto: " + ", ".join(f"{nome(i)} ({n} corse)" for i, n in sorted(senza.items(), key=lambda v: -v[1])))
@@ -117,8 +118,11 @@ def main():
     oggi = (datetime.date.today() - datetime.date(1970, 1, 1)).days
     giorni = range(oggi, oggi + 14)
     nuovo = corse_per_pack(sys.argv[1], giorni)
-    for a in stranezze(sys.argv[1]):
-        print("::warning::" + a)
+    try:
+        for a in stranezze(sys.argv[1]):
+            print("::warning::" + a)
+    except Exception as e:  # noqa: BLE001 - sono solo avvisi: un orario buono si pubblica lo stesso
+        print(f"::warning::i controlli sulle stranezze non sono riusciti: {type(e).__name__} {e}")
     if not os.path.exists(sys.argv[2]):
         print("controllo: nessun indice di prima")
         return

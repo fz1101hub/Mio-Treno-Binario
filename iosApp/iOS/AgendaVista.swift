@@ -114,11 +114,11 @@ struct VistaAgenda: View {
             gruppi: SchedaAgenda.shared.gruppi(viaggi: viaggi, scioperi: ambiente.scioperi, ricordaScioperi: ambiente.dati.promemoriaScioperi, adessoMs: ora),
             testo: testo == nil ? nil : Binding(get: { testo ?? "" }, set: { testo = $0 }),
             trovato: letto.map { SchedaAgenda.shared.trovato(v: $0) },
-            onImporta: { testo = "" }, onAnnulla: { testo = nil },
+            onImporta: { testo = "" }, onAnnulla: { prossimoBiglietto() },
             onAggiungi: {
                 guard let letto else { return }
                 ambiente.dati.salvaViaggio(viaggio: letto, adessoMs: ora)
-                testo = nil
+                prossimoBiglietto()
             },
             onGarantiti: { Apri.link(Avvisi.shared.TRENI_GARANTITI) },
             onApri: { treno = $0 },
@@ -138,10 +138,14 @@ struct VistaAgenda: View {
         .task { await ambiente.aggiornaScioperi() }
         .onChange(of: ambiente.testoBiglietto, initial: true) { _, nuovo in
             guard let nuovo else { return }
-            testo = nuovo
+            // Uno si sta ancora guardando: questo aspetta il suo turno.
+            if let testo, !testo.isEmpty, testo != nuovo { DatiWidget.lascia(biglietto: nuovo) } else { testo = nuovo }
             ambiente.testoBiglietto = nil
         }
     }
+
+    /// Finito con un biglietto si passa al prossimo condiviso, se c'è: l'andata e il ritorno arrivano insieme.
+    private func prossimoBiglietto() { testo = DatiWidget.prendiBiglietto() }
 }
 
 /// I promemoria dei viaggi in programma: notifiche già programmate sull'iPhone, riscritte a ogni cambiamento.

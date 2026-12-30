@@ -246,7 +246,11 @@ final class GestoreSegui {
         let tutti = (AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()) + panorami).filter { Locali.avvisi || $0.tipo == .sveglia }
         let sveglia = tutti.first { $0.tipo == .sveglia }
         // Suonato una volta, basta: se il ritardo cresce la sua ora torna nel futuro, ma chi lo doveva sapere lo sa già.
-        let avvisi = tutti.filter { a in ore[Self.quale(a)].map { $0 > ora } ?? true }
+        // Tranne la sveglia di fermata, se era suonata molto prima del tempo perché ad app chiusa il ritardo non si sapeva: chi si riaddormenta va svegliato.
+        let avvisi = tutti.filter { a in
+            guard let prima = ore[Self.quale(a)], prima <= ora else { return true }
+            return a.tipo == .sveglia && Double(a.quandoMs) - prima > Double(SvegliaFermata.moltoPrima)
+        }
         // La sveglia di fermata: di sistema se iOS lo permette, altrimenti notifiche ripetute.
         let chi = "\(Self.nome(treno))-\(Seguito.shared.doveScendi(a: a, codice: treno.scendi)?.codice ?? "")"
         let diSistema = await SvegliaFermata.imposta(chi: chi, quandoMs: sveglia?.quandoMs, titolo: sveglia?.titolo ?? scattati.first { $0.tipo == .sveglia }?.titolo ?? "",

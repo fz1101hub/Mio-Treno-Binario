@@ -291,7 +291,13 @@ class MioTrenoApp : Application() {
     fun allApertura() {
         val adesso = adessoMs()
         ambito.launch(Dispatchers.IO) { runCatching { copie.diOggi(adesso) } }
-        ambito.launch { runCatching { SeguitoScaduto.registra(viaggiaTreno, dati, diario, adesso) } }
+        ambito.launch {
+            runCatching {
+                SeguitoScaduto.registra(viaggiaTreno, dati, diario, adesso)
+                // Finito il primo treno si può essere passati al secondo, ancora in viaggio.
+                ServizioSegui.riprendi(this@MioTrenoApp)
+            }
+        }
         if (locali.registraPreferiti && adesso - registroMs > 3_600_000L) {
             registroMs = adesso
             ambito.launch { runCatching { ControlloRegistro.controllaAllApertura(this@MioTrenoApp) } }

@@ -1,6 +1,15 @@
 package it.miotreno.core
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
+import io.ktor.http.HttpStatusCode
+import it.miotreno.core.citta.TipoTratto
+import it.miotreno.core.citta.TrattoUrbano
 import it.miotreno.core.dati.DatiUtente
+import it.miotreno.core.fonti.LeFrecce
+import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.fonti.Tappa
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.gita.Gite
@@ -13,20 +22,29 @@ import it.miotreno.core.linee.Linee
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.orari.OrariSalvati
 import it.miotreno.core.schermate.SchedaFinestrino
 import it.miotreno.core.schermate.SchedaItalia
 import it.miotreno.core.schermate.SchedaPianoB
+import it.miotreno.core.schermate.ViaggioConCambio
 import it.miotreno.core.schermate.datiDettaglio
 import it.miotreno.core.seguito.ControlloAvvisi
 import it.miotreno.core.seguito.Seguito
+import it.miotreno.core.seguito.SeguitoScaduto
 import it.miotreno.core.seguito.TipoAvvisoSeguito
+import it.miotreno.core.seguito.TrattoSeguente
+import it.miotreno.core.seguito.TrenoSeguito
 import it.miotreno.core.sincro.ArchivioInMemoria
 import it.miotreno.core.sincro.Registro
 import it.miotreno.core.tempo.OraRoma
+import it.miotreno.core.tempo.adessoMs
 import it.miotreno.core.testi.Chiave
 import it.miotreno.core.testi.Lingua
 import it.miotreno.core.testi.Testi
 import it.miotreno.core.tratte.Biglietto
+import it.miotreno.core.tratte.CalcoloSulTelefono
+import it.miotreno.core.tratte.ProssimiTreni
+import it.miotreno.core.viaggi.DiarioViaggi
 import it.miotreno.core.viaggi.Viaggio
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -35,6 +53,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /** I casi trovati dall'audit indipendente del 29 dicembre 2026. */
 class AuditTest {
@@ -108,6 +127,99 @@ class AuditTest {
         assertFalse("3214" in registro.esporta())
         dati.dimenticaFinito(ms(9, 41))
         assertNull(registro.valore(DatiUtente.FINITO))
+    }
+
+    // --- Con le fonti ---------------------------------------------------------------------------------------------
+
+    private fun json(numero: Int, origine: String, giorno: Long, ritardo: Int, vararg f: Triple<String, Long, Boolean?>) =
+        """{"numeroTreno":$numero,"categoria":"REG","ritardo":$ritardo,"arrivato":${f.last().third == true},"nonPartito":${f.none { it.third == true }},"idOrigine":"$origine","dataPartenzaTreno":$giorno,"tipoTreno":"PG","fermate":[${
+            f.joinToString(",") { (id, ora, vero) ->
+                val reale = if (vero == true) ora + ritardo * 60_000L else null
+                """{"id":"$id","stazione":"STAZIONE $id","arrivo_teorico":$ora,"partenza_teorica":$ora,"arrivoReale":$reale,"partenzaReale":$reale,"actualFermataType":${if (vero == null) 3 else if (vero) 1 else 0}}"""
+            }
+        }]}"""
+
+    /** Un viaggio con cambio di ieri sera, mai chiuso. [durante] succede mentre si aspetta il secondo treno. */
+    private suspend fun riapro(giu: Boolean = false, durante: (DatiUtente) -> Unit = {}): Triple<Boolean, List<String>, DatiUtente> {
+        val adesso = adessoMs()
+        val d = OraRoma.daEpoch(adesso - 86_400_000L)
+        fun ieri(h: Int, m: Int = 0) = OraRoma.aEpoch(d.anno, d.mese, d.giorno, h, m)
+        val dati = DatiUtente(Registro(ArchivioInMemoria(), "a"))
+        val diario = DiarioViaggi(ArchivioInMemoria())
+        val vt = ViaggiaTreno(HttpClient(MockEngine { r ->
+            val u = r.url.toString()
+            when {
+                "Autocomplete/200" in u -> { durante(dati); if (giu) respondError(HttpStatusCode.InternalServerError) else respond("200 - X|200-SB-${ieri(0)}\n") }
+                "andamentoTreno/SA/100/" in u -> respond(json(100, "SA", ieri(0), 0, Triple("SA", ieri(10), true), Triple("SB", ieri(11), true)))
+                "andamentoTreno/SB/200/" in u -> respond(json(200, "SB", ieri(0), 0, Triple("SB", ieri(11, 30), true), Triple("SC", ieri(12, 30), true)))
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }))
+        dati.segui(
+            TrenoSeguito("SA", 100, ieri(0), "REG 100", "B", ieri(12), "SA", "SB", partenzaMs = ieri(10), seguenti = listOf(TrattoSeguente(200, "REG 200", ieri(11, 30), "SB", "SC"))),
+        )
+        return Triple(SeguitoScaduto.registra(vt, dati, diario, adesso), diario.tutti().map { it.sigla }.sorted(), dati)
+    }
+
+    @Test
+    fun ilSecondoTrenoDiIeriVaNelDiario() = runTest {
+        riapro().let { (fatto, diario, dati) ->
+            assertTrue(fatto)
+            assertEquals(listOf("REG 100", "REG 200"), diario)
+            assertNull(dati.registro.valore(DatiUtente.SEGUITO))
+        }
+        // Caduta la rete fra il primo e il secondo si riprova: il viaggio non si butta.
+        riapro(giu = true).let { (fatto, diario, dati) ->
+            assertFalse(fatto)
+            assertEquals(listOf("REG 100"), diario)
+            assertNotNull(dati.registro.valore(DatiUtente.SEGUITO))
+        }
+        // Intanto se ne segue un altro: resta quello.
+        val altro = TrenoSeguito("SZ", 999, adessoMs(), "FR 999", "Z", adessoMs() + 3_600_000L)
+        riapro(durante = { it.segui(altro) }).let { (_, _, dati) -> assertEquals(999, dati.trenoSeguito(adessoMs())?.numero) }
+    }
+
+    @Test
+    fun ilTrenoDopoIlCambioSaQuandoParte() {
+        val a = treno(0, fermata("LATINA", ms(12)), fermata("FORMIA", ms(12, 30)))
+        val primo = TrenoSeguito("S-X", 1, ms(0), "REG 1", "LATINA", ms(9), seguenti = listOf(TrattoSeguente(3214, "REG 3214", ms(12), "S-LATINA", "S-FORMIA")))
+        assertEquals(ms(12), Seguito.seguente(primo, primo.seguenti.single(), a).partenzaMs)
+    }
+
+    @Test
+    fun aBordoSiPropongonoSoloITreniCheSiPrendono() = runTest {
+        // Partito venti minuti fa con venti minuti di ritardo, si ferma a Latina: ci si arriva fra venti minuti.
+        val ora = adessoMs() / 60_000L * 60_000L
+        fun fra(minuti: Int) = ora + minuti * 60_000L
+        val giorno = OraRoma.daEpoch(ora).let { OraRoma.aEpoch(it.anno, it.mese, it.giorno, 0, 0) }
+        val testo = json(3214, "SR", giorno, 20, Triple("SR", fra(-40), true), Triple("SL", fra(0), false), Triple("SF", fra(30), null))
+        val vt = ViaggiaTreno(HttpClient(MockEngine { r ->
+            val u = r.url.toString()
+            if ("Autocomplete/3214" in u) respond("3214 - X|3214-SR-$giorno\n") else if ("andamentoTreno/SR/3214" in u) respond(testo) else respondError(HttpStatusCode.NotFound)
+        }))
+        fun alle(numero: Int, minuti: Int) = tappa("STAZIONE SL", "STAZIONE SF", fra(minuti), fra(minuti + 28), numero).let { Soluzione(it.origine, it.destinazione, it.partenzaMs, it.arrivoMs, it.partenza, it.arrivo, "", listOf(it), null, "") }
+        val chieste = ArrayList<Long>()
+        ProssimiTreni.calcolo = object : CalcoloSulTelefono {
+            override fun soluzioni(da: String, a: String, partenzaMs: Long): List<Soluzione> { chieste += partenzaMs; return listOf(alle(2401, 5), alle(2403, 22), alle(2405, 50)) }
+        }
+        try {
+            val dove = assertNotNull(SchedaPianoB.daIndirizzo("SL|LATINA|SF|FORMIA|3214|b"))
+            val treni = SchedaPianoB.carica(LeFrecce(HttpClient(MockEngine { respondError(HttpStatusCode.InternalServerError) })), vt, dove.tratta, dove.numero)
+            // Con due minuti non si cambia: si comincia da quello fra cinquanta minuti.
+            assertEquals(listOf(3214, 2405), treni.map { it.soluzione.tratte.single().numero })
+            assertEquals(listOf(fra(25)), chieste)
+        } finally {
+            ProssimiTreni.calcolo = null
+        }
+    }
+
+    @Test
+    fun lIndirizzoSiSalvaComEScritto() {
+        val t = tappa("Milano Centrale", "Roma Termini", ms(9), ms(12), 9500, "FR")
+        val piedi = TrattoUrbano(TipoTratto.PIEDI, da = "Piazza XX Settembre 5", a = "Milano Centrale", partenzaMs = ms(8, 40), arrivoMs = ms(8, 55), latitudineDa = 45.48, longitudineDa = 9.2)
+        val s = Soluzione("Piazza XX Settembre 5", "Roma Termini", ms(8, 40), ms(12), "8:40", "12:00", "", listOf(t), null, "", prima = listOf(piedi))
+        val salvato = OrariSalvati(ArchivioInMemoria()).salvaViaggio(ViaggioConCambio.soloOrario(s), ms(8))
+        assertTrue("Piazza XX Settembre 5" in salvato.cosa, salvato.cosa)
     }
 
     // --- Dal finestrino -----------------------------------------------------------------------------------------

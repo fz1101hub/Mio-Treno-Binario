@@ -1,5 +1,6 @@
 package it.miotreno.core.orari
 
+import it.miotreno.core.citta.Luogo
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.RigaTabellone
@@ -137,9 +138,11 @@ class OrariSalvati(private val archivio: Archivio) {
     /** Un viaggio aperto da qualunque pagina: le stazioni sono le sue, non quelle dell'ultima ricerca. */
     fun salvaViaggio(v: SoluzioneViva, adessoMs: Long): OrarioSalvato {
         val s = v.soluzione
-        // Con «Indirizzi e mezzi pubblici» si parte e si arriva dove dice il viaggio.
-        val da = Stazione(v.tratti.firstOrNull()?.codicePartenza.orEmpty(), s.tratte.firstOrNull()?.origine.takeIf { s.prima.isEmpty() } ?: s.origine)
-        val a = Stazione(v.tratti.lastOrNull()?.codiceArrivo.orEmpty(), s.tratte.lastOrNull()?.destinazione.takeIf { s.dopo.isEmpty() } ?: s.destinazione)
+        // Con «Indirizzi e mezzi pubblici» si parte e si arriva a un indirizzo, scritto com'è.
+        val da = s.prima.firstOrNull()?.let { Luogo.stazione(s.origine, it.latitudineDa, it.longitudineDa) }
+            ?: Stazione(v.tratti.firstOrNull()?.codicePartenza.orEmpty(), s.tratte.firstOrNull()?.origine ?: s.origine)
+        val a = s.dopo.lastOrNull()?.let { Luogo.stazione(s.destinazione, it.latitudineA, it.longitudineA) }
+            ?: Stazione(v.tratti.lastOrNull()?.codiceArrivo.orEmpty(), s.tratte.lastOrNull()?.destinazione ?: s.destinazione)
         return salvaSoluzioni(da, a, listOf(s), adessoMs)
     }
 

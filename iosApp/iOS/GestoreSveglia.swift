@@ -131,6 +131,8 @@ final class GestoreSveglia {
 enum SvegliaFermata {
     private static let chiave = "sveglia.fermata"
     private static let chiaveChi = "sveglia.fermata.chi"
+    /// Suonata più di un quarto d'ora prima del tempo giusto (il ritardo è cresciuto ad app chiusa): allora suona di nuovo.
+    static let moltoPrima: Int64 = 15 * 60_000
 
     /// [chi]: il treno e la fermata, perché suoni una volta sola anche se poi il ritardo cambia.
     /// Restituisce false se iOS non permette sveglie di sistema: allora servono le notifiche.
@@ -143,7 +145,7 @@ enum SvegliaFermata {
         guard SveglieDiSistema.permesse else { return false }
         let programmata = SveglieDiSistema.ora(chiave: chiave)
         if UserDefaults.standard.string(forKey: chiaveChi) == chi {
-            if programmata > 0, programmata <= adesso() { return true } // ha già suonato
+            if programmata > 0, programmata <= adesso(), (quandoMs ?? 0) - programmata <= moltoPrima { return true } // ha già suonato
         } else {
             UserDefaults.standard.set(chi, forKey: chiaveChi)
         }

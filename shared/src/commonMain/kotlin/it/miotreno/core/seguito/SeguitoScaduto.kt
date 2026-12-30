@@ -4,6 +4,7 @@ import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.Francia
 import it.miotreno.core.fonti.Italo
 import it.miotreno.core.fonti.ViaggiaTreno
+import it.miotreno.core.modello.Stazione
 import it.miotreno.core.tempo.OraRoma
 import it.miotreno.core.viaggi.DiarioViaggi
 import kotlinx.coroutines.CancellationException
@@ -34,28 +35,43 @@ object SeguitoScaduto {
             // Italo e SNCF rispondono sempre con il treno di oggi: quello di ieri non si sa più com'è andato, e non si scrive.
             val diOggi = treno.codiceOrigine == Italo.ORIGINE || treno.codiceOrigine == Francia.ORIGINE
             if (!diOggi || OraRoma.stessoGiorno(a.dataPartenzaMs, treno.dataPartenzaMs)) diario.registra(a, treno.sigla, treno.sali, treno.scendi)
-            if (iSeguenti(viaggiaTreno, dati, diario, treno)) return true
+            when (iSeguenti(viaggiaTreno, dati, diario, treno, adessoMs)) {
+                Dopo.FINITI -> Unit
+                Dopo.CAMBIATO -> return true
+                // Il primo è già nel diario: riscritto domani resta uno.
+                Dopo.RIPROVA -> return false
+            }
         }
         dati.smettiDiSeguire()
         return true
     }
 
-    /** I treni presi dopo un cambio: quelli finiti vanno nel diario anche loro; se uno è ancora in viaggio si segue quello, e la risposta è vero. */
-    private suspend fun iSeguenti(viaggiaTreno: ViaggiaTreno, dati: DatiUtente, diario: DiarioViaggi, primo: TrenoSeguito): Boolean {
+    private enum class Dopo { FINITI, CAMBIATO, RIPROVA }
+
+    /**
+     * I treni presi dopo un cambio: quelli finiti vanno nel diario anche loro; se uno è ancora in viaggio si segue quello. Fra una richiesta e l'altra se ne
+     * può essere seguito un altro: allora non si tocca niente.
+     */
+    private suspend fun iSeguenti(viaggiaTreno: ViaggiaTreno, dati: DatiUtente, diario: DiarioViaggi, primo: TrenoSeguito, adessoMs: Long): Dopo {
         var treno = primo
         while (true) {
-            val dopo = treno.seguenti.firstOrNull() ?: return false
+            val dopo = treno.seguenti.firstOrNull() ?: return Dopo.FINITI
             val b = try {
-                viaggiaTreno.andamentoDelTratto(dopo)
+                // Quello di ieri è già arrivato: si chiede proprio la corsa di quel giorno. Se era partita prima di mezzanotte la trova l'altra ricerca.
+                viaggiaTreno.andamentoDelGiorno(
+                    dopo.sigla.substringBeforeLast(' ', ""), dopo.numero, dopo.partenzaMs, dopo.sali?.let { Stazione(it, "") }, OraRoma.oraMinuti(dopo.partenzaMs),
+                ) ?: viaggiaTreno.andamentoDelTratto(dopo)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                null
-            } ?: return false
+                return if (dati.seguitoScaduto(adessoMs) == primo) Dopo.RIPROVA else Dopo.CAMBIATO
+            }
+            if (dati.seguitoScaduto(adessoMs) != primo) return Dopo.CAMBIATO
+            if (b == null) return Dopo.FINITI
             treno = Seguito.seguente(treno, dopo, b)
             if (!b.soppresso && !Seguito.sceso(b, treno)) {
                 dati.segui(treno)
-                return true
+                return Dopo.CAMBIATO
             }
             diario.registra(b, treno.sigla, treno.sali, treno.scendi)
         }
