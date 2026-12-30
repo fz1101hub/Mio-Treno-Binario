@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LineeVereTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:23:49.166Z" hostname="runnervmee2he" time="0.216">
+<testsuite name="LineeVereTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:40:59.427Z" hostname="runnervmee2he" time="0.185">
   <properties/>
-  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.018"/>
-  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.147"/>
-  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.029"/>
-  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.022"/>
+  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.011"/>
+  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.117"/>
+  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.041"/>
+  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.016"/>
   <system-out><![CDATA[Ancona → Pescara Centrale: mare a sinistra 67', a destra 0', gallerie 2
 Pescara Centrale → Ancona: mare a sinistra 0', a destra 71', gallerie 2
 Genova Piazza Principe → La Spezia Centrale: mare a sinistra 0', a destra 29', gallerie 37

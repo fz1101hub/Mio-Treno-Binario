@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="SvegliaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:24:43.686Z" hostname="runnervmee2he" time="0.009">
+<testsuite name="SvegliaTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:41:48.364Z" hostname="runnervmee2he" time="0.009">
   <properties/>
   <testcase name="loScioperoToccaSoloIlMattinoGiusto[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.003"/>
   <testcase name="fasciaGarantita[jvm]" classname="it.miotreno.core.SvegliaTest" time="0.001"/>
