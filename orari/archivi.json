@@ -32,20 +32,20 @@
     "primo": "2026-12-13",
     "ultimo": "2027-06-12",
     "esito": "uguale",
-    "secondi": 34,
+    "secondi": 39,
     "byte": 166987
   },
   "sta": {
     "fonte": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw",
-    "sha256": "e4854aa4c4c3b93ed165cffaf5143cdb33a24e15802142a8268bc98f2e49fa85",
+    "sha256": "8f1ba8f8e3c99f0fcd6151df0f3de72d945dfcabf343fc3d19b0ce82b55358cb",
     "scaricato": "2026-12-30",
     "corse": 881,
     "attive": 524,
     "primo": "2026-12-13",
     "ultimo": "2027-12-11",
-    "esito": "uguale",
-    "secondi": 2,
-    "byte": 41649586
+    "esito": "nuovo",
+    "secondi": 3,
+    "byte": 41649734
   },
   "arst": {
     "fonte": "https://arstspa.info/arst-cagliari-it.zip",
@@ -68,7 +68,7 @@
     "primo": "2026-12-24",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 1,
+    "secondi": 2,
     "byte": 5051211
   },
   "trenord": {
@@ -140,7 +140,7 @@
     "primo": "2026-12-14",
     "ultimo": "2027-12-31",
     "esito": "uguale",
-    "secondi": 0,
+    "secondi": 1,
     "byte": 7829
   },
   "micotra": {
@@ -152,7 +152,7 @@
     "primo": "2025-12-14",
     "ultimo": "2026-12-12",
     "esito": "uguale",
-    "secondi": 0,
+    "secondi": 1,
     "byte": 3557
   },
   "casella": {
