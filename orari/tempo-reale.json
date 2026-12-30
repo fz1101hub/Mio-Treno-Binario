@@ -1,7 +1,7 @@
 {
   "sncf": {
-    "byteInRete": 4078,
-    "byte": 21424,
+    "byteInRete": 4079,
+    "byte": 21423,
     "corse": 28,
     "avvisi": 0,
     "esempi": [
@@ -277,11 +277,11 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798593681
+      "3": 1798594054
     }
   },
   "sncf-avvisi": {
-    "byteInRete": 81733,
+    "byteInRete": 81732,
     "byte": 474424,
     "corse": 0,
     "avvisi": 213,
@@ -554,7 +554,7 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798593693
+      "3": 1798594068
     }
   },
   "trenitalia-france": {
@@ -1254,7 +1254,7 @@
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798593720
+      "3": 1798594050
     }
   },
   "monitor": {
@@ -1266,8 +1266,8 @@
     "VENTIMIGLIA": {
       "numero": 339,
       "partenze": {
-        "byteInRete": 88371,
-        "byte": 88371,
+        "byteInRete": 101671,
+        "byte": 101671,
         "righe": [
           [
             "INTERCITY",
@@ -1351,22 +1351,22 @@
             "7"
           ],
           [
-            "?",
-            "?",
+            "SNCF",
+            "REG",
+            "86012",
+            "GRASSE",
+            "07:11",
             "",
-            "",
-            "",
-            "",
-            ""
+            "4"
           ],
           [
-            "?",
-            "?",
+            "TRENITALIA",
+            "REG",
+            "12257",
+            "IMPERIA",
+            "07:15",
             "",
-            "",
-            "",
-            "",
-            ""
+            "3"
           ],
           [
             "?",
@@ -1782,8 +1782,8 @@
         ]
       },
       "arrivi": {
-        "byteInRete": 205914,
-        "byte": 205914,
+        "byteInRete": 229089,
+        "byte": 229089,
         "righe": [
           [
             "TRENORD",
