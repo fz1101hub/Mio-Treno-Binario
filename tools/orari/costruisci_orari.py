@@ -88,6 +88,26 @@ POSIZIONI = {
     "S06602": (43.906370, 11.283130),  # Vaglia: era sopra la galleria dell'alta velocità
     "S08331": (41.949360, 12.470970),  # Vigna Clara: era a Ipogeo degli Ottavi
     "S11024": (41.779020, 15.445430),  # Apricena delle Ferrovie del Gargano
+    "S11975": (38.125240, 15.652600),  # Reggio Calabria Santa Caterina: era a Reggio Lido
+    "S06040": (43.873890, 10.252400),  # Viareggio: era un chilometro più a sud
+    # Queste nel catalogo stanno a qualche centinaio di metri dai binari, nell'archivio sopra.
+    "S00075": (45.470920, 8.580170),  # Agognate
+    "S01308": (45.783730, 9.080270),  # Como Camerlata
+    "S01650": (45.468150, 9.217040),  # Milano Dateo
+    "S04513": (43.960410, 8.138990),  # Andora
+    "S05134": (44.216250, 11.189320),  # San Benedetto Val di Sambro
+    "S05304": (45.079010, 11.139470),  # Ostiglia
+    "S06013": (44.218800, 9.976630),  # Aulla Lunigiana
+    "S09522": (40.699470, 14.775650),  # Fratte
+    "S09750": (40.916940, 14.456540),  # Marigliano
+    "S09751": (40.852870, 14.480640),  # Ottaviano
+    "S09753": (40.814160, 14.497270),  # Terzigno
+    "S11508": (40.606900, 16.984460),  # Palagianello
+    "N00221": (45.892040, 10.190790),  # Boario Terme
+    "NC001431": (40.854170, 14.171650),  # La Trencia
+    "NC001432": (40.859840, 14.380190),  # Pollena Trocchia
+    "NC001692": (46.238970, 11.062260),  # Masi di Vigo
+    "NC001704": (40.910180, 14.365410),  # Talona
     "NC001513": (40.871480, 14.058850),  # Licola
     "NC001655": (40.842920, 14.206530),  # Piave: era dopo Soccavo
     "NC001397": (40.851020, 14.333340),  # Ponticelli
@@ -96,8 +116,8 @@ POSIZIONI = {
     "NC000295": (40.781890, 15.961300),  # Oppido Lucano
     "NC001086": (40.739260, 15.854230),  # Pietragalla FAL
 }
-# Codici di Trenitalia che nel catalogo sono attaccati alla stazione accanto.
-CODICI = {"830006705": "S06704", "830012809": "S12809"}  # Borgo San Lorenzo Rimorelli, Assemini Carmine
+# Codici di Trenitalia che nel catalogo sono attaccati alla stazione accanto, o che l'archivio mette troppo lontano per essere riconosciuti.
+CODICI = {"830006705": "S06704", "830012809": "S12809", "830009043": "S09043"}  # Borgo San Lorenzo Rimorelli, Assemini Carmine, Casalnuovo
 # Più di così e il posto del catalogo e quello dell'archivio non sono lo stesso: si scrive nel rapporto.
 POSTO_DIVERSO_KM = 0.7
 MASSIMA_DIFFERENZA_SOSTA = 20
@@ -330,7 +350,10 @@ class Catalogo:
                 if s and not self.entro(s, lat, lon, 10.0):
                     s = None
         elif schema == "trenitalia" and len(codice) == 9 and codice.isdigit():
-            s = self.stazioni.get(CODICI.get(codice)) or self.per_luogo.get(codice)
+            s = self.stazioni.get(CODICI.get(codice))
+            if s:
+                return self.per_id[s["id"]]
+            s = self.per_luogo.get(codice)
             if not (s and self.entro(s, lat, lon, 10.0)):
                 s = None
                 if codice.startswith("8300"):
