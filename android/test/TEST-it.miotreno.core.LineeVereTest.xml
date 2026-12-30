@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LineeVereTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:40:59.427Z" hostname="runnervmee2he" time="0.185">
+<testsuite name="LineeVereTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:47.281Z" hostname="runnervmee2he" time="9.613">
   <properties/>
-  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.011"/>
-  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.117"/>
-  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.041"/>
-  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.016"/>
-  <system-out><![CDATA[Ancona → Pescara Centrale: mare a sinistra 67', a destra 0', gallerie 2
+  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.021"/>
+  <testcase name="unTrenoNonPassaDallaMetropolitana[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.063"/>
+  <testcase name="siInverteDoveSiInverteDavvero[jvm]" classname="it.miotreno.core.LineeVereTest" time="9.261"/>
+  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.113"/>
+  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.03"/>
+  <testcase name="aPisaSiTiraDritto[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.04"/>
+  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.061"/>
+  <testcase name="iDatiCiSono[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.015"/>
+  <system-out><![CDATA[inversioni: Firenze S. M. Novella 164, Roma Termini 155, Napoli Centrale 69, Milano Centrale 58, Verona Porta Nuova 50, Giulianova 33, Venezia Mestre 27, Chivasso 26, Genova Piazza Principe 20, Foggia 20, Casella Deposito 18, Piombino 14, Mercato S. Severino 12, Caltanissetta Xirbi 9, Campiglia Marittima 7, Ozieri-Chilivani 6, Bari Centrale 6, Fortezza Franzensfeste 5, Canicatti' 5, Terni 4, Orte 2, Ferrara 2, Arezzo 2, Trieste Centrale 2, Caserta RFI 2, Taranto 2, Venezia S. Lucia 2, Pisa Centrale 2, Falconara Marittima 2, Bari Scalo 1, Catanzaro Lido 1, Udine 1, Terontola-Cortona 1, Vicenza 1, Lamezia Terme Centrale 1
+Torino Porta Nuova: arrivi da {45=159}
+Milano Centrale: arrivi da {167=317}
+Roma Termini: arrivi da {101=371}
+Firenze S. M. Novella: arrivi da {206=199}
+Venezia S. Lucia: arrivi da {229=216}
+Ancona → Pescara Centrale: mare a sinistra 67', a destra 0', gallerie 2
 Pescara Centrale → Ancona: mare a sinistra 0', a destra 71', gallerie 2
 Genova Piazza Principe → La Spezia Centrale: mare a sinistra 0', a destra 29', gallerie 37
 Grosseto → Livorno Centrale: mare a sinistra 34', a destra 0', gallerie 5
 Messina Centrale → Catania Centrale: mare a sinistra 71', a destra 0', gallerie 12
-Messina Centrale → Palermo Centrale: mare a sinistra 2', a destra 132', gallerie 42
+Messina Centrale → Palermo Centrale: mare a sinistra 2', a destra 131', gallerie 42
 Roma → Milano: inversioni [Firenze S. M. Novella], gallerie 42 per 157 km
   le più lunghe: 42.7 km (6), 18.3 km (3), 18.1 km (1), 10.9 km (1), 10.2 km (3)
 ]]></system-out>

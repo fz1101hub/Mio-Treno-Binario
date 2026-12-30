@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LineeTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:40:59.398Z" hostname="runnervmee2he" time="0.026">
+<testsuite name="LineeTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:47.252Z" hostname="runnervmee2he" time="0.023">
   <properties/>
-  <testcase name="laStradaDipendeDalTreno[jvm]" classname="it.miotreno.core.LineeTest" time="0.01"/>
-  <testcase name="duranteIlViaggio[jvm]" classname="it.miotreno.core.LineeTest" time="0.005"/>
-  <testcase name="lUscitaSiRicordaAncheAlContrario[jvm]" classname="it.miotreno.core.LineeTest" time="0.003"/>
+  <testcase name="laStradaDipendeDalTreno[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
+  <testcase name="duranteIlViaggio[jvm]" classname="it.miotreno.core.LineeTest" time="0.008"/>
+  <testcase name="lUscitaSiRicordaAncheAlContrario[jvm]" classname="it.miotreno.core.LineeTest" time="0.006"/>
   <testcase name="diNotteNonSiVede[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
-  <testcase name="laPaginaDelFinestrino[jvm]" classname="it.miotreno.core.LineeTest" time="0.0"/>
+  <testcase name="laPaginaDelFinestrino[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
   <testcase name="lItaliaInTreno[jvm]" classname="it.miotreno.core.LineeTest" time="0.002"/>
-  <testcase name="ilLagoADestraEAlRitornoASinistra[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
+  <testcase name="ilLagoADestraEAlRitornoASinistra[jvm]" classname="it.miotreno.core.LineeTest" time="0.003"/>
   <testcase name="unFileRovinatoNonSiLegge[jvm]" classname="it.miotreno.core.LineeTest" time="0.0"/>
-  <testcase name="ripartendoAlContrarioILatiSiScambiano[jvm]" classname="it.miotreno.core.LineeTest" time="0.002"/>
+  <testcase name="ripartendoAlContrarioILatiSiScambiano[jvm]" classname="it.miotreno.core.LineeTest" time="0.001"/>
   <testcase name="ilSoleDoveDeveEssere[jvm]" classname="it.miotreno.core.LineeTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
