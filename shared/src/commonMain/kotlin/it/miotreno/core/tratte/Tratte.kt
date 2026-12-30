@@ -249,7 +249,7 @@ object ProssimiTreni {
         return ProssimoTreno(
             soluzione = s,
             ritardo = vivo?.takeIf { it.ritardoNoto }?.ritardo,
-            soppresso = vivo != null && (vivo.soppresso || fermata?.soppressa == true),
+            soppresso = vivo != null && (vivo.soppresso || fermata?.soppressa == true || s.tratte.first().let { ViaggiaTreno.salta(vivo, it) }),
             binario = effettivo ?: programmato,
             binarioPrima = programmato?.takeIf { effettivo != null && effettivo != it },
             binarioConfermato = effettivo != null,

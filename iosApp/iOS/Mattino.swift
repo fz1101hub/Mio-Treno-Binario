@@ -270,7 +270,7 @@ struct VistaMattino: View {
     private func avvisami(_ primo: ProssimoTreno) async {
         guard let tappa = primo.soluzione.tratte.first else { return }
         do {
-            guard let a = try await ambiente.viaggiaTreno.andamentoDellaTappa(tappa: tappa) else {
+            guard let a = try await ambiente.viaggiaTreno.daSeguire(tappa: tappa) else {
                 messaggio = t(.trenoOggiNo)
                 return
             }

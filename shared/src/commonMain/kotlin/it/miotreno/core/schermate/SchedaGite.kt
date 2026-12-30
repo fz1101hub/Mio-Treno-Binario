@@ -121,8 +121,8 @@ object SchedaGite {
     private fun insieme(incontri: List<Incontro>, altra: Stazione, evitati: Boolean): PaginaGite {
         val righe = incontri.map { i ->
             val nome = i.mia.stazione.nomeBello
-            val sotto = Testi.t(Chiave.META_TU, Formati.durataCorta(i.mia.minuti), OraRoma.oraMinuti(i.mia.andata.parteMs)) + "\n" +
-                Testi.t(Chiave.META_ALTRA, NomiStazioni.citta(altra.nomeBello), Formati.durataCorta(i.altra.minuti), OraRoma.oraMinuti(i.altra.andata.parteMs))
+            val sotto = Testi.t(Chiave.META_TU, Formati.durataCorta(i.mia.minutiAndata), OraRoma.oraMinuti(i.mia.andata.parteMs)) + "\n" +
+                Testi.t(Chiave.META_ALTRA, NomiStazioni.citta(altra.nomeBello), Formati.durataCorta(i.altra.minutiAndata), OraRoma.oraMinuti(i.altra.andata.parteMs))
             val tempo = Formati.durataCorta(i.insieme)
             RigaMeta(i.mia, nome, sotto, tempo, Testi.t(Chiave.META_INSIEME), listOf(nome, sotto.replace("\n", ", "), tempo + " " + Testi.t(Chiave.META_INSIEME)).joinToString(", "))
         }

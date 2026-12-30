@@ -89,8 +89,7 @@ struct Radice: View {
             ambiente.sbloccaSeServe()
             guard !ambiente.bloccato else { return }
             if lasciata > 0, adesso() - lasciata > 5 * 60_000, ambiente.daAprire == nil { completa = false }
-            if let testo = DatiWidget.biglietto {
-                DatiWidget.biglietto = nil
+            if ambiente.testoBiglietto == nil, let testo = DatiWidget.prendiBiglietto() {
                 ambiente.testoBiglietto = testo
                 // Con «Viaggi in programma» già aperta basta tornarci: riaprirla perderebbe il testo.
                 if percorsoPerTe.last == .agenda, ambiente.daAprire == nil { completa = true; scheda = .perTe } else { ambiente.daAprire = "agenda" }

@@ -420,8 +420,6 @@ fun AppMioTreno(app: MioTrenoApp) {
                     SchermataViaggio(
                         app = app,
                         cercata = s,
-                        da = piano.verso.da,
-                        a = piano.verso.a,
                         onAlternativa = { alt -> apriDettaglio(alt) },
                         onAnteprima = anteprima,
                         onIndietro = { nav.indietro() },
@@ -463,7 +461,16 @@ fun AppMioTreno(app: MioTrenoApp) {
                     onRiepilogo = { annuale -> nav.vai(if (annuale) "riepilogo/anno" else "riepilogo/mese") },
                     onViaggiLavoro = { nav.vai("lavoro") },
                     onLavori = { nav.vai("lavori") },
-                    onSeguito = { numero -> nav.vai(if (numero != null) "trenoNumero/$numero" else "treno") },
+                    onSeguito = { numero ->
+                        // Arrivati da poco: la scheda porta al viaggio appena finito, non alla ricerca.
+                        nav.vai(
+                            when {
+                                numero != null -> "trenoNumero/$numero"
+                                app.dati.appenaFinito(adessoMs()) != null -> "inViaggio"
+                                else -> "treno"
+                            },
+                        )
+                    },
                     onMattino = { nav.vai("mattino") },
                     onPuntualita = { nav.vai("puntualita") },
                     onAccessibilita = { nav.vai("accessibilita") },

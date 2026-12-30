@@ -535,15 +535,20 @@ struct Flusso: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for (i, punto) in disponi(bounds.width, subviews).punti.enumerated() {
-            subviews[i].place(at: CGPoint(x: bounds.minX + punto.x, y: bounds.minY + punto.y), proposal: .unspecified)
+            subviews[i].place(at: CGPoint(x: bounds.minX + punto.x, y: bounds.minY + punto.y), proposal: Self.proposta(subviews[i], bounds.width))
         }
+    }
+
+    /// La sua misura, o tutta la riga se con i caratteri grandi da sola non ci sta: allora il testo va a capo.
+    private static func proposta(_ vista: LayoutSubview, _ larghezza: CGFloat) -> ProposedViewSize {
+        vista.sizeThatFits(.unspecified).width > larghezza ? ProposedViewSize(width: larghezza, height: nil) : .unspecified
     }
 
     private func disponi(_ larghezza: CGFloat, _ viste: Subviews) -> (misura: CGSize, punti: [CGPoint]) {
         var x: CGFloat = 0, y: CGFloat = 0, alta: CGFloat = 0, massima: CGFloat = 0
         var punti: [CGPoint] = []
         for v in viste {
-            let m = v.sizeThatFits(.unspecified)
+            let m = v.sizeThatFits(Self.proposta(v, larghezza))
             if x > 0, x + m.width > larghezza {
                 x = 0
                 y += alta + spazio

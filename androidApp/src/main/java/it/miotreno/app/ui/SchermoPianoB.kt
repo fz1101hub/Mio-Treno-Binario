@@ -1,6 +1,8 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.heightIn
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -150,7 +151,7 @@ private fun SchedaOpzione(o: OpzionePianoB, scelta: Boolean, onClick: () -> Unit
         Text(o.mezzo, style = stile(14, FontWeight.Medium, p.testo))
         if (valido != null) {
             Box(
-                Modifier.height(24.dp).background(if (o.vale) p.tonale else p.avvisoSfondo, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp),
+                Modifier.heightIn(min = 24.dp).background(if (o.vale) p.tonale else p.avvisoSfondo, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(valido, style = stile(12, FontWeight.Bold, if (o.vale) p.suTonale else p.avviso)) }
         }
@@ -214,15 +215,17 @@ fun SchermataPianoB(
             onSegui = segui@{
                 if (conMezzi) return@segui apriMappa()
                 val t = alternativa ?: return@segui
-                val n = t.soluzione.tratte.firstOrNull()?.numero ?: return@segui
+                val tappa = t.soluzione.tratte.firstOrNull() ?: return@segui
                 ambito.launch {
-                    try {
-                        app.viaggiaTreno.andamentoDiOggi(n)?.let { richiesta = Mattino.richiesta(t, tratta, it) }
+                    val a = try {
+                        app.viaggiaTreno.daSeguire(tappa)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        errore = true
+                        Toast.makeText(contesto, Testi.t(Chiave.ERRORE_RETE), Toast.LENGTH_SHORT).show()
+                        return@launch
                     }
+                    if (a == null) Toast.makeText(contesto, Testi.t(Chiave.TRENO_OGGI_NO), Toast.LENGTH_SHORT).show() else richiesta = Mattino.richiesta(t, tratta, a)
                 }
             },
             onMappe = apriMappa,

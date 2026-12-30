@@ -83,11 +83,14 @@ fun datiDettaglio(
     val fermate = andamento?.fermate.orEmpty()
     val iDa = trovaFermata(fermate, tappa.origine)
     val iA = trovaFermata(fermate, tappa.destinazione)
-    val vivo = andamento != null && !andamento.nonPartito && ViaggiaTreno.diQuestaCorsa(andamento, tappa)
+    // La corsa di un altro giorno dà il percorso e i binari previsti: ritardi, soppressioni e binari di oggi non riguardano questo viaggio.
+    val diQuesta = andamento != null && ViaggiaTreno.diQuestaCorsa(andamento, tappa)
+    val vivo = diQuesta && andamento?.ritardoNoto == true
+    val soppresso = diQuesta && andamento != null && (andamento.soppresso || ViaggiaTreno.salta(andamento, tappa))
     val ritardo = if (vivo) andamento?.ritardo else null
     val parte = ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.partenzaMs + it * 60_000L) }
     val arriva = ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.arrivoMs + it * 60_000L) }
-    val binario = if (iDa >= 0) fermate[iDa].binario else null
+    val binario = if (iDa < 0) null else if (diQuesta) fermate[iDa].binario else fermate[iDa].binarioProgrammato
     val da = NomiStazioni.bello(tappa.origine)
     val a = NomiStazioni.bello(tappa.destinazione)
 
@@ -100,11 +103,12 @@ fun datiDettaglio(
                 ora = ora,
                 nome = f.nomeBello,
                 nota = when {
+                    diQuesta && f.soppressa -> Testi.t(Chiave.FERMATA_SOPPRESSA_BREVE)
                     primo -> binario?.let { Testi.t(Chiave.NOTA_SALI, it) } ?: Testi.t(Chiave.NOTA_SALI_SENZA_BINARIO)
                     ultimo -> arriva?.let { Testi.t(Chiave.NOTA_SCENDI_PREVISTO, it) } ?: Testi.t(Chiave.NOTA_SCENDI)
                     else -> ""
                 },
-                avviso = ultimo && arriva != null,
+                avviso = ultimo && arriva != null || diQuesta && f.soppressa,
                 estremo = primo || ultimo,
             )
         }
@@ -116,7 +120,7 @@ fun datiDettaglio(
     }
     // Panoramica: partenza, una fermata in mezzo (la prossima se il treno viaggia), arrivo.
     val mezzo = if (tutte.size > 2) {
-        val prossima = andamento?.prossimaFermata?.let { f -> tutte.drop(1).dropLast(1).firstOrNull { it.nome == f.nomeBello } }
+        val prossima = andamento?.prossimaFermata?.takeIf { diQuesta }?.let { f -> tutte.drop(1).dropLast(1).firstOrNull { it.nome == f.nomeBello } }
         prossima ?: tutte[tutte.size / 2]
     } else {
         null
@@ -124,12 +128,13 @@ fun datiDettaglio(
     val panoramica = listOfNotNull(
         TappaDettaglio(tappa.partenza, da, parte?.let { Testi.t(Chiave.NOTA_PARTENZA_RITARDO, it) } ?: Testi.t(Chiave.NOTA_PARTENZA), parte != null, true),
         mezzo?.copy(nota = Testi.t(Chiave.NOTA_INTERMEDIA), avviso = false, estremo = false),
-        TappaDettaglio(tappa.arrivo, a, arriva?.let { Testi.t(Chiave.NOTA_ARRIVO_PREVISTO, it) } ?: Testi.t(Chiave.NOTA_ARRIVO), arriva != null, true),
+        if (diQuesta && iA >= 0 && fermate[iA].soppressa) TappaDettaglio(tappa.arrivo, a, Testi.t(Chiave.FERMATA_SOPPRESSA_BREVE), true, true)
+        else TappaDettaglio(tappa.arrivo, a, arriva?.let { Testi.t(Chiave.NOTA_ARRIVO_PREVISTO, it) } ?: Testi.t(Chiave.NOTA_ARRIVO), arriva != null, true),
     )
     val numero = tappa.numero
     return DatiDettaglio(
         ritardo = ritardo,
-        soppresso = vivo && andamento?.soppresso == true,
+        soppresso = soppresso,
         sottoRitardo = when {
             parte != null -> Testi.t(Chiave.PARTE_ALLE_DATI, parte, OraRoma.oraMinuti(quandoMs))
             vivo -> Testi.t(Chiave.DATI_DELLE, OraRoma.oraMinuti(quandoMs))
@@ -157,6 +162,8 @@ data class DettaglioScaricato(
     val affidabilita: String?,
     val co2: String?,
     val binarioSolito: BinarioSolito? = null,
+    /** La corsa da seguire: [andamento], ma solo se è quella di quel giorno. */
+    val daSeguire: Andamento? = null,
 )
 
 object DettaglioCorsa {
@@ -187,12 +194,12 @@ object DettaglioCorsa {
                 Testi.t(Chiave.CO2_TESTO, (km * CO2_TRENO_KM).roundToInt().toString(), (km * CO2_AUTO_KM).roundToInt().toString())
             }
         }
-        return DettaglioScaricato(a, quando, affidabilita, co2, da?.let { statistiche?.fermata(numero, it.codice) }?.second?.diSolitoAlBinario)
+        return DettaglioScaricato(a, quando, affidabilita, co2, da?.let { statistiche?.fermata(numero, it.codice) }?.second?.diSolitoAlBinario, a?.takeIf { ViaggiaTreno.diQuestaCorsa(it, tappa) })
     }
 
     /** «FR 9524 arriva alle 20:15 a Torino…»: solo testo, senza link. */
     fun testoCondivisione(tappa: Tappa, andamento: Andamento?): String {
-        val arrivo = andamento?.ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.arrivoMs + it * 60_000L) } ?: tappa.arrivo
+        val arrivo = andamento?.takeIf { ViaggiaTreno.diQuestaCorsa(it, tappa) }?.ritardo?.takeIf { it > 0 }?.let { OraRoma.oraMinuti(tappa.arrivoMs + it * 60_000L) } ?: tappa.arrivo
         return Testi.t(Chiave.TESTO_CONDIVISIONE, tappa.nomeTreno, arrivo, NomiStazioni.bello(tappa.destinazione), (tappa.numero ?: 0).toString())
     }
 

@@ -70,30 +70,42 @@ object SchedaPianoB {
 
     /**
      * Dove porta l'avviso di un treno seguito soppresso o molto in ritardo ([PianoB.serve]): «codice|nome|codice|nome|numero»,
-     * da dove sali a dove scendi. null se il Piano B non serve.
+     * da dove sali a dove scendi; già a bordo («…|b») da dove il treno finisce la corsa. null se il Piano B non serve: anche a bordo di un treno che
+     * arriva dove deve, o quando si è già scesi.
      */
     fun indirizzo(treno: TrenoSeguito, a: Andamento): String? {
-        val da = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
+        val sali = Seguito.fermata(a, treno.sali) ?: a.fermate.firstOrNull() ?: return null
         val fine = Seguito.fermata(a, treno.scendi) ?: a.fermate.lastOrNull() ?: return null
+        val aBordo = Seguito.salito(a, treno)
+        if (!a.soppresso && !fine.soppressa && (aBordo || Seguito.sceso(a, treno))) return null
+        val da = if (aBordo) Seguito.doveScendi(a, treno.scendi)?.takeIf { it.codice != fine.codice } ?: return null else sali
         val soglia = AltroTreno.soglia(
             listOf(AltroTreno.tappa(a.categoria.ifBlank { treno.sigla })), PianoB.SOGLIA_MINUTI, Tariffa.da(treno.tariffa), da.partenzaProgrammataMs ?: 0L, adessoMs(),
         )
         if (!a.soppresso && !da.soppressa && !fine.soppressa && a.ritardo < soglia) return null
-        return listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()).joinToString("|")
+        return (listOf(da.codice, da.nome, fine.codice, fine.nome, treno.numero.toString()) + if (aBordo) listOf("b") else emptyList()).joinToString("|")
     }
 
     /** L'invito in «In viaggio» per il treno che segui: «Regionale 3214 soppresso»; null se non serve. */
     fun invito(treno: TrenoSeguito, a: Andamento): String? {
         if (indirizzo(treno, a) == null) return null
         val nome = "${NomiTreni.lungo(a.categoria)} ${a.numero}".trim()
-        return if (a.ritardo >= PianoB.SOGLIA_MINUTI && !a.soppresso && Seguito.fermata(a, treno.sali)?.soppressa != true && Seguito.fermata(a, treno.scendi)?.soppressa != true) Testi.t(Chiave.PIANO_RITARDO, nome, a.ritardo.toString()) else Testi.t(Chiave.PIANO_SOPPRESSO, nome)
+        val saltata = listOf(treno.sali, treno.scendi).firstNotNullOfOrNull { c -> Seguito.fermata(a, c)?.takeIf { it.soppressa } }
+        return when {
+            a.soppresso -> Testi.t(Chiave.PIANO_SOPPRESSO, nome)
+            saltata != null -> Testi.t(Chiave.AVVISO_NON_FERMA, nome, saltata.nomeBello)
+            else -> Testi.t(Chiave.PIANO_RITARDO, nome, a.ritardo.toString())
+        }
     }
 
     fun daIndirizzo(testo: String): ApriPianoB? {
         val c = testo.split('|')
-        if (c.size != 5 || c[0].isEmpty() || c[2].isEmpty()) return null
-        return ApriPianoB(Tratta("seguito", Stazione(c[0], c[1]), Stazione(c[2], c[3])), c[4].toIntOrNull())
+        if (c.size !in 5..6 || c[0].isEmpty() || c[2].isEmpty()) return null
+        return ApriPianoB(Tratta(if (c.getOrNull(5) == "b") A_BORDO else "seguito", Stazione(c[0], c[1]), Stazione(c[2], c[3])), c[4].toIntOrNull())
     }
+
+    /** La tratta di chi è già sul treno che si ferma prima: per i diritti è un viaggio interrotto, non uno mai cominciato. */
+    private const val A_BORDO = "aBordo"
 
     private fun nome(t: ProssimoTreno): String {
         val tappa = t.soluzione.tratte.firstOrNull() ?: return ""
@@ -156,10 +168,10 @@ object SchedaPianoB {
     fun pagina(treni: List<ProssimoTreno>, tratta: Tratta, dati: DatiUtente, adessoMs: Long, inCitta: List<Soluzione> = emptyList()): PaginaPianoB? {
         val primo = treni.firstOrNull() ?: return null
         // Il biglietto detto quando si è cominciato a seguire proprio questo treno.
-        val tariffa = dati.trenoSeguito(adessoMs)?.takeIf { it.numero == primo.soluzione.tratte.firstOrNull()?.numero }?.let { Tariffa.da(it.tariffa) }
+        val tariffa = (dati.trenoSeguito(adessoMs) ?: dati.appenaFinito(adessoMs))?.takeIf { it.numero == primo.soluzione.tratte.firstOrNull()?.numero }?.let { Tariffa.da(it.tariffa) }
         val invito = invito(treni, tariffa) ?: return null
         val prenotato = AltroTreno.prenotato(primo.soluzione.tratte)
-        val diritti = Biglietto.diritti(primo.soluzione.tratte, primo.soppresso, primo.ritardo ?: 0, inViaggio = false)
+        val diritti = Biglietto.diritti(primo.soluzione.tratte, primo.soppresso, primo.ritardo ?: 0, inViaggio = tratta.id == A_BORDO)
         val abbonamento = dati.abbonamentoAttuale(adessoMs)?.takeIf {
             setOf(it.da.codice, it.a.codice) == setOf(tratta.da.codice, tratta.a.codice)
         }

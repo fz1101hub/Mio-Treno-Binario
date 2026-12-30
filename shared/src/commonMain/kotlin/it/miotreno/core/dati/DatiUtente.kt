@@ -386,6 +386,12 @@ class DatiUtente(val registro: Registro) {
         registro.imposta(FINITO, "$adessoMs|" + json.encodeToString(treno))
     }
 
+    /** Passata l'ora il viaggio finito non serve più: non resta nei dati. */
+    fun dimenticaFinito(adessoMs: Long) {
+        val quando = registro.valore(FINITO)?.substringBefore('|')?.toLongOrNull() ?: return
+        if (adessoMs - quando > ANCORA_IN_VISTA) registro.cancella(FINITO)
+    }
+
     /** Il viaggio appena finito, se non se ne segue un altro. */
     fun appenaFinito(adessoMs: Long): TrenoSeguito? {
         val testo = registro.valore(FINITO) ?: return null

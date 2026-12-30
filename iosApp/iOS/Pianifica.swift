@@ -17,12 +17,12 @@ final class PianoViaggio: ObservableObject {
     }
 
     private static func fra(_ giorni: Int32) -> Date {
-        let oggi = Calendar.current.startOfDay(for: Date())
-        return Calendar.current.date(byAdding: .day, value: Int(giorni), to: oggi) ?? oggi
+        let oggi = Calendar.italiano.startOfDay(for: Date())
+        return Calendar.italiano.date(byAdding: .day, value: Int(giorni), to: oggi) ?? oggi
     }
 
     private static func giorni(_ data: Date) -> Int32 {
-        Int32(max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: data).day ?? 0))
+        Int32(max(0, Calendar.italiano.dateComponents([.day], from: Calendar.italiano.startOfDay(for: Date()), to: data).day ?? 0))
     }
     /// nil = adesso.
     @Published var ora: (ora: Int32, minuto: Int32)?
@@ -466,6 +466,9 @@ private struct FoglioGiorno: View {
             DatePicker("", selection: $scelta, in: dal..., displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
+                // I giorni sono quelli dei treni: con il telefono all'estero «oggi» può essere un altro.
+                .environment(\.calendar, .italiano)
+                .environment(\.timeZone, Calendar.italiano.timeZone)
                 .padding(.horizontal, 16)
                 .navigationTitle(t(ritornoDal == nil ? .scegliGiorno : .ritorno))
                 .navigationBarTitleDisplayMode(.inline)
@@ -475,7 +478,7 @@ private struct FoglioGiorno: View {
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(t(.fatto)) {
-                            let c = Calendar.current
+                            let c = Calendar.italiano
                             giorno = Int32(max(0, c.dateComponents([.day], from: c.startOfDay(for: Date()), to: c.startOfDay(for: scelta)).day ?? 0))
                             chiudi()
                         }
@@ -483,12 +486,12 @@ private struct FoglioGiorno: View {
                 }
         }
         .presentationDetents([.height(460)])
-        .onAppear { scelta = Calendar.current.date(byAdding: .day, value: Int(giorno), to: Date()) ?? Date() }
+        .onAppear { scelta = Calendar.italiano.date(byAdding: .day, value: Int(giorno), to: Date()) ?? Date() }
     }
 
     private var dal: Date {
-        let oggi = Calendar.current.startOfDay(for: Date())
-        return Calendar.current.date(byAdding: .day, value: Int(ritornoDal ?? 0), to: oggi) ?? oggi
+        let oggi = Calendar.italiano.startOfDay(for: Date())
+        return Calendar.italiano.date(byAdding: .day, value: Int(ritornoDal ?? 0), to: oggi) ?? oggi
     }
 }
 

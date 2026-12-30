@@ -175,6 +175,10 @@ class ViaggiaTreno(
         }
     }
 
+    /** Il treno della [tappa] da seguire: proprio la corsa di quel giorno. Null se ViaggiaTreno conosce solo quella di un altro giorno. */
+    @Throws(Exception::class)
+    suspend fun daSeguire(tappa: Tappa): Andamento? = andamentoDellaTappa(tappa)?.takeIf { diQuestaCorsa(it, tappa) }
+
     /** Il treno parte così presto che il binario va guardato anche sul monitor della stazione. */
     fun daConfermare(tappa: Tappa): Boolean = InterpreteMonitor.traPoco(tappa.partenzaMs, adessoMs())
 
@@ -267,7 +271,7 @@ class ViaggiaTreno(
         suspend fun esiti(lista: List<Deferred<Result<Andamento>>>) = lista.awaitAll().onEach { r -> r.exceptionOrNull()?.let { if (it is CancellationException) throw it } }
         val prima = corse.filter { OraRoma.stessoGiorno(it.dataPartenzaMs, ieri) }.map { chiedi(it) }
         val corseDiOggi = corse.filter { OraRoma.stessoGiorno(it.dataPartenzaMs, adesso) }.map { chiedi(it) }
-        val inViaggioDaIeri = esiti(prima).mapNotNull { it.getOrNull() }.filter { inViaggio(it, adesso) }
+        val inViaggioDaIeri = esiti(prima).mapNotNull { it.getOrNull() }.filter { inViaggio(it, adesso) || inPartenza(it, adesso) }
         val esitiDiOggi = esiti(corseDiOggi)
         val diOggi = esitiDiOggi.mapNotNull { it.getOrNull() }.map { a ->
             a.takeUnless { it.nonPartito && numero in Francia.INTERNAZIONALI } ?: francia?.stato(numero, adesso)?.takeIf { it.vivo }?.andamento ?: a
@@ -282,6 +286,10 @@ class ViaggiaTreno(
     private fun inViaggio(a: Andamento, adesso: Long): Boolean =
         !a.arrivato && !a.nonPartito && !a.soppresso && a.prossimaFermata != null &&
             a.fermate.lastOrNull()?.arrivoProgrammatoMs.let { it != null && it + a.ritardo * 60_000L > adesso - 15 * 60_000L }
+
+    /** Doveva partire poco prima di mezzanotte ed è ancora fermo al capolinea. */
+    private fun inPartenza(a: Andamento, adesso: Long): Boolean =
+        a.nonPartito && !a.soppresso && a.fermate.firstOrNull()?.partenzaProgrammataMs.let { it != null && it + a.ritardo.coerceAtLeast(0) * 60_000L > adesso - 90 * 60_000L }
 
     /** Le schermate chiedono più cose insieme: la memoria si tocca una alla volta. */
     private val memoria = Mutex()
@@ -442,6 +450,11 @@ class ViaggiaTreno(
             val istanti = a.fermate.flatMap { listOfNotNull(it.partenzaProgrammataMs, it.arrivoProgrammatoMs) }
             if (istanti.isEmpty()) return OraRoma.stessoGiorno(if (a.dataPartenzaMs > 0L) a.dataPartenzaMs else adessoMs(), tappa.partenzaMs)
             return istanti.any { abs(it - tappa.partenzaMs) <= 2 * TOLLERANZA_MS || abs(it - tappa.arrivoMs) <= 2 * TOLLERANZA_MS }
+        }
+
+        /** Il treno [a] oggi non ferma dove la [tappa] comincia o finisce: per chi viaggia è come se fosse soppresso. */
+        fun salta(a: Andamento, tappa: Tappa): Boolean = listOf(tappa.origine, tappa.destinazione).any { nome ->
+            a.fermate.maxByOrNull { LeFrecce.somiglianza(it.nome, nome) }?.let { it.soppressa && LeFrecce.somiglianza(it.nome, nome) > 0.85 } == true
         }
 
         private fun vicini(a: Int, b: Int): Boolean = abs(a - b).let { minOf(it, 1440 - it) <= 5 }

@@ -7,7 +7,7 @@
     <!-- Solo per la funzione «Sveglia». -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <!-- Stazione vicina, viaggio da dove sei, Quando uscire, Arrivo in stazione, Stima, sveglia di fermata, Android Auto: si chiede quando serve. -->
+    <!-- Stazione vicina, viaggio da dove sei, Quando uscire, Arrivo in stazione, Su che treno sono?, Stima, sveglia di fermata, Android Auto: si chiede quando serve. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Solo per "Segui un treno": notifica fissa aggiornata ogni minuto. -->

@@ -78,6 +78,65 @@ class LineeVereTest {
         assertTrue(v.gallerie.none { it.quante == 1 && it.metri > 19_500 }, "${v.gallerie.filter { it.quante == 1 }.maxOf { it.metri }} metri in una galleria sola")
     }
 
+    /** Tutti i treni di un giorno, messi sulle linee: (sigla, numero, fermate, quello che si vede). */
+    private fun tutti(o: Orario, l: Linee): Sequence<Triple<String, List<FermataLinea>, ViaggioVisto>> {
+        val g = o.primoGiorno + 7
+        return (0 until o.corse).asSequence().filter { !o.bus(it) && o.attiva(it, g) }.mapNotNull { k ->
+            val fermate = (o.corsaPrima[k] until o.corsaPrima[k] + o.corsaFermate[k]).map { i ->
+                val n = o.nodi[o.fermataNodo[i]]
+                FermataLinea(n.codice, n.nome, Orario.istante(g, o.fermataArrivo[i]), Orario.istante(g, o.fermataPartenza[i]))
+            }
+            Finestrino.calcola(l, o.sigla(k), fermate)?.let { Triple("${o.sigla(k)} ${o.numero(k)}", fermate, it) }
+        }
+    }
+
+    @Test
+    fun siInverteDoveSiInverteDavvero() {
+        val o = orario ?: return
+        val l = linee ?: return
+        val inversioni = HashMap<String, Int>()
+        val arrivi = HashMap<String, HashMap<Int, Int>>()
+        for ((treno, fermate, v) in tutti(o, l)) {
+            for (i in v.inversioni) {
+                inversioni.merge(i.stazione, 1, Int::plus)
+                val sosta = fermate.first { it.nome == i.stazione && it.partenzaMs == i.quandoMs }.sostaMs / 60_000
+                // In uno, due o tre minuti nessuno porta il banco di guida dall'altra parte: o la strada è sbagliata, o lo è il posto della stazione.
+                assertTrue(sosta !in 1..3, "$treno inverte a ${i.stazione} in $sosta minuti")
+            }
+            v.rottaArrivo?.let { r -> arrivi.getOrPut(fermate.last().nome) { HashMap() }.merge(r, 1, Int::plus) }
+        }
+        println("inversioni: " + inversioni.entries.sortedByDescending { it.value }.joinToString { "${it.key} ${it.value}" })
+        for (s in listOf("Firenze S. M. Novella", "Roma Termini", "Napoli Centrale", "Milano Centrale")) assertTrue((inversioni[s] ?: 0) > 20, "a $s si inverte: ${inversioni[s]} treni")
+        // In una stazione di testa si arriva da una parte sola.
+        for (s in listOf("Torino Porta Nuova", "Milano Centrale", "Roma Termini", "Firenze S. M. Novella", "Venezia S. Lucia")) {
+            val rotte = arrivi[s].orEmpty().keys
+            println("$s: arrivi da ${arrivi[s]}")
+            for (x in rotte) for (y in rotte) assertTrue(abs(x - y).let { minOf(it, 256 - it) } < 64, "a $s si arriva da $x e da $y")
+        }
+    }
+
+    @Test
+    fun aPisaSiTiraDritto() {
+        val v = viaggio("Viareggio", "Livorno Centrale", "IC", "FB", "REG", "RV") ?: return
+        assertTrue(v.inversioni.isEmpty(), "Viareggio → Livorno inverte a ${v.inversioni.map { it.stazione }}")
+        // Da Ventimiglia a Roma il mare è sempre a destra, anche dopo Pisa.
+        viaggio("Ventimiglia", "Roma Termini", "IC")?.let { assertEquals(true, it.latoVista, "Ventimiglia → Roma: a sinistra ${it.sinistra.punti}, a destra ${it.destra.punti}") }
+    }
+
+    @Test
+    fun unTrenoNonPassaDallaMetropolitana() {
+        // Da Milano Garibaldi si esce da nord e si passa da Lambrate senza invertire: il Garda è a sinistra. Con le gallerie della M2 era a destra.
+        val v = viaggio("Milano Porta Garibaldi", "Verona Porta Nuova", "RE", "REG", "RV") ?: return
+        assertTrue(v.inversioni.isEmpty(), "inverte a ${v.inversioni.map { it.stazione }}")
+        assertTrue(v.sinistra.cose.any { it.luogo.genere == GenereLuogo.LAGO }, "il Garda è a sinistra")
+    }
+
+    @Test
+    fun iDatiCiSono() {
+        // Su GitHub le prove sui dati veri non devono saltare in silenzio.
+        if (System.getenv("GITHUB_ACTIONS") == "true") assertTrue(linee != null && orario != null, "orario.bin o linee.bin non sono stati scaricati: vedi il passo «Orario sul telefono»")
+    }
+
     @Test
     fun leLineeSonoTutte() {
         val l = linee ?: return

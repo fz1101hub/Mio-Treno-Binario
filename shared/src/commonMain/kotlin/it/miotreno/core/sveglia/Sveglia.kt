@@ -174,7 +174,8 @@ object Sveglia {
         if (numero != null && partenzaMinuti != null && tratta != null && stessoGiorno) {
             val andamento = ViaggiaTreno.scegli(seRisponde { viaggiaTreno.andamentiDiOggi(numero) }.orEmpty(), tratta.da, partenzaMinuti)
             val fermata = andamento?.fermate?.firstOrNull { LeFrecce.somiglianza(it.nome, tratta.da.nome) > 0.85 }
-            val soppresso = andamento?.soppresso == true || fermata?.soppressa == true
+            val arrivo = andamento?.fermate?.firstOrNull { LeFrecce.somiglianza(it.nome, tratta.a.nome) > 0.85 }
+            val soppresso = andamento?.soppresso == true || fermata?.soppressa == true || arrivo?.soppressa == true
             val d = OraRoma.daEpoch(svegliaMs)
             val partenza = OraRoma.aEpoch(d.anno, d.mese, d.giorno, partenzaMinuti / 60, partenzaMinuti % 60)
             // Le soluzioni da un'ora e mezza prima: c'è quella del treno di sempre (per la coincidenza) e quelle prima.

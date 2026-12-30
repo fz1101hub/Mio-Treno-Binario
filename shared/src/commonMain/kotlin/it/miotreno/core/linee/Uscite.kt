@@ -17,14 +17,21 @@ class Uscite(private val dati: DatiUtente) {
     /** [rotta] in duecentocinquantaseiesimi di giro; null se la linea non si conosce. */
     fun segna(codice: String, dove: Uscita, rotta: Int?) = dati.segnaUscita(codice, "${dove.lettera}|${rotta ?: ""}")
 
-    fun segnata(codice: String): Boolean = leggi(codice) != null
+    /** Si chiede dov'è l'uscita se non si sa ancora, o se la risposta di allora non dice da che parte arrivava il treno e adesso si sa. */
+    fun daChiedere(codice: String, rotta: Int?): Boolean {
+        val (dove, allora) = leggi(codice) ?: return true
+        return dove != Uscita.CENTRO && allora == null && rotta != null
+    }
 
     /**
      * Dove salire: [rotta] è la direzione d'arrivo di questo viaggio, [girato] se fra la partenza e l'arrivo il treno riparte al contrario un numero
-     * dispari di volte (chi sale in testa a Roma, dopo Milano è in coda).
+     * dispari di volte (chi sale in testa a Roma, dopo Milano è in coda). null anche se non si può dire: di una delle due volte non si sa da che parte
+     * arriva il treno, o come si gira per strada, e testa e coda si potrebbero scambiare.
      */
-    fun doveSalire(codice: String, rotta: Int?, girato: Boolean): Uscita? {
+    fun doveSalire(codice: String, rotta: Int?, girato: Boolean?): Uscita? {
         val (dove, allora) = leggi(codice) ?: return null
+        if (dove == Uscita.CENTRO) return dove
+        if (girato == null || (rotta == null) != (allora == null)) return null
         val opposta = rotta != null && allora != null && kotlin.math.abs(rotta - allora).let { if (it > 128) 256 - it else it } > 64
         return if (opposta != girato) dove.alContrario() else dove
     }

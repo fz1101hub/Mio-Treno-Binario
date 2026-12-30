@@ -93,7 +93,8 @@ object PerTe {
     }
 
     private fun sottoSeguito(dati: DatiUtente, adessoMs: Long): String {
-        val seguito = dati.trenoSeguito(adessoMs) ?: return Testi.t(Chiave.NESSUN_SEGUITO_PER_TE)
+        // Appena arrivati la riga porta ancora al viaggio: com'è andato, e dov'era l'uscita.
+        val seguito = dati.trenoSeguito(adessoMs) ?: return dati.appenaFinito(adessoMs)?.let { Testi.t(Chiave.APPENA_ARRIVATO, it.sigla) } ?: Testi.t(Chiave.NESSUN_SEGUITO_PER_TE)
         val o = seguito.opzioni
         val accese = listOfNotNull(
             Testi.t(Chiave.SEG_PRIMA).takeIf { o.primaDellaPartenza },

@@ -105,7 +105,7 @@ object Biglietto {
         if (!soppresso && ritardo < AltroTreno.RITARDO_PRENOTATI) return emptyList()
         val italo = treno.any { PreferenzeViaggio.tipoDi(it) == TipoPreferenza.ITALO }
         return buildList {
-            if (!inViaggio || soppresso) {
+            if (inViaggio && soppresso) add(Testi.t(Chiave.DIRITTO_PROSEGUIRE)) else if (!inViaggio) {
                 add(Testi.t(Chiave.DIRITTO_RIMBORSO))
                 add(Testi.t(Chiave.DIRITTO_ALTRO_TRENO))
             }

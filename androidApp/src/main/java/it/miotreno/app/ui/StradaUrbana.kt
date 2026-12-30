@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -93,12 +93,12 @@ internal fun RigheStrada(righe: List<RigaUrbana>, onMappe: ((RigaUrbana) -> Unit
             val parte = r.parte
             val arriva = r.arriva
             if (parte != null && arriva != null) {
-                Column(Modifier.width(44.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(parte, style = stile(14, FontWeight.Bold, p.testo, cifreUguali = true), maxLines = 1)
+                Column(Modifier.widthIn(min = 44.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(parte, style = stile(14, FontWeight.Bold, p.testo, cifreUguali = true), maxLines = 1, softWrap = false)
                     val barrata = r.barrata
-                    if (barrata == null) Text(arriva, style = stile(13, colore = p.testo2, cifreUguali = true), maxLines = 1)
+                    if (barrata == null) Text(arriva, style = stile(13, colore = p.testo2, cifreUguali = true), maxLines = 1, softWrap = false)
                     else {
-                        Text(barrata, style = stile(13, colore = p.testo2, cifreUguali = true).copy(textDecoration = TextDecoration.LineThrough), maxLines = 1)
+                        Text(barrata, style = stile(13, colore = p.testo2, cifreUguali = true).copy(textDecoration = TextDecoration.LineThrough), maxLines = 1, softWrap = false)
                         Text(r.ritardo.orEmpty(), style = stile(14, FontWeight.Bold, if (r.tono == TonoPassaggio.RITARDO) p.avviso else p.primario), maxLines = 1)
                     }
                 }

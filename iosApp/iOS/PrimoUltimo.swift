@@ -71,6 +71,7 @@ struct ContenutoPrimoUltimo: View {
         switch s.colonna {
         case .partito: EtichettaMinuti(testo: t(.partitoFrase), tono: .neutro)
         case .adesso: EtichettaMinuti.ritardo(s.ritardo?.int32Value)
+        case .soppresso: EtichettaMinuti.ritardo(nil, soppresso: true)
         case .diSolito: EtichettaMinuti.ritardo(s.ritardo?.int32Value, storico: true)
         default: EmptyView()
         }

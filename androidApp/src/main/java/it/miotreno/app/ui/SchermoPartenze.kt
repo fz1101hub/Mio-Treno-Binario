@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.CircleShape
 import it.miotreno.core.schermate.StatoLinea
 import it.miotreno.core.schermate.LivelloLinea
@@ -80,6 +82,7 @@ class AzioniPartenze(
 )
 
 /** «Le tue partenze» come nella tavola M3-Partenze. [da] null = nessuna tratta salvata. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ContenutoPartenze(
     da: String?,
@@ -139,7 +142,8 @@ fun ContenutoPartenze(
                     for (c in altre) RigaAltraCorsa(c, { azioni.onCorsa(c.chiave) }, { azioni.onPreferito(c.chiave) })
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Con i caratteri grandi, o in portoghese, vanno a capo.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChipTonale(Testi.t(Chiave.SUCCESSIVI), azioni.onSuccessivi)
                 ChipTonale(Testi.t(Chiave.PRIMO_ULTIMO), azioni.onPrimoUltimo)
                 ChipTonale(Testi.t(Chiave.IL_MIO_MATTINO), azioni.onMioMattino)
@@ -280,7 +284,7 @@ private fun RigaAltraCorsa(c: CorsaPartenza, onClick: () -> Unit, onPreferito: (
                     c.binarioSolito?.let { Text(it.breve.replaceFirstChar { x -> x.uppercase() }, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     if (c.ultimo) {
                         Box(
-                            Modifier.height(20.dp).background(p.erroreSfondo, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
+                            Modifier.heightIn(min = 20.dp).background(p.erroreSfondo, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(Testi.t(Chiave.ULTIMO_DI_OGGI), style = stile(11, FontWeight.Bold, p.erroreTesto, spaziatura = 0.5f))

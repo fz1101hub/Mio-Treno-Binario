@@ -21,7 +21,7 @@ import kotlinx.coroutines.CancellationException
 // «Primo e ultimo treno», uguale su Android e iPhone.
 
 /** Come si riempie la colonna a destra di una scheda. */
-enum class ColonnaEstremo { DI_SOLITO, ADESSO, PARTITO, NIENTE }
+enum class ColonnaEstremo { DI_SOLITO, ADESSO, PARTITO, SOPPRESSO, NIENTE }
 
 /** Una scheda della tavola: «Ultimo treno di stasera · 23:42 · Regionale 2299 · Binario 13 · Penultimo 23:12». */
 data class SchedaEstremo(
@@ -110,14 +110,20 @@ object SchedePrimoUltimo {
             } catch (ex: Exception) {
                 null
             }
-            val f = a?.fermate?.firstOrNull { it.codice == da.codice }
+            // Alle 22 il treno delle 0:20 che ViaggiaTreno conosce può essere quello di ieri notte: non dice niente di stasera.
+            val f = a?.takeIf { ViaggiaTreno.diQuestaCorsa(it, tappa) }?.fermate?.firstOrNull { it.codice == da.codice }
             if (a != null && f != null) {
                 binario = f.binario ?: binario
-                if (a.ripartito(f, adessoMs())) {
+                if (a.soppresso || ViaggiaTreno.salta(a, tappa)) {
+                    colonna = ColonnaEstremo.SOPPRESSO
+                    binario = null
+                    ritardo = null
+                    nota = null
+                } else if (a.ripartito(f, adessoMs())) {
                     colonna = ColonnaEstremo.PARTITO
                     ritardo = null
                     nota = f.partenzaRealeMs?.let { OraRoma.oraMinuti(it) }
-                } else {
+                } else if (a.ritardoNoto) {
                     colonna = ColonnaEstremo.ADESSO
                     ritardo = a.ritardo
                     nota = Testi.t(Chiave.PARTE_ALLE, OraRoma.oraMinuti(partenzaPrevista(s.partenzaMs, a.ritardo)))

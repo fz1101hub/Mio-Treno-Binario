@@ -586,7 +586,7 @@ fun RiquadroBinarioPiccolo(numero: String, stato: StatoBinario, prima: String? =
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!prima.isNullOrEmpty()) Text(prima, style = stile(12, colore = p.testo2, barrato = true))
         Box(
-            Modifier.widthIn(min = 26.dp).height(20.dp).background(sfondo, RoundedCornerShape(6.dp))
+            Modifier.widthIn(min = 26.dp).heightIn(min = 20.dp).background(sfondo, RoundedCornerShape(6.dp))
                 .border(1.dp, bordo, RoundedCornerShape(6.dp)).padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center,
         ) {

@@ -13,7 +13,6 @@ import it.miotreno.core.modello.Fermata
 import it.miotreno.core.puntualita.PuntualitaFermata
 import it.miotreno.core.puntualita.StatistichePuntualita
 import it.miotreno.core.tempo.OraRoma
-import it.miotreno.core.tempo.adessoMs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -170,14 +169,15 @@ object Risultati {
                 else -> andamento?.ritardo
             },
             soppresso = diOggi && (andamento?.soppresso == true || da?.soppressa == true || a?.soppressa == true),
-            binarioPartenza = da?.binario,
+            // Il binario di oggi non dice niente di domani: vale quello previsto.
+            binarioPartenza = if (diOggi) da?.binario else da?.binarioProgrammato,
             binarioPartenzaPrima = da?.let { f ->
                 val effettivo = f.binarioEffettivo
                 val programmato = f.binarioProgrammato
                 if (diOggi && effettivo != null && programmato != null && effettivo != programmato) programmato else null
             },
             binarioPartenzaConfermato = diOggi && da?.binarioEffettivo != null,
-            binarioArrivo = a?.binario,
+            binarioArrivo = if (diOggi) a?.binario else a?.binarioProgrammato,
             codicePartenza = da?.codice,
             codiceArrivo = a?.codice,
             statistichePartenza = statDa,

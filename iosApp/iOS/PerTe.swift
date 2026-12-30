@@ -217,7 +217,8 @@ struct VistaPerTe: View {
         ]
         guard let d = dove[chiave] else { return }
         // Senza un treno seguito si va a cercarne uno.
-        percorso.append(d == .inViaggio && ambiente.dati.trenoSeguito(adessoMs: adesso()) == nil ? .treno : d)
+        let fermo = ambiente.dati.trenoSeguito(adessoMs: adesso()) == nil && ambiente.dati.appenaFinito(adessoMs: adesso()) == nil
+        percorso.append(d == .inViaggio && fermo ? .treno : d)
     }
 
     /// «A piedi 8 min»: solo se la posizione è già consentita.

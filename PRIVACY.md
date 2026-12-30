@@ -39,6 +39,10 @@ Le richieste vanno direttamente a chi pubblica i dati. Come ogni sito, chi rispo
 | Google (Android) o Apple (iPhone) | l'**indirizzo che scrivi** | solo con «Indirizzi e mezzi pubblici» accesa |
 | Servizio vocale del telefono (di solito Google) o Apple | la tua **voce** | solo mentre usi «Detta» |
 | Google Maps o Mappe | la stazione o il punto da cui parti | solo se apri le mappe |
+| GitHub, nel browser | la versione dell'app e quella del telefono, già scritte nel testo: le vedi e le puoi togliere prima di mandarlo | solo se tocchi «Segnala un problema» |
+
+Le richieste sono cifrate (HTTPS). Fa eccezione ViaggiaTreno: quando il suo sito cifrato rimanda a quello in chiaro (HTTP) l'app lo segue, e chi sta
+in mezzo sulla rete può vedere quale treno o stazione stai guardando.
 
 ## Permessi
 
@@ -95,6 +99,10 @@ Requests go straight to whoever publishes the data. As with any website, they al
 | Google (Android) or Apple (iPhone) | the **address you type** | only with “Addresses and public transport” on |
 | Your phone's speech service (usually Google) or Apple | your **voice** | only while using “Dictate” |
 | Google Maps or Maps | the station or point you start from | only if you open maps |
+| GitHub, in the browser | the app and phone versions, already written in the text: you see them and can remove them before sending | only if you tap "Report a problem" |
+
+Requests are encrypted (HTTPS). ViaggiaTreno is the exception: when its encrypted site redirects to the plain one (HTTP) the app follows it, and whoever
+sits between you and it on the network can see which train or station you are looking at.
 
 ## Permissions
 

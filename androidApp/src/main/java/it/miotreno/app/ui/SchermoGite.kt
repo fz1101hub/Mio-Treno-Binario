@@ -245,7 +245,12 @@ fun SchermataGite(
     var entro by rememberSaveable { mutableIntStateOf(SchedaGite.ENTRO) }
     val scelto = giorno.coerceIn(giorni.first().valore, giorni.last().valore)
     // In due si guarda più lontano: 90 minuti da Roma e da Milano non si toccano.
-    LaunchedEffect(altra != null) { if (altra != null && durata < SchedaGite.DURATA_INSIEME) durata = SchedaGite.DURATA_INSIEME }
+    // Solo quando la si aggiunge: tornando da una meta resta la durata scelta.
+    var eraInDue by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(altra != null) {
+        if (altra != null && !eraInDue && durata < SchedaGite.DURATA_INSIEME) durata = SchedaGite.DURATA_INSIEME
+        eraInDue = altra != null
+    }
     var modo by rememberSaveable { mutableIntStateOf(SchedaGite.META_STRADA) }
     val stesso = altra != null && modo == SchedaGite.STESSO_TRENO
     var pagina by remember(da, altra) { mutableStateOf<PaginaGite?>(null) }

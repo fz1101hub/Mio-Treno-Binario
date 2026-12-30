@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.width
 import it.miotreno.core.schermate.Preferiti
 import it.miotreno.core.schermate.schedaPreferito
 import androidx.compose.foundation.background
@@ -167,7 +168,7 @@ private fun SchedaTrenoPreferito(t: SchedaPreferito, onClick: () -> Unit) {
         }
         DivisoreTratteggiato(12.dp)
         Column(
-            Modifier.padding(horizontal = 4.dp).size(width = 84.dp, height = 104.dp).padding(vertical = 8.dp),
+            Modifier.padding(horizontal = 4.dp).width(84.dp).heightIn(min = 104.dp).padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {

@@ -7,11 +7,11 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Una fermata del viaggio: [codice] come nell'orario, e quando il treno arriva e riparte. */
-data class FermataLinea(val codice: String, val nome: String, val arrivoMs: Long, val partenzaMs: Long)
+/** Una fermata del viaggio: [codice] come nell'orario, quando il treno arriva e riparte, e quanto doveva stare fermo secondo l'orario. */
+data class FermataLinea(val codice: String, val nome: String, val arrivoMs: Long, val partenzaMs: Long, val sostaMs: Long = partenzaMs - arrivoMs)
 
 /** Una cosa che si vede: da quando a quando, da che lato nel verso in cui va il treno in quel momento. [luogo] null è un'inversione. */
-data class CosaVista(val luogo: LuogoVisto, val inizioMs: Long, val fineMs: Long, val destra: Boolean, /** Il lato rispetto a com'era il treno alla partenza. */ val destraAllaPartenza: Boolean, val alBuio: Boolean)
+data class CosaVista(val luogo: LuogoVisto, val inizioMs: Long, val fineMs: Long, val destra: Boolean, /** Il lato rispetto a com'era il treno alla partenza. */ val destraAllaPartenza: Boolean, val alBuio: Boolean, /** Conta per scegliere il posto: non dopo un pezzo di linea sconosciuto. */ val conta: Boolean = true)
 
 /** Una galleria, o [quante] una dopo l'altra con pochi secondi di luce in mezzo: allora [metri] è la somma. */
 data class GalleriaVista(val inizioMs: Long, val fineMs: Long, val metri: Int, val quante: Int = 1)
@@ -41,10 +41,15 @@ class ViaggioVisto internal constructor(
     val completo: Boolean,
     /** I tratti percorsi, con il verso: per la mappa delle linee fatte. */
     val passi: List<TrattoPercorso>,
-    /** La direzione con cui il treno arriva all'ultima fermata, in duecentocinquantaseiesimi di giro. */
-    val rottaArrivo: Int = 0,
-    /** Dalla partenza all'arrivo il treno è ripartito al contrario un numero dispari di volte: chi era in testa è in coda. */
-    val girato: Boolean = false,
+    /** La direzione con cui il treno arriva all'ultima fermata, in duecentocinquantaseiesimi di giro; null se l'ultimo pezzo non si conosce. */
+    val rottaArrivo: Int? = null,
+    /**
+     * Dalla partenza all'arrivo il treno è ripartito al contrario un numero dispari di volte: chi era in testa è in coda. null se in mezzo c'è un pezzo
+     * che non si conosce (lo Stretto, con il treno sul traghetto).
+     */
+    val girato: Boolean? = false,
+    /** La fermata dove comincia il pezzo che non si conosce, se dopo la linea si conosce di nuovo: il posto consigliato vale fin lì. */
+    val finoA: String? = null,
 ) {
     /** Per la vista conviene la destra (true), la sinistra (false), o è uguale (null). */
     val latoVista: Boolean? get() {
@@ -73,8 +78,13 @@ class ViaggioVisto internal constructor(
  * sul telefono, senza rete.
  */
 object Finestrino {
-    private val VELOCI = setOf("FR", "FA", "FB", "ITA", "EC", "TGV", "INOUI", "OUIGO")
+    private val VELOCI = setOf("FR", "FA", "FB", "ITA", "ITALO", "EC", "TGV", "INOUI", "OUIGO")
     private const val FERMARSI = 40_000.0
+    /** Fino a cinque minuti di sosta, se c'è una strada che tira dritto il treno fa quella; fino a tre non fa in tempo a invertire in nessun caso. */
+    private const val TIRA_DRITTO = 5 * 60_000L
+    private const val SOSTA_BREVE = 3 * 60_000L
+    /** Quanto può essere più lunga la strada che evita l'inversione: il raccordo di Pisa sono quasi quattro chilometri. */
+    private const val GIRO_MASSIMO = 8_000
 
     /** La strada di un treno [sigla] fra due fermate, in [minuti]: quella veloce se è un treno veloce, o se sulla linea normale non farebbe in tempo. */
     fun strada(linee: Linee, da: String, a: String, sigla: String, minuti: Double): PercorsoLinea? {
@@ -84,9 +94,49 @@ object Finestrino {
         return if (veloce != null && minuti > 3 && normale.secondi / 60 > minuti * 1.12 && veloce.secondi < normale.secondi) veloce else normale
     }
 
+    /**
+     * Le strade fra le fermate [note], una per coppia (null se non si sa). Un treno che sta fermo due minuti non inverte: se le due strade più corte lo
+     * farebbero invertire, si cerca prima una strada che tira dritto (il raccordo di Pisa), poi si prova senza la fermata, che allora nel catalogo è nel
+     * posto sbagliato (a Soccavo e a Piave sono scambiate): in quel caso si toglie da [note].
+     */
+    internal fun strade(linee: Linee, sigla: String, note: MutableList<FermataLinea>): List<PercorsoLinea?> {
+        fun minuti(da: FermataLinea, a: FermataLinea) = (a.arrivoMs - da.partenzaMs).coerceAtLeast(0) / 60_000.0
+        fun fra(da: FermataLinea, a: FermataLinea) = strada(linee, da.codice, a.codice, sigla, minuti(da, a))
+        val veloce = sigla.substringBefore(' ') in VELOCI
+        val vie = note.zipWithNext { a, b -> fra(a, b) }.toMutableList()
+        var i = 1
+        while (i < vie.size) {
+            val p = vie[i - 1]
+            val q = vie[i]
+            // Un treno veloce con la stessa ora due volte (Italo, certi giorni) non dice quanto sta fermo: a Roma Termini inverte davvero.
+            val ferma = note[i].sostaMs <= TIRA_DRITTO && (note[i].sostaMs > 0 || !veloce)
+            if (p == null || q == null || !ferma || !linee.inverte(p, q)) { i++; continue }
+            val dopo = linee.dritto(p, note[i].codice, note[i + 1].codice, veloce)?.takeIf { it.metri <= q.metri + GIRO_MASSIMO }
+            val prima = linee.drittoPrima(note[i - 1].codice, note[i].codice, q, veloce)?.takeIf { x ->
+                x.metri <= p.metri + GIRO_MASSIMO && vie.getOrNull(i - 2).let { v -> v == null || linee.inverte(v, x) == linee.inverte(v, p) }
+            }
+            if (dopo != null && (prima == null || dopo.metri - q.metri <= prima.metri - p.metri)) { vie[i] = dopo; i++; continue }
+            if (prima != null) { vie[i - 1] = prima; i++; continue }
+            // Dove la sosta non è scritta (certe ferrovie mettono la stessa ora) ci vuole più prudenza.
+            val senza = if (note[i].sostaMs > SOSTA_BREVE) null else fra(note[i - 1], note[i + 1])
+            if (senza != null && p.metri + q.metri - senza.metri in -1_000..(if (note[i].sostaMs <= 0) 2_500 else 6_000)) {
+                note.removeAt(i)
+                vie[i - 1] = senza
+                vie.removeAt(i)
+                // Tolta una, la fermata prima può sembrare un'inversione: si riguarda.
+                i = (i - 1).coerceAtLeast(1)
+                continue
+            }
+            i++
+        }
+        return vie
+    }
+
     fun calcola(linee: Linee, sigla: String, fermate: List<FermataLinea>): ViaggioVisto? {
-        val note = fermate.filter { linee.conosce(it.codice) }
+        val note = fermate.filter { linee.conosce(it.codice) }.toMutableList()
         if (note.size < 2) return null
+        val conosciute = note.size == fermate.size
+        val vie = strade(linee, sigla, note)
         val cose = ArrayList<CosaVista>()
         val gallerie = ArrayList<GalleriaVista>()
         val inversioni = ArrayList<InversioneVista>()
@@ -98,13 +148,19 @@ object Finestrino {
         var metri = 0
         var girato = false
         var prima: PercorsoLinea? = null
-        var completo = note.size == fermate.size
-        for (i in 0 until note.size - 1) {
+        var completo = conosciute
+        // Dopo un pezzo sconosciuto non si sa più com'è girato il treno: quello che si vede dopo non fa scegliere un posto.
+        var buco: String? = null
+        var finoA: String? = null
+        for (i in vie.indices) {
             val da = note[i]
             val a = note[i + 1]
-            val durata = (a.arrivoMs - da.partenzaMs).toDouble()
-            val p = if (durata <= 0) null else strada(linee, da.codice, a.codice, sigla, durata / 60_000)
-            if (p == null) { completo = false; prima = null; continue }
+            // Due fermate nello stesso minuto: l'orario è arrotondato, il treno mezzo minuto ce lo mette.
+            val durata = (a.arrivoMs - da.partenzaMs).coerceAtLeast(30_000L).toDouble()
+            val p = vie[i]
+            if (p == null) { completo = false; prima = null; if (passi.isNotEmpty() && buco == null) buco = da.nome; continue }
+            finoA = buco
+            val perso = finoA != null
             if (prima != null && linee.inverte(prima, p)) {
                 girato = !girato
                 inversioni += InversioneVista(da.nome, da.partenzaMs)
@@ -130,7 +186,7 @@ object Finestrino {
                     val uno = quando(v.inizio.toDouble())
                     val due = quando((v.inizio + v.lungo).toDouble())
                     val destra = v.destra != x.alContrario
-                    cose += CosaVista(linee.luoghi[v.luogo], minOf(uno, due), maxOf(uno, due), destra, destra != girato, false)
+                    cose += CosaVista(linee.luoghi[v.luogo], minOf(uno, due), maxOf(uno, due), destra, destra != girato, false, !perso)
                 }
                 // Il sole e le montagne, un chilometro alla volta.
                 val celle = maxOf(1, (t.metri + 999) / 1000)
@@ -146,7 +202,7 @@ object Finestrino {
                     val (la, lo, rotta) = punto(t, m, x.alContrario)
                     val s = Sole.posizione(quando(m), la, lo)
                     if (s.altezza < CREPUSCOLO) { buio += quanto; continue }
-                    if (dentro[c]) continue
+                    if (dentro[c] || perso) continue
                     val byte = if (c < t.monti.size) t.monti[c].toInt() and 0xFF else 0
                     val monteDestra = (if (x.alContrario) byte and 3 else byte shr 2 and 3) * quanto * PESO_MONTI
                     val monteSinistra = (if (x.alContrario) byte shr 2 and 3 else byte and 3) * quanto * PESO_MONTI
@@ -162,7 +218,7 @@ object Finestrino {
         }
         if (passi.isEmpty()) return null
         val unite = unisci(cose).map { it.copy(alBuio = Sole.posizione((it.inizioMs + it.fineMs) / 2, ITALIA_LAT, ITALIA_LON).altezza < CREPUSCOLO) }
-        val pesi = unite.map { c -> if (c.alBuio) 0.0 else valore(c) }
+        val pesi = unite.map { c -> if (c.alBuio || !c.conta) 0.0 else valore(c) }
         for ((c, v) in unite.zip(pesi)) punti[if (c.destraAllaPartenza) 1 else 0] += v
         fun lato(destra: Boolean): LatoVista {
             val sue = unite.zip(pesi).filter { it.first.destraAllaPartenza == destra && it.second > 0 }
@@ -174,7 +230,7 @@ object Finestrino {
         }
         return ViaggioVisto(
             unite, unisciGallerie(gallerie), inversioni, lato(false), lato(true), sole[0].toInt(), sole[1].toInt(), minuti.toInt(), buio.toInt(), metri, completo, passi,
-            linee.rottaFinale(passi.last()), girato,
+            if (vie.last() == null || fermate.last().codice != note.last().codice) null else linee.rottaFinale(passi.last()), if (vie.any { it == null }) null else girato, finoA,
         )
     }
 

@@ -14,7 +14,7 @@ enum Locali {
     /// «Cancella tutto»: le impostazioni di questo iPhone tornano come appena installate.
     static func azzera() {
         for chiave in [
-            chiaveAvvisi, chiaveSilenzio, "aspetto", "mappe.google", "ferrovie.linea", "ferrovie.svizzera", "puntualita.binario", "segui.avvisi",
+            chiaveAvvisi, chiaveSilenzio, "aspetto", "mappe.google", "ferrovie.linea", "ferrovie.svizzera", "ferrovie.versoItalia", "puntualita.binario", "segui.avvisi", "segui.suonati", "segui.attivita",
             "lavori.giorni", "lavori.visti", "registro.preferiti", "sincroUltima", "sempre.scelta", "sempre.detti",
         ] {
             UserDefaults.standard.removeObject(forKey: chiave)

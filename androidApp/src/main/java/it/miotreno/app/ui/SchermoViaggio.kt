@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import it.miotreno.core.citta.RischioStrada
 import it.miotreno.core.schermate.ConsiglioPosto
 import it.miotreno.core.schermate.FinestrinoPronto
@@ -48,7 +49,6 @@ import it.miotreno.core.agenda.Agenda
 import it.miotreno.core.citta.TipoTratto
 import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.NomiStazioni
-import it.miotreno.core.modello.Stazione
 import it.miotreno.core.risultati.Risultati
 import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.risultati.StatoCoincidenza
@@ -184,8 +184,6 @@ private fun RiquadroCambio(c: CambioViaggio, onSeLaPerdi: () -> Unit) {
 fun SchermataViaggio(
     app: MioTrenoApp,
     cercata: Soluzione,
-    da: Stazione?,
-    a: Stazione?,
     onAlternativa: (Soluzione) -> Unit,
     onAnteprima: (TrenoSeguito) -> Unit,
     onIndietro: () -> Unit,
@@ -226,6 +224,7 @@ fun SchermataViaggio(
             else SchedaFinestrino.pagina(f, t, app.dati)
         }
     }
+    val custode = rememberSaveableStateHolder()
     alFinestrino?.let { viste.getOrNull(it) }?.let { pagina ->
         SopraFinestrino(pagina) { alFinestrino = null }
         return
@@ -246,53 +245,54 @@ fun SchermataViaggio(
     }
 
     val futuro = Agenda.futuro(soluzione.partenzaMs, adessoMs())
-    ContenutoViaggio(
-        titolo = scheda.titolo,
-        sottotitolo = scheda.sottotitolo,
-        tratti = scheda.tratti,
-        cambi = scheda.cambi,
-        futuro = futuro,
-        posti = viste.map { it?.posto },
-        urbano = scheda.urbano,
-        rischio = rischio?.takeIf { it.mezzo.corsa?.partenza != aspettata }?.let { SchedaUrbana.rischio(it) },
-        azioni = AzioniViaggio(
-            onIndietro = onIndietro,
-            onFinestrino = { alFinestrino = it },
-            onCondividi = {
-                val testo = ViaggioConCambio.testoCondivisione(soluzione)
-                val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
-                runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
-            },
-            onSeLaPerdi = { i -> alternative[i]?.let(onAlternativa) },
-            onStrada = { r -> apriStrada(contesto, r.puntoDa, r.puntoA, aPiedi = r.tipo == TipoTratto.PIEDI) },
-            onCambiaStrada = {
-                rischio?.altra?.let { altra ->
-                    cambiata = ViaggioConCambio.conStrada(soluzione, altra)
-                    viva = null
-                    rischio = null
-                }
-            },
-            onAspetta = { aspettata = rischio?.mezzo?.corsa?.partenza },
-            onPoi = {
-                apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
-            },
-            onSegui = {
-                if (futuro) {
-                    val fatto = Agenda.aggiungi(app.dati, soluzione, adessoMs())
-                    Toast.makeText(contesto, Testi.t(if (fatto) Chiave.AGENDA_AGGIUNTO else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
-                } else if (primo == null) {
-                    Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
-                } else {
-                    // Si segue il primo treno; sceso al cambio, il servizio passa da solo a quello dopo.
-                    richiesta = ViaggioConCambio.richiesta(v, primo)
-                }
-            },
-            onSalva = {
-                if (da != null && a != null) {
-                    app.orari.salvaSoluzioni(da, a, listOf(soluzione), adessoMs())
+    // Tornando da «Dal finestrino» la pagina è dove la si era lasciata.
+    custode.SaveableStateProvider("pagina") {
+        ContenutoViaggio(
+            titolo = scheda.titolo,
+            sottotitolo = scheda.sottotitolo,
+            tratti = scheda.tratti,
+            cambi = scheda.cambi,
+            futuro = futuro,
+            posti = viste.map { it?.posto },
+            urbano = scheda.urbano,
+            rischio = rischio?.takeIf { it.mezzo.corsa?.partenza != aspettata }?.let { SchedaUrbana.rischio(it) },
+            azioni = AzioniViaggio(
+                onIndietro = onIndietro,
+                onFinestrino = { alFinestrino = it },
+                onCondividi = {
+                    val testo = ViaggioConCambio.testoCondivisione(soluzione)
+                    val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
+                    runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
+                },
+                onSeLaPerdi = { i -> alternative[i]?.let(onAlternativa) },
+                onStrada = { r -> apriStrada(contesto, r.puntoDa, r.puntoA, aPiedi = r.tipo == TipoTratto.PIEDI) },
+                onCambiaStrada = {
+                    rischio?.altra?.let { altra ->
+                        cambiata = ViaggioConCambio.conStrada(soluzione, altra)
+                        viva = null
+                        rischio = null
+                    }
+                },
+                onAspetta = { aspettata = rischio?.mezzo?.corsa?.partenza },
+                onPoi = {
+                    apriMappe(contesto, NomiStazioni.bello(soluzione.destinazione) + " stazione", Percorso.PARTI_DA)
+                },
+                onSegui = {
+                    if (futuro) {
+                        val fatto = Agenda.aggiungi(app.dati, soluzione, adessoMs())
+                        Toast.makeText(contesto, Testi.t(if (fatto) Chiave.AGENDA_AGGIUNTO else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                    } else if (primo == null) {
+                        Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                    } else {
+                        // Si segue il primo treno; sceso al cambio, il servizio passa da solo a quello dopo.
+                        richiesta = ViaggioConCambio.richiesta(v, primo)
+                    }
+                },
+                onSalva = {
+                    app.orari.salvaViaggio(v, adessoMs())
                     Toast.makeText(contesto, Testi.t(Chiave.ORARIO_SALVATO), Toast.LENGTH_SHORT).show()
-                }
-            },
-        ),
-    )
+                },
+            ),
+        )
+    }
 }

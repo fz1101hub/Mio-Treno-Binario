@@ -69,9 +69,10 @@ object ControlloSempre {
         app.locali.sempreDetti = esito.detti
         val gestore = context.getSystemService(NotificationManager::class.java) ?: return
         gestore.createNotificationChannel(NotificationChannel(CANALE, Testi.t(Chiave.SEMPRE_CANALE), NotificationManager.IMPORTANCE_HIGH))
-        esito.avvisi.forEachIndexed { i, a ->
+        esito.avvisi.forEach { a ->
             val apri = PendingIntent.getActivity(
-                context, 60 + i, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, MainActivity.APRI_TRENO + a.numero).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                // Uno per treno, come la notifica: con lo stesso codice quella vecchia aprirebbe il treno nuovo.
+                context, 1_000 + a.numero, Intent(context, MainActivity::class.java).putExtra(MainActivity.APRI, MainActivity.APRI_TRENO + a.numero).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = NotificationCompat.Builder(context, CANALE)

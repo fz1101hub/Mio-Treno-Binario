@@ -92,7 +92,7 @@ data class StatoSincronizzato(
 
     companion object {
         /** Le voci «Solo su questo dispositivo»: la Sveglia, le altre funzioni che usano permessi e servizi del telefono, gli indirizzi. */
-        private val SOLO_QUI: Set<String> by lazy { PaginaFunzioni.SOLO_QUI.map { DatiUtente.FUNZIONE + it.chiave }.toSet() + DatiUtente.SVEGLIA + DatiUtente.LUOGHI + DatiUtente.INDIRIZZO_CASA }
+        private val SOLO_QUI: Set<String> by lazy { PaginaFunzioni.SOLO_QUI.map { DatiUtente.FUNZIONE + it.chiave }.toSet() + DatiUtente.SVEGLIA + DatiUtente.LUOGHI + DatiUtente.INDIRIZZO_CASA + DatiUtente.FINITO }
 
         /** [a] batte [b]? A parità di marca (non dovrebbe succedere) decide il valore, per restare deterministici. */
         fun vince(a: Voce, b: Voce): Boolean {

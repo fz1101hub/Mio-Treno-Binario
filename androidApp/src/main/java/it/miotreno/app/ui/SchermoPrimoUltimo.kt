@@ -109,6 +109,7 @@ private fun SchedaEstremoVista(s: SchedaEstremo) {
         val r = s.ritardo
         when (s.colonna) {
             ColonnaEstremo.PARTITO -> ColonnaRitardo("", Testi.t(Chiave.VOCE_PARTITO), p.testo2, larghezza = 92.dp, dimensione = 13, nota = s.nota)
+            ColonnaEstremo.SOPPRESSO -> ColonnaRitardo("", Testi.t(Chiave.SOPPRESSO).uppercase(), p.errore, larghezza = 92.dp, dimensione = 13)
             ColonnaEstremo.ADESSO -> ColonnaRitardo(
                 Testi.t(Chiave.VOCE_RITARDO), if (r != null) numeroRitardo(r) else "–", if (r != null) coloreRitardo(p, r) else p.testo2,
                 larghezza = 92.dp, dimensione = 28, nota = s.nota,

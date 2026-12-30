@@ -126,13 +126,14 @@ struct ContenutoFonti: View {
 }
 
 struct VistaFonti: View {
-    @State private var data: String?
+    @State private var fonti: [FonteDati] = []
 
     var body: some View {
-        ContenutoFonti(fonti: Fonti.shared.elenco(dataOrario: data))
+        Group { if fonti.isEmpty { StatoVuoto(caso: .attesa).frame(maxHeight: .infinity).sfondoBinario() } else { ContenutoFonti(fonti: fonti) } }
             .navigationTitle(t(.fontiDati))
             .navigationBarTitleDisplayMode(.inline)
-            .task { data = await OrarioSulTelefono.shared.data() }
+            // L'orario può essere ancora da leggere: non dal main.
+            .task { fonti = await OrarioSulTelefono.shared.fonti() }
     }
 }
 

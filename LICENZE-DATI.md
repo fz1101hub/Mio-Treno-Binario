@@ -49,7 +49,7 @@ lato lo calcolano loro sulla forma del terreno: case, alberi e barriere non ci s
 | Bologna e Ferrara (TPER, Marconi Express) | CC BY 3.0 IT |
 | Cagliari (CTM) | CC BY 3.0 |
 | Alto Adige (STA) | CC0 |
-| Napoli (ANM), Venezia (ACTV), Varese (CTPI), Bari (AMTAB), Catania (AMTS), Calabria (Regione), Biella e Vercelli (ATAP), tram di Padova (Busitalia Veneto) | pubblicati come dati aperti, senza una licenza scritta; si cita la fonte |
+| Napoli (ANM), Venezia (ACTV), Varese (CTPI), Bari (AMTAB), Catania (AMTS e Ferrovia Circumetnea), Calabria (Regione), Biella e Vercelli (ATAP), tram di Padova (Busitalia Veneto) | pubblicati come dati aperti, senza una licenza scritta; si cita la fonte |
 | Tutte le altre, con «(NAP CCISS)» accanto al nome in [citta.json](tools/citta/citta.json): Emilia, Romagna, Lombardia fuori Milano e Varese, Piemonte fuori Torino, Liguria fuori Genova, Verona, Padova, Veneto orientale, Friuli Venezia Giulia, Abruzzo, Molise, Campania fuori Napoli, Foggia, Trani, Taranto, Sassari, Nuoro, ARST: National Access Point CCISS (NeTEx) | dati aperti del punto di accesso nazionale (Reg. UE 2017/1926) |
 
 Le Marche ci sono nel punto di accesso nazionale, ma la Regione li pubblica come «non commerciale, non opere derivate»: qui non si usano.

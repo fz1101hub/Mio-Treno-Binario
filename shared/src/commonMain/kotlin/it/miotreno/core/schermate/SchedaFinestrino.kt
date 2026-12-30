@@ -2,6 +2,7 @@ package it.miotreno.core.schermate
 
 import it.miotreno.core.dati.DatiUtente
 import it.miotreno.core.fonti.Tappa
+import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.linee.CosaVista
 import it.miotreno.core.linee.FermataLinea
 import it.miotreno.core.linee.Finestrino
@@ -100,37 +101,62 @@ object SchedaFinestrino {
         val da = tutte.indexOfFirst { it.codice == sali }.coerceAtLeast(0)
         val fine = tutte.indexOfLast { it.codice == scendi }.let { if (it > da) it else tutte.lastIndex }
         if (fine <= da) return emptyList()
-        val ritardo = a.ritardo * MINUTO
-        fun arrivo(f: Fermata) = f.arrivoRealeMs ?: (f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs)?.plus(ritardo)
-        fun partenza(f: Fermata) = f.partenzaRealeMs ?: (f.partenzaProgrammataMs ?: f.orarioProgrammatoMs)?.plus(ritardo.coerceAtLeast(0))
-        return tutte.subList(da, fine + 1).mapNotNull { f ->
-            val arriva = arrivo(f) ?: partenza(f) ?: return@mapNotNull null
-            FermataLinea(f.codice, f.nomeBello, arriva, maxOf(arriva, partenza(f) ?: arriva))
+        // Il ritardo di ogni fermata: quello vero dove è stato rilevato, in mezzo a due rilevate il più piccolo dei due, dopo l'ultima quello di adesso. Con
+        // il ritardo di adesso anche a una fermata passata e non rilevata, il treno ci arriverebbe dopo quella che viene dopo.
+        fun vero(f: Fermata): Long? = (f.partenzaRealeMs?.let { r -> (f.partenzaProgrammataMs ?: f.orarioProgrammatoMs)?.let { r - it } })
+            ?: f.arrivoRealeMs?.let { r -> (f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs)?.let { r - it } }
+        val veri = tutte.map(::vero)
+        val ultima = veri.indexOfLast { it != null }
+        fun ritardo(i: Int): Long {
+            if (i > ultima) return a.ritardo * MINUTO
+            return veri[i] ?: listOfNotNull(veri.subList(0, i).lastOrNull { it != null }, veri.subList(i + 1, veri.size).firstOrNull { it != null }).min()
         }
+        val fuori = ArrayList<FermataLinea>()
+        for (i in da..fine) {
+            val f = tutte[i]
+            val previstoArrivo = f.arrivoProgrammatoMs ?: f.orarioProgrammatoMs ?: f.partenzaProgrammataMs
+            val previstaPartenza = f.partenzaProgrammataMs ?: f.orarioProgrammatoMs ?: f.arrivoProgrammatoMs
+            var arriva = f.arrivoRealeMs ?: previstoArrivo?.plus(ritardo(i)) ?: f.partenzaRealeMs ?: continue
+            // Prima di dove era un attimo fa non può arrivare.
+            fuori.lastOrNull()?.let { arriva = maxOf(arriva, it.partenzaMs + MINUTO / 2) }
+            val parte = f.partenzaRealeMs ?: previstaPartenza?.plus(ritardo(i).coerceAtLeast(0)) ?: arriva
+            val sosta = if (previstoArrivo != null && previstaPartenza != null) previstaPartenza - previstoArrivo else parte - arriva
+            fuori += FermataLinea(f.codice, f.nomeBello, arriva, maxOf(arriva, parte), sosta)
+        }
+        return fuori
     }
 
     /** Dall'orario sul telefono: la corsa con quel numero che parte e arriva alle ore della tappa. */
     internal fun fermate(o: Orario, t: Tappa): List<FermataLinea> {
-        val c = corsa(o, t) ?: return emptyList()
-        val da = c.fermate.indexOfFirst { it.partenzaMs?.let { ms -> kotlin.math.abs(ms - t.partenzaMs) <= MINUTO } == true }
-        val fine = c.fermate.indexOfLast { it.arrivoMs?.let { ms -> kotlin.math.abs(ms - t.arrivoMs) <= MINUTO } == true }
-        if (da < 0 || fine <= da) return emptyList()
+        val (c, da, fine) = corsa(o, t) ?: return emptyList()
         return c.fermate.subList(da, fine + 1).map { f ->
             FermataLinea(f.codice, NomiStazioni.bello(f.nome), f.arrivoMs ?: f.partenzaMs ?: 0L, f.partenzaMs ?: f.arrivoMs ?: 0L)
         }
     }
 
-    private fun corsa(o: Orario, t: Tappa): CorsaOrario? {
+    /**
+     * La corsa di una tappa, con le due fermate. Imprese diverse usano lo stesso numero, e due fermate vicine sono a un minuto l'una dall'altra: fra tutte
+     * le corse vince quella con le stazioni giuste, poi quella con le ore più vicine; partenza e arrivo devono tornare tutti e due.
+     */
+    private fun corsa(o: Orario, t: Tappa): Triple<CorsaOrario, Int, Int>? {
         val numero = t.numero ?: return null
         val d = OraRoma.daEpoch(t.partenzaMs)
         val oggi = OraRoma.giorniDaData(d.anno, d.mese, d.giorno).toInt()
+        val nomi = NomiStazioni.bello(t.origine) to NomiStazioni.bello(t.destinazione)
+        fun scarto(ms: Long?, giusto: Long, nome: String, voluto: String): Long? = ms?.let { kotlin.math.abs(it - giusto) }?.takeIf { it <= MINUTO }?.plus(if (NomiStazioni.bello(nome) == voluto) 0 else 10 * MINUTO)
+        var meglio: Triple<CorsaOrario, Int, Int>? = null
+        var minimo = Long.MAX_VALUE
         // Dopo mezzanotte il treno è quello partito ieri.
         for (g in listOf(oggi, oggi - 1)) for (k in 0 until o.corse) {
             if (o.numero(k) != numero || o.bus(k) || !o.attiva(k, g)) continue
             val c = o.corsaIntera(k, g)
-            if (c.fermate.any { it.partenzaMs?.let { ms -> kotlin.math.abs(ms - t.partenzaMs) <= MINUTO } == true }) return c
+            val da = c.fermate.indices.minByOrNull { i -> scarto(c.fermate[i].partenzaMs, t.partenzaMs, c.fermate[i].nome, nomi.first) ?: Long.MAX_VALUE } ?: continue
+            val a = c.fermate.indices.minByOrNull { i -> scarto(c.fermate[i].arrivoMs, t.arrivoMs, c.fermate[i].nome, nomi.second) ?: Long.MAX_VALUE } ?: continue
+            if (a <= da) continue
+            val quanto = (scarto(c.fermate[da].partenzaMs, t.partenzaMs, c.fermate[da].nome, nomi.first) ?: continue) + (scarto(c.fermate[a].arrivoMs, t.arrivoMs, c.fermate[a].nome, nomi.second) ?: continue)
+            if (quanto < minimo) { minimo = quanto; meglio = Triple(c, da, a) }
         }
-        return null
+        return meglio
     }
 
     // --- I calcoli ----------------------------------------------------------------------------------------------
@@ -146,7 +172,8 @@ object SchedaFinestrino {
     suspend fun perTappa(t: Tappa, a: Andamento?): FinestrinoPronto? = withContext(Dispatchers.Default) {
         val calcolo = ProssimiTreni.calcolo ?: return@withContext null
         val l = calcolo.linee ?: return@withContext null
-        val vive = a?.let { x ->
+        // La corsa di un altro giorno avrebbe la luce e i ritardi di quel giorno: allora vale l'orario.
+        val vive = a?.takeIf { ViaggiaTreno.diQuestaCorsa(it, t) }?.let { x ->
             fermate(x, x.fermate.getOrNull(trovaFermata(x.fermate, t.origine))?.codice, x.fermate.getOrNull(trovaFermata(x.fermate, t.destinazione))?.codice)
         }.orEmpty()
         pronto(l, t.sigla, vive) ?: calcolo.orario?.let { pronto(l, t.sigla, fermate(it, t)) }
@@ -304,7 +331,7 @@ object SchedaFinestrino {
             treno, tratta, posto(f), (cose.map { riga(it, it in belle) } + gallerie + inversioni).sortedBy { it.inizioMs },
             listOfNotNull(
                 buioDalle(f)?.let { Testi.t(Chiave.FINESTRINO_BUIO_DALLE, OraRoma.oraMinuti(it)) },
-                Testi.t(Chiave.FINESTRINO_PARZIALE).takeIf { !v.completo },
+                v.finoA?.let { Testi.t(Chiave.FINESTRINO_FINO_A, it) } ?: Testi.t(Chiave.FINESTRINO_PARZIALE).takeIf { !v.completo },
                 Testi.t(Chiave.VERSO_DI_MARCIA), Testi.t(Chiave.FINESTRINO_FONTI),
             ),
             uscite?.let { consiglio(f, it) },
@@ -383,8 +410,9 @@ object SchedaFinestrino {
     }
 
     /** La stazione di cui chiedere l'uscita: dove si è appena scesi, se non si sa già. Null se non è il momento. */
-    fun chiediUscita(treno: TrenoSeguito, a: Andamento, dati: DatiUtente): String? =
-        if (a.soppresso || !Seguito.sceso(a, treno)) null else Seguito.doveScendi(a, treno.scendi)?.takeIf { !Uscite(dati).segnata(it.codice) }?.nomeBello
+    fun chiediUscita(f: FinestrinoPronto?, treno: TrenoSeguito, a: Andamento, dati: DatiUtente): String? =
+        if (a.soppresso || !Seguito.sceso(a, treno)) null
+        else Seguito.doveScendi(a, treno.scendi)?.takeIf { Uscite(dati).daChiedere(it.codice, f?.visto?.rottaArrivo) }?.nomeBello
 
     /** Arrivati: si segna dov'era l'uscita, guardando il treno com'è arrivato. */
     fun segnaUscita(f: FinestrinoPronto?, treno: TrenoSeguito, a: Andamento, dati: DatiUtente, dove: Uscita) {

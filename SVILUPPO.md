@@ -35,7 +35,7 @@ Gli APK di prova sono sul ramo `apk-prova`: la versione ottimizzata, pubblicata 
 regole WorkManager e i widget si chiudono all'avvio, e se ne accorgono solo i telefoni virtuali.
 
 Per compilare in locale con gli orari dentro l'app (servono `gh` e `GITHUB_REPOSITORY=fz1101hub/Mio-Treno-Binario`):
-`bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario.bin` e
+`bash .github/scripts/orario-pubblicato.sh androidApp/src/main/assets/orario/orario.bin` (prende anche `linee.bin`) e
 `bash .github/scripts/citta-pubblicate.sh androidApp/src/main/assets/citta` (le cartelle esatte sono in `android.yml` e `ios.yml`).
 
 ## Versioni
@@ -272,7 +272,7 @@ revisione solo sulle correzioni. Le regole nuove da ricordare:
 - **Aggiornamenti a schermo.** `MentreSiVede` (Android) e `.mentreSiVede` (iPhone) sono l'unico modo di rileggere una fonte: si fermano fuori
   dalla schermata.
 - **iPhone bloccato.** `ArchivioFile.bloccato`: a telefono mai sbloccato i dati non si leggono, quindi non si scrivono.
-- **Mail del biglietto su iPhone.** L'estensione `iosApp/Condividi` legge il testo e lo lascia nel gruppo condiviso (`DatiWidget.biglietto`): i dati li scrive
+- **Mail del biglietto su iPhone.** L'estensione `iosApp/Condividi` legge il testo e lo lascia nel gruppo condiviso (`DatiWidget.lascia`, più di uno): i dati li scrive
   solo l'app, che apre «Viaggi in programma» da confermare. Su Android è l'intent `SEND` di `MainActivity`.
 - **Rilasci.** `orario-pubblicato.sh` e `citta-pubblicate.sh` fermano «Rilascio» se gli orari mancano o hanno più di dieci giorni.
 
@@ -370,9 +370,34 @@ c'erano già:
   `NomiPerSwiftTest` ferma due classi pubbliche con lo stesso nome in pacchetti diversi: su iPhone una diventa «Nome_» e l'app non si compila.
 - Trovato così: dal 26 dicembre `citta-pubblicate.sh` cancellava `orario.bin` dall'app per iPhone (su iPhone i dati stanno tutti nella stessa cartella). L'app
   lo riscaricava al primo avvio con la rete. Ora non cancella niente, e `testDatiDentroLApp` si ferma se manca uno dei file.
-- Non si sanno: le linee all'estero, la Faentina a Vaglia, Bergamo–Seriate, Apricena–San Nicandro e il traghetto dello Stretto. Lì il consiglio non compare.
+- Non si sanno: le linee all'estero, Bergamo–Seriate e il traghetto dello Stretto. Se dopo la linea si conosce di nuovo, il posto consigliato vale fino a lì, e la
+  pagina lo dice: non si sa com'è girato il treno quando riparte.
 
 Idee sconsigliate e lasciate fuori: treni affollati, avvisi sui prezzi, mappa dei treni in movimento.
+
+### Audit del 29 dicembre 2026
+
+Cinque revisioni indipendenti (core: treni e viaggi; core: orari, città e linee; Android e Wear OS; iPhone e Apple Watch; CI, testi e documenti). Ogni punto è
+stato verificato prima di correggerlo; i casi del core sono in `AuditTest`, quelli sulle linee in `LineeVereTest`. Le regole nuove da ricordare:
+
+- **Solo la corsa di quel giorno.** `andamentoDellaTappa` può dare il treno di oggi per un viaggio di domani: va bene per il percorso e i binari previsti, non per
+  ritardi, soppressioni e «Segui». Per seguire si usa `ViaggiaTreno.daSeguire`; per il resto si guarda `diQuestaCorsa`.
+- **Un treno che non ferma dove sali o dove scendi è come soppresso** (`ViaggiaTreno.salta`): prossimi treni, dettaglio, preferiti, sveglia, treno di sempre.
+- **Piano B a bordo**: se il treno finisce prima, si riparte da dove si ferma e i diritti sono quelli di un viaggio interrotto. A bordo di un treno in ritardo che arriva
+  non si propone niente.
+- **Le inversioni** (`Finestrino.strade`): in tre minuti un treno non inverte. Se le strade più corte lo farebbero invertire si cerca quella che tira dritto
+  (`Linee.dritto`, il raccordo di Pisa: `costruisci_linee.raccordi` la mette nel file), poi si prova senza la fermata, che allora è nel posto sbagliato. La
+  metropolitana (`railway=subway`) vale solo dove non c'è altro: era sempre la strada più corta, e i treni passavano sotto Milano e Torino.
+- **Il posto delle stazioni** (`POSIZIONI` e `CODICI` in `costruisci_orari.py`): una quarantina di stazioni del catalogo erano lontane dai binari o al posto di
+  un'altra. Il rapporto (`ci-risultati/orari/costruzione.txt`) elenca quelle che l'archivio mette altrove e le fermate di seguito nella stessa stazione;
+  `controlla_indice.py` avvisa se una stazione non ha posto o un treno dovrebbe volare.
+- **Testa o coda** (`Uscite`): se di una delle due volte non si sa da che parte arriva il treno non si dice niente, e si richiede.
+- **I dati pubblicati** (`ramo-di-prima.sh`): se il ramo di prima c'è ma non si legge, il lavoro si ferma. Una città che perde più di metà della rete tiene il pacchetto di prima.
+- **iPhone**: un avviso a orario suona una volta sola anche se il ritardo cresce (`segui.suonati`); «oggi» è sempre quello italiano (`Calendar.italiano`).
+- **Android**: se il sistema non lascia ripartire il servizio di «Segui», lo fa una sveglia esatta, tre volte al massimo; poi si chiede.
+
+Da decidere con Francesca, perché toccano il workflow «Rilascio»: controllare che nell'app finale ci siano gli orari e le linee, far girare i test prima di firmare, e
+fissare le azioni esterne al loro commit.
 
 ## Prossimi passi
 

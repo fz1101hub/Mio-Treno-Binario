@@ -356,7 +356,7 @@ fun SchermataMattino(
                 val tappa = t.soluzione.tratte.firstOrNull() ?: return@avvisami
                 ambito.launch {
                     val a = try {
-                        app.viaggiaTreno.andamentoDellaTappa(tappa)
+                        app.viaggiaTreno.daSeguire(tappa)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

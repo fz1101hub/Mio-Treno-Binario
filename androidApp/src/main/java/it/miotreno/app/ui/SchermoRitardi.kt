@@ -186,7 +186,7 @@ fun SchermataIndennizzo(app: MioTrenoApp, numero: Int?, corsa: String?, onIndiet
             val quando = Ritardi.quandoRicordare(adessoMs())
             conNotifiche {
                 Promemoria.programma(
-                    contesto, quando.quandoMs, numero ?: ID_INDENNIZZO,
+                    contesto, quando.quandoMs, numero?.let { 100_000 + it } ?: ID_INDENNIZZO,
                     Testi.t(Chiave.INDENNIZZO_PROMEMORIA, v.treno?.treno.orEmpty()), v.promemoria, "indennizzo",
                 )
                 ricordato = quando.testo.takeIf { notificheAttive(contesto) }

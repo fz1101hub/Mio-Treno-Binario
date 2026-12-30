@@ -1,6 +1,7 @@
 import ActivityKit
 import Foundation
 import Shared
+import UIKit
 import UserNotifications
 
 /// Segue un treno: aggiorna la Live Activity ogni minuto finché l'app è aperta, e appena la si riapre. Gli avvisi che
@@ -12,6 +13,8 @@ final class GestoreSegui {
     private static let chiaveMemoria = "segui.avvisi"
     /// Il treno per cui la Live Activity è già stata creata: se non c'è più l'hai tolta tu, e non si rifà.
     private static let chiaveAttivita = "segui.attivita"
+    /// Quando è stato programmato l'ultima volta ogni avviso di questo treno: se quell'ora è passata ha già suonato, e non si rifà anche se il ritardo cresce.
+    private static let chiaveSuonati = "segui.suonati"
 
     private var compito: Task<Void, Never>?
     /// Che cosa si è già detto del treno seguito; si salva, così un avviso non si ripete e non si perde se iOS chiude l'app.
@@ -35,10 +38,12 @@ final class GestoreSegui {
         if nuovo != nil { riprendi(ambiente: ambiente) } else { ferma() }
     }
 
-    /// Dal foglio «Segui il treno», con le scelte fatte.
-    func segui(_ treno: TrenoSeguito, ambiente: Ambiente) {
+    /// Dal foglio «Segui il treno», con le scelte fatte. Il primo giro finisce anche se il telefono si blocca subito, e se manca la rete vale
+    /// [andamento], quello che si stava guardando.
+    func segui(_ treno: TrenoSeguito, ambiente: Ambiente, andamento: Andamento? = nil) {
         comincia(treno, ambiente: ambiente)
-        riprendi(ambiente: ambiente)
+        if let andamento, ultimo(di: treno) == nil { ultimoDato = (Self.nome(treno), andamento) }
+        riprendi(ambiente: ambiente, conTempo: true)
     }
 
     /// Da Siri e dai Comandi rapidi: tutto il treno, con le scelte di partenza. Aspetta il primo giro, perché quando la
@@ -82,6 +87,7 @@ final class GestoreSegui {
     private func dimenticaMemoria() {
         controllo = nil
         UserDefaults.standard.removeObject(forKey: Self.chiaveMemoria)
+        UserDefaults.standard.removeObject(forKey: Self.chiaveSuonati)
     }
 
     private func ferma() {
@@ -91,7 +97,7 @@ final class GestoreSegui {
     }
 
     /// Da chiamare all'avvio e quando l'app torna in primo piano.
-    func riprendi(ambiente: Ambiente) {
+    func riprendi(ambiente: Ambiente, conTempo: Bool = false) {
         compito?.cancel()
         guard ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil else {
             compito = nil
@@ -101,8 +107,19 @@ final class GestoreSegui {
             return
         }
         compito = Task { @MainActor in
+            // Il tempo per finire il primo giro, se intanto l'app va in background.
+            var tempo = UIBackgroundTaskIdentifier.invalid
+            func finito() {
+                guard tempo != .invalid else { return }
+                UIApplication.shared.endBackgroundTask(tempo)
+                tempo = .invalid
+            }
+            if conTempo { tempo = UIApplication.shared.beginBackgroundTask { finito() } }
+            defer { finito() }
             while !Task.isCancelled {
-                guard await self.aggiornaUnaVolta(ambiente: ambiente) else { break }
+                let ancora = await self.aggiornaUnaVolta(ambiente: ambiente)
+                finito()
+                guard ancora else { break }
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         }
@@ -124,7 +141,13 @@ final class GestoreSegui {
     /// Un giro di aggiornamento; restituisce false quando non c'è più niente da seguire.
     func aggiornaUnaVolta(ambiente: Ambiente) async -> Bool {
         guard let richiesto = ambiente.dati.trenoSeguito(adessoMs: adesso()) else { return false }
-        guard let a = try? await Seguito.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, treno: richiesto) else { return true } // rete assente: si riprova al giro dopo
+        guard let a = try? await Seguito.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, treno: richiesto) else {
+            // Senza rete si riprova al giro dopo; intanto una sveglia accesa o spenta adesso vale subito, sull'ultimo dato avuto.
+            if !Task.isCancelled, let treno = ambiente.dati.trenoSeguito(adessoMs: adesso()), Self.nome(treno) == Self.nome(richiesto) {
+                if let a = ultimo(di: treno) { await programmaAvvisi(treno: treno, andamento: a, scattati: [], ambiente: ambiente) } else { togliSpenti(treno) }
+            }
+            return true
+        }
         // Mentre si aspettava la risposta si può aver smesso di seguirlo, o cambiato treno.
         guard !Task.isCancelled, let treno = ambiente.dati.trenoSeguito(adessoMs: adesso()), Self.nome(treno) == Self.nome(richiesto)
         else { return ambiente.dati.trenoSeguito(adessoMs: adesso()) != nil }
@@ -133,7 +156,7 @@ final class GestoreSegui {
         let c = memoria(di: treno)
         // Quelli a orario arrivano da soli, dalle notifiche programmate; se il treno ha recuperato e l'ora è già passata, si
         // mandano adesso (programmaAvvisi).
-        let aOrario: [TipoAvvisoSeguito] = [.partenza, .uscire, .arrivo, .sveglia]
+        let aOrario: [TipoAvvisoSeguito] = [.partenza, .uscire, .arrivo, .sveglia, .finestrino]
         let tutti = (try? await c.controllaConCambio(viaggiaTreno: ambiente.viaggiaTreno, a: a, treno: treno, adessoMs: adesso())) ?? []
         // La coincidenza può aver chiesto alla rete: nel frattempo si può aver smesso.
         guard !Task.isCancelled, ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome) == Self.nome(treno) else {
@@ -173,7 +196,7 @@ final class GestoreSegui {
             return false
         }
         if let piu = Seguito.shared.prolunga(treno: treno, a: a) { ambiente.dati.segui(treno: piu) }
-        await programmaAvvisi(treno: treno, andamento: a, scattati: scattati)
+        await programmaAvvisi(treno: treno, andamento: a, scattati: scattati, ambiente: ambiente)
         return true
     }
 
@@ -191,17 +214,44 @@ final class GestoreSegui {
         SvegliaFermata.togli()
     }
 
-    private func programmaAvvisi(treno: TrenoSeguito, andamento a: Andamento, scattati: [AvvisoSeguito]) async {
+    /// Senza nessun dato del treno (app riaperta senza rete): almeno quello che si è spento non deve suonare.
+    private func togliSpenti(_ treno: TrenoSeguito) {
+        guard !treno.opzioni.sveglia else { return }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.ripetizioni.map { Self.idNotifica(AvvisiProgrammati.shared.SVEGLIA) + $0 })
+        SvegliaFermata.togli()
+    }
+
+    /// L'ora in cui è stato programmato ogni avviso di [treno], dall'ultimo giro.
+    private func programmati(_ treno: TrenoSeguito) -> [String: Double] {
+        let tutti = UserDefaults.standard.dictionary(forKey: Self.chiaveSuonati)
+        guard tutti?["treno"] as? String == Self.nome(treno) else { return [:] }
+        return tutti?["ore"] as? [String: Double] ?? [:]
+    }
+
+    /// Un posto da vedere si riconosce dal nome (il numero cambia man mano che si va avanti), gli altri avvisi dal loro id.
+    private static func quale(_ avviso: AvvisoProgrammato) -> String { avviso.tipo == .finestrino ? "vista " + avviso.titolo : avviso.id }
+
+    private func programmaAvvisi(treno: TrenoSeguito, andamento a: Andamento, scattati: [AvvisoSeguito], ambiente: Ambiente) async {
+        // Mentre si aspetta iOS si può smettere di seguirlo: allora non si programma più niente.
+        func ancora() -> Bool { ambiente.dati.trenoSeguito(adessoMs: adesso()).map(Self.nome) == Self.nome(treno) }
         let centro = UNUserNotificationCenter.current()
         // «Avvisi su questo iPhone» spento: qui non arriva niente, tranne la sveglia di fermata, che è una scelta fatta per
         // questo treno.
         let panorami = treno.opzioni.finestrino ? (try? await SchedaFinestrino.shared.programmati(treno: treno, a: a, adessoMs: adesso())) ?? [] : []
-        let avvisi = (AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()) + panorami).filter { Locali.avvisi || $0.tipo == .sveglia }
+        guard ancora() else { return }
+        var ore = programmati(treno)
+        let ora = Double(adesso())
+        // Spenta e riaccesa, la sveglia vale di nuovo.
+        if !treno.opzioni.sveglia { ore[AvvisiProgrammati.shared.SVEGLIA] = nil }
+        let tutti = (AvvisiProgrammati.shared.per(a: a, treno: treno, adessoMs: adesso()) + panorami).filter { Locali.avvisi || $0.tipo == .sveglia }
+        let sveglia = tutti.first { $0.tipo == .sveglia }
+        // Suonato una volta, basta: se il ritardo cresce la sua ora torna nel futuro, ma chi lo doveva sapere lo sa già.
+        let avvisi = tutti.filter { a in ore[Self.quale(a)].map { $0 > ora } ?? true }
         // La sveglia di fermata: di sistema se iOS lo permette, altrimenti notifiche ripetute.
-        let sveglia = avvisi.first { $0.tipo == .sveglia }
         let chi = "\(Self.nome(treno))-\(Seguito.shared.doveScendi(a: a, codice: treno.scendi)?.codice ?? "")"
         let diSistema = await SvegliaFermata.imposta(chi: chi, quandoMs: sveglia?.quandoMs, titolo: sveglia?.titolo ?? scattati.first { $0.tipo == .sveglia }?.titolo ?? "",
             accesa: treno.opzioni.sveglia && !a.soppresso, scattata: scattati.contains { $0.tipo == .sveglia })
+        guard ancora() else { return SvegliaFermata.togli() }
 
         var servono: [(String, AvvisoProgrammato, Int64)] = []
         for avviso in avvisi {
@@ -224,7 +274,13 @@ final class GestoreSegui {
         centro.removePendingNotificationRequests(withIdentifiers: Self.tuttiGliId.filter { !tenuti.contains($0) })
         let permesso = await centro.notificationSettings().authorizationStatus
         guard permesso == .authorized || permesso == .provisional else { return }
-        for avviso in persi { await notifica(avviso, apri: "inViaggio") }
+        guard ancora() else { return togliAvvisi() }
+        for avviso in persi {
+            ore[avviso.tipo.name.lowercased()] = ora
+            await notifica(avviso, apri: "inViaggio")
+        }
+        for avviso in avvisi where !(avviso.tipo == .sveglia && diSistema) { ore[Self.quale(avviso)] = Double(avviso.quandoMs) }
+        UserDefaults.standard.set(["treno": Self.nome(treno), "ore": ore] as [String: Any], forKey: Self.chiaveSuonati)
         for (id, avviso, quando) in servono {
             let contenuto = UNMutableNotificationContent()
             contenuto.title = avviso.titolo
@@ -239,6 +295,7 @@ final class GestoreSegui {
                 identifier: id, content: contenuto, trigger: UNTimeIntervalNotificationTrigger(timeInterval: tra, repeats: false)
             ))
         }
+        if !ancora() { togliAvvisi() }
     }
 
     // MARK: - Live Activity

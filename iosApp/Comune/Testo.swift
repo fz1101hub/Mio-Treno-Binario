@@ -24,6 +24,17 @@ extension GravitaRitardo {
 
 func adesso() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
+extension Calendar {
+    /// Il calendario dei treni: con il telefono in un altro fuso, «oggi» resta quello italiano.
+    static let italiano: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.locale = Calendar.current.locale
+        c.firstWeekday = Calendar.current.firstWeekday
+        c.timeZone = TimeZone(identifier: "Europe/Rome") ?? .current
+        return c
+    }()
+}
+
 /// La lingua scelta solo per Mio Treno in Impostazioni di iOS («English»); nil se è quella dell'iPhone.
 func linguaScelta() -> String? {
     guard let dominio = Bundle.main.bundleIdentifier.flatMap({ UserDefaults.standard.persistentDomain(forName: $0) }),
@@ -116,10 +127,22 @@ enum DatiWidget {
     /// Da chiamare nei widget e sull'orologio prima di cercare i treni.
     static func usaSoluzioni() { ProssimiTreni.shared.calcolo = CalcoloSalvato(testo: soluzioni()) }
 
-    /// La conferma del biglietto condivisa da un'altra app (estensione Condividi), finché l'app non la prende.
-    static var biglietto: String? {
-        get { UserDefaults(suiteName: gruppo)?.string(forKey: "biglietto.condiviso") }
-        set { UserDefaults(suiteName: gruppo)?.set(newValue, forKey: "biglietto.condiviso") }
+    /// Le conferme di biglietti condivise da un'altra app (estensione Condividi), finché l'app non le prende: andata e ritorno possono arrivare una
+    /// dopo l'altra.
+    private static let chiaveBiglietti = "biglietti.condivisi"
+
+    static func lascia(biglietto: String) {
+        guard let archivio = UserDefaults(suiteName: gruppo) else { return }
+        let altri = (archivio.stringArray(forKey: chiaveBiglietti) ?? []).filter { $0 != biglietto }
+        archivio.set(Array((altri + [biglietto]).suffix(8)), forKey: chiaveBiglietti)
+    }
+
+    /// Il primo da leggere, tolto dall'elenco.
+    static func prendiBiglietto() -> String? {
+        guard let archivio = UserDefaults(suiteName: gruppo), var tutti = archivio.stringArray(forKey: chiaveBiglietti), !tutti.isEmpty else { return nil }
+        let primo = tutti.removeFirst()
+        archivio.set(tutti, forKey: chiaveBiglietti)
+        return primo
     }
 
     /// Salva la stazione del widget; restituisce true se è cambiata.

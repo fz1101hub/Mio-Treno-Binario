@@ -80,11 +80,28 @@ class Linee private constructor(
      */
     fun percorso(da: String, a: String, veloce: Boolean): PercorsoLinea? {
         val quale = Triple(da, a, veloce)
-        if (quale in fatti) return fatti[quale]
+        // Una lettura sola: intanto un altro thread può mettere al suo posto una mappa che questa voce non ce l'ha.
+        val note = fatti
+        if (quale in note) return note[quale]
         return cerca(da, a, veloce).also { fatti = fatti + (quale to it) }
     }
 
-    private fun cerca(da: String, a: String, veloce: Boolean): PercorsoLinea? {
+    /**
+     * La strada da [da] ad [a] di un treno che a [da] è arrivato con [prima] e tira dritto: a Pisa chi va da Genova a Livorno esce dall'altra parte e fa
+     * il giro del raccordo. null se senza invertire non si arriva.
+     */
+    internal fun dritto(prima: PercorsoLinea, da: String, a: String, veloce: Boolean): PercorsoLinea? = cerca(da, a, veloce, direzioneFine(stato(prima.passi.last())))
+
+    /** Lo stesso, ma è la strada prima della fermata che cambia: da [da] ad [a], per ripartire dritto con [dopo]. */
+    internal fun drittoPrima(da: String, a: String, dopo: PercorsoLinea, veloce: Boolean): PercorsoLinea? =
+        cerca(a, da, veloce, (direzioneInizio(stato(dopo.passi.first())) + 128) % 256)?.let { p ->
+            PercorsoLinea(p.passi.asReversed().map { TrattoPercorso(it.tratto, !it.alContrario) }, p.metri, p.secondi)
+        }
+
+    private fun stato(p: TrattoPercorso) = p.tratto * 2 + if (p.alContrario) 1 else 0
+
+    /** Con [verso] il treno parte solo in quella direzione. */
+    private fun cerca(da: String, a: String, veloce: Boolean, verso: Double? = null): PercorsoLinea? {
         val partenze = stazioni[da] ?: return null
         val arrivi = stazioni[a]?.toHashSet() ?: return null
         val costo = DoubleArray(tratti.size * 2) { Double.MAX_VALUE }
@@ -93,6 +110,7 @@ class Linee private constructor(
         val coda = Coda()
         fun secondi(stato: Int) = tratti[stato shr 1].let { if (veloce) it.secondiVeloce else it.secondi }
         for (n in partenze) for (s in uscite[n]) {
+            if (verso != null && angolo(direzioneInizio(s), verso) > SVOLTA_MASSIMA) continue
             val c = secondi(s)
             if (c < costo[s]) { costo[s] = c; coda.metti(c, s) }
         }
@@ -120,14 +138,11 @@ class Linee private constructor(
         }
     }
 
-    internal fun rottaFinale(p: TrattoPercorso): Int = direzioneFine(p.tratto * 2 + if (p.alContrario) 1 else 0).toInt()
+    internal fun rottaFinale(p: TrattoPercorso): Int = direzioneFine(stato(p)).toInt()
 
     /** Fra due percorsi uno dopo l'altro il treno riparte da dove è arrivato: a Milano Centrale, a Firenze, a Roma Termini. */
-    internal fun inverte(prima: PercorsoLinea, dopo: PercorsoLinea): Boolean {
-        val s = prima.passi.last().let { it.tratto * 2 + if (it.alContrario) 1 else 0 }
-        val v = dopo.passi.first().let { it.tratto * 2 + if (it.alContrario) 1 else 0 }
-        return angolo(direzioneInizio(v), direzioneFine(s)) > INVERSIONE
-    }
+    internal fun inverte(prima: PercorsoLinea, dopo: PercorsoLinea): Boolean =
+        angolo(direzioneInizio(stato(dopo.passi.first())), direzioneFine(stato(prima.passi.last()))) > INVERSIONE
 
     /** Una coda con priorità piccola: qui non c'è quella di Java. */
     private class Coda {

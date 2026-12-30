@@ -30,7 +30,8 @@ non vanno mai scritte nei file, nelle issue o in chat.
      vuole una descrizione, che cosa succede se si interrompe (gli avvisi di ritardo e binario arrivano tardi) e un **video**
      che mostri «Segui» dal tocco alla notifica.
    - **Posizione** solo mentre si usa l'app: stazione e fermate vicine, viaggio da dove sei e «Indirizzi e mezzi pubblici», minuti a piedi e Quando
-     uscire, Arrivo in stazione, Stima, sveglia di fermata, stazioni vicine su Android Auto. Nessuna posizione in background.
+     uscire, Arrivo in stazione, «Su che treno sono?», Stima, sveglia di fermata, stazioni vicine su Android Auto. Nessuna posizione in
+     background.
    - **Calendario** in sola lettura: funzione Calendario.
    - **Sicurezza dei dati**: nessun dato raccolto né condiviso con noi. Il testo degli indirizzi (Google) e la voce di «Detta»
      (servizio vocale) li elabora il telefono su richiesta di chi usa l'app: la tabella da cui copiare è in [PRIVACY.md](PRIVACY.md).

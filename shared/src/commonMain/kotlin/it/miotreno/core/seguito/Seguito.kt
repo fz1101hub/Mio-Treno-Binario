@@ -2,6 +2,7 @@ package it.miotreno.core.seguito
 
 import it.miotreno.core.fonti.ViaggiaTreno
 import it.miotreno.core.modello.Andamento
+import it.miotreno.core.modello.Binari
 import it.miotreno.core.modello.Fermata
 import it.miotreno.core.modello.NomiStazioni
 import it.miotreno.core.modello.NomiTreni
@@ -391,12 +392,15 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
     }
 
     private fun controllaBinario(sigla: String, f: Fermata?, salito: Boolean): AvvisoSeguito? {
-        val prima = memoria.binario
-        val adesso = f?.binario
+        // Con «X» ViaggiaTreno dice che è ancora da decidere.
+        fun deciso(b: String?) = b?.takeIf { it.trim().uppercase() != "X" }
+        val prima = deciso(memoria.binario)
+        val adesso = deciso(f?.binario)
         val stessa = f != null && f.codice == memoria.fermata
         // Alla stessa fermata un binario che sparisce per un momento non si dimentica.
         memoria = memoria.copy(fermata = f?.codice, binario = if (stessa) adesso ?: prima else adesso)
-        if (!stessa || adesso == null || adesso == prima) return null
+        // «IV» e «4», «1» e «1 EST»: lo stesso binario scritto in due modi.
+        if (!stessa || adesso == null || prima != null && Binari.stesso(prima, adesso)) return null
         if (prima == null) {
             // Nelle grandi stazioni il binario esce all'ultimo: a chi deve salire si dice appena c'è. A bordo si dice con l'arrivo.
             if (salito) return null
@@ -455,7 +459,15 @@ class ControlloAvvisi private constructor(private var memoria: MemoriaAvvisi) {
                 null
             }
         } ?: 0
-        return controlla(a, treno, adessoMs, ritardo.coerceAtLeast(0)) + viste(a, treno, adessoMs)
+        // I posti da vedere sono un di più: se qualcosa va storto gli avvisi già trovati non si perdono.
+        val viste = try {
+            viste(a, treno, adessoMs)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+        return controlla(a, treno, adessoMs, ritardo.coerceAtLeast(0)) + viste
     }
 
     /** «I posti più belli»: poco prima, una volta per posto. */

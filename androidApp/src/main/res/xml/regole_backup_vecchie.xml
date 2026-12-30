@@ -7,4 +7,5 @@
     <exclude domain="sharedpref" path="sveglie.xml" />
     <exclude domain="sharedpref" path="widget_tratta.xml" />
     <exclude domain="sharedpref" path="orario.xml" />
+    <exclude domain="sharedpref" path="promemoria.xml" />
 </full-backup-content>

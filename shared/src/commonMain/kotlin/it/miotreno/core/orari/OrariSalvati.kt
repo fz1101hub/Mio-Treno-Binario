@@ -4,6 +4,7 @@ import it.miotreno.core.fonti.Soluzione
 import it.miotreno.core.modello.Andamento
 import it.miotreno.core.modello.RigaTabellone
 import it.miotreno.core.modello.Stazione
+import it.miotreno.core.risultati.SoluzioneViva
 import it.miotreno.core.modello.TipoTabellone
 import it.miotreno.core.schermate.SchedaUrbana
 import it.miotreno.core.sincro.Archivio
@@ -131,6 +132,15 @@ class OrariSalvati(private val archivio: Archivio) {
                 salvatoMs = adessoMs, da = da, a = a, soluzioni = soluzioni,
             ),
         )
+    }
+
+    /** Un viaggio aperto da qualunque pagina: le stazioni sono le sue, non quelle dell'ultima ricerca. */
+    fun salvaViaggio(v: SoluzioneViva, adessoMs: Long): OrarioSalvato {
+        val s = v.soluzione
+        // Con «Indirizzi e mezzi pubblici» si parte e si arriva dove dice il viaggio.
+        val da = Stazione(v.tratti.firstOrNull()?.codicePartenza.orEmpty(), s.tratte.firstOrNull()?.origine.takeIf { s.prima.isEmpty() } ?: s.origine)
+        val a = Stazione(v.tratti.lastOrNull()?.codiceArrivo.orEmpty(), s.tratte.lastOrNull()?.destinazione.takeIf { s.dopo.isEmpty() } ?: s.destinazione)
+        return salvaSoluzioni(da, a, listOf(s), adessoMs)
     }
 
     fun salvaTabellone(stazione: Stazione, tipo: TipoTabellone, righe: List<RigaTabellone>, adessoMs: Long): OrarioSalvato {

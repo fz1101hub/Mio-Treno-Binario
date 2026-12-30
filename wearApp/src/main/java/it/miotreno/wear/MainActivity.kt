@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -71,15 +74,23 @@ private val Rosso = Color(0xFFFFB4AB)
 private val Verde = Color(0xFF7EE2B0)
 
 class MainActivity : ComponentActivity() {
+    /** Quante volte si è toccato «Segui» nel riquadro: ogni tocco ricomincia da lì, anche con l'app già aperta. */
+    private var tocchi by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(SEGUI, false)) tocchi++
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Testi.lingua = Lingua.daCodice(Locale.getDefault().language)
         Testi.unisciNumeri = true
         val app = application as MioTrenoWear
-        val segui = savedInstanceState == null && intent?.getBooleanExtra(SEGUI, false) == true
+        if (savedInstanceState == null && intent?.getBooleanExtra(SEGUI, false) == true) tocchi = 1
         setContent {
             MaterialTheme(colors = coloriOrologio) {
-                AppOrologio(app, segui)
+                key(tocchi) { AppOrologio(app, tocchi > 0) }
             }
         }
     }

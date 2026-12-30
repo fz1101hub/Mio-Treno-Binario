@@ -154,7 +154,7 @@ class LineeTest {
         val l = lineeDiProva()
         val v = assertNotNull(Finestrino.calcola(l, "REG", listOf(fermata("ALFA", ms(11)), FermataLinea("BETA", "Beta", ms(11, 40), ms(11, 50)), fermata("GAMMA", ms(12, 20)))))
         assertEquals(listOf("Beta"), v.inversioni.map { it.stazione })
-        assertTrue(v.girato && v.completo)
+        assertTrue(v.girato == true && v.completo)
         // Una fermata sconosciuta in mezzo non ferma il calcolo, ma si dice che manca un pezzo.
         assertFalse(assertNotNull(Finestrino.calcola(l, "REG", listOf(fermata("ALFA", ms(11)), fermata("DELTA", ms(11, 20)), fermata("BETA", ms(11, 40))))).completo)
         assertNull(Finestrino.calcola(l, "REG", listOf(fermata("DELTA", ms(11)), fermata("ALFA", ms(12)))))
@@ -214,7 +214,13 @@ class LineeTest {
         assertEquals(Uscita.CODA, u.doveSalire("BETA", 130, false)) // arrivando dall'altra parte
         assertEquals(Uscita.CODA, u.doveSalire("BETA", 250, true)) // il treno si gira per strada
         assertEquals(Uscita.TESTA, u.doveSalire("BETA", 130, true))
-        assertEquals(Uscita.TESTA, u.doveSalire("BETA", null, false))
+        // Senza sapere da che parte arriva, o come si gira per strada, testa e coda si potrebbero scambiare: non si dice.
+        assertNull(u.doveSalire("BETA", null, false))
+        assertNull(u.doveSalire("BETA", 3, null))
+        u.segna("GAMMA", Uscita.TESTA, null)
+        assertNull(u.doveSalire("GAMMA", 10, false))
+        assertEquals(Uscita.TESTA, u.doveSalire("GAMMA", null, false))
+        assertTrue(u.daChiedere("GAMMA", 10) && !u.daChiedere("GAMMA", null) && !u.daChiedere("BETA", 3) && u.daChiedere("DELTA", 3))
         u.segna("BETA", Uscita.CENTRO, 0)
         assertEquals(Uscita.CENTRO, u.doveSalire("BETA", 130, false))
         val f = pronto(lineeDiProva(), fermata("ALFA", ms(11)), fermata("BETA", ms(11, 40)))

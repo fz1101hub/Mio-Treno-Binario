@@ -172,7 +172,9 @@ struct VistaDettaglio: View {
         if let tappa = soluzione.tratte.first {
             let a = dati?.andamento
             let futuro = Agenda.shared.futuro(partenzaMs: tappa.partenzaMs, adessoMs: adesso())
-            let seguito = !futuro && Seguiti.questo(a, ambiente)
+            // Si segue solo la corsa di quel giorno: quella di oggi non è il treno di domani mattina.
+            let giusta = dati?.daSeguire
+            let seguito = !futuro && Seguiti.questo(giusta, ambiente)
             let vista = finestrino.map { SchedaFinestrino.shared.pagina(f: $0, t: tappa, dati: ambiente.dati) }
             ContenutoDettaglio(
                 d: SchedaDettaglioKt.datiDettaglio(
@@ -186,8 +188,8 @@ struct VistaDettaglio: View {
                         messaggio = t(Agenda.shared.aggiungi(dati: ambiente.dati, s: soluzione, adessoMs: adesso()) ? .agendaAggiunto : .trenoNonTrovato)
                     } else if seguito {
                         GestoreSegui.shared.smetti(ambiente: ambiente)
-                    } else if let a {
-                        richiesta = RichiestaSegui.companion.perTappa(tappa: tappa, a: a)
+                    } else if let giusta {
+                        richiesta = RichiestaSegui.companion.perTappa(tappa: tappa, a: giusta)
                     } else {
                         // La notte ViaggiaTreno non ha ancora i treni della mattina: intanto va nei viaggi in programma.
                         let fatto = tappa.partenzaMs > adesso() && Agenda.shared.aggiungi(dati: ambiente.dati, s: soluzione, adessoMs: adesso())
@@ -437,8 +439,7 @@ struct VistaViaggio: View {
                 }
             },
             onSalva: {
-                guard let da, let a else { return }
-                _ = ambiente.orari.salvaSoluzioni(da: da, a: a, soluzioni: [viaggio], adessoMs: adesso())
+                _ = ambiente.orari.salvaViaggio(v: viva, adessoMs: adesso())
                 messaggio = t(.orarioSalvato)
             }
         )

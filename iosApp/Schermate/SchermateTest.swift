@@ -215,6 +215,7 @@ final class SchermateTest: XCTestCase {
             viaggio("4", "IC", ["S05043", "S07113"]), viaggio("5", "REG", ["S08409", "S08217", "S08209"]),
         ]
         guard let italia = try await SchedaItalia.shared.pagina(viaggi: viaggi, anno: 2026) else { return XCTFail("le linee non si leggono") }
+        XCTAssertNotNil(italia.percento, "nessun viaggio è finito sulle linee")
         dentro("iOS-Italia", "Il tuo 2026") {
             ContenutoAnno(
                 p: PaginaAnno(

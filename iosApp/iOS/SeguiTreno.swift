@@ -130,7 +130,7 @@ struct FoglioSegui: View {
     private func avvia() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .timeSensitive])
         if opzioni.sveglia { await SvegliaFermata.chiediPermesso() }
-        GestoreSegui.shared.segui(treno, ambiente: ambiente)
+        GestoreSegui.shared.segui(treno, ambiente: ambiente, andamento: richiesta.andamento)
         chiudi()
     }
 }
@@ -157,6 +157,8 @@ struct ContenutoInViaggio: View {
     var onUscita: (Uscita) -> Void = { _ in }
     /// Arrivato: non si segue più, resta in vista per un'ora.
     var finito = false
+    /// Sotto la sveglia: le notifiche sono spente, quindi non suonerebbe.
+    var avviso: AnyView?
 
     var body: some View {
         Schermata(spazio: 12) {
@@ -191,6 +193,7 @@ struct ContenutoInViaggio: View {
                     RigaInterruttore(titolo: stima.titolo, sotto: stima.sotto, acceso: $stimaAccesa)
                     RigaInterruttore(titolo: t(.svegliaPrimaDi, v.scendi), sotto: t(.svegliaPrimaSotto), acceso: $sveglia)
                 }
+                if sveglia, let avviso { avviso }
             }
             if !v.fermate.isEmpty {
                 VStack(spacing: 0) {
@@ -231,7 +234,8 @@ struct ContenutoInViaggio: View {
             if !v.soppresso { Text(t(.ufficiale)).font(.caption2) }
         }
         .foregroundStyle(tono.colore)
-        .frame(width: 84)
+        .padding(.horizontal, 6)
+        .frame(minWidth: 84)
         .frame(maxHeight: .infinity)
         .padding(.vertical, 8)
         .background(tono.sfondo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -277,7 +281,7 @@ struct VistaInViaggio: View {
                     v: v,
                     stima: SchedaSeguiKt.testoStima(treno: treno, a: a, minuti: minuti.map { KotlinInt(int: $0) }),
                     stimaAccesa: Binding(get: { treno.opzioni.stima }, set: { cambia(treno.opzioni.conStima(accesa: $0), treno) }),
-                    sveglia: Binding(get: { treno.opzioni.sveglia }, set: { cambia(treno.opzioni.con(quale: .sveglia, acceso: $0), treno) }),
+                    sveglia: Binding(get: { treno.opzioni.sveglia }, set: { accendi(sveglia: $0, treno) }),
                     pianoB: ambiente.dati.attiva(funzione: .pianoB) ? SchedaPianoB.shared.invito(treno: treno, a: a) : nil,
                     onPianoB: { alternative = SchedaPianoB.shared.indirizzo(treno: treno, a: a) },
                     messaggio: Seguito.shared.messaggio(treno: treno, a: a),
@@ -287,7 +291,7 @@ struct VistaInViaggio: View {
                         SchedaFinestrino.shared.segnaUscita(f: finestrino, treno: treno, a: a, dati: ambiente.dati, dove: dove)
                         withAnimation(.snappy) { segnata = (stazione ?? "", dove) }
                     },
-                    finito: finito != nil
+                    finito: finito != nil, avviso: AnyView(RiquadroNotificheSpente())
                 )
                 .navigationDestination(isPresented: $alFinestrino) {
                     if let f = finestrino { VistaFinestrino(p: SchedaFinestrino.shared.pagina(f: f, treno: treno, a: a, dati: ambiente.dati)) }
@@ -316,8 +320,30 @@ struct VistaInViaggio: View {
             }
         }
         .refreshable { await carica() }
-        .mentreSiVede(treno?.sigla, ogni: 60) { await carica() }
+        // Un altro treno (il secondo di un viaggio con cambio, o uno nuovo): di quello di prima non resta niente.
+        .onChange(of: chi) {
+            andamento = nil
+            errore = false
+            minuti = nil
+            finestrino = nil
+            adessoFuori = nil
+            segnata = nil
+        }
+        .mentreSiVede(chi, ogni: 60) { await carica() }
         .task(id: "\(treno?.opzioni.stima ?? false)-\(andamento?.ultimoRilevamentoMs?.int64Value ?? 0)") { await stima() }
+    }
+
+    private var chi: String? { treno.map { "\($0.numero)-\($0.dataPartenzaMs)" } }
+
+    /// Accendendola si chiedono i permessi: senza, su un treno seguito da Siri o dall'orologio, non suonerebbe.
+    private func accendi(sveglia accesa: Bool, _ treno: TrenoSeguito) {
+        cambia(treno.opzioni.con(quale: .sveglia, acceso: accesa), treno)
+        guard accesa, anteprima == nil else { return }
+        Task {
+            await Permessi.notifiche()
+            await SvegliaFermata.chiediPermesso()
+            if let seguito = ambiente.dati.trenoSeguito(adessoMs: adesso()), seguito.opzioni.sveglia { GestoreSegui.shared.segui(seguito, ambiente: ambiente) }
+        }
     }
 
     private func cambia(_ opzioni: OpzioniSegui, _ treno: TrenoSeguito) {
@@ -327,10 +353,13 @@ struct VistaInViaggio: View {
 
     private func carica() async {
         guard let treno else { return }
+        let prima = chi
         // In galleria: l'ultimo dato avuto da chi segue il treno.
         if andamento == nil { andamento = GestoreSegui.shared.ultimo(di: treno) }
         do {
-            andamento = try await Seguito.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, treno: treno)
+            let nuovo = try await Seguito.shared.andamento(viaggiaTreno: ambiente.viaggiaTreno, treno: treno)
+            guard chi == prima else { return }
+            andamento = nuovo
             errore = false
         } catch {
             if !Task.isCancelled { errore = true }
@@ -339,7 +368,7 @@ struct VistaInViaggio: View {
 
     /// La stazione di cui chiedere dov'era l'uscita, appena scesi.
     private func daChiedere(_ treno: TrenoSeguito, _ a: Andamento) -> String? {
-        anteprima == nil ? SchedaFinestrino.shared.chiediUscita(treno: treno, a: a, dati: ambiente.dati) : nil
+        anteprima == nil ? SchedaFinestrino.shared.chiediUscita(f: finestrino, treno: treno, a: a, dati: ambiente.dati) : nil
     }
 
     /// Prima di salire: «Sali in testa».

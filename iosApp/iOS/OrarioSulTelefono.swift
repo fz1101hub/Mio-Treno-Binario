@@ -160,6 +160,12 @@ final class OrarioSulTelefono: @unchecked Sendable {
         }
     }
 
+    /// «Fonti dei dati», con il giorno dell'orario in uso.
+    func fonti() async -> [FonteDati] {
+        let giorno = await data()
+        return await Task.detached { Fonti.shared.elenco(dataOrario: giorno) }.value
+    }
+
     private static let settimana: TimeInterval = 7 * 24 * 3600
 
     /// Una volta a settimana (due con una rete a consumo) guarda se su GitHub c'è un orario più nuovo e, se c'è e

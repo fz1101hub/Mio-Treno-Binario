@@ -165,7 +165,7 @@ struct VistaPianoB: View {
     private func segui(_ treno: ProssimoTreno) async {
         guard let tappa = treno.soluzione.tratte.first else { return }
         do {
-            guard let a = try await ambiente.viaggiaTreno.andamentoDellaTappa(tappa: tappa) else {
+            guard let a = try await ambiente.viaggiaTreno.daSeguire(tappa: tappa) else {
                 messaggio = t(.trenoOggiNo)
                 return
             }

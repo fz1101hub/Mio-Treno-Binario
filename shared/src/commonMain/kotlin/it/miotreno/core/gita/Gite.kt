@@ -40,6 +40,8 @@ data class Meta(
 ) {
     /** I minuti che restano là. */
     val permanenza: Int get() = ((ritorno.parteMs - andata.arrivaMs) / 60_000L).toInt()
+    /** Quanto ci mette il treno dell'andata, che non è sempre il più veloce. */
+    val minutiAndata: Int get() = ((andata.arrivaMs - andata.parteMs) / 60_000L).toInt()
 }
 
 /** Un posto a metà strada: [mia] è il viaggio di chi usa l'app, [altra] quello dell'altra persona. */
@@ -112,6 +114,8 @@ object Gite {
             if (ritorno.second - andata.third < PERMANENZA_MINUTI || nodo.codice.isEmpty()) return@mapNotNull null
             // I posti di servizio e gli aeroporti non sono mete.
             if (NON_METE.any { it in nodo.nome.uppercase() }) return@mapNotNull null
+            // Di qualche stazione non si sa dov'è: potrebbe essere quella accanto.
+            if (nodo.latitudine == 0.0 && nodo.longitudine == 0.0) return@mapNotNull null
             val metri = ReteUrbana.metri(punto, Punto(nodo.latitudine, nodo.longitudine))
             if (metri < VICINO_METRI) return@mapNotNull null
             Meta(Stazione(nodo.codice, nodo.nome), r.minuti, treno(andata), treno(ritorno), pesi[n], metri)

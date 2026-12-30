@@ -53,7 +53,8 @@ object Insieme {
                 if (parte < dalle) continue
                 // Per arrivare al treno comune bastano i regionali: un altro biglietto con il posto prenotato non serve a nessuno.
                 if (tipo(o, k) == TipoPreferenza.REGIONALI) for (j in i + 1 until fine) {
-                    if (o.fermataArrivo[j] - parte > MASSIMO_PRIMA) break
+                    // Chi passa già da dove si va, scende lì: non prosegue per tornare indietro con l'altro treno.
+                    if (o.fermataNodo[j] == d || o.fermataArrivo[j] - parte > MASSIMO_PRIMA) break
                     if (o.fermataVincoli[j].toInt() and 2 == 0) dove.getOrPut(o.fermataNodo[j]) { ArrayList() } += Salita(k, parte, o.fermataArrivo[j])
                 }
             }

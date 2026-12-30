@@ -58,9 +58,11 @@ object ViaggioConCambio {
 
     @Throws(Exception::class)
     suspend fun scarica(leFrecce: LeFrecce, viaggiaTreno: ViaggiaTreno, statistiche: StatistichePuntualita?, s: Soluzione): ViaggioScaricato? {
-        val andamenti = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
+        val trovati = s.tratte.map { t -> if (t.numero == null) null else provaONull { viaggiaTreno.andamentoDellaTappa(t) } }
+        // Da seguire e da guardare fuori: solo le corse di quel giorno.
+        val andamenti = trovati.mapIndexed { i, a -> a?.takeIf { ViaggiaTreno.diQuestaCorsa(it, s.tratte[i]) } }
         val oggi = adessoMs()
-        val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, andamenti[i], andamenti[i]?.let { ViaggiaTreno.diQuestaCorsa(it, t) } == true, statistiche) }
+        val tratti = s.tratte.mapIndexed { i, t -> Risultati.tratto(t, trovati[i], andamenti[i] != null, statistiche) }
         val senzaMezzi = Risultati.conRitardo(SoluzioneViva(s, tratti, Risultati.coincidenze(s, tratti)))
         val strada = provaONull { PortaAPorta.viva(senzaMezzi.soluzione, oggi) }
         val v = if (strada == null) senzaMezzi else senzaMezzi.copy(soluzione = strada.soluzione)
@@ -76,12 +78,14 @@ object ViaggioConCambio {
         val alternative = mutableMapOf<Int, Soluzione>()
         v.coincidenze.forEachIndexed { i, c ->
             if (c.stato == StatoCoincidenza.RISCHIO || c.stato == StatoCoincidenza.PERSA) {
-                val dopo = s.tratte[i + 1].partenzaMs
+                // Dopo quello perso, e dopo che si è arrivati davvero, con il tempo per cambiare.
+                val arrivo = s.tratte[i].arrivoMs + (v.tratti[i].ritardoArrivo ?: 0) * 60_000L
+                val dopo = maxOf(s.tratte[i + 1].partenzaMs + 60_000L, arrivo + c.servono * 60_000L)
                 provaONull {
                     val idDa = leFrecce.cercaLocalita(c.stazione).firstOrNull()?.id
                     val idA = leFrecce.cercaLocalita(s.tratte.last().destinazione).firstOrNull()?.id
                     if (idDa == null || idA == null) null
-                    else leFrecce.soluzioni(idDa, idA, dopo + 60_000L).firstOrNull { it.partenzaMs > dopo && AltroTreno.vale(listOf(s.tratte[i + 1]), it.tratte) }
+                    else leFrecce.soluzioni(idDa, idA, dopo).firstOrNull { it.partenzaMs >= dopo && AltroTreno.vale(listOf(s.tratte[i + 1]), it.tratte) }
                 }?.let { alternative[i] = it }
             }
         }

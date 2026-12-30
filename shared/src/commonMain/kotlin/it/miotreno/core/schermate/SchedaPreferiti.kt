@@ -56,14 +56,15 @@ fun schedaPreferito(t: TrenoPreferito, andamento: Andamento?): SchedaPreferito {
         binarioPrima = if (effettivo != null && programmato != null && effettivo != programmato) programmato else null,
     )
     val partitoMs = fermata?.partenzaRealeMs
+    val scende = a?.let { s -> andamento.fermate.firstOrNull { s.codice.isNotEmpty() && it.codice == s.codice } ?: andamento.fermate.firstOrNull { LeFrecce.somiglianza(it.nome, s.nome) > 0.85 } }
     return when {
-        andamento.soppresso || fermata?.soppressa == true -> conBinario.copy(stato = StatoPreferito.SOPPRESSO)
+        andamento.soppresso || fermata?.soppressa == true || partitoMs == null && scende?.soppressa == true -> conBinario.copy(stato = StatoPreferito.SOPPRESSO)
         partitoMs != null -> conBinario.copy(
             stato = StatoPreferito.PARTITO,
             sotto = Testi.t(Chiave.ALLE_ORE, OraRoma.oraMinuti(partitoMs)),
             partitoAlle = OraRoma.oraMinuti(partitoMs),
         )
-        andamento.nonPartito -> conBinario
+        !andamento.ritardoNoto -> conBinario
         else -> conBinario.copy(
             stato = StatoPreferito.RITARDO,
             ritardo = andamento.ritardo,

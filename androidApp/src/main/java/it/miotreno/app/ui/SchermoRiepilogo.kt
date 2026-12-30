@@ -197,7 +197,7 @@ fun ContenutoMese(
                             Text(ritardo.first, style = stile(15, FontWeight.Medium, p.testo))
                             if (onRitardo != null) Text(Testi.t(Chiave.RITARDO_APRI), style = stile(12, colore = p.suTonale))
                         }
-                        Box(Modifier.height(26.dp).background(p.erroreSfondo, RoundedCornerShape(13.dp)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.heightIn(min = 26.dp).background(p.erroreSfondo, RoundedCornerShape(13.dp)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
                             Text(ritardo.second, style = stile(13, FontWeight.Bold, p.errore))
                         }
                     }
@@ -284,10 +284,10 @@ fun SchedaItaliaInTreno(v: PaginaItalia) {
     val p = colori
     val percento = v.percento
     Column(
-        Modifier.fillMaxWidth().scheda(p, 20.dp).padding(16.dp).semantics(mergeDescendants = true) { contentDescription = v.voce },
+        Modifier.fillMaxWidth().scheda(p, 20.dp).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.clearAndSetSemantics { contentDescription = v.voce }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(Testi.t(Chiave.ITALIA_TITOLO), style = stile(15, FontWeight.Medium, p.testo))
             if (percento != null) Text(percento, style = stile(24, FontWeight.Bold, p.ok))
             v.km?.let { Text(it, style = stile(13, colore = p.testo2)) }

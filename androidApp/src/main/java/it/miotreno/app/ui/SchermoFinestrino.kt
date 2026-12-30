@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -122,13 +124,14 @@ fun SchedaAdesso(a: AdessoFinestrino, onClick: () -> Unit) {
 }
 
 /** Arrivati: «Dov'era l'uscita a Firenze?», una volta per stazione. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DomandaUscita(stazione: String, segnata: Uscita?, onScegli: (Uscita) -> Unit) {
     val p = colori
     Column(Modifier.fillMaxWidth().scheda(p, 16.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(Testi.t(Chiave.USCITA_DOMANDA, stazione), style = stile(15, FontWeight.Medium, p.testo))
         Text(Testi.t(if (segnata == null) Chiave.USCITA_DOMANDA_SOTTO else Chiave.USCITA_GRAZIE), style = stile(12, colore = p.testo2))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((u, testo) in listOf(Uscita.TESTA to Chiave.USCITA_TESTA, Uscita.CENTRO to Chiave.USCITA_CENTRO, Uscita.CODA to Chiave.USCITA_CODA)) {
                 ChipScelta(Testi.t(testo), u == segnata) { onScegli(u) }
             }

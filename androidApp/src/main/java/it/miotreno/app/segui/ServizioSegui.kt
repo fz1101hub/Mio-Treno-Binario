@@ -89,20 +89,36 @@ class ServizioSegui : Service() {
             )
         }.isSuccess
         if (treno == null || !partito) {
-            if (treno != null) invita(this, treno)
+            // Riavviato da solo in background, Android 12 e successivi non lo lasciano partire: una sveglia esatta sì. Dopo tre tentativi si chiede.
+            if (treno != null && !riprova()) invita(this, treno)
             fermati()
             return START_NOT_STICKY
         }
         NotificationManagerCompat.from(this).cancel(ID_INVITO)
+        if (memoria.contains(RIPROVE)) memoria.edit().remove(RIPROVE).apply()
         // Già al lavoro: si anticipa il giro, senza dimenticare gli avvisi già dati.
         if (lavoro?.isActive == true) giro.trySend(Unit) else lavoro = ambito.launch { segui(app) }
         return START_STICKY
+    }
+
+    /** Fra cinque secondi si riparte dalla sveglia di [programmaDaLontano]; falso se non si può, o se si è già provato tre volte. */
+    private fun riprova(): Boolean {
+        val volte = memoria.getInt(RIPROVE, 0)
+        val am = getSystemService(AlarmManager::class.java)
+        if (volte >= 3 || am == null || !esatte(am)) return false
+        memoria.edit().putInt(RIPROVE, volte + 1).apply()
+        return runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, adessoMs() + 5_000L, intentoInizio(this)) }.isSuccess
     }
 
     private suspend fun segui(app: MioTrenoApp) {
         var controllo: ControlloAvvisi? = null
         while (true) {
             val treno = app.dati.trenoSeguito(adessoMs()) ?: break
+            // Passati a un treno che parte fra ore: la notifica fissa non serve, ci pensa la sveglia di «programma».
+            if ((treno.partenzaMs ?: 0L) - adessoMs() > LONTANO_MS && esatte(getSystemService(AlarmManager::class.java))) {
+                programma(this, treno)
+                break
+            }
             val c = controllo?.takeIf { it.diTreno(treno) } ?: ControlloAvvisi.da(memoria.getString(MEMORIA, null), treno).also { ultimo = null }
             controllo = c
             // Se il telefono si addormenta mentre si aspetta la rete, la sveglia di sistema lo riaccende.
@@ -405,6 +421,14 @@ class ServizioSegui : Service() {
             gestore.createNotificationChannel(avvisi)
         }
 
+        /** Quante volte di fila il servizio non è potuto ripartire da solo. */
+        private const val RIPROVE = "riprove"
+
+        /** La sveglia che fa partire il servizio. */
+        private fun intentoInizio(context: Context): PendingIntent = PendingIntent.getBroadcast(
+            context, 20, Intent(context, RicevitoreSegui::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
         fun avvia(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, ServizioSegui::class.java))
         }
@@ -422,10 +446,7 @@ class ServizioSegui : Service() {
          */
         fun programma(context: Context, treno: TrenoSeguito) {
             val am = context.getSystemService(AlarmManager::class.java)
-            val intento = PendingIntent.getBroadcast(
-                context, 20, Intent(context, RicevitoreSegui::class.java),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
+            val intento = intentoInizio(context)
             am?.cancel(intento)
             val partenza = treno.partenzaMs
             val piedi = if (treno.opzioni.uscire) (treno.minutiAPiedi ?: 0) + ControlloAvvisi.MARGINE_USCITA else 0
@@ -450,21 +471,15 @@ class ServizioSegui : Service() {
         fun programmaDaLontano(context: Context, treno: TrenoSeguito) {
             if (runCatching { programma(context, treno) }.isSuccess) return
             val am = context.getSystemService(AlarmManager::class.java)
-            val intento = PendingIntent.getBroadcast(
-                context, 20, Intent(context, RicevitoreSegui::class.java),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
+            val intento = intentoInizio(context)
             val messa = am != null && esatte(am) && runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, adessoMs() + 5_000L, intento) }.isSuccess
             if (!messa) invita(context, treno)
         }
 
         fun ferma(context: Context) {
-            context.getSystemService(AlarmManager::class.java)?.cancel(
-                PendingIntent.getBroadcast(
-                    context, 20, Intent(context, RicevitoreSegui::class.java),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                ),
-            )
+            context.getSystemService(AlarmManager::class.java)?.cancel(intentoInizio(context))
+            // Arrivati, la notifica non è più del servizio: da sola resterebbe mezz'ora.
+            NotificationManagerCompat.from(context).cancel(ID_NOTIFICA)
             runCatching { context.startService(Intent(context, ServizioSegui::class.java).setAction(AZIONE_FERMA)) }
         }
     }

@@ -1,5 +1,7 @@
 package it.miotreno.app.ui
 
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -283,7 +285,7 @@ private fun RigaFermataViaggio(f: FermataViaggio, ultima: Boolean) {
 fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: () -> Unit, onPianoB: (ApriPianoB) -> Unit = {}) {
     val contesto = LocalContext.current
     val statoApp by app.stato.collectAsStateWithLifecycle()
-    var locale by remember { mutableStateOf(anteprima) }
+    var locale by remember(anteprima) { mutableStateOf(anteprima) }
     val seguito = remember(statoApp) { app.dati.trenoSeguito(adessoMs()) }
     // Appena arrivati resta in vista: com'è andata, e dov'era l'uscita.
     val finito = remember(statoApp) { if (seguito == null) app.dati.appenaFinito(adessoMs()) else null }
@@ -352,7 +354,8 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
         return
     }
     var finestrino by remember(treno.numero, treno.dataPartenzaMs) { mutableStateOf<FinestrinoPronto?>(null) }
-    var alFinestrino by remember { mutableStateOf(false) }
+    var alFinestrino by rememberSaveable { mutableStateOf(false) }
+    val custode = rememberSaveableStateHolder()
     var minuto by remember { mutableIntStateOf(0) }
     LaunchedEffect(a, treno.sali, treno.scendi) { finestrino = SchedaFinestrino.perSeguito(treno, a) ?: finestrino }
     // I minuti che mancano si contano anche fra un aggiornamento e l'altro, e senza rete.
@@ -365,8 +368,8 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     // Appena scesi si chiede dov'era l'uscita; la risposta resta in vista finché non si chiude la pagina.
     var chiesta by remember(treno.numero, treno.dataPartenzaMs) { mutableStateOf<String?>(null) }
     var segnata by remember(treno.numero, treno.dataPartenzaMs) { mutableStateOf<Uscita?>(null) }
-    if (segnata == null && locale == null) chiesta = SchedaFinestrino.chiediUscita(treno, a, app.dati)
     val f = finestrino
+    if (segnata == null && locale == null) chiesta = SchedaFinestrino.chiediUscita(f, treno, a, app.dati)
     if (alFinestrino && f != null) {
         SopraFinestrino(remember(f) { SchedaFinestrino.pagina(f, treno, a, app.dati) }) { alFinestrino = false }
         return
@@ -377,47 +380,50 @@ fun SchermataInViaggio(app: MioTrenoApp, anteprima: TrenoSeguito?, onIndietro: (
     val stimaScritta = testoStima(treno, a, minuti)
     // «Avvisa chi ti aspetta»: il messaggio pronto, quando il treno è in ritardo o soppresso.
     val messaggio = Seguito.messaggio(treno, a)
-    ContenutoInViaggio(
-        v = v,
-        stimaAccesa = treno.opzioni.stima,
-        stimaTitolo = stimaScritta.titolo,
-        stimaSotto = stimaScritta.sotto,
-        sveglia = treno.opzioni.sveglia,
-        azioni = AzioniInViaggio(
-            onIndietro = onIndietro,
-            onFinestrino = { alFinestrino = true },
-            onUscita = { dove ->
-                segnata = dove
-                SchedaFinestrino.segnaUscita(f, treno, a, app.dati, dove)
-            },
-            onInterrompi = interrompi,
-            onAggiorna = { giro++ },
-            onStima = { acceso ->
-                if (acceso && !PosizioneTelefono.permesso(contesto)) {
-                    posizione()
-                } else {
-                    cambia(treno.copy(opzioni = treno.opzioni.copy(stima = acceso)))
-                }
-            },
-            onSveglia = { acceso ->
-                val nuovo = treno.copy(opzioni = treno.opzioni.copy(sveglia = acceso))
-                if (acceso) conNotifiche { cambia(nuovo) } else cambia(nuovo)
-            },
-            onPianoB = { SchedaPianoB.indirizzo(treno, a)?.let { SchedaPianoB.daIndirizzo(it) }?.let(onPianoB) },
-            onAvvisa = {
-                messaggio?.let { m ->
-                    val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m)
-                    runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
-                }
-            },
-        ),
-        avvisa = messaggio != null,
-        fuori = if (f == null || v.concluso) null else remember(f, minuto) { SchedaFinestrino.adesso(f, adessoMs()) },
-        uscita = if (salito || v.concluso) null else SchedaFinestrino.consiglio(f, treno, a, app.dati),
-        chiediUscita = chiesta,
-        uscitaSegnata = segnata,
-        finito = locale == null && finito != null,
-        pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
-        avviso = { RiquadroNotificheSpente() },
-    )
+    // Tornando da «Dal finestrino» la pagina è dove la si era lasciata.
+    custode.SaveableStateProvider("pagina") {
+        ContenutoInViaggio(
+            v = v,
+            stimaAccesa = treno.opzioni.stima,
+            stimaTitolo = stimaScritta.titolo,
+            stimaSotto = stimaScritta.sotto,
+            sveglia = treno.opzioni.sveglia,
+            azioni = AzioniInViaggio(
+                onIndietro = onIndietro,
+                onFinestrino = { alFinestrino = true },
+                onUscita = { dove ->
+                    segnata = dove
+                    SchedaFinestrino.segnaUscita(f, treno, a, app.dati, dove)
+                },
+                onInterrompi = interrompi,
+                onAggiorna = { giro++ },
+                onStima = { acceso ->
+                    if (acceso && !PosizioneTelefono.permesso(contesto)) {
+                        posizione()
+                    } else {
+                        cambia(treno.copy(opzioni = treno.opzioni.copy(stima = acceso)))
+                    }
+                },
+                onSveglia = { acceso ->
+                    val nuovo = treno.copy(opzioni = treno.opzioni.copy(sveglia = acceso))
+                    if (acceso) conNotifiche { cambia(nuovo) } else cambia(nuovo)
+                },
+                onPianoB = { SchedaPianoB.indirizzo(treno, a)?.let { SchedaPianoB.daIndirizzo(it) }?.let(onPianoB) },
+                onAvvisa = {
+                    messaggio?.let { m ->
+                        val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m)
+                        runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
+                    }
+                },
+            ),
+            avvisa = messaggio != null,
+            fuori = if (f == null || v.concluso) null else remember(f, minuto) { SchedaFinestrino.adesso(f, adessoMs()) },
+            uscita = if (salito || v.concluso) null else SchedaFinestrino.consiglio(f, treno, a, app.dati),
+            chiediUscita = chiesta,
+            uscitaSegnata = segnata,
+            finito = locale == null && finito != null,
+            pianoB = if (app.dati.attiva(Funzione.PIANO_B)) SchedaPianoB.invito(treno, a) else null,
+            avviso = { RiquadroNotificheSpente() },
+        )
+    }
 }

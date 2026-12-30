@@ -254,7 +254,7 @@ object Polso {
     /** «Segui» dall'orologio: il treno con le scelte di partenza, pronto da mandare al telefono; null se non si trova. */
     @Throws(Exception::class)
     suspend fun daSeguire(viaggiaTreno: ViaggiaTreno, p: ProssimoTreno, tratta: Tratta?): TrenoSeguito? {
-        val a = p.soluzione.tratte.firstOrNull()?.let { viaggiaTreno.andamentoDellaTappa(it) }?.let { conCodici(it, tratta) } ?: return null
+        val a = p.soluzione.tratte.firstOrNull()?.let { viaggiaTreno.daSeguire(it) }?.let { conCodici(it, tratta) } ?: return null
         val r = Mattino.richiesta(p, tratta, a)
         return r.treno(r.opzioniIniziali(), 10, null)
     }

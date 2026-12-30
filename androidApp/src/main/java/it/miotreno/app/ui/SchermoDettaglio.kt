@@ -1,5 +1,6 @@
 package it.miotreno.app.ui
 
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import android.content.Intent
 import android.provider.CalendarContract
 import android.widget.Toast
@@ -132,7 +133,7 @@ fun ContenutoDettaglio(
                     ritardoOra >= 10 -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, ritardoOra.toString()), p.erroreSfondo, p.errore)
                     else -> Triple(Testi.t(Chiave.RITARDO_MIN_PILL, ritardoOra.toString()), p.avvisoSfondo, p.avviso)
                 }
-                Box(Modifier.height(28.dp).background(sfondo, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.heightIn(min = 28.dp).background(sfondo, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                     Text(testo, style = stile(14, FontWeight.Bold, colore), maxLines = 1)
                 }
                 if (sottoRitardoOra != null) Text(sottoRitardoOra, style = stile(13, colore = p.testo2), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -303,6 +304,8 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     val contesto = LocalContext.current
     val tappa = soluzione.tratte.firstOrNull() ?: return
     var andamento by remember { mutableStateOf<Andamento?>(null) }
+    // Si segue solo la corsa di quel giorno: quella di oggi non è il treno di domani mattina.
+    var daSeguire by remember { mutableStateOf<Andamento?>(null) }
     var quando by remember { mutableStateOf(adessoMs()) }
     var affidabilita by remember { mutableStateOf<String?>(null) }
     var co2 by remember { mutableStateOf<String?>(null) }
@@ -317,6 +320,7 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
             // Senza rete resta l'ultimo dato, con la sua ora.
             if (d.andamento != null || andamento == null) {
                 andamento = d.andamento
+                daSeguire = d.daSeguire
                 quando = d.quandoMs
             }
             affidabilita = d.affidabilita ?: affidabilita
@@ -332,12 +336,14 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
     var alFinestrino by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(tappa, a?.ritardo, a?.fermate?.size) { finestrino = SchedaFinestrino.perTappa(tappa, a) ?: finestrino }
     val vista = finestrino?.let { f -> remember(f) { SchedaFinestrino.pagina(f, tappa, app.dati) } }
+    val custode = rememberSaveableStateHolder()
     if (alFinestrino && vista != null) {
         SopraFinestrino(vista) { alFinestrino = false }
         return
     }
     val futuro = Agenda.futuro(tappa.partenzaMs, adessoMs())
-    val questo = seguito != null && a != null && seguito.numero == a.numero && seguito.dataPartenzaMs == a.dataPartenzaMs
+    val giusta = daSeguire
+    val questo = seguito != null && giusta != null && seguito.numero == giusta.numero && seguito.dataPartenzaMs == giusta.dataPartenzaMs
     var richiesta by remember { mutableStateOf<RichiestaSegui?>(null) }
     richiesta?.let { r ->
         FoglioAvvisami(app, r, onChiudi = { richiesta = null }) { t ->
@@ -346,61 +352,64 @@ fun SchermataDettaglio(app: MioTrenoApp, soluzione: Soluzione, onAnteprima: (Tre
         }
     }
 
-    ContenutoDettaglio(
-        d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo && !futuro, solito),
-        futuro = futuro,
-        posto = vista?.posto,
-        uscita = vista?.uscita,
-        scheda = scheda,
-        onScheda = { scheda = it },
-        azioni = AzioniDettaglio(
-            onIndietro = onIndietro,
-            onFinestrino = { alFinestrino = true },
-            onCalendario = {
-                val intent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
-                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, tappa.partenzaMs)
-                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, tappa.arrivoMs)
-                    .putExtra(CalendarContract.Events.TITLE, DettaglioCorsa.titoloEvento(tappa))
-                    .putExtra(CalendarContract.Events.EVENT_LOCATION, NomiStazioni.bello(tappa.origine))
-                runCatching { contesto.startActivity(intent) }
-            },
-            onComeArrivo = {
-                apriMappe(contesto, NomiStazioni.bello(tappa.origine) + " stazione", Percorso.ARRIVA_A)
-            },
-            onSegui = {
-                when {
-                    // Un treno di un altro giorno non si segue ancora: va nei viaggi in programma.
-                    futuro -> {
-                        val fatto = Agenda.aggiungi(app.dati, soluzione, adessoMs())
-                        Toast.makeText(contesto, Testi.t(if (fatto) Chiave.AGENDA_AGGIUNTO else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+    // Tornando da «Dal finestrino» la pagina è dove la si era lasciata.
+    custode.SaveableStateProvider("pagina") {
+        ContenutoDettaglio(
+            d = datiDettaglio(tappa, a, quando, affidabilita, co2, questo && !futuro, solito),
+            futuro = futuro,
+            posto = vista?.posto,
+            uscita = vista?.uscita,
+            scheda = scheda,
+            onScheda = { scheda = it },
+            azioni = AzioniDettaglio(
+                onIndietro = onIndietro,
+                onFinestrino = { alFinestrino = true },
+                onCalendario = {
+                    val intent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
+                        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, tappa.partenzaMs)
+                        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, tappa.arrivoMs)
+                        .putExtra(CalendarContract.Events.TITLE, DettaglioCorsa.titoloEvento(tappa))
+                        .putExtra(CalendarContract.Events.EVENT_LOCATION, NomiStazioni.bello(tappa.origine))
+                    runCatching { contesto.startActivity(intent) }
+                },
+                onComeArrivo = {
+                    apriMappe(contesto, NomiStazioni.bello(tappa.origine) + " stazione", Percorso.ARRIVA_A)
+                },
+                onSegui = {
+                    when {
+                        // Un treno di un altro giorno non si segue ancora: va nei viaggi in programma.
+                        futuro -> {
+                            val fatto = Agenda.aggiungi(app.dati, soluzione, adessoMs())
+                            Toast.makeText(contesto, Testi.t(if (fatto) Chiave.AGENDA_AGGIUNTO else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
+                        }
+                        questo -> {
+                            app.dati.smettiDiSeguire()
+                            ServizioSegui.ferma(contesto)
+                        }
+                        giusta == null -> {
+                            // La notte ViaggiaTreno non ha ancora i treni della mattina: intanto va nei viaggi in programma.
+                            val fatto = tappa.partenzaMs > adessoMs() && Agenda.aggiungi(app.dati, soluzione, adessoMs())
+                            Toast.makeText(contesto, Testi.t(if (fatto) Chiave.SEGUI_NON_ANCORA else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_LONG).show()
+                        }
+                        else -> {
+                            richiesta = RichiestaSegui.perTappa(tappa, giusta)
+                        }
                     }
-                    questo -> {
-                        app.dati.smettiDiSeguire()
-                        ServizioSegui.ferma(contesto)
+                },
+                onSalva = {
+                    if (a != null) {
+                        app.orari.salvaCorsa(a, adessoMs())
+                        Toast.makeText(contesto, Testi.t(Chiave.ORARIO_SALVATO), Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
                     }
-                    a == null -> {
-                        // La notte ViaggiaTreno non ha ancora i treni della mattina: intanto va nei viaggi in programma.
-                        val fatto = tappa.partenzaMs > adessoMs() && Agenda.aggiungi(app.dati, soluzione, adessoMs())
-                        Toast.makeText(contesto, Testi.t(if (fatto) Chiave.SEGUI_NON_ANCORA else Chiave.TRENO_NON_TROVATO), Toast.LENGTH_LONG).show()
-                    }
-                    else -> {
-                        richiesta = RichiestaSegui.perTappa(tappa, a)
-                    }
-                }
-            },
-            onSalva = {
-                if (a != null) {
-                    app.orari.salvaCorsa(a, adessoMs())
-                    Toast.makeText(contesto, Testi.t(Chiave.ORARIO_SALVATO), Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(contesto, Testi.t(Chiave.TRENO_NON_TROVATO), Toast.LENGTH_SHORT).show()
-                }
-            },
-            onCondividi = {
-                val testo = DettaglioCorsa.testoCondivisione(tappa, a)
-                val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
-                runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
-            },
-        ),
-    )
+                },
+                onCondividi = {
+                    val testo = DettaglioCorsa.testoCondivisione(tappa, a)
+                    val invio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo)
+                    runCatching { contesto.startActivity(Intent.createChooser(invio, null)) }
+                },
+            ),
+        )
+    }
 }

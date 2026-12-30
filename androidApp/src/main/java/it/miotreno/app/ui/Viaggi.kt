@@ -2,6 +2,7 @@
 
 package it.miotreno.app.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
@@ -190,7 +191,7 @@ fun SchermataViaggiLavoro(app: MioTrenoApp, onIndietro: () -> Unit) {
     val contesto = LocalContext.current
     val viaggi by app.viaggi.collectAsStateWithLifecycle()
     val oggi = remember { OraRoma.daEpoch(adessoMs()) }
-    var periodo by remember { mutableIntStateOf(oggi.anno * 12 + oggi.mese - 1) }
+    var periodo by rememberSaveable { mutableIntStateOf(oggi.anno * 12 + oggi.mese - 1) }
     val anno = periodo / 12
     val mese = periodo % 12 + 1
     val v = remember(viaggi, periodo) { ViaggiLavoro.pagina(viaggi, anno, mese) }

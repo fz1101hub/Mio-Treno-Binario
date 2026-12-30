@@ -167,12 +167,12 @@ object TrenoDiSempre {
         // trova non è il capolinea: da lì il treno è già partito, e sembrerebbe che non ci sia più niente da dire.
         val sale = ferma(da?.codice, da?.nome) ?: a.fermate.firstOrNull { f -> f.partenzaProgrammataMs?.let { OraRoma.oraMinuti(it) } == t.partenza } ?: if (da == null) a.fermate.firstOrNull() else null
         if (sale?.partenzaRealeMs != null) return null
-        if (a.soppresso || sale?.soppressa == true) {
+        val scende = ferma(t.a?.codice, t.a?.nome)
+        if (a.soppresso || sale?.soppressa == true || scende?.soppressa == true) {
             return Problema(null, "$nome · ${Testi.t(Chiave.SOPPRESSO)}", "$dove ${Testi.t(if (a.soppresso) Chiave.SEMPRE_SOPPRESSO else Chiave.SEMPRE_NON_FERMA)}", null)
         }
         if (!a.ritardoNoto || a.ritardo < SOGLIA) return null
         val parte = (sale?.partenzaProgrammataMs ?: partenza(t, OGNI_GIORNO, adessoMs, 0))?.let { OraRoma.oraMinuti(partenzaPrevista(it, a.ritardo)) }
-        val scende = ferma(t.a?.codice, t.a?.nome)
         return Problema(
             a.ritardo, "$nome · ${TestoRitardo.breve(a.ritardo)}",
             if (parte == null) "$dove ${Testi.t(Chiave.RITARDO_LUNGO, a.ritardo.toString())}" else "$dove ${Testi.t(Chiave.SEMPRE_PARTE, parte)}",

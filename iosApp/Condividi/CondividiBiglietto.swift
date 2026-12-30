@@ -14,7 +14,7 @@ final class CondividiBiglietto: UIViewController {
         Task { @MainActor in
             let testo = await testoCondiviso()
             let letto = testo.flatMap { LettoreBiglietto.shared.leggi(testo: $0, adessoMs: adesso()) }
-            if letto != nil { DatiWidget.biglietto = testo }
+            if letto != nil, let testo { DatiWidget.lascia(biglietto: testo) }
             mostra(letto.map { SchedaAgenda.shared.trovato(v: $0) })
         }
     }

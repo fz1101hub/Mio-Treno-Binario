@@ -1,6 +1,5 @@
 package it.miotreno.core.schermate
 
-import it.miotreno.core.linee.FermataLinea
 import it.miotreno.core.linee.Finestrino
 import it.miotreno.core.linee.Linee
 import it.miotreno.core.linee.TrattoPercorso
@@ -37,19 +36,31 @@ data class PaginaItalia(
 
 object SchedaItalia {
     /** La strada di un viaggio registrato, o null se le sue stazioni non sono su linee conosciute. */
-    internal fun strada(l: Linee, o: Orario?, v: Viaggio): List<TrattoPercorso>? {
-        val codici = v.fermate.ifEmpty {
+    internal fun strada(l: Linee, codici: Map<String, String>, v: Viaggio): List<TrattoPercorso>? {
+        val fermate = v.fermate.ifEmpty {
             // I viaggi di prima hanno solo i nomi.
-            val da = codice(o, v.da) ?: return null
-            val a = codice(o, v.a) ?: return null
+            val da = codici[v.da.lowercase()] ?: return null
+            val a = codici[v.a.lowercase()] ?: return null
             listOf(da, a)
         }.filter { l.conosce(it) }
-        if (codici.size < 2) return null
+        if (fermate.size < 2) return null
         val minuti = v.arrivoMs?.let { (it - v.partenzaMs) / 60_000.0 }?.takeIf { it > 0 } ?: 0.0
-        return codici.zipWithNext().flatMap { (x, y) -> Finestrino.strada(l, x, y, v.categoria, minuti / (codici.size - 1))?.passi ?: emptyList() }.ifEmpty { null }
+        // Il tempo si divide come le strade normali sono lunghe: in parti uguali, il tratto più lungo sembrerebbe fatto sull'alta velocità.
+        val coppie = fermate.zipWithNext()
+        val secondi = coppie.map { (x, y) -> l.percorso(x, y, false)?.secondi ?: 0.0 }
+        val tutti = secondi.sum()
+        return coppie.flatMapIndexed { i, (x, y) ->
+            Finestrino.strada(l, x, y, v.categoria, if (tutti > 0) minuti * secondi[i] / tutti else minuti / coppie.size)?.passi ?: emptyList()
+        }.ifEmpty { null }
     }
 
-    private fun codice(o: Orario?, nome: String): String? = o?.nodi?.firstOrNull { it.codice.isNotEmpty() && NomiStazioni.bello(it.nome).equals(nome, ignoreCase = true) }?.codice
+    /** Dal nome al codice, per i viaggi di prima; vuota se non ce ne sono. */
+    private fun codici(o: Orario?, viaggi: List<Viaggio>): Map<String, String> {
+        if (o == null || viaggi.none { it.fermate.isEmpty() && !it.soppresso }) return emptyMap()
+        val fuori = HashMap<String, String>()
+        for (n in o.nodi) if (n.codice.isNotEmpty()) NomiStazioni.bello(n.nome).lowercase().let { if (it !in fuori) fuori[it] = n.codice }
+        return fuori
+    }
 
     /** La pagina con i [viaggi] registrati; [anno] è quello di «Il tuo anno in treno». Null se nell'app non ci sono le linee. */
     @Throws(Exception::class)
@@ -63,11 +74,12 @@ object SchedaItalia {
         var metriAnno = 0L
         var contati = 0
         var dellAnno = 0
+        val codici = codici(o, viaggi)
         for (v in viaggi) {
             if (v.soppresso) continue
             val quello = it.miotreno.core.tempo.OraRoma.daEpoch(v.partenzaMs).anno == anno
             if (quello) dellAnno++
-            val s = strada(l, o, v) ?: continue
+            val s = strada(l, codici, v) ?: continue
             s.forEach { fatti += it.tratto }
             if (quello) { contati++; metriAnno += s.sumOf { l.tratti[it.tratto].metri.toLong() } }
         }
