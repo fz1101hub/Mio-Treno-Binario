@@ -80,8 +80,11 @@ jobs:
         run: python3 -I tools/orari/costruisci_orari.py "$RUNNER_TEMP/archivi-orari" out/orario.bin | tee out/costruzione.txt
       - name: Controlla l'indice nuovo
         run: |
-          if git fetch -q --depth 1 origin ci-risultati && git cat-file -e FETCH_HEAD:orari/orario.bin; then
+          # Se il ramo c'è ma non si legge ci si ferma: senza quello di prima il controllo passerebbe sempre.
+          if bash .github/scripts/ramo-di-prima.sh ci-risultati && git cat-file -e FETCH_HEAD:orari/orario.bin; then
             git cat-file blob FETCH_HEAD:orari/orario.bin > "$RUNNER_TEMP/orario-prima.bin"
+          elif [ -e "$RUNNER_TEMP/ramo-non-letto" ]; then
+            echo "::error::il ramo ci-risultati non si legge: l'indice non si pubblica"; exit 1
           fi
           python3 -I tools/orari/controlla_indice.py out/orario.bin "$RUNNER_TEMP/orario-prima.bin" | tee -a out/costruzione.txt
       - name: Riassunto

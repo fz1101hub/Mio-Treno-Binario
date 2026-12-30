@@ -798,8 +798,12 @@ def main():
         copre = vecchio and datetime.date.fromisoformat(vecchio["primo"]) + datetime.timedelta(days=GIORNI - 10) >= oggi
         # Se manca una fonte che c'era, vale di più lui.
         meno = copre and set(vecchio.get("fonti", [])) - set(prese)
-        if rete.percorsi and not meno:
-            dati, misure = rete.byte(primo)
+        dati, misure = rete.byte(primo) if rete.percorsi and not meno else (b"", {})
+        # Anche se la fonte c'è ma ha perso più di metà della rete: di solito è un archivio pubblicato a metà.
+        if dati and copre and len(dati) < vecchio["byte"] * 0.5:
+            note.append(f"il pacchetto nuovo è di {len(dati)} byte, prima {vecchio['byte']}: resta quello di prima")
+            dati = b""
+        if dati:
             open(file, "wb").write(dati)
             if c.get("parziale") or len(prese) < len(c["fonti"]):
                 voce["parziale"] = True

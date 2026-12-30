@@ -71,6 +71,10 @@ MADRE_KM = 10.0
 TUTTE = re.compile(r"\s*\(\s*tutte\b.*$", re.IGNORECASE)
 # Nomi del catalogo che nell'app confondono: qui passano i treni di superficie.
 NOMI = {"S01645": "Milano Porta Garibaldi", "NC000538": "Chambéry", "NC000937": "Lyon Part-Dieu", "NC000228": "Lyon Part-Dieu"}
+# Nel catalogo questa stazione ha il posto di un'altra: Bivio d'Aurisina è al bivio, non sul ramo di Aurisina due chilometri e mezzo più a est.
+POSIZIONI = {"S03550": (45.754091, 13.656111)}
+# Più di così e il posto del catalogo e quello dell'archivio non sono lo stesso: si scrive nel rapporto.
+POSTO_DIVERSO_KM = 1.2
 MASSIMA_DIFFERENZA_SOSTA = 20
 CODICE_VIAGGIATRENO = re.compile(r"S\d{5}", re.ASCII)
 UIC = re.compile(r"(\d{8})$", re.ASCII)
@@ -127,7 +131,7 @@ def tabella(archivio, nome):
         return
     info = archivio.getinfo(nome)
     if info.file_size > LIMITE_BYTE:
-        raise SystemExit(f"{nome}: troppo grande ({info.file_size} byte)")
+        raise ValueError(f"{nome}: troppo grande ({info.file_size} byte)")
     with archivio.open(nome) as f:
         yield from csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""))
 
@@ -223,6 +227,9 @@ class Catalogo:
         for s in dati["stations"]:
             lat, lon = s.get("latitude"), s.get("longitude")
             ha_posizione = isinstance(lat, (int, float)) and isinstance(lon, (int, float))
+            if s["id"] in POSIZIONI:
+                (lat, lon), ha_posizione = POSIZIONI[s["id"]], True
+                s["latitude"], s["longitude"] = lat, lon
             identita = Identita(s, float(lat) if ha_posizione else None, float(lon) if ha_posizione else None)
             self.per_id[s["id"]] = identita
             for candidato in (s["name"], *s.get("aliases", [])):
@@ -493,6 +500,10 @@ class Indice:
             self.nodo_di[chiave] = len(self.nodi)
             cambio = CAMBIO_GRANDI_NODI if codice in GRANDI_NODI else CAMBIO_MINUTI
             self.nodi.append([self.s(codice), self.s(nome), lat, lon, cambio])
+        n = self.nodi[self.nodo_di[chiave]]
+        # Il primo archivio non sapeva dov'è: vale il primo che lo dice.
+        if n[2] is None and lat is not None and lon is not None:
+            n[2], n[3] = lat, lon
         return self.nodo_di[chiave]
 
     def senza_orario(self, voce, catalogo):
@@ -547,7 +558,7 @@ class Indice:
     def aggiungi(self, pack, percorso, catalogo):
         archivio = zipfile.ZipFile(percorso)
         if sum(i.file_size for i in archivio.infolist()) > 4 * LIMITE_BYTE:
-            raise SystemExit(f"{pack['id']}: archivio troppo grande")
+            raise ValueError(f"{pack['id']}: archivio troppo grande")
         indice_pack = len(self.pack)
         # Linee: quelle scelte («linee», che la fonte segna come bus), o le ferroviarie (e i bus dell'impresa).
         con_bus = bool(pack.get("bus"))
@@ -661,13 +672,18 @@ class Indice:
             lon = numero_decimale(r.get("stop_lon"), -180, 180)
             if lat is None or (m.lat is not None and km(lat, lon, m.lat, m.lon) <= MADRE_KM):
                 identita[sid] = m
-        nodo_fermata = {}
+        nodo_fermata, lontane = {}, {}
         for sid, r in fermate.items():
             if (r.get("location_type") or "0") not in ("0", ""):
                 continue
             if sid in identita:
                 i = identita[sid]
-                nodo_fermata[sid] = self.nodo(i.id, i.id, i.nome, i.lat, i.lon)
+                lat = numero_decimale(r.get("stop_lat"), -90, 90)
+                lon = numero_decimale(r.get("stop_lon"), -180, 180)
+                # Se il catalogo non sa dov'è, lo dice l'archivio: a latitudine zero nessuna stazione è vicina a niente.
+                nodo_fermata[sid] = self.nodo(i.id, i.id, i.nome, *((lat, lon) if i.lat is None and lat and lon else (i.lat, i.lon)))
+                if i.lat is not None and lat and lon and (d := km(lat, lon, i.lat, i.lon)) > POSTO_DIVERSO_KM:
+                    lontane[i.id] = f"{i.nome} ({i.id}, {r.get('stop_code') or sid}: {d:.1f} km, nell'archivio {lat:.5f} {lon:.5f})"
                 continue
             madre = fermate.get(r.get("parent_station", "")) or r
             lat = numero_decimale(madre.get("stop_lat"), -90, 90)
@@ -677,6 +693,19 @@ class Indice:
                 chiave = "fr:" + codice.group(1)
             nome = nomi.get(madre["stop_id"]) or nome_leggibile(madre.get("stop_name") or r.get("stop_name", ""))
             nodo_fermata[sid] = self.nodo(chiave, chiave, nome, lat, lon)
+        if lontane:
+            print(f"  {pack['id']}: posti diversi da quelli del catalogo: {'; '.join(sorted(lontane.values())[:40])}")
+        # Due fermate di seguito che finiscono sulla stessa stazione: di solito sono due stazioni con lo stesso nome.
+        doppie = defaultdict(int)
+        for righe in orari.values():
+            in_fila = [x[1] for x in sorted(righe) if x[1] in nodo_fermata]
+            for x, y in zip(in_fila, in_fila[1:]):
+                if x != y and nodo_fermata[x] == nodo_fermata[y]:
+                    doppie[x, y] += 1
+        for (x, y), volte in sorted(doppie.items(), key=lambda v: -v[1])[:20]:
+            print(f"  {pack['id']}: due fermate di seguito nella stessa stazione, {volte} corse: "
+                  + " e ".join(f"{fermate[s].get('stop_name')} [{s} {fermate[s].get('stop_code') or ''} {fermate[s].get('stop_lat')} {fermate[s].get('stop_lon')}]" for s in (x, y))
+                  + f" → {self.stringhe[self.nodi[nodo_fermata[x]][0]]}")
         # Le righe passano dalla fermata del pack al nodo dell'indice.
         for tid in list(orari):
             righe = sorted((q, nodo_fermata[sid], a, p, f) for q, sid, a, p, f in orari[tid] if sid in nodo_fermata)

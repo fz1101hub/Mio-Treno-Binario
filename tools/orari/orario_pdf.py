@@ -394,6 +394,16 @@ class Stazioni:
                 return f"{da} – {verso}, {distanza:.0f} km in {arriva - parte} minuti"
         return None
 
+    def senza_fine_doppia(self, fermate):
+        """Un treno non arriva nello stesso minuto a Milano Porta Garibaldi e a Milano Centrale: sono due giorni diversi scritti insieme, e non si sa
+        quale sia quale. Le due ultime fermate si tolgono, il resto è buono."""
+        if len(fermate) < 4 or fermate[-1][1] != fermate[-2][1]:
+            return fermate
+        (_, *x), (_, *y) = self.dove(fermate[-2][0]), self.dove(fermate[-1][0])
+        if x[0] is None or y[0] is None or self.km(*x, *y) <= 1:
+            return fermate
+        return fermate[:-2]
+
     def di(self, nome):
         if nome not in self.trovate:
             n = self.mie.get(nome)
@@ -446,6 +456,8 @@ def corse(pagine, cal, stazioni, tiene, rapporto):
         viaggi = collections.defaultdict(set)
         for attive, giorni in gruppi.items():
             v = unisci([f[:4] for i, quali in attive for f, q in zip(colonne[i][1], quali) if q])
+            if v is not None:
+                v = stazioni.senza_fine_doppia(v)
             if v is None:
                 rapporto.salta(f"{chiave[0]}: ore diverse fra i quadri")
             elif troppo := stazioni.troppo_veloce(v):
@@ -555,16 +567,20 @@ def tieni_i_giorni_prima(vecchio, nuovo):
     with zipfile.ZipFile(vecchio) as a, zipfile.ZipFile(nuovo) as b:
         va, vb = ({n: tabella(z, n) for n in z.namelist()} for z in (a, b))
     comincia = min(r[1] for r in vb["calendar_dates.txt"][1:])
-    prima = [r for r in va["calendar_dates.txt"][1:] if r[1] < comincia]
+    # I giorni passati non servono più: senza toglierli l'archivio crescerebbe a ogni orario nuovo.
+    ieri = (datetime.date.today() - datetime.timedelta(days=1)).strftime("%Y%m%d")
+    prima = [r for r in va["calendar_dates.txt"][1:] if ieri <= r[1] < comincia]
     servizi = {r[0] for r in prima}
     trips = [r for r in va["trips.txt"][1:] if r[1] in servizi]
     tid = {r[2] for r in trips}
     if not tid:
         return 0
-    segno = "prima-"
-    vb["calendar_dates.txt"] += [[segno + s, d, e] for s, d, e in prima]
-    vb["trips.txt"] += [[l, segno + s, segno + t, n] for l, s, t, n in trips]
-    vb["stop_times.txt"] += [[segno + r[0], *r[1:]] for r in va["stop_times.txt"][1:] if r[0] in tid]
+    # Nomi nuovi e corti, che non si allungano se anche il vecchio aveva i suoi «prima».
+    servizio = {s: f"prima-{i}" for i, s in enumerate(sorted(servizi))}
+    corsa = {t: f"prima-{i}" for i, t in enumerate(sorted(tid))}
+    vb["calendar_dates.txt"] += [[servizio[s], d, e] for s, d, e in prima]
+    vb["trips.txt"] += [[l, servizio[s], corsa[t], n] for l, s, t, n in trips]
+    vb["stop_times.txt"] += [[corsa[r[0]], *r[1:]] for r in va["stop_times.txt"][1:] if r[0] in corsa]
     note = {r[0] for r in vb["stops.txt"]}
     vb["stops.txt"] += [r for r in va["stops.txt"][1:] if r[0] not in note]
     scrivi_tabelle(nuovo, vb)

@@ -6,6 +6,7 @@ Uso: python3 -I controlla_scadenze.py <archivi.json>              gli orari dei 
 """
 import datetime
 import json
+import os
 import sys
 
 # Senza una di queste Pianifica non serve più a tanti.
@@ -33,8 +34,12 @@ def treni(percorso, oggi):
 
 
 def citta(percorso, oggi):
-    return [f"{c['nome']}: gli orari sono quelli del {c['primo']}, la fonte non risponde più" for c in json.load(open(percorso, encoding="utf-8"))["citta"]
-            if datetime.date.fromisoformat(c["primo"]) < oggi - datetime.timedelta(days=GIORNI_CITTA)]
+    pubblicate = json.load(open(percorso, encoding="utf-8"))["citta"]
+    catalogo = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "citta", "citta.json"), encoding="utf-8"))["citta"]
+    ci_sono = {c["id"] for c in pubblicate}
+    return [f"{c['nome']}: gli orari sono quelli del {c['primo']}, la fonte non risponde più" for c in pubblicate
+            if datetime.date.fromisoformat(c["primo"]) < oggi - datetime.timedelta(days=GIORNI_CITTA)] \
+        + [f"{c['nome']}: non c'è più, la fonte non risponde e il pacchetto di prima è scaduto" for c in catalogo if c["id"] not in ci_sono]
 
 
 def main():

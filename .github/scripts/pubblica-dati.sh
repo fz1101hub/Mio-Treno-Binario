@@ -12,9 +12,13 @@ cd "$LAVORO"
 git init -q -b "$RAMO"
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-if git ls-remote --exit-code --heads "$URL" "$RAMO" > /dev/null 2>&1; then
+# Solo «2» vuol dire che il ramo non c'è: con un altro errore ci si ferma, o le cartelle degli altri formati andrebbero perse.
+STATO=0; git ls-remote --exit-code --heads "$URL" "$RAMO" > /dev/null 2>&1 || STATO=$?
+if [ "$STATO" = 0 ]; then
   git fetch -q --depth 1 "$URL" "$RAMO"
   git archive FETCH_HEAD | tar x
+elif [ "$STATO" != 2 ]; then
+  echo "::error::il ramo $RAMO non si legge (errore $STATO): non pubblico"; exit 1
 fi
 rm -rf "./$FORMATO"
 mkdir -p "$FORMATO"

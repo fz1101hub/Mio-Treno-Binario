@@ -10,8 +10,16 @@ manca() {
   if [ "${GITHUB_WORKFLOW:-}" = "Rilascio" ]; then echo "::error::$1"; exit 1; fi
   echo "::warning::$1"
 }
+# Un file del ramo ci-risultati, fino a tre volte: un intoppo di rete non deve lasciare l'app senza orario.
+prendi() {
+  for attesa in 5 15 0; do
+    gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$1?ref=ci-risultati" > "$2" 2>/dev/null && return 0
+    sleep "$attesa"
+  done
+  return 1
+}
 mkdir -p "$(dirname "$DEST")"
-if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/orari/orario.bin?ref=ci-risultati" > "$DEST.tmp" 2>/dev/null \
+if prendi orari/orario.bin "$DEST.tmp" \
    && [ "$(head -c 4 "$DEST.tmp")" = "$ATTESO" ]; then
   mv "$DEST.tmp" "$DEST"
   echo "Orario sul telefono: $(wc -c < "$DEST" | tr -d ' ') byte, formato $ATTESO"
@@ -26,7 +34,7 @@ fi
 # Accanto all'orario, le linee vere con le gallerie e i panorami (workflow «Linee e panorami»). Senza, «Dal finestrino» non si vede: un avviso basta.
 LINEE="$(dirname "$DEST")/linee.bin"
 LINEE_ATTESE="$(grep -o 'FORMATO = "MTL[0-9]*"' shared/src/commonMain/kotlin/it/miotreno/core/linee/Linee.kt | grep -o 'MTL[0-9]*')"
-if gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/linee/linee.bin?ref=ci-risultati" > "$LINEE.tmp" 2>/dev/null \
+if prendi linee/linee.bin "$LINEE.tmp" \
    && [ "$(head -c 4 "$LINEE.tmp")" = "$LINEE_ATTESE" ]; then
   mv "$LINEE.tmp" "$LINEE"
   echo "Linee e panorami: $(wc -c < "$LINEE" | tr -d ' ') byte, formato $LINEE_ATTESE"

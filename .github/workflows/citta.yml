@@ -74,7 +74,9 @@ jobs:
       - name: Pacchetti della settimana prima
         run: |
           mkdir -p "$RUNNER_TEMP/precedenti"
-          if git fetch -q --depth 1 origin orari-citta; then git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/precedenti"; fi
+          # Se il ramo c'è ma non si legge ci si ferma: senza i pacchetti di prima una fonte che non risponde farebbe sparire la sua città.
+          if bash .github/scripts/ramo-di-prima.sh orari-citta; then git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/precedenti"
+          elif [ -e "$RUNNER_TEMP/ramo-non-letto" ]; then echo "::error::il ramo orari-citta non si legge"; exit 1; fi
           ls "$RUNNER_TEMP/precedenti" | wc -l
       - name: Scarica e costruisci
         # Dati non fidati: in una cartella a parte, letti solo dagli script del repository, con python3 -I.

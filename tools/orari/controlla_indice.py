@@ -4,9 +4,11 @@ Uso: python3 -I controlla_indice.py <orario.bin nuovo> <orario.bin di prima, pu�
 
 Esce con errore se il file nuovo non si legge, se manca una ferrovia che c'era o se una (o tutte insieme) nei prossimi 14 giorni ha
 meno della metà delle corse di prima. Se una ferrovia chiude davvero, si toglie da pack.json: quello che lì non c'è non si controlla.
+Le stazioni senza posto, due fermate di seguito nella stessa stazione e i treni che dovrebbero volare si scrivono come avvisi.
 """
 import datetime
 import json
+import math
 import os
 import struct
 import sys
@@ -50,12 +52,73 @@ def corse_per_pack(percorso, giorni):
     return conto
 
 
+def stranezze(percorso):
+    """Quello che in un orario giusto non c'è: [avviso]."""
+    b = open(percorso, "rb").read()
+    p = 10
+    n, = struct.unpack_from("<I", b, p)
+    p += 4
+    stringhe = []
+    for _ in range(n):
+        l, = struct.unpack_from("<H", b, p)
+        stringhe.append(b[p + 2:p + 2 + l].decode("utf-8"))
+        p += 2 + l
+    n, = struct.unpack_from("<H", b, p)
+    p += 2
+    pack = [stringhe[struct.unpack_from("<I", b, p + 17 * i)[0]] for i in range(n)]
+    p += 17 * n
+    n, = struct.unpack_from("<I", b, p)
+    p += 4
+    nodi = [struct.unpack_from("<IIiiB", b, p + 17 * i) for i in range(n)]
+    p += 17 * n
+    servizi, larghezza = struct.unpack_from("<IH", b, p)
+    p += 6 + servizi * larghezza
+    n, = struct.unpack_from("<I", b, p)
+    p += 4
+    corse = [struct.unpack_from("<IBBiIIIH", b, p + 24 * i) for i in range(n)]
+    p += 24 * n
+    n, = struct.unpack_from("<I", b, p)
+    p += 4
+    nodo, arrivo, partenza = (struct.unpack_from(f"<{n}H", b, p + 2 * n * i) for i in range(3))
+
+    def nome(i):
+        return stringhe[nodi[i][1]]
+
+    def km(x, y):
+        (_, _, la, lo, _), (_, _, la2, lo2, _) = nodi[x], nodi[y]
+        return math.hypot((la - la2) * 111.2e-6, (lo - lo2) * 111.3e-6 * math.cos(math.radians(la / 1e6)))
+    senza, doppie, veloci = {}, {}, {}
+    for _, quale, _, numero, sigla, _, prima, quante in corse:
+        for i in range(prima, prima + quante):
+            if nodi[nodo[i]][2:4] == (0, 0):
+                senza[nodo[i]] = senza.get(nodo[i], 0) + 1
+        for i in range(prima, prima + quante - 1):
+            x, y = nodo[i], nodo[i + 1]
+            if x == y:
+                doppie[x] = doppie.get(x, 0) + 1
+            elif (0, 0) not in (nodi[x][2:4], nodi[y][2:4]):
+                d = km(x, y)
+                # Le ore sono al minuto: un minuto di scarto ci sta. In linea d'aria nessun treno in Italia va oltre i 300.
+                if d > 3 and d / (arrivo[i + 1] - partenza[i] + 1) * 60 > 300 or d > 1.5 and arrivo[i + 1] <= partenza[i]:
+                    veloci.setdefault((pack[quale], x, y), f"{stringhe[sigla]} {numero}: {nome(x)} – {nome(y)}, {d:.1f} km in {arrivo[i + 1] - partenza[i]} minuti")
+    avvisi = []
+    if senza:
+        avvisi.append("stazioni senza posto: " + ", ".join(f"{nome(i)} ({n} corse)" for i, n in sorted(senza.items(), key=lambda v: -v[1])))
+    if doppie:
+        avvisi.append("due fermate di seguito nella stessa stazione: " + ", ".join(f"{nome(i)} ({n} corse)" for i, n in sorted(doppie.items(), key=lambda v: -v[1])))
+    if veloci:
+        avvisi.append(f"tratti troppo veloci: {len(veloci)}; " + "; ".join(list(veloci.values())[:15]))
+    return avvisi
+
+
 def main():
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     oggi = (datetime.date.today() - datetime.date(1970, 1, 1)).days
     giorni = range(oggi, oggi + 14)
     nuovo = corse_per_pack(sys.argv[1], giorni)
+    for a in stranezze(sys.argv[1]):
+        print("::warning::" + a)
     if not os.path.exists(sys.argv[2]):
         print("controllo: nessun indice di prima")
         return
