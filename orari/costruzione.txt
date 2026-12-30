@@ -1,32 +1,45 @@
-  italo: 122 corse copia di un'altra, 48 tolte del tutto
+  italo: posti diversi da quelli del catalogo: Treviso Centrale (S02712, TRX: 4.8 km, nell'archivio 45.65219 12.30642)
+  italo: 121 corse copia di un'altra, 47 tolte del tutto
 italo: 239 corse, 63 stazioni del catalogo su 66 (126 fermate per codice), ultimo giorno 2027-06-12
-trenitalia: 16356 corse, 1894 stazioni del catalogo su 1918 (3654 fermate per codice), ultimo giorno 2027-06-12
+  trenitalia: posti diversi da quelli del catalogo: Ali Terme (S12310, 830012310: 1.3 km, nell'archivio 38.01237 15.43519); Amorosi-Melizzano (S09306, 830009306: 2.3 km, nell'archivio 41.17269 14.47077); Asciano-Monte Oliveto Maggiore (S06825, 830006825: 1.4 km, nell'archivio 43.23167 11.56363); Assemini Carmine (S12889, 830012809: 1.5 km, nell'archivio 39.28180 9.01373); Bari Parco Sud (S11125, 830011125: 1.5 km, nell'archivio 41.11529 16.89790); Bari Torre Quetta (S11004, 830011004: 1.8 km, nell'archivio 41.11158 16.91581); Borgo S. Lorenzo-Rimorelli (S06604, 830006705: 1.7 km, nell'archivio 43.95325 11.40008); Breil Sur Roya (S00622, 870075683: 6.1 km, nell'archivio 43.94417 7.51639); Camerano Aspio (S07021, 830007021: 1.2 km, nell'archivio 43.51898 13.52549); Diano (S04524, 830004511: 1.4 km, nell'archivio 43.92522 8.07307); Milazzo (S12042, 830012042: 2.0 km, nell'archivio 38.19774 15.25811); Palermo De Gasperi (S12065, 830012065: 1.3 km, nell'archivio 38.15492 13.32195); Perca Plan Corones - Percha Kronplatz (S02060, 830002018: 1.7 km, nell'archivio 46.79020 11.97894); Pian Del Mugnone (S06952, 830006952: 2.4 km, nell'archivio 43.81807 11.29543); Pietragalla (S11213, 830011213: 5.4 km, nell'archivio 40.73944 15.85413); Popolano Di Marradi (S06612, 830006620: 1.4 km, nell'archivio 44.10228 11.64905); Pramaggiore-Blessaglia (NC000350, 830002768: 3.4 km, nell'archivio 45.77441 12.71842); Rastignano (S05138, 830005138: 4.7 km, nell'archivio 44.40198 11.34469); Taggia Arma (S04506, 830004506: 1.6 km, nell'archivio 43.84482 7.85527); Trento S. Chiara (S02003, 830002003: 2.3 km, nell'archivio 46.05446 11.13508); Vaglia (S06602, 830006602: 2.0 km, nell'archivio 43.90637 11.28313); Valle Di Maddaloni Pes (S09036, 830009036: 2.3 km, nell'archivio 41.05889 14.40080); Venezia Mestre Gazzera (S02719, 830002719: 2.5 km, nell'archivio 45.51292 12.22566); Vievola (S00618, 830014956: 4.6 km, nell'archivio 44.11258 7.56322); Vigna Clara Pes (S08331, 830014570: 5.5 km, nell'archivio 41.94936 12.47097)
+  trenitalia: due fermate di seguito nella stessa stazione, 24 corse: BORGO S.LORENZO RIMORELLI [IT::ScheduledStopPoint:railTRENITALIA:830006705 830006705 43.9532510 11.4000780] e BORGO S.LORENZO [IT::ScheduledStopPoint:otherTRENITALIA:830006604 830006604 43.9597980 11.3804250] → S06604
+  trenitalia: due fermate di seguito nella stessa stazione, 22 corse: BORGO S.LORENZO [IT::ScheduledStopPoint:otherTRENITALIA:830006604 830006604 43.9597980 11.3804250] e BORGO S.LORENZO RIMORELLI [IT::ScheduledStopPoint:railTRENITALIA:830006705 830006705 43.9532510 11.4000780] → S06604
+  trenitalia: due fermate di seguito nella stessa stazione, 15 corse: ASSEMINI [IT::ScheduledStopPoint:railTRENITALIA:830012889 830012889 39.2876110 8.9979370] e Assemini Carmine [IT::ScheduledStopPoint:railTRENITALIA:830012809 830012809 39.2817950 9.0137260] → S12889
+  trenitalia: due fermate di seguito nella stessa stazione, 15 corse: Assemini Carmine [IT::ScheduledStopPoint:railTRENITALIA:830012809 830012809 39.2817950 9.0137260] e ASSEMINI [IT::ScheduledStopPoint:railTRENITALIA:830012889 830012889 39.2876110 8.9979370] → S12889
+trenitalia: 16272 corse, 1894 stazioni del catalogo su 1918 (3654 fermate per codice), ultimo giorno 2027-06-12
 tper: 1687 corse, 314 stazioni del catalogo su 314 (314 fermate per codice), ultimo giorno 2027-06-12
 sta: orario pubblicato fino al 2027-12-11, poi indicativo
+  sta: posti diversi da quelli del catalogo: Trento S. Chiara (S02003, it:22022:95058:50:71491: 2.4 km, nell'archivio 46.05419 11.13555)
+  sta: due fermate di seguito nella stessa stazione, 1 corse: Merano [it:22021:210:52:31041  46.67359411 11.14816232] e Merano [it:22021:210:53:31043  46.67352560 11.14797656] → S02216
 sta: 881 corse, 117 stazioni del catalogo su 134 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Abfaltersbach Steig, Brunico Nord, Calceranica al Lago, Gries a. Br., Heinfels, Innsbruck Centrale, Lagundo, Matrei a. Br., Perca-P. de Corones, Pergine Valsugana, Ponte Adige, San Candido …
 arst: orario pubblicato fino al 2027-12-31, poi indicativo
 arst: 117 corse, 31 stazioni del catalogo su 32 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Sassari S.m.b.
 eav: orario pubblicato fino al 2027-12-31, poi indicativo
+  eav: posti diversi da quelli del catalogo: Aversa Ippodromo (NC001740, 6712: 1.4 km, nell'archivio 40.96061 14.21077); Licola (NC001513, 6830: 1.3 km, nell'archivio 40.87148 14.05885); Piave (NC001655, 6820: 1.2 km, nell'archivio 40.84292 14.20653); Ponticelli (NC001397, 6007: 1.3 km, nell'archivio 40.85102 14.33334)
 eav: 1113 corse, 112 stazioni del catalogo su 129 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Afragola Alta Velocità Rfi, Aversa RFI, Cancello RFI, Caserta RFI, Casoria Arpino - Volla, Maddaloni Inferiore RFI, Napoli Centrale RFI, Napoli P. Garibaldi, Napoli Porta Nolana, Piscinola Scampia, Portici Via Liberta', S. Angelo in Formis …
 trenord: orario pubblicato fino al 2027-12-11, poi indicativo
+  trenord: posti diversi da quelli del catalogo: Ceriano Laghetto-Groane (S01927, S01927: 1.3 km, nell'archivio 45.62946 9.11777); Diano (S04524, S04524: 1.4 km, nell'archivio 43.92500 8.07300); Quartino (NC001587, S05405: 2.3 km, nell'archivio 46.15130 8.88731)
 trenord: 3008 corse, 491 stazioni del catalogo su 504 (0 fermate per codice), ultimo giorno 2027-12-11
   fuori catalogo: Borgo Val Taro, Capolago-Riva S.Vitale, Gordola, Lesmo, Madesano, Malpensa Aeroporto T2, Mendrisio S. Martino, Paradiso, Pregnana M., Ranzo-S. Abbondio, S.Antonino, S.Nazzaro …
 tft: orario pubblicato fino al 2027-06-10, poi indicativo
 tft: 62 corse, 12 stazioni del catalogo su 25 (0 fermate per codice), ultimo giorno 2027-06-10
   fuori catalogo: Albergo, Arezzo Cc1, Arezzo Rfi, Baciano, Calbenzano, Civitella Bp, Foiano, Memmenano, Puglia - Ceciliano, Santa Mama, Sinalunga Rfi, Stia …
 trentino: orario pubblicato fino al 2027-06-25, poi indicativo
+  trentino: posti diversi da quelli del catalogo: Denno (NC001457, 6150TM: 1.7 km, nell'archivio 46.26278 11.05977)
 trentino: 64 corse, 10 stazioni del catalogo su 38 (0 fermate per codice), ultimo giorno 2027-06-25
   fuori catalogo: Caldes Ferrovia, Cassana Ferrovia, Cavizzana Ferrovia, Cles Ferrovia, Croviana Ftm, Daolasa Ferrovia, Dermulo Ferrovia, Dimaro Ferrovia, Gardolo-Ferrovia, Grumo-S.Michele A/A., Lavis Ftm, Male' Ferrovia …
 fal: orario pubblicato fino al 2026-12-31, poi indicativo
+  fal: posti diversi da quelli del catalogo: Avigliano Citta' (NC000021, TRAIN141-212: 3.1 km, nell'archivio 40.73720 15.75839); Matera Centrale FAL (NC000969, TRAIN126-189: 2.3 km, nell'archivio 40.67941 16.57970); Matera Serra Rifusa (NC000971, TRAIN124-187: 1.4 km, nell'archivio 40.68470 16.58489); Moccaro (NC000262, TRAIN142-219: 3.1 km, nell'archivio 40.73068 15.72222); Oppido Lucano (NC000295, TRAIN136-211: 5.0 km, nell'archivio 40.78189 15.96130); Pietragalla FAL (NC001086, TRAIN139-208: 5.5 km, nell'archivio 40.73926 15.85423)
 fal: 240 corse, 33 stazioni del catalogo su 36 (0 fermate per codice), ultimo giorno 2026-12-31
   fuori catalogo: Irsina Fermata (SA), Palo del Colle, Taccone Fermata (SA)
 fnb: orario pubblicato fino al 2027-12-31, poi indicativo
 fnb: 240 corse, 12 stazioni del catalogo su 22 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Cecilia, Europa, Fesca San Girolamo, Francesco Crispi, Medici, Quintino Sella, San Paolo Cittadella, San Paolo Ospedale, San Paolo S.Gabriele, San Paolo Tesoro
 fdg: orario pubblicato fino al 2027-12-31, poi indicativo
+  fdg: posti diversi da quelli del catalogo: Apricena (S11024, APRICENA: 4.8 km, nell'archivio 41.77902 15.44543)
 fdg: 125 corse, 13 stazioni del catalogo su 15 (0 fermate per codice), ultimo giorno 2027-12-31
   fuori catalogo: Fermata Portone Perrone, Vico - San Menaio
 micotra: orario pubblicato fino al 2026-12-12, poi indicativo
@@ -37,6 +50,9 @@ casella: 90 corse, 20 stazioni del catalogo su 20 (0 fermate per codice), ultimo
 cotral: orario pubblicato fino al 2027-01-10, poi indicativo
 cotral: 777 corse, 0 stazioni del catalogo su 46 (0 fermate per codice), ultimo giorno 2027-01-10
   fuori catalogo: Acilia, Acilia Sud, Acqua Acetosa, Bagnaia, Campi Sportivi, Casal Bernocchi Centro Giano, Catalano, Centro RAI, Civita Castellana, Corchiano, Due Ponti, EUR Magliana …
-sncf: 1969 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-06-25
-orario: 3018 nodi, 26977 corse, 317914 fermate, 2967 servizi, 270 percorsi a piedi, 3150911 byte
-controllo: 166571 corse nei prossimi 14 giorni, prima 166571
+  sncf: posti diversi da quelli del catalogo: Breil Sur Roya (S00622, StopPoint:OCETrain TER-87756833: 6.1 km, nell'archivio 43.94406 7.51645)
+sncf: 1971 corse, 31 stazioni del catalogo su 137 (18 fermate per codice), ultimo giorno 2027-06-27
+orario: 3018 nodi, 26895 corse, 316557 fermate, 2934 servizi, 272 percorsi a piedi, 3137804 byte
+::warning::due fermate di seguito nella stessa stazione: Borgo S. Lorenzo-Rimorelli (46 corse), Assemini Carmine (30 corse), Merano Meran (1 corse), Biasca (1 corse)
+::warning::tratti troppo veloci: 2; REG 5802: Casalnuovo – Napoli Afragola, 44.6 km in 3 minuti; MET 21451: Napoli Afragola – Casalnuovo, 44.5 km in 3 minuti
+controllo: 168188 corse nei prossimi 14 giorni, prima 168174

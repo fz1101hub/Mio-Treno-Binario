@@ -1,20 +1,20 @@
-italo: uguale (231 corse nei prossimi 14 giorni, fino al 2027-06-12)
-trenitalia: uguale (12245 corse nei prossimi 14 giorni, fino al 2027-06-12)
+italo: nuovo (215 corse nei prossimi 14 giorni, fino al 2027-06-12)
+trenitalia: nuovo (12368 corse nei prossimi 14 giorni, fino al 2027-06-12)
   tper: 2026-12-13 – 2027-06-12, 2378 colonne, 1531 treni e bus, 900 treni in un giorno feriale, 0 colonne saltate, 0 caselle fuori posto
-tper: nuovo (1401 corse nei prossimi 14 giorni, fino al 2027-06-12)
-sta: uguale (524 corse nei prossimi 14 giorni, fino al 2027-12-11)
-arst: uguale (116 corse nei prossimi 14 giorni, fino al 2027-12-31)
-eav: uguale (963 corse nei prossimi 14 giorni, fino al 2027-12-31)
-trenord: uguale (2924 corse nei prossimi 14 giorni, fino al 2027-12-11)
-tft: uguale (62 corse nei prossimi 14 giorni, fino al 2027-06-10)
-trentino: uguale (64 corse nei prossimi 14 giorni, fino al 2027-06-25)
-fal: uguale (232 corse nei prossimi 14 giorni, fino al 2026-12-31)
-fnb: uguale (240 corse nei prossimi 14 giorni, fino al 2027-12-31)
-fdg: uguale (125 corse nei prossimi 14 giorni, fino al 2027-12-31)
-micotra: uguale (0 corse nei prossimi 14 giorni, fino al 2026-12-12)
-casella: uguale (104 corse nei prossimi 14 giorni, fino al 2027-02-12)
-cotral: uguale (777 corse nei prossimi 14 giorni, fino al 2027-01-10)
-sncf: uguale (17542 corse nei prossimi 14 giorni, fino al 2027-06-25)
-tempo reale sncf: 1095 corse, 0 avvisi, 142908 byte in rete, 769169 estratti
-tempo reale sncf-avvisi: 0 corse, 292 avvisi, 105226 byte in rete, 618585 estratti
-tempo reale trenitalia-france: 40 corse, 0 avvisi, 2456 byte in rete, 7135 estratti
+tper: nuovo (1403 corse nei prossimi 14 giorni, fino al 2027-06-12)
+sta: nuovo (524 corse nei prossimi 14 giorni, fino al 2027-12-11)
+arst: nuovo (116 corse nei prossimi 14 giorni, fino al 2027-12-31)
+eav: nuovo (1112 corse nei prossimi 14 giorni, fino al 2027-12-31)
+trenord: nuovo (2924 corse nei prossimi 14 giorni, fino al 2027-12-11)
+tft: nuovo (62 corse nei prossimi 14 giorni, fino al 2027-06-10)
+trentino: nuovo (64 corse nei prossimi 14 giorni, fino al 2027-06-25)
+fal: nuovo (232 corse nei prossimi 14 giorni, fino al 2026-12-31)
+fnb: nuovo (240 corse nei prossimi 14 giorni, fino al 2027-12-31)
+fdg: nuovo (125 corse nei prossimi 14 giorni, fino al 2027-12-31)
+micotra: nuovo (0 corse nei prossimi 14 giorni, fino al 2026-12-12)
+casella: nuovo (104 corse nei prossimi 14 giorni, fino al 2027-02-12)
+cotral: nuovo (777 corse nei prossimi 14 giorni, fino al 2027-01-10)
+sncf: nuovo (18174 corse nei prossimi 14 giorni, fino al 2027-06-27)
+tempo reale sncf: 28 corse, 0 avvisi, 4078 byte in rete, 21424 estratti
+tempo reale sncf-avvisi: 0 corse, 213 avvisi, 81733 byte in rete, 474424 estratti
+tempo reale trenitalia-france: 36 corse, 0 avvisi, 1873 byte in rete, 6353 estratti

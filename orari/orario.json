@@ -1,9 +1,9 @@
 {
   "formato": "MTO2",
-  "sha256": "c21b59afd2e183a7e5a557ba894c1194f4aad11141946faeb7b3cbf2b3911cc3",
-  "byte": 3150911,
-  "primoGiorno": 20814,
-  "data": "2026-12-28",
+  "sha256": "841988fa7eaaf79315a72cdedd773b0d5872bb8b111a0537d66e9b6b2ccbb503",
+  "byte": 3137804,
+  "primoGiorno": 20816,
+  "data": "2026-12-30",
   "pack": {
     "italo": "2027-06-12",
     "trenitalia": "2027-06-12",
@@ -20,6 +20,6 @@
     "micotra": "2026-12-12",
     "casella": "2027-02-12",
     "cotral": "2027-01-10",
-    "sncf": "2027-06-25"
+    "sncf": "2027-06-27"
   }
 }
