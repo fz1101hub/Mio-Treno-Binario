@@ -88,6 +88,7 @@ POSIZIONI = {
     "S06602": (43.906370, 11.283130),  # Vaglia: era sopra la galleria dell'alta velocità
     "S08331": (41.949360, 12.470970),  # Vigna Clara: era a Ipogeo degli Ottavi
     "S11024": (41.779020, 15.445430),  # Apricena delle Ferrovie del Gargano
+    "S11956": (38.862500, 16.564700),  # Catanzaro a Germaneto: era in città, sulla ferrovia a scartamento ridotto
     "S11975": (38.125240, 15.652600),  # Reggio Calabria Santa Caterina: era a Reggio Lido
     "S06040": (43.873890, 10.252400),  # Viareggio: era un chilometro più a sud
     # Queste nel catalogo stanno a qualche centinaio di metri dai binari, nell'archivio sopra.
