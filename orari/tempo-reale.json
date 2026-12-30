@@ -1,8 +1,8 @@
 {
   "sncf": {
-    "byteInRete": 4079,
-    "byte": 21423,
-    "corse": 28,
+    "byteInRete": 3954,
+    "byte": 20266,
+    "corse": 27,
     "avvisi": 0,
     "esempi": [
       {
@@ -272,12 +272,12 @@
     ],
     "campione": [],
     "imprese": {
-      "OCESN": 28
+      "OCESN": 27
     },
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798594054
+      "3": 1798594241
     }
   },
   "sncf-avvisi": {
@@ -554,7 +554,7 @@
     "intestazione": {
       "1": "1.0",
       "2": 0,
-      "3": 1798594068
+      "3": 1798594256
     }
   },
   "trenitalia-france": {
@@ -1254,7 +1254,7 @@
     "intestazione": {
       "1": "2.0",
       "2": 0,
-      "3": 1798594050
+      "3": 1798594260
     }
   },
   "monitor": {
