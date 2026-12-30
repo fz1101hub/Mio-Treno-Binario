@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AltroTrenoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:10.206Z" hostname="runnervmee2he" time="0.067">
+<testsuite name="AltroTrenoTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:16:50.549Z" hostname="ip-10-0-137-0" time="0.048">
   <properties/>
-  <testcase name="unFrecciarossaInRitardoSiAspettaFinoAUnOra[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.038"/>
-  <testcase name="ognunoSuiTreniDellaSuaImpresa[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.011"/>
-  <testcase name="valeAncheperItalo[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.001"/>
-  <testcase name="laSiglaDelleFrecceSiTrovaAncheSeLaCategoriaEVuota[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.01"/>
-  <testcase name="laCoincidenzaPersaDiceCheBigliettoServe[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.001"/>
-  <testcase name="conUnRegionaleSiSaleSulProssimoRegionale[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.001"/>
+  <testcase name="unFrecciarossaInRitardoSiAspettaFinoAUnOra[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.032"/>
+  <testcase name="ognunoSuiTreniDellaSuaImpresa[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.0"/>
+  <testcase name="valeAncheperItalo[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.002"/>
+  <testcase name="laSiglaDelleFrecceSiTrovaAncheSeLaCategoriaEVuota[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.006"/>
+  <testcase name="laCoincidenzaPersaDiceCheBigliettoServe[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.003"/>
+  <testcase name="conUnRegionaleSiSaleSulProssimoRegionale[jvm]" classname="it.miotreno.core.AltroTrenoTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

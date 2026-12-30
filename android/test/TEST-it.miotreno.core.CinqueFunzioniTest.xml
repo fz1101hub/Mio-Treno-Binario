@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CinqueFunzioniTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:10.510Z" hostname="runnervmee2he" time="0.303">
+<testsuite name="CinqueFunzioniTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:16:51.023Z" hostname="ip-10-0-137-0" time="0.185">
   <properties/>
-  <testcase name="ilBinarioDiSolitoSoloFinchéNonSiSaQuelloVero[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.044"/>
-  <testcase name="senzaReteDiceQualiPossonoEssere[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.054"/>
-  <testcase name="iTreniCheAdessoPassanoDaQui[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.003"/>
-  <testcase name="comeVaLaLinea[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.007"/>
-  <testcase name="gliUltimiCheArrivanoInTempo[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.024"/>
-  <testcase name="lUltimoComodoEQuelloPrima[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.006"/>
+  <testcase name="ilBinarioDiSolitoSoloFinchéNonSiSaQuelloVero[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.018"/>
+  <testcase name="senzaReteDiceQualiPossonoEssere[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.032"/>
+  <testcase name="iTreniCheAdessoPassanoDaQui[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.001"/>
+  <testcase name="comeVaLaLinea[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.011"/>
+  <testcase name="gliUltimiCheArrivanoInTempo[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.028"/>
+  <testcase name="lUltimoComodoEQuelloPrima[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.001"/>
   <testcase name="unOraGiaPassataEDiDomani[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.001"/>
-  <testcase name="italoNonSparisceDopoLUltimoDiLefrecce[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.004"/>
-  <testcase name="unPostoAMetaStrada[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.009"/>
-  <testcase name="iViaggiConCambiCheNonServonoSiTolgono[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.0"/>
-  <testcase name="senzaReteBastaLOrarioSulTelefono[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.148"/>
+  <testcase name="italoNonSparisceDopoLUltimoDiLefrecce[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.0"/>
+  <testcase name="unPostoAMetaStrada[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.015"/>
+  <testcase name="iViaggiConCambiCheNonServonoSiTolgono[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.001"/>
+  <testcase name="senzaReteBastaLOrarioSulTelefono[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.068"/>
   <testcase name="laLineaVeraFraDueFermateLontane[jvm]" classname="it.miotreno.core.CinqueFunzioniTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

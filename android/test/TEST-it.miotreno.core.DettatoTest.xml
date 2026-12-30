@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="DettatoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:46.717Z" hostname="runnervmee2he" time="0.042">
+<testsuite name="DettatoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:17:24.875Z" hostname="ip-10-0-137-0" time="0.048">
   <properties/>
-  <testcase name="tedesco[jvm]" classname="it.miotreno.core.DettatoTest" time="0.009"/>
+  <testcase name="tedesco[jvm]" classname="it.miotreno.core.DettatoTest" time="0.013"/>
   <testcase name="ordineInverso[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
-  <testcase name="dopodomaniSenzaOra[jvm]" classname="it.miotreno.core.DettatoTest" time="0.002"/>
-  <testcase name="laNotteIlMezzogiornoEIMinuti[jvm]" classname="it.miotreno.core.DettatoTest" time="0.011"/>
-  <testcase name="alDentroIlNomeDellaStazione[jvm]" classname="it.miotreno.core.DettatoTest" time="0.003"/>
-  <testcase name="fraseCompletaInItaliano[jvm]" classname="it.miotreno.core.DettatoTest" time="0.003"/>
+  <testcase name="dopodomaniSenzaOra[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
+  <testcase name="laNotteIlMezzogiornoEIMinuti[jvm]" classname="it.miotreno.core.DettatoTest" time="0.01"/>
+  <testcase name="alDentroIlNomeDellaStazione[jvm]" classname="it.miotreno.core.DettatoTest" time="0.005"/>
+  <testcase name="fraseCompletaInItaliano[jvm]" classname="it.miotreno.core.DettatoTest" time="0.0"/>
   <testcase name="soloArrivo[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
-  <testcase name="arrivareEntro[jvm]" classname="it.miotreno.core.DettatoTest" time="0.009"/>
-  <testcase name="inglese[jvm]" classname="it.miotreno.core.DettatoTest" time="0.001"/>
+  <testcase name="arrivareEntro[jvm]" classname="it.miotreno.core.DettatoTest" time="0.01"/>
+  <testcase name="inglese[jvm]" classname="it.miotreno.core.DettatoTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

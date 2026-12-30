@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LineeVereTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:47.281Z" hostname="runnervmee2he" time="9.613">
+<testsuite name="LineeVereTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:17:25.348Z" hostname="ip-10-0-137-0" time="8.024">
   <properties/>
-  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.021"/>
-  <testcase name="unTrenoNonPassaDallaMetropolitana[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.063"/>
-  <testcase name="siInverteDoveSiInverteDavvero[jvm]" classname="it.miotreno.core.LineeVereTest" time="9.261"/>
-  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.113"/>
-  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.03"/>
-  <testcase name="aPisaSiTiraDritto[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.04"/>
-  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.061"/>
-  <testcase name="iDatiCiSono[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.015"/>
+  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.023"/>
+  <testcase name="unTrenoNonPassaDallaMetropolitana[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.071"/>
+  <testcase name="siInverteDoveSiInverteDavvero[jvm]" classname="it.miotreno.core.LineeVereTest" time="7.709"/>
+  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.081"/>
+  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.021"/>
+  <testcase name="aPisaSiTiraDritto[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.058"/>
+  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.042"/>
+  <testcase name="iDatiCiSono[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.016"/>
   <system-out><![CDATA[inversioni: Firenze S. M. Novella 164, Roma Termini 155, Napoli Centrale 69, Milano Centrale 58, Verona Porta Nuova 50, Giulianova 33, Venezia Mestre 27, Chivasso 26, Genova Piazza Principe 20, Foggia 20, Casella Deposito 18, Piombino 14, Mercato S. Severino 12, Caltanissetta Xirbi 9, Campiglia Marittima 7, Ozieri-Chilivani 6, Bari Centrale 6, Fortezza Franzensfeste 5, Canicatti' 5, Terni 4, Orte 2, Ferrara 2, Arezzo 2, Trieste Centrale 2, Caserta RFI 2, Taranto 2, Venezia S. Lucia 2, Pisa Centrale 2, Falconara Marittima 2, Bari Scalo 1, Catanzaro Lido 1, Udine 1, Terontola-Cortona 1, Vicenza 1, Lamezia Terme Centrale 1
 Torino Porta Nuova: arrivi da {45=159}
 Milano Centrale: arrivi da {167=317}

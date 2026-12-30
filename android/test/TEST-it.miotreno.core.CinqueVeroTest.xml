@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:10.823Z" hostname="runnervmee2he" time="35.89">
+<testsuite name="CinqueVeroTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:16:51.213Z" hostname="ip-10-0-137-0" time="33.656">
   <properties/>
-  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="7.348"/>
-  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="27.645"/>
-  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="0.897"/>
-  <system-out><![CDATA[ICN 774 fra Firenze Campo Di Marte e Bologna Centrale, ritardo -43: posto 2 in 1910 ms, «Potresti essere su uno di questi» Intercity Notte 797 per Salerno 4 // Intercity Notte 774 per Trieste Centrale -43 // Intercity Notte 770 per Roma Termini -21
-   primi, per peso: {1.0=1, 1.4=1}; «Sei su questo treno» 0 volte giusto e 0 sbagliato
-Su che treno sono: 0 primi e 1 mostrati su 1
-PAVIA → MILANO CENTRALE entro le 9:30 in 5.7 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
-ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 4.0 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
-RIMINI → BOLOGNA CENTRALE entro le 9:30 in 3.0 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
-ORTE → ROMA TERMINI entro le 13:0 in 2.8 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
+  <testcase name="suCheTreno[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="7.32"/>
+  <testcase name="arrivoEntro[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="26.222"/>
+  <testcase name="lineaAdesso[jvm]" classname="it.miotreno.core.CinqueVeroTest" time="0.114"/>
+  <system-out><![CDATA[ICN 774 fra Firenze Campo Di Marte e Bologna Centrale, ritardo -43: posto 1 in 1459 ms, «Potresti essere su uno di questi» Intercity Notte 774 per Trieste Centrale -43 // Intercity Notte 797 per Salerno 1 // Intercity Notte 770 per Roma Termini 3
+ICN 758 fra Ancona e Rimini, ritardo 1: posto 1 in 1185 ms, «Sei su questo treno» Intercity Notte 758 per Milano Centrale 1
+   primi, per peso: {0.0=1, 0.4=2, 0.7=2, 1.0=2, 1.4=2}; «Sei su questo treno» 1 volte giusto e 0 sbagliato
+Su che treno sono: 2 primi e 2 mostrati su 2
+PAVIA → MILANO CENTRALE entro le 9:30 in 4.6 s: 8:39–9:21 S 24326+ITA 9904 [L'ultimo comodo, arrivi 9 min prima] // 8:34–9:20 RV 3018+Mezzi urbani // 8:26–9:01 IC 653 [Quello prima, più tranquillo, arrivi 29 min prima] // 8:06–8:36 FR 9710
+ROMA TERMINI → MILANO CENTRALE entro le 13:0 in 3.7 s: 9:19–12:26 FR 9620 [L'ultimo comodo, arrivi 34 min prima] // 9:08–12:51 FR 9520 // 9:01–12:16 ITA 9974 [Quello prima, più tranquillo, arrivi 44 min prima] // 8:45–12:01 FR 9618
+RIMINI → BOLOGNA CENTRALE entro le 9:30 in 3.3 s: 8:12–9:15 FR 8806 [L'ultimo comodo, arrivi 15 min prima] // 8:02–9:26 RV 3906 [Al limite, arrivi 4 min prima] // 7:30–9:05 Regionale 17448 [Quello prima, più tranquillo, arrivi 25 min prima] // 7:10–8:15 FR 8804
+ORTE → ROMA TERMINI entro le 13:0 in 2.5 s: 12:16–13:00 RV 4153 [Al limite, arrivi giusto in tempo] // 9:40–11:25 Regionale 4099+Mezzi urbani [L'ultimo comodo, arrivi 1h 35m prima] // 9:32–10:52 RV 4519 [Quello prima, più tranquillo, arrivi 2h 8m prima]
 Arrivo entro: 4 giusti su 4
 ROMA TERMINI → ORTE: non si sa
 MILANO CENTRALE → PAVIA: non si sa
 BOLOGNA CENTRALE → RIMINI: non si sa
-      ICN 757 0:35–1:59: ritardo 1, soppresso false, variato true, non partito false, visto a ANCONA; lì: arrivo reale 1:39, soppressa false
 ROMA TERMINI → MILANO CENTRALE: non si sa
 NAPOLI CENTRALE → SALERNO: non si sa
 TORINO PORTA NUOVA → ASTI: non si sa

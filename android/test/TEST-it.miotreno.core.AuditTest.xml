@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AuditTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:57:10.302Z" hostname="runnervmee2he" time="0.134">
+<testsuite name="AuditTest[jvm]" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-30T02:16:50.620Z" hostname="ip-10-0-137-0" time="0.358">
   <properties/>
-  <testcase name="lItaliaInTrenoDivideIlTempoComeLeStrade[jvm]" classname="it.miotreno.core.AuditTest" time="0.012"/>
-  <testcase name="ilPianoBDaDoveIlTrenoSiFerma[jvm]" classname="it.miotreno.core.AuditTest" time="0.019"/>
-  <testcase name="aPisaSiPassaDalRaccordo[jvm]" classname="it.miotreno.core.AuditTest" time="0.016"/>
-  <testcase name="unaStazioneSenzaPostoNonELontana[jvm]" classname="it.miotreno.core.AuditTest" time="0.011"/>
-  <testcase name="dueStazioniScambiateNonFannoInvertireIlTreno[jvm]" classname="it.miotreno.core.AuditTest" time="0.005"/>
-  <testcase name="loStessoNumeroDiDueImprese[jvm]" classname="it.miotreno.core.AuditTest" time="0.01"/>
-  <testcase name="loStessoBinarioScrittoInDueModiNonEUnCambio[jvm]" classname="it.miotreno.core.AuditTest" time="0.017"/>
-  <testcase name="ilViaggioFinitoRestaUnOraESoloQui[jvm]" classname="it.miotreno.core.AuditTest" time="0.003"/>
+  <testcase name="lIndirizzoSiSalvaComEScritto[jvm]" classname="it.miotreno.core.AuditTest" time="0.029"/>
+  <testcase name="lItaliaInTrenoDivideIlTempoComeLeStrade[jvm]" classname="it.miotreno.core.AuditTest" time="0.011"/>
+  <testcase name="ilPianoBDaDoveIlTrenoSiFerma[jvm]" classname="it.miotreno.core.AuditTest" time="0.024"/>
+  <testcase name="aPisaSiPassaDalRaccordo[jvm]" classname="it.miotreno.core.AuditTest" time="0.015"/>
+  <testcase name="aBordoSiPropongonoSoloITreniCheSiPrendono[jvm]" classname="it.miotreno.core.AuditTest" time="0.156"/>
+  <testcase name="unaStazioneSenzaPostoNonELontana[jvm]" classname="it.miotreno.core.AuditTest" time="0.007"/>
+  <testcase name="ilSecondoTrenoDiIeriVaNelDiario[jvm]" classname="it.miotreno.core.AuditTest" time="0.054"/>
+  <testcase name="dueStazioniScambiateNonFannoInvertireIlTreno[jvm]" classname="it.miotreno.core.AuditTest" time="0.0"/>
+  <testcase name="loStessoNumeroDiDueImprese[jvm]" classname="it.miotreno.core.AuditTest" time="0.011"/>
+  <testcase name="loStessoBinarioScrittoInDueModiNonEUnCambio[jvm]" classname="it.miotreno.core.AuditTest" time="0.018"/>
+  <testcase name="ilViaggioFinitoRestaUnOraESoloQui[jvm]" classname="it.miotreno.core.AuditTest" time="0.001"/>
+  <testcase name="ilTrenoDopoIlCambioSaQuandoParte[jvm]" classname="it.miotreno.core.AuditTest" time="0.0"/>
   <testcase name="unaFermataNonRilevataNonFaTornareIndietroIlTempo[jvm]" classname="it.miotreno.core.AuditTest" time="0.0"/>
-  <testcase name="ilTrenoLimitatoPrimaDellArrivoNonServe[jvm]" classname="it.miotreno.core.AuditTest" time="0.013"/>
-  <testcase name="dopoUnPezzoSconosciutoNonSiConsiglia[jvm]" classname="it.miotreno.core.AuditTest" time="0.007"/>
-  <testcase name="perViaggiareInsiemeNonSiPassaOltre[jvm]" classname="it.miotreno.core.AuditTest" time="0.011"/>
+  <testcase name="ilTrenoLimitatoPrimaDellArrivoNonServe[jvm]" classname="it.miotreno.core.AuditTest" time="0.01"/>
+  <testcase name="dopoUnPezzoSconosciutoNonSiConsiglia[jvm]" classname="it.miotreno.core.AuditTest" time="0.001"/>
+  <testcase name="perViaggiareInsiemeNonSiPassaOltre[jvm]" classname="it.miotreno.core.AuditTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
