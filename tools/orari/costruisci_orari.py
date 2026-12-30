@@ -70,11 +70,36 @@ INIZIO_NOME_KM = 1.0
 MADRE_KM = 10.0
 TUTTE = re.compile(r"\s*\(\s*tutte\b.*$", re.IGNORECASE)
 # Nomi del catalogo che nell'app confondono: qui passano i treni di superficie.
-NOMI = {"S01645": "Milano Porta Garibaldi", "NC000538": "Chambéry", "NC000937": "Lyon Part-Dieu", "NC000228": "Lyon Part-Dieu"}
-# Nel catalogo questa stazione ha il posto di un'altra: Bivio d'Aurisina è al bivio, non sul ramo di Aurisina due chilometri e mezzo più a est.
-POSIZIONI = {"S03550": (45.754091, 13.656111)}
+NOMI = {"S06604": "Borgo S. Lorenzo", "S12889": "Assemini", "S01645": "Milano Porta Garibaldi", "NC000538": "Chambéry", "NC000937": "Lyon Part-Dieu", "NC000228": "Lyon Part-Dieu"}
+# Dove il catalogo mette la stazione nel posto sbagliato: lontano dai binari di OpenStreetMap, o dove i tempi con le stazioni accanto non tornano. Il posto è
+# quello dell'archivio di chi pubblica l'orario, controllato sugli stessi binari; il rapporto elenca le differenze (POSTO_DIVERSO_KM).
+POSIZIONI = {
+    "S03550": (45.754091, 13.656111),  # Bivio d'Aurisina: era sul ramo di Aurisina, due chilometri e mezzo più a est
+    "S09043": (40.913000, 14.327700),  # Casalnuovo, sulla variante di Napoli Afragola: l'archivio la mette in mare
+    "S06825": (43.231670, 11.563630),  # Asciano-Monte Oliveto Maggiore: era accanto ad Asciano
+    "S11125": (41.115290, 16.897900),  # Bari Parco Sud
+    "S11004": (41.111580, 16.915810),  # Bari Torre Quetta
+    "S04524": (43.925220, 8.073070),  # Diano, sulla linea nuova
+    "S12042": (38.197740, 15.258110),  # Milazzo, la stazione nuova
+    "S02060": (46.790200, 11.978940),  # Perca Plan de Corones
+    "S06952": (43.818070, 11.295430),  # Pian del Mugnone
+    "S04506": (43.844820, 7.855270),  # Taggia Arma: era dentro una galleria
+    "S02003": (46.054460, 11.135080),  # Trento Santa Chiara: era a Trento
+    "S06602": (43.906370, 11.283130),  # Vaglia: era sopra la galleria dell'alta velocità
+    "S08331": (41.949360, 12.470970),  # Vigna Clara: era a Ipogeo degli Ottavi
+    "S11024": (41.779020, 15.445430),  # Apricena delle Ferrovie del Gargano
+    "NC001513": (40.871480, 14.058850),  # Licola
+    "NC001655": (40.842920, 14.206530),  # Piave: era dopo Soccavo
+    "NC001397": (40.851020, 14.333340),  # Ponticelli
+    "NC001587": (46.151300, 8.887310),  # Quartino
+    "NC001457": (46.262780, 11.059770),  # Denno
+    "NC000295": (40.781890, 15.961300),  # Oppido Lucano
+    "NC001086": (40.739260, 15.854230),  # Pietragalla FAL
+}
+# Codici di Trenitalia che nel catalogo sono attaccati alla stazione accanto.
+CODICI = {"830006705": "S06704", "830012809": "S12809"}  # Borgo San Lorenzo Rimorelli, Assemini Carmine
 # Più di così e il posto del catalogo e quello dell'archivio non sono lo stesso: si scrive nel rapporto.
-POSTO_DIVERSO_KM = 1.2
+POSTO_DIVERSO_KM = 0.7
 MASSIMA_DIFFERENZA_SOSTA = 20
 CODICE_VIAGGIATRENO = re.compile(r"S\d{5}", re.ASCII)
 UIC = re.compile(r"(\d{8})$", re.ASCII)
@@ -305,7 +330,7 @@ class Catalogo:
                 if s and not self.entro(s, lat, lon, 10.0):
                     s = None
         elif schema == "trenitalia" and len(codice) == 9 and codice.isdigit():
-            s = self.per_luogo.get(codice)
+            s = self.stazioni.get(CODICI.get(codice)) or self.per_luogo.get(codice)
             if not (s and self.entro(s, lat, lon, 10.0)):
                 s = None
                 if codice.startswith("8300"):
@@ -694,7 +719,7 @@ class Indice:
             nome = nomi.get(madre["stop_id"]) or nome_leggibile(madre.get("stop_name") or r.get("stop_name", ""))
             nodo_fermata[sid] = self.nodo(chiave, chiave, nome, lat, lon)
         if lontane:
-            print(f"  {pack['id']}: posti diversi da quelli del catalogo: {'; '.join(sorted(lontane.values())[:40])}")
+            print(f"  {pack['id']}: posti diversi da quelli del catalogo: {'; '.join(sorted(lontane.values())[:80])}")
         # Due fermate di seguito che finiscono sulla stessa stazione: di solito sono due stazioni con lo stesso nome.
         doppie = defaultdict(int)
         for righe in orari.values():
