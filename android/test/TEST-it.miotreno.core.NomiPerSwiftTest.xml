@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="NomiPerSwiftTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:26:03.626Z" hostname="ip-10-0-143-133" time="0.032">
+<testsuite name="NomiPerSwiftTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:23:49.430Z" hostname="runnervmee2he" time="0.054">
   <properties/>
-  <testcase name="nessunDoppione[jvm]" classname="it.miotreno.core.NomiPerSwiftTest" time="0.032"/>
+  <testcase name="nessunDoppione[jvm]" classname="it.miotreno.core.NomiPerSwiftTest" time="0.054"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

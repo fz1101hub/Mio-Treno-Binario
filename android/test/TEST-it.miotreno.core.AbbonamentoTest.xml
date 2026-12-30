@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="AbbonamentoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:22:48.930Z" hostname="ip-10-0-143-133" time="0.45">
+<testsuite name="AbbonamentoTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:23:09.533Z" hostname="runnervmee2he" time="0.522">
   <properties/>
-  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.293"/>
-  <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.0"/>
-  <testcase name="promemoriaDiIndennizzoE730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.054"/>
-  <testcase name="iViaggiDelMeseVengonoDalDiario[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.02"/>
-  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.013"/>
-  <testcase name="bonusSulPeriodo[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.02"/>
-  <testcase name="valeFinoAMezzanotteAncheColCambioDellOra[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.0"/>
-  <testcase name="tiConviene[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.017"/>
-  <testcase name="contanoSoloITreniDellAbbonamento[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.006"/>
+  <testcase name="spese730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.338"/>
+  <testcase name="scadenze[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.001"/>
+  <testcase name="promemoriaDiIndennizzoE730[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.08"/>
+  <testcase name="iViaggiDelMeseVengonoDalDiario[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.028"/>
+  <testcase name="testi[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.014"/>
+  <testcase name="bonusSulPeriodo[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.019"/>
+  <testcase name="valeFinoAMezzanotteAncheColCambioDellOra[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.001"/>
+  <testcase name="tiConviene[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.022"/>
+  <testcase name="contanoSoloITreniDellAbbonamento[jvm]" classname="it.miotreno.core.AbbonamentoTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

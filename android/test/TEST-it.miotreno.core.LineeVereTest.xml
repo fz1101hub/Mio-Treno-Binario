@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="LineeVereTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:26:03.422Z" hostname="ip-10-0-143-133" time="0.178">
+<testsuite name="LineeVereTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:23:49.166Z" hostname="runnervmee2he" time="0.216">
   <properties/>
-  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.01"/>
-  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.11"/>
-  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.026"/>
-  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.032"/>
+  <testcase name="leLineeSonoTutte[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.018"/>
+  <testcase name="ilMareDallaParteGiusta[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.147"/>
+  <testcase name="aFirenzeSiCambiaVerso[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.029"/>
+  <testcase name="trasimenoEAssisi[jvm]" classname="it.miotreno.core.LineeVereTest" time="0.022"/>
   <system-out><![CDATA[Ancona → Pescara Centrale: mare a sinistra 67', a destra 0', gallerie 2
 Pescara Centrale → Ancona: mare a sinistra 0', a destra 71', gallerie 2
 Genova Piazza Principe → La Spezia Centrale: mare a sinistra 0', a destra 29', gallerie 37
@@ -12,6 +12,7 @@ Grosseto → Livorno Centrale: mare a sinistra 34', a destra 0', gallerie 5
 Messina Centrale → Catania Centrale: mare a sinistra 71', a destra 0', gallerie 12
 Messina Centrale → Palermo Centrale: mare a sinistra 2', a destra 132', gallerie 42
 Roma → Milano: inversioni [Firenze S. M. Novella], gallerie 42 per 157 km
+  le più lunghe: 42.7 km (6), 18.3 km (3), 18.1 km (1), 10.9 km (1), 10.2 km (3)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

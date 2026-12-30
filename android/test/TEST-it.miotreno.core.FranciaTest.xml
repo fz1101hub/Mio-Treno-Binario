@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="FranciaTest[jvm]" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:26:03.316Z" hostname="ip-10-0-143-133" time="0.027">
+<testsuite name="FranciaTest[jvm]" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T01:23:48.943Z" hostname="runnervmee2he" time="0.035">
   <properties/>
-  <testcase name="ilBinarioDaVentimigliaVieneDalMonitor[jvm]" classname="it.miotreno.core.FranciaTest" time="0.001"/>
-  <testcase name="gliAvvisiCheCambianoIlViaggio[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
-  <testcase name="quandoLOrologioChiedeAlTelefono[jvm]" classname="it.miotreno.core.FranciaTest" time="0.005"/>
-  <testcase name="iViaggiDaPortareVia[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
-  <testcase name="leStazioniFrancesiConIlNomeItaliano[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
-  <testcase name="ilRitardoSenzaLOrarioIntero[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
+  <testcase name="ilBinarioDaVentimigliaVieneDalMonitor[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
+  <testcase name="gliAvvisiCheCambianoIlViaggio[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
+  <testcase name="quandoLOrologioChiedeAlTelefono[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
+  <testcase name="iViaggiDaPortareVia[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
+  <testcase name="leStazioniFrancesiConIlNomeItaliano[jvm]" classname="it.miotreno.core.FranciaTest" time="0.005"/>
+  <testcase name="ilRitardoSenzaLOrarioIntero[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
   <testcase name="ilFrecciarossaDaParigiSiTrovaDagliOrari[jvm]" classname="it.miotreno.core.FranciaTest" time="0.003"/>
-  <testcase name="iTreniCheAttraversanoIlConfine[jvm]" classname="it.miotreno.core.FranciaTest" time="0.001"/>
+  <testcase name="iTreniCheAttraversanoIlConfine[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
   <testcase name="iRitardiDiSncfSulTrenoDellOrario[jvm]" classname="it.miotreno.core.FranciaTest" time="0.001"/>
-  <testcase name="ilNumeroDiRfiPuoEssereUnAltro[jvm]" classname="it.miotreno.core.FranciaTest" time="0.001"/>
-  <testcase name="leSchedeDellaTavola[jvm]" classname="it.miotreno.core.FranciaTest" time="0.002"/>
+  <testcase name="ilNumeroDiRfiPuoEssereUnAltro[jvm]" classname="it.miotreno.core.FranciaTest" time="0.0"/>
+  <testcase name="leSchedeDellaTavola[jvm]" classname="it.miotreno.core.FranciaTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
