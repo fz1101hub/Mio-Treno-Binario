@@ -1,5 +1,5 @@
 italo: uguale (215 corse nei prossimi 14 giorni, fino al 2027-06-12)
-trenitalia: uguale (12368 corse nei prossimi 14 giorni, fino al 2027-06-12)
+trenitalia: uguale (12370 corse nei prossimi 14 giorni, fino al 2027-06-12)
   tper: 2026-12-13 – 2027-06-12, 2378 colonne, 1531 treni e bus, 900 treni in un giorno feriale, 0 colonne saltate, 0 caselle fuori posto
 tper: uguale (1403 corse nei prossimi 14 giorni, fino al 2027-06-12)
 sta: nuovo (524 corse nei prossimi 14 giorni, fino al 2027-12-11)
@@ -14,7 +14,7 @@ fdg: uguale (125 corse nei prossimi 14 giorni, fino al 2027-12-31)
 micotra: uguale (0 corse nei prossimi 14 giorni, fino al 2026-12-12)
 casella: uguale (104 corse nei prossimi 14 giorni, fino al 2027-02-12)
 cotral: uguale (777 corse nei prossimi 14 giorni, fino al 2027-01-10)
-sncf: uguale (18174 corse nei prossimi 14 giorni, fino al 2027-06-27)
-tempo reale sncf: 28 corse, 0 avvisi, 4588 byte in rete, 24244 estratti
-tempo reale sncf-avvisi: 0 corse, 214 avvisi, 82598 byte in rete, 476216 estratti
-tempo reale trenitalia-france: 36 corse, 0 avvisi, 1873 byte in rete, 6353 estratti
+sncf: nuovo (18436 corse nei prossimi 14 giorni, fino al 2027-06-28)
+tempo reale sncf: 1355 corse, 0 avvisi, 173960 byte in rete, 957880 estratti
+tempo reale sncf-avvisi: 0 corse, 398 avvisi, 173815 byte in rete, 887008 estratti
+tempo reale trenitalia-france: 36 corse, 0 avvisi, 2241 byte in rete, 6651 estratti
